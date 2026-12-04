@@ -16,7 +16,17 @@ dotnet run --project src/Tavern.Terminal
 dotnet run --project src/Tavern.Cli
 ```
 
-The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exercise the public API from a new morning through a provisioned party. The two console projects currently have placeholder entry points.
+The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exercise the public API from a new morning through a provisioned party. Tavern.Cli is the batch project and currently has a placeholder entry point.
+
+## Play the terminal town
+
+From the repository root, run `dotnet run --project src/Tavern.Terminal`. Enter one menu number per line. A new town opens on day 1, Morning, at tick 0.
+
+1. Choose **1. Inspect town** to see the applicants, empty hired roster and available supplies. The watch stays at Morning.
+2. Choose **2. Make an offer**, **1. Fighter applicant**, then **1. Offer standard terms**. The fighter refuses. Repeat those three choices at tick 1 for a second refusal. At tick 2 use **2, 1, 2** for improved terms. The fighter joins the roster at Night, tick 3.
+3. Choose **3. Prepare party**, **1. Fighter applicant**, then **2. Rope**. The preview places the fighter first, equipped with sword and harness and carrying the rope. Load is 2 and party pace is 90 feet per exploration turn. Choose **0. Back to town** to return at tick 3.
+4. Choose **5. Save town to file**, enter a path in an existing directory, then **0. Quit**. Relaunch the terminal, choose **6. Load town from file**, and enter the same path. Inspect to see the fighter still hired at tick 3. Party selections are local to the planning screen and clear on load.
+5. Choose **4. Pass one watch** to reach day 2, Morning, at tick 4. After loading a file, every committed watch autosaves there.
 
 ## Town session
 
