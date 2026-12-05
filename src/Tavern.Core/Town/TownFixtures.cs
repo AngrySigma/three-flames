@@ -5,7 +5,7 @@ using System.Globalization;
 namespace Tavern.Core.Town;
 
 public enum LoadKind { Ordinary, Oversized, MetalArmour, HeavyArmour }
-public enum FormationRole { Melee, Ranged, MagicUser }
+public enum FormationRole { Melee, Ranged, MagicUser, Support }
 
 public sealed record Item(string Id, string Name, LoadKind Load);
 public sealed record Adventurer(string Id, string Name, string Class, int Level, int StrengthModifier,
@@ -22,7 +22,8 @@ public static class TownFixtures
         new("archer", "Archer applicant", "Fighter", 1, 1, FormationRole.Ranged,
             [new("bow", "Longbow", LoadKind.Oversized)]),
         new("scholar", "Scholar applicant", "Magic-User", 1, 0, FormationRole.MagicUser,
-            [new("book", "Spellbook", LoadKind.Ordinary)])
+            [new("book", "Spellbook", LoadKind.Ordinary)]),
+        new("linkboy", "Linkboy applicant", "Linkboy", 0, 0, FormationRole.Support, [])
     ];
 
     public static ImmutableArray<Item> Supplies { get; } =

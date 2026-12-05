@@ -16,6 +16,17 @@ public sealed record TownState(
     public int SearchNumber { get; init; }
     public RecruitmentPhase Search { get; init; }
     public ImmutableArray<Expedition> Expeditions { get; init; } = [];
+    public ImmutableSortedDictionary<string, long> WagesPaid { get; init; } =
+        ImmutableSortedDictionary.Create<string, long>(StringComparer.Ordinal);
+
+    public System.Collections.Generic.IEnumerable<Settlement> Settlements() =>
+        Expeditions.SelectMany(e => e.Entry.Reports).Select(r => r.Settlement);
+
+    public ParticipantAward? LastAward(string id) =>
+        Settlements().SelectMany(s => s.Awards).LastOrDefault(a => a.Id == id);
+
+    public long TreasurySilver() => Settlements().Sum(s => (long)s.TavernSilver) - WagesPaid.Values.Sum();
+
     public static TownState New(ulong seed) => new(0, seed, seed,
         ImmutableSortedDictionary.Create<string, Negotiation>(StringComparer.Ordinal));
 

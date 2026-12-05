@@ -18,10 +18,20 @@ public sealed record Dispatch(int ExpectedTick, PartyDraft Draft, string Destina
 public sealed record Offer(int ExpectedTick, string ApplicantId, OfferTerms Terms) : TownCommand(ExpectedTick);
 
 public sealed record ApplicantView(Adventurer Person, OfferTerms? LastRefusedTerms);
-public sealed record HireView(Adventurer Person, OfferTerms AgreedTerms, Whereabouts Status, Condition? Condition);
+public sealed record HireView(Adventurer Person, OfferTerms AgreedTerms, Whereabouts Status, Condition? Condition)
+{
+    public HirePay Pay { get; init; } = HirePay.FullShare;
+    public long WagesPaid { get; init; }
+    public int Experience { get; init; }
+    public long? PersonalSilver { get; init; }
+}
 public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Applicants,
     ImmutableArray<HireView> Roster, ImmutableArray<Item> Stock, RecruitmentPhase Recruitment,
-    ImmutableArray<LibraryEntry> Library, ImmutableArray<string> KnownLocations);
+    ImmutableArray<LibraryEntry> Library, ImmutableArray<string> KnownLocations)
+{
+    public long TreasurySilver { get; init; }
+    public ImmutableArray<RecoveredLoot> CommonProperty { get; init; } = [];
+}
 public enum TownOutcome { Rejected, Passed, Refused, Hired, SearchStarted, SearchFinished, Dispatched }
 public sealed record ArrivalNotice(int DepartureTick, TownClock ReturnedAt, bool SideReport, ImmutableArray<string> MemberIds);
 public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernView View)
@@ -78,13 +88,32 @@ public sealed class GameSession
             .Select(a => new ApplicantView(a, current.Negotiations.TryGetValue(a.Id, out var offer) ? offer.Terms : null));
         var roster = current.Negotiations.Where(n => n.Value.Hired).Select(n => TownFixtures.FindApplicant(n.Key)!)
             .OrderBy(a => a.Role).Select(a =>
-            new HireView(a, current.Negotiations[a.Id].Terms, current.Status(a.Id),
-                current.Status(a.Id) == Whereabouts.InTown ? current.TownCondition(a.Id) : null));
+            {
+                var award = current.LastAward(a.Id);
+                var status = current.Status(a.Id);
+                var agreement = current.Negotiations[a.Id];
+                var person = a with { Level = award?.LevelAfter ?? a.Level };
+                current.WagesPaid.TryGetValue(a.Id, out long wages);
+                return new HireView(person, agreement.Terms, status,
+                    status == Whereabouts.InTown ? current.TownCondition(a.Id) : null)
+                {
+                    Pay = agreement.Pay,
+                    WagesPaid = wages,
+                    Experience = award?.ExperienceAfter ?? 0,
+                    PersonalSilver = a.Class is "Magic-User" or "Cleric"
+                        ? wages + current.Settlements().SelectMany(s => s.Awards).Where(p => p.Id == a.Id).Sum(p => (long)p.Silver)
+                        : null
+                };
+            });
         var library = current.Expeditions.Select(e => e.Entry).ToImmutableArray();
         var known = library.SelectMany(e => e.Reports).SelectMany(r => r.Log)
             .Where(o => o.Mapped).Select(o => o.Location).Distinct().ToImmutableArray();
         return new(new TownClock(current.Tick), applicants.ToImmutableArray(), roster.ToImmutableArray(),
-            current.TownStock(), current.Search, library, known);
+            current.TownStock(), current.Search, library, known)
+        {
+            TreasurySilver = current.TreasurySilver(),
+            CommonProperty = current.Settlements().SelectMany(s => s.CommonProperty).ToImmutableArray()
+        };
     }
 
     // Drafts belong to the caller. A preview never reserves stock, spends time or dispatches the party.

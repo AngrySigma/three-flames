@@ -9,11 +9,18 @@ public enum RecruitmentPhase { Unsearched, Bargaining, Closed }
 
 public enum OfferTerms { Standard, Improved }
 
+public sealed record HirePay(decimal Shares, int DailyWageSilver)
+{
+    public static HirePay FullShare { get; } = new(1, 0);
+}
+
 public sealed record Negotiation(
     [property: JsonRequired] int AcceptanceRoll,
     [property: JsonRequired] int MoraleRoll,
     [property: JsonRequired] OfferTerms Terms)
 {
+    public HirePay Pay { get; init; } = HirePay.FullShare;
+
     [JsonIgnore]
     public bool Hired => AcceptanceRoll + (Terms == OfferTerms.Improved ? 1 : 0) >= 11;
 
@@ -48,6 +55,8 @@ public static class Hiring
             ? previous with { Terms = terms }
             : new Negotiation(dice.ThreeD6(), dice.ThreeD6(), terms);
 
+        if (TownFixtures.FindApplicant(applicantId)!.Role == FormationRole.Support)
+            offer = offer with { Pay = new HirePay(0, terms == OfferTerms.Standard ? 4 : 6) };
         return state with { TownRandom = dice.State, Negotiations = state.Negotiations.SetItem(applicantId, offer) };
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Immutable;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
 
@@ -106,8 +107,31 @@ internal static class QuarryDelve
         else
         {
             // The den guardian backs off when challenged beyond its ambush.
-            group = group.Observe(tick, "HeldGround", Fork).Observe(tick, "WolfWithdrew", Fork)
-                .Observe(tick, "ReturnedToEntrance", Entrance, mapped: light)
+            group = group.Observe(tick, "HeldGround", Fork);
+            // Fixture Morale 7. A failed check is a qualifying victory over
+            // this hostile 2 HD wolf. A voluntary withdrawal pays no combat XP.
+            if (dice.Roll(6) + dice.Roll(6) > 7)
+            {
+                group = group.Observe(tick, "WolfBroke", Fork) with
+                {
+                    Victories = group.Victories.Add(new("den-wolf", group.Members.Select(m => m.Id).ToImmutableArray(), [2]))
+                };
+            }
+            else group = group.Observe(tick, "WolfWithdrew", Fork);
+            // A single qualifying coin hoard is accessible once the den clears.
+            // Its carrier owns the recovery until their group reaches town.
+            const string cache = "quarry-coin-hoard";
+            if (!opening.Expeditions.SelectMany(e => e.Entry.Reports).SelectMany(r => r.Returned)
+                    .SelectMany(m => m.Loot).Any(item => item.Id == cache))
+            {
+                var carrier = group.Members.FirstOrDefault(m => m.Health.Mobile && TownFixtures.FindApplicant(m.Id)!.Role != FormationRole.Support);
+                if (carrier != null)
+                    group = group.Observe(tick, "RecoveredHoard", Fork, carrier.Id) with
+                    {
+                        Members = group.Members.Replace(carrier, carrier with { Loot = carrier.Loot.Add(new(cache, LootKind.Coins, 140)) })
+                    };
+            }
+            group = group.Observe(tick, "ReturnedToEntrance", Entrance, mapped: light)
                 with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
         }
         bool rest = group.Members.Any(m => !m.Health.Mobile || m.Health.NeedsTreatment);

@@ -14,7 +14,7 @@ public static class PartyPreparation
 {
     public static PartyPreview Preview(TownState state, PartyDraft draft)
     {
-        if (draft is null || draft.MemberIds.IsDefaultOrEmpty || draft.MemberIds.Length > 4)
+        if (draft is null || draft.MemberIds.IsDefaultOrEmpty)
             return new(null, "Select one to four available adventurers.");
         if (draft.MemberIds.Distinct().Count() != draft.MemberIds.Length)
             return new(null, "An adventurer can only occupy one place.");
@@ -23,8 +23,14 @@ public static class PartyPreparation
         if (draft.SupplyIds.IsDefault || draft.SupplyIds.Distinct().Count() != draft.SupplyIds.Length)
             return new(null, "Select each town supply at most once.");
 
-        var members = draft.MemberIds.Select(id => TownFixtures.FindApplicant(id)!)
-            .OrderBy(person => person.Role).ToArray();
+        var members = draft.MemberIds.Select(id =>
+        {
+            var person = TownFixtures.FindApplicant(id)!;
+            return person with { Level = state.LastAward(id)?.LevelAfter ?? person.Level };
+        }).OrderBy(person => person.Role).ToArray();
+        int heroes = members.Count(m => m.Role != FormationRole.Support);
+        if (heroes is < 1 or > 4 || members.Length - heroes > heroes)
+            return new(null, "Select one to four adventurers and at most one fixture hireling per adventurer.");
         var supplies = state.TownStock().Where(item => draft.SupplyIds.Contains(item.Id)).ToArray();
         if (supplies.Length != draft.SupplyIds.Length) return new(null, "A selected supply is unavailable.");
         return new(Pack(members, supplies), null);
@@ -59,7 +65,7 @@ public static class PartyPreparation
         var bestCarriers = new int[supplies.Length];
         var bestScore = (int.MaxValue, int.MaxValue);
 
-        // At most 3^5 arrangements in this fixture. Compare complete plans so a
+        // Compare complete plans for the small stock of fixture supplies so a
         // locally attractive carrier cannot force a slower pace for a later item.
         void Assign(int itemIndex)
         {
@@ -83,6 +89,8 @@ public static class PartyPreparation
 
             for (int i = 0; i < members.Length; i++)
             {
+                if (members[i].Role == FormationRole.Support && supplies[itemIndex].Id is not ("torch" or "lantern"))
+                    continue;
                 var before = loads[i];
                 loads[i] = before.Add(supplies[itemIndex]);
                 carriers[itemIndex] = i;

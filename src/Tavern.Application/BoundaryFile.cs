@@ -11,8 +11,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 2;
-    private const string Rules = "expedition-1", Content = "quarry-fixtures-1";
+    private const int Version = 3;
+    private const string Rules = "settlement-1", Content = "quarry-fixtures-2";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -28,11 +28,13 @@ internal static class BoundaryFile
         using var document = JsonDocument.Parse(stream);
         var save = document.RootElement.Deserialize<Save>(Options);
         bool legacy = save is { SaveVersion: 1, RulesVersion: "town-1", ContentVersion: "town-fixtures-1" };
-        if (save == null || (!legacy && (save.SaveVersion != Version || save.RulesVersion != Rules || save.ContentVersion != Content)))
+        bool expeditionV2 = save is { SaveVersion: 2, RulesVersion: "expedition-1", ContentVersion: "quarry-fixtures-1" };
+        if (save == null || (!legacy && !expeditionV2 && (save.SaveVersion != Version || save.RulesVersion != Rules || save.ContentVersion != Content)))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State == null || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
-                pair.Value == null || pair.Value.AcceptanceRoll is < 3 or > 18 ||
+                pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
+                pair.Value.AcceptanceRoll is < 3 or > 18 ||
                 pair.Value.MoraleRoll is < 3 or > 18 || !Enum.IsDefined(pair.Value.Terms)))
             throw new InvalidDataException("Invalid town state.");
         if (legacy)
@@ -46,6 +48,7 @@ internal static class BoundaryFile
         if (!stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
             !stateJson.TryGetProperty("search_number", out _) || !Enum.IsDefined(save.State.Search) ||
             save.State.SearchNumber < 0 || (save.State.SearchNumber == 0) != (save.State.Search == RecruitmentPhase.Unsearched) ||
+            save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
             save.State.Expeditions.IsDefault || !ValidExpeditions(save.State))
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
         return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
@@ -55,6 +58,7 @@ internal static class BoundaryFile
     {
         var ids = new System.Collections.Generic.HashSet<string>();
         var supplies = new System.Collections.Generic.HashSet<string>();
+        var recoveredItems = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
         int lastDeparture = 0, activeParties = 0;
         foreach (var trip in state.Expeditions)
         {
@@ -71,6 +75,9 @@ internal static class BoundaryFile
             {
                 if (!Enum.IsDefined(group.Activity) || group.Members.IsDefault ||
                     (group.Members.IsEmpty && group.Activity != Activity.Stranded) || group.Log.IsDefault ||
+                    group.Victories.IsDefault || group.Victories.Any(v => v == null || string.IsNullOrEmpty(v.FightId) ||
+                        v.ParticipantIds.IsDefaultOrEmpty || v.ParticipantIds.Any(id => !entry.Roster.Contains(id)) ||
+                        v.EffectiveHitDice.IsDefaultOrEmpty || v.EffectiveHitDice.Any(hd => hd < 0)) ||
                     group.Log.Any(o => o == null) || (group.Activity != Activity.Stranded && group.WatchesLeft <= 0))
                     return false;
                 foreach (var member in group.Members)
@@ -80,13 +87,21 @@ internal static class BoundaryFile
             foreach (var report in entry.Reports)
                 if (report == null || report.Log.IsDefault || report.Log.Any(o => o == null) || report.Missing.IsDefault ||
                     report.ReturnTick < entry.DepartureTick || report.ReturnTick > state.Tick || report.Returned.IsDefaultOrEmpty ||
-                    report.Returned.Any(m => !ValidMember(m) || !entry.Roster.Contains(m.Id))) return false;
+                    report.Returned.Any(m => !ValidMember(m) || !entry.Roster.Contains(m.Id)) ||
+                    report.Settlement is not { } settlement || settlement.Awards.IsDefault || settlement.CommonProperty.IsDefault ||
+                    settlement.CreditedFights.IsDefault || settlement.TavernSilver < 0 ||
+                    settlement.CommonProperty.Any(item => !ValidLoot(item) || item.Divisible) ||
+                    settlement.Awards.Any(a => a == null || a.Shares < 0 || a.Silver < 0 || a.CombatXp < 0 ||
+                        a.TreasureXp < 0 || a.ExperienceAfter < 0 || !report.Returned.Any(m => m.Id == a.Id))) return false;
         }
         return activeParties <= 1;
 
         bool AvailableItem(string id) => TownFixtures.Supplies.Any(i => i.Id == id) && supplies.Add(id);
-        static bool ValidMember(Traveller member) => member?.Health is { } h && h.MaxStamina > 0 && h.MaxWounds > 0 &&
-            h.Stamina >= 0 && h.Stamina <= h.MaxStamina && h.Wounds <= h.MaxWounds && !member.Supplies.IsDefault;
+        static bool ValidLoot(RecoveredLoot item) => item != null && !string.IsNullOrEmpty(item.Id) &&
+            item.SilverValue >= 0 && Enum.IsDefined(item.Kind);
+        bool ValidMember(Traveller member) => member?.Health is { } h && h.MaxStamina > 0 && h.MaxWounds > 0 &&
+            h.Stamina >= 0 && h.Stamina <= h.MaxStamina && h.Wounds <= h.MaxWounds && !member.Supplies.IsDefault &&
+            !member.Loot.IsDefault && member.Loot.All(item => ValidLoot(item) && recoveredItems.Add(item.Id));
     }
 
     internal static void Write(string path, TownState state)

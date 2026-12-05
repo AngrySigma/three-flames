@@ -74,6 +74,7 @@ internal static class ExpeditionTravel
                     group = group.Observe(tick, "Returned", "town");
                     var report = new ReturnReport(tick, side, group.Members,
                         Unaccounted(trip.Entry, group.Members, group.Log), group.Log);
+                    report = ExpeditionSettlement.Settle(trip, group, report, opening, ref dice);
                     trip = trip with { Entry = trip.Entry with { Reports = trip.Entry.Reports.Add(report) } };
                     return side ? trip with { Fugitive = null } : trip with { Main = null };
                 }

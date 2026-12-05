@@ -51,4 +51,12 @@ At tick 5 the party has escaped the wolf and reached the surface. To replay from
 
 With seed `164` and the same inputs, the archer's main report arrives at tick 7. The fighter's side report arrives at tick 9 and reveals the old kiln. Town inspection during travel exposes the departure roster and orders. Discoveries and conditions reach town with their witnesses.
 
-These courses use fixture applicants, a two-watch safe road, a small quarry and one wolf guarding its den. Supply use, encounter values and decision weights are fixture parameters. Version 2 saves preserve bargaining, expedition progress, private logs, RNG and published reports. Version 1 town saves retain their hires, negotiations and elapsed watches when loaded.
+These courses use fixture applicants, a two-watch safe road, a small quarry and one wolf guarding its den. Supply use, encounter values and decision weights are fixture parameters. Version 3 saves include settlement receipts and fixed wages paid. Version 1 town and version 2 expedition saves remain readable. Previously completed returns keep their original awards.
+
+### Settlement on return
+
+Each arriving group's `ReturnReport.Settlement` lists individual treasure XP, combat XP and silver, the tavern's cash share, and recovered common property. The tavern currently takes three cash shares. Coins and jewels fund the cash split. A qualifying book earns XP and joins the tavern collection. The first group home to report its own victory claims that fight once.
+
+`GetView().TreasurySilver` shows the tavern balance after payroll. A linkboy takes zero shares and receives a fixture wage of 4 silver a day on standard terms or 6 on improved terms. Payroll runs at dawn while the hire is employed, including days in town. Whole silver and XP use largest remainders with stable ID order for ties.
+
+The [settlement regressions](tests/Tavern.Application.Tests/SettlementTests.cs) cover the four-adventurer party with a wage-only linkboy. For a live quarry recovery, start seed 6, hire only the fighter on Improved at tick 0, finish the search, and dispatch at tick 1 with an empty supply list. She returns at tick 7 with the quarry's single 140-silver fixture hoard and a victory over the 2 HD wolf.

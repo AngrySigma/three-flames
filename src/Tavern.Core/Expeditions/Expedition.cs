@@ -23,16 +23,23 @@ public sealed record Condition(int Wounds, int MaxWounds, int Stamina, int MaxSt
     }
 }
 
-public sealed record Traveller(string Id, Condition Health, ImmutableArray<string> Supplies);
+public sealed record Traveller(string Id, Condition Health, ImmutableArray<string> Supplies)
+{
+    public ImmutableArray<RecoveredLoot> Loot { get; init; } = [];
+}
 public sealed record Observation(int Tick, string Action, string Location, string? Actor = null, bool Mapped = false, string? Subject = null, int? Value = null);
 public sealed record ReturnReport(int ReturnTick, bool SideReport, ImmutableArray<Traveller> Returned,
-    ImmutableArray<string> Missing, ImmutableArray<Observation> Log, int TreasureSilver = 0);
+    ImmutableArray<string> Missing, ImmutableArray<Observation> Log, int TreasureSilver = 0)
+{
+    public Settlement Settlement { get; init; } = Settlement.Empty;
+}
 public sealed record LibraryEntry(int DepartureTick, string Destination, ExpeditionOrder Order,
     ImmutableArray<string> Roster, ImmutableArray<ReturnReport> Reports, ImmutableArray<string> Disappeared);
 
 public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableArray<Traveller> Members,
     ImmutableArray<Observation> Log)
 {
+    public ImmutableArray<Victory> Victories { get; init; } = [];
     public string SurfaceExit { get; init; } = "quarry-entrance";
 
     internal TravelGroup Observe(int tick, string action, string location, string? actor = null, bool mapped = false, string? subject = null, int? value = null) =>
