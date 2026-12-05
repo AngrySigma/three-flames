@@ -1,8 +1,11 @@
 using System;
+using System.Linq;
 using System.Text.Json.Serialization;
 using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Town;
+
+public enum RecruitmentPhase { Unsearched, Bargaining, Closed }
 
 public enum OfferTerms { Standard, Improved }
 
@@ -30,7 +33,8 @@ public static class Hiring
 {
     public static string? Check(TownState state, string applicantId, OfferTerms terms)
     {
-        if (TownFixtures.FindApplicant(applicantId) == null) return "Unknown applicant.";
+        if (state.Search != RecruitmentPhase.Bargaining) return "Start a recruitment search to make an offer.";
+        if (!TownFixtures.ForSearch(state.SearchNumber).Any(a => a.Id == applicantId)) return "Unknown applicant.";
         if (!Enum.IsDefined(terms)) return "Unknown offer terms.";
         return state.IsHired(applicantId) ? "This applicant has already been hired." : null;
     }
@@ -39,30 +43,11 @@ public static class Hiring
     {
         if (Check(state, applicantId, terms) is string error) throw new InvalidOperationException(error);
 
-        ulong stream = state.TownRandom;
+        var dice = new Dice(state.TownRandom);
         var offer = state.Negotiations.TryGetValue(applicantId, out var previous)
             ? previous with { Terms = terms }
-            : new Negotiation(Roll3D6(ref stream), Roll3D6(ref stream), terms);
+            : new Negotiation(dice.ThreeD6(), dice.ThreeD6(), terms);
 
-        return state with { TownRandom = stream, Negotiations = state.Negotiations.SetItem(applicantId, offer) };
-    }
-
-    private static int Roll3D6(ref ulong stream)
-    {
-        int total = 0;
-        for (int die = 0; die < 3; die++)
-        {
-            ulong value;
-            do
-            {
-                // SplitMix64. Discard the bottom four values to sample six faces uniformly.
-                ulong z = unchecked(stream += 0x9E3779B97F4A7C15UL);
-                z = unchecked((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL);
-                z = unchecked((z ^ (z >> 27)) * 0x94D049BB133111EBUL);
-                value = z ^ (z >> 31);
-            } while (value < 4);
-            total += 1 + (int)(value % 6);
-        }
-        return total;
+        return state with { TownRandom = dice.State, Negotiations = state.Negotiations.SetItem(applicantId, offer) };
     }
 }

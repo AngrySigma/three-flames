@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Tavern.Application;
+using Tavern.Core.Expeditions;
 using Tavern.Core.Town;
 
 namespace Tavern.Terminal;
@@ -21,7 +22,7 @@ internal static class Program
         {
             var view = game.GetView();
             Console.WriteLine($"\nDay {view.Time.DayIndex + 1} / {view.Time.Watch} (tick {view.Time.Tick})");
-            Console.WriteLine("1. Inspect town\n2. Make an offer (one watch)\n3. Prepare party\n4. Pass one watch\n5. Save town to file\n6. Load town from file\n0. Quit");
+            Console.WriteLine("1. Inspect town\n2. Search and bargain (one watch)\n3. Prepare party\n4. Pass one watch\n5. Save town to file\n6. Load town from file\n0. Quit");
             var choice = ReadChoice(6);
             try
             {
@@ -31,8 +32,7 @@ internal static class Program
                         Inspect(view);
                         break;
                     case 2:
-                        if (ChooseOffer(view) is Offer offer)
-                            await Commit(game, offer);
+                        await Recruit(game);
                         break;
                     case 3:
                         draft = Prepare(game, view, draft);
@@ -107,8 +107,25 @@ internal static class Program
         Console.WriteLine($"Applicants ({view.Applicants.Length})");
         foreach (var applicant in view.Applicants) Console.WriteLine($"  {Describe(applicant)}");
         Console.WriteLine($"Hired roster ({view.Roster.Length})");
-        foreach (var hire in view.Roster) Console.WriteLine($"  {Describe(hire.Person)} ({hire.AgreedTerms} terms)");
+        foreach (var hire in view.Roster) Console.WriteLine($"  {Describe(hire.Person)} ({hire.AgreedTerms} terms, {hire.Status})");
         Console.WriteLine($"Town supplies — {Items(view.Stock)}");
+    }
+
+    private static async Task Recruit(GameSession game)
+    {
+        int tick = game.GetView().Time.Tick;
+        if (game.GetView().Recruitment != RecruitmentPhase.Bargaining)
+            await Commit(game, new StartRecruitment(tick));
+        while (game.GetView().Recruitment == RecruitmentPhase.Bargaining)
+        {
+            Console.WriteLine("1. Bargain with an applicant\n0. Finish the search");
+            if (ReadChoice(1) == 0)
+            {
+                await Commit(game, new FinishRecruitment(tick));
+                return;
+            }
+            if (ChooseOffer(game.GetView()) is Offer offer) await Commit(game, offer);
+        }
     }
 
     private static Offer? ChooseOffer(TavernView view)
@@ -139,6 +156,8 @@ internal static class Program
         var result = await game.CommitAsync(command);
         Console.WriteLine(result.Outcome switch
         {
+            TownOutcome.SearchStarted => "The applicants are ready to bargain.",
+            TownOutcome.SearchFinished => "Search finished. One watch passed.",
             TownOutcome.Passed => "Watch passed.",
             TownOutcome.Refused => "Offer refused.",
             TownOutcome.Hired => "Applicant hired.",
@@ -148,23 +167,24 @@ internal static class Program
 
     private static PartyDraft Prepare(GameSession game, TavernView view, PartyDraft draft)
     {
-        if (view.Roster.IsEmpty)
+        var available = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition is { Mobile: true }).ToImmutableArray();
+        if (available.IsEmpty)
         {
-            Console.WriteLine("Hire an adventurer to prepare a party.");
+            Console.WriteLine("No mobile hire is available in town.");
             return draft;
         }
         while (true)
         {
             Console.WriteLine("\nParty draft — choose a number to add or remove a member or supply.");
-            for (int i = 0; i < view.Roster.Length; i++)
+            for (int i = 0; i < available.Length; i++)
             {
-                var member = view.Roster[i].Person;
+                var member = available[i].Person;
                 ShowOption(i + 1, member.Name, draft.MemberIds.Contains(member.Id));
             }
             for (int i = 0; i < view.Stock.Length; i++)
             {
                 var item = view.Stock[i];
-                ShowOption(view.Roster.Length + i + 1, item.Name, draft.SupplyIds.Contains(item.Id));
+                ShowOption(available.Length + i + 1, item.Name, draft.SupplyIds.Contains(item.Id));
             }
             Console.WriteLine("0. Back to town");
             var preview = game.PreviewParty(draft);
@@ -180,12 +200,12 @@ internal static class Program
             }
             else Console.WriteLine(preview.Error);
 
-            int choice = ReadChoice(view.Roster.Length + view.Stock.Length);
+            int choice = ReadChoice(available.Length + view.Stock.Length);
             if (choice == 0) return draft;
-            if (choice <= view.Roster.Length)
-                draft = draft with { MemberIds = Toggle(draft.MemberIds, view.Roster[choice - 1].Person.Id) };
+            if (choice <= available.Length)
+                draft = draft with { MemberIds = Toggle(draft.MemberIds, available[choice - 1].Person.Id) };
             else
-                draft = draft with { SupplyIds = Toggle(draft.SupplyIds, view.Stock[choice - view.Roster.Length - 1].Id) };
+                draft = draft with { SupplyIds = Toggle(draft.SupplyIds, view.Stock[choice - available.Length - 1].Id) };
         }
     }
 

@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Immutable;
+using System.Linq;
+using Tavern.Core.Simulation;
+using Tavern.Core.Town;
+
+namespace Tavern.Core.Expeditions;
+
+internal static class ExpeditionTravel
+{
+    internal static Expedition Advance(Expedition trip, TownState opening)
+    {
+        int tick = checked(opening.Tick + 1);
+        var dice = new Dice(trip.RandomState);
+        // Only groups present at the opening get a watch. A newly separated
+        // witness starts their own surface travel on the following watch.
+        var existingFugitive = trip.Fugitive;
+        if (trip.Main is { } main) trip = Step(trip, main, false, tick, opening, ref dice);
+        if (existingFugitive != null) trip = Step(trip, existingFugitive, true, tick, opening, ref dice);
+        if (tick - trip.Entry.DepartureTick + 1 >= 28)
+        {
+            var absent = new[] { trip.Main, trip.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members).ToArray();
+            trip = trip with { Entry = trip.Entry with { Disappeared = Unaccounted(trip.Entry, []) },
+                UsedSupplies = trip.UsedSupplies.AddRange(absent.SelectMany(m => m.Supplies)), Main = null, Fugitive = null };
+        }
+        return trip with { RandomState = dice.State };
+    }
+
+    private static Expedition Step(Expedition trip, TravelGroup group, bool side, int tick, TownState opening, ref Dice dice)
+    {
+        switch (group.Activity)
+        {
+            case Activity.OutboundRoad:
+                group = group.Observe(tick, "TravelOut", "quarry-road") with { WatchesLeft = group.WatchesLeft - 1 };
+                if (group.WatchesLeft == 0)
+                    group = group.Observe(tick, "ReachedEntrance", "quarry-entrance", mapped: true)
+                        with { Activity = Activity.Delve, WatchesLeft = 1 };
+                break;
+            case Activity.Delve:
+                return QuarryDelve.Resolve(trip, tick, opening, ref dice);
+            case Activity.EntranceRest:
+                group = group.Observe(tick, "Rested", group.SurfaceExit);
+                if (group.Members.Any(m => m.Supplies.Contains("rations")))
+                {
+                    group = UseSupply(group, "rations", tick, group.SurfaceExit);
+                    trip = trip with { UsedSupplies = trip.UsedSupplies.Add("rations") };
+                }
+                var rested = group.Members.ToBuilder();
+                for (int i = 0; i < rested.Count; i++)
+                {
+                    var m = rested[i];
+                    var h = m.Health;
+                    int stamina = Math.Min(h.MaxStamina, h.Stamina + dice.Roll(TownFixtures.FindApplicant(m.Id)!.Role == FormationRole.MagicUser ? 2 : 6));
+                    bool mobile = h.Mobile || h.Wounds >= -2;
+                    if (mobile && !h.Mobile) group = group.Observe(tick, "RegainedMobility", group.SurfaceExit, m.Id);
+                    rested[i] = m with { Health = h with { Mobile = mobile, Stamina = stamina } };
+                }
+                group = group with { Members = rested.ToImmutable(),
+                    Activity = group.SurfaceExit == "spillway" ? Activity.KilnTrail : Activity.HomewardRoad,
+                    WatchesLeft = group.SurfaceExit == "spillway" ? 2 : Expedition.RoadWatches };
+                break;
+            case Activity.KilnTrail:
+                if (group.WatchesLeft == 2)
+                    group = group.Observe(tick, "FoundOldKiln", "old-kiln", group.Members[0].Id, mapped: true);
+                else group = group.Observe(tick, "RejoinedRoad", "quarry-road", group.Members[0].Id);
+                group = group with { WatchesLeft = group.WatchesLeft - 1 };
+                if (group.WatchesLeft == 0)
+                    group = group with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
+                break;
+            case Activity.HomewardRoad:
+                group = group.Observe(tick, "TravelHome", "quarry-road") with { WatchesLeft = group.WatchesLeft - 1 };
+                if (group.WatchesLeft == 0)
+                {
+                    group = group.Observe(tick, "Returned", "town");
+                    var report = new ReturnReport(tick, side, group.Members,
+                        Unaccounted(trip.Entry, group.Members, group.Log), group.Log);
+                    trip = trip with { Entry = trip.Entry with { Reports = trip.Entry.Reports.Add(report) } };
+                    return side ? trip with { Fugitive = null } : trip with { Main = null };
+                }
+                break;
+            case Activity.Stranded:
+                return trip;
+            default:
+                throw new InvalidOperationException("Unknown expedition activity.");
+        }
+        return side ? trip with { Fugitive = group } : trip with { Main = group };
+    }
+
+    private static ImmutableArray<string> Unaccounted(LibraryEntry entry, ImmutableArray<Traveller> arrivals,
+        ImmutableArray<Observation> observations = default)
+    {
+        var returned = entry.Reports.SelectMany(r => r.Returned).Concat(arrivals).Select(m => m.Id);
+        var knownDead = entry.Reports.SelectMany(r => r.Log).Concat(observations.IsDefault ? [] : observations)
+            .Where(o => o.Action == "Died").Select(o => o.Actor!);
+        return entry.Roster.Except(returned).Except(knownDead).ToImmutableArray();
+    }
+
+    internal static TravelGroup UseSupply(TravelGroup group, string supply, int tick, string where, string action = "Used")
+    {
+        var carrier = group.Members.First(m => m.Supplies.Contains(supply));
+        return group.Observe(tick, action, where, carrier.Id, subject: supply) with
+        {
+            Members = group.Members.Replace(carrier, carrier with { Supplies = carrier.Supplies.Remove(supply) })
+        };
+    }
+}

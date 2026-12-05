@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Immutable;
+using System.Linq;
 using System.Text.Json.Serialization;
+using Tavern.Core.Expeditions;
 using Tavern.Core.Town;
 
 namespace Tavern.Core.Simulation;
@@ -10,8 +13,39 @@ public sealed record TownState(
     [property: JsonRequired] ulong TownRandom,
     [property: JsonRequired] ImmutableSortedDictionary<string, Negotiation> Negotiations)
 {
+    public int SearchNumber { get; init; }
+    public RecruitmentPhase Search { get; init; }
+    public ImmutableArray<Expedition> Expeditions { get; init; } = [];
     public static TownState New(ulong seed) => new(0, seed, seed,
-        ImmutableSortedDictionary.Create<string, Negotiation>(System.StringComparer.Ordinal));
+        ImmutableSortedDictionary.Create<string, Negotiation>(StringComparer.Ordinal));
 
     public bool IsHired(string id) => Negotiations.TryGetValue(id, out var offer) && offer.Hired;
+
+    public Whereabouts Status(string id)
+    {
+        var entry = Expeditions.LastOrDefault(e => e.Entry.Roster.Contains(id))?.Entry;
+        if (entry == null || entry.Reports.Any(r => r.Returned.Any(m => m.Id == id))) return Whereabouts.InTown;
+        if (entry.Reports.Any(r => r.Log.Any(o => o.Action == "Died" && o.Actor == id))) return Whereabouts.ConfirmedDead;
+        if (entry.Disappeared.Contains(id)) return Whereabouts.Disappeared;
+        return entry.Reports.IsEmpty ? Whereabouts.Away : Whereabouts.ReportedMissing;
+    }
+
+    public Condition TownCondition(string id)
+    {
+        var report = Expeditions.SelectMany(e => e.Entry.Reports)
+            .LastOrDefault(r => r.Returned.Any(m => m.Id == id));
+        if (report == null) return Condition.Initial(id, CampaignSeed);
+        var health = report.Returned.First(m => m.Id == id).Health;
+        int nights = Tick / 4 - report.ReturnTick / 4;
+        return health with { Wounds = Math.Min(health.MaxWounds, health.Wounds + nights) };
+    }
+
+    public bool CanDepart(string id) => IsHired(id) && Status(id) == Whereabouts.InTown && TownCondition(id).Mobile;
+
+    public ImmutableArray<Item> TownStock()
+    {
+        var unavailable = Expeditions.SelectMany(e => e.UsedSupplies.Concat(
+            new[] { e.Main, e.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
+        return TownFixtures.Supplies.Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();
+    }
 }

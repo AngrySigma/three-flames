@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Linq;
+using System.Globalization;
 
 namespace Tavern.Core.Town;
 
@@ -33,5 +34,25 @@ public static class TownFixtures
         new("pole", "Long pole", LoadKind.Oversized)
     ];
 
-    internal static Adventurer? FindApplicant(string id) => Applicants.FirstOrDefault(a => a.Id == id);
+    public static ImmutableArray<Adventurer> ForSearch(int number) =>
+        number <= 1 ? Applicants : Applicants.Select(a => InCohort(a, number)).ToImmutableArray();
+
+    private static Adventurer InCohort(Adventurer template, int number)
+    {
+        string suffix = "@" + number.ToString(CultureInfo.InvariantCulture);
+        return template with { Id = template.Id + suffix,
+            Equipped = template.Equipped.Select(i => i with { Id = i.Id + suffix }).ToImmutableArray() };
+    }
+
+    public static Adventurer? FindApplicant(string? id)
+    {
+        if (id == null) return null;
+        var parts = id.Split('@');
+        var template = Applicants.FirstOrDefault(a => a.Id == parts[0]);
+        if (template == null || parts.Length == 1) return template;
+        if (parts.Length != 2 || !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int number) ||
+            number < 2) return null;
+        var person = InCohort(template, number);
+        return person.Id == id ? person : null;
+    }
 }

@@ -18,14 +18,14 @@ public static class PartyPreparation
             return new(null, "Select one to four available adventurers.");
         if (draft.MemberIds.Distinct().Count() != draft.MemberIds.Length)
             return new(null, "An adventurer can only occupy one place.");
-        if (draft.MemberIds.Any(id => id == null || !state.IsHired(id)))
+        if (draft.MemberIds.Any(id => id == null || !state.CanDepart(id)))
             return new(null, "Select only adventurers available in town.");
         if (draft.SupplyIds.IsDefault || draft.SupplyIds.Distinct().Count() != draft.SupplyIds.Length)
             return new(null, "Select each town supply at most once.");
 
         var members = draft.MemberIds.Select(id => TownFixtures.FindApplicant(id)!)
             .OrderBy(person => person.Role).ToArray();
-        var supplies = TownFixtures.Supplies.Where(item => draft.SupplyIds.Contains(item.Id)).ToArray();
+        var supplies = state.TownStock().Where(item => draft.SupplyIds.Contains(item.Id)).ToArray();
         if (supplies.Length != draft.SupplyIds.Length) return new(null, "A selected supply is unavailable.");
         return new(Pack(members, supplies), null);
     }
@@ -42,6 +42,9 @@ public static class PartyPreparation
 
         public int Total(Adventurer member) => Points + Ordinary / (5 + member.StrengthModifier);
     }
+
+    internal static int LoadPoints(Adventurer member, System.Collections.Generic.IEnumerable<Item> supplies) =>
+        member.Equipped.Concat(supplies).Aggregate(new Load(), (load, item) => load.Add(item)).Total(member);
 
     public static int FeetPerTurn(int points) => points switch
     {

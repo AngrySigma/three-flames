@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
 
@@ -10,15 +11,22 @@ namespace Tavern.Application;
 
 public abstract record TownCommand(int ExpectedTick);
 public sealed record Pass(int ExpectedTick) : TownCommand(ExpectedTick);
+public sealed record StartRecruitment(int ExpectedTick) : TownCommand(ExpectedTick);
+public sealed record FinishRecruitment(int ExpectedTick) : TownCommand(ExpectedTick);
+public sealed record Dispatch(int ExpectedTick, PartyDraft Draft, string Destination = Expedition.Quarry,
+    ExpeditionOrder Order = ExpeditionOrder.BringEveryoneBack) : TownCommand(ExpectedTick);
 public sealed record Offer(int ExpectedTick, string ApplicantId, OfferTerms Terms) : TownCommand(ExpectedTick);
 
 public sealed record ApplicantView(Adventurer Person, OfferTerms? LastRefusedTerms);
-public sealed record HireView(Adventurer Person, OfferTerms AgreedTerms);
+public sealed record HireView(Adventurer Person, OfferTerms AgreedTerms, Whereabouts Status, Condition? Condition);
 public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Applicants,
-    ImmutableArray<HireView> Roster, ImmutableArray<Item> Stock);
-public enum TownOutcome { Rejected, Passed, Refused, Hired }
+    ImmutableArray<HireView> Roster, ImmutableArray<Item> Stock, RecruitmentPhase Recruitment,
+    ImmutableArray<LibraryEntry> Library, ImmutableArray<string> KnownLocations);
+public enum TownOutcome { Rejected, Passed, Refused, Hired, SearchStarted, SearchFinished, Dispatched }
+public sealed record ArrivalNotice(int DepartureTick, TownClock ReturnedAt, bool SideReport, ImmutableArray<string> MemberIds);
 public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernView View)
 {
+    public ImmutableArray<ArrivalNotice> Arrivals { get; init; } = [];
     public bool Committed => Outcome != TownOutcome.Rejected;
 }
 
@@ -66,18 +74,25 @@ public sealed class GameSession
 
     private static TavernView Project(TownState current)
     {
-        var applicants = TownFixtures.Applicants.Where(a => !current.IsHired(a.Id)).Select(a =>
-            new ApplicantView(a, current.Negotiations.TryGetValue(a.Id, out var offer) ? offer.Terms : null));
-        var roster = TownFixtures.Applicants.Where(a => current.IsHired(a.Id)).Select(a =>
-            new HireView(a, current.Negotiations[a.Id].Terms));
-        return new(new TownClock(current.Tick), applicants.ToImmutableArray(), roster.ToImmutableArray(), TownFixtures.Supplies);
+        var applicants = TownFixtures.ForSearch(current.SearchNumber).Where(a => current.Search == RecruitmentPhase.Bargaining && !current.IsHired(a.Id))
+            .Select(a => new ApplicantView(a, current.Negotiations.TryGetValue(a.Id, out var offer) ? offer.Terms : null));
+        var roster = current.Negotiations.Where(n => n.Value.Hired).Select(n => TownFixtures.FindApplicant(n.Key)!)
+            .OrderBy(a => a.Role).Select(a =>
+            new HireView(a, current.Negotiations[a.Id].Terms, current.Status(a.Id),
+                current.Status(a.Id) == Whereabouts.InTown ? current.TownCondition(a.Id) : null));
+        var library = current.Expeditions.Select(e => e.Entry).ToImmutableArray();
+        var known = library.SelectMany(e => e.Reports).SelectMany(r => r.Log)
+            .Where(o => o.Mapped).Select(o => o.Location).Distinct().ToImmutableArray();
+        return new(new TownClock(current.Tick), applicants.ToImmutableArray(), roster.ToImmutableArray(),
+            current.TownStock(), current.Search, library, known);
     }
 
     // Drafts belong to the caller. A preview never reserves stock, spends time or dispatches the party.
     public PartyPreview PreviewParty(PartyDraft draft) => PartyPreparation.Preview(state, draft);
 
     private static Task<CompletedWatch> BeginWatch(TownState opening) =>
-        Task.FromResult(new CompletedWatch(opening.Tick));
+        opening.Expeditions.Any(e => e.Main != null || e.Fugitive != null)
+            ? Task.Run(() => new CompletedWatch(opening)) : Task.FromResult(new CompletedWatch(opening));
 
     public string? Validate(TownCommand command) => Validate(command, state);
 
@@ -86,9 +101,16 @@ public sealed class GameSession
         if (command is null || command.ExpectedTick != current.Tick)
             return "This action does not belong to the current watch.";
         if (current.Tick == int.MaxValue) return "The campaign clock is at its limit.";
+        if (current.Search == RecruitmentPhase.Bargaining && command is not (Offer or FinishRecruitment))
+            return "Finish bargaining to close the recruitment watch.";
         return command switch
         {
             Pass => null,
+            StartRecruitment => null,
+            FinishRecruitment => current.Search == RecruitmentPhase.Bargaining ? null : "No recruitment search is open.",
+            Dispatch d when d.Destination != Expedition.Quarry || d.Order != ExpeditionOrder.BringEveryoneBack => "Unknown destination or orders.",
+            Dispatch when current.Expeditions.Any(e => e.Main != null) => "An organised expedition is already away.",
+            Dispatch d => PartyPreparation.Preview(current, d.Draft).Error,
             Offer offer => Hiring.Check(current, offer.ApplicantId, offer.Terms),
             _ => "Unknown town action."
         };
@@ -104,19 +126,60 @@ public sealed class GameSession
             if (error != null) return new(TownOutcome.Rejected, error, Project(current));
 
             var staged = current;
-            var outcome = TownOutcome.Passed;
-            if (command is Offer offer)
+            TownOutcome outcome;
+            bool closeWatch = true;
+            switch (command)
             {
-                staged = Hiring.MakeOffer(current, offer.ApplicantId, offer.Terms);
-                outcome = staged.IsHired(offer.ApplicantId) ? TownOutcome.Hired : TownOutcome.Refused;
+                case StartRecruitment:
+                    staged = current with { Search = RecruitmentPhase.Bargaining, SearchNumber = checked(current.SearchNumber + 1) };
+                    outcome = TownOutcome.SearchStarted;
+                    closeWatch = false;
+                    break;
+                case Offer offer:
+                    staged = Hiring.MakeOffer(current, offer.ApplicantId, offer.Terms);
+                    outcome = staged.IsHired(offer.ApplicantId) ? TownOutcome.Hired : TownOutcome.Refused;
+                    closeWatch = false;
+                    break;
+                case FinishRecruitment:
+                    staged = current with { Search = RecruitmentPhase.Closed };
+                    outcome = TownOutcome.SearchFinished;
+                    break;
+                case Dispatch d:
+                    var party = PartyPreparation.Preview(current, d.Draft).Party!;
+                    staged = current with { Expeditions = current.Expeditions.Add(Expedition.Start(current, party, d.Order)) };
+                    outcome = TownOutcome.Dispatched;
+                    break;
+                default:
+                    outcome = TownOutcome.Passed;
+                    break;
             }
 
-            var completed = await openWatch.ConfigureAwait(false);
-            var next = completed.CloseAfterPlayerAction(staged);
+            var next = staged;
+            if (closeWatch)
+            {
+                try
+                {
+                    var completed = await openWatch.ConfigureAwait(false);
+                    next = completed.CloseAfterPlayerAction(staged);
+                }
+                catch
+                {
+                    openWatch = BeginWatch(current);
+                    throw;
+                }
+            }
             if (savePath != null) BoundaryFile.Write(savePath, next);
             state = next;
-            openWatch = BeginWatch(next);
-            return new(outcome, null, Project(next));
+            if (closeWatch) openWatch = BeginWatch(next);
+            var view = Project(next);
+            var result = new CommandResult(outcome, null, view);
+            if (!closeWatch) return result;
+            var arrivals = from entry in view.Library
+                           from report in entry.Reports
+                           where report.ReturnTick == view.Time.Tick
+                           select new ArrivalNotice(entry.DepartureTick, view.Time, report.SideReport,
+                               report.Returned.Select(m => m.Id).ToImmutableArray());
+            return result with { Arrivals = arrivals.ToImmutableArray() };
         }
         finally
         {

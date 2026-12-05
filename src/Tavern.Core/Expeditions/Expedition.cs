@@ -1,0 +1,58 @@
+using System.Collections.Immutable;
+using System.Linq;
+using Tavern.Core.Simulation;
+using Tavern.Core.Town;
+
+namespace Tavern.Core.Expeditions;
+
+public enum ExpeditionOrder { BringEveryoneBack }
+public enum Activity { OutboundRoad, Delve, EntranceRest, HomewardRoad, KilnTrail, Stranded }
+public enum Whereabouts { InTown, Away, ReportedMissing, Disappeared, ConfirmedDead }
+
+public sealed record Condition(int Wounds, int MaxWounds, int Stamina, int MaxStamina, bool Mobile)
+{
+    public bool NeedsTreatment => Wounds < MaxWounds;
+
+    internal static Condition Initial(string id, ulong seed)
+    {
+        var role = TownFixtures.FindApplicant(id)!.Role;
+        var dice = new Dice(seed ^ ((ulong)role + 1));
+        bool caster = role == FormationRole.MagicUser;
+        int wounds = caster ? 5 : 7, stamina = dice.Roll(caster ? 2 : 6);
+        return new(wounds, wounds, stamina, stamina, true);
+    }
+}
+
+public sealed record Traveller(string Id, Condition Health, ImmutableArray<string> Supplies);
+public sealed record Observation(int Tick, string Action, string Location, string? Actor = null, bool Mapped = false, string? Subject = null, int? Value = null);
+public sealed record ReturnReport(int ReturnTick, bool SideReport, ImmutableArray<Traveller> Returned,
+    ImmutableArray<string> Missing, ImmutableArray<Observation> Log, int TreasureSilver = 0);
+public sealed record LibraryEntry(int DepartureTick, string Destination, ExpeditionOrder Order,
+    ImmutableArray<string> Roster, ImmutableArray<ReturnReport> Reports, ImmutableArray<string> Disappeared);
+
+public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableArray<Traveller> Members,
+    ImmutableArray<Observation> Log)
+{
+    public string SurfaceExit { get; init; } = "quarry-entrance";
+
+    internal TravelGroup Observe(int tick, string action, string location, string? actor = null, bool mapped = false, string? subject = null, int? value = null) =>
+        this with { Log = Log.Add(new(tick, action, location, actor, mapped, subject, value)) };
+}
+
+public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGroup? Fugitive,
+    ulong RandomState, ImmutableArray<string> UsedSupplies)
+{
+    public const string Quarry = "old-quarry";
+    public const int RoadWatches = 2;
+
+    public static Expedition Start(TownState state, PreparedParty party, ExpeditionOrder order)
+    {
+        int departure = checked(state.Tick + 1);
+        var members = party.Formation.Select(c => new Traveller(c.Member.Id, state.TownCondition(c.Member.Id),
+            c.Supplies.Select(s => s.Id).ToImmutableArray())).ToImmutableArray();
+        var entry = new LibraryEntry(departure, Quarry, order, members.Select(m => m.Id).ToImmutableArray(), [], []);
+        var main = new TravelGroup(Activity.OutboundRoad, RoadWatches, members, [])
+            .Observe(departure, "Dispatched", "town");
+        return new(entry, main, null, state.CampaignSeed ^ unchecked((ulong)departure * 0xD1B54A32D192ED03UL), []);
+    }
+}

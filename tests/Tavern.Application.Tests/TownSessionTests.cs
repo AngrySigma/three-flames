@@ -43,6 +43,9 @@ public sealed class TownSessionTests : IDisposable
     public async Task RefusalAndRevisionKeepPrivateRollsAcrossReload()
     {
         var game = GameSession.New(SavePath);
+        Assert.Empty(game.GetView().Applicants);
+        Assert.False((await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Standard))).Committed);
+        await game.CommitAsync(new StartRecruitment(0));
         Assert.Equal(TownOutcome.Refused, (await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Standard))).Outcome);
         string copy = Path.Combine(directory.FullName, "copy.json");
         await game.SaveCopyAsync(copy);
@@ -53,16 +56,19 @@ public sealed class TownSessionTests : IDisposable
 
         foreach (var branch in new[] { game, GameSession.Load(copy) })
         {
-            Assert.Equal(TownOutcome.Refused, (await branch.CommitAsync(new Offer(1, "fighter", OfferTerms.Standard))).Outcome);
-            var offer = new Offer(2, "fighter", OfferTerms.Improved);
+            Assert.Equal(TownOutcome.Refused, (await branch.CommitAsync(new Offer(0, "fighter", OfferTerms.Standard))).Outcome);
+            var offer = new Offer(0, "fighter", OfferTerms.Improved);
             var hire = await branch.CommitAsync(offer);
             Assert.Equal(TownOutcome.Hired, hire.Outcome);
             Assert.Equal(1, Assert.Single(hire.View.Roster).Person.Level);
             Assert.DoesNotContain("morale", JsonSerializer.Serialize(hire), StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("roll", JsonSerializer.Serialize(hire), StringComparison.OrdinalIgnoreCase);
             Assert.False((await branch.CommitAsync(offer)).Committed);
-            Assert.False((await branch.CommitAsync(offer with { ExpectedTick = 3 })).Committed);
-            Assert.Equal(3, branch.GetView().Time.Tick);
+            Assert.False((await branch.CommitAsync(new Pass(0))).Committed);
+            Assert.Equal(0, branch.GetView().Time.Tick);
+            Assert.Equal(TownOutcome.SearchFinished, (await branch.CommitAsync(new FinishRecruitment(0))).Outcome);
+            Assert.Empty(branch.GetView().Applicants);
+            Assert.Equal(1, branch.GetView().Time.Tick);
         }
         Assert.Equal(File.ReadAllText(SavePath), File.ReadAllText(copy));
         var final = ReadState(copy);
@@ -76,6 +82,7 @@ public sealed class TownSessionTests : IDisposable
         var slot = directory.CreateSubdirectory("slot").FullName;
         var path = Path.Combine(slot, "town.json");
         var game = GameSession.New(path);
+        await game.CommitAsync(new StartRecruitment(0));
         Directory.Move(slot, slot + ".offline");
 
         var offer = new Offer(0, "fighter", OfferTerms.Standard);
@@ -85,6 +92,8 @@ public sealed class TownSessionTests : IDisposable
 
         Directory.Move(slot + ".offline", slot);
         Assert.Equal(TownOutcome.Refused, (await game.CommitAsync(offer)).Outcome);
+        Assert.Equal(0, GameSession.Load(path).GetView().Time.Tick);
+        await game.CommitAsync(new FinishRecruitment(0));
         Assert.Equal(1, GameSession.Load(path).GetView().Time.Tick);
     }
 
@@ -92,8 +101,10 @@ public sealed class TownSessionTests : IDisposable
     public async Task PackingPreservesWearersAndTheBestAchievablePaceInTown()
     {
         var game = GameSession.New();
+        await game.CommitAsync(new StartRecruitment(0));
         await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Improved));
-        await game.CommitAsync(new Offer(1, "archer", OfferTerms.Standard));
+        await game.CommitAsync(new Offer(0, "archer", OfferTerms.Standard));
+        await game.CommitAsync(new FinishRecruitment(0));
         var stock = new PartyDraft(["fighter"], ["rope", "torch", "lantern", "rations", "pole"]);
         Assert.Equal(30, game.PreviewParty(stock).Party!.FeetPerTurn);
 
@@ -109,7 +120,7 @@ public sealed class TownSessionTests : IDisposable
         Assert.Null(game.PreviewParty(new(["fighter"], ["rope", "rope"])).Party);
         Assert.Null(game.PreviewParty(new(["scholar"], [])).Party);
         Assert.Null(game.PreviewParty(new(["fighter"], ["bow"])).Party);
-        Assert.Equal(2, game.GetView().Time.Tick);
+        Assert.Equal(1, game.GetView().Time.Tick);
         Assert.Equal(2, game.GetView().Roster.Length);
     }
 
