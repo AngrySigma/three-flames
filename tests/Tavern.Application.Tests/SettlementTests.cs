@@ -25,20 +25,23 @@ public sealed class SettlementTests : IDisposable
     // The production worker, treasury, payroll, save and report run normally.
     private GameSession AtReturn(int silver, int book, bool fought, bool split = false,
         bool journalOnly = false, HirePay? archerTerms = null, bool separateFights = false,
-        params RecoveredLoot[] otherLoot)
+        TownState? priorState = null, params RecoveredLoot[] otherLoot)
     {
-        GameSession.New(Save);
-        var state = TownState.New(1555) with { Tick = 4, SearchNumber = 2, Search = RecruitmentPhase.Closed };
-        foreach (var id in Roster)
+        var state = priorState ?? (TownState.New(1555) with { Tick = 4, SearchNumber = 2, Search = RecruitmentPhase.Closed });
+        if (priorState == null)
         {
-            var pay = id == "linkboy" ? WageOnly : id == "archer" ? archerTerms ?? HirePay.FullShare : HirePay.FullShare;
-            state = state with { Negotiations = state.Negotiations.Add(id, new Negotiation(14, 11, OfferTerms.Standard) { Pay = pay }) };
+            GameSession.New(Save);
+            foreach (var id in Roster)
+            {
+                var pay = id == "linkboy" ? WageOnly : id == "archer" ? archerTerms ?? HirePay.FullShare : HirePay.FullShare;
+                state = state with { Negotiations = state.Negotiations.Add(id, new Negotiation(14, 11, OfferTerms.Standard) { Pay = pay }) };
+            }
         }
         var party = PartyPreparation.Preview(state, new PartyDraft([.. Roster], [])).Party!;
         var trip = Expedition.Start(state, party, ExpeditionOrder.BringEveryoneBack);
         var group = trip.Main! with { Activity = Activity.HomewardRoad, WatchesLeft = 1 };
         var loot = ImmutableArray.CreateBuilder<RecoveredLoot>();
-        if (silver > 0) loot.Add(new("coins", LootKind.Coins, silver));
+        if (silver > 0) loot.Add(new($"coins-{trip.Entry.DepartureTick}", LootKind.Coins, silver));
         if (book > 0) loot.Add(new("folio", LootKind.Book, book));
         loot.AddRange(otherLoot);
         var carrier = group.Members.First(m => m.Id == "fighter");
@@ -57,7 +60,7 @@ public sealed class SettlementTests : IDisposable
             trip = trip with { Fugitive = group with { Members = [runner], WatchesLeft = 2 } };
             group = group with { Members = group.Members.Remove(runner) };
         }
-        state = state with { Tick = 7, Expeditions = [trip with { Main = group }] };
+        state = state with { Tick = state.Tick + 3, Expeditions = state.Expeditions.Add(trip with { Main = group }) };
         var save = JsonNode.Parse(File.ReadAllText(Save))!;
         save["state"] = JsonSerializer.SerializeToNode(state, new JsonSerializerOptions
             { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower });
@@ -175,6 +178,44 @@ public sealed class SettlementTests : IDisposable
         var receipt = (await game.CommitAsync(new Pass(7))).View.Library.Single().Reports.Single().Settlement;
         Assert.Equal(4, receipt.CreditedFights.Length);
         Assert.All(receipt.Awards.Where(a => a.Id != "linkboy"), a => Assert.Equal(10, a.CombatXp));
+    }
+
+    [Theory]
+    [InlineData(0, 110, 1)]
+    [InlineData(7556, 1999, 1)]
+    [InlineData(7560, 2000, 2)]
+    [InlineData(15560, 2000, 2)]
+    public async Task ReturningFighterCombinesPriorTreasureAndCombatXpBeforeAdvancing(
+        int secondHaul, int expectedXp, int expectedLevel)
+    {
+        var g = AtReturn(400, 0, false);
+        await g.CommitAsync(new Pass(7));
+        Assert.Equal(100, GameSession.Load(Save).GetView().Roster.Single(h => h.Person.Id == "fighter").Experience);
+
+        var prior = ReadSavedState();
+        g = AtReturn(secondHaul, 0, true, priorState: prior);
+        var report = (await g.CommitAsync(new Pass(11))).View.Library.Last().Reports.Single();
+        var fighter = report.Settlement.Awards.Single(a => a.Id == "fighter");
+        Assert.Equal((secondHaul / 4, 10), (fighter.TreasureXp, fighter.CombatXp));
+        Assert.Equal((expectedXp, expectedLevel), (fighter.ExperienceAfter, fighter.LevelAfter));
+        var reloaded = GameSession.Load(Save).GetView().Roster.Single(h => h.Person.Id == "fighter");
+        Assert.Equal((expectedXp, expectedLevel), (reloaded.Experience, reloaded.Person.Level));
+        if (secondHaul == 0) Assert.Equal(0, report.Settlement.TavernSilver);
+    }
+
+    private TownState ReadSavedState() => JsonNode.Parse(File.ReadAllText(Save))!["state"]!
+        .Deserialize<TownState>(new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower })!;
+
+    [Fact]
+    public async Task LevelCapAppliesEvenWhenTheUncappedTotalExceedsAnInteger()
+    {
+        var g = AtReturn(400, 0, false);
+        await g.CommitAsync(new Pass(7));
+        g = AtReturn(int.MaxValue, 0, false, split: true, priorState: ReadSavedState());
+        await g.CommitAsync(new Pass(11));
+        var side = (await g.CommitAsync(new Pass(12))).View.Library.Last().Reports.Last();
+        var fighter = Assert.Single(side.Settlement.Awards);
+        Assert.Equal((int.MaxValue, 2000, 2), (fighter.TreasureXp, fighter.ExperienceAfter, fighter.LevelAfter));
     }
 
     [Fact]

@@ -62,7 +62,7 @@ public static class ExpeditionSettlement
             var prior = town.LastAward(member.Id);
             var definition = TownFixtures.FindApplicant(member.Id)!;
             int level = prior?.LevelAfter ?? definition.Level;
-            int xp = checked((prior?.ExperienceAfter ?? 0) + treasureXp[member.Id] + combatXp[member.Id]);
+            long xp = (long)(prior?.ExperienceAfter ?? 0) + treasureXp[member.Id] + combatXp[member.Id];
             // The currently supported class tables run through level six.
             if (level is >= 1 and < 6)
             {
@@ -81,7 +81,7 @@ public static class ExpeditionSettlement
             }
             awards.Add(new(member.Id, shares[member.Id], town.Negotiations[member.Id].Pay.DailyWageSilver,
                 treasureXp[member.Id], combatXp[member.Id],
-                cash[member.Id], xp, level));
+                cash[member.Id], checked((int)xp), level));
         }
         return report with { TreasureSilver = silver, Returned = members.ToImmutable(),
             Settlement = new(tavernShares, cash[tavern], awards.ToImmutable(),
