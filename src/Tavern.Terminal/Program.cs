@@ -237,8 +237,7 @@ internal static class Program
                 foreach (var warning in preview.ResearchInterruptions)
                 {
                     var wizard = available.First(hire => hire.Person.Id == warning.WizardId).Person;
-                    string unit = warning.WatchesLost == 1 ? "watch" : "watches";
-                    Console.WriteLine($"Dispatching {wizard.Name} would interrupt research on {warning.Subject} and lose {warning.WatchesLost} {unit} of work.");
+                    Console.WriteLine($"Dispatching {wizard.Name} would interrupt research on {warning.Subject} and cost {ResearchTime(warning.WatchesLost)} of work.");
                 }
             }
             else Console.WriteLine(preview.Error);
@@ -250,6 +249,17 @@ internal static class Program
             else
                 draft = draft with { SupplyIds = Toggle(draft.SupplyIds, view.Stock[choice - available.Length - 1].Id) };
         }
+    }
+
+    private static string ResearchTime(int watches)
+    {
+        string watchCount = watches == 1 ? "1 watch" : $"{watches} watches";
+        const int watchesPerDay = 4;
+        if (watches < watchesPerDay) return watchCount;
+
+        decimal days = (decimal)watches / watchesPerDay;
+        string dayCount = days == 1 ? "1 day" : $"{days:0.##} days";
+        return $"{dayCount} ({watchCount})";
     }
 
     private static void ShowOption(int number, string name, bool selected) =>
