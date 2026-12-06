@@ -78,6 +78,23 @@ public sealed class EncounterEquipmentTests : IDisposable
     }
 
     [Fact]
+    public async Task RepeatedGearChoicesSurviveReloadInThePrivateTrace()
+    {
+        var report = await Run(6, new(GoblinWeapons.Bows, AdvanceWarning: true));
+        var gear = report.Log.Where(o => o.Subject is "quarry-magic-sword" or "shield").ToArray();
+        Assert.Equal(new[] { "FoundSword", "PackedFoundSword", "ReadiedShield" }, gear.Select(o => o.Action));
+        Assert.All(gear, o => Assert.Equal("fighter", o.Actor));
+
+        var session = GameSession.Load(Path.Combine(directory.FullName, "copy.json"));
+        var decisions = session.GetDeveloperDecisions(2)
+            .Where(d => d.Context is "FoundSword" or "ShieldReadiness").ToArray();
+        Assert.Equal(new[] { ("FoundSword", "Pack"), ("ShieldReadiness", "Ready"), ("FoundSword", "Pack"),
+                ("ShieldReadiness", "Ready"), ("FoundSword", "Pack") },
+            decisions.Select(d => (d.Context, d.Selection.Action)));
+        Assert.All(decisions, d => Assert.True(d.Selection.IsValidReplay()));
+    }
+
+    [Fact]
     public async Task EarlierSavedShieldDecisionsKeepTheirOriginalSourceAfterUpgrade()
     {
         await Run(6, new(GoblinWeapons.Bows, AdvanceWarning: true));
@@ -126,7 +143,9 @@ public sealed class EncounterEquipmentTests : IDisposable
         Assert.Equal(!refused, decision.SourceRoll.HasValue);
         if (refused)
         {
-            Assert.DoesNotContain(report.Log, o => o.Action is "PackedFoundSword" or "EquippedFoundSword");
+            Assert.Equal(new[] { "FoundSword", "DeclinedFoundSword" },
+                report.Log.Where(o => o.Subject == "quarry-magic-sword").Select(o => o.Action));
+            Assert.DoesNotContain(trace, d => d.Context == "FoundSword");
             Assert.True((await game.CommitAsync(new Dispatch(7, new(["fighter"], ["lantern"])))).Committed);
             for (int tick = 8; tick < 13; tick++) await game.CommitAsync(new Pass(tick));
             Assert.Contains(game.GetView().Library.Last().Reports.Single().Log, o => o.Action == "FoundSword");
