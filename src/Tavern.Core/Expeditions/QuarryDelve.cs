@@ -22,6 +22,9 @@ internal static class QuarryDelve
             group = ExpeditionTravel.UseSupply(group, "torch", tick, Entrance);
             trip = trip with { UsedSupplies = trip.UsedSupplies.Add("torch") };
         }
+        if (opening.QuarryLightRoute is { } route)
+            return QuarryLightDelve.Resolve(group.Observe(tick, "Entered", Entrance, mapped: light && route.LightTurns > 0),
+                route, light, tick, ref trip, ref dice);
         group = group.Observe(tick, "Entered", Entrance, mapped: light)
             .Observe(tick, "ReachedFork", Fork, mapped: light);
         group = LostJournal.PickUpAt(group, opening, Fork, tick, tryRecover);
@@ -205,11 +208,12 @@ internal static class QuarryDelve
         return group with { Activity = Activity.KilnTrail, WatchesLeft = 2, SurfaceExit = "spillway" };
     }
 
-    private static int CarryPace(TravelGroup group, out string? rescuer)
+    internal static int CarryPace(TravelGroup group, out string? rescuer)
     {
         var casualty = group.Members.FirstOrDefault(m => !m.Health.Mobile);
         var movers = group.Members.Where(m => m.Health.Mobile).OrderBy(Load).ToArray();
-        rescuer = casualty == null ? null : movers[0].Id;
+        rescuer = casualty == null || movers.Length == 0 ? null : movers[0].Id;
+        if (movers.Length == 0) return 0;
         var points = movers.Select(Load).ToArray();
         if (casualty != null)
         {

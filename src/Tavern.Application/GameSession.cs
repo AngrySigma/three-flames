@@ -63,7 +63,8 @@ public sealed class GameSession
 
     // Fixture seed 1555 gives the first applicant's first offer an acceptance roll of 10.
     public static GameSession New(string? savePath = null, ulong seed = 1555, ResearchConditions? research = null,
-        QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null)
+        QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null,
+        QuarryLightRoute? quarryLightRoute = null)
     {
         if (research is { IsValid: false })
             throw new System.ArgumentOutOfRangeException(nameof(research));
@@ -72,10 +73,12 @@ public sealed class GameSession
             throw new System.ArgumentOutOfRangeException(nameof(quarrySword));
         if (quarryContact != null && !System.Enum.IsDefined(quarryContact.Opponents))
             throw new System.ArgumentOutOfRangeException(nameof(quarryContact));
+        if (quarryLightRoute is { Valid: false } || (quarryLightRoute != null && quarryContact != null))
+            throw new System.ArgumentException("Select a single valid quarry course.", nameof(quarryLightRoute));
         holyWater ??= new();
         if (!holyWater.Valid()) throw new System.ArgumentOutOfRangeException(nameof(holyWater));
         var initial = TownState.New(seed) with { ResearchConditions = research, QuarrySword = quarrySword,
-            QuarryContact = quarryContact, HolyWater = new(holyWater) };
+            QuarryLightRoute = quarryLightRoute, QuarryContact = quarryContact, HolyWater = new(holyWater) };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);

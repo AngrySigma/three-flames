@@ -14,6 +14,8 @@ public sealed record TownState(
     [property: JsonRequired] ImmutableSortedDictionary<string, Negotiation> Negotiations)
 {
     public QuarrySwordConditions QuarrySword { get; init; } = new();
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public QuarryLightRoute? QuarryLightRoute { get; init; }
     public QuarryContact? QuarryContact { get; init; }
     public HolyWaterRitual? HolyWater { get; init; }
 

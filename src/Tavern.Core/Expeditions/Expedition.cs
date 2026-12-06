@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
 
@@ -43,7 +44,13 @@ public sealed record Traveller(string Id, Condition Health, ImmutableArray<strin
     }
 }
 public sealed record Observation(int Tick, string Action, string Location, string? Actor = null, bool Mapped = false, string? Subject = null, int? Value = null);
-public sealed record ExpeditionDecision(int Tick, string Context, string? Actor, WeightedDecision Selection);
+public sealed record ExpeditionDecision(int Tick, string Context, string? Actor, WeightedDecision Selection)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LightForecast? Light { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? ExplorationTurn { get; init; }
+}
 public sealed record ReturnReport(int ReturnTick, bool SideReport, ImmutableArray<Traveller> Returned,
     ImmutableArray<string> Missing, ImmutableArray<Observation> Log, int TreasureSilver = 0)
 {
