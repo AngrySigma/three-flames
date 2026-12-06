@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -12,8 +13,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 6;
-    private const string Rules = "autonomous-research-1", Content = "quarry-fixtures-4";
+    private const int Version = 7;
+    private const string Rules = "library-settlement-1", Content = "quarry-fixtures-4";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -43,8 +44,9 @@ internal static class BoundaryFile
         bool settlementV3 = save is { SaveVersion: 3, RulesVersion: "settlement-1", ContentVersion: "quarry-fixtures-2" };
         bool advancesV4 = save is { SaveVersion: 4, RulesVersion: "class-advances-1", ContentVersion: "quarry-fixtures-3" };
         bool researchV5 = save is { SaveVersion: 5, RulesVersion: "wizard-research-1", ContentVersion: Content };
+        bool researchV6 = save is { SaveVersion: 6, RulesVersion: "autonomous-research-1", ContentVersion: Content };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State == null || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
@@ -60,13 +62,36 @@ internal static class BoundaryFile
                 Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
         }
         var stateJson = document.RootElement.GetProperty("state");
-        if (((current || researchV5) && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
+        if (((current || researchV5 || researchV6) && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
             !stateJson.TryGetProperty("search_number", out _) || !Enum.IsDefined(save.State.Search) ||
             save.State.SearchNumber < 0 || (save.State.SearchNumber == 0) != (save.State.Search == RecruitmentPhase.Unsearched) ||
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
             save.State.Expeditions.IsDefault || !ValidExpeditions(save.State) || !ValidResearch(save.State))
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
-        return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
+        var state = save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
+        if (researchV5 || researchV6)
+        {
+            // These versions credited a returned book's full silver value. Preserve
+            // that earned capacity. Items still being carried have yet to settle.
+            var expeditions = state.Expeditions.Select(trip =>
+            {
+                var reports = trip.Entry.Reports.Select(PreserveBookCredits).ToImmutableArray();
+                return trip with { Entry = trip.Entry with { Reports = reports } };
+            });
+            state = state with { Expeditions = expeditions.ToImmutableArray() };
+        }
+        return state;
+    }
+
+    private static ReturnReport PreserveBookCredits(ReturnReport report)
+    {
+        static RecoveredLoot Credit(RecoveredLoot item) => item.Kind == LootKind.Book
+            ? item with { LibraryCreditSilver = item.SilverValue } : item;
+        return report with
+        {
+            Settlement = report.Settlement with { CommonProperty = report.Settlement.CommonProperty.Select(Credit).ToImmutableArray() },
+            Returned = report.Returned.Select(m => m with { Loot = m.Loot.Select(Credit).ToImmutableArray() }).ToImmutableArray()
+        };
     }
 
     private static bool ValidResearch(TownState state)
@@ -160,7 +185,8 @@ internal static class BoundaryFile
         }
 
         static bool ValidLoot(RecoveredLoot item) => item != null && !string.IsNullOrEmpty(item.Id) &&
-            item.SilverValue >= 0 && Enum.IsDefined(item.Kind);
+            item.SilverValue >= 0 && Enum.IsDefined(item.Kind) &&
+            (item.LibraryCreditSilver == null || (item.Kind == LootKind.Book && item.LibraryCreditSilver >= 0));
         bool ValidMember(Traveller member) => member?.Health is { } h && h.MaxStamina > 0 && h.MaxWounds > 0 &&
             h.Stamina >= 0 && h.Stamina <= h.MaxStamina && h.Wounds <= h.MaxWounds && !member.Supplies.IsDefault &&
             !member.Loot.IsDefault && member.Loot.All(item => ValidLoot(item) && recoveredItems.Add(item.Id));

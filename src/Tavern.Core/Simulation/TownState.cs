@@ -41,8 +41,11 @@ public sealed record TownState(
         return (applicant with { Level = award.LevelAfter, SkillIncreases = award.SkillIncreases }, award.ExperienceAfter);
     }
 
-    public long ResearchLibrarySilver() => (ResearchConditions?.StartingLibrarySilver ?? 0L) + Settlements()
-        .SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.Book).Sum(i => (long)i.SilverValue);
+    public System.Collections.Generic.IEnumerable<RecoveredLoot> LibraryBooks() =>
+        Settlements().SelectMany(s => s.CommonProperty).Where(item => item.Kind == LootKind.Book);
+
+    public long ResearchLibrarySilver() => (ResearchConditions?.StartingLibrarySilver ?? 0L) +
+        LibraryBooks().Sum(book => (long)(book.LibraryCreditSilver ?? 0));
 
     public long TreasurySilver() => Settlements().Sum(s => (long)s.TavernSilver) - WagesPaid.Values.Sum();
 

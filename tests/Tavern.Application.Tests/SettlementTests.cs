@@ -91,22 +91,32 @@ public sealed class SettlementTests : IDisposable
     }
 
     [Theory]
-    [InlineData(140, 0, false, 35, 0, 20, 60)]
-    [InlineData(140, 100, false, 60, 0, 20, 60)]
-    [InlineData(0, 100, false, 25, 0, 0, 0)]
-    [InlineData(0, 0, true, 0, 10, 0, 0)]
-    public async Task ArrivalPaysTheAgreedSharesAndTheIndependentWage(int coins, int book, bool fought,
+    [InlineData(140, 0, 0, false, 35, 0, 20, 60)]
+    [InlineData(80, 60, 100, false, 60, 0, 20, 60)]
+    [InlineData(0, 0, 100, false, 25, 0, 0, 0)]
+    [InlineData(0, 0, 0, true, 0, 10, 0, 0)]
+    public async Task ArrivalPaysTheAgreedSharesAndTheIndependentWage(int coins, int jewels, int book, bool fought,
         int treasureXp, int combatXp, int cash, int tavernCash)
     {
-        var g = AtReturn(coins, book, fought);
+        var g = AtReturn(coins, book, fought, otherLoot: jewels == 0 ? [] : [new("garnet", LootKind.Jewels, jewels)]);
+        Assert.Empty(g.GetView().LibraryBooks);
         var result = await g.CommitAsync(new Pass(7));
         var view = result.View;
         var report = Assert.Single(Assert.Single(view.Library).Reports);
         var paid = report.Settlement;
         Assert.Equal(3, paid.TavernShares);
         Assert.Equal(tavernCash, paid.TavernSilver);
-        Assert.Equal(coins, report.TreasureSilver);
+        Assert.Equal(coins + jewels, report.TreasureSilver);
         Assert.Equal(book, view.CommonProperty.Sum(item => item.SilverValue));
+        Assert.Equal(0, view.ResearchLibrarySilver);
+        if (book > 0)
+        {
+            var volume = Assert.Single(view.LibraryBooks);
+            Assert.Equal(new RecoveredLoot("folio", LootKind.Book, book), volume);
+            Assert.Equal(volume, Assert.Single(paid.CommonProperty));
+            Assert.DoesNotContain(view.Stock, item => item.Id == volume.Id);
+        }
+        else Assert.Empty(view.LibraryBooks);
         Assert.Equal(5, paid.Awards.Length);
         Assert.All(paid.Awards.Where(a => a.Id != "linkboy"), a =>
         {
@@ -127,6 +137,54 @@ public sealed class SettlementTests : IDisposable
         Assert.Equal(JsonSerializer.Serialize(view), JsonSerializer.Serialize(g.GetView()));
         for (int tick = 8; tick < 12; tick++) await g.CommitAsync(new Pass(tick));
         Assert.Equal(tavernCash - 8, g.GetView().TreasurySilver);
+    }
+
+    [Fact]
+    public async Task LateCarrierReservesOnlyBooksAndKeepsResearchCreditSeparateFromTheirTreasureValue()
+    {
+        var g = AtReturn(60, 0, false, split: true, otherLoot:
+            [new("cup", LootKind.Other, 90), new("sword", LootKind.Equipment, 50),
+             new("volume", LootKind.Book, 100) { LibraryCreditSilver = 30 }, new("notes", LootKind.Book, 0)]);
+        var first = (await g.CommitAsync(new Pass(7))).View;
+        Assert.Empty(first.LibraryBooks);
+        Assert.Empty(first.CommonProperty);
+        g = GameSession.Load(Save);
+        var view = (await g.CommitAsync(new Pass(8))).View;
+        var receipt = view.Library.Single().Reports.Last().Settlement;
+        var carrier = receipt.Awards.Single();
+        Assert.Equal((300, 15, 45), (carrier.TreasureXp, carrier.Silver, receipt.TavernSilver));
+        Assert.Equal(new[] { "cup", "sword", "volume", "notes" }, view.CommonProperty.Select(i => i.Id));
+        Assert.Equal(new[] { "volume", "notes" }, view.LibraryBooks.Select(i => i.Id));
+        Assert.Equal(30, view.ResearchLibrarySilver);
+        Assert.Null(view.LibraryBooks.Single(i => i.Id == "notes").LibraryCreditSilver);
+        Assert.Equal(JsonSerializer.Serialize(view), JsonSerializer.Serialize(GameSession.Load(Save).GetView()));
+    }
+
+    [Theory]
+    [InlineData(5, "wizard-research-1")]
+    [InlineData(6, "autonomous-research-1")]
+    public async Task OlderSavesKeepEarnedLibraryCreditAndReserveNewArrivalsWithoutAssumingAValue(int version, string rules)
+    {
+        var g = AtReturn(0, 100, false);
+        await g.CommitAsync(new Pass(7));
+        g = AtReturn(0, 0, false, priorState: ReadSavedState(), otherLoot: [new("second", LootKind.Book, 80)]);
+        var json = JsonNode.Parse(File.ReadAllText(Save))!;
+        json["save_version"] = version;
+        json["rules_version"] = rules;
+        File.WriteAllText(Save, json.ToJsonString());
+
+        g = GameSession.Load(Save);
+        var previous = g.GetView();
+        Assert.Equal(100, previous.ResearchLibrarySilver);
+        Assert.Equal(100, Assert.Single(previous.LibraryBooks).LibraryCreditSilver);
+        Assert.Equal(25, previous.Roster.Single(h => h.Person.Id == "fighter").Experience);
+
+        await g.CommitAsync(new Pass(11));
+        var reloaded = GameSession.Load(Save).GetView();
+        Assert.Equal(100, reloaded.ResearchLibrarySilver);
+        Assert.Null(reloaded.LibraryBooks.Single(b => b.Id == "second").LibraryCreditSilver);
+        Assert.Equal(2, reloaded.LibraryBooks.Length);
+        Assert.Equal(45, reloaded.Roster.Single(h => h.Person.Id == "fighter").Experience);
     }
 
     [Fact]

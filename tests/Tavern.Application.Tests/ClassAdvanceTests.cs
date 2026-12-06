@@ -33,7 +33,7 @@ public sealed class ClassAdvanceTests : IDisposable
 
     // Dispatch normally, then supply a controlled final travel watch, haul, and
     // expedition RNG. Settlement still runs through the public Pass boundary.
-    private async Task<GameSession> Homeward(GameSession game, string id, int haul, ulong random, Condition? injury = null, int book = 0)
+    private async Task<GameSession> Homeward(GameSession game, string id, int haul, ulong random, Condition? injury = null, int book = 0, int? libraryCredit = null)
     {
         int tick = game.GetView().Time.Tick;
         var dispatched = await game.CommitAsync(new Dispatch(tick, new PartyDraft([id], [])));
@@ -45,7 +45,7 @@ public sealed class ClassAdvanceTests : IDisposable
         var group = trip.Main!;
         var member = group.Members.Single();
         var loot = member.Loot.Add(new($"coins-{tick}", LootKind.Coins, haul));
-        if (book > 0) loot = loot.Add(new($"book-{tick}", LootKind.Book, book));
+        if (book > 0) loot = loot.Add(new($"book-{tick}", LootKind.Book, book) { LibraryCreditSilver = libraryCredit });
         group = group with { Activity = Activity.HomewardRoad, WatchesLeft = 1,
             Members = [member with { Health = injury ?? member.Health, Loot = loot }] };
         state = state with { Expeditions = state.Expeditions.SetItem(state.Expeditions.Length - 1,
@@ -102,21 +102,22 @@ public sealed class ClassAdvanceTests : IDisposable
     }
 
     [Theory]
-    [InlineData(900, 100, 6520, 7, true)]
-    [InlineData(900, 100, 400, 6, false)]
-    [InlineData(1000, 0, 127, 8, true)]
-    [InlineData(999, 0, 1212, 7, false)]
-    [InlineData(0, 0, 834, 14, false)]
-    [InlineData(0, 0, 6520, 15, true)]
+    [InlineData(900, 100, 100, 6520, 7, true)]
+    [InlineData(900, 100, null, 6520, 15, true)]
+    [InlineData(900, 100, 100, 400, 6, false)]
+    [InlineData(1000, 0, null, 127, 8, true)]
+    [InlineData(999, 0, null, 1212, 7, false)]
+    [InlineData(0, 0, null, 834, 14, false)]
+    [InlineData(0, 0, null, 6520, 15, true)]
     public async Task WizardResearchResolvesAtTheEndOfHerOwnCommitment(
-        int startingLibrary, int recoveredBook, int seed, int days, bool learns)
+        int startingLibrary, int recoveredBook, int? libraryCredit, int seed, int days, bool learns)
     {
         // Each campaign gives a private total of 8. The separate planning stream
         // selects the commitment. Seed 6520 runs both examples with the same Wizard.
         var game = await Recruit("scholar", startingLibrary == 0 ? null : new(startingLibrary), seed: (ulong)seed);
         var originalBook = game.GetView().Roster.Single().Person.Spellbook;
         Assert.Equal(2, originalBook.Distinct().Count());
-        game = await Homeward(game, "scholar", 2250 - recoveredBook, 5, book: recoveredBook);
+        game = await Homeward(game, "scholar", 2250 - recoveredBook, 5, book: recoveredBook, libraryCredit: libraryCredit);
         var arrival = (await game.CommitAsync(new Pass(2))).View;
         string subject = arrival.Library.Single().Reports.Single().Settlement.Awards.Single().ResearchSubject!;
         var scholar = arrival.Roster.Single();
@@ -124,9 +125,9 @@ public sealed class ClassAdvanceTests : IDisposable
         Assert.Equal((subject, days, 3, ResearchStatus.InProgress), (period.Subject, period.CommittedDays, period.StartTick, period.Status));
         Assert.DoesNotContain(subject, originalBook);
         Assert.Equal(originalBook.ToArray(), scholar.Person.Spellbook.ToArray());
-        Assert.Equal(startingLibrary + recoveredBook, arrival.ResearchLibrarySilver);
+        Assert.Equal(startingLibrary + libraryCredit.GetValueOrDefault(), arrival.ResearchLibrarySilver);
         var savedAttempt = JsonNode.Parse(File.ReadAllText(Save))!["state"]!["research"]![0]!;
-        Assert.Equal(startingLibrary + recoveredBook >= 1000 ? 7 : 15, savedAttempt["required_days"]!.GetValue<int>());
+        Assert.Equal(arrival.ResearchLibrarySilver >= 1000 ? 7 : 15, savedAttempt["required_days"]!.GetValue<int>());
         Assert.DoesNotContain("RequiredDays", JsonSerializer.Serialize(arrival), StringComparison.OrdinalIgnoreCase);
         int end = 3 + days * 4;
         for (int tick = 3; tick < end - 1; tick++)
@@ -166,7 +167,7 @@ public sealed class ClassAdvanceTests : IDisposable
     public async Task WizardStartsHerUnknownSubjectWithTheRecoveredLibrary(int tripSeed, string expected)
     {
         var game = await Recruit("scholar", seed: 4);
-        game = await Homeward(game, "scholar", 1250, (ulong)tripSeed, book: 1000);
+        game = await Homeward(game, "scholar", 1250, (ulong)tripSeed, book: 1000, libraryCredit: 1000);
         var arrival = (await game.CommitAsync(new Pass(2))).View;
         Assert.Equal(expected, arrival.Library.Single().Reports.Single().Settlement.Awards.Single().ResearchSubject);
         var scholar = arrival.Roster.Single();
@@ -255,7 +256,7 @@ public sealed class ClassAdvanceTests : IDisposable
         game = GameSession.Load(Save);
         Assert.Equal(JsonSerializer.Serialize(arrival.View), JsonSerializer.Serialize(game.GetView()));
         await game.CommitAsync(new Pass(3));
-        Assert.Equal(6, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
+        Assert.Equal(7, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
     }
 
     [Fact]

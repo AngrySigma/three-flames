@@ -51,7 +51,7 @@ At tick 5 the party has escaped the wolf and reached the surface. To replay from
 
 With seed `164` and the same inputs, the archer's main report arrives at tick 7. The fighter's side report arrives at tick 9 and reveals the old kiln. Town inspection during travel exposes the departure roster and orders. Discoveries and conditions reach town with their witnesses.
 
-These courses use fixture applicants, a two-watch safe road, a small quarry and one wolf guarding its den. Supply use, encounter values and decision weights are fixture parameters. Version 6 saves preserve the Wizard’s autonomous commitments and private research rolls. Versions 1–5 remain readable, including their original hires, awards and research periods. The tavern research library combines the scenario’s opening collection with the books already recovered.
+These courses use fixture applicants, a two-watch safe road, a small quarry and one wolf guarding its den. Supply use, encounter values and decision weights are fixture parameters. The tavern divides recovered coins and jewels and keeps all other loot as common property. Returned books appear in `GetView().LibraryBooks`. A qualifying book earns treasure XP at its silver value. Its optional `LibraryCreditSilver` records a separately supplied research value. Version 7 saves preserve that distinction. Versions 1–6 remain readable, including library credit earned before the upgrade.
 
 ### Settlement on return
 

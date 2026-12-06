@@ -32,6 +32,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     ImmutableArray<HireView> Roster, ImmutableArray<Item> Stock, RecruitmentPhase Recruitment,
     ImmutableArray<LibraryEntry> Library, ImmutableArray<string> KnownLocations)
 {
+    public ImmutableArray<RecoveredLoot> LibraryBooks { get; init; } = [];
     public long ResearchLibrarySilver { get; init; }
     public long TreasurySilver { get; init; }
     public ImmutableArray<RecoveredLoot> CommonProperty { get; init; } = [];
@@ -118,6 +119,7 @@ public sealed class GameSession
             current.TownStock(), current.Search, library, known)
         {
             TreasurySilver = current.TreasurySilver(),
+            LibraryBooks = current.LibraryBooks().ToImmutableArray(),
             ResearchLibrarySilver = current.ResearchLibrarySilver(),
             CommonProperty = current.Settlements().SelectMany(s => s.CommonProperty).ToImmutableArray()
         };
