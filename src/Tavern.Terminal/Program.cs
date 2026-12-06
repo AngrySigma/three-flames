@@ -218,7 +218,15 @@ internal static class Program
 
                 var receipt = report.Settlement;
                 Console.WriteLine($"Settlement for departure tick {entry.DepartureTick}, return {date} — {branch}");
-                Console.WriteLine($"  Returned — {string.Join(", ", report.Returned.Select(m => MemberLabel(view, m.Id)))}");
+                foreach (var member in report.Returned)
+                {
+                    var health = member.Health;
+                    string mobility = health.Mobile ? "" : ", unable to walk";
+                    string treatment = health.NeedsTreatment ? ", needs treatment" : "";
+                    Console.WriteLine($"  Returned — {MemberLabel(view, member.Id)} — {health.Wounds}/{health.MaxWounds} Wounds, {health.Stamina}/{health.MaxStamina} Stamina{mobility}{treatment}");
+                }
+                if (!report.Missing.IsEmpty)
+                    Console.WriteLine($"  Missing at return — {string.Join(", ", report.Missing.Select(id => MemberLabel(view, id)))}");
                 ShowObservations(report, view);
                 foreach (var award in receipt.Awards)
                 {
@@ -262,6 +270,8 @@ internal static class Program
                 "FoundOldKiln" => "found the old kiln",
                 "RejoinedRoad" => "rejoined the road",
                 "FledAtRoundStart" or "PartyFlightAtRoundStart" => "fled at the start of the round",
+                "CoordinatedBreakaway" => "made a coordinated breakaway",
+                "RejoinedFugitives" => "rejoined the other fugitives",
                 "PickedUpCasualty" => "picked up a casualty",
                 "RunningPace" => "ran",
                 "RanThrough" => "ran through the gallery",
@@ -291,6 +301,8 @@ internal static class Program
                 "WolfBroke" => "saw the wolf break and flee",
                 "WolfAmbush" => "was ambushed by a wolf",
                 "WolfBite" => "was bitten by the wolf",
+                "WolfWounded" => "wounded the wolf",
+                "WolfSlain" => "killed the wolf",
                 "BiteAvoided" => "avoided the wolf's bite",
                 "Entered" => "entered the quarry",
                 "ReachedFork" => "reached the fork",
