@@ -31,6 +31,8 @@ When a group returns, the terminal shows its settlement receipt. Choose **7. Rea
 
 For a recovered magic sword, the receipt shows the witnessed packing or equipping decisions and the blade's contribution to treasure XP. Choose **3. Prepare party** and select the returned blade by its item ID to include it in a later party draft.
 
+Select **Shield** in the same packing menu to assign it to a carrier. On return from the quarry patrol encounter, the receipt shows any advance warning, gear changes, the withdrawal and the party's gear choices after breaking contact, in the order the party witnessed them.
+
 ## Headless expedition
 
 The [application regressions](tests/Tavern.Application.Tests/ExpeditionSessionTests.cs) exercise both courses. Start in an empty town, bargain with two applicants during one search, then dispatch with orders to bring everyone back.

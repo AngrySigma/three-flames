@@ -187,7 +187,7 @@ internal static class Program
                 if (arrival != null && (report.ReturnTick != arrival.ReturnedAt.Tick || report.SideReport != arrival.SideReport)) continue;
                 shown = true;
                 Console.WriteLine($"Settlement for departure tick {entry.DepartureTick}, return tick {report.ReturnTick}");
-                ShowSwordObservations(report, view);
+                ShowEncounterObservations(report, view);
                 foreach (var award in receipt.Awards)
                 {
                     var name = view.Roster.FirstOrDefault(h => h.Person.Id == award.Id)?.Person.Name ?? award.Id;
@@ -204,12 +204,24 @@ internal static class Program
         return shown;
     }
 
-    private static void ShowSwordObservations(ReturnReport report, TavernView view)
+    private static void ShowEncounterObservations(ReturnReport report, TavernView view)
     {
         foreach (var observation in report.Log)
         {
             string? action = observation.Action switch
             {
+                "HeardArchersAhead" => "heard archers ahead",
+                "HeardMeleePatrolAhead" => "heard a melee patrol ahead",
+                "ReadiedShield" => "readied the shield",
+                "KeptShieldReadied" => "kept the shield ready",
+                "PackedShield" => "packed the shield",
+                "KeptShieldPacked" => "kept the shield packed",
+                "SawGoblinBows" => "saw goblins carrying bows",
+                "SawGoblinSpears" => "saw goblins carrying spears",
+                "WithdrewBehindShield" => "withdrew behind the shield",
+                "WithdrewBehindStone" => "withdrew behind stone",
+                "BrokeContact" => "broke contact",
+                "FoundSword" => "found a sword",
                 "PackedFoundSword" => "packed the newly found sword",
                 "EquippedFoundSword" => "equipped the newly found sword",
                 "RepackedSword" => "repacked the sword",
@@ -218,8 +230,11 @@ internal static class Program
                 _ => null
             };
             if (action == null) continue;
-            var actor = view.Roster.FirstOrDefault(h => h.Person.Id == observation.Actor)?.Person.Name ?? observation.Actor;
-            Console.WriteLine($"  Tick {observation.Tick} — {actor} {action} ({observation.Subject}).");
+            string actor = observation.Actor is string id
+                ? view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ?? id
+                : "The party";
+            string subject = observation.Subject is string item ? $" ({item})" : "";
+            Console.WriteLine($"  Tick {observation.Tick} — {actor} {action}{subject}.");
         }
     }
 
