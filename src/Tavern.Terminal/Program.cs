@@ -22,8 +22,8 @@ internal static class Program
         {
             var view = game.GetView();
             Console.WriteLine($"\nDay {view.Time.DayIndex + 1} / {view.Time.Watch} (tick {view.Time.Tick})");
-            Console.WriteLine("1. Inspect town\n2. Search and bargain (one watch)\n3. Prepare party\n4. Pass one watch\n5. Save town to file\n6. Load town from file\n0. Quit");
-            var choice = ReadChoice(6);
+            Console.WriteLine("1. Inspect town\n2. Search and bargain (one watch)\n3. Prepare party\n4. Pass one watch\n5. Save town to file\n6. Load town from file\n7. Read settlement receipts\n0. Quit");
+            var choice = ReadChoice(7);
             try
             {
                 switch (choice)
@@ -59,6 +59,9 @@ internal static class Program
                             draft = new([], []);
                             Console.WriteLine("Town loaded. Committed watches will autosave to this file.");
                         }
+                        break;
+                    case 7:
+                        if (!ShowReceipts(view)) Console.WriteLine("No settlement receipts yet.");
                         break;
                     default:
                         return;
@@ -108,9 +111,11 @@ internal static class Program
         string description = $"{person.Name} — level {person.Level} {person.Class}, {person.Role}, equipped with {Items(person.Equipped)}";
         if (person.SkillIncreases.IsEmpty) return description;
 
-        var increases = person.SkillIncreases.Select(pair => $"{SkillName(pair.Key)} +{pair.Value}");
-        return $"{description}. Skill increases — {string.Join(", ", increases)}";
+        return $"{description}. {DescribeIncreases(person.SkillIncreases)}";
     }
+
+    private static string DescribeIncreases(ImmutableSortedDictionary<SpecialistSkill, int> increases) =>
+        "Skill increases — " + string.Join(", ", increases.Select(pair => $"{SkillName(pair.Key)} +{pair.Value}"));
 
     private static string Describe(ApplicantView applicant) =>
         Describe(applicant.Person) + (applicant.LastRefusedTerms is { } terms ? $" (refused {terms})" : "");
@@ -127,6 +132,8 @@ internal static class Program
         foreach (var hire in view.Roster)
         {
             Console.WriteLine($"  {Describe(hire.Person)} ({hire.AgreedTerms} terms, {hire.Status})");
+            if (hire.Pay.DailyWageSilver > 0)
+                Console.WriteLine($"    Daily wage — {hire.Pay.DailyWageSilver} silver. Wages paid — {hire.WagesPaid} silver.");
             if (!hire.Person.Spellbook.IsEmpty)
                 Console.WriteLine($"    Spells in book — {string.Join(", ", hire.Person.Spellbook)}");
             foreach (var subject in grants[hire.Person.Id])
@@ -146,7 +153,51 @@ internal static class Program
             }
         }
         Console.WriteLine($"Town supplies — {Items(view.Stock)}");
+        Console.WriteLine($"Treasury after payroll — {view.TreasurySilver} silver");
+        ShowProperty("Common property", view.CommonProperty);
+        ShowProperty("Library catalogue", view.LibraryBooks);
         Console.WriteLine($"Research library value — {view.ResearchLibrarySilver} silver");
+    }
+
+    private static void ShowProperty(string heading, ImmutableArray<RecoveredLoot> items)
+    {
+        Console.WriteLine($"{heading} ({items.Length})");
+        foreach (var item in items)
+        {
+            string credit = "";
+            if (item.Kind == LootKind.Book)
+                credit = item.LibraryCreditSilver is int amount ? $", library credit {amount} silver" : ", library credit unassigned";
+            Console.WriteLine($"  {item.Id} ({item.Kind}) — treasure value {item.SilverValue} silver{credit}");
+        }
+    }
+
+    private static bool ShowReceipts(TavernView view, ArrivalNotice? arrival = null)
+    {
+        bool shown = false;
+        foreach (var entry in view.Library)
+        {
+            if (arrival != null && entry.DepartureTick != arrival.DepartureTick) continue;
+            foreach (var report in entry.Reports)
+            {
+                var receipt = report.Settlement;
+                if (receipt.Awards.IsEmpty) continue;
+                if (arrival != null && (report.ReturnTick != arrival.ReturnedAt.Tick || report.SideReport != arrival.SideReport)) continue;
+                shown = true;
+                Console.WriteLine($"Settlement for departure tick {entry.DepartureTick}, return tick {report.ReturnTick}");
+                foreach (var award in receipt.Awards)
+                {
+                    var name = view.Roster.FirstOrDefault(h => h.Person.Id == award.Id)?.Person.Name ?? award.Id;
+                    Console.WriteLine($"  {name} — {award.TreasureXp} treasure XP, {award.CombatXp} combat XP, {award.Silver} silver paid");
+                    if (!award.SkillIncreases.IsEmpty)
+                        Console.WriteLine($"    {DescribeIncreases(award.SkillIncreases)}");
+                    if (award.ResearchSubject is string subject)
+                        Console.WriteLine($"    Research subject granted — {subject}");
+                }
+                Console.WriteLine($"Tavern cash share — {receipt.TavernSilver} silver");
+                ShowProperty("Returned common property", receipt.CommonProperty);
+            }
+        }
+        return shown;
     }
 
     private static async Task Recruit(GameSession game)
@@ -201,6 +252,7 @@ internal static class Program
             TownOutcome.Hired => "Applicant hired.",
             _ => result.Error
         });
+        foreach (var arrival in result.Arrivals) ShowReceipts(result.View, arrival);
     }
 
     private static PartyDraft Prepare(GameSession game, TavernView view, PartyDraft draft)
