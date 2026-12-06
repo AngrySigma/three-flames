@@ -96,8 +96,21 @@ internal static class Program
     private static string Items(IEnumerable<Item> items) =>
         string.Join(", ", items.Select(item => item.Name).DefaultIfEmpty("none"));
 
-    private static string Describe(Adventurer person) =>
-        $"{person.Name} — level {person.Level} {person.Class}, {person.Role}, equipped with {Items(person.Equipped)}";
+    private static string SkillName(SpecialistSkill skill) => skill switch
+    {
+        SpecialistSkill.SneakAttack => "Sneak Attack",
+        SpecialistSkill.SleightOfHand => "Sleight of Hand",
+        _ => skill.ToString()
+    };
+
+    private static string Describe(Adventurer person)
+    {
+        string description = $"{person.Name} — level {person.Level} {person.Class}, {person.Role}, equipped with {Items(person.Equipped)}";
+        if (person.SkillIncreases.IsEmpty) return description;
+
+        var increases = person.SkillIncreases.Select(pair => $"{SkillName(pair.Key)} +{pair.Value}");
+        return $"{description}. Skill increases — {string.Join(", ", increases)}";
+    }
 
     private static string Describe(ApplicantView applicant) =>
         Describe(applicant.Person) + (applicant.LastRefusedTerms is { } terms ? $" (refused {terms})" : "");
