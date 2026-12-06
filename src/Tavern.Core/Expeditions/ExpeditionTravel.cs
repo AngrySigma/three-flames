@@ -8,15 +8,15 @@ namespace Tavern.Core.Expeditions;
 
 internal static class ExpeditionTravel
 {
-    internal static Expedition Advance(Expedition trip, TownState opening)
+    internal static Expedition Advance(Expedition trip, TownState opening, Func<string, bool> tryRecover)
     {
         int tick = checked(opening.Tick + 1);
         var dice = new Dice(trip.RandomState);
         // Only groups present at the opening get a watch. A newly separated
         // witness starts their own surface travel on the following watch.
         var existingFugitive = trip.Fugitive;
-        if (trip.Main is { } main) trip = Step(trip, main, false, tick, opening, ref dice);
-        if (existingFugitive != null) trip = Step(trip, existingFugitive, true, tick, opening, ref dice);
+        if (trip.Main is { } main) trip = Step(trip, main, false, tick, opening, tryRecover, ref dice);
+        if (existingFugitive != null) trip = Step(trip, existingFugitive, true, tick, opening, tryRecover, ref dice);
         if (tick - trip.Entry.DepartureTick + 1 >= 28)
         {
             var absent = new[] { trip.Main, trip.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members).ToArray();
@@ -26,7 +26,7 @@ internal static class ExpeditionTravel
         return trip with { RandomState = dice.State };
     }
 
-    private static Expedition Step(Expedition trip, TravelGroup group, bool side, int tick, TownState opening, ref Dice dice)
+    private static Expedition Step(Expedition trip, TravelGroup group, bool side, int tick, TownState opening, Func<string, bool> tryRecover, ref Dice dice)
     {
         if (group.Activity is Activity.EntranceRest or Activity.HomewardRoad)
         {
@@ -47,7 +47,8 @@ internal static class ExpeditionTravel
                         with { Activity = Activity.Delve, WatchesLeft = 1 };
                 break;
             case Activity.Delve:
-                return QuarryDelve.Resolve(trip, tick, opening, ref dice);
+                group = QuarryDelve.Resolve(group, tick, opening, tryRecover, ref trip, ref dice);
+                break;
             case Activity.EntranceRest:
                 group = group.Observe(tick, "Rested", group.SurfaceExit);
                 if (group.Members.Any(m => m.Supplies.Contains("rations")))

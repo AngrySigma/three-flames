@@ -265,6 +265,67 @@ public sealed class SettlementTests : IDisposable
         Assert.Empty(last.CreditedFights);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ASeparatedFinderCanRecoverOnlyAnUnclaimedChest(bool companionsCarriedChest)
+    {
+        const string chest = "quarry-coin-hoard";
+        const string greta = "fighter";
+        AtReturn(0, 0, false, split: true);
+        var state = ReadSavedState();
+        var trip = state.Expeditions.Single();
+        var companions = trip.Main!.Members.Where(m => m.Id != "linkboy").ToImmutableArray();
+        var side = trip.Fugitive!;
+        var sighting = new Observation(6, "FoundChest", "quarry-fork",
+            companionsCarriedChest ? greta : companions[0].Id, Subject: chest);
+        var main = trip.Main with { Log = [sighting] };
+        if (companionsCarriedChest)
+        {
+            var carrier = companions[0] with { Loot = [new(chest, LootKind.Coins, 140)] };
+            main = main with { Members = companions.SetItem(0, carrier), WatchesLeft = 4 };
+            side = side with { Log = [sighting] };
+        }
+        else
+        {
+            main = main with { Activity = Activity.Stranded, WatchesLeft = 0, Members = [],
+                Log = [sighting, .. companions.Select(m => new Observation(7, "Died", "quarry-fork", m.Id))] };
+        }
+        trip = trip with { Entry = trip.Entry with { Roster = [greta, .. companions.Select(m => m.Id)] },
+            Main = main, Fugitive = side with { Activity = Activity.Delve, WatchesLeft = 1 }, RandomState = 0 };
+        var file = JsonNode.Parse(File.ReadAllText(Save))!;
+        file["state"] = JsonSerializer.SerializeToNode(state with { Expeditions = [trip] },
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower });
+        File.WriteAllText(Save, file.ToJsonString());
+
+        for (int tick = 7; tick < 10; tick++)
+        {
+            var step = await GameSession.Load(Save).CommitAsync(new Pass(tick));
+            Assert.True(step.Committed);
+            if (tick < 9) Assert.Empty(step.View.Library.Single().Reports);
+        }
+        var returned = GameSession.Load(Save).GetView();
+        var report = Assert.Single(returned.Library.Single().Reports);
+        Assert.True(report.SideReport);
+        Assert.Equal(greta, Assert.Single(report.Returned).Id);
+        Assert.Equal(companionsCarriedChest, report.Log.Contains(sighting));
+        Assert.Equal(!companionsCarriedChest, report.Log.Any(o => o.Action == "RecoveredHoard" && o.Actor == greta));
+        Assert.Equal(companionsCarriedChest ? 0 : 140, Assert.Single(report.Settlement.Awards).TreasureXp);
+        Assert.All(returned.Roster.Where(h => h.Person.Id != greta), h => Assert.Equal(0, h.Experience));
+
+        if (companionsCarriedChest)
+        {
+            var final = (await GameSession.Load(Save).CommitAsync(new Pass(10))).View;
+            var receipts = final.Library.Single().Reports;
+            Assert.Equal(2, receipts.Length);
+            Assert.Equal(0, receipts[0].Settlement.Awards.Single().TreasureXp);
+            Assert.Equal(new[] { 46, 47, 47 }, receipts[1].Settlement.Awards.Select(a => a.TreasureXp).Order());
+            Assert.DoesNotContain(receipts[1].Settlement.Awards, a => a.Id == greta);
+            Assert.Equal(returned.Roster.Single(h => h.Person.Id == greta).Experience,
+                final.Roster.Single(h => h.Person.Id == greta).Experience);
+        }
+    }
+
     [Fact]
     public async Task JournalIsNotAVictoryAndFractionalSharesConserveTheHaul()
     {

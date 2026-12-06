@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Collections.Immutable;
 using Tavern.Core.Town;
 using Tavern.Core.Expeditions;
@@ -21,11 +24,22 @@ public sealed class CompletedWatch
     {
         openingTick = opening.Tick;
         var changes = ImmutableArray.CreateBuilder<(int, Expedition)>();
+        HashSet<string>? recovered = null;
+        // Discoveries remain available until someone takes the item. All groups
+        // advancing this watch claim against the same physical inventory.
+        bool TryRecover(string id)
+        {
+            recovered ??= opening.Expeditions.SelectMany(e => e.Entry.Reports.SelectMany(r => r.Returned)
+                    .Concat(new[] { e.Main, e.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members)))
+                .SelectMany(m => m.Loot).Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+            return recovered.Add(id);
+        }
+
         for (int i = 0; i < opening.Expeditions.Length; i++)
         {
             var trip = opening.Expeditions[i];
             if (trip.Main != null || trip.Fugitive != null)
-                changes.Add((i, ExpeditionTravel.Advance(trip, opening)));
+                changes.Add((i, ExpeditionTravel.Advance(trip, opening, TryRecover)));
         }
         updates = changes.ToImmutable();
     }
