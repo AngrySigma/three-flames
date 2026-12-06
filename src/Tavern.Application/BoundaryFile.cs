@@ -12,8 +12,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 14;
-    private const string Rules = "weighted-decisions-1", Content = "quarry-fixtures-8";
+    private const int Version = 15;
+    private const string Rules = "action-requests-1", Content = "quarry-fixtures-8";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -51,8 +51,9 @@ internal static class BoundaryFile
         bool journalsV11 = save is { SaveVersion: 11, RulesVersion: "journal-recovery-1", ContentVersion: "quarry-fixtures-7" };
         bool researchV12 = save is { SaveVersion: 12, RulesVersion: "research-funding-1", ContentVersion: "quarry-fixtures-7" };
         bool holyWaterV13 = save is { SaveVersion: 13, RulesVersion: "holy-water-1", ContentVersion: Content };
+        bool decisionsV14 = save is { SaveVersion: 14, RulesVersion: "weighted-decisions-1", ContentVersion: Content };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
             !Enum.IsDefined(save.State.QuarrySword.Risk) ||

@@ -28,6 +28,13 @@ public sealed class EncounterEquipmentTests : IDisposable
         Assert.Equal(after == null ? [opening, "BrokeContact"] : new[] { opening, "BrokeContact", after }, aftermath);
         Assert.DoesNotContain(report.Log.Take(sight), o => o.Subject == "shield");
         Assert.Equal(100, report.Settlement.Awards.Single().TreasureXp);
+        var saved = GameSession.Load(Path.Combine(directory.FullName, "copy.json"));
+        var shield = Assert.Single(saved.GetDeveloperDecisions(2), d => d.Context == "ShieldReadiness").Selection;
+        var ready = shield.EligibleActions.Single(a => a.Id == "Ready");
+        Assert.Equal(new[] { "quarry-patrol" }, ready.Contributions.Single(c => c.Source == "VisibleBows").Match!.Sources);
+        Assert.Equal(new[] { "shield" }, shield.EligibleActions.SelectMany(a => a.Contributions)
+            .Single(c => c.Source == "CurrentEquipment").Match!.Sources);
+        Assert.True(shield.IsValidReplay());
     }
 
     [Theory]
@@ -68,6 +75,28 @@ public sealed class EncounterEquipmentTests : IDisposable
         Assert.Equal(("quarry-magic-sword", treasureXp == 0), (sword.Id, sword.UsedDuringRecovery));
         Assert.Null(report.Returned.Single().ReadiedSwordId);
         Assert.Equal(treasureXp, report.Settlement.Awards.Single().TreasureXp);
+    }
+
+    [Fact]
+    public async Task EarlierSavedShieldDecisionsKeepTheirOriginalSourceAfterUpgrade()
+    {
+        await Run(6, new(GoblinWeapons.Bows, AdvanceWarning: true));
+        string path = Path.Combine(directory.FullName, "copy.json");
+        var old = JsonNode.Parse(File.ReadAllText(path))!;
+        old["save_version"] = 14;
+        old["rules_version"] = "weighted-decisions-1";
+        foreach (var decision in old["state"]!["expeditions"]![0]!["decisions"]!.AsArray())
+            foreach (var action in decision!["selection"]!["eligible_actions"]!.AsArray())
+                foreach (var contribution in action!["contributions"]!.AsArray())
+                    contribution!.AsObject().Remove("match");
+        File.WriteAllText(path, old.ToJsonString());
+
+        var session = GameSession.Load(path);
+        Assert.True((await session.CommitAsync(new Pass(7))).Committed);
+        var shield = GameSession.Load(path).GetDeveloperDecisions(2).First(d => d.Context == "ShieldReadiness").Selection;
+        Assert.Equal("VisibleBows", shield.Source);
+        Assert.True(shield.IsValidReplay());
+        Assert.All(shield.EligibleActions.SelectMany(a => a.Contributions), c => Assert.Null(c.Match));
     }
 
     [Fact]

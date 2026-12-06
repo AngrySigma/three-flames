@@ -11,11 +11,11 @@ public static class ShieldReadiness
     // extra weight to readying the shield at a genuine preparation opportunity.
     internal static ImmutableArray<WeightedAction> Actions(bool currentlyReadied, bool knownBows)
     {
-        var ready = ImmutableArray.CreateBuilder<ActionContribution>();
-        if (currentlyReadied) ready.Add(new("CurrentEquipment", 2));
-        if (knownBows) ready.Add(new("VisibleBows", 4));
-        return [new("Ready", 1, ready.ToImmutable()),
-            new("Pack", 1, currentlyReadied ? [] : [new("CurrentEquipment", 2)])];
+        var tags = new ActionTags([new(TownFixtures.Shield.Id, [currentlyReadied ? "readied" : "packed"]),
+            new("quarry-patrol", knownBows ? ["bows"] : [])]);
+        return [new("Ready", 1, [.. tags.With("readied").Once("CurrentEquipment", 2),
+                                 .. tags.With("bows").Once("VisibleBows", 4)]),
+            new("Pack", 1, tags.With("packed").Once("CurrentEquipment", 2))];
     }
 
     public static (int Ready, int Pack) Weights(bool currentlyReadied, bool knownBows)

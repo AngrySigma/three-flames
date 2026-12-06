@@ -1,10 +1,28 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Text.Json.Serialization;
 
 namespace Tavern.Core.Simulation;
 
-public sealed record ActionContribution(string Source, int Weight);
+public sealed record RequestMatch(string Request, ImmutableArray<string> Sources);
+
+public sealed record ActionContribution(string Source, int Weight)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RequestMatch? Match { get; init; }
+
+    internal bool IsValid()
+    {
+        if (string.IsNullOrWhiteSpace(Source) || Source == "Base") return false;
+        if (Match == null) return true;
+        var ids = Match.Sources;
+        if (string.IsNullOrWhiteSpace(Match.Request) || ids.IsDefaultOrEmpty || ids.Any(string.IsNullOrWhiteSpace))
+            return false;
+        return (Source == Match.Request || (ids.Length == 1 && ids[0] == Source)) &&
+            ids.SequenceEqual(ids.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
+    }
+}
 
 // Encounter code supplies eligible actions and their active sources in stable ticket order.
 public sealed record WeightedAction(string Id, int BaseWeight, ImmutableArray<ActionContribution> Contributions)
@@ -48,8 +66,8 @@ public sealed record WeightedDecision(ImmutableArray<WeightedAction> EligibleAct
 
     private static bool ValidActions(ImmutableArray<WeightedAction> actions) =>
         !actions.IsDefault && actions.All(a => a != null && !string.IsNullOrWhiteSpace(a.Id) && a.BaseWeight >= 0 &&
-            !a.Contributions.IsDefault && a.Contributions.All(c => c != null && !string.IsNullOrWhiteSpace(c.Source) &&
-                c.Source != "Base")) && actions.DistinctBy(a => a.Id).Count() == actions.Length;
+            !a.Contributions.IsDefault && a.Contributions.All(c => c != null && c.IsValid())) &&
+        actions.DistinctBy(a => a.Id).Count() == actions.Length;
 
     private static WeightedAction Locate(ImmutableArray<WeightedAction> actions, long roll, out long ticket)
     {
