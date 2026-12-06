@@ -25,6 +25,8 @@ internal sealed class FullScreenTown(GameSession game)
     private sealed record Control(Action Action, string Label, string? Unavailable = null);
     private sealed record Screen(string Heading, List<Choice> Choices, List<string> Details, List<Control> Controls);
 
+    private const int MinimumWidth = 25;
+    private const int MinimumHeight = 10;
     private static readonly Page[] tabs = [Page.Town, Page.Recruits, Page.Party, Page.Journal];
     private readonly Dictionary<Page, string> selections = [];
     private PartyDraft draft = new([], []);
@@ -65,8 +67,14 @@ internal sealed class FullScreenTown(GameSession game)
 
                 while (!Console.KeyAvailable && size == TerminalFrame.Size())
                     await Task.Delay(60, stop.Token);
-                if (!stop.IsCancellationRequested && Console.KeyAvailable)
-                    await HandleKey(Console.ReadKey(intercept: true), screen, view, listIndex);
+                if (stop.IsCancellationRequested || !Console.KeyAvailable) continue;
+
+                var key = Console.ReadKey(intercept: true);
+                if (ControlsFit(size) && ControlsFit(TerminalFrame.Size()))
+                    await HandleKey(key, screen, view, listIndex);
+                else
+                    while (!stop.IsCancellationRequested && Console.KeyAvailable)
+                        Console.ReadKey(intercept: true);
             }
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
@@ -419,12 +427,15 @@ internal sealed class FullScreenTown(GameSession game)
         view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ??
         view.Applicants.FirstOrDefault(a => a.Person.Id == id)?.Person.Name ?? id;
 
+    private static bool ControlsFit((int Width, int Height) size) =>
+        size.Width >= MinimumWidth && size.Height >= MinimumHeight;
+
     private void Draw(TavernView view, Screen screen, (int Width, int Height) size, int listIndex)
     {
         var frame = new TerminalFrame(size.Width, size.Height);
-        if (size.Width < 25 || size.Height < 10)
+        if (!ControlsFit(size))
         {
-            frame.Add("Resize to 25 × 10 or larger.");
+            frame.Add($"Resize to {MinimumWidth} × {MinimumHeight} or larger.");
             frame.Paint();
             return;
         }
