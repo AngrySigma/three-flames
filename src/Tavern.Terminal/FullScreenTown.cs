@@ -1,0 +1,478 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Tavern.Application;
+using Tavern.Core.Expeditions;
+using Tavern.Core.Town;
+
+namespace Tavern.Terminal;
+
+internal sealed class FullScreenTown(GameSession game)
+{
+    private enum Page { Town, Recruits, Party, Journal, Supplies, Review }
+    private enum Focus { Tabs, List, Actions }
+    private enum Action
+    {
+        Search, FinishSearch, OfferStandard, OfferImproved, Pass, Quit,
+        ToggleMember, MoveLater, ChooseSupplies, ReviewDispatch, ToggleSupply, Back, ConfirmDispatch
+    }
+
+    private sealed record Choice(string Id, string Label);
+    private sealed record Control(Action Action, string Label, string? Unavailable = null);
+    private sealed record Screen(string Heading, List<Choice> Choices, List<string> Details, List<Control> Controls);
+
+    private static readonly Page[] tabs = [Page.Town, Page.Recruits, Page.Party, Page.Journal];
+    private readonly Dictionary<Page, string> selections = [];
+    private PartyDraft draft = new([], []);
+    private Dispatch? reviewedDispatch;
+    private Page page = Page.Town;
+    private Focus focus = Focus.Actions;
+    private int actionIndex, detailOffset;
+    private string status = "";
+    private bool quit;
+
+    public async Task Run()
+    {
+        using var stop = new CancellationTokenSource();
+        void Cancel(object? sender, ConsoleCancelEventArgs args)
+        {
+            args.Cancel = true;
+            stop.Cancel();
+        }
+        Console.CancelKeyPress += Cancel;
+        Console.Write("\u001b[?1049h\u001b[?25l");
+        try
+        {
+            while (!quit && !stop.IsCancellationRequested)
+            {
+                var view = game.GetView();
+                var screen = BuildScreen(view);
+                var size = TerminalFrame.Size();
+                actionIndex = Math.Clamp(actionIndex, 0, Math.Max(0, screen.Controls.Count - 1));
+                if (focus == Focus.List && screen.Choices.Count == 0)
+                    focus = Focus.Actions;
+                if (focus == Focus.Actions && screen.Controls.Count == 0)
+                    focus = Focus.Tabs;
+
+                int listIndex = screen.Choices.FindIndex(choice => choice.Id == selections.GetValueOrDefault(page));
+                if (listIndex < 0 && screen.Choices.Count > 0) listIndex = 0;
+                if (listIndex >= 0) selections[page] = screen.Choices[listIndex].Id;
+                Draw(view, screen, size, listIndex);
+
+                while (!Console.KeyAvailable && size == TerminalFrame.Size())
+                    await Task.Delay(60, stop.Token);
+                if (!stop.IsCancellationRequested && Console.KeyAvailable)
+                    await HandleKey(Console.ReadKey(intercept: true), screen, view, listIndex);
+            }
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+        finally
+        {
+            Console.CancelKeyPress -= Cancel;
+            Console.Write("\u001b[0m\u001b[?25h\u001b[?1049l");
+        }
+    }
+
+    private Screen BuildScreen(TavernView view)
+    {
+        return page switch
+        {
+            Page.Town => Town(view),
+            Page.Recruits => Recruits(view),
+            Page.Journal => Journal(view),
+            _ => Party(view)
+        };
+    }
+
+    private Screen Town(TavernView view)
+    {
+        var details = new List<string> { "Hired roster" };
+        if (view.Roster.IsEmpty) details.Add("No hires yet.");
+        foreach (var hire in view.Roster)
+        {
+            string condition = hire.Condition is { } health ? $" — {Program.Health(health)}" : "";
+            string location = hire.Status == Whereabouts.InTown ? "In town" : hire.Status.ToString();
+            details.Add($"{hire.Person.Name} · {location}{condition}");
+            string pay = hire.Pay.DailyWageSilver > 0 ? $"{hire.Pay.DailyWageSilver} silver per day"
+                : hire.Pay.Shares == 1 ? "1 share" : $"{hire.Pay.Shares} shares";
+            details.Add($"  {hire.AgreedTerms} terms · {pay}");
+        }
+
+        details.Add("");
+        if (view.Recruitment == RecruitmentPhase.Bargaining)
+            details.Add($"Applicants available · {string.Join(", ", view.Applicants.Select(a => a.Person.Name).DefaultIfEmpty("none"))}");
+        var latest = view.Library.SelectMany(entry => entry.Reports
+            .Select(report => (entry.DepartureTick, Report: report)))
+            .OrderBy(x => x.Report.ReturnTick).LastOrDefault();
+        if (latest.Report is { } report)
+        {
+            string outcome = report.JournalDelivery != null
+                ? "journal delivered"
+                : $"{string.Join(", ", report.Returned.Select(member => Program.MemberLabel(view, member.Id)))} returned";
+            details.Add($"Latest report · departure {latest.DepartureTick}, tick {report.ReturnTick} · {outcome}");
+        }
+
+        var controls = new List<Control>
+        {
+            view.Recruitment == RecruitmentPhase.Bargaining
+                ? new(Action.FinishSearch, "Finish search · 1 watch")
+                : new(Action.Search, "Search for applicants · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick))),
+            new(Action.Pass, "Pass · 1 watch", game.Validate(new Pass(view.Time.Tick))),
+            new(Action.Quit, "Quit")
+        };
+        return new("Town", [], details, controls);
+    }
+
+    private Screen Recruits(TavernView view)
+    {
+        var choices = view.Applicants.Select(a => new Choice(a.Person.Id, a.Person.Name)).ToList();
+        var applicant = view.Applicants.FirstOrDefault(a => a.Person.Id == selections.GetValueOrDefault(page))
+            ?? view.Applicants.FirstOrDefault();
+        if (view.Recruitment != RecruitmentPhase.Bargaining)
+            return new("Recruits", choices, ["Search to invite applicants and open bargaining."],
+                [new(Action.Search, "Search for applicants · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick)))]);
+
+        var details = new List<string>();
+        var controls = new List<Control>();
+        if (applicant == null)
+            details.Add("No applicants left in this search.");
+        else
+        {
+            details.Add(Program.Describe(applicant.Person));
+            details.Add("");
+            details.Add("Standard · ordinary terms.");
+            details.Add("Improved · a better chance of acceptance.");
+            if (applicant.LastRefusedTerms is { } refused)
+                details.Add($"Last offer refused · {refused}");
+            controls.Add(new(Action.OfferStandard, "Offer Standard",
+                game.Validate(new Offer(view.Time.Tick, applicant.Person.Id, OfferTerms.Standard))));
+            controls.Add(new(Action.OfferImproved, "Offer Improved",
+                game.Validate(new Offer(view.Time.Tick, applicant.Person.Id, OfferTerms.Improved))));
+        }
+
+        controls.Add(new(Action.FinishSearch, "Finish search · 1 watch",
+            game.Validate(new FinishRecruitment(view.Time.Tick))));
+        return new("Recruits", choices, details, controls);
+    }
+
+    private Screen Party(TavernView view)
+    {
+        var preview = game.PreviewParty(draft);
+        var available = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition is { Mobile: true })
+            .OrderBy(h => h.Person.Role).ToList();
+        var details = new List<string>();
+        var choices = new List<Choice>();
+        var controls = new List<Control>();
+
+        if (page == Page.Review)
+            details.Add("The quarry · Bring everyone back · 1 watch");
+        if (preview.Party is { } party)
+            details.Add($"Party pace · {party.FeetPerTurn} feet per turn");
+        else if (preview.Error is { } error)
+            details.Add(error);
+
+        foreach (var warning in preview.ResearchInterruptions)
+        {
+            string wizard = view.Roster.First(h => h.Person.Id == warning.WizardId).Person.Name;
+            details.Add(Program.ResearchWarning(wizard, warning));
+        }
+
+        if (page == Page.Review)
+        {
+            AddFormation(details, preview.Party, includeEquipment: true);
+            controls.Add(new(Action.Back, "Back to draft"));
+            controls.Add(new(Action.ConfirmDispatch, "Confirm dispatch · 1 watch", game.Validate(reviewedDispatch!)));
+            return new("Review dispatch", choices, details, controls);
+        }
+
+        if (page == Page.Supplies)
+        {
+            choices.AddRange(view.Stock.Select(item => new Choice(item.Id,
+                $"[{(draft.SupplyIds.Contains(item.Id) ? "x" : " ")}] {item.Name}")));
+            AddFormation(details, preview.Party, includeEquipment: true);
+            if (choices.Count == 0) details.Add("No supplies in town stock.");
+            else controls.Add(new(Action.ToggleSupply, "Toggle supply"));
+            controls.Add(new(Action.Back, "Back to draft"));
+            return new("Choose supplies", choices, details, controls);
+        }
+
+        var positions = preview.Party?.Formation
+            .Select((carrier, index) => (carrier.Member.Id, Index: index + 1))
+            .ToDictionary(place => place.Id, place => place.Index) ?? [];
+        foreach (var hire in available.OrderBy(h => positions.GetValueOrDefault(h.Person.Id, int.MaxValue)))
+        {
+            string id = hire.Person.Id;
+            string marker = positions.TryGetValue(id, out int place)
+                ? $"{place}." : draft.MemberIds.Contains(id) ? "[x]" : "[ ]";
+            choices.Add(new(id, $"{marker} {hire.Person.Name}"));
+        }
+
+        var selected = available.FirstOrDefault(h => h.Person.Id == selections.GetValueOrDefault(page))
+            ?? available.FirstOrDefault(h => h.Person.Id == choices.FirstOrDefault()?.Id);
+        if (selected is { } member)
+        {
+            string id = member.Person.Id;
+            details.Add($"{member.Person.Name} · {member.Person.Role}");
+            details.Add($"Equipment · {Program.Items(member.Person.Equipped)}");
+            if (preview.Party?.Formation.FirstOrDefault(c => c.Member.Id == id) is { } carrier)
+                details.Add($"Carries {Program.Items(carrier.Supplies)} · load {carrier.LoadPoints}");
+            bool included = draft.MemberIds.Contains(id);
+            controls.Add(new(Action.ToggleMember, included ? "Remove member" : "Add member"));
+            if (included)
+                controls.Add(new(Action.MoveLater, "Move member later", LaterMember(view, id) == null
+                    ? "The member is last in their formation role." : null));
+        }
+        else
+            details.Add("No mobile hire is available in town.");
+
+        AddFormation(details, preview.Party, includeEquipment: false);
+        controls.Add(new(Action.ChooseSupplies, "Choose supplies"));
+        controls.Add(new(Action.ReviewDispatch, "Review dispatch", game.Validate(new Dispatch(view.Time.Tick, draft))));
+        return new("Party formation", choices, details, controls);
+    }
+
+    private static void AddFormation(List<string> details, PreparedParty? party, bool includeEquipment)
+    {
+        if (party == null) return;
+        details.Add("Formation · supplies by carrier");
+        for (int i = 0; i < party.Formation.Length; i++)
+        {
+            var carrier = party.Formation[i];
+            details.Add($"{i + 1}. {carrier.Member.Name} · load {carrier.LoadPoints} · carries {Program.Items(carrier.Supplies)}");
+            if (includeEquipment) details.Add($"   Equipment · {Program.Items(carrier.Member.Equipped)}");
+        }
+    }
+
+    private static Screen Journal(TavernView view)
+    {
+        using var output = new StringWriter();
+        return new("Expedition journal", [], Program.ShowLibrary(output, view)
+            ? output.ToString().TrimEnd().Split(Environment.NewLine).ToList()
+            : ["No expedition reports yet."], []);
+    }
+
+    private string? LaterMember(TavernView view, string id)
+    {
+        int position = draft.MemberIds.IndexOf(id);
+        if (position < 0) return null;
+        var role = view.Roster.First(h => h.Person.Id == id).Person.Role;
+        return draft.MemberIds.Skip(position + 1)
+            .FirstOrDefault(candidate => view.Roster.Any(h => h.Person.Id == candidate && h.Person.Role == role));
+    }
+
+    private async Task HandleKey(ConsoleKeyInfo key, Screen screen, TavernView view, int listIndex)
+    {
+        switch (key.Key)
+        {
+            case ConsoleKey.Escape:
+                if (page is Page.Supplies or Page.Review) Open(Page.Party, Focus.Actions);
+                else if (page != Page.Town) Open(Page.Town, Focus.Actions);
+                else focus = Focus.Tabs;
+                break;
+            case ConsoleKey.Tab:
+                ChangeFocus(screen, key.Modifiers.HasFlag(ConsoleModifiers.Shift) ? -1 : 1);
+                break;
+            case ConsoleKey.LeftArrow or ConsoleKey.RightArrow when focus == Focus.Tabs:
+                int tab = Array.IndexOf(tabs, CurrentTab);
+                Open(tabs[Step(tab, key.Key == ConsoleKey.RightArrow ? 1 : -1, tabs.Length)], Focus.Tabs);
+                break;
+            case ConsoleKey.UpArrow or ConsoleKey.DownArrow:
+                int step = key.Key == ConsoleKey.DownArrow ? 1 : -1;
+                if (focus == Focus.List)
+                {
+                    selections[page] = screen.Choices[Step(listIndex, step, screen.Choices.Count)].Id;
+                    actionIndex = detailOffset = 0;
+                }
+                else if (focus == Focus.Actions)
+                    actionIndex = Step(actionIndex, step, screen.Controls.Count);
+                else if (screen.Choices.Count == 0)
+                    detailOffset = Math.Max(0, detailOffset + step);
+                break;
+            case ConsoleKey.PageUp:
+                detailOffset = Math.Max(0, detailOffset - 5);
+                break;
+            case ConsoleKey.PageDown:
+                detailOffset += 5;
+                break;
+            case ConsoleKey.Enter:
+                if (focus == Focus.Actions)
+                    await Activate(screen.Controls[actionIndex], view);
+                else if (focus == Focus.List && page == Page.Party)
+                    draft = draft with { MemberIds = Program.Toggle(draft.MemberIds, selections[page]) };
+                else if (focus == Focus.List && page == Page.Supplies)
+                    draft = draft with { SupplyIds = Program.Toggle(draft.SupplyIds, selections[page]) };
+                else
+                    ChangeFocus(screen, 1);
+                break;
+        }
+    }
+
+    private static int Step(int index, int delta, int count) => (index + delta + count) % count;
+
+    private void ChangeFocus(Screen screen, int step)
+    {
+        do { focus = (Focus)Step((int)focus, step, 3); }
+        while ((focus == Focus.List && screen.Choices.Count == 0) ||
+               (focus == Focus.Actions && screen.Controls.Count == 0));
+    }
+
+    private Page CurrentTab => page is Page.Supplies or Page.Review ? Page.Party : page;
+
+    private void Open(Page next, Focus nextFocus)
+    {
+        page = next;
+        focus = nextFocus;
+        actionIndex = detailOffset = 0;
+    }
+
+    private async Task Activate(Control control, TavernView view)
+    {
+        if (control.Unavailable is { } reason)
+        {
+            status = reason;
+            return;
+        }
+
+        int tick = view.Time.Tick;
+        switch (control.Action)
+        {
+            case Action.Search:
+                if (await Commit(new StartRecruitment(tick))) Open(Page.Recruits, Focus.List);
+                break;
+            case Action.FinishSearch:
+                if (await Commit(new FinishRecruitment(tick))) Open(Page.Town, Focus.Actions);
+                break;
+            case Action.OfferStandard or Action.OfferImproved:
+                await Commit(new Offer(tick, selections[page],
+                    control.Action == Action.OfferStandard ? OfferTerms.Standard : OfferTerms.Improved));
+                break;
+            case Action.Pass:
+                await Commit(new Pass(tick));
+                break;
+            case Action.Quit:
+                quit = true;
+                break;
+            case Action.ToggleMember:
+                draft = draft with { MemberIds = Program.Toggle(draft.MemberIds, selections[page]) };
+                break;
+            case Action.MoveLater:
+                string id = selections[page];
+                string next = LaterMember(view, id)!;
+                int position = draft.MemberIds.IndexOf(id);
+                draft = draft with { MemberIds = draft.MemberIds.SetItem(position, next).SetItem(draft.MemberIds.IndexOf(next), id) };
+                break;
+            case Action.ToggleSupply:
+                draft = draft with { SupplyIds = Program.Toggle(draft.SupplyIds, selections[page]) };
+                break;
+            case Action.ChooseSupplies:
+                Open(Page.Supplies, Focus.List);
+                break;
+            case Action.ReviewDispatch:
+                reviewedDispatch = new Dispatch(tick, draft);
+                Open(Page.Review, Focus.Actions);
+                break;
+            case Action.Back:
+                Open(Page.Party, Focus.Actions);
+                break;
+            case Action.ConfirmDispatch:
+                if (await Commit(reviewedDispatch!))
+                {
+                    draft = new([], []);
+                    reviewedDispatch = null;
+                    Open(Page.Town, Focus.Actions);
+                }
+                break;
+        }
+    }
+
+    private async Task<bool> Commit(TownCommand command)
+    {
+        try
+        {
+            var result = await game.CommitAsync(command);
+            status = result.Outcome switch
+            {
+                TownOutcome.SearchStarted => "Applicants are ready. Finish the search to spend the watch.",
+                TownOutcome.SearchFinished => "Search finished. One watch passed.",
+                TownOutcome.Hired when command is Offer hire => $"{MemberName(result.View, hire.ApplicantId)} hired on {hire.Terms} terms.",
+                TownOutcome.Refused when command is Offer offer => $"{MemberName(result.View, offer.ApplicantId)} refused {offer.Terms} terms.",
+                TownOutcome.Passed => "One watch passed.",
+                TownOutcome.Dispatched => $"Party departed for the quarry at tick {result.View.Time.Tick}.",
+                _ => result.Error ?? ""
+            };
+            if (!result.Arrivals.IsEmpty)
+                status += " An expedition account arrived. Open Journal.";
+            return result.Committed;
+        }
+        catch (Exception ex) when (Program.IsFileError(ex))
+        {
+            status = "Could not write the town save. Check the path and permissions.";
+            return false;
+        }
+    }
+
+    private static string MemberName(TavernView view, string id) =>
+        view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ??
+        view.Applicants.FirstOrDefault(a => a.Person.Id == id)?.Person.Name ?? id;
+
+    private void Draw(TavernView view, Screen screen, (int Width, int Height) size, int listIndex)
+    {
+        var frame = new TerminalFrame(size.Width, size.Height);
+        if (size.Width < 25 || size.Height < 10)
+        {
+            frame.Add("Resize to 25 × 10 or larger.");
+            frame.Paint();
+            return;
+        }
+
+        frame.Add("THE THREE FLAMES · STERZING", TerminalFrame.Emphasis);
+        string time = $"Day {view.Time.DayIndex + 1} · {view.Time.Watch} · tick {view.Time.Tick}";
+        string funds = $"Treasury {view.TreasurySilver} silver";
+        if (time.Length + funds.Length + 4 <= frame.Width)
+            frame.Add(time.PadRight(frame.Width - funds.Length) + funds);
+        else
+        {
+            frame.Add(time);
+            frame.Add(funds);
+        }
+        string navigation = string.Join(" ", tabs.Select(tab => tab == CurrentTab ? $"[{tab}]" : tab.ToString()));
+        foreach (string line in TerminalFrame.Wrap([navigation], frame.Width))
+            frame.Add(line, focus == Focus.Tabs ? TerminalFrame.Selected : TerminalFrame.Emphasis);
+        string feedback = focus == Focus.Actions ? screen.Controls[actionIndex].Unavailable ?? status : status;
+        if (feedback.Length > 0 && size.Height >= 12)
+            foreach (string line in TerminalFrame.Wrap([feedback], frame.Width).Take(size.Height >= 16 ? 2 : 1))
+                frame.Add(line, TerminalFrame.Emphasis);
+
+        int actionRows = screen.Controls.Count == 0 ? 0
+            : Math.Min(screen.Controls.Count, Math.Max(1, (size.Height - frame.Count - 4) / 3));
+        int bodyRows = size.Height - frame.Count - actionRows - 3;
+        frame.Add(screen.Heading, TerminalFrame.Emphasis);
+        var list = screen.Choices.Select((choice, i) =>
+            $"{(i == listIndex ? "› " : "  ")}{choice.Label}").ToList();
+
+        detailOffset = frame.AddBody(list, listIndex, focus == Focus.List, screen.Details, detailOffset, bodyRows);
+        while (frame.Count < size.Height - actionRows - 2) frame.Add("");
+        frame.Add(new string('─', frame.Width), TerminalFrame.Dim);
+        if (screen.Controls.Count > 0)
+        {
+            var actions = screen.Controls.Select((action, i) =>
+                $"{(i == actionIndex ? "› " : "  ")}{action.Label}{(action.Unavailable != null ? " (unavailable)" : "")}").ToList();
+            int skip = TerminalFrame.VisibleStart(actionIndex, actions.Count, actionRows);
+            for (int i = skip; i < skip + actionRows; i++)
+                frame.Add(actions[i], focus == Focus.Actions && i == actionIndex ? TerminalFrame.Selected : "");
+        }
+
+        string help = focus switch
+        {
+            Focus.Tabs => "←/→ Tabs  Tab Next",
+            Focus.List => "↑/↓ Select  Enter  Tab",
+            _ => "↑/↓ Action  Enter  Tab"
+        };
+        frame.Add(help + (frame.Width >= 46 ? "    PgUp/PgDn Scroll    Esc Back" : "  Esc"), TerminalFrame.Dim);
+        frame.Paint();
+    }
+}

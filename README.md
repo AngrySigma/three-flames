@@ -20,7 +20,9 @@ The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exe
 
 ## Play the terminal town
 
-From the repository root, run `dotnet run --project src/Tavern.Terminal`. Enter one menu number per line. A new town opens on day 1, Morning, at tick 0.
+From the repository root, run `dotnet run --project src/Tavern.Terminal` in an interactive terminal. The game opens on Town. Use **Tab** to move between the tabs, list and actions. Use **Left/Right** on the tab bar, **Up/Down** to select, **Enter** to act and **Esc** to go back. Use **Page Up/Page Down** to scroll the details and journal. In Party, choose the members and supplies, then review the dispatch. The game assigns the carriers. Choose **Confirm dispatch** to send the party to the quarry and advance one watch.
+
+To enter one menu number per line, run `dotnet run --project src/Tavern.Terminal -- --numbered`. Redirected input also opens the numbered menu. A new town opens on day 1, Morning, at tick 0.
 
 1. Choose **2. Search and bargain**. Enter **1, 1, 1** to bargain with the fighter on standard terms. On the default seed the fighter refuses. Repeat **1, 1, 1** for another refusal.
 2. In the same search, enter **1, 1, 2** to hire the fighter on improved terms. The archer is now first on the applicant list. Enter **1, 1, 2** again to hire the archer. Choose **0. Finish the search**. All four offers took place at tick 0. Finishing advances to Afternoon, tick 1. Choose **1. Inspect town** to see both hires.

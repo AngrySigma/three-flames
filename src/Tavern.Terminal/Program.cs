@@ -14,9 +14,45 @@ namespace Tavern.Terminal;
 
 internal static class Program
 {
-    private static async Task Main()
+    private static async Task<int> Main(string[] args)
     {
         var game = GameSession.New();
+        bool numbered = false;
+        for (int i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--numbered":
+                    numbered = true;
+                    break;
+                case "--load" when i + 1 < args.Length:
+                    try { game = GameSession.Load(args[++i]); }
+                    catch (Exception ex) when (IsFileError(ex))
+                    {
+                        Console.Error.WriteLine("Could not load this town. Check the file and save version.");
+                        return 1;
+                    }
+                    break;
+                default:
+                    Console.Error.WriteLine("Usage: Tavern.Terminal [--numbered] [--load <town save>]");
+                    return 2;
+            }
+        }
+
+        if (numbered || Console.IsInputRedirected || Console.IsOutputRedirected ||
+            Environment.GetEnvironmentVariable("TERM") == "dumb")
+            await RunNumbered(game);
+        else
+            await new FullScreenTown(game).Run();
+        return 0;
+    }
+
+    internal static bool IsFileError(Exception ex) =>
+        ex is IOException or UnauthorizedAccessException or InvalidDataException
+            or JsonException or ArgumentException or NotSupportedException;
+
+    private static async Task RunNumbered(GameSession game)
+    {
         var draft = new PartyDraft([], []);
         Console.WriteLine("THE THREE FLAMES — STERZING");
         while (true)
@@ -62,14 +98,13 @@ internal static class Program
                         }
                         break;
                     case 7:
-                        if (!ShowLibrary(view)) Console.WriteLine("No expedition reports yet.");
+                        if (!ShowLibrary(Console.Out, view)) Console.WriteLine("No expedition reports yet.");
                         break;
                     default:
                         return;
                 }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException
-                    or JsonException or ArgumentException or NotSupportedException)
+            catch (Exception ex) when (IsFileError(ex))
             {
                 Console.WriteLine(choice == 6 ? "Could not load this town. Check the file and save version."
                     : "Could not write the town save. Check the file path and permissions.");
@@ -97,7 +132,7 @@ internal static class Program
         return string.IsNullOrEmpty(path) ? null : path;
     }
 
-    private static string Items(IEnumerable<Item> items) =>
+    internal static string Items(IEnumerable<Item> items) =>
         string.Join(", ", items.Select(item => item.Name).DefaultIfEmpty("none"));
 
     private static string SkillName(SpecialistSkill skill) => skill switch
@@ -107,7 +142,7 @@ internal static class Program
         _ => skill.ToString()
     };
 
-    private static string Describe(Adventurer person)
+    internal static string Describe(Adventurer person)
     {
         string description = $"{person.Name} — level {person.Level} {person.Class}, {person.Role}, equipped with {Items(person.Equipped)}";
         if (person.SkillIncreases.IsEmpty) return description;
@@ -167,16 +202,16 @@ internal static class Program
         }
         Console.WriteLine($"Town supplies — {Items(view.Stock)}");
         Console.WriteLine($"Treasury after payroll — {view.TreasurySilver} silver");
-        ShowProperty("Common property", view.CommonProperty);
-        ShowProperty("Library catalogue", view.LibraryBooks);
+        ShowProperty(Console.Out, "Common property", view.CommonProperty);
+        ShowProperty(Console.Out, "Library catalogue", view.LibraryBooks);
         Console.WriteLine($"Research library value — {view.ResearchLibrarySilver} silver");
     }
 
     private static string StudyDays(int days) => days == 1 ? "1 day" : $"{days} days";
 
-    private static void ShowProperty(string heading, ImmutableArray<RecoveredLoot> items)
+    private static void ShowProperty(TextWriter output, string heading, ImmutableArray<RecoveredLoot> items)
     {
-        Console.WriteLine($"{heading} ({items.Length})");
+        output.WriteLine($"{heading} ({items.Length})");
         foreach (var item in items)
         {
             string detail = item.Kind switch
@@ -185,17 +220,24 @@ internal static class Program
                 LootKind.MagicSword => $", {item.TreasureXp} treasure XP on recovery",
                 _ => ""
             };
-            Console.WriteLine($"  {item.Id} ({item.Kind}) — treasure value {item.SilverValue} silver{detail}");
+            output.WriteLine($"  {item.Id} ({item.Kind}) — treasure value {item.SilverValue} silver{detail}");
         }
     }
 
-    private static string MemberLabel(TavernView view, string id)
+    internal static string MemberLabel(TavernView view, string id)
     {
         var person = view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person;
         return person == null ? id : $"{person.Name} ({id})";
     }
 
-    private static bool ShowLibrary(TavernView view, int? deliveryTick = null)
+    internal static string Health(Condition health)
+    {
+        string mobility = health.Mobile ? "" : ", unable to walk";
+        string treatment = health.NeedsTreatment ? ", needs treatment" : "";
+        return $"{health.Wounds}/{health.MaxWounds} Wounds, {health.Stamina}/{health.MaxStamina} Stamina{mobility}{treatment}";
+    }
+
+    internal static bool ShowLibrary(TextWriter output, TavernView view, int? deliveryTick = null)
     {
         bool shown = false;
         foreach (var entry in view.Library)
@@ -209,48 +251,43 @@ internal static class Program
                 string date = $"tick {when.Tick} (day {when.DayIndex + 1}, {when.Watch})";
                 if (report.JournalDelivery is { } journal)
                 {
-                    Console.WriteLine($"Recovered journal for departure tick {entry.DepartureTick}, delivered at {date} — {branch}");
-                    Console.WriteLine($"  Last bearer — {MemberLabel(view, journal.BearerId)}");
-                    Console.WriteLine($"  Finder — {MemberLabel(view, journal.FinderId)}, departure tick {journal.FinderDepartureTick}");
-                    ShowObservations(report, view);
+                    output.WriteLine($"Recovered journal for departure tick {entry.DepartureTick}, delivered at {date} — {branch}");
+                    output.WriteLine($"  Last bearer — {MemberLabel(view, journal.BearerId)}");
+                    output.WriteLine($"  Finder — {MemberLabel(view, journal.FinderId)}, departure tick {journal.FinderDepartureTick}");
+                    ShowObservations(output, report, view);
                     continue;
                 }
 
                 var receipt = report.Settlement;
-                Console.WriteLine($"Settlement for departure tick {entry.DepartureTick}, return {date} — {branch}");
+                output.WriteLine($"Settlement for departure tick {entry.DepartureTick}, return {date} — {branch}");
                 foreach (var member in report.Returned)
-                {
-                    var health = member.Health;
-                    string mobility = health.Mobile ? "" : ", unable to walk";
-                    string treatment = health.NeedsTreatment ? ", needs treatment" : "";
-                    Console.WriteLine($"  Returned — {MemberLabel(view, member.Id)} — {health.Wounds}/{health.MaxWounds} Wounds, {health.Stamina}/{health.MaxStamina} Stamina{mobility}{treatment}");
-                }
+                    output.WriteLine($"  Returned — {MemberLabel(view, member.Id)} — {Health(member.Health)}");
                 if (!report.Missing.IsEmpty)
-                    Console.WriteLine($"  Missing at return — {string.Join(", ", report.Missing.Select(id => MemberLabel(view, id)))}");
-                ShowObservations(report, view);
+                    output.WriteLine($"  Missing at return — {string.Join(", ", report.Missing.Select(id => MemberLabel(view, id)))}");
+                ShowObservations(output, report, view);
                 foreach (var award in receipt.Awards)
                 {
                     var name = view.Roster.FirstOrDefault(h => h.Person.Id == award.Id)?.Person.Name ?? award.Id;
-                    Console.WriteLine($"  {name} — {award.TreasureXp} treasure XP, {award.CombatXp} combat XP, {award.Silver} silver paid");
+                    output.WriteLine($"  {name} — {award.TreasureXp} treasure XP, {award.CombatXp} combat XP, {award.Silver} silver paid");
                     if (!award.SkillIncreases.IsEmpty)
-                        Console.WriteLine($"    {DescribeIncreases(award.SkillIncreases)}");
+                        output.WriteLine($"    {DescribeIncreases(award.SkillIncreases)}");
                     if (award.ResearchSubject is string subject)
-                        Console.WriteLine($"    Research subject granted — {subject}");
+                        output.WriteLine($"    Research subject granted — {subject}");
                 }
-                Console.WriteLine($"Tavern cash share — {receipt.TavernSilver} silver");
-                ShowProperty("Returned common property", receipt.CommonProperty);
+                output.WriteLine($"Tavern cash share — {receipt.TavernSilver} silver");
+                ShowProperty(output, "Returned common property", receipt.CommonProperty);
             }
         }
         return shown;
     }
 
-    private static void ShowObservations(ReturnReport report, TavernView view)
+    private static void ShowObservations(TextWriter output, ReturnReport report, TavernView view)
     {
         foreach (var observation in report.Log)
         {
             if (observation.Action == "RecoveredJournal" && observation.Actor is string finder && observation.Subject is string bearer)
             {
-                Console.WriteLine($"  Tick {observation.Tick} — {MemberLabel(view, finder)} recovered the journal of {MemberLabel(view, bearer)} from departure tick {observation.Value} at {observation.Location}.");
+                output.WriteLine($"  Tick {observation.Tick} — {MemberLabel(view, finder)} recovered the journal of {MemberLabel(view, bearer)} from departure tick {observation.Value} at {observation.Location}.");
                 continue;
             }
             string action = observation.Action switch
@@ -314,7 +351,7 @@ internal static class Program
                 : "The party";
             string subject = observation.Subject is string item ? $" ({item})" : "";
             string value = observation.Value is int amount ? $" [{amount}]" : "";
-            Console.WriteLine($"  Tick {observation.Tick} — {actor} {action}{subject} at {observation.Location}{value}.");
+            output.WriteLine($"  Tick {observation.Tick} — {actor} {action}{subject} at {observation.Location}{value}.");
         }
     }
 
@@ -370,7 +407,7 @@ internal static class Program
             TownOutcome.Hired => "Applicant hired.",
             _ => result.Error
         });
-        if (!result.Arrivals.IsEmpty) ShowLibrary(result.View, result.View.Time.Tick);
+        if (!result.Arrivals.IsEmpty) ShowLibrary(Console.Out, result.View, result.View.Time.Tick);
     }
 
     private static PartyDraft Prepare(GameSession game, TavernView view, PartyDraft draft)
@@ -410,10 +447,7 @@ internal static class Program
                 foreach (var warning in preview.ResearchInterruptions)
                 {
                     var wizard = available.First(hire => hire.Person.Id == warning.WizardId).Person;
-                    string expense = warning.SilverAlreadySpent > 0
-                        ? $" The Wizard has already paid {warning.SilverAlreadySpent} silver for this period."
-                        : "";
-                    Console.WriteLine($"Dispatching {wizard.Name} would interrupt research on {warning.Subject} and cost {ResearchTime(warning.WatchesLost)} of work.{expense}");
+                    Console.WriteLine(ResearchWarning(wizard.Name, warning));
                 }
             }
             else Console.WriteLine(preview.Error);
@@ -425,6 +459,14 @@ internal static class Program
             else
                 draft = draft with { SupplyIds = Toggle(draft.SupplyIds, view.Stock[choice - available.Length - 1].Id) };
         }
+    }
+
+    internal static string ResearchWarning(string wizard, ResearchInterruption warning)
+    {
+        string expense = warning.SilverAlreadySpent > 0
+            ? $" The Wizard has already paid {warning.SilverAlreadySpent} silver for this period."
+            : "";
+        return $"Dispatching {wizard} would interrupt research on {warning.Subject} and cost {ResearchTime(warning.WatchesLost)} of work.{expense}";
     }
 
     private static string ResearchTime(int watches)
@@ -441,6 +483,6 @@ internal static class Program
     private static void ShowOption(int number, string name, bool selected) =>
         Console.WriteLine($"{number}. [{(selected ? "x" : " ")}] {name}");
 
-    private static ImmutableArray<string> Toggle(ImmutableArray<string> selected, string id) =>
+    internal static ImmutableArray<string> Toggle(ImmutableArray<string> selected, string id) =>
         selected.Contains(id) ? selected.Remove(id) : selected.Add(id);
 }
