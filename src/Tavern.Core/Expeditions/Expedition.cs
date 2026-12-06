@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using System.Linq;
 using Tavern.Core.Simulation;
@@ -26,6 +27,16 @@ public sealed record Condition(int Wounds, int MaxWounds, int Stamina, int MaxSt
 public sealed record Traveller(string Id, Condition Health, ImmutableArray<string> Supplies)
 {
     public ImmutableArray<RecoveredLoot> Loot { get; init; } = [];
+    public string? ReadiedSwordId { get; init; }
+
+    internal Traveller EquipSword(string id)
+    {
+        var found = Loot.FirstOrDefault(i => i.Id == id && i.Kind == LootKind.MagicSword);
+        if (found != null)
+            return this with { ReadiedSwordId = id, Loot = Loot.Replace(found, found with { UsedDuringRecovery = true }) };
+        if (Supplies.Contains(id)) return this with { ReadiedSwordId = id };
+        throw new InvalidOperationException("The traveller must carry the sword to equip it.");
+    }
 }
 public sealed record Observation(int Tick, string Action, string Location, string? Actor = null, bool Mapped = false, string? Subject = null, int? Value = null);
 public sealed record ReturnReport(int ReturnTick, bool SideReport, ImmutableArray<Traveller> Returned,
@@ -55,11 +66,20 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
     public static Expedition Start(TownState state, PreparedParty party, ExpeditionOrder order)
     {
         int departure = checked(state.Tick + 1);
+        var swords = state.Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
+            .Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
         var members = party.Formation.Select(c => new Traveller(c.Member.Id, state.TownCondition(c.Member.Id),
             c.Supplies.Select(s => s.Id).ToImmutableArray())).ToImmutableArray();
         var entry = new LibraryEntry(departure, Quarry, order, members.Select(m => m.Id).ToImmutableArray(), [], []);
         var main = new TravelGroup(Activity.OutboundRoad, RoadWatches, members, [])
             .Observe(departure, "Dispatched", "town");
+        foreach (var member in members)
+        {
+            var issued = member.Supplies.FirstOrDefault(swords.Contains);
+            if (issued != null)
+                main = main.Observe(departure, "EquippedIssuedSword", "town", member.Id, subject: issued) with
+                    { Members = main.Members.Replace(member, member.EquipSword(issued)) };
+        }
         return new(entry, main, null, state.CampaignSeed ^ unchecked((ulong)departure * 0xD1B54A32D192ED03UL), []);
     }
 }

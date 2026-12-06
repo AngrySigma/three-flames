@@ -28,6 +28,16 @@ internal static class ExpeditionTravel
 
     private static Expedition Step(Expedition trip, TravelGroup group, bool side, int tick, TownState opening, ref Dice dice)
     {
+        if (group.Activity is Activity.EntranceRest or Activity.HomewardRoad)
+        {
+            // Pack newly tried weapons for travel. Settlement still sees the first use.
+            foreach (var m in group.Members)
+            {
+                if (m.ReadiedSwordId == null || !m.Loot.Any(i => i.Id == m.ReadiedSwordId)) continue;
+                group = group.Observe(tick, "RepackedSword", group.SurfaceExit, m.Id, subject: m.ReadiedSwordId) with
+                    { Members = group.Members.Replace(m, m with { ReadiedSwordId = null }) };
+            }
+        }
         switch (group.Activity)
         {
             case Activity.OutboundRoad:
@@ -102,7 +112,8 @@ internal static class ExpeditionTravel
         var carrier = group.Members.First(m => m.Supplies.Contains(supply));
         return group.Observe(tick, action, where, carrier.Id, subject: supply) with
         {
-            Members = group.Members.Replace(carrier, carrier with { Supplies = carrier.Supplies.Remove(supply) })
+            Members = group.Members.Replace(carrier, carrier with { Supplies = carrier.Supplies.Remove(supply),
+                ReadiedSwordId = carrier.ReadiedSwordId == supply ? null : carrier.ReadiedSwordId })
         };
     }
 }

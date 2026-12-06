@@ -132,6 +132,7 @@ internal static class QuarryDelve
                         Members = group.Members.Replace(carrier, carrier with { Loot = carrier.Loot.Add(new(cache, LootKind.Coins, 140)) })
                     };
             }
+            if (light) group = FindSword(group, opening, tick, ref dice);
             group = group.Observe(tick, "ReturnedToEntrance", Entrance, mapped: light)
                 with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
         }
@@ -139,6 +140,31 @@ internal static class QuarryDelve
         if (rest)
             group = group with { Activity = Activity.EntranceRest, WatchesLeft = 1 };
         return trip with { Main = group };
+    }
+
+    // The light reveals an unfamiliar blade in the cleared den. Once settled it
+    // stays the tavern's property, including when issued on a subsequent trip.
+    private static TravelGroup FindSword(TravelGroup group, TownState town, int tick, ref Dice dice)
+    {
+        const string id = "quarry-magic-sword";
+        if (town.Settlements().SelectMany(s => s.CommonProperty).Any(item => item.Id == id)) return group;
+        var mobile = group.Members.Where(m => m.Health.Mobile);
+        var fighter = mobile.FirstOrDefault(m => TownFixtures.FindApplicant(m.Id)!.Class == "Fighter");
+        var carrier = fighter ?? mobile.FirstOrDefault(m => TownFixtures.FindApplicant(m.Id)!.Role != FormationRole.Support);
+        if (carrier == null) return group;
+
+        var finder = carrier with { Loot = carrier.Loot.Add(new(id, LootKind.MagicSword, 100)) };
+        group = group.Observe(tick, "FoundSword", Fork, finder.Id, subject: id);
+        // Fixture weights favour keeping a serviceable sword. A fighter lacking
+        // a comparable melee weapon is more likely to try the unfamiliar blade.
+        bool hasSword = finder.ReadiedSwordId != null || TownFixtures.FindApplicant(finder.Id)!.Equipped.Any(i => i.Name == "Sword");
+        if (fighter != null && dice.Roll(4) <= (hasSword ? 1 : 3))
+        {
+            finder = finder.EquipSword(id);
+            group = group.Observe(tick, "EquippedFoundSword", Fork, finder.Id, subject: id);
+        }
+        else group = group.Observe(tick, "PackedFoundSword", Fork, finder.Id, subject: id);
+        return group with { Members = group.Members.Replace(carrier, finder) };
     }
 
     private static TravelGroup Escape(TravelGroup group, int tick, int pace, string? runner, ref Dice dice)
@@ -179,6 +205,9 @@ internal static class QuarryDelve
     private static int Load(Traveller m)
     {
         var person = TownFixtures.FindApplicant(m.Id)!;
-        return PartyPreparation.LoadPoints(person, TownFixtures.Supplies.Where(s => m.Supplies.Contains(s.Id)));
+        var supplies = m.Supplies.Select(id => TownFixtures.Supplies.FirstOrDefault(s => s.Id == id)
+            ?? TownFixtures.RecoveredSword(id));
+        return PartyPreparation.LoadPoints(person, supplies.Concat(m.Loot.Where(i => i.Kind == LootKind.MagicSword)
+            .Select(i => TownFixtures.RecoveredSword(i.Id))));
     }
 }

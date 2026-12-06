@@ -51,7 +51,9 @@ At tick 5 the party has escaped the wolf and reached the surface. To replay from
 
 With seed `164` and the same inputs, the archer's main report arrives at tick 7. The fighter's side report arrives at tick 9 and reveals the old kiln. Town inspection during travel exposes the departure roster and orders. Discoveries and conditions reach town with their witnesses.
 
-These courses use fixture applicants, a two-watch safe road, a small quarry and one wolf guarding its den. Supply use, encounter values and decision weights are fixture parameters. The tavern divides recovered coins and jewels and keeps all other loot as common property. Returned books appear in `GetView().LibraryBooks`. A qualifying book earns treasure XP at its silver value. Its optional `LibraryCreditSilver` records a separately supplied research value. Version 7 saves preserve that distinction. Versions 1–6 remain readable, including library credit earned before the upgrade.
+These courses use fixture applicants, a two-watch safe road, a small quarry and one wolf guarding its den. Supply use, encounter values and decision weights are fixture parameters. The tavern divides recovered coins and jewels and keeps all other loot as common property. Returned books appear in `GetView().LibraryBooks`. Each returned book adds its full silver value to library strength. A qualifying book also earns treasure XP at that value. Version 8 reads versions 1–7 and values all settled books under this rule.
+
+For the sword course, hire the fighter on Improved in the first search and dispatch at tick 1 with a lantern. In a lit, cleared quarry den she can find a 100-silver magic sword. At seed 35 she keeps it packed and earns its treasure XP on return. At seed 6 she equips it, then repacks it for the road and forfeits its treasure XP. Both runs return at tick 7. Select `quarry-magic-sword` in the next party draft’s supply IDs to issue the tavern’s blade. The later use preserves the original settlement.
 
 ### Settlement on return
 

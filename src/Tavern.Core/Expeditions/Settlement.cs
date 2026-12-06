@@ -7,13 +7,12 @@ using Tavern.Core.Town;
 
 namespace Tavern.Core.Expeditions;
 
-public enum LootKind { Coins, Jewels, Book, Equipment, Other }
+public enum LootKind { Coins, Jewels, Book, Equipment, Other, MagicSword }
 
 public sealed record RecoveredLoot(string Id, LootKind Kind, int SilverValue, bool QualifiesForXp = true,
     bool UsedDuringRecovery = false)
 {
-    // A book may have an explicit research valuation independent of its treasure value.
-    public int? LibraryCreditSilver { get; init; }
+    public int? LibraryCreditSilver => Kind == LootKind.Book ? SilverValue : null;
     public bool Divisible => Kind is LootKind.Coins or LootKind.Jewels;
     public int TreasureXp => QualifiesForXp && !UsedDuringRecovery ? SilverValue : 0;
 }

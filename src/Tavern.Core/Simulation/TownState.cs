@@ -45,7 +45,7 @@ public sealed record TownState(
         Settlements().SelectMany(s => s.CommonProperty).Where(item => item.Kind == LootKind.Book);
 
     public long ResearchLibrarySilver() => (ResearchConditions?.StartingLibrarySilver ?? 0L) +
-        LibraryBooks().Sum(book => (long)(book.LibraryCreditSilver ?? 0));
+        LibraryBooks().Sum(book => (long)book.SilverValue);
 
     public long TreasurySilver() => Settlements().Sum(s => (long)s.TavernSilver) - WagesPaid.Values.Sum();
 
@@ -79,6 +79,8 @@ public sealed record TownState(
     {
         var unavailable = Expeditions.SelectMany(e => e.UsedSupplies.Concat(
             new[] { e.Main, e.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
-        return TownFixtures.Supplies.Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();
+        var swords = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
+            .Select(i => TownFixtures.RecoveredSword(i.Id));
+        return TownFixtures.Supplies.Concat(swords).Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();
     }
 }

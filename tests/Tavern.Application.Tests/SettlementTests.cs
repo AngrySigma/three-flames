@@ -91,6 +91,61 @@ public sealed class SettlementTests : IDisposable
     }
 
     [Theory]
+    [InlineData(6, true, 140, 13)]
+    [InlineData(35, false, 240, 15)]
+    public async Task DiscoveryAndLaterIssueSettleTheSameSwordOnlyOnce(int seed, bool tried, int treasureXp, int secondReturn)
+    {
+        const string sword = "quarry-magic-sword";
+        var game = GameSession.New(Save, seed: (ulong)seed);
+        await game.CommitAsync(new StartRecruitment(0));
+        Assert.Equal(TownOutcome.Hired, (await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Improved))).Outcome);
+        await game.CommitAsync(new FinishRecruitment(0));
+        await game.CommitAsync(new Dispatch(1, new PartyDraft(["fighter"], ["lantern"])));
+        for (int tick = 2; tick < 5; tick++) await game.CommitAsync(new Pass(tick));
+
+        var finder = ReadSavedState().Expeditions.Single().Main!.Members.Single();
+        Assert.Equal(tried ? sword : null, finder.ReadiedSwordId);
+        Assert.Equal(tried, finder.Loot.Single(i => i.Id == sword).UsedDuringRecovery);
+        Assert.Empty(game.GetView().CommonProperty);
+        string copy = Path.Combine(directory.FullName, "discovery.json");
+        await game.SaveCopyAsync(copy);
+        foreach (var (session, path) in new[] { (game, Save), (GameSession.Load(copy), copy) })
+        {
+            var branch = session;
+            await branch.CommitAsync(new Pass(5));
+            var arrival = (await branch.CommitAsync(new Pass(6))).View;
+            var first = arrival.Library.Single().Reports.Single();
+            var award = Assert.Single(first.Settlement.Awards);
+            Assert.Equal((treasureXp, 25), (award.TreasureXp, award.CombatXp));
+            var item = Assert.Single(arrival.CommonProperty);
+            Assert.Equal((sword, 100, tried), (item.Id, item.SilverValue, item.UsedDuringRecovery));
+            Assert.Null(first.Returned.Single().ReadiedSwordId);
+            Assert.Contains(first.Log, e => e.Action == (tried ? "EquippedFoundSword" : "PackedFoundSword") && e.Subject == sword);
+            Assert.Equal(tried, first.Log.Any(e => e.Action == "RepackedSword" && e.Subject == sword));
+            Assert.Single(arrival.Stock, i => i.Id == sword);
+
+            Assert.Null(branch.PreviewParty(new(["fighter"], [sword, sword])).Party);
+            var issue = await branch.CommitAsync(new Dispatch(7, new PartyDraft(["fighter"], [sword, "lantern"])));
+            Assert.Equal(TownOutcome.Dispatched, issue.Outcome);
+            Assert.DoesNotContain(issue.View.Stock, i => i.Id == sword);
+            branch = GameSession.Load(path);
+            Assert.DoesNotContain(branch.GetView().Stock, i => i.Id == sword);
+            for (int tick = 8; tick < secondReturn; tick++) await branch.CommitAsync(new Pass(tick));
+            var final = branch.GetView();
+            var later = final.Library.Last().Reports.Single();
+            Assert.Contains(later.Log, e => e.Action == "EquippedIssuedSword" && e.Actor == "fighter" && e.Subject == sword);
+            Assert.Equal(sword, later.Returned.Single().ReadiedSwordId);
+            Assert.Empty(later.Settlement.CommonProperty);
+            Assert.Equal(0, later.Settlement.Awards.Single().TreasureXp);
+            Assert.Equal(award, final.Library.First().Reports.Single().Settlement.Awards.Single());
+            Assert.Equal(item, Assert.Single(final.CommonProperty));
+            Assert.Single(final.Stock, i => i.Id == sword);
+        }
+        Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(copy));
+        Assert.Equal(treasureXp, GameSession.Load(copy).GetView().Library[0].Reports[0].Settlement.Awards[0].TreasureXp);
+    }
+
+    [Theory]
     [InlineData(140, 0, 0, false, 35, 0, 20, 60)]
     [InlineData(80, 60, 100, false, 60, 0, 20, 60)]
     [InlineData(0, 0, 100, false, 25, 0, 0, 0)]
@@ -108,7 +163,7 @@ public sealed class SettlementTests : IDisposable
         Assert.Equal(tavernCash, paid.TavernSilver);
         Assert.Equal(coins + jewels, report.TreasureSilver);
         Assert.Equal(book, view.CommonProperty.Sum(item => item.SilverValue));
-        Assert.Equal(0, view.ResearchLibrarySilver);
+        Assert.Equal(book, view.ResearchLibrarySilver);
         if (book > 0)
         {
             var volume = Assert.Single(view.LibraryBooks);
@@ -140,11 +195,11 @@ public sealed class SettlementTests : IDisposable
     }
 
     [Fact]
-    public async Task LateCarrierReservesOnlyBooksAndKeepsResearchCreditSeparateFromTheirTreasureValue()
+    public async Task LateCarrierReservesBooksAndCreditsTheirFullValueOnArrival()
     {
         var g = AtReturn(60, 0, false, split: true, otherLoot:
             [new("cup", LootKind.Other, 90), new("sword", LootKind.Equipment, 50),
-             new("volume", LootKind.Book, 100) { LibraryCreditSilver = 30 }, new("notes", LootKind.Book, 0)]);
+             new("volume", LootKind.Book, 100), new("notes", LootKind.Book, 0)]);
         var first = (await g.CommitAsync(new Pass(7))).View;
         Assert.Empty(first.LibraryBooks);
         Assert.Empty(first.CommonProperty);
@@ -155,15 +210,16 @@ public sealed class SettlementTests : IDisposable
         Assert.Equal((300, 15, 45), (carrier.TreasureXp, carrier.Silver, receipt.TavernSilver));
         Assert.Equal(new[] { "cup", "sword", "volume", "notes" }, view.CommonProperty.Select(i => i.Id));
         Assert.Equal(new[] { "volume", "notes" }, view.LibraryBooks.Select(i => i.Id));
-        Assert.Equal(30, view.ResearchLibrarySilver);
-        Assert.Null(view.LibraryBooks.Single(i => i.Id == "notes").LibraryCreditSilver);
+        Assert.Equal(100, view.ResearchLibrarySilver);
+        Assert.Equal(0, view.LibraryBooks.Single(i => i.Id == "notes").LibraryCreditSilver);
         Assert.Equal(JsonSerializer.Serialize(view), JsonSerializer.Serialize(GameSession.Load(Save).GetView()));
     }
 
     [Theory]
     [InlineData(5, "wizard-research-1")]
     [InlineData(6, "autonomous-research-1")]
-    public async Task OlderSavesKeepEarnedLibraryCreditAndReserveNewArrivalsWithoutAssumingAValue(int version, string rules)
+    [InlineData(7, "library-settlement-1")]
+    public async Task OlderSavesCreditFullBookValueOnLoadAndOnTheNextArrival(int version, string rules)
     {
         var g = AtReturn(0, 100, false);
         await g.CommitAsync(new Pass(7));
@@ -171,6 +227,12 @@ public sealed class SettlementTests : IDisposable
         var json = JsonNode.Parse(File.ReadAllText(Save))!;
         json["save_version"] = version;
         json["rules_version"] = rules;
+        json["content_version"] = "quarry-fixtures-4";
+        if (version == 7)
+        {
+            var report = json["state"]!["expeditions"]![0]!["entry"]!["reports"]![0]!;
+            report["settlement"]!["common_property"]![0]!["library_credit_silver"] = 30;
+        }
         File.WriteAllText(Save, json.ToJsonString());
 
         g = GameSession.Load(Save);
@@ -181,8 +243,8 @@ public sealed class SettlementTests : IDisposable
 
         await g.CommitAsync(new Pass(11));
         var reloaded = GameSession.Load(Save).GetView();
-        Assert.Equal(100, reloaded.ResearchLibrarySilver);
-        Assert.Null(reloaded.LibraryBooks.Single(b => b.Id == "second").LibraryCreditSilver);
+        Assert.Equal(180, reloaded.ResearchLibrarySilver);
+        Assert.Equal(80, reloaded.LibraryBooks.Single(b => b.Id == "second").LibraryCreditSilver);
         Assert.Equal(2, reloaded.LibraryBooks.Length);
         Assert.Equal(45, reloaded.Roster.Single(h => h.Person.Id == "fighter").Experience);
     }

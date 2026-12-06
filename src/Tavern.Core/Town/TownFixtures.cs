@@ -38,6 +38,8 @@ public static class TownFixtures
             [new("mace", "Mace", LoadKind.Ordinary)])
     ];
 
+    internal static Item RecoveredSword(string id) => new(id, "Recovered magic sword", LoadKind.Ordinary);
+
     public static ImmutableArray<Item> Supplies { get; } =
     [
         new("rope", "Rope", LoadKind.Ordinary),
