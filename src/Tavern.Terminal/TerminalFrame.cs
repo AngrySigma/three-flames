@@ -24,9 +24,10 @@ internal sealed class TerminalFrame(int width, int height)
 
     private static string Stylize(string text, string style) => style.Length == 0 ? text : style + text + Reset;
 
-    internal int AddBody(List<string> list, int selected, bool focused, List<string> details, int offset, int budget)
+    internal (int Offset, int PageRows) AddBody(List<string> list, int selected, bool focused, List<string> details,
+        int offset, int budget)
     {
-        if (budget <= 0) return offset;
+        if (budget <= 0) return (offset, 0);
 
         bool columns = list.Count > 0 && Width >= 78;
         int gutter = columns ? Math.Min(33, Width / 3) : 0;
@@ -63,7 +64,7 @@ internal sealed class TerminalFrame(int width, int height)
                 Add(list[i], focused && i == selected ? Selected : "");
             foreach (string line in visibleDetails) Add(line);
         }
-        return offset;
+        return (offset, detailRows);
     }
 
     internal static int VisibleStart(int selection, int total, int visible) =>

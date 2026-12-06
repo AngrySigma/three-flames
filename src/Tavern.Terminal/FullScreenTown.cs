@@ -63,7 +63,7 @@ internal sealed class FullScreenTown(GameSession game)
                 int listIndex = screen.Choices.FindIndex(choice => choice.Id == selections.GetValueOrDefault(page));
                 if (listIndex < 0 && screen.Choices.Count > 0) listIndex = 0;
                 if (listIndex >= 0) selections[page] = screen.Choices[listIndex].Id;
-                Draw(view, screen, size, listIndex);
+                int detailPageRows = Draw(view, screen, size, listIndex);
 
                 while (!Console.KeyAvailable && size == TerminalFrame.Size())
                     await Task.Delay(60, stop.Token);
@@ -71,7 +71,7 @@ internal sealed class FullScreenTown(GameSession game)
 
                 var key = Console.ReadKey(intercept: true);
                 if (ControlsFit(size) && ControlsFit(TerminalFrame.Size()))
-                    await HandleKey(key, screen, view, listIndex);
+                    await HandleKey(key, screen, view, listIndex, detailPageRows);
                 else
                     while (!stop.IsCancellationRequested && Console.KeyAvailable)
                         Console.ReadKey(intercept: true);
@@ -272,7 +272,7 @@ internal sealed class FullScreenTown(GameSession game)
             .FirstOrDefault(candidate => view.Roster.Any(h => h.Person.Id == candidate && h.Person.Role == role));
     }
 
-    private async Task HandleKey(ConsoleKeyInfo key, Screen screen, TavernView view, int listIndex)
+    private async Task HandleKey(ConsoleKeyInfo key, Screen screen, TavernView view, int listIndex, int detailPageRows)
     {
         switch (key.Key)
         {
@@ -301,10 +301,10 @@ internal sealed class FullScreenTown(GameSession game)
                     detailOffset = Math.Max(0, detailOffset + step);
                 break;
             case ConsoleKey.PageUp:
-                detailOffset = Math.Max(0, detailOffset - 5);
+                detailOffset = Math.Max(0, detailOffset - detailPageRows);
                 break;
             case ConsoleKey.PageDown:
-                detailOffset += 5;
+                detailOffset += detailPageRows;
                 break;
             case ConsoleKey.Enter:
                 if (focus == Focus.Actions)
@@ -430,14 +430,14 @@ internal sealed class FullScreenTown(GameSession game)
     private static bool ControlsFit((int Width, int Height) size) =>
         size.Width >= MinimumWidth && size.Height >= MinimumHeight;
 
-    private void Draw(TavernView view, Screen screen, (int Width, int Height) size, int listIndex)
+    private int Draw(TavernView view, Screen screen, (int Width, int Height) size, int listIndex)
     {
         var frame = new TerminalFrame(size.Width, size.Height);
         if (!ControlsFit(size))
         {
             frame.Add($"Resize to {MinimumWidth} × {MinimumHeight} or larger.");
             frame.Paint();
-            return;
+            return 0;
         }
 
         frame.Add("THE THREE FLAMES · STERZING", TerminalFrame.Emphasis);
@@ -465,7 +465,8 @@ internal sealed class FullScreenTown(GameSession game)
         var list = screen.Choices.Select((choice, i) =>
             $"{(i == listIndex ? "› " : "  ")}{choice.Label}").ToList();
 
-        detailOffset = frame.AddBody(list, listIndex, focus == Focus.List, screen.Details, detailOffset, bodyRows);
+        int detailPageRows;
+        (detailOffset, detailPageRows) = frame.AddBody(list, listIndex, focus == Focus.List, screen.Details, detailOffset, bodyRows);
         while (frame.Count < size.Height - actionRows - 2) frame.Add("");
         frame.Add(new string('─', frame.Width), TerminalFrame.Dim);
         if (screen.Controls.Count > 0)
@@ -485,5 +486,6 @@ internal sealed class FullScreenTown(GameSession game)
         };
         frame.Add(help + (frame.Width >= 46 ? "    PgUp/PgDn Scroll    Esc Back" : "  Esc"), TerminalFrame.Dim);
         frame.Paint();
+        return detailPageRows;
     }
 }
