@@ -237,8 +237,32 @@ internal static class Program
                 Console.WriteLine($"  Tick {observation.Tick} — {MemberLabel(view, finder)} recovered the journal of {MemberLabel(view, bearer)} from departure tick {observation.Value} at {observation.Location}.");
                 continue;
             }
-            string? action = observation.Action switch
+            string action = observation.Action switch
             {
+                "Dispatched" => "departed",
+                "TravelOut" => "travelled toward the quarry",
+                "TravelHome" => "travelled home",
+                "ReachedEntrance" => "reached the entrance",
+                "ReturnedToEntrance" => "returned to the entrance",
+                "Returned" => "returned to town",
+                "HeldGround" => "held ground",
+                "WolfWithdrew" => "saw the wolf withdraw",
+                "RecoveredHoard" => "recovered the hoard",
+                "DeclinedFoundSword" => "declined to take the sword",
+                "Rested" => "rested",
+                "RegainedMobility" => "could walk again",
+                "FoundOldKiln" => "found the old kiln",
+                "RejoinedRoad" => "rejoined the road",
+                "FledAtRoundStart" or "PartyFlightAtRoundStart" => "fled at the start of the round",
+                "PickedUpCasualty" => "picked up a casualty",
+                "RunningPace" => "ran",
+                "RanThrough" => "ran through the gallery",
+                "GainedGround" => "gained ground",
+                "WolfFollowed" => "was pursued by the wolf",
+                "CrossedEntrance" => "crossed the entrance",
+                "DungeonChaseEnded" => "escaped pursuit",
+                "Used" => "used a supply",
+                "Dropped" => "dropped a supply",
                 "HeardArchersAhead" => "heard archers ahead",
                 "HeardMeleePatrolAhead" => "heard a melee patrol ahead",
                 "ReadiedShield" => "readied the shield",
@@ -263,17 +287,14 @@ internal static class Program
                 "Entered" => "entered the quarry",
                 "ReachedFork" => "reached the fork",
                 "Died" => "died",
-                _ => null
+                _ => observation.Action
             };
-            bool journal = report.JournalDelivery != null;
-            if (action == null && !journal) continue;
             string actor = observation.Actor is string id
                 ? view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ?? id
                 : "The party";
             string subject = observation.Subject is string item ? $" ({item})" : "";
-            string location = journal ? $" at {observation.Location}" : "";
-            string value = journal && observation.Value is int amount ? $" [{amount}]" : "";
-            Console.WriteLine($"  Tick {observation.Tick} — {actor} {action ?? observation.Action}{subject}{location}{value}.");
+            string value = observation.Value is int amount ? $" [{amount}]" : "";
+            Console.WriteLine($"  Tick {observation.Tick} — {actor} {action}{subject} at {observation.Location}{value}.");
         }
     }
 
