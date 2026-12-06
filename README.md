@@ -33,6 +33,8 @@ For a recovered magic sword, the receipt shows the witnessed packing or equippin
 
 Select **Shield** in the same packing menu to assign it to a carrier. On return from the quarry patrol encounter, the receipt shows any advance warning, gear changes, the withdrawal and the party's gear choices after breaking contact, in the order the party witnessed them.
 
+Choose **1. Inspect town** to see a Wizard's personal purse and research. A project waiting for funds shows its planned duration and total price. Once the Wizard pays, its entry shows the start tick and the fee paid for that period.
+
 ## Headless expedition
 
 The [application regressions](tests/Tavern.Application.Tests/ExpeditionSessionTests.cs) exercise both courses. Start in an empty town, bargain with two applicants during one search, then dispatch with orders to bring everyone back.

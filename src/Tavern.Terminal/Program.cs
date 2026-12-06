@@ -133,12 +133,16 @@ internal static class Program
         foreach (var hire in view.Roster)
         {
             Console.WriteLine($"  {Describe(hire.Person)} ({hire.AgreedTerms} terms, {hire.Status})");
+            if (hire.PersonalSilver is long balance)
+                Console.WriteLine($"    Personal purse — {balance} silver");
             if (hire.Pay.DailyWageSilver > 0)
                 Console.WriteLine($"    Daily wage — {hire.Pay.DailyWageSilver} silver. Wages paid — {hire.WagesPaid} silver.");
             if (!hire.Person.Spellbook.IsEmpty)
                 Console.WriteLine($"    Spells in book — {string.Join(", ", hire.Person.Spellbook)}");
             foreach (var subject in grants[hire.Person.Id])
                 Console.WriteLine($"    Research subject granted — {subject}");
+            if (hire.PendingResearch is { } plan)
+                Console.WriteLine($"    {plan.Subject} — waiting for funds, {StudyDays(plan.CommittedDays)} planned, total cost {plan.CostSilver} silver");
             foreach (var period in hire.Research)
             {
                 string status = period.Status switch
@@ -150,7 +154,8 @@ internal static class Program
                     _ => period.Status.ToString()
                 };
                 string end = period.EndTick is int tick ? $", ended at tick {tick}" : "";
-                Console.WriteLine($"    {period.Subject} — {status}, {period.CommittedDays} days starting at tick {period.StartTick}{end}");
+                string fee = period.CostSilver == 0 ? "free research" : $"{period.CostSilver} silver paid at start";
+                Console.WriteLine($"    {period.Subject} — {status}, {StudyDays(period.CommittedDays)} starting at tick {period.StartTick}{end}, {fee}");
             }
         }
         Console.WriteLine($"Town supplies — {Items(view.Stock)}");
@@ -159,6 +164,8 @@ internal static class Program
         ShowProperty("Library catalogue", view.LibraryBooks);
         Console.WriteLine($"Research library value — {view.ResearchLibrarySilver} silver");
     }
+
+    private static string StudyDays(int days) => days == 1 ? "1 day" : $"{days} days";
 
     private static void ShowProperty(string heading, ImmutableArray<RecoveredLoot> items)
     {
