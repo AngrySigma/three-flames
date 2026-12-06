@@ -23,7 +23,7 @@ public sealed class SettlementTests : IDisposable
 
     // Checkpoint immediately before arrival. Vary only the encounter output.
     // The production worker, treasury, payroll, save and report run normally.
-    private GameSession AtReturn(int silver, int book, bool fought, bool split = false,
+    private GameSession AtReturn(int silver, int book, bool fought, bool? fugitiveFirst = null,
         bool journalOnly = false, HirePay? archerTerms = null, bool separateFights = false,
         TownState? priorState = null, params RecoveredLoot[] otherLoot)
     {
@@ -47,18 +47,22 @@ public sealed class SettlementTests : IDisposable
         var carrier = group.Members.First(m => m.Id == "fighter");
         group = group with { Members = group.Members.Replace(carrier, carrier with { Loot = loot.ToImmutable() }) };
         if (fought)
-            group = group with { Victories = [new Victory("wolves", [.. Roster], [1, 1, 1, 1])] };
+            group = group with
+            {
+                Victories = [new Victory("wolves", [.. Roster], [1, 1, 1, 1])],
+                Log = group.Log.Add(new Observation(trip.Entry.DepartureTick + 1, "WolfBroke", "quarry-fork", Subject: "wolves"))
+            };
         if (separateFights)
             group = group with { Victories = Enumerable.Range(1, 4)
                 .Select(i => new Victory("wolf-" + i, [.. Roster], [1])).ToImmutableArray() };
         if (journalOnly)
             group = group with { Log = group.Log.Add(new Observation(6, "ReadRecoveredVictoryJournal", "quarry")) };
 
-        if (split)
+        if (fugitiveFirst is bool first)
         {
             var runner = group.Members.First(m => m.Id == "fighter");
-            trip = trip with { Fugitive = group with { Members = [runner], WatchesLeft = 2 } };
-            group = group with { Members = group.Members.Remove(runner) };
+            trip = trip with { Fugitive = group with { Members = [runner], WatchesLeft = first ? 1 : 2 } };
+            group = group with { Members = group.Members.Remove(runner), WatchesLeft = first ? 2 : 1 };
         }
         state = state with { Tick = state.Tick + 3, Expeditions = state.Expeditions.Add(trip with { Main = group }) };
         var save = JsonNode.Parse(File.ReadAllText(Save))!;
@@ -197,7 +201,7 @@ public sealed class SettlementTests : IDisposable
     [Fact]
     public async Task LateCarrierReservesBooksAndCreditsTheirFullValueOnArrival()
     {
-        var g = AtReturn(60, 0, false, split: true, otherLoot:
+        var g = AtReturn(60, 0, false, fugitiveFirst: false, otherLoot:
             [new("cup", LootKind.Other, 90), new("sword", LootKind.Equipment, 50),
              new("volume", LootKind.Book, 100), new("notes", LootKind.Book, 0)]);
         var first = (await g.CommitAsync(new Pass(7))).View;
@@ -249,20 +253,41 @@ public sealed class SettlementTests : IDisposable
         Assert.Equal(45, reloaded.Roster.Single(h => h.Person.Id == "fighter").Experience);
     }
 
-    [Fact]
-    public async Task LateCarrierOwnsHerRecoveryAndTheSharedVictoryPaysOnlyOnce()
+    [Theory]
+    [InlineData(true, 1, 0, 0, 0)]
+    [InlineData(false, 1, 14, 13, 13)]
+    [InlineData(false, 2, 20, 10, 10)]
+    public async Task FirstWitnessesSettleCombatAndBothGroupsReportTheirVictory(bool gretaFirst,
+        int archerShares, int archerXp, int scholarXp, int otherFighterXp)
     {
-        var g = AtReturn(120, 0, true, split: true);
-        var first = (await g.CommitAsync(new Pass(7))).View.Library.Single().Reports.Single().Settlement;
-        Assert.Equal(0, first.TavernSilver);
-        Assert.Equal(40, first.Awards.Sum(a => a.CombatXp));
-        Assert.DoesNotContain(first.Awards, a => a.Id == "fighter");
-        g = GameSession.Load(Save);
-        var last = (await g.CommitAsync(new Pass(8))).View.Library.Single().Reports.Last().Settlement;
-        var fighter = Assert.Single(last.Awards);
-        Assert.Equal((120, 0, 30), (fighter.TreasureXp, fighter.CombatXp, fighter.Silver));
-        Assert.Equal(90, last.TavernSilver);
-        Assert.Empty(last.CreditedFights);
+        var game = AtReturn(120, 0, true, fugitiveFirst: gretaFirst, archerTerms: new(archerShares, 0));
+        Assert.Empty(game.GetView().Library.Single().Reports);
+        var first = (await game.CommitAsync(new Pass(7))).View.Library.Single().Reports.Single();
+        Assert.Equal(gretaFirst, first.SideReport);
+        Assert.Equal(8, first.ReturnTick);
+        Assert.Equal(new[] { "wolves" }, first.Settlement.CreditedFights);
+        Assert.Equal(40, first.Settlement.Awards.Sum(a => a.CombatXp));
+
+        game = GameSession.Load(Save);
+        await game.CommitAsync(new Pass(8));
+        var reports = GameSession.Load(Save).GetView().Library.Single().Reports;
+        Assert.Equal(2, reports.Length);
+        Assert.Equal(JsonSerializer.Serialize(first), JsonSerializer.Serialize(reports[0]));
+        Assert.All(reports, report => Assert.Contains(report.Log, o => o.Action == "WolfBroke" && o.Subject == "wolves"));
+        Assert.Equal(9, reports[1].ReturnTick);
+        Assert.Empty(reports[1].Settlement.CreditedFights);
+        Assert.All(reports[1].Settlement.Awards, award => Assert.Equal(0, award.CombatXp));
+
+        var solo = reports.Single(r => r.SideReport).Settlement;
+        var greta = Assert.Single(solo.Awards);
+        Assert.Equal(("fighter", gretaFirst ? 40 : 0, 120, 30), (greta.Id, greta.CombatXp, greta.TreasureXp, greta.Silver));
+        Assert.Equal(90, solo.TavernSilver);
+        var companions = reports.Single(r => !r.SideReport).Settlement;
+        var awards = companions.Awards.ToDictionary(a => a.Id);
+        Assert.Equal((archerXp, scholarXp, otherFighterXp, 0),
+            (awards["archer"].CombatXp, awards["scholar"].CombatXp, awards["fighter@2"].CombatXp, awards["linkboy"].CombatXp));
+        Assert.All(companions.Awards, award => Assert.Equal(0, award.TreasureXp));
+        Assert.Equal(0, companions.TavernSilver);
     }
 
     [Theory]
@@ -272,7 +297,7 @@ public sealed class SettlementTests : IDisposable
     {
         const string chest = "quarry-coin-hoard";
         const string greta = "fighter";
-        AtReturn(0, 0, false, split: true);
+        AtReturn(0, 0, false, fugitiveFirst: false);
         var state = ReadSavedState();
         var trip = state.Expeditions.Single();
         var companions = trip.Main!.Members.Where(m => m.Id != "linkboy").ToImmutableArray();
@@ -392,7 +417,7 @@ public sealed class SettlementTests : IDisposable
     {
         var g = AtReturn(400, 0, false);
         await g.CommitAsync(new Pass(7));
-        g = AtReturn(int.MaxValue, 0, false, split: true, priorState: ReadSavedState());
+        g = AtReturn(int.MaxValue, 0, false, fugitiveFirst: false, priorState: ReadSavedState());
         await g.CommitAsync(new Pass(11));
         var side = (await g.CommitAsync(new Pass(12))).View.Library.Last().Reports.Last();
         var fighter = Assert.Single(side.Settlement.Awards);
