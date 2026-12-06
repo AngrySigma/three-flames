@@ -84,22 +84,21 @@ public sealed class GameSession
 
     private static TavernView Project(TownState current)
     {
-        var applicants = TownFixtures.ForSearch(current.SearchNumber).Where(a => current.Search == RecruitmentPhase.Bargaining && !current.IsHired(a.Id))
+        var applicants = TownFixtures.ForSearch(current.SearchNumber, current.CampaignSeed).Where(a => current.Search == RecruitmentPhase.Bargaining && !current.IsHired(a.Id))
             .Select(a => new ApplicantView(a, current.Negotiations.TryGetValue(a.Id, out var offer) ? offer.Terms : null));
-        var roster = current.Negotiations.Where(n => n.Value.Hired).Select(n => TownFixtures.FindApplicant(n.Key)!)
-            .OrderBy(a => a.Role).Select(a =>
+        var roster = current.Negotiations.Where(n => n.Value.Hired).Select(n => current.Progress(n.Key))
+            .OrderBy(h => h.Person.Role).Select(h =>
             {
-                var award = current.LastAward(a.Id);
+                var a = h.Person;
                 var status = current.Status(a.Id);
                 var agreement = current.Negotiations[a.Id];
-                var person = a with { Level = award?.LevelAfter ?? a.Level };
                 current.WagesPaid.TryGetValue(a.Id, out long wages);
-                return new HireView(person, agreement.Terms, status,
+                return new HireView(a, agreement.Terms, status,
                     status == Whereabouts.InTown ? current.TownCondition(a.Id) : null)
                 {
                     Pay = agreement.Pay,
                     WagesPaid = wages,
-                    Experience = award?.ExperienceAfter ?? 0,
+                    Experience = h.Experience,
                     PersonalSilver = a.Class is "Magic-User" or "Cleric"
                         ? wages + current.Settlements().SelectMany(s => s.Awards).Where(p => p.Id == a.Id).Sum(p => (long)p.Silver)
                         : null

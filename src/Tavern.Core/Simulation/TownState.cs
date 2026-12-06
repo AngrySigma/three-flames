@@ -25,6 +25,14 @@ public sealed record TownState(
     public ParticipantAward? LastAward(string id) =>
         Settlements().SelectMany(s => s.Awards).LastOrDefault(a => a.Id == id);
 
+    public (Adventurer Person, int Experience) Progress(string id)
+    {
+        var applicant = TownFixtures.FindApplicant(id, CampaignSeed)!;
+        var award = LastAward(id);
+        if (award == null) return (applicant, 0);
+        return (applicant with { Level = award.LevelAfter, SkillIncreases = award.SkillIncreases }, award.ExperienceAfter);
+    }
+
     public long TreasurySilver() => Settlements().Sum(s => (long)s.TavernSilver) - WagesPaid.Values.Sum();
 
     public static TownState New(ulong seed) => new(0, seed, seed,

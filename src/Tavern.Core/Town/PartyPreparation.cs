@@ -23,11 +23,7 @@ public static class PartyPreparation
         if (draft.SupplyIds.IsDefault || draft.SupplyIds.Distinct().Count() != draft.SupplyIds.Length)
             return new(null, "Select each town supply at most once.");
 
-        var members = draft.MemberIds.Select(id =>
-        {
-            var person = TownFixtures.FindApplicant(id)!;
-            return person with { Level = state.LastAward(id)?.LevelAfter ?? person.Level };
-        }).OrderBy(person => person.Role).ToArray();
+        var members = draft.MemberIds.Select(id => state.Progress(id).Person).OrderBy(person => person.Role).ToArray();
         int heroes = members.Count(m => m.Role != FormationRole.Support);
         if (heroes is < 1 or > 4 || members.Length - heroes > heroes)
             return new(null, "Select one to four adventurers and at most one fixture hireling per adventurer.");

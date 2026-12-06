@@ -11,8 +11,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 3;
-    private const string Rules = "settlement-1", Content = "quarry-fixtures-2";
+    private const int Version = 4;
+    private const string Rules = "class-advances-1", Content = "quarry-fixtures-3";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -29,7 +29,8 @@ internal static class BoundaryFile
         var save = document.RootElement.Deserialize<Save>(Options);
         bool legacy = save is { SaveVersion: 1, RulesVersion: "town-1", ContentVersion: "town-fixtures-1" };
         bool expeditionV2 = save is { SaveVersion: 2, RulesVersion: "expedition-1", ContentVersion: "quarry-fixtures-1" };
-        if (save == null || (!legacy && !expeditionV2 && (save.SaveVersion != Version || save.RulesVersion != Rules || save.ContentVersion != Content)))
+        bool settlementV3 = save is { SaveVersion: 3, RulesVersion: "settlement-1", ContentVersion: "quarry-fixtures-2" };
+        if (save == null || (!legacy && !expeditionV2 && !settlementV3 && (save.SaveVersion != Version || save.RulesVersion != Rules || save.ContentVersion != Content)))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State == null || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
@@ -92,11 +93,20 @@ internal static class BoundaryFile
                     settlement.CreditedFights.IsDefault || settlement.TavernSilver < 0 ||
                     settlement.CommonProperty.Any(item => !ValidLoot(item) || item.Divisible) ||
                     settlement.Awards.Any(a => a == null || a.Shares < 0 || a.Silver < 0 || a.CombatXp < 0 ||
-                        a.TreasureXp < 0 || a.ExperienceAfter < 0 || !report.Returned.Any(m => m.Id == a.Id))) return false;
+                        a.TreasureXp < 0 || a.ExperienceAfter < 0 || !report.Returned.Any(m => m.Id == a.Id) || !ValidSkillIncreases(a))) return false;
         }
         return activeParties <= 1;
 
         bool AvailableItem(string id) => TownFixtures.Supplies.Any(i => i.Id == id) && supplies.Add(id);
+        static bool ValidSkillIncreases(ParticipantAward award)
+        {
+            if (award.SkillIncreases == null) return false;
+            if (TownFixtures.FindApplicant(award.Id)!.Class != "Specialist") return award.SkillIncreases.IsEmpty;
+            return award.LevelAfter is >= 1 and <= 6 &&
+                award.SkillIncreases.All(p => Enum.IsDefined(p.Key) && p.Value > 0) &&
+                award.SkillIncreases.Values.Sum(value => (long)value) == 4 + 2 * (award.LevelAfter - 1);
+        }
+
         static bool ValidLoot(RecoveredLoot item) => item != null && !string.IsNullOrEmpty(item.Id) &&
             item.SilverValue >= 0 && Enum.IsDefined(item.Kind);
         bool ValidMember(Traveller member) => member?.Health is { } h && h.MaxStamina > 0 && h.MaxWounds > 0 &&

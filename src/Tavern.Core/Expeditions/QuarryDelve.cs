@@ -30,9 +30,10 @@ internal static class QuarryDelve
         var health = front.Health;
         // The alerted wolf gets the only action of the surprise round. Its first
         // unsaved bite bypasses Stamina and drains the same amount of Stamina.
-        var role = TownFixtures.FindApplicant(front.Id)!.Role;
-        int protection = role == FormationRole.MagicUser ? 10 : 11;
-        if (dice.Roll(20) + 2 >= protection && (role != FormationRole.Melee || dice.Roll(6) > 3))
+        var defender = TownFixtures.FindApplicant(front.Id)!;
+        bool armoured = defender.Equipped.Any(item => item.Load == LoadKind.HeavyArmour);
+        int protection = defender.Role == FormationRole.MagicUser ? 10 : 11;
+        if (dice.Roll(20) + 2 >= protection && (!armoured || dice.Roll(6) > 3))
         {
             int damage = dice.Roll(8);
             int wounds = health.Wounds - damage;

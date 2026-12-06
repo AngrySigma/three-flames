@@ -50,7 +50,8 @@ internal static class ExpeditionTravel
                 {
                     var m = rested[i];
                     var h = m.Health;
-                    int stamina = Math.Min(h.MaxStamina, h.Stamina + dice.Roll(TownFixtures.FindApplicant(m.Id)!.Role == FormationRole.MagicUser ? 2 : 6));
+                    var table = ClassTable.For(TownFixtures.FindApplicant(m.Id)!.Class);
+                    int stamina = Math.Min(h.MaxStamina, h.Stamina + dice.Roll(table.StaminaDie));
                     bool mobile = h.Mobile || h.Wounds >= -2;
                     if (mobile && !h.Mobile) group = group.Observe(tick, "RegainedMobility", group.SurfaceExit, m.Id);
                     rested[i] = m with { Health = h with { Mobile = mobile, Stamina = stamina } };

@@ -30,7 +30,11 @@ public sealed record Victory(string FightId, ImmutableArray<string> ParticipantI
 }
 
 public sealed record ParticipantAward(string Id, decimal Shares, int DailyWageSilver, int TreasureXp, int CombatXp, int Silver,
-    int ExperienceAfter, int LevelAfter);
+    int ExperienceAfter, int LevelAfter)
+{
+    public ImmutableSortedDictionary<SpecialistSkill, int> SkillIncreases { get; init; } =
+        ImmutableSortedDictionary<SpecialistSkill, int>.Empty;
+}
 public sealed record Settlement(int TavernShares, int TavernSilver, ImmutableArray<ParticipantAward> Awards,
     ImmutableArray<RecoveredLoot> CommonProperty, ImmutableArray<string> CreditedFights)
 {
@@ -59,29 +63,26 @@ public static class ExpeditionSettlement
         for (int i = 0; i < members.Count; i++)
         {
             var member = members[i];
-            var prior = town.LastAward(member.Id);
-            var definition = TownFixtures.FindApplicant(member.Id)!;
-            int level = prior?.LevelAfter ?? definition.Level;
-            long xp = (long)(prior?.ExperienceAfter ?? 0) + treasureXp[member.Id] + combatXp[member.Id];
-            // The currently supported class tables run through level six.
-            if (level is >= 1 and < 6)
+            var (person, experience) = town.Progress(member.Id);
+            var table = ClassTable.For(person.Class);
+            var increases = person.SkillIncreases;
+            int level = person.Level;
+            long xp = (long)experience + treasureXp[member.Id] + combatXp[member.Id];
+            if (table.NextThreshold(level) is int threshold && xp >= threshold)
             {
-                bool wizard = definition.Class == "Magic-User";
-                int threshold = (wizard ? 2250 : 2000) << (level - 1);
-                if (xp >= threshold)
-                {
-                    level++;
-                    xp = threshold;
-                    int stamina = dice.Roll(wizard ? 2 : 6);
-                    int wounds = (wizard ? level == 4 : level % 2 == 0) ? 1 : 0;
-                    var h = member.Health;
-                    members[i] = member with { Health = h with { Stamina = h.Stamina + stamina,
-                        MaxStamina = h.MaxStamina + stamina, Wounds = h.Wounds + wounds, MaxWounds = h.MaxWounds + wounds } };
-                }
+                level++;
+                xp = threshold;
+                int stamina = dice.Roll(table.StaminaDie);
+                int wounds = table.WoundLevels.Contains(level) ? 1 : 0;
+                var h = member.Health;
+                members[i] = member with { Health = h with { Stamina = h.Stamina + stamina,
+                    MaxStamina = h.MaxStamina + stamina, Wounds = h.Wounds + wounds, MaxWounds = h.MaxWounds + wounds } };
+                if (person.Class == "Specialist")
+                    increases = SpecialistSkills.Allocate(increases, 2, ref dice);
             }
             awards.Add(new(member.Id, shares[member.Id], town.Negotiations[member.Id].Pay.DailyWageSilver,
                 treasureXp[member.Id], combatXp[member.Id],
-                cash[member.Id], checked((int)xp), level));
+                cash[member.Id], checked((int)xp), level) { SkillIncreases = increases });
         }
         return report with { TreasureSilver = silver, Returned = members.ToImmutable(),
             Settlement = new(tavernShares, cash[tavern], awards.ToImmutable(),

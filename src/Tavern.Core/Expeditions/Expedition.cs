@@ -15,10 +15,10 @@ public sealed record Condition(int Wounds, int MaxWounds, int Stamina, int MaxSt
 
     internal static Condition Initial(string id, ulong seed)
     {
-        var role = TownFixtures.FindApplicant(id)!.Role;
-        var dice = new Dice(seed ^ ((ulong)role + 1));
-        bool caster = role == FormationRole.MagicUser;
-        int wounds = caster ? 5 : 7, stamina = dice.Roll(caster ? 2 : 6);
+        var person = TownFixtures.FindApplicant(id)!;
+        var table = ClassTable.For(person.Class);
+        var dice = new Dice(seed ^ ((ulong)person.Role + 1));
+        int wounds = table.BaseWounds, stamina = dice.Roll(table.StaminaDie);
         return new(wounds, wounds, stamina, stamina, true);
     }
 }
