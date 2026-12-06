@@ -120,7 +120,31 @@ internal static class Program
         Console.WriteLine($"Applicants ({view.Applicants.Length})");
         foreach (var applicant in view.Applicants) Console.WriteLine($"  {Describe(applicant)}");
         Console.WriteLine($"Hired roster ({view.Roster.Length})");
-        foreach (var hire in view.Roster) Console.WriteLine($"  {Describe(hire.Person)} ({hire.AgreedTerms} terms, {hire.Status})");
+        var grants = view.Library.SelectMany(entry => entry.Reports)
+            .SelectMany(report => report.Settlement.Awards)
+            .Where(award => award.ResearchSubject != null)
+            .ToLookup(award => award.Id, award => award.ResearchSubject);
+        foreach (var hire in view.Roster)
+        {
+            Console.WriteLine($"  {Describe(hire.Person)} ({hire.AgreedTerms} terms, {hire.Status})");
+            if (!hire.Person.Spellbook.IsEmpty)
+                Console.WriteLine($"    Spells in book — {string.Join(", ", hire.Person.Spellbook)}");
+            foreach (var subject in grants[hire.Person.Id])
+                Console.WriteLine($"    Research subject granted — {subject}");
+            foreach (var period in hire.Research)
+            {
+                string status = period.Status switch
+                {
+                    ResearchStatus.InProgress => "in progress",
+                    ResearchStatus.TooShort => "period too short",
+                    ResearchStatus.Interrupted => "interrupted",
+                    ResearchStatus.Learned => "learned",
+                    _ => period.Status.ToString()
+                };
+                string end = period.EndTick is int tick ? $", ended at tick {tick}" : "";
+                Console.WriteLine($"    {period.Subject} — {status}, {period.CommittedDays} days starting at tick {period.StartTick}{end}");
+            }
+        }
         Console.WriteLine($"Town supplies — {Items(view.Stock)}");
     }
 
@@ -209,6 +233,12 @@ internal static class Program
                     var carrier = party.Formation[i];
                     Console.WriteLine($"{i + 1} in formation — {carrier.Member.Name}, equipped with {Items(carrier.Member.Equipped)}");
                     Console.WriteLine($"  Supplies — {Items(carrier.Supplies)}. Load {carrier.LoadPoints}, pace {carrier.FeetPerTurn} feet per turn.");
+                }
+                foreach (var warning in preview.ResearchInterruptions)
+                {
+                    var wizard = available.First(hire => hire.Person.Id == warning.WizardId).Person;
+                    string unit = warning.WatchesLost == 1 ? "watch" : "watches";
+                    Console.WriteLine($"Dispatching {wizard.Name} would interrupt research on {warning.Subject} and lose {warning.WatchesLost} {unit} of work.");
                 }
             }
             else Console.WriteLine(preview.Error);
