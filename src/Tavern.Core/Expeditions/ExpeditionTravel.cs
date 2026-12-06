@@ -8,7 +8,7 @@ namespace Tavern.Core.Expeditions;
 
 internal static class ExpeditionTravel
 {
-    internal static Expedition Advance(Expedition trip, TownState opening, Func<string, bool> tryRecover)
+    internal static Expedition Advance(Expedition trip, TownState opening, TryRecoverItem tryRecover)
     {
         int tick = checked(opening.Tick + 1);
         var dice = new Dice(trip.RandomState);
@@ -29,7 +29,7 @@ internal static class ExpeditionTravel
         return trip with { RandomState = dice.State };
     }
 
-    private static Expedition Step(Expedition trip, TravelGroup group, bool side, int tick, TownState opening, Func<string, bool> tryRecover, ref Dice dice)
+    private static Expedition Step(Expedition trip, TravelGroup group, bool side, int tick, TownState opening, TryRecoverItem tryRecover, ref Dice dice)
     {
         if (group.Activity is Activity.EntranceRest or Activity.HomewardRoad)
         {

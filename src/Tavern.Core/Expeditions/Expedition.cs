@@ -43,6 +43,7 @@ public sealed record Traveller(string Id, Condition Health, ImmutableArray<strin
     }
 }
 public sealed record Observation(int Tick, string Action, string Location, string? Actor = null, bool Mapped = false, string? Subject = null, int? Value = null);
+public sealed record ExpeditionDecision(int Tick, string Context, string? Actor, WeightedDecision Selection);
 public sealed record ReturnReport(int ReturnTick, bool SideReport, ImmutableArray<Traveller> Returned,
     ImmutableArray<string> Missing, ImmutableArray<Observation> Log, int TreasureSilver = 0)
 {
@@ -68,6 +69,16 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
     public ImmutableArray<string> MissingJournals { get; init; } = [];
     public LostJournal? Journal { get; init; }
     public FoundSwordChoice? SwordChoice { get; init; }
+    public ImmutableArray<ExpeditionDecision> Decisions { get; init; } = [];
+
+    internal static WeightedDecision Decide(ref Expedition trip, int tick, string context, string? actor,
+        ImmutableArray<WeightedAction> eligible, ref Dice dice)
+    {
+        var selection = WeightedDecision.Draw(eligible, ref dice)
+            ?? throw new InvalidOperationException("The quarry decision requires a selectable action.");
+        trip = trip with { Decisions = trip.Decisions.Add(new(tick, context, actor, selection)) };
+        return selection;
+    }
 
     public const string Quarry = "old-quarry";
     public const int RoadWatches = 2;

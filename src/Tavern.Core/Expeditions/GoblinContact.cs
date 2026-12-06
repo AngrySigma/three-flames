@@ -14,13 +14,13 @@ internal static class GoblinContact
 {
     private const string Gate = "quarry-gate";
 
-    internal static TravelGroup Resolve(TravelGroup group, TownState town, QuarryContact contact, int tick, ref Dice dice)
+    internal static TravelGroup Resolve(TravelGroup group, TownState town, QuarryContact contact, int tick, ref Expedition trip, ref Dice dice)
     {
         bool bows = contact.Opponents == GoblinWeapons.Bows;
         if (contact.AdvanceWarning)
         {
             group = group.Observe(tick, bows ? "HeardArchersAhead" : "HeardMeleePatrolAhead", Gate);
-            group = EncounterEquipment.Reconsider(group, town, bows, tick, Gate, ref dice);
+            group = EncounterEquipment.Reconsider(group, town, bows, tick, Gate, ref trip, ref dice);
         }
 
         group = group.Observe(tick, bows ? "SawGoblinBows" : "SawGoblinSpears", Gate);
@@ -30,6 +30,6 @@ internal static class GoblinContact
         foreach (var member in group.Members.Where(m => m.Health.Mobile))
             group = group.Observe(tick, member.ShieldReadied ? "WithdrewBehindShield" : "WithdrewBehindStone", Gate, member.Id);
         group = group.Observe(tick, "BrokeContact", Gate);
-        return EncounterEquipment.Reconsider(group, town, bows, tick, Gate, ref dice);
+        return EncounterEquipment.Reconsider(group, town, bows, tick, Gate, ref trip, ref dice);
     }
 }

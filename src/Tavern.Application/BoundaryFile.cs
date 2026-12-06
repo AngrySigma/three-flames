@@ -12,8 +12,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 13;
-    private const string Rules = "holy-water-1", Content = "quarry-fixtures-8";
+    private const int Version = 14;
+    private const string Rules = "weighted-decisions-1", Content = "quarry-fixtures-8";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -50,8 +50,9 @@ internal static class BoundaryFile
         bool equipmentV10 = save is { SaveVersion: 10, RulesVersion: "encounter-equipment-1", ContentVersion: "quarry-fixtures-7" };
         bool journalsV11 = save is { SaveVersion: 11, RulesVersion: "journal-recovery-1", ContentVersion: "quarry-fixtures-7" };
         bool researchV12 = save is { SaveVersion: 12, RulesVersion: "research-funding-1", ContentVersion: "quarry-fixtures-7" };
+        bool holyWaterV13 = save is { SaveVersion: 13, RulesVersion: "holy-water-1", ContentVersion: Content };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
             !Enum.IsDefined(save.State.QuarrySword.Risk) ||
@@ -62,7 +63,7 @@ internal static class BoundaryFile
                 pair.Value.MoraleRoll is < 3 or > 18 || !Enum.IsDefined(pair.Value.Terms)))
             throw new InvalidDataException("Invalid town state.");
         // Earlier towns receive the fixture at load, with no backdated castings.
-        if (!current) save = save with { State = save.State with { HolyWater = new(new()) } };
+        if (save.SaveVersion < 13) save = save with { State = save.State with { HolyWater = new(new()) } };
         if (legacy)
         {
             // Existing hires, private rolls and the already-spent watches survive.
@@ -71,7 +72,7 @@ internal static class BoundaryFile
                 Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
         }
         var stateJson = document.RootElement.GetProperty("state");
-        if (((current || researchV12 || journalsV11 || equipmentV10 || swordsV9 || researchV5 || researchV6 || booksV7 || swordsV8) && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
+        if ((save.SaveVersion >= 5 && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
             !stateJson.TryGetProperty("search_number", out _) || !Enum.IsDefined(save.State.Search) ||
             save.State.SearchNumber < 0 || (save.State.SearchNumber == 0) != (save.State.Search == RecruitmentPhase.Unsearched) ||
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
@@ -181,6 +182,9 @@ internal static class BoundaryFile
                 if (total > int.MaxValue || choice.Roll < 1 || choice.Roll > total) return false;
             }
             lastDeparture = entry.DepartureTick;
+            if (trip.Decisions.IsDefault || trip.Decisions.Any(d => d == null || d.Tick < lastDeparture ||
+                d.Tick > state.Tick || string.IsNullOrWhiteSpace(d.Context) || (d.Actor != null && !entry.Roster.Contains(d.Actor)) ||
+                d.Selection == null || !d.Selection.IsValidReplay())) return false;
             if (trip.Main != null) activeParties++;
             foreach (string item in trip.UsedSupplies)
                 if (!AvailableItem(item)) return false;

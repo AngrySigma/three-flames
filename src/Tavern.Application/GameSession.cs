@@ -100,6 +100,10 @@ public sealed class GameSession
 
     public TavernView GetView() => Project(state);
 
+    // Diagnostic clients only. Player journals expose witnessed actions.
+    public ImmutableArray<ExpeditionDecision> GetDeveloperDecisions(int departureTick) =>
+        state.Expeditions.FirstOrDefault(e => e.Entry.DepartureTick == departureTick)?.Decisions ?? [];
+
     private static TavernView Project(TownState current)
     {
         var applicants = TownFixtures.ForSearch(current.SearchNumber, current.CampaignSeed, current.QuarrySword.FighterStartsWithDagger).Where(a => current.Search == RecruitmentPhase.Bargaining && !current.IsHired(a.Id))

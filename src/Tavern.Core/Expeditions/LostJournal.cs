@@ -26,7 +26,7 @@ public sealed record LostJournal(bool SideBranch, ImmutableArray<Observation> Lo
         return bearer == null ? null : new(ReferenceEquals(bearer, trip.Fugitive), bearer.Log);
     }
 
-    internal static TravelGroup PickUpAt(TravelGroup group, TownState town, string location, int tick, Func<string, bool> tryRecover)
+    internal static TravelGroup PickUpAt(TravelGroup group, TownState town, string location, int tick, TryRecoverItem tryRecover)
     {
         var mobile = group.Members.FirstOrDefault(m => m.Health.Mobile);
         if (mobile == null) return group;

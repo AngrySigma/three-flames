@@ -13,7 +13,7 @@ internal static class QuarryDelve
     private const string Fork = "quarry-fork";
     private const string Entrance = "quarry-entrance";
 
-    internal static TravelGroup Resolve(TravelGroup group, int tick, TownState opening, Func<string, bool> tryRecover,
+    internal static TravelGroup Resolve(TravelGroup group, int tick, TownState opening, TryRecoverItem tryRecover,
         ref Expedition trip, ref Dice dice)
     {
         bool light = group.Members.Any(m => m.Supplies.Contains("torch") || m.Supplies.Contains("lantern"));
@@ -29,10 +29,10 @@ internal static class QuarryDelve
         {
             if (light)
             {
-                group = FindSword(group, opening, tick, tryRecover, ref dice, out var choice);
+                group = FindSword(group, opening, tick, tryRecover, ref trip, ref dice, out var choice);
                 if (choice != null) trip = trip with { SwordChoice = choice };
             }
-            group = GoblinContact.Resolve(group, opening, contact, tick, ref dice);
+            group = GoblinContact.Resolve(group, opening, contact, tick, ref trip, ref dice);
             return ReturnToEntrance(group, tick, light);
         }
         group = group.Observe(tick, "WolfAmbush", Fork);
@@ -80,7 +80,7 @@ internal static class QuarryDelve
             group = group.Observe(tick, "FledAtRoundStart", Fork, runner.Id);
             var side = group with { Members = [runner] };
             group = group with { Members = group.Members.Remove(runner) };
-            side = Escape(side, tick, CarryPace(side, out _), runner.Id, ref dice);
+            side = Escape(side, tick, CarryPace(side, out _), runner.Id, ref trip, ref dice);
             trip = trip with { Fugitive = side };
         }
 
@@ -109,12 +109,12 @@ internal static class QuarryDelve
 
         // Authored encounter weights: a wolf defending its den puts little
         // pressure on a healthy party; a casualty heavily favours withdrawal.
-        int fleeWeight = lost > 0 ? 99 : 3;
-        bool retreat = collectiveBreak || dice.Roll(fleeWeight + 1) <= fleeWeight;
+        bool retreat = collectiveBreak || Expedition.Decide(ref trip, tick, "WolfRetreat", null,
+            [new("Retreat", 3, lost > 0 ? [new("PartyLoss", 96)] : []), new("Hold", 1, [])], ref dice).Action == "Retreat";
         if (retreat)
         {
             group = group.Observe(tick, "PartyFlightAtRoundStart", Fork);
-            group = Escape(group, tick, pace, null, ref dice);
+            group = Escape(group, tick, pace, null, ref trip, ref dice);
         }
         else
         {
@@ -130,7 +130,7 @@ internal static class QuarryDelve
                 };
             }
             else group = group.Observe(tick, "WolfWithdrew", Fork);
-            group = EncounterEquipment.Reconsider(group, opening, false, tick, Fork, ref dice);
+            group = EncounterEquipment.Reconsider(group, opening, false, tick, Fork, ref trip, ref dice);
             // A single qualifying coin hoard is accessible once the den clears.
             // Its carrier owns the recovery until their group reaches town.
             const string cache = "quarry-coin-hoard";
@@ -142,7 +142,7 @@ internal static class QuarryDelve
                 };
             if (light)
             {
-                group = FindSword(group, opening, tick, tryRecover, ref dice, out var choice);
+                group = FindSword(group, opening, tick, tryRecover, ref trip, ref dice, out var choice);
                 if (choice != null) trip = trip with { SwordChoice = choice };
             }
             group = ReturnToEntrance(group, tick, light);
@@ -159,28 +159,40 @@ internal static class QuarryDelve
 
     // The light reveals an unfamiliar blade at the fork. Once settled it
     // stays the tavern's property, including when issued on a subsequent trip.
-    private static TravelGroup FindSword(TravelGroup group, TownState town, int tick, Func<string, bool> tryRecover, ref Dice dice, out FoundSwordChoice? choice)
+    private static TravelGroup FindSword(TravelGroup group, TownState town, int tick, TryRecoverItem tryRecover, ref Expedition trip, ref Dice dice, out FoundSwordChoice? choice)
     {
         choice = null;
         const string id = "quarry-magic-sword";
         var mobile = group.Members.Where(m => m.Health.Mobile);
         var fighter = mobile.FirstOrDefault(m => TownFixtures.FindApplicant(m.Id)!.Class == "Fighter");
         var carrier = fighter ?? mobile.FirstOrDefault(m => TownFixtures.FindApplicant(m.Id)!.Role != FormationRole.Support);
-        if (carrier == null || !tryRecover(id)) return group;
+        if (carrier == null || !tryRecover(id, claim: false)) return group;
+        group = group.Observe(tick, "FoundSword", Fork, carrier.Id, subject: id);
+        if (town.QuarrySword.PossiblyCursed)
+        {
+            // Provisional artifact encounter. This choice happens before anyone takes the blade.
+            var decision = Expedition.Decide(ref trip, tick, "PossiblyCursedBlade", carrier.Id,
+                [new("Take", 2, [new("CurseWarning", -1)]), new("Leave", 1, [])], ref dice);
+            if (decision.Action == "Leave")
+                return group.Observe(tick, "DeclinedFoundSword", Fork, carrier.Id, subject: id);
+        }
+        tryRecover(id);
 
         var finder = carrier with { Loot = carrier.Loot.Add(new(id, LootKind.MagicSword, 100)) };
-        group = group.Observe(tick, "FoundSword", Fork, finder.Id, subject: id) with
+        group = group with
             { Members = group.Members.Replace(carrier, finder) };
         if (fighter == null) return group.Observe(tick, "PackedFoundSword", Fork, finder.Id, subject: id);
-        return EncounterEquipment.ConsiderSword(group, finder, id, town, tick, Fork, ref dice, out choice);
+        return EncounterEquipment.ConsiderSword(group, finder, id, town, tick, Fork, ref trip, ref dice, out choice, newlyFound: true);
     }
 
-    private static TravelGroup Escape(TravelGroup group, int tick, int pace, string? runner, ref Dice dice)
+    private static TravelGroup Escape(TravelGroup group, int tick, int pace, string? runner, ref Expedition trip, ref Dice dice)
     {
         group = group.Observe(tick, "RunningPace", Fork, runner, value: pace);
         // Two traversable passages from the fork. The short passage opens at
         // the entrance. The descending gallery opens at a different surface exit.
-        if (dice.Roll(2) == 1)
+        var route = Expedition.Decide(ref trip, tick, "EscapeRoute", runner,
+            [new("Entrance", 1, []), new("Gallery", 1, [])], ref dice);
+        if (route.Action == "Entrance")
             return group.Observe(tick, "CrossedEntrance", Entrance, runner)
                 .Observe(tick, "DungeonChaseEnded", Entrance, runner)
                 with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };

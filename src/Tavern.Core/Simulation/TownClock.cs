@@ -15,6 +15,8 @@ public readonly record struct TownClock(int Tick)
     public Watch Watch => (Watch)(Tick % 4);
 }
 
+internal delegate bool TryRecoverItem(string id, bool claim = true);
+
 public sealed class CompletedWatch
 {
     private readonly int openingTick;
@@ -27,13 +29,13 @@ public sealed class CompletedWatch
         HashSet<string>? recovered = null;
         // Discoveries remain available until someone takes the item. All groups
         // advancing this watch claim against the same physical inventory.
-        bool TryRecover(string id)
+        bool TryRecover(string id, bool claim)
         {
             recovered ??= opening.Expeditions.SelectMany(e => e.Entry.Reports.SelectMany(r => r.Returned)
                     .Concat(new[] { e.Main, e.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members)))
                 .SelectMany(m => m.Loot).Select(item => item.Id)
                 .Concat(opening.Expeditions.SelectMany(e => e.MissingJournals)).ToHashSet(StringComparer.Ordinal);
-            return recovered.Add(id);
+            return claim ? recovered.Add(id) : !recovered.Contains(id);
         }
 
         for (int i = 0; i < opening.Expeditions.Length; i++)

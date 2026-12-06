@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Tavern.Application;
 using Tavern.Core.Expeditions;
@@ -16,30 +17,32 @@ public sealed class EncounterEquipmentTests : IDisposable
 
     [Theory]
     [InlineData(false, "WithdrewBehindStone", "ReadiedShield")]
-    [InlineData(true, "WithdrewBehindShield", "KeptShieldReadied")]
-    public async Task SuddenContactUsesStartingGearAndPermitsAnAftermathChoice(bool readied, string opening, string after)
+    [InlineData(true, "WithdrewBehindShield", null)]
+    public async Task SuddenContactUsesStartingGearAndPermitsAnAftermathChoice(bool readied, string opening, string? after)
     {
         var report = await Run(36, new(GoblinWeapons.Bows, ShieldStartsReadied: readied));
         string[] actions = report.Log.Select(o => o.Action).ToArray();
         int sight = Array.IndexOf(actions, "SawGoblinBows");
         Assert.True(sight >= 0);
-        Assert.Equal(new[] { opening, "BrokeContact", after, "PackedFoundSword" }, actions.Skip(sight + 1).Take(4));
+        var aftermath = actions.Skip(sight + 1).TakeWhile(a => a != "ReturnedToEntrance");
+        Assert.Equal(after == null ? [opening, "BrokeContact"] : new[] { opening, "BrokeContact", after }, aftermath);
         Assert.DoesNotContain(report.Log.Take(sight), o => o.Subject == "shield");
         Assert.Equal(100, report.Settlement.Awards.Single().TreasureXp);
     }
 
     [Theory]
     [InlineData(GoblinWeapons.Bows, "HeardArchersAhead", "ReadiedShield", "WithdrewBehindShield")]
-    [InlineData(GoblinWeapons.Melee, "HeardMeleePatrolAhead", "KeptShieldPacked", "WithdrewBehindStone")]
+    [InlineData(GoblinWeapons.Melee, "HeardMeleePatrolAhead", null, "WithdrewBehindStone")]
     public async Task WarningAllowsKnownWeaponsToChangeTheOpening(GoblinWeapons weapons, string warning,
-        string decision, string opening)
+        string? decision, string opening)
     {
         var report = await Run(6, new(weapons, AdvanceWarning: true));
         string[] actions = report.Log.Select(o => o.Action).ToArray();
         int heard = Array.IndexOf(actions, warning);
         Assert.True(heard >= 0);
-        Assert.Equal(decision, actions[heard + 1]);
-        Assert.Equal(opening, actions[heard + 4]);
+        var sight = Array.FindIndex(actions, a => a.StartsWith("SawGoblin"));
+        Assert.Equal(decision == null ? Array.Empty<string>() : [decision], actions[(heard + 1)..sight]);
+        Assert.Equal(opening, actions[sight + 1]);
         Assert.Equal((1, 3), ShieldReadiness.Weights(false, false));
         Assert.Equal((5, 3), ShieldReadiness.Weights(false, true));
     }
@@ -48,14 +51,15 @@ public sealed class EncounterEquipmentTests : IDisposable
     [InlineData(35, false, "EquippedFoundSword", "RepackedSword", 0)]
     [InlineData(10, true, "PackedFoundSword", "RepackedSword", 0)]
     [InlineData(36, true, "PackedFoundSword", "EquippedFoundSword", 0)]
-    [InlineData(6, true, "PackedFoundSword", "PackedFoundSword", 100)]
+    [InlineData(6, true, "PackedFoundSword", null, 100)]
     public async Task SwordAwardFollowsUseAtDiscoveryWarningOrAftermath(int seed, bool warning,
-        string discovery, string afterContact, int treasureXp)
+        string discovery, string? afterContact, int treasureXp)
     {
         var report = await Run((ulong)seed, new(GoblinWeapons.Bows, AdvanceWarning: warning));
         var events = report.Log.ToArray();
         Assert.Equal(discovery, events[Array.FindIndex(events, o => o.Action == "FoundSword") + 1].Action);
-        Assert.Equal(afterContact, events.SkipWhile(o => o.Action != "BrokeContact").First(o => o.Subject == "quarry-magic-sword").Action);
+        Assert.Equal(afterContact, events.SkipWhile(o => o.Action != "BrokeContact").FirstOrDefault(o => o.Subject == "quarry-magic-sword")?.Action);
+        Assert.Equal(discovery == "PackedFoundSword" ? 1 : 0, events.Count(o => o.Action == "PackedFoundSword"));
         if (discovery == "PackedFoundSword" && afterContact == "RepackedSword")
             Assert.Contains(events.SkipWhile(o => o.Action != "HeardArchersAhead").TakeWhile(o => o.Action != "SawGoblinBows"),
                 o => o.Action == "EquippedFoundSword");
@@ -69,15 +73,46 @@ public sealed class EncounterEquipmentTests : IDisposable
     [Fact]
     public async Task WarningCannotReadyAShieldLeftInTown()
     {
-        var report = await Run(6, new(GoblinWeapons.Bows, AdvanceWarning: true, ShieldStartsReadied: true), shield: false);
+        var report = await Run(6, new(GoblinWeapons.Bows, AdvanceWarning: true, ShieldStartsReadied: true),
+            shield: false, replayFromV13: true);
         Assert.DoesNotContain(report.Log, o => o.Subject == "shield");
         Assert.Contains(report.Log, o => o.Action == "WithdrewBehindStone");
     }
 
-    private async Task<ReturnReport> Run(ulong seed, QuarryContact contact, bool shield = true)
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(6, false)]
+    public async Task PossiblyCursedBladeOffersAnExplicitRefusalBeforePickup(int seed, bool refused)
+    {
+        var report = await Run((ulong)seed, new(GoblinWeapons.Bows), cursed: true);
+        Assert.Equal(refused, report.Log.Any(o => o is { Action: "DeclinedFoundSword", Actor: "fighter", Subject: "quarry-magic-sword" }));
+        Assert.Equal(!refused, report.Settlement.CommonProperty.Any(i => i.Id == "quarry-magic-sword"));
+        var path = Path.Combine(directory.FullName, "copy.json");
+        var game = GameSession.Load(path);
+        var trace = game.GetDeveloperDecisions(2);
+        var decision = trace.Single(d => d.Context == "PossiblyCursedBlade").Selection;
+        Assert.Equal(refused ? "Leave" : "Take", decision.Action);
+        Assert.Equal(-1, decision.EligibleActions[0].Contributions.Single().Weight);
+        Assert.True(decision.IsValidReplay());
+        Assert.Equal(!refused, decision.SourceRoll.HasValue);
+        if (refused)
+        {
+            Assert.DoesNotContain(report.Log, o => o.Action is "PackedFoundSword" or "EquippedFoundSword");
+            Assert.True((await game.CommitAsync(new Dispatch(7, new(["fighter"], ["lantern"])))).Committed);
+            for (int tick = 8; tick < 13; tick++) await game.CommitAsync(new Pass(tick));
+            Assert.Contains(game.GetView().Library.Last().Reports.Single().Log, o => o.Action == "FoundSword");
+        }
+        var json = JsonNode.Parse(File.ReadAllText(path))!;
+        json["state"]!["expeditions"]![0]!["decisions"]![0]!["selection"]!["source"] = "CurseWarning";
+        File.WriteAllText(path, json.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(path));
+    }
+
+    private async Task<ReturnReport> Run(ulong seed, QuarryContact contact, bool shield = true, bool cursed = false,
+        bool replayFromV13 = false)
     {
         string path = Path.Combine(directory.FullName, "town.json"), copy = Path.Combine(directory.FullName, "copy.json");
-        var game = GameSession.New(path, seed, quarryContact: contact);
+        var game = GameSession.New(path, seed, quarryContact: contact, quarrySword: new() { PossiblyCursed = cursed });
         await game.CommitAsync(new StartRecruitment(0));
         Assert.Equal(TownOutcome.Hired, (await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Improved))).Outcome);
         await game.CommitAsync(new FinishRecruitment(0));
@@ -86,6 +121,15 @@ public sealed class EncounterEquipmentTests : IDisposable
         await game.CommitAsync(new Pass(2));
         await game.CommitAsync(new Pass(3));
         await game.SaveCopyAsync(copy);
+        if (replayFromV13)
+        {
+            var old = JsonNode.Parse(File.ReadAllText(copy))!;
+            old["save_version"] = 13;
+            old["rules_version"] = "holy-water-1";
+            old["state"]!["expeditions"]![0]!.AsObject().Remove("decisions");
+            old["state"]!["quarry_sword"]!.AsObject().Remove("possibly_cursed");
+            File.WriteAllText(copy, old.ToJsonString());
+        }
         foreach (var slot in new[] { path, copy })
         {
             var branch = slot == path ? game : GameSession.Load(slot);
@@ -98,7 +142,8 @@ public sealed class EncounterEquipmentTests : IDisposable
         Assert.Equal(File.ReadAllBytes(path), File.ReadAllBytes(copy));
         var view = GameSession.Load(path).GetView();
         Assert.Single(view.Stock, i => i.Id == "shield");
-        Assert.Single(view.Stock, i => i.Id == "quarry-magic-sword");
-        return view.Library.Single().Reports.Single();
+        var report = view.Library.Single().Reports.Single();
+        Assert.Equal(report.Settlement.CommonProperty.Any(i => i.Id == "quarry-magic-sword"), view.Stock.Any(i => i.Id == "quarry-magic-sword"));
+        return report;
     }
 }

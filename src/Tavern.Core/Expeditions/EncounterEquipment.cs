@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Collections.Immutable;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
 
@@ -8,14 +9,26 @@ public static class ShieldReadiness
 {
     // Provisional weights: prefer the existing arrangement. Known bows give
     // extra weight to readying the shield at a genuine preparation opportunity.
-    public static (int Ready, int Pack) Weights(bool currentlyReadied, bool knownBows) =>
-        ((currentlyReadied ? 3 : 1) + (knownBows ? 4 : 0), currentlyReadied ? 1 : 3);
+    internal static ImmutableArray<WeightedAction> Actions(bool currentlyReadied, bool knownBows)
+    {
+        var ready = ImmutableArray.CreateBuilder<ActionContribution>();
+        if (currentlyReadied) ready.Add(new("CurrentEquipment", 2));
+        if (knownBows) ready.Add(new("VisibleBows", 4));
+        return [new("Ready", 1, ready.ToImmutable()),
+            new("Pack", 1, currentlyReadied ? [] : [new("CurrentEquipment", 2)])];
+    }
+
+    public static (int Ready, int Pack) Weights(bool currentlyReadied, bool knownBows)
+    {
+        var actions = Actions(currentlyReadied, knownBows);
+        return ((int)actions[0].AdjustedWeight, (int)actions[1].AdjustedWeight);
+    }
 }
 
 internal static class EncounterEquipment
 {
     internal static TravelGroup Reconsider(TravelGroup group, TownState town, bool knownBows,
-        int tick, string where, ref Dice dice)
+        int tick, string where, ref Expedition trip, ref Dice dice)
     {
         for (int i = 0; i < group.Members.Length; i++)
         {
@@ -23,33 +36,38 @@ internal static class EncounterEquipment
             if (!member.Health.Mobile) continue;
             if (member.Supplies.Contains(TownFixtures.Shield.Id))
             {
-                var (ready, pack) = ShieldReadiness.Weights(member.ShieldReadied, knownBows);
-                bool raise = dice.Roll(ready + pack) <= ready;
-                string action = raise ? (member.ShieldReadied ? "KeptShieldReadied" : "ReadiedShield")
-                    : (member.ShieldReadied ? "PackedShield" : "KeptShieldPacked");
-                member = member with { ShieldReadied = raise };
-                group = group.Observe(tick, action, where, member.Id, subject: TownFixtures.Shield.Id) with
-                    { Members = group.Members.SetItem(i, member) };
+                var selection = Expedition.Decide(ref trip, tick, "ShieldReadiness", member.Id,
+                    ShieldReadiness.Actions(member.ShieldReadied, knownBows), ref dice);
+                bool raise = selection.Action == "Ready";
+                if (raise != member.ShieldReadied)
+                {
+                    member = member with { ShieldReadied = raise };
+                    group = group.Observe(tick, raise ? "ReadiedShield" : "PackedShield", where, member.Id,
+                        subject: TownFixtures.Shield.Id) with { Members = group.Members.SetItem(i, member) };
+                }
             }
             if (TownFixtures.FindApplicant(member.Id)!.Class == "Fighter" &&
                 member.Loot.FirstOrDefault(item => item.Kind == LootKind.MagicSword) is { } sword)
-                group = ConsiderSword(group, member, sword.Id, town, tick, where, ref dice, out _);
+                group = ConsiderSword(group, member, sword.Id, town, tick, where, ref trip, ref dice, out _);
         }
         return group;
     }
 
     internal static TravelGroup ConsiderSword(TravelGroup group, Traveller finder, string id, TownState town,
-        int tick, string where, ref Dice dice, out FoundSwordChoice choice)
+        int tick, string where, ref Expedition trip, ref Dice dice, out FoundSwordChoice choice, bool newlyFound = false)
     {
         // Compare with the weapon she would wield if the find stayed in her pack.
         var issued = finder.IssuedSword(town);
         var alternative = issued != null ? MeleeWeapon.Sword : town.Progress(finder.Id).Person.Equipped
             .Select(i => i.MeleeWeapon).FirstOrDefault(w => w != MeleeWeapon.None);
         var weights = FoundSwordWeights.Compare(alternative, town.QuarrySword.Appearance, town.QuarrySword.Risk);
-        choice = weights.Draw(finder.Id, alternative, ref dice);
+        var selection = Expedition.Decide(ref trip, tick, "FoundSword", finder.Id, weights.Actions(), ref dice);
+        choice = new(finder.Id, alternative, weights, checked((int)selection.Roll));
         bool alreadyEquipped = finder.ReadiedSwordId == id;
-        var updated = choice.Equips ? finder.EquipSword(id) : finder with { ReadiedSwordId = issued };
-        string action = choice.Equips ? (alreadyEquipped ? "KeptSwordReadied" : "EquippedFoundSword")
+        bool equip = selection.Action == "Equip";
+        if (!newlyFound && equip == alreadyEquipped) return group;
+        var updated = equip ? finder.EquipSword(id) : finder with { ReadiedSwordId = issued };
+        string action = equip ? "EquippedFoundSword"
             : (alreadyEquipped ? "RepackedSword" : "PackedFoundSword");
         return group.Observe(tick, action, where, finder.Id, subject: id) with
             { Members = group.Members.Replace(finder, updated) };

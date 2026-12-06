@@ -5,8 +5,11 @@ public struct Dice(ulong state)
 {
     public ulong State { get; private set; } = state;
 
-    public int Roll(int faces)
+    public int Roll(int faces) => (int)Roll((long)faces);
+
+    public long Roll(long faces)
     {
+        if (faces <= 0) throw new System.ArgumentOutOfRangeException(nameof(faces));
         ulong sides = (ulong)faces, value;
         do
         {
@@ -15,7 +18,7 @@ public struct Dice(ulong state)
             z = unchecked((z ^ (z >> 27)) * 0x94D049BB133111EBUL);
             value = z ^ (z >> 31);
         } while (value < unchecked(0UL - sides) % sides);
-        return (int)(value % sides) + 1;
+        return (long)(value % sides) + 1;
     }
 
     public int ThreeD6() => Roll(6) + Roll(6) + Roll(6);

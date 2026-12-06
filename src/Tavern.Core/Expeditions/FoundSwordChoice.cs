@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
 
@@ -9,7 +10,10 @@ public enum PerceivedHarm { NoWarning, Unfamiliar, Ominous }
 
 // Headless scenario inputs. The found blade's actual properties are unknown to the fighter.
 public sealed record QuarrySwordConditions(bool FighterStartsWithDagger = false,
-    SwordAppearance Appearance = SwordAppearance.GoodLooking, PerceivedHarm Risk = PerceivedHarm.Unfamiliar);
+    SwordAppearance Appearance = SwordAppearance.GoodLooking, PerceivedHarm Risk = PerceivedHarm.Unfamiliar)
+{
+    public bool PossiblyCursed { get; init; }
+}
 
 public sealed record FoundSwordWeights(int BaseWeight, int WeaponAdvantage, int Caution)
 {
@@ -38,8 +42,14 @@ public sealed record FoundSwordWeights(int BaseWeight, int WeaponAdvantage, int 
         return new(1, 8 * Math.Sign(found - current), caution);
     }
 
-    internal FoundSwordChoice Draw(string actor, MeleeWeapon readied, ref Dice dice) =>
-        new(actor, readied, this, dice.Roll(Equip + Pack));
+    internal ImmutableArray<WeightedAction> Actions()
+    {
+        var pack = ImmutableArray.CreateBuilder<ActionContribution>();
+        if (WeaponAdvantage < 0) pack.Add(new("WeaponComparison", -WeaponAdvantage));
+        if (Caution > 0) pack.Add(new("PerceivedHarm", Caution));
+        return [new("Equip", BaseWeight, WeaponAdvantage > 0 ? [new("WeaponComparison", WeaponAdvantage)] : []),
+            new("Pack", BaseWeight, pack.ToImmutable())];
+    }
 }
 
 // Private expedition trace. The witnessed action goes in the party's return log.
