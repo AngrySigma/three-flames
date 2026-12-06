@@ -204,11 +204,12 @@ internal static class Program
             {
                 if (deliveryTick.HasValue && report.ReturnTick != deliveryTick.Value) continue;
                 shown = true;
+                var when = new TownClock(report.ReturnTick);
+                string branch = report.SideReport ? "side account" : "main account";
+                string date = $"tick {when.Tick} (day {when.DayIndex + 1}, {when.Watch})";
                 if (report.JournalDelivery is { } journal)
                 {
-                    var when = new TownClock(report.ReturnTick);
-                    string branch = report.SideReport ? " (separated group)" : "";
-                    Console.WriteLine($"Recovered journal for departure tick {entry.DepartureTick}{branch}, delivered at tick {when.Tick} (day {when.DayIndex + 1}, {when.Watch})");
+                    Console.WriteLine($"Recovered journal for departure tick {entry.DepartureTick}, delivered at {date} — {branch}");
                     Console.WriteLine($"  Last bearer — {MemberLabel(view, journal.BearerId)}");
                     Console.WriteLine($"  Finder — {MemberLabel(view, journal.FinderId)}, departure tick {journal.FinderDepartureTick}");
                     ShowObservations(report, view);
@@ -216,7 +217,7 @@ internal static class Program
                 }
 
                 var receipt = report.Settlement;
-                Console.WriteLine($"Settlement for departure tick {entry.DepartureTick}, return tick {report.ReturnTick}");
+                Console.WriteLine($"Settlement for departure tick {entry.DepartureTick}, return {date} — {branch}");
                 Console.WriteLine($"  Returned — {string.Join(", ", report.Returned.Select(m => MemberLabel(view, m.Id)))}");
                 ShowObservations(report, view);
                 foreach (var award in receipt.Awards)
