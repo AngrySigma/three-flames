@@ -67,10 +67,12 @@ public sealed class FoundSwordChoiceTests : IDisposable
         Assert.Equal(File.ReadAllBytes(path), File.ReadAllBytes(copy));
     }
 
-    [Fact]
-    public async Task EarlierQuarrySaveUsesTheOriginalSwordLoadoutAndUnfamiliarBlade()
+    [Theory]
+    [InlineData(8, "recovery-use-1", "quarry-fixtures-5")]
+    [InlineData(9, "sword-choice-1", "quarry-fixtures-6")]
+    public async Task EarlierQuarrySaveUsesTheOriginalSwordLoadoutAndUnfamiliarBlade(int version, string rules, string content)
     {
-        string path = Path.Combine(directory.FullName, "v8.json");
+        string path = Path.Combine(directory.FullName, "older-quarry.json");
         var game = GameSession.New(path, 6);
         await game.CommitAsync(new StartRecruitment(0));
         await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Improved));
@@ -79,11 +81,18 @@ public sealed class FoundSwordChoiceTests : IDisposable
         await game.CommitAsync(new Pass(2));
         await game.CommitAsync(new Pass(3));
         var json = JsonNode.Parse(File.ReadAllText(path))!;
-        json["save_version"] = 8;
-        json["rules_version"] = "recovery-use-1";
-        json["content_version"] = "quarry-fixtures-5";
-        json["state"]!.AsObject().Remove("quarry_sword");
-        json["state"]!["expeditions"]![0]!.AsObject().Remove("sword_choice");
+        json["save_version"] = version;
+        json["rules_version"] = rules;
+        json["content_version"] = content;
+        var state = json["state"]!;
+        state.AsObject().Remove("quarry_contact");
+        var expedition = state["expeditions"]![0]!;
+        expedition["main"]!["members"]![0]!.AsObject().Remove("shield_readied");
+        if (version == 8)
+        {
+            state.AsObject().Remove("quarry_sword");
+            expedition.AsObject().Remove("sword_choice");
+        }
         File.WriteAllText(path, json.ToJsonString());
 
         game = GameSession.Load(path);

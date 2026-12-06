@@ -27,7 +27,11 @@ public sealed record Condition(int Wounds, int MaxWounds, int Stamina, int MaxSt
 public sealed record Traveller(string Id, Condition Health, ImmutableArray<string> Supplies)
 {
     public ImmutableArray<RecoveredLoot> Loot { get; init; } = [];
+    public bool ShieldReadied { get; init; }
     public string? ReadiedSwordId { get; init; }
+
+    internal string? IssuedSword(TownState town) => Supplies.FirstOrDefault(supply =>
+        town.Settlements().Any(receipt => receipt.CommonProperty.Any(i => i.Id == supply && i.Kind == LootKind.MagicSword)));
 
     internal Traveller EquipSword(string id)
     {
@@ -71,7 +75,8 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
         var swords = state.Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
             .Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
         var members = party.Formation.Select(c => new Traveller(c.Member.Id, state.TownCondition(c.Member.Id),
-            c.Supplies.Select(s => s.Id).ToImmutableArray())).ToImmutableArray();
+            c.Supplies.Select(s => s.Id).ToImmutableArray())
+            { ShieldReadied = state.QuarryContact is { ShieldStartsReadied: true } && c.Supplies.Contains(TownFixtures.Shield) }).ToImmutableArray();
         var entry = new LibraryEntry(departure, Quarry, order, members.Select(m => m.Id).ToImmutableArray(), [], []);
         var main = new TravelGroup(Activity.OutboundRoad, RoadWatches, members, [])
             .Observe(departure, "Dispatched", "town");

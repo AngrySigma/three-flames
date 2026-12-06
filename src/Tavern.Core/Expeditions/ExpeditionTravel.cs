@@ -35,7 +35,7 @@ internal static class ExpeditionTravel
             {
                 if (m.ReadiedSwordId == null || !m.Loot.Any(i => i.Id == m.ReadiedSwordId)) continue;
                 group = group.Observe(tick, "RepackedSword", group.SurfaceExit, m.Id, subject: m.ReadiedSwordId) with
-                    { Members = group.Members.Replace(m, m with { ReadiedSwordId = null }) };
+                    { Members = group.Members.Replace(m, m with { ReadiedSwordId = m.IssuedSword(opening) }) };
             }
         }
         switch (group.Activity)
@@ -113,6 +113,7 @@ internal static class ExpeditionTravel
         return group.Observe(tick, action, where, carrier.Id, subject: supply) with
         {
             Members = group.Members.Replace(carrier, carrier with { Supplies = carrier.Supplies.Remove(supply),
+                ShieldReadied = carrier.ShieldReadied && supply != TownFixtures.Shield.Id,
                 ReadiedSwordId = carrier.ReadiedSwordId == supply ? null : carrier.ReadiedSwordId })
         };
     }

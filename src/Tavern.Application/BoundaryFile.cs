@@ -12,8 +12,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 9;
-    private const string Rules = "sword-choice-1", Content = "quarry-fixtures-6";
+    private const int Version = 10;
+    private const string Rules = "encounter-equipment-1", Content = "quarry-fixtures-7";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -46,11 +46,13 @@ internal static class BoundaryFile
         bool researchV6 = save is { SaveVersion: 6, RulesVersion: "autonomous-research-1", ContentVersion: "quarry-fixtures-4" };
         bool booksV7 = save is { SaveVersion: 7, RulesVersion: "library-settlement-1", ContentVersion: "quarry-fixtures-4" };
         bool swordsV8 = save is { SaveVersion: 8, RulesVersion: "recovery-use-1", ContentVersion: "quarry-fixtures-5" };
+        bool swordsV9 = save is { SaveVersion: 9, RulesVersion: "sword-choice-1", ContentVersion: "quarry-fixtures-6" };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
-            !Enum.IsDefined(save.State.QuarrySword.Risk) || save.State.Tick < 0 || save.State.Negotiations == null ||
+            !Enum.IsDefined(save.State.QuarrySword.Risk) ||
+            (save.State.QuarryContact is { } contact && !Enum.IsDefined(contact.Opponents)) || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
                 pair.Value.AcceptanceRoll is < 3 or > 18 ||
@@ -64,7 +66,7 @@ internal static class BoundaryFile
                 Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
         }
         var stateJson = document.RootElement.GetProperty("state");
-        if (((current || researchV5 || researchV6 || booksV7 || swordsV8) && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
+        if (((current || swordsV9 || researchV5 || researchV6 || booksV7 || swordsV8) && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
             !stateJson.TryGetProperty("search_number", out _) || !Enum.IsDefined(save.State.Search) ||
             save.State.SearchNumber < 0 || (save.State.SearchNumber == 0) != (save.State.Search == RecruitmentPhase.Unsearched) ||
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
@@ -181,6 +183,7 @@ internal static class BoundaryFile
             item.SilverValue >= 0 && Enum.IsDefined(item.Kind);
         bool ValidMember(Traveller member) => member?.Health is { } h && h.MaxStamina > 0 && h.MaxWounds > 0 &&
             h.Stamina >= 0 && h.Stamina <= h.MaxStamina && h.Wounds <= h.MaxWounds && !member.Supplies.IsDefault &&
+            (!member.ShieldReadied || member.Supplies.Contains(TownFixtures.Shield.Id)) &&
             !member.Loot.IsDefault && member.Loot.All(item => ValidLoot(item) && recoveredItems.Add(item.Id)) &&
             (member.ReadiedSwordId == null ||
                 (member.Supplies.Contains(member.ReadiedSwordId) && issuedSwords.ContainsKey(member.ReadiedSwordId)) ||

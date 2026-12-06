@@ -43,6 +43,8 @@ public static class TownFixtures
             [new("mace", "Mace", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Mace }])
     ];
 
+    public static Item Shield { get; } = new("shield", "Shield", LoadKind.Ordinary);
+
     internal static Item RecoveredSword(string id) => new(id, "Recovered magic sword", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Sword };
 
     public static ImmutableArray<Item> Supplies { get; } =
@@ -51,7 +53,8 @@ public static class TownFixtures
         new("torch", "Torch", LoadKind.Ordinary),
         new("rations", "Rations", LoadKind.Ordinary),
         new("lantern", "Lantern", LoadKind.Ordinary),
-        new("pole", "Long pole", LoadKind.Oversized)
+        new("pole", "Long pole", LoadKind.Oversized),
+        Shield
     ];
 
     public static ImmutableArray<Adventurer> ForSearch(int number, ulong? campaignSeed = null, bool fighterStartsWithDagger = false) =>

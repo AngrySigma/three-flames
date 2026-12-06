@@ -14,6 +14,8 @@ public sealed record TownState(
     [property: JsonRequired] ImmutableSortedDictionary<string, Negotiation> Negotiations)
 {
     public QuarrySwordConditions QuarrySword { get; init; } = new();
+    public QuarryContact? QuarryContact { get; init; }
+
     public ulong? ResearchPlanRandom { get; init; }
     public ulong? ResearchRandom { get; init; }
     public ResearchConditions? ResearchConditions { get; init; }

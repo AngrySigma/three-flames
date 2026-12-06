@@ -61,14 +61,16 @@ public sealed class GameSession
 
     // Fixture seed 1555 gives the first applicant's first offer an acceptance roll of 10.
     public static GameSession New(string? savePath = null, ulong seed = 1555, ResearchConditions? research = null,
-        QuarrySwordConditions? quarrySword = null)
+        QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null)
     {
         if (research is { StartingLibrarySilver: < 0 })
             throw new System.ArgumentOutOfRangeException(nameof(research));
         quarrySword ??= new();
         if (!System.Enum.IsDefined(quarrySword.Appearance) || !System.Enum.IsDefined(quarrySword.Risk))
             throw new System.ArgumentOutOfRangeException(nameof(quarrySword));
-        var initial = TownState.New(seed) with { ResearchConditions = research, QuarrySword = quarrySword };
+        if (quarryContact != null && !System.Enum.IsDefined(quarryContact.Opponents))
+            throw new System.ArgumentOutOfRangeException(nameof(quarryContact));
+        var initial = TownState.New(seed) with { ResearchConditions = research, QuarrySword = quarrySword, QuarryContact = quarryContact };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);

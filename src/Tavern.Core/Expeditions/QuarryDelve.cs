@@ -23,8 +23,18 @@ internal static class QuarryDelve
             trip = trip with { UsedSupplies = trip.UsedSupplies.Add("torch") };
         }
         group = group.Observe(tick, "Entered", Entrance, mapped: light)
-            .Observe(tick, "ReachedFork", Fork, mapped: light)
-            .Observe(tick, "WolfAmbush", Fork);
+            .Observe(tick, "ReachedFork", Fork, mapped: light);
+        if (opening.QuarryContact is { } contact)
+        {
+            if (light)
+            {
+                group = FindSword(group, opening, tick, ref dice, out var choice);
+                trip = trip with { SwordChoice = choice };
+            }
+            group = GoblinContact.Resolve(group, opening, contact, tick, ref dice);
+            return trip with { Main = ReturnToEntrance(group, tick, light) };
+        }
+        group = group.Observe(tick, "WolfAmbush", Fork);
 
         var front = group.Members[0];
         var health = front.Health;
@@ -119,6 +129,7 @@ internal static class QuarryDelve
                 };
             }
             else group = group.Observe(tick, "WolfWithdrew", Fork);
+            group = EncounterEquipment.Reconsider(group, opening, false, tick, Fork, ref dice);
             // A single qualifying coin hoard is accessible once the den clears.
             // Its carrier owns the recovery until their group reaches town.
             const string cache = "quarry-coin-hoard";
@@ -137,8 +148,7 @@ internal static class QuarryDelve
                 group = FindSword(group, opening, tick, ref dice, out var choice);
                 trip = trip with { SwordChoice = choice };
             }
-            group = group.Observe(tick, "ReturnedToEntrance", Entrance, mapped: light)
-                with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
+            group = ReturnToEntrance(group, tick, light);
         }
         bool rest = group.Members.Any(m => !m.Health.Mobile || m.Health.NeedsTreatment);
         if (rest)
@@ -146,7 +156,11 @@ internal static class QuarryDelve
         return trip with { Main = group };
     }
 
-    // The light reveals an unfamiliar blade in the cleared den. Once settled it
+    private static TravelGroup ReturnToEntrance(TravelGroup group, int tick, bool light) =>
+        group.Observe(tick, "ReturnedToEntrance", Entrance, mapped: light)
+            with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
+
+    // The light reveals an unfamiliar blade at the fork. Once settled it
     // stays the tavern's property, including when issued on a subsequent trip.
     private static TravelGroup FindSword(TravelGroup group, TownState town, int tick, ref Dice dice, out FoundSwordChoice? choice)
     {
@@ -159,21 +173,10 @@ internal static class QuarryDelve
         if (carrier == null) return group;
 
         var finder = carrier with { Loot = carrier.Loot.Add(new(id, LootKind.MagicSword, 100)) };
-        group = group.Observe(tick, "FoundSword", Fork, finder.Id, subject: id);
-        if (fighter != null)
-        {
-            var readied = fighter.ReadiedSwordId != null ? MeleeWeapon.Sword :
-                town.Progress(fighter.Id).Person.Equipped.Select(i => i.MeleeWeapon).FirstOrDefault(w => w != MeleeWeapon.None);
-            var weights = FoundSwordWeights.Compare(readied, town.QuarrySword.Appearance, town.QuarrySword.Risk);
-            choice = weights.Draw(fighter.Id, readied, ref dice);
-        }
-        if (choice is { Equips: true })
-        {
-            finder = finder.EquipSword(id);
-            group = group.Observe(tick, "EquippedFoundSword", Fork, finder.Id, subject: id);
-        }
-        else group = group.Observe(tick, "PackedFoundSword", Fork, finder.Id, subject: id);
-        return group with { Members = group.Members.Replace(carrier, finder) };
+        group = group.Observe(tick, "FoundSword", Fork, finder.Id, subject: id) with
+            { Members = group.Members.Replace(carrier, finder) };
+        if (fighter == null) return group.Observe(tick, "PackedFoundSword", Fork, finder.Id, subject: id);
+        return EncounterEquipment.ConsiderSword(group, finder, id, town, tick, Fork, ref dice, out choice);
     }
 
     private static TravelGroup Escape(TravelGroup group, int tick, int pace, string? runner, ref Dice dice)
