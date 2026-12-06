@@ -164,10 +164,13 @@ internal static class Program
         Console.WriteLine($"{heading} ({items.Length})");
         foreach (var item in items)
         {
-            string credit = "";
-            if (item.Kind == LootKind.Book)
-                credit = item.LibraryCreditSilver is int amount ? $", library credit {amount} silver" : ", library credit unassigned";
-            Console.WriteLine($"  {item.Id} ({item.Kind}) — treasure value {item.SilverValue} silver{credit}");
+            string detail = item.Kind switch
+            {
+                LootKind.Book => $", library credit {item.LibraryCreditSilver} silver",
+                LootKind.MagicSword => $", {item.TreasureXp} treasure XP on recovery",
+                _ => ""
+            };
+            Console.WriteLine($"  {item.Id} ({item.Kind}) — treasure value {item.SilverValue} silver{detail}");
         }
     }
 
@@ -184,6 +187,7 @@ internal static class Program
                 if (arrival != null && (report.ReturnTick != arrival.ReturnedAt.Tick || report.SideReport != arrival.SideReport)) continue;
                 shown = true;
                 Console.WriteLine($"Settlement for departure tick {entry.DepartureTick}, return tick {report.ReturnTick}");
+                ShowSwordObservations(report, view);
                 foreach (var award in receipt.Awards)
                 {
                     var name = view.Roster.FirstOrDefault(h => h.Person.Id == award.Id)?.Person.Name ?? award.Id;
@@ -198,6 +202,25 @@ internal static class Program
             }
         }
         return shown;
+    }
+
+    private static void ShowSwordObservations(ReturnReport report, TavernView view)
+    {
+        foreach (var observation in report.Log)
+        {
+            string? action = observation.Action switch
+            {
+                "PackedFoundSword" => "packed the newly found sword",
+                "EquippedFoundSword" => "equipped the newly found sword",
+                "RepackedSword" => "repacked the sword",
+                "EquippedIssuedSword" => "equipped the tavern-issued sword",
+                "KeptSwordReadied" => "kept the sword ready",
+                _ => null
+            };
+            if (action == null) continue;
+            var actor = view.Roster.FirstOrDefault(h => h.Person.Id == observation.Actor)?.Person.Name ?? observation.Actor;
+            Console.WriteLine($"  Tick {observation.Tick} — {actor} {action} ({observation.Subject}).");
+        }
     }
 
     private static async Task Recruit(GameSession game)
@@ -274,7 +297,9 @@ internal static class Program
             for (int i = 0; i < view.Stock.Length; i++)
             {
                 var item = view.Stock[i];
-                ShowOption(available.Length + i + 1, item.Name, draft.SupplyIds.Contains(item.Id));
+                bool recoveredSword = view.CommonProperty.Any(loot => loot.Id == item.Id && loot.Kind == LootKind.MagicSword);
+                string label = recoveredSword ? $"{item.Name} ({item.Id})" : item.Name;
+                ShowOption(available.Length + i + 1, label, draft.SupplyIds.Contains(item.Id));
             }
             Console.WriteLine("0. Back to town");
             var preview = game.PreviewParty(draft);

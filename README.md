@@ -29,6 +29,8 @@ From the repository root, run `dotnet run --project src/Tavern.Terminal`. Enter 
 
 When a group returns, the terminal shows its settlement receipt. Choose **7. Read settlement receipts** to reread the XP and cash awarded to each hire, the tavern's cash share and the items recovered on each return. **1. Inspect town** shows all common property, the books reserved for the library and their credited research capacity.
 
+For a recovered magic sword, the receipt shows the witnessed packing or equipping decisions and the blade's contribution to treasure XP. Choose **3. Prepare party** and select the returned blade by its item ID to include it in a later party draft.
+
 ## Headless expedition
 
 The [application regressions](tests/Tavern.Application.Tests/ExpeditionSessionTests.cs) exercise both courses. Start in an empty town, bargain with two applicants during one search, then dispatch with orders to bring everyone back.
