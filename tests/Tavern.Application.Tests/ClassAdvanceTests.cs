@@ -283,7 +283,9 @@ public sealed class ClassAdvanceTests : IDisposable
         var json = JsonNode.Parse(File.ReadAllText(Save))!;
         json["save_version"] = 11;
         json["rules_version"] = "journal-recovery-1";
+        json["content_version"] = "quarry-fixtures-7";
         var state = json["state"]!.AsObject();
+        state.Remove("holy_water");
         state.Remove("pending_research");
         state["research_conditions"]!.AsObject().Remove("paid_project");
         state["research"]![0]!["period"]!.AsObject().Remove("cost_silver");
@@ -453,7 +455,7 @@ public sealed class ClassAdvanceTests : IDisposable
         game = GameSession.Load(Save);
         Assert.Equal(JsonSerializer.Serialize(arrival.View), JsonSerializer.Serialize(game.GetView()));
         await game.CommitAsync(new Pass(3));
-        Assert.Equal(12, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
+        Assert.Equal(13, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
     }
 
     [Fact]

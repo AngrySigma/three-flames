@@ -214,7 +214,7 @@ internal static class QuarryDelve
     {
         var person = TownFixtures.FindApplicant(m.Id)!;
         var supplies = m.Supplies.Select(id => TownFixtures.Supplies.FirstOrDefault(s => s.Id == id)
-            ?? TownFixtures.RecoveredSword(id));
+            ?? (id == HolyWaterRitual.FinishedVial.Id ? HolyWaterRitual.FinishedVial : TownFixtures.RecoveredSword(id)));
         return PartyPreparation.LoadPoints(person, supplies.Concat(m.Loot.Where(i => i.Kind == LootKind.MagicSword)
             .Select(i => TownFixtures.RecoveredSword(i.Id))));
     }

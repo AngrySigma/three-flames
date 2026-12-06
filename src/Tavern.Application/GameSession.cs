@@ -27,6 +27,7 @@ public sealed record HireView(Adventurer Person, OfferTerms AgreedTerms, Whereab
     public int Experience { get; init; }
     public ImmutableArray<ResearchPeriod> Research { get; init; } = [];
     public ResearchPlan? PendingResearch { get; init; }
+    public HolyWaterRitual? HolyWater { get; init; }
     public long? PersonalSilver { get; init; }
 }
 public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Applicants,
@@ -62,7 +63,7 @@ public sealed class GameSession
 
     // Fixture seed 1555 gives the first applicant's first offer an acceptance roll of 10.
     public static GameSession New(string? savePath = null, ulong seed = 1555, ResearchConditions? research = null,
-        QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null)
+        QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null)
     {
         if (research is { IsValid: false })
             throw new System.ArgumentOutOfRangeException(nameof(research));
@@ -71,7 +72,10 @@ public sealed class GameSession
             throw new System.ArgumentOutOfRangeException(nameof(quarrySword));
         if (quarryContact != null && !System.Enum.IsDefined(quarryContact.Opponents))
             throw new System.ArgumentOutOfRangeException(nameof(quarryContact));
-        var initial = TownState.New(seed) with { ResearchConditions = research, QuarrySword = quarrySword, QuarryContact = quarryContact };
+        holyWater ??= new();
+        if (!holyWater.Valid()) throw new System.ArgumentOutOfRangeException(nameof(holyWater));
+        var initial = TownState.New(seed) with { ResearchConditions = research, QuarrySword = quarrySword,
+            QuarryContact = quarryContact, HolyWater = new(holyWater) };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);
@@ -112,6 +116,7 @@ public sealed class GameSession
                 {
                     Pay = agreement.Pay,
                     WagesPaid = wages,
+                    HolyWater = current.HolyWater?.Conditions.ClericId == a.Id ? current.HolyWater : null,
                     Experience = h.Experience,
                     Research = current.Research.Select(attempt => attempt.Period).Where(p => p.WizardId == a.Id).ToImmutableArray(),
                     PendingResearch = current.PendingResearch.TryGetValue(a.Id, out var plan) ? plan : null,

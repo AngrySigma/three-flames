@@ -47,6 +47,8 @@ public sealed class JournalRecoveryTests : IDisposable
         // A pre-death v10 save can continue into a journal recovery.
         json["save_version"] = 10;
         json["rules_version"] = "encounter-equipment-1";
+        json["content_version"] = "quarry-fixtures-7";
+        json["state"]!.AsObject().Remove("holy_water");
         json["state"]!["expeditions"]![0]!.AsObject().Remove("journal");
         json["state"]!["expeditions"]![0]!.AsObject().Remove("missing_journals");
         File.WriteAllText(Save, json.ToJsonString());

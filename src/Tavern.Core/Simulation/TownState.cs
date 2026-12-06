@@ -15,6 +15,7 @@ public sealed record TownState(
 {
     public QuarrySwordConditions QuarrySword { get; init; } = new();
     public QuarryContact? QuarryContact { get; init; }
+    public HolyWaterRitual? HolyWater { get; init; }
 
     public ulong? ResearchPlanRandom { get; init; }
     public ulong? ResearchRandom { get; init; }
@@ -64,7 +65,7 @@ public sealed record TownState(
     }
 
     public static TownState New(ulong seed) => new(0, seed, seed,
-        ImmutableSortedDictionary.Create<string, Negotiation>(StringComparer.Ordinal));
+        ImmutableSortedDictionary.Create<string, Negotiation>(StringComparer.Ordinal)) { HolyWater = new(new()) };
 
     public bool IsHired(string id) => Negotiations.TryGetValue(id, out var offer) && offer.Hired;
 
@@ -99,6 +100,8 @@ public sealed record TownState(
             new[] { e.Main, e.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
         var swords = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
             .Select(i => TownFixtures.RecoveredSword(i.Id));
-        return TownFixtures.Supplies.Concat(swords).Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();
+        var stock = TownFixtures.Supplies;
+        if (HolyWater?.VialBlessedTick != null) stock = stock.Add(HolyWaterRitual.FinishedVial);
+        return stock.Concat(swords).Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();
     }
 }
