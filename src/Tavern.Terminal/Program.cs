@@ -59,8 +59,10 @@ internal static class Program
         {
             var view = game.GetView();
             Console.WriteLine($"\nDay {view.Time.DayIndex + 1} / {view.Time.Watch} (tick {view.Time.Tick})");
-            Console.WriteLine("1. Inspect town\n2. Search and bargain (one watch)\n3. Prepare party\n4. Pass one watch\n5. Save town to file\n6. Load town from file\n7. Read expedition journals and receipts\n0. Quit");
-            var choice = ReadChoice(7);
+            Console.WriteLine("1. Inspect town\n2. Search and bargain (one watch)\n3. Prepare party\n4. Pass one watch\n5. Save town to file\n6. Load town from file\n7. Read expedition journals and receipts");
+            if (!view.SearchableDepartures.IsEmpty) Console.WriteLine("8. Search for overdue expedition");
+            Console.WriteLine("0. Quit");
+            var choice = ReadChoice(view.SearchableDepartures.IsEmpty ? 7 : 8);
             try
             {
                 switch (choice)
@@ -99,6 +101,9 @@ internal static class Program
                         break;
                     case 7:
                         if (!ShowLibrary(Console.Out, view)) Console.WriteLine("No expedition reports yet.");
+                        break;
+                    case 8:
+                        if (await SearchForExpedition(game, view, draft)) draft = new([], []);
                         break;
                     default:
                         return;
@@ -230,6 +235,16 @@ internal static class Program
         return person == null ? id : $"{person.Name} ({id})";
     }
 
+    internal static string SearchTargetLabel(TavernView view, int departureTick)
+    {
+        var entry = view.Library.FirstOrDefault(e => e.DepartureTick == departureTick);
+        return entry == null ? $"Departure tick {departureTick}" :
+            $"Departure tick {departureTick} · {string.Join(", ", entry.Roster.Select(id => MemberLabel(view, id)))}";
+    }
+
+    internal static string SearchDepartureNotice(SearchExpedition command, TavernView view) =>
+        $"Search party departed at tick {view.Time.Tick} to look for departure tick {command.DepartureTick}.";
+
     internal static string Health(Condition health)
     {
         string mobility = health.Mobile ? "" : ", unable to walk";
@@ -293,6 +308,7 @@ internal static class Program
             string action = observation.Action switch
             {
                 "Dispatched" => "departed",
+                "DispatchedToSearch" when observation.Value is int target => $"set out to search for departure tick {target}",
                 "TravelOut" => "travelled toward the quarry",
                 "TravelHome" => "travelled home",
                 "ReachedEntrance" => "reached the entrance",
@@ -308,6 +324,12 @@ internal static class Program
                 "RejoinedRoad" => "rejoined the road",
                 "FledAtRoundStart" or "PartyFlightAtRoundStart" => "fled at the start of the round",
                 "CoordinatedBreakaway" => "made a coordinated breakaway",
+                "CoveredWithdrawal" => "began a covered withdrawal",
+                "WithdrewUnderCover" => "withdrew under cover",
+                "HeldRearGuard" => "held position as the rear guard",
+                "RunnersCleared" => "got clear of pursuit",
+                "RearGuardBreakaway" => "broke away from the rear guard position",
+                "CoverFailed" => "saw the cover fail",
                 "RejoinedFugitives" => "rejoined the other fugitives",
                 "PickedUpCasualty" => "picked up a casualty",
                 "RunningPace" => "ran",
@@ -343,14 +365,27 @@ internal static class Program
                 "BiteAvoided" => "avoided the wolf's bite",
                 "Entered" => "entered the quarry",
                 "ReachedFork" => "reached the fork",
+                "EncounteredCaptors" => "encountered captors",
+                "SurrenderTerms" => "heard the demand to surrender",
+                "Surrendered" => "surrendered",
+                "Captured" => "was captured by",
+                "SearchedHoldingRoom" => "searched the holding room",
+                "Rescued" => "was rescued by",
+                "FreedCaptive" => "freed",
+                "FoundHoldingRoomEmpty" => "found the holding room empty",
                 "Died" => "died",
                 _ => observation.Action
             };
             string actor = observation.Actor is string id
                 ? view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ?? id
                 : "The party";
-            string subject = observation.Subject is string item ? $" ({item})" : "";
-            string value = observation.Value is int amount ? $" [{amount}]" : "";
+            string subject = observation.Subject is string item ? observation.Action switch
+            {
+                "Rescued" or "FreedCaptive" => $" {MemberLabel(view, item)}",
+                "Captured" => $" {item}",
+                _ => $" ({item})"
+            } : "";
+            string value = observation.Value is int amount && observation.Action != "DispatchedToSearch" ? $" [{amount}]" : "";
             output.WriteLine($"  Tick {observation.Tick} — {actor} {action}{subject} at {observation.Location}{value}.");
         }
     }
@@ -395,7 +430,7 @@ internal static class Program
         };
     }
 
-    private static async Task Commit(GameSession game, TownCommand command)
+    private static async Task<bool> Commit(GameSession game, TownCommand command)
     {
         var result = await game.CommitAsync(command);
         Console.WriteLine(result.Outcome switch
@@ -405,9 +440,33 @@ internal static class Program
             TownOutcome.Passed => "Watch passed.",
             TownOutcome.Refused => "Offer refused.",
             TownOutcome.Hired => "Applicant hired.",
+            TownOutcome.Dispatched when command is SearchExpedition search => SearchDepartureNotice(search, result.View),
             _ => result.Error
         });
         if (!result.Arrivals.IsEmpty) ShowLibrary(Console.Out, result.View, result.View.Time.Tick);
+        return result.Committed;
+    }
+
+    private static async Task<bool> SearchForExpedition(GameSession game, TavernView view, PartyDraft draft)
+    {
+        Console.WriteLine("Choose which expedition to look for.");
+        for (int i = 0; i < view.SearchableDepartures.Length; i++)
+            Console.WriteLine($"{i + 1}. {SearchTargetLabel(view, view.SearchableDepartures[i])}");
+        Console.WriteLine("0. Back to town");
+        int choice = ReadChoice(view.SearchableDepartures.Length);
+        if (choice == 0) return false;
+
+        var search = new SearchExpedition(view.Time.Tick, view.SearchableDepartures[choice - 1], draft);
+        if (game.Validate(search) is { } error)
+        {
+            Console.WriteLine(error);
+            return false;
+        }
+
+        Console.WriteLine($"Review search — {SearchTargetLabel(view, search.DepartureTick)}");
+        ShowPartyPreview(game, view, draft);
+        Console.WriteLine("1. Confirm search (one watch)\n0. Back to town");
+        return ReadChoice(1) == 1 && await Commit(game, search);
     }
 
     private static PartyDraft Prepare(GameSession game, TavernView view, PartyDraft draft)
@@ -434,23 +493,7 @@ internal static class Program
                 ShowOption(available.Length + i + 1, label, draft.SupplyIds.Contains(item.Id));
             }
             Console.WriteLine("0. Back to town");
-            var preview = game.PreviewParty(draft);
-            if (preview.Party is { } party)
-            {
-                Console.WriteLine($"Party pace — {party.FeetPerTurn} feet per exploration turn");
-                for (int i = 0; i < party.Formation.Length; i++)
-                {
-                    var carrier = party.Formation[i];
-                    Console.WriteLine($"{i + 1} in formation — {carrier.Member.Name}, equipped with {Items(carrier.Member.Equipped)}");
-                    Console.WriteLine($"  Supplies — {Items(carrier.Supplies)}. Load {carrier.LoadPoints}, pace {carrier.FeetPerTurn} feet per turn.");
-                }
-                foreach (var warning in preview.ResearchInterruptions)
-                {
-                    var wizard = available.First(hire => hire.Person.Id == warning.WizardId).Person;
-                    Console.WriteLine(ResearchWarning(wizard.Name, warning));
-                }
-            }
-            else Console.WriteLine(preview.Error);
+            ShowPartyPreview(game, view, draft);
 
             int choice = ReadChoice(available.Length + view.Stock.Length);
             if (choice == 0) return draft;
@@ -458,6 +501,29 @@ internal static class Program
                 draft = draft with { MemberIds = Toggle(draft.MemberIds, available[choice - 1].Person.Id) };
             else
                 draft = draft with { SupplyIds = Toggle(draft.SupplyIds, view.Stock[choice - available.Length - 1].Id) };
+        }
+    }
+
+    private static void ShowPartyPreview(GameSession game, TavernView view, PartyDraft draft)
+    {
+        var preview = game.PreviewParty(draft);
+        if (preview.Party is not { } party)
+        {
+            Console.WriteLine(preview.Error);
+            return;
+        }
+
+        Console.WriteLine($"Party pace — {party.FeetPerTurn} feet per exploration turn");
+        for (int i = 0; i < party.Formation.Length; i++)
+        {
+            var carrier = party.Formation[i];
+            Console.WriteLine($"{i + 1} in formation — {carrier.Member.Name}, equipped with {Items(carrier.Member.Equipped)}");
+            Console.WriteLine($"  Supplies — {Items(carrier.Supplies)}. Load {carrier.LoadPoints}, pace {carrier.FeetPerTurn} feet per turn.");
+        }
+        foreach (var warning in preview.ResearchInterruptions)
+        {
+            var wizard = view.Roster.First(hire => hire.Person.Id == warning.WizardId).Person;
+            Console.WriteLine(ResearchWarning(wizard.Name, warning));
         }
     }
 
