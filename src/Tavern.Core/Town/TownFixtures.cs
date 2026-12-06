@@ -13,6 +13,8 @@ public sealed record Item(string Id, string Name, LoadKind Load);
 public sealed record Adventurer(string Id, string Name, string Class, int Level, int StrengthModifier,
     FormationRole Role, ImmutableArray<Item> Equipped)
 {
+    public int IntelligenceModifier { get; init; }
+    public ImmutableArray<string> Spellbook { get; init; } = [];
     public ImmutableSortedDictionary<SpecialistSkill, int> SkillIncreases { get; init; } =
         ImmutableSortedDictionary<SpecialistSkill, int>.Empty;
 }
@@ -28,7 +30,7 @@ public static class TownFixtures
         new("archer", "Archer applicant", "Fighter", 1, 1, FormationRole.Ranged,
             [new("bow", "Longbow", LoadKind.Oversized)]),
         new("scholar", "Scholar applicant", "Magic-User", 1, 0, FormationRole.MagicUser,
-            [new("book", "Spellbook", LoadKind.Ordinary)]),
+            [new("book", "Spellbook", LoadKind.Ordinary)]) { IntelligenceModifier = 1 },
         new("linkboy", "Linkboy applicant", "Linkboy", 0, 0, FormationRole.Support, []),
         new("specialist", "Specialist applicant", "Specialist", 1, 0, FormationRole.Ranged,
             [new("sling", "Sling", LoadKind.Ordinary)]),
@@ -56,6 +58,11 @@ public static class TownFixtures
             // of offers and expedition dice so viewing or reloading never spends a roll.
             var dice = new Dice(seed ^ unchecked((ulong)Math.Max(1, number) * 0x94D049BB133111EBUL));
             template = template with { SkillIncreases = SpecialistSkills.Allocate(template.SkillIncreases, 4, ref dice) };
+        }
+        if (template.Class == "Magic-User" && campaignSeed is ulong wizardSeed)
+        {
+            var dice = new Dice(wizardSeed ^ unchecked((ulong)Math.Max(1, number) * 0xBF58476D1CE4E5B9UL));
+            template = template with { Spellbook = WizardResearch.StartingBook(ref dice) };
         }
         if (number <= 1) return template;
         string suffix = "@" + number.ToString(CultureInfo.InvariantCulture);

@@ -32,6 +32,7 @@ public sealed record Victory(string FightId, ImmutableArray<string> ParticipantI
 public sealed record ParticipantAward(string Id, decimal Shares, int DailyWageSilver, int TreasureXp, int CombatXp, int Silver,
     int ExperienceAfter, int LevelAfter)
 {
+    public string? ResearchSubject { get; init; }
     public ImmutableSortedDictionary<SpecialistSkill, int> SkillIncreases { get; init; } =
         ImmutableSortedDictionary<SpecialistSkill, int>.Empty;
 }
@@ -66,6 +67,7 @@ public static class ExpeditionSettlement
             var (person, experience) = town.Progress(member.Id);
             var table = ClassTable.For(person.Class);
             var increases = person.SkillIncreases;
+            string? subject = null;
             int level = person.Level;
             long xp = (long)experience + treasureXp[member.Id] + combatXp[member.Id];
             if (table.NextThreshold(level) is int threshold && xp >= threshold)
@@ -79,10 +81,12 @@ public static class ExpeditionSettlement
                     MaxStamina = h.MaxStamina + stamina, Wounds = h.Wounds + wounds, MaxWounds = h.MaxWounds + wounds } };
                 if (person.Class == "Specialist")
                     increases = SpecialistSkills.Allocate(increases, 2, ref dice);
+                if (person.Class == "Magic-User")
+                    subject = WizardResearch.DrawSubject(town, person, level, ref dice);
             }
             awards.Add(new(member.Id, shares[member.Id], town.Negotiations[member.Id].Pay.DailyWageSilver,
                 treasureXp[member.Id], combatXp[member.Id],
-                cash[member.Id], checked((int)xp), level) { SkillIncreases = increases });
+                cash[member.Id], checked((int)xp), level) { SkillIncreases = increases, ResearchSubject = subject });
         }
         return report with { TreasureSilver = silver, Returned = members.ToImmutable(),
             Settlement = new(tavernShares, cash[tavern], awards.ToImmutable(),

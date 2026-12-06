@@ -11,8 +11,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 4;
-    private const string Rules = "class-advances-1", Content = "quarry-fixtures-3";
+    private const int Version = 5;
+    private const string Rules = "wizard-research-1", Content = "quarry-fixtures-4";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -30,7 +30,9 @@ internal static class BoundaryFile
         bool legacy = save is { SaveVersion: 1, RulesVersion: "town-1", ContentVersion: "town-fixtures-1" };
         bool expeditionV2 = save is { SaveVersion: 2, RulesVersion: "expedition-1", ContentVersion: "quarry-fixtures-1" };
         bool settlementV3 = save is { SaveVersion: 3, RulesVersion: "settlement-1", ContentVersion: "quarry-fixtures-2" };
-        if (save == null || (!legacy && !expeditionV2 && !settlementV3 && (save.SaveVersion != Version || save.RulesVersion != Rules || save.ContentVersion != Content)))
+        bool advancesV4 = save is { SaveVersion: 4, RulesVersion: "class-advances-1", ContentVersion: "quarry-fixtures-3" };
+        bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State == null || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
@@ -46,13 +48,51 @@ internal static class BoundaryFile
                 Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
         }
         var stateJson = document.RootElement.GetProperty("state");
-        if (!stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
+        if ((current && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
             !stateJson.TryGetProperty("search_number", out _) || !Enum.IsDefined(save.State.Search) ||
             save.State.SearchNumber < 0 || (save.State.SearchNumber == 0) != (save.State.Search == RecruitmentPhase.Unsearched) ||
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
-            save.State.Expeditions.IsDefault || !ValidExpeditions(save.State))
+            save.State.Expeditions.IsDefault || !ValidExpeditions(save.State) || !ValidResearch(save.State))
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
         return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
+    }
+
+    private static bool ValidResearch(TownState state)
+    {
+        if (state.Research.IsDefault || state.ResearchConditions is { StartingLibrarySilver: < 0 } or { CommittedDays: <= 0 })
+            return false;
+        var grants = state.Expeditions.SelectMany(e => e.Entry.Reports)
+            .SelectMany(r => r.Settlement.Awards.Where(a => a.ResearchSubject != null)
+                .Select(a => (a.Id, Subject: a.ResearchSubject!, r.ReturnTick, a.LevelAfter))).ToArray();
+        if (grants.Any(g => TownFixtures.FindApplicant(g.Id, state.CampaignSeed) is not { Class: "Magic-User" } wizard ||
+            g.LevelAfter is < 2 or > 6 || WizardResearch.SpellLevel(g.Subject) != (g.LevelAfter + 1) / 2 ||
+            wizard.Spellbook.Contains(g.Subject)) || grants.DistinctBy(g => (g.Id, g.Subject)).Count() != grants.Length)
+            return false;
+
+        var learned = new System.Collections.Generic.HashSet<(string, string)>();
+        var nextAvailable = new System.Collections.Generic.Dictionary<string, long>();
+        foreach (var attempt in state.Research)
+        {
+            if (attempt?.Period is not { } p || !Enum.IsDefined(p.Status) || p.CommittedDays < 1 ||
+                p.StartTick < 0 || p.StartTick > state.Tick || attempt.RequiredDays < 1 ||
+                !grants.Any(g => g.Id == p.WizardId && g.Subject == p.Subject && g.ReturnTick <= p.StartTick) ||
+                learned.Contains((p.WizardId, p.Subject)) ||
+                (nextAvailable.TryGetValue(p.WizardId, out long earliest) && p.StartTick < earliest)) return false;
+            long due = (long)p.StartTick + 4L * p.CommittedDays;
+            if (due > int.MaxValue) return false;
+            bool valid = p.Status switch
+            {
+                ResearchStatus.InProgress => p.EndTick == null && state.Tick < due && state.Status(p.WizardId) == Whereabouts.InTown,
+                ResearchStatus.Interrupted => p.EndTick >= p.StartTick && p.EndTick < due && p.EndTick <= state.Tick,
+                ResearchStatus.Learned => p.EndTick == due && due <= state.Tick && p.CommittedDays >= attempt.RequiredDays,
+                ResearchStatus.TooShort => p.EndTick == due && due <= state.Tick && p.CommittedDays < attempt.RequiredDays,
+                _ => false
+            };
+            if (!valid) return false;
+            if (p.Status == ResearchStatus.Learned) learned.Add((p.WizardId, p.Subject));
+            nextAvailable[p.WizardId] = p.EndTick ?? due;
+        }
+        return true;
     }
 
     private static bool ValidExpeditions(TownState state)

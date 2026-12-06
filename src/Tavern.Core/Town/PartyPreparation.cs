@@ -8,7 +8,11 @@ namespace Tavern.Core.Town;
 public sealed record PartyDraft(ImmutableArray<string> MemberIds, ImmutableArray<string> SupplyIds);
 public sealed record Carrier(Adventurer Member, ImmutableArray<Item> Supplies, int LoadPoints, int FeetPerTurn);
 public sealed record PreparedParty(ImmutableArray<Carrier> Formation, int FeetPerTurn);
-public sealed record PartyPreview(PreparedParty? Party, string? Error);
+public sealed record ResearchInterruption(string WizardId, string Subject, int WatchesLost);
+public sealed record PartyPreview(PreparedParty? Party, string? Error)
+{
+    public ImmutableArray<ResearchInterruption> ResearchInterruptions { get; init; } = [];
+}
 
 public static class PartyPreparation
 {
@@ -29,7 +33,12 @@ public static class PartyPreparation
             return new(null, "Select one to four adventurers and at most one fixture hireling per adventurer.");
         var supplies = state.TownStock().Where(item => draft.SupplyIds.Contains(item.Id)).ToArray();
         if (supplies.Length != draft.SupplyIds.Length) return new(null, "A selected supply is unavailable.");
-        return new(Pack(members, supplies), null);
+        return new(Pack(members, supplies), null)
+        {
+            ResearchInterruptions = state.Research.Select(a => a.Period)
+                .Where(p => p.Status == ResearchStatus.InProgress && draft.MemberIds.Contains(p.WizardId))
+                .Select(p => new ResearchInterruption(p.WizardId, p.Subject, state.Tick - p.StartTick)).ToImmutableArray()
+        };
     }
 
     private readonly record struct Load(int Ordinary, int Points)
