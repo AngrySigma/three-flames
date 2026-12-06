@@ -196,6 +196,53 @@ public sealed class ClassAdvanceTests : IDisposable
     }
 
     [Fact]
+    public async Task PaidResearchAfterThreeDaysCanContinueOrBeForfeitedOnDispatch()
+    {
+        const string subject = "Shield";
+        var game = await Recruit("scholar", new(1000, new(subject, 100)), seed: 6520);
+        game = await Homeward(game, "scholar", 800, 5);
+        for (int tick = 2; tick < 15; tick++) await game.CommitAsync(new Pass(tick));
+        var draft = new PartyDraft(["scholar"], []);
+        var original = Assert.Single(game.GetView().Roster.Single().Research);
+        Assert.Equal((3, 7, 100), (original.StartTick, original.CommittedDays, original.CostSilver));
+
+        string copy = Path.Combine(directory.FullName, "cancel-draft.json");
+        await game.SaveCopyAsync(copy);
+        var cancel = GameSession.Load(copy);
+        var preview = cancel.PreviewParty(draft);
+        Assert.NotNull(preview.Party);
+        var warning = Assert.Single(preview.ResearchInterruptions);
+        Assert.Equal(("scholar", subject, 12, 100),
+            (warning.WizardId, warning.Subject, warning.WatchesLost, warning.SilverAlreadySpent));
+        Assert.False((await cancel.CommitAsync(new Dispatch(14, draft))).Committed);
+        await cancel.SaveCopyAsync(copy);
+        Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(copy));
+        for (int tick = 15; tick < 31; tick++) await cancel.CommitAsync(new Pass(tick));
+        var undisturbed = GameSession.Load(copy).GetView().Roster.Single();
+        Assert.Equal(original with { Status = ResearchStatus.Learned, EndTick = 31 }, Assert.Single(undisturbed.Research));
+        Assert.Contains(subject, undisturbed.Person.Spellbook);
+        Assert.Equal(100L, undisturbed.PersonalSilver);
+
+        game = await Homeward(game, "scholar", 0, 5);
+        var away = game.GetView().Roster.Single();
+        var interrupted = original with { Status = ResearchStatus.Interrupted, EndTick = 15 };
+        Assert.Equal(interrupted, Assert.Single(away.Research));
+        Assert.Equal(100L, away.PersonalSilver);
+        var returned = (await game.CommitAsync(new Pass(16))).View.Roster.Single();
+        Assert.Equal(0L, returned.PersonalSilver);
+        var fresh = new ResearchPeriod("scholar", subject, 17, 7, ResearchStatus.InProgress, null) { CostSilver = 100 };
+        Assert.Equal(new[] { interrupted, fresh }, returned.Research.ToArray());
+        Assert.Equal(0, Assert.Single(game.PreviewParty(draft).ResearchInterruptions).WatchesLost);
+        for (int tick = 17; tick < 44; tick++) await game.CommitAsync(new Pass(tick));
+        Assert.DoesNotContain(subject, game.GetView().Roster.Single().Person.Spellbook);
+        await game.CommitAsync(new Pass(44));
+        var finished = GameSession.Load(Save).GetView().Roster.Single();
+        Assert.Equal(new[] { interrupted, fresh with { Status = ResearchStatus.Learned, EndTick = 45 } }, finished.Research.ToArray());
+        Assert.Contains(subject, finished.Person.Spellbook);
+        Assert.Equal(0L, finished.PersonalSilver);
+    }
+
+    [Fact]
     public async Task UnfundedPaidPlanAllowsFreeAdvancementResearchWithAnEmptyPurse()
     {
         var game = await Recruit("scholar", new(0, new("Shield", 100)), seed: 6520);

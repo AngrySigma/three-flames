@@ -8,7 +8,10 @@ namespace Tavern.Core.Town;
 public sealed record PartyDraft(ImmutableArray<string> MemberIds, ImmutableArray<string> SupplyIds);
 public sealed record Carrier(Adventurer Member, ImmutableArray<Item> Supplies, int LoadPoints, int FeetPerTurn);
 public sealed record PreparedParty(ImmutableArray<Carrier> Formation, int FeetPerTurn);
-public sealed record ResearchInterruption(string WizardId, string Subject, int WatchesLost);
+public sealed record ResearchInterruption(string WizardId, string Subject, int WatchesLost)
+{
+    public int SilverAlreadySpent { get; init; }
+}
 public sealed record PartyPreview(PreparedParty? Party, string? Error)
 {
     public ImmutableArray<ResearchInterruption> ResearchInterruptions { get; init; } = [];
@@ -37,7 +40,8 @@ public static class PartyPreparation
         {
             ResearchInterruptions = state.Research.Select(a => a.Period)
                 .Where(p => p.Status == ResearchStatus.InProgress && draft.MemberIds.Contains(p.WizardId))
-                .Select(p => new ResearchInterruption(p.WizardId, p.Subject, state.Tick - p.StartTick)).ToImmutableArray()
+                .Select(p => new ResearchInterruption(p.WizardId, p.Subject, state.Tick - p.StartTick)
+                    { SilverAlreadySpent = p.CostSilver }).ToImmutableArray()
         };
     }
 
