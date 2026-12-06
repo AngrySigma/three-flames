@@ -22,10 +22,10 @@ The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exe
 
 From the repository root, run `dotnet run --project src/Tavern.Terminal`. Enter one menu number per line. A new town opens on day 1, Morning, at tick 0.
 
-1. Choose **2. Search and bargain**, then **1. Bargain with an applicant**. Select the fighter and offer standard terms. With the default seed the fighter refuses. Repeat for the same refusal, then offer improved terms to hire the fighter.
-2. Choose **0. Finish the search**. All three offers together spend one watch. The town is now at tick 1. Each new search brings a fresh cohort.
-3. Choose **3. Prepare party**, select the fighter and rope, then inspect the formation, equipment and pace. Returning to town leaves the clock at tick 1.
-4. Choose **5. Save town to file** to export a copy or **6. Load town from file** to resume. After loading a file, commits autosave there.
+1. Choose **2. Search and bargain**. Enter **1, 1, 1** to bargain with the fighter on standard terms. On the default seed the fighter refuses. Repeat **1, 1, 1** for another refusal.
+2. In the same search, enter **1, 1, 2** to hire the fighter on improved terms. The archer is now first on the applicant list. Enter **1, 1, 2** again to hire the archer. Choose **0. Finish the search**. All four offers took place at tick 0. Finishing advances to Afternoon, tick 1. Choose **1. Inspect town** to see both hires.
+3. Choose **3. Prepare party**. Enter **1, 2, 3, 4, 5** to select the fighter, archer, rope, torch and rations. The fighter leads with rope and torch (load 2), followed by the archer with rations (load 1). The party travels at 90 feet per exploration turn. Choose **0. Back to town** to return at tick 1.
+4. Choose **5. Save town to file**, enter a fresh filename, and choose **0. Quit**. Relaunch and use **6. Load town from file** with the same path. Both hires are still in town at tick 1. Choose **4. Pass one watch** to reach Evening, tick 2. Loading that file again resumes at tick 2.
 
 ## Headless expedition
 
