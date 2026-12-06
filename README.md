@@ -27,7 +27,7 @@ From the repository root, run `dotnet run --project src/Tavern.Terminal`. Enter 
 3. Choose **3. Prepare party**. Enter **1, 2, 3, 4, 5** to select the fighter, archer, rope, torch and rations. The fighter leads with rope and torch (load 2), followed by the archer with rations (load 1). The party travels at 90 feet per exploration turn. Choose **0. Back to town** to return at tick 1.
 4. Choose **5. Save town to file**, enter a fresh filename, and choose **0. Quit**. Relaunch and use **6. Load town from file** with the same path. Both hires are still in town at tick 1. Choose **4. Pass one watch** to reach Evening, tick 2. Loading that file again resumes at tick 2.
 
-When a group returns, the terminal shows its settlement receipt. Choose **7. Read settlement receipts** to reread the XP and cash awarded to each hire, the tavern's cash share and the items recovered on each return. **1. Inspect town** shows all common property, the books reserved for the library and their credited research capacity.
+When a group returns, the terminal shows its settlement receipt. Choose **7. Read expedition journals and receipts** to reread it. A recovered journal appears under its original expedition, dated when the finder delivered it. It names the last bearer and the finder. The finder's return roster and awards appear under the finder's own expedition. **1. Inspect town** shows all common property, the books reserved for the library and their credited research capacity.
 
 For a recovered magic sword, the receipt shows the witnessed packing or equipping decisions and the blade's contribution to treasure XP. Choose **3. Prepare party** and select the returned blade by its item ID to include it in a later party draft.
 

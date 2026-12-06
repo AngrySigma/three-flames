@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Tavern.Application;
 using Tavern.Core.Expeditions;
+using Tavern.Core.Simulation;
 using Tavern.Core.Town;
 
 namespace Tavern.Terminal;
@@ -22,7 +23,7 @@ internal static class Program
         {
             var view = game.GetView();
             Console.WriteLine($"\nDay {view.Time.DayIndex + 1} / {view.Time.Watch} (tick {view.Time.Tick})");
-            Console.WriteLine("1. Inspect town\n2. Search and bargain (one watch)\n3. Prepare party\n4. Pass one watch\n5. Save town to file\n6. Load town from file\n7. Read settlement receipts\n0. Quit");
+            Console.WriteLine("1. Inspect town\n2. Search and bargain (one watch)\n3. Prepare party\n4. Pass one watch\n5. Save town to file\n6. Load town from file\n7. Read expedition journals and receipts\n0. Quit");
             var choice = ReadChoice(7);
             try
             {
@@ -61,7 +62,7 @@ internal static class Program
                         }
                         break;
                     case 7:
-                        if (!ShowReceipts(view)) Console.WriteLine("No settlement receipts yet.");
+                        if (!ShowLibrary(view)) Console.WriteLine("No expedition reports yet.");
                         break;
                     default:
                         return;
@@ -174,20 +175,36 @@ internal static class Program
         }
     }
 
-    private static bool ShowReceipts(TavernView view, ArrivalNotice? arrival = null)
+    private static string MemberLabel(TavernView view, string id)
+    {
+        var person = view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person;
+        return person == null ? id : $"{person.Name} ({id})";
+    }
+
+    private static bool ShowLibrary(TavernView view, int? deliveryTick = null)
     {
         bool shown = false;
         foreach (var entry in view.Library)
         {
-            if (arrival != null && entry.DepartureTick != arrival.DepartureTick) continue;
             foreach (var report in entry.Reports)
             {
-                var receipt = report.Settlement;
-                if (receipt.Awards.IsEmpty) continue;
-                if (arrival != null && (report.ReturnTick != arrival.ReturnedAt.Tick || report.SideReport != arrival.SideReport)) continue;
+                if (deliveryTick.HasValue && report.ReturnTick != deliveryTick.Value) continue;
                 shown = true;
+                if (report.JournalDelivery is { } journal)
+                {
+                    var when = new TownClock(report.ReturnTick);
+                    string branch = report.SideReport ? " (separated group)" : "";
+                    Console.WriteLine($"Recovered journal for departure tick {entry.DepartureTick}{branch}, delivered at tick {when.Tick} (day {when.DayIndex + 1}, {when.Watch})");
+                    Console.WriteLine($"  Last bearer — {MemberLabel(view, journal.BearerId)}");
+                    Console.WriteLine($"  Finder — {MemberLabel(view, journal.FinderId)}, departure tick {journal.FinderDepartureTick}");
+                    ShowObservations(report, view);
+                    continue;
+                }
+
+                var receipt = report.Settlement;
                 Console.WriteLine($"Settlement for departure tick {entry.DepartureTick}, return tick {report.ReturnTick}");
-                ShowEncounterObservations(report, view);
+                Console.WriteLine($"  Returned — {string.Join(", ", report.Returned.Select(m => MemberLabel(view, m.Id)))}");
+                ShowObservations(report, view);
                 foreach (var award in receipt.Awards)
                 {
                     var name = view.Roster.FirstOrDefault(h => h.Person.Id == award.Id)?.Person.Name ?? award.Id;
@@ -204,10 +221,15 @@ internal static class Program
         return shown;
     }
 
-    private static void ShowEncounterObservations(ReturnReport report, TavernView view)
+    private static void ShowObservations(ReturnReport report, TavernView view)
     {
         foreach (var observation in report.Log)
         {
+            if (observation.Action == "RecoveredJournal" && observation.Actor is string finder && observation.Subject is string bearer)
+            {
+                Console.WriteLine($"  Tick {observation.Tick} — {MemberLabel(view, finder)} recovered the journal of {MemberLabel(view, bearer)} from departure tick {observation.Value} at {observation.Location}.");
+                continue;
+            }
             string? action = observation.Action switch
             {
                 "HeardArchersAhead" => "heard archers ahead",
@@ -227,14 +249,24 @@ internal static class Program
                 "RepackedSword" => "repacked the sword",
                 "EquippedIssuedSword" => "equipped the tavern-issued sword",
                 "KeptSwordReadied" => "kept the sword ready",
+                "WolfBroke" => "saw the wolf break and flee",
+                "WolfAmbush" => "was ambushed by a wolf",
+                "WolfBite" => "was bitten by the wolf",
+                "BiteAvoided" => "avoided the wolf's bite",
+                "Entered" => "entered the quarry",
+                "ReachedFork" => "reached the fork",
+                "Died" => "died",
                 _ => null
             };
-            if (action == null) continue;
+            bool journal = report.JournalDelivery != null;
+            if (action == null && !journal) continue;
             string actor = observation.Actor is string id
                 ? view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ?? id
                 : "The party";
             string subject = observation.Subject is string item ? $" ({item})" : "";
-            Console.WriteLine($"  Tick {observation.Tick} — {actor} {action}{subject}.");
+            string location = journal ? $" at {observation.Location}" : "";
+            string value = journal && observation.Value is int amount ? $" [{amount}]" : "";
+            Console.WriteLine($"  Tick {observation.Tick} — {actor} {action ?? observation.Action}{subject}{location}{value}.");
         }
     }
 
@@ -290,7 +322,7 @@ internal static class Program
             TownOutcome.Hired => "Applicant hired.",
             _ => result.Error
         });
-        foreach (var arrival in result.Arrivals) ShowReceipts(result.View, arrival);
+        if (!result.Arrivals.IsEmpty) ShowLibrary(result.View, result.View.Time.Tick);
     }
 
     private static PartyDraft Prepare(GameSession game, TavernView view, PartyDraft draft)
