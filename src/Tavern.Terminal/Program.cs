@@ -369,7 +369,10 @@ internal static class Program
                 foreach (var warning in preview.ResearchInterruptions)
                 {
                     var wizard = available.First(hire => hire.Person.Id == warning.WizardId).Person;
-                    Console.WriteLine($"Dispatching {wizard.Name} would interrupt research on {warning.Subject} and cost {ResearchTime(warning.WatchesLost)} of work.");
+                    string expense = warning.SilverAlreadySpent > 0
+                        ? $" The Wizard has already paid {warning.SilverAlreadySpent} silver for this period."
+                        : "";
+                    Console.WriteLine($"Dispatching {wizard.Name} would interrupt research on {warning.Subject} and cost {ResearchTime(warning.WatchesLost)} of work.{expense}");
                 }
             }
             else Console.WriteLine(preview.Error);
