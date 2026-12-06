@@ -14,6 +14,8 @@ namespace Tavern.Terminal;
 
 internal static class Program
 {
+    internal const string SendToQuarry = "Send to quarry";
+
     private static async Task<int> Main(string[] args)
     {
         var game = GameSession.New();
@@ -74,7 +76,7 @@ internal static class Program
                         await Recruit(game);
                         break;
                     case 3:
-                        draft = Prepare(game, view, draft);
+                        draft = await Prepare(game, view, draft);
                         break;
                     case 4:
                         await Commit(game, new Pass(view.Time.Tick));
@@ -242,8 +244,9 @@ internal static class Program
             $"Departure tick {departureTick} · {string.Join(", ", entry.Roster.Select(id => MemberLabel(view, id)))}";
     }
 
-    internal static string SearchDepartureNotice(SearchExpedition command, TavernView view) =>
-        $"Search party departed at tick {view.Time.Tick} to look for departure tick {command.DepartureTick}.";
+    internal static string DepartureNotice(TownCommand command, TavernView view) => command is SearchExpedition search
+        ? $"Search party departed at tick {view.Time.Tick} to look for departure tick {search.DepartureTick}."
+        : $"Party departed for the quarry at tick {view.Time.Tick}.";
 
     internal static string Health(Condition health)
     {
@@ -440,7 +443,7 @@ internal static class Program
             TownOutcome.Passed => "Watch passed.",
             TownOutcome.Refused => "Offer refused.",
             TownOutcome.Hired => "Applicant hired.",
-            TownOutcome.Dispatched when command is SearchExpedition search => SearchDepartureNotice(search, result.View),
+            TownOutcome.Dispatched => DepartureNotice(command, result.View),
             _ => result.Error
         });
         if (!result.Arrivals.IsEmpty) ShowLibrary(Console.Out, result.View, result.View.Time.Tick);
@@ -456,27 +459,38 @@ internal static class Program
         int choice = ReadChoice(view.SearchableDepartures.Length);
         if (choice == 0) return false;
 
-        var search = new SearchExpedition(view.Time.Tick, view.SearchableDepartures[choice - 1], draft);
-        if (game.Validate(search) is { } error)
+        return await ReviewDeparture(game, view, draft, new SearchExpedition(view.Time.Tick, view.SearchableDepartures[choice - 1], draft));
+    }
+
+    private static async Task<bool> ReviewDeparture(GameSession game, TavernView view, PartyDraft draft, TownCommand command)
+    {
+        if (game.Validate(command) is { } error)
         {
             Console.WriteLine(error);
             return false;
         }
 
-        Console.WriteLine($"Review search — {SearchTargetLabel(view, search.DepartureTick)}");
+        string review = command is SearchExpedition search
+            ? $"Review search — {SearchTargetLabel(view, search.DepartureTick)}"
+            : $"Review dispatch — The quarry, bring everyone back (tick {view.Time.Tick})";
+        Console.WriteLine(review);
         ShowPartyPreview(game, view, draft);
-        Console.WriteLine("1. Confirm search (one watch)\n0. Back to town");
-        return ReadChoice(1) == 1 && await Commit(game, search);
+        Console.WriteLine(command is SearchExpedition
+            ? "1. Confirm search (one watch)\n0. Back to town"
+            : "1. Confirm dispatch (one watch)\n0. Back to draft");
+        return ReadChoice(1) == 1 && await Commit(game, command);
     }
 
-    private static PartyDraft Prepare(GameSession game, TavernView view, PartyDraft draft)
+    private static async Task<PartyDraft> Prepare(GameSession game, TavernView view, PartyDraft draft)
     {
         var available = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition is { Mobile: true }).ToImmutableArray();
         if (available.IsEmpty)
         {
             Console.WriteLine("No mobile hire is available in town.");
+            if (game.Validate(new Dispatch(view.Time.Tick, draft)) is { } error) Console.WriteLine(error);
             return draft;
         }
+        int sendChoice = available.Length + view.Stock.Length + 1;
         while (true)
         {
             Console.WriteLine("\nParty draft — choose a number to add or remove a member or supply.");
@@ -492,12 +506,16 @@ internal static class Program
                 string label = recoveredSword ? $"{item.Name} ({item.Id})" : item.Name;
                 ShowOption(available.Length + i + 1, label, draft.SupplyIds.Contains(item.Id));
             }
-            Console.WriteLine("0. Back to town");
+            Console.WriteLine($"{sendChoice}. {SendToQuarry}\n0. Back to town");
             ShowPartyPreview(game, view, draft);
 
-            int choice = ReadChoice(available.Length + view.Stock.Length);
+            int choice = ReadChoice(sendChoice);
             if (choice == 0) return draft;
-            if (choice <= available.Length)
+            if (choice == sendChoice)
+            {
+                if (await ReviewDeparture(game, view, draft, new Dispatch(view.Time.Tick, draft))) return new([], []);
+            }
+            else if (choice <= available.Length)
                 draft = draft with { MemberIds = Toggle(draft.MemberIds, available[choice - 1].Person.Id) };
             else
                 draft = draft with { SupplyIds = Toggle(draft.SupplyIds, view.Stock[choice - available.Length - 1].Id) };

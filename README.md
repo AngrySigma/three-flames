@@ -20,7 +20,7 @@ The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exe
 
 ## Play the terminal town
 
-From the repository root, run `dotnet run --project src/Tavern.Terminal` in an interactive terminal. The game opens on Town. Use **Tab** to move between the tabs, list and actions. Use **Left/Right** on the tab bar, **Up/Down** to select, **Enter** to act and **Esc** to go back. Use **Page Up/Page Down** to scroll the details and journal. In Party, choose the members and supplies, then review the dispatch. The game assigns the carriers. Choose **Confirm dispatch** to send the party to the quarry and advance one watch.
+From the repository root, run `dotnet run --project src/Tavern.Terminal` in an interactive terminal. The game opens on Town. Use **Tab** to move between the tabs, list and actions. Use **Left/Right** on the tab bar, **Up/Down** to select, **Enter** to act and **Esc** to go back. Use **Page Up/Page Down** to scroll the details and journal. In Party, choose the members and supplies. Press **Esc** to return from supplies. Choose **Send to quarry** or press **D** on Party to review the dispatch. Choose **Back to draft** to keep editing, or **Confirm dispatch** to send the party and advance one watch.
 
 To enter one menu number per line, run `dotnet run --project src/Tavern.Terminal -- --numbered`. Redirected input also opens the numbered menu. A new town opens on day 1, Morning, at tick 0.
 
@@ -28,6 +28,8 @@ To enter one menu number per line, run `dotnet run --project src/Tavern.Terminal
 2. In the same search, enter **1, 1, 2** to hire the fighter on improved terms. The archer is now first on the applicant list. Enter **1, 1, 2** again to hire the archer. Choose **0. Finish the search**. All four offers took place at tick 0. Finishing advances to Afternoon, tick 1. Choose **1. Inspect town** to see both hires.
 3. Choose **3. Prepare party**. Enter **1, 2, 3, 4, 5** to select the fighter, archer, rope, torch and rations. The fighter leads with rope and torch (load 2), followed by the archer with rations (load 1). The party travels at 90 feet per exploration turn. Choose **0. Back to town** to return at tick 1.
 4. Choose **5. Save town to file**, enter a fresh filename, and choose **0. Quit**. Relaunch and use **6. Load town from file** with the same path. Both hires are still in town at tick 1. Choose **4. Pass one watch** to reach Evening, tick 2. Loading that file again resumes at tick 2.
+
+To depart in numbered mode, choose **Send to quarry** at the bottom of **3. Prepare party**, after the members and supply choices. In review, choose **0. Back to draft** to keep editing or **1. Confirm dispatch (one watch)** to send the party.
 
 When an expedition is overdue, prepare a search party in **Party**. Choose **Search for overdue expedition**, select its departure tick, and review the party and any research at risk. **Confirm search** sends the party and spends one watch. In numbered mode, use **3. Prepare party** and then **8. Search for overdue expedition** when it appears. Read the returning party's account in **Journal** or numbered option **7**.
 

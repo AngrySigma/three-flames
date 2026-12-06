@@ -186,7 +186,7 @@ internal sealed class FullScreenTown(GameSession game)
                 : $"Search the quarry · {Program.SearchTargetLabel(view, search.DepartureTick)} · 1 watch");
         if (preview.Party is { } party)
             details.Add($"Party pace · {party.FeetPerTurn} feet per turn");
-        else if (preview.Error is { } error)
+        else if (page != Page.Review && preview.Error is { } error)
             details.Add(error);
 
         foreach (var warning in preview.ResearchInterruptions)
@@ -197,10 +197,12 @@ internal sealed class FullScreenTown(GameSession game)
 
         if (page == Page.Review)
         {
+            string? unavailable = game.Validate(reviewedDeparture!);
+            if (unavailable != null) details.Insert(0, unavailable);
             AddFormation(details, preview.Party, includeEquipment: true);
             controls.Add(new(Action.Back, "Back to draft"));
-            string confirmation = search == null ? "Confirm dispatch · 1 watch" : "Confirm search · 1 watch";
-            controls.Add(new(Action.ConfirmDeparture, confirmation, game.Validate(reviewedDeparture!)));
+            string confirmation = search == null ? "Confirm dispatch" : "Confirm search";
+            controls.Add(new(Action.ConfirmDeparture, unavailable == null ? $"{confirmation} · 1 watch" : confirmation, unavailable));
             return new(search == null ? "Review dispatch" : "Review search", choices, details, controls);
         }
 
@@ -211,7 +213,7 @@ internal sealed class FullScreenTown(GameSession game)
             AddFormation(details, preview.Party, includeEquipment: true);
             if (choices.Count == 0) details.Add("No supplies in town stock.");
             else controls.Add(new(Action.ToggleSupply, "Toggle supply"));
-            controls.Add(new(Action.Back, "Back to draft"));
+            controls.Add(new(Action.Back, "Back to party"));
             return new("Choose supplies", choices, details, controls);
         }
 
@@ -248,7 +250,7 @@ internal sealed class FullScreenTown(GameSession game)
         controls.Add(new(Action.ChooseSupplies, "Choose supplies"));
         if (!view.SearchableDepartures.IsEmpty)
             controls.Add(new(Action.ChooseSearchTarget, "Search for overdue expedition"));
-        controls.Add(new(Action.ReviewDispatch, "Review dispatch", game.Validate(new Dispatch(view.Time.Tick, draft))));
+        controls.Add(new(Action.ReviewDispatch, Program.SendToQuarry));
         return new("Party formation", choices, details, controls);
     }
 
@@ -323,6 +325,9 @@ internal sealed class FullScreenTown(GameSession game)
             case ConsoleKey.PageDown:
                 detailOffset += detailPageRows;
                 break;
+            case ConsoleKey.D when page == Page.Party && key.Modifiers is 0 or ConsoleModifiers.Shift:
+                OpenReview(new Dispatch(view.Time.Tick, draft));
+                break;
             case ConsoleKey.Enter:
                 if (focus == Focus.Actions)
                     await Activate(screen.Controls[actionIndex], view);
@@ -352,6 +357,12 @@ internal sealed class FullScreenTown(GameSession game)
         page = next;
         focus = nextFocus;
         actionIndex = detailOffset = 0;
+    }
+
+    private void OpenReview(TownCommand departure)
+    {
+        reviewedDeparture = departure;
+        Open(Page.Review, Focus.Actions);
     }
 
     private async Task Activate(Control control, TavernView view)
@@ -400,12 +411,10 @@ internal sealed class FullScreenTown(GameSession game)
                 Open(Page.SearchTargets, Focus.Actions);
                 break;
             case Action.ReviewSearch when control.DepartureTick is int target:
-                reviewedDeparture = new SearchExpedition(tick, target, draft);
-                Open(Page.Review, Focus.Actions);
+                OpenReview(new SearchExpedition(tick, target, draft));
                 break;
             case Action.ReviewDispatch:
-                reviewedDeparture = new Dispatch(tick, draft);
-                Open(Page.Review, Focus.Actions);
+                OpenReview(new Dispatch(tick, draft));
                 break;
             case Action.Back:
                 Open(Page.Party, Focus.Actions);
@@ -433,8 +442,7 @@ internal sealed class FullScreenTown(GameSession game)
                 TownOutcome.Hired when command is Offer hire => $"{MemberName(result.View, hire.ApplicantId)} hired on {hire.Terms} terms.",
                 TownOutcome.Refused when command is Offer offer => $"{MemberName(result.View, offer.ApplicantId)} refused {offer.Terms} terms.",
                 TownOutcome.Passed => "One watch passed.",
-                TownOutcome.Dispatched when command is SearchExpedition search => Program.SearchDepartureNotice(search, result.View),
-                TownOutcome.Dispatched => $"Party departed for the quarry at tick {result.View.Time.Tick}.",
+                TownOutcome.Dispatched => Program.DepartureNotice(command, result.View),
                 _ => result.Error ?? ""
             };
             if (!result.Arrivals.IsEmpty)
@@ -467,6 +475,8 @@ internal sealed class FullScreenTown(GameSession game)
 
         frame.Add("THE THREE FLAMES · STERZING", TerminalFrame.Emphasis);
         string time = $"Day {view.Time.DayIndex + 1} · {view.Time.Watch} · tick {view.Time.Tick}";
+        if (time.Length > frame.Width)
+            time = $"D{view.Time.DayIndex + 1} {view.Time.Watch} · tick {view.Time.Tick}";
         string funds = $"Treasury {view.TreasurySilver} silver";
         if (time.Length + funds.Length + 4 <= frame.Width)
             frame.Add(time.PadRight(frame.Width - funds.Length) + funds);
@@ -482,11 +492,20 @@ internal sealed class FullScreenTown(GameSession game)
         if (feedback.Length > 0 && size.Height >= 12)
             foreach (string line in TerminalFrame.Wrap([feedback], frame.Width).Take(size.Height >= 16 ? 2 : 1))
                 frame.Add(line, TerminalFrame.Emphasis);
+        else if (page == Page.Town && feedback.Length > 0)
+            screen.Details.Insert(0, feedback);
 
         int actionRows = screen.Controls.Count == 0 ? 0
             : Math.Min(screen.Controls.Count, Math.Max(1, (size.Height - frame.Count - 4) / 3));
         int bodyRows = size.Height - frame.Count - actionRows - 3;
-        frame.Add(screen.Heading, TerminalFrame.Emphasis);
+        string heading = screen.Heading;
+        if (page == Page.Party)
+        {
+            string shortcut = $"[D] {Program.SendToQuarry}";
+            heading = heading.Length + 2 + shortcut.Length <= frame.Width
+                ? $"{heading}  {shortcut}" : $"Party {shortcut}";
+        }
+        frame.Add(heading, TerminalFrame.Emphasis);
         var list = screen.Choices.Select((choice, i) =>
             $"{(i == listIndex ? "› " : "  ")}{choice.Label}").ToList();
 
@@ -509,7 +528,11 @@ internal sealed class FullScreenTown(GameSession game)
             Focus.List => "↑/↓ Select  Enter  Tab",
             _ => "↑/↓ Action  Enter  Tab"
         };
-        frame.Add(help + (frame.Width >= 46 ? "    PgUp/PgDn Scroll    Esc Back" : "  Esc"), TerminalFrame.Dim);
+        if (page == Page.Supplies)
+            help = frame.Width >= 64 ? $"{help}    PgUp/PgDn Scroll    Esc · Back to party" : "Esc · Back to party";
+        else
+            help += frame.Width >= 46 ? "    PgUp/PgDn Scroll    Esc Back" : "  Esc";
+        frame.Add(help, TerminalFrame.Dim);
         frame.Paint();
         return detailPageRows;
     }
