@@ -113,9 +113,7 @@ public sealed class GameSession
                     WagesPaid = wages,
                     Experience = h.Experience,
                     Research = current.Research.Select(attempt => attempt.Period).Where(p => p.WizardId == a.Id).ToImmutableArray(),
-                    PersonalSilver = a.Class is "Magic-User" or "Cleric"
-                        ? wages + current.Settlements().SelectMany(s => s.Awards).Where(p => p.Id == a.Id).Sum(p => (long)p.Silver)
-                        : null
+                    PersonalSilver = current.PersonalSilver(a)
                 };
             });
         var library = current.Expeditions.Select(current.ReportedEntry).ToImmutableArray();

@@ -102,6 +102,49 @@ public sealed class ClassAdvanceTests : IDisposable
     }
 
     [Theory]
+    [InlineData("scholar", true)]
+    [InlineData("cleric", true)]
+    [InlineData("fighter", false)]
+    [InlineData("specialist", false)]
+    public async Task CashPayoutsCarryAcrossReturnsForResearchClasses(string id, bool tracksBalance)
+    {
+        var game = await Recruit(id, seed: 6520);
+        game = await Homeward(game, id, 40, random: 5);
+        var first = (await game.CommitAsync(new Pass(2))).View;
+        Assert.Equal(10, first.Library.Single().Reports.Single().Settlement.Awards.Single().Silver);
+        Assert.Equal(tracksBalance ? 10L : (long?)null, first.Roster.Single().PersonalSilver);
+
+        // The Wizard's book contributes XP and library strength to the free grant.
+        // Only the 80 coins enter the second cash split.
+        game = await Homeward(GameSession.Load(Save), id, 80, random: 5, book: id == "scholar" ? 2130 : 0);
+        await game.CommitAsync(new Pass(4));
+        string copy = Path.Combine(directory.FullName, "balances.json");
+        await game.SaveCopyAsync(copy);
+        game = GameSession.Load(copy);
+        var retry = await game.CommitAsync(new Pass(4));
+        Assert.False(retry.Committed);
+        var view = retry.View;
+        Assert.Equal(new[] { 10, 20 }, view.Library.Select(e => e.Reports.Single().Settlement.Awards.Single().Silver));
+        var hire = view.Roster.Single();
+        Assert.Equal(tracksBalance ? 30L : (long?)null, hire.PersonalSilver);
+        if (id == "scholar")
+        {
+            var study = Assert.Single(hire.Research);
+            Assert.Equal((ResearchStatus.InProgress, 7), (study.Status, study.CommittedDays));
+            Assert.DoesNotContain(study.Subject, hire.Person.Spellbook);
+            int end = study.StartTick + 4 * study.CommittedDays;
+            for (int tick = view.Time.Tick; tick < end; tick++)
+                Assert.True((await game.CommitAsync(new Pass(tick))).Committed);
+            var finished = GameSession.Load(copy).GetView();
+            hire = finished.Roster.Single();
+            Assert.Equal(ResearchStatus.Learned, hire.Research.Single().Status);
+            Assert.Contains(study.Subject, hire.Person.Spellbook);
+            Assert.Equal(30L, hire.PersonalSilver);
+            Assert.Equal(view.TreasurySilver, finished.TreasurySilver);
+        }
+    }
+
+    [Theory]
     [InlineData(900, 100, 6520, 7, true)]
     [InlineData(900, 100, 400, 6, false)]
     [InlineData(1000, 0, 127, 8, true)]

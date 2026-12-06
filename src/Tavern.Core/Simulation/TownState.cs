@@ -52,6 +52,14 @@ public sealed record TownState(
 
     public long TreasurySilver() => Settlements().Sum(s => (long)s.TavernSilver) - WagesPaid.Values.Sum();
 
+    public long? PersonalSilver(Adventurer person)
+    {
+        if (person.Class is not ("Magic-User" or "Cleric")) return null;
+        WagesPaid.TryGetValue(person.Id, out long wages);
+        var awards = Settlements().SelectMany(s => s.Awards).Where(a => a.Id == person.Id);
+        return checked(wages + awards.Sum(a => (long)a.Silver));
+    }
+
     public static TownState New(ulong seed) => new(0, seed, seed,
         ImmutableSortedDictionary.Create<string, Negotiation>(StringComparer.Ordinal));
 
