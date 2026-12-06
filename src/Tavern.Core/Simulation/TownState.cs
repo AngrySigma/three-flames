@@ -13,6 +13,7 @@ public sealed record TownState(
     [property: JsonRequired] ulong TownRandom,
     [property: JsonRequired] ImmutableSortedDictionary<string, Negotiation> Negotiations)
 {
+    public ulong? ResearchPlanRandom { get; init; }
     public ulong? ResearchRandom { get; init; }
     public ResearchConditions? ResearchConditions { get; init; }
     public ImmutableArray<ResearchAttempt> Research { get; init; } = [];
@@ -39,6 +40,9 @@ public sealed record TownState(
         if (award == null) return (applicant, 0);
         return (applicant with { Level = award.LevelAfter, SkillIncreases = award.SkillIncreases }, award.ExperienceAfter);
     }
+
+    public long ResearchLibrarySilver() => (ResearchConditions?.StartingLibrarySilver ?? 0L) + Settlements()
+        .SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.Book).Sum(i => (long)i.SilverValue);
 
     public long TreasurySilver() => Settlements().Sum(s => (long)s.TavernSilver) - WagesPaid.Values.Sum();
 

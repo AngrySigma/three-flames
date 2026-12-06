@@ -11,7 +11,7 @@ namespace Tavern.Application;
 
 public abstract record TownCommand(int ExpectedTick);
 public sealed record Pass(int ExpectedTick) : TownCommand(ExpectedTick);
-// An actor-neutral scheduling input. The level grant determines the subject.
+// Older clients may still submit this command. The Wizard now owns this decision.
 public sealed record CommitResearchPeriod(int ExpectedTick, string WizardId, int Days) : TownCommand(ExpectedTick);
 public sealed record StartRecruitment(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record FinishRecruitment(int ExpectedTick) : TownCommand(ExpectedTick);
@@ -32,7 +32,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     ImmutableArray<HireView> Roster, ImmutableArray<Item> Stock, RecruitmentPhase Recruitment,
     ImmutableArray<LibraryEntry> Library, ImmutableArray<string> KnownLocations)
 {
-    public long? ResearchLibrarySilver { get; init; }
+    public long ResearchLibrarySilver { get; init; }
     public long TreasurySilver { get; init; }
     public ImmutableArray<RecoveredLoot> CommonProperty { get; init; } = [];
 }
@@ -61,7 +61,7 @@ public sealed class GameSession
     // Fixture seed 1555 gives the first applicant's first offer an acceptance roll of 10.
     public static GameSession New(string? savePath = null, ulong seed = 1555, ResearchConditions? research = null)
     {
-        if (research is { StartingLibrarySilver: < 0 } or { CommittedDays: <= 0 })
+        if (research is { StartingLibrarySilver: < 0 })
             throw new System.ArgumentOutOfRangeException(nameof(research));
         var initial = TownState.New(seed) with { ResearchConditions = research };
         if (savePath != null)
@@ -118,7 +118,7 @@ public sealed class GameSession
             current.TownStock(), current.Search, library, known)
         {
             TreasurySilver = current.TreasurySilver(),
-            ResearchLibrarySilver = current.ResearchConditions?.StartingLibrarySilver + WizardResearch.RecoveredBookValue(current),
+            ResearchLibrarySilver = current.ResearchLibrarySilver(),
             CommonProperty = current.Settlements().SelectMany(s => s.CommonProperty).ToImmutableArray()
         };
     }
@@ -142,7 +142,7 @@ public sealed class GameSession
         return command switch
         {
             Pass => null,
-            CommitResearchPeriod r => WizardResearch.Check(current, r.WizardId, r.Days),
+            CommitResearchPeriod => "The Wizard chooses her own research commitment.",
             StartRecruitment => null,
             FinishRecruitment => current.Search == RecruitmentPhase.Bargaining ? null : "No recruitment search is open.",
             Dispatch d when d.Destination != Expedition.Quarry || d.Order != ExpeditionOrder.BringEveryoneBack => "Unknown destination or orders.",
@@ -167,11 +167,6 @@ public sealed class GameSession
             bool closeWatch = true;
             switch (command)
             {
-                case CommitResearchPeriod r:
-                    staged = WizardResearch.Begin(current, r.WizardId, r.Days);
-                    outcome = TownOutcome.ResearchStarted;
-                    closeWatch = false;
-                    break;
                 case StartRecruitment:
                     staged = current with { Search = RecruitmentPhase.Bargaining, SearchNumber = checked(current.SearchNumber + 1) };
                     outcome = TownOutcome.SearchStarted;

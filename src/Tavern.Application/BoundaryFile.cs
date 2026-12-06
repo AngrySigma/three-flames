@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
@@ -11,8 +12,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 5;
-    private const string Rules = "wizard-research-1", Content = "quarry-fixtures-4";
+    private const int Version = 6;
+    private const string Rules = "autonomous-research-1", Content = "quarry-fixtures-4";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -26,13 +27,24 @@ internal static class BoundaryFile
     {
         using var stream = File.OpenRead(path);
         using var document = JsonDocument.Parse(stream);
-        var save = document.RootElement.Deserialize<Save>(Options);
+        var root = document.RootElement;
+        Save? save;
+        if (root.TryGetProperty("save_version", out var version) && version.GetInt32() == 5)
+        {
+            // Preserve each actual period and private requirement. The global fixture
+            // duration used by v5 no longer governs the Wizard's future decisions.
+            var old = JsonNode.Parse(root.GetRawText())!;
+            if (old["state"]?["research_conditions"] is JsonObject conditions) conditions.Remove("committed_days");
+            save = old.Deserialize<Save>(Options);
+        }
+        else save = root.Deserialize<Save>(Options);
         bool legacy = save is { SaveVersion: 1, RulesVersion: "town-1", ContentVersion: "town-fixtures-1" };
         bool expeditionV2 = save is { SaveVersion: 2, RulesVersion: "expedition-1", ContentVersion: "quarry-fixtures-1" };
         bool settlementV3 = save is { SaveVersion: 3, RulesVersion: "settlement-1", ContentVersion: "quarry-fixtures-2" };
         bool advancesV4 = save is { SaveVersion: 4, RulesVersion: "class-advances-1", ContentVersion: "quarry-fixtures-3" };
+        bool researchV5 = save is { SaveVersion: 5, RulesVersion: "wizard-research-1", ContentVersion: Content };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State == null || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
@@ -48,7 +60,7 @@ internal static class BoundaryFile
                 Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
         }
         var stateJson = document.RootElement.GetProperty("state");
-        if ((current && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
+        if (((current || researchV5) && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
             !stateJson.TryGetProperty("search_number", out _) || !Enum.IsDefined(save.State.Search) ||
             save.State.SearchNumber < 0 || (save.State.SearchNumber == 0) != (save.State.Search == RecruitmentPhase.Unsearched) ||
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
@@ -59,7 +71,7 @@ internal static class BoundaryFile
 
     private static bool ValidResearch(TownState state)
     {
-        if (state.Research.IsDefault || state.ResearchConditions is { StartingLibrarySilver: < 0 } or { CommittedDays: <= 0 })
+        if (state.Research.IsDefault || state.ResearchConditions is { StartingLibrarySilver: < 0 })
             return false;
         var grants = state.Expeditions.SelectMany(e => e.Entry.Reports)
             .SelectMany(r => r.Settlement.Awards.Where(a => a.ResearchSubject != null)

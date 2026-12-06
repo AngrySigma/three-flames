@@ -102,17 +102,18 @@ public sealed class ClassAdvanceTests : IDisposable
     }
 
     [Theory]
-    [InlineData(900, 100, 7, true)]
-    [InlineData(900, 100, 6, false)]
-    [InlineData(1000, 0, 8, true)]
-    [InlineData(999, 0, 7, false)]
-    [InlineData(0, 0, 14, false)]
-    [InlineData(0, 0, 15, true)]
-    public async Task WizardResearchResolvesAtTheEndOfTheCommittedPeriod(
-        int startingLibrary, int recoveredBook, int days, bool learns)
+    [InlineData(900, 100, 6520, 7, true)]
+    [InlineData(900, 100, 400, 6, false)]
+    [InlineData(1000, 0, 127, 8, true)]
+    [InlineData(999, 0, 1212, 7, false)]
+    [InlineData(0, 0, 834, 14, false)]
+    [InlineData(0, 0, 6520, 15, true)]
+    public async Task WizardResearchResolvesAtTheEndOfHerOwnCommitment(
+        int startingLibrary, int recoveredBook, int seed, int days, bool learns)
     {
-        // Seed 4 gives a private research roll of 2 + 2 + 4. The scholar has Intelligence +1.
-        var game = await Recruit("scholar", new(startingLibrary, days), seed: 4);
+        // Each campaign gives a private total of 8. The separate planning stream
+        // selects the commitment. Seed 6520 runs both examples with the same Wizard.
+        var game = await Recruit("scholar", startingLibrary == 0 ? null : new(startingLibrary), seed: (ulong)seed);
         var originalBook = game.GetView().Roster.Single().Person.Spellbook;
         Assert.Equal(2, originalBook.Distinct().Count());
         game = await Homeward(game, "scholar", 2250 - recoveredBook, 5, book: recoveredBook);
@@ -124,6 +125,8 @@ public sealed class ClassAdvanceTests : IDisposable
         Assert.DoesNotContain(subject, originalBook);
         Assert.Equal(originalBook.ToArray(), scholar.Person.Spellbook.ToArray());
         Assert.Equal(startingLibrary + recoveredBook, arrival.ResearchLibrarySilver);
+        var savedAttempt = JsonNode.Parse(File.ReadAllText(Save))!["state"]!["research"]![0]!;
+        Assert.Equal(startingLibrary + recoveredBook >= 1000 ? 7 : 15, savedAttempt["required_days"]!.GetValue<int>());
         Assert.DoesNotContain("RequiredDays", JsonSerializer.Serialize(arrival), StringComparison.OrdinalIgnoreCase);
         int end = 3 + days * 4;
         for (int tick = 3; tick < end - 1; tick++)
@@ -144,8 +147,14 @@ public sealed class ClassAdvanceTests : IDisposable
             Assert.Equal(learns ? originalBook.Add(subject).ToArray() : originalBook.ToArray(), hire.Person.Spellbook.ToArray());
             Assert.Equal(scholar.PersonalSilver, hire.PersonalSilver);
             Assert.Equal(arrival.TreasurySilver, result.TreasurySilver);
-            await branch.CommitAsync(new Pass(end));
-            Assert.Equal(hire.Person.Spellbook.ToArray(), branch.GetView().Roster.Single().Person.Spellbook.ToArray());
+            var following = (await branch.CommitAsync(new Pass(end))).View.Roster.Single();
+            Assert.Equal(hire.Person.Spellbook.ToArray(), following.Person.Spellbook.ToArray());
+            if (!learns)
+            {
+                Assert.Equal(2, following.Research.Length);
+                var retry = following.Research.Last();
+                Assert.Equal((subject, end + 1, ResearchStatus.InProgress), (retry.Subject, retry.StartTick, retry.Status));
+            }
         }
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(branchPath));
         Assert.Equal(learns, GameSession.Load(Save).GetView().Roster.Single().Person.Spellbook.Contains(subject));
@@ -154,7 +163,7 @@ public sealed class ClassAdvanceTests : IDisposable
     [Theory]
     [InlineData(5, "Faerie Fire")]
     [InlineData(6, "Spider Climb")]
-    public async Task AdvancementDrawsAnUnknownSubjectBeforeAnyPeriodIsCommitted(int tripSeed, string expected)
+    public async Task WizardStartsHerUnknownSubjectWithTheRecoveredLibrary(int tripSeed, string expected)
     {
         var game = await Recruit("scholar", seed: 4);
         game = await Homeward(game, "scholar", 1250, (ulong)tripSeed, book: 1000);
@@ -162,18 +171,16 @@ public sealed class ClassAdvanceTests : IDisposable
         Assert.Equal(expected, arrival.Library.Single().Reports.Single().Settlement.Awards.Single().ResearchSubject);
         var scholar = arrival.Roster.Single();
         Assert.Equal(new[] { "Identify", "Sleep" }, scholar.Person.Spellbook.ToArray());
-        Assert.Empty(scholar.Research);
-        Assert.Null(arrival.ResearchLibrarySilver);
-        // The recovered book alone meets the threshold regardless of the opening collection.
-        game = GameSession.Load(Save);
-        var started = await game.CommitAsync(new CommitResearchPeriod(3, "scholar", 7));
-        Assert.Equal(expected, started.View.Roster.Single().Research.Single().Subject);
+        var period = Assert.Single(scholar.Research);
+        Assert.Equal((expected, 3, 5), (period.Subject, period.StartTick, period.CommittedDays));
+        Assert.Equal(1000, arrival.ResearchLibrarySilver);
+        Assert.Equal(period, Assert.Single(GameSession.Load(Save).GetView().Roster.Single().Research));
     }
 
     [Fact]
     public async Task DispatchInterruptsFreeResearchAndTheNextAttemptStartsFresh()
     {
-        var game = await Recruit("scholar", new(1000, 7), seed: 4);
+        var game = await Recruit("scholar", new(1000), seed: 6520);
         game = await Homeward(game, "scholar", 2250, 5);
         var arrival = (await game.CommitAsync(new Pass(2))).View;
         string subject = arrival.Roster.Single().Research.Single().Subject;
@@ -187,16 +194,49 @@ public sealed class ClassAdvanceTests : IDisposable
         var interrupted = Assert.Single(game.GetView().Roster.Single().Research);
         Assert.Equal((ResearchStatus.Interrupted, (int?)15), (interrupted.Status, interrupted.EndTick));
         Assert.False((await game.CommitAsync(new CommitResearchPeriod(16, "scholar", 20))).Committed);
-        await game.CommitAsync(new Pass(16));
-        Assert.False((await game.CommitAsync(new CommitResearchPeriod(17, "scholar", 0))).Committed);
-        var restarted = await game.CommitAsync(new CommitResearchPeriod(17, "scholar", 20));
-        Assert.Equal(TownOutcome.ResearchStarted, restarted.Outcome);
-        Assert.Equal((subject, 17), (restarted.View.Roster.Single().Research.Last().Subject, restarted.View.Roster.Single().Research.Last().StartTick));
-        for (int tick = 17; tick < 97; tick++) await game.CommitAsync(new Pass(tick));
+        var returned = (await game.CommitAsync(new Pass(16))).View.Roster.Single();
+        Assert.Equal(2, returned.Research.Length);
+        var resumed = returned.Research.Last();
+        Assert.Equal((subject, 17, 7), (resumed.Subject, resumed.StartTick, resumed.CommittedDays));
+        for (int tick = 17; tick < 45; tick++) await game.CommitAsync(new Pass(tick));
         var final = GameSession.Load(Save).GetView().Roster.Single();
         Assert.Equal(ResearchStatus.Learned, final.Research.Last().Status);
         Assert.Contains(subject, final.Person.Spellbook);
-        Assert.False((await game.CommitAsync(new CommitResearchPeriod(97, "scholar", 20))).Committed);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task VersionFiveGrantsResumeWithoutRewritingCommittedPeriods(bool alreadyStudying)
+    {
+        var game = await Recruit("scholar", new(1000), seed: 6520);
+        game = await Homeward(game, "scholar", 2250, 5);
+        var arrival = (await game.CommitAsync(new Pass(2))).View;
+        string subject = arrival.Roster.Single().Research.Single().Subject;
+        var json = JsonNode.Parse(File.ReadAllText(Save))!;
+        json["save_version"] = 5;
+        json["rules_version"] = "wizard-research-1";
+        var state = json["state"]!.AsObject();
+        state.Remove("research_plan_random");
+        state["research_conditions"]!["committed_days"] = alreadyStudying ? 8 : null;
+        if (alreadyStudying) state["research"]![0]!["period"]!["committed_days"] = 8;
+        else
+        {
+            state["research"]!.AsArray().Clear();
+            state["research_random"] = null;
+        }
+        File.WriteAllText(Save, json.ToJsonString());
+
+        game = GameSession.Load(Save);
+        var overrideAttempt = await game.CommitAsync(new CommitResearchPeriod(3, "scholar", 20));
+        Assert.False(overrideAttempt.Committed);
+        var next = (await game.CommitAsync(new Pass(3))).View;
+        var study = next.Roster.Single().Research.Single();
+        Assert.Equal((subject, alreadyStudying ? 3 : 4, alreadyStudying ? 8 : 7),
+            (study.Subject, study.StartTick, study.CommittedDays));
+        int end = study.StartTick + 4 * study.CommittedDays;
+        for (int tick = 4; tick < end; tick++) await game.CommitAsync(new Pass(tick));
+        Assert.Contains(subject, GameSession.Load(Save).GetView().Roster.Single().Person.Spellbook);
     }
 
     [Fact]
@@ -215,7 +255,7 @@ public sealed class ClassAdvanceTests : IDisposable
         game = GameSession.Load(Save);
         Assert.Equal(JsonSerializer.Serialize(arrival.View), JsonSerializer.Serialize(game.GetView()));
         await game.CommitAsync(new Pass(3));
-        Assert.Equal(5, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
+        Assert.Equal(6, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
     }
 
     [Fact]

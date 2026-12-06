@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Linq;
 using Tavern.Core.Town;
 using Tavern.Core.Expeditions;
 
@@ -38,11 +37,7 @@ public sealed class CompletedWatch
         var trips = staged.Expeditions;
         foreach (var update in updates) trips = trips.SetItem(update.Index, update.Trip);
         var next = staged with { Expeditions = trips, Tick = checked(openingTick + 1) };
-        int tick = next.Tick;
-        var grants = updates.SelectMany(update => update.Trip.Entry.Reports)
-            .Where(report => report.ReturnTick == tick).SelectMany(report => report.Settlement.Awards)
-            .Where(award => award.ResearchSubject != null).Select(award => award.Id);
-        next = WizardResearch.CloseWatch(next, grants);
+        next = WizardResearch.CloseWatch(next);
         if (next.Tick % 4 != 0) return next;
         var payroll = next.WagesPaid.ToBuilder();
         foreach (var (id, agreement) in next.Negotiations)
