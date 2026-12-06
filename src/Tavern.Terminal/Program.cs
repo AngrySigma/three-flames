@@ -146,6 +146,7 @@ internal static class Program
             }
         }
         Console.WriteLine($"Town supplies — {Items(view.Stock)}");
+        Console.WriteLine($"Research library value — {view.ResearchLibrarySilver} silver");
     }
 
     private static async Task Recruit(GameSession game)
