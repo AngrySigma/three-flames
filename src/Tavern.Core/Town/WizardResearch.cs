@@ -7,11 +7,21 @@ using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Town;
 
-// Opening collection for an authored scenario. Recovered books add to it in town.
-public sealed record ResearchConditions(int StartingLibrarySilver);
+// An authored project supplies the quote for a whole commitment. The Wizard chooses its duration.
+public sealed record PaidResearchProject(string Subject, int CostSilver);
+public sealed record ResearchConditions(int StartingLibrarySilver, PaidResearchProject? PaidProject = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsValid => StartingLibrarySilver >= 0 && (PaidProject == null ||
+        (PaidProject.CostSilver > 0 && WizardResearch.SpellLevel(PaidProject.Subject) > 0));
+}
+public sealed record ResearchPlan(string Subject, int CommittedDays, int CostSilver);
 public enum ResearchStatus { InProgress, Learned, TooShort, Interrupted }
 public sealed record ResearchPeriod(string WizardId, string Subject, int StartTick, int CommittedDays,
-    ResearchStatus Status, int? EndTick);
+    ResearchStatus Status, int? EndTick)
+{
+    public int CostSilver { get; init; }
+}
 public sealed record ResearchAttempt(ResearchPeriod Period, int RequiredDays);
 
 public static class WizardResearch
@@ -66,36 +76,53 @@ public static class WizardResearch
         // Include older outstanding grants, such as a study interrupted by dispatch.
         // A Wizard who just finished a period can start another on the following watch.
         var grants = town.Settlements().SelectMany(s => s.Awards).Where(a => a.ResearchSubject != null)
-            .GroupBy(a => a.Id).OrderBy(group => group.Key, StringComparer.Ordinal);
-        foreach (var group in grants)
+            .ToLookup(a => a.Id, a => a.ResearchSubject!);
+        var project = town.ResearchConditions?.PaidProject;
+        foreach (var (id, agreement) in town.Negotiations)
         {
-            if (occupied.Contains(group.Key) || town.Status(group.Key) != Whereabouts.InTown) continue;
-            var wizard = town.Progress(group.Key).Person;
-            string? subject = group.Select(a => a.ResearchSubject!).Except(wizard.Spellbook).FirstOrDefault();
-            if (subject != null) town = Begin(town, wizard, subject);
+            if (!agreement.Hired || occupied.Contains(id) || (!grants.Contains(id) && project == null) ||
+                town.Status(id) != Whereabouts.InTown) continue;
+            var wizard = town.Progress(id).Person;
+            if (wizard.Class != "Magic-User") continue;
+            string? grant = grants[id].Except(wizard.Spellbook).FirstOrDefault();
+            if (grant != null) town = Consider(town, wizard, grant, 0);
+            else if (project != null && !wizard.Spellbook.Contains(project.Subject) &&
+                SpellLevel(project.Subject) <= (wizard.Level + 1) / 2)
+                town = Consider(town, wizard, project.Subject, project.CostSilver);
         }
         return town;
     }
 
-    private static TownState Begin(TownState town, Adventurer wizard, string subject)
+    private static TownState Consider(TownState town, Adventurer wizard, string subject, int costSilver)
     {
         int tier = SpellLevel(subject);
         int multiplier = town.ResearchLibrarySilver() < 1000 * tier ? 2 * tier : tier;
         int Days(int total) => Math.Max(1, total * multiplier - wizard.IntelligenceModifier);
 
-        // Provisional Wizard preference: choose uniformly within the plausible duration
-        // range. Planning and the private 3d6 requirement use independent saved streams.
-        int shortest = Days(3);
-        int longest = Math.Min(Days(18), (int.MaxValue - town.Tick) / 4);
-        if (longest < shortest) return town;
-        var planner = new Dice(town.ResearchPlanRandom ?? (town.CampaignSeed ^ 0xE7037ED1A0B428DBUL));
-        int commitment = shortest + planner.Roll(longest - shortest + 1) - 1;
-        var period = new ResearchPeriod(wizard.Id, subject, town.Tick, commitment, ResearchStatus.InProgress, null);
+        var plans = town.PendingResearch;
+        plans.TryGetValue(wizard.Id, out var waiting);
+        ResearchPlan plan;
+        if (waiting != null && waiting.Subject == subject)
+            plan = waiting with { CostSilver = costSilver }; // A later level grant can cover this subject.
+        else
+        {
+            int shortest = Days(3);
+            int longest = Math.Min(Days(18), (int.MaxValue - town.Tick) / 4);
+            if (longest < shortest) return town;
+            var planner = new Dice(town.ResearchPlanRandom ?? (town.CampaignSeed ^ 0xE7037ED1A0B428DBUL));
+            plan = new(subject, shortest + planner.Roll(longest - shortest + 1) - 1, costSilver);
+            town = town with { ResearchPlanRandom = planner.State };
+        }
+        if (costSilver > 0 && town.PersonalSilver(wizard) < costSilver)
+            return town with { PendingResearch = plans.SetItem(wizard.Id, plan) };
+        if ((long)town.Tick + 4L * plan.CommittedDays > int.MaxValue) return town;
 
+        var period = new ResearchPeriod(wizard.Id, subject, town.Tick, plan.CommittedDays, ResearchStatus.InProgress, null)
+            { CostSilver = costSilver };
         var dice = new Dice(town.ResearchRandom ?? (town.CampaignSeed ^ 0xA0761D6478BD642FUL));
         int required = Days(dice.ThreeD6());
-        return town with { ResearchPlanRandom = planner.State, ResearchRandom = dice.State,
-            Research = town.Research.Add(new(period, required)) };
+        return town with { ResearchRandom = dice.State, Research = town.Research.Add(new(period, required)),
+            PendingResearch = waiting?.Subject == subject ? plans.Remove(wizard.Id) : plans };
     }
 
     public static TownState Interrupt(TownState town, ImmutableArray<string> departing)

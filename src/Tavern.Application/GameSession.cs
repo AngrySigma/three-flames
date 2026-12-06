@@ -26,6 +26,7 @@ public sealed record HireView(Adventurer Person, OfferTerms AgreedTerms, Whereab
     public long WagesPaid { get; init; }
     public int Experience { get; init; }
     public ImmutableArray<ResearchPeriod> Research { get; init; } = [];
+    public ResearchPlan? PendingResearch { get; init; }
     public long? PersonalSilver { get; init; }
 }
 public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Applicants,
@@ -63,7 +64,7 @@ public sealed class GameSession
     public static GameSession New(string? savePath = null, ulong seed = 1555, ResearchConditions? research = null,
         QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null)
     {
-        if (research is { StartingLibrarySilver: < 0 })
+        if (research is { IsValid: false })
             throw new System.ArgumentOutOfRangeException(nameof(research));
         quarrySword ??= new();
         if (!System.Enum.IsDefined(quarrySword.Appearance) || !System.Enum.IsDefined(quarrySword.Risk))
@@ -113,6 +114,7 @@ public sealed class GameSession
                     WagesPaid = wages,
                     Experience = h.Experience,
                     Research = current.Research.Select(attempt => attempt.Period).Where(p => p.WizardId == a.Id).ToImmutableArray(),
+                    PendingResearch = current.PendingResearch.TryGetValue(a.Id, out var plan) ? plan : null,
                     PersonalSilver = current.PersonalSilver(a)
                 };
             });

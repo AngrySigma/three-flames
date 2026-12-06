@@ -52,16 +52,18 @@ public sealed class CompletedWatch
         var trips = staged.Expeditions;
         foreach (var update in updates) trips = trips.SetItem(update.Index, update.Trip);
         var next = staged with { Expeditions = trips, Tick = checked(openingTick + 1) };
-        next = WizardResearch.CloseWatch(next);
-        if (next.Tick % 4 != 0) return next;
-        var payroll = next.WagesPaid.ToBuilder();
-        foreach (var (id, agreement) in next.Negotiations)
+        if (next.Tick % 4 == 0)
         {
-            if (!agreement.Hired || agreement.Pay.DailyWageSilver == 0 ||
-                next.Status(id) is Whereabouts.ConfirmedDead or Whereabouts.Disappeared) continue;
-            payroll.TryGetValue(id, out long previous);
-            payroll[id] = checked(previous + agreement.Pay.DailyWageSilver);
+            var payroll = next.WagesPaid.ToBuilder();
+            foreach (var (id, agreement) in next.Negotiations)
+            {
+                if (!agreement.Hired || agreement.Pay.DailyWageSilver == 0 ||
+                    next.Status(id) is Whereabouts.ConfirmedDead or Whereabouts.Disappeared) continue;
+                payroll.TryGetValue(id, out long previous);
+                payroll[id] = checked(previous + agreement.Pay.DailyWageSilver);
+            }
+            next = next with { WagesPaid = payroll.ToImmutable() };
         }
-        return next with { WagesPaid = payroll.ToImmutable() };
+        return WizardResearch.CloseWatch(next);
     }
 }

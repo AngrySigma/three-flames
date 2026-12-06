@@ -20,6 +20,8 @@ public sealed record TownState(
     public ulong? ResearchRandom { get; init; }
     public ResearchConditions? ResearchConditions { get; init; }
     public ImmutableArray<ResearchAttempt> Research { get; init; } = [];
+    public ImmutableSortedDictionary<string, ResearchPlan> PendingResearch { get; init; } =
+        ImmutableSortedDictionary.Create<string, ResearchPlan>(StringComparer.Ordinal);
     public int SearchNumber { get; init; }
     public RecruitmentPhase Search { get; init; }
     public ImmutableArray<Expedition> Expeditions { get; init; } = [];
@@ -57,7 +59,8 @@ public sealed record TownState(
         if (person.Class is not ("Magic-User" or "Cleric")) return null;
         WagesPaid.TryGetValue(person.Id, out long wages);
         var awards = Settlements().SelectMany(s => s.Awards).Where(a => a.Id == person.Id);
-        return checked(wages + awards.Sum(a => (long)a.Silver));
+        long costs = Research.Where(a => a.Period.WizardId == person.Id).Sum(a => (long)a.Period.CostSilver);
+        return checked(wages + awards.Sum(a => (long)a.Silver) - costs);
     }
 
     public static TownState New(ulong seed) => new(0, seed, seed,

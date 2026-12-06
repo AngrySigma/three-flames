@@ -145,6 +145,113 @@ public sealed class ClassAdvanceTests : IDisposable
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PaidCommitmentWaitsForItsFullPriceAndChargesTheWizardOnce(bool interrupt)
+    {
+        const string subject = "Shield";
+        var game = await Recruit("scholar", new(1000, new(subject, 100)), seed: 6520);
+        game = await Homeward(game, "scholar", 396, 5);
+        var poor = (await game.CommitAsync(new Pass(2))).View;
+        var hire = Assert.Single(poor.Roster);
+        var plan = Assert.IsType<ResearchPlan>(hire.PendingResearch);
+        Assert.Equal(new ResearchPlan(subject, 7, 100), plan);
+        Assert.Equal((99L, 297L), (hire.PersonalSilver!.Value, poor.TreasurySilver));
+        for (int tick = 3; tick < 7; tick++)
+        {
+            hire = (await game.CommitAsync(new Pass(tick))).View.Roster.Single();
+            Assert.Equal(plan, hire.PendingResearch);
+            Assert.Empty(hire.Research);
+            Assert.Equal(99L, hire.PersonalSilver);
+        }
+        Assert.Null(JsonNode.Parse(File.ReadAllText(Save))!["state"]!["research_random"]);
+        game = await Homeward(GameSession.Load(Save), "scholar", 4, 5);
+        string copy = Path.Combine(directory.FullName, "before-funding.json");
+        await game.SaveCopyAsync(copy);
+        foreach (var branch in new[] { game, GameSession.Load(copy) })
+        {
+            var funded = (await branch.CommitAsync(new Pass(8))).View;
+            hire = funded.Roster.Single();
+            Assert.Null(hire.PendingResearch);
+            var paid = Assert.Single(hire.Research);
+            Assert.Equal((subject, 9, 7, 100), (paid.Subject, paid.StartTick, paid.CommittedDays, paid.CostSilver));
+            Assert.Equal((0L, 300L), (hire.PersonalSilver!.Value, funded.TreasurySilver));
+            Assert.False((await branch.CommitAsync(new Pass(8))).Committed);
+            if (interrupt)
+            {
+                var depart = await branch.CommitAsync(new Dispatch(9, new PartyDraft(["scholar"], [])));
+                Assert.True(depart.Committed);
+                Assert.Equal(ResearchStatus.Interrupted, depart.View.Roster.Single().Research.Single().Status);
+            }
+            else
+            {
+                for (int tick = 9; tick < 37; tick++) await branch.CommitAsync(new Pass(tick));
+                hire = branch.GetView().Roster.Single();
+                Assert.Contains(subject, hire.Person.Spellbook);
+                Assert.Equal(ResearchStatus.Learned, hire.Research.Single().Status);
+            }
+        }
+        Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(copy));
+        Assert.Equal(0L, GameSession.Load(copy).GetView().Roster.Single().PersonalSilver);
+    }
+
+    [Fact]
+    public async Task UnfundedPaidPlanAllowsFreeAdvancementResearchWithAnEmptyPurse()
+    {
+        var game = await Recruit("scholar", new(0, new("Shield", 100)), seed: 6520);
+        game = await Homeward(game, "scholar", 0, random: 5, book: 2250);
+        var arrival = (await game.CommitAsync(new Pass(2))).View;
+        var hire = arrival.Roster.Single();
+        Assert.Equal(0L, hire.PersonalSilver);
+        var study = Assert.Single(hire.Research);
+        Assert.Equal(ResearchStatus.InProgress, study.Status);
+        Assert.Equal(arrival.Library.Single().Reports.Single().Settlement.Awards.Single().ResearchSubject, study.Subject);
+        Assert.Equal(0, study.CostSilver);
+        int end = study.StartTick + 4 * study.CommittedDays;
+        game = GameSession.Load(Save);
+        for (int tick = 3; tick < end; tick++) await game.CommitAsync(new Pass(tick));
+        hire = GameSession.Load(Save).GetView().Roster.Single();
+        Assert.Equal(0L, hire.PersonalSilver);
+        Assert.Equal(ResearchStatus.Learned, hire.Research.Single().Status);
+        Assert.Contains(study.Subject, hire.Person.Spellbook);
+        Assert.Equal(0, hire.Research.Single().CostSilver);
+    }
+
+    [Theory]
+    [InlineData("Shield", 0)]
+    [InlineData("Shield", -5)]
+    [InlineData("Unknown spell", 100)]
+    public void InvalidPaidProjectIsRejectedBeforeWritingASave(string subject, int fee)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => GameSession.New(Save, research: new(1000, new(subject, fee))));
+        Assert.False(File.Exists(Save));
+    }
+
+    [Fact]
+    public async Task EarlierFreeResearchSaveResumesWithZeroCost()
+    {
+        var game = await Recruit("scholar", new(1000), seed: 6520);
+        game = await Homeward(game, "scholar", 0, random: 5, book: 2250);
+        await game.CommitAsync(new Pass(2));
+        var json = JsonNode.Parse(File.ReadAllText(Save))!;
+        json["save_version"] = 11;
+        json["rules_version"] = "journal-recovery-1";
+        var state = json["state"]!.AsObject();
+        state.Remove("pending_research");
+        state["research_conditions"]!.AsObject().Remove("paid_project");
+        state["research"]![0]!["period"]!.AsObject().Remove("cost_silver");
+        File.WriteAllText(Save, json.ToJsonString());
+
+        game = GameSession.Load(Save);
+        for (int tick = 3; tick < 31; tick++) await game.CommitAsync(new Pass(tick));
+        var wizard = GameSession.Load(Save).GetView().Roster.Single();
+        var period = Assert.Single(wizard.Research);
+        Assert.Equal((ResearchStatus.Learned, 0), (period.Status, period.CostSilver));
+        Assert.Contains(period.Subject, wizard.Person.Spellbook);
+        Assert.Equal(0L, wizard.PersonalSilver);
+    }
+
+    [Theory]
     [InlineData(900, 100, 6520, 7, true)]
     [InlineData(900, 100, 400, 6, false)]
     [InlineData(1000, 0, 127, 8, true)]
@@ -299,7 +406,7 @@ public sealed class ClassAdvanceTests : IDisposable
         game = GameSession.Load(Save);
         Assert.Equal(JsonSerializer.Serialize(arrival.View), JsonSerializer.Serialize(game.GetView()));
         await game.CommitAsync(new Pass(3));
-        Assert.Equal(11, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
+        Assert.Equal(12, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
     }
 
     [Fact]
