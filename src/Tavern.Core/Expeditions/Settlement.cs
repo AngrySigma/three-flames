@@ -7,7 +7,7 @@ using Tavern.Core.Town;
 
 namespace Tavern.Core.Expeditions;
 
-public enum LootKind { Coins, Jewels, Book, Equipment, Other, MagicSword }
+public enum LootKind { Coins, Jewels, Book, Equipment, Other, MagicSword, Journal }
 
 public sealed record RecoveredLoot(string Id, LootKind Kind, int SilverValue, bool QualifiesForXp = true,
     bool UsedDuringRecovery = false)

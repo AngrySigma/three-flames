@@ -31,7 +31,8 @@ public sealed class CompletedWatch
         {
             recovered ??= opening.Expeditions.SelectMany(e => e.Entry.Reports.SelectMany(r => r.Returned)
                     .Concat(new[] { e.Main, e.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members)))
-                .SelectMany(m => m.Loot).Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+                .SelectMany(m => m.Loot).Select(item => item.Id)
+                .Concat(opening.Expeditions.SelectMany(e => e.MissingJournals)).ToHashSet(StringComparer.Ordinal);
             return recovered.Add(id);
         }
 

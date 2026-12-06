@@ -57,10 +57,14 @@ public sealed record TownState(
 
     public bool IsHired(string id) => Negotiations.TryGetValue(id, out var offer) && offer.Hired;
 
+    public LibraryEntry ReportedEntry(Expedition trip) => trip.Journal?.PublishedEntry(trip, this) ?? trip.Entry;
+
     public Whereabouts Status(string id)
     {
-        var entry = Expeditions.LastOrDefault(e => e.Entry.Roster.Contains(id))?.Entry;
-        if (entry == null || entry.Reports.Any(r => r.Returned.Any(m => m.Id == id))) return Whereabouts.InTown;
+        var trip = Expeditions.LastOrDefault(e => e.Entry.Roster.Contains(id));
+        if (trip == null) return Whereabouts.InTown;
+        var entry = ReportedEntry(trip);
+        if (entry.Reports.Any(r => r.Returned.Any(m => m.Id == id))) return Whereabouts.InTown;
         if (entry.Reports.Any(r => r.Log.Any(o => o.Action == "Died" && o.Actor == id))) return Whereabouts.ConfirmedDead;
         if (entry.Disappeared.Contains(id)) return Whereabouts.Disappeared;
         return entry.Reports.IsEmpty ? Whereabouts.Away : Whereabouts.ReportedMissing;

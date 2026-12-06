@@ -24,6 +24,7 @@ internal static class QuarryDelve
         }
         group = group.Observe(tick, "Entered", Entrance, mapped: light)
             .Observe(tick, "ReachedFork", Fork, mapped: light);
+        group = LostJournal.PickUpAt(group, opening, Fork, tick, tryRecover);
         if (opening.QuarryContact is { } contact)
         {
             if (light)

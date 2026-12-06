@@ -12,8 +12,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 10;
-    private const string Rules = "encounter-equipment-1", Content = "quarry-fixtures-7";
+    private const int Version = 11;
+    private const string Rules = "journal-recovery-1", Content = "quarry-fixtures-7";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -47,8 +47,9 @@ internal static class BoundaryFile
         bool booksV7 = save is { SaveVersion: 7, RulesVersion: "library-settlement-1", ContentVersion: "quarry-fixtures-4" };
         bool swordsV8 = save is { SaveVersion: 8, RulesVersion: "recovery-use-1", ContentVersion: "quarry-fixtures-5" };
         bool swordsV9 = save is { SaveVersion: 9, RulesVersion: "sword-choice-1", ContentVersion: "quarry-fixtures-6" };
+        bool equipmentV10 = save is { SaveVersion: 10, RulesVersion: "encounter-equipment-1", ContentVersion: "quarry-fixtures-7" };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
             !Enum.IsDefined(save.State.QuarrySword.Risk) ||
@@ -66,7 +67,7 @@ internal static class BoundaryFile
                 Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
         }
         var stateJson = document.RootElement.GetProperty("state");
-        if (((current || swordsV9 || researchV5 || researchV6 || booksV7 || swordsV8) && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
+        if (((current || equipmentV10 || swordsV9 || researchV5 || researchV6 || booksV7 || swordsV8) && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
             !stateJson.TryGetProperty("search_number", out _) || !Enum.IsDefined(save.State.Search) ||
             save.State.SearchNumber < 0 || (save.State.SearchNumber == 0) != (save.State.Search == RecruitmentPhase.Unsearched) ||
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
@@ -118,6 +119,7 @@ internal static class BoundaryFile
         var ids = new System.Collections.Generic.HashSet<string>();
         var supplies = new System.Collections.Generic.HashSet<string>();
         var recoveredItems = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+        var journals = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
         var issuedSwords = new System.Collections.Generic.Dictionary<string, int>(StringComparer.Ordinal);
         int lastDeparture = 0, activeParties = 0;
         foreach (var trip in state.Expeditions)
@@ -127,6 +129,13 @@ internal static class BoundaryFile
                 entry.Roster.Distinct().Count() != entry.Roster.Length || entry.Roster.Any(id => id == null || !state.IsHired(id)) ||
                 entry.Reports.IsDefault || entry.Disappeared.IsDefault || trip.UsedSupplies.IsDefault)
                 return false;
+            if (trip.MissingJournals.IsDefault || trip.MissingJournals.Any(id => !journals.Contains(id) || !recoveredItems.Add(id)) ||
+                (!trip.MissingJournals.IsEmpty && (trip.Main != null || trip.Fugitive != null))) return false;
+            if (trip.Journal is { } journal &&
+                (journal.Log.IsDefaultOrEmpty || journal.Log.Any(o => o == null || o.Tick < entry.DepartureTick || o.Tick > state.Tick) ||
+                 journal.Log[^1] is not { Action: "Died", Actor: { } bearer, Location.Length: > 0 } ||
+                 !entry.Roster.Contains(bearer) || entry.Reports.Length != 0 ||
+                 trip.Main is { Members.Length: > 0 } || trip.Fugitive is { Members.Length: > 0 })) return false;
             if (trip.SwordChoice is { } choice)
             {
                 if (choice.Weights is not { BaseWeight: > 0, Caution: >= 0 } weights ||
@@ -153,7 +162,7 @@ internal static class BoundaryFile
             }
             foreach (var report in entry.Reports)
             {
-                if (report == null || report.Log.IsDefault || report.Log.Any(o => o == null) || report.Missing.IsDefault ||
+                if (report == null || report.JournalDelivery != null || report.Log.IsDefault || report.Log.Any(o => o == null) || report.Missing.IsDefault ||
                     report.ReturnTick < entry.DepartureTick || report.ReturnTick > state.Tick || report.Returned.IsDefaultOrEmpty ||
                     report.Returned.Any(m => !ValidMember(m) || !entry.Roster.Contains(m.Id)) ||
                     report.Settlement is not { } settlement || settlement.Awards.IsDefault || settlement.CommonProperty.IsDefault ||
@@ -165,6 +174,7 @@ internal static class BoundaryFile
                     if (!report.Returned.SelectMany(m => m.Loot).Contains(sword) ||
                         TownFixtures.Supplies.Any(i => i.Id == sword.Id) || !issuedSwords.TryAdd(sword.Id, report.ReturnTick)) return false;
             }
+            if (trip.Journal != null) journals.Add(LostJournal.ItemId(entry.DepartureTick));
         }
         return activeParties <= 1;
 
@@ -179,8 +189,9 @@ internal static class BoundaryFile
                 award.SkillIncreases.Values.Sum(value => (long)value) == 4 + 2 * (award.LevelAfter - 1);
         }
 
-        static bool ValidLoot(RecoveredLoot item) => item != null && !string.IsNullOrEmpty(item.Id) &&
-            item.SilverValue >= 0 && Enum.IsDefined(item.Kind);
+        bool ValidLoot(RecoveredLoot item) => item != null && !string.IsNullOrEmpty(item.Id) &&
+            item.SilverValue >= 0 && Enum.IsDefined(item.Kind) &&
+            (item.Kind != LootKind.Journal || (item.SilverValue == 0 && !item.QualifiesForXp && journals.Contains(item.Id)));
         bool ValidMember(Traveller member) => member?.Health is { } h && h.MaxStamina > 0 && h.MaxWounds > 0 &&
             h.Stamina >= 0 && h.Stamina <= h.MaxStamina && h.Wounds <= h.MaxWounds && !member.Supplies.IsDefault &&
             (!member.ShieldReadied || member.Supplies.Contains(TownFixtures.Shield.Id)) &&

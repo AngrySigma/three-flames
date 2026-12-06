@@ -17,10 +17,13 @@ internal static class ExpeditionTravel
         var existingFugitive = trip.Fugitive;
         if (trip.Main is { } main) trip = Step(trip, main, false, tick, opening, tryRecover, ref dice);
         if (existingFugitive != null) trip = Step(trip, existingFugitive, true, tick, opening, tryRecover, ref dice);
+        if (trip.Journal == null && LostJournal.AtDeath(trip) is { } journal)
+            trip = trip with { Journal = journal };
         if (tick - trip.Entry.DepartureTick + 1 >= 28)
         {
             var absent = new[] { trip.Main, trip.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members).ToArray();
             trip = trip with { Entry = trip.Entry with { Disappeared = Unaccounted(trip.Entry, []) },
+                MissingJournals = absent.SelectMany(m => m.Loot).Where(i => i.Kind == LootKind.Journal).Select(i => i.Id).ToImmutableArray(),
                 UsedSupplies = trip.UsedSupplies.AddRange(absent.SelectMany(m => m.Supplies)), Main = null, Fugitive = null };
         }
         return trip with { RandomState = dice.State };

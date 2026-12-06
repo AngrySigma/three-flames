@@ -46,6 +46,7 @@ public sealed record Observation(int Tick, string Action, string Location, strin
 public sealed record ReturnReport(int ReturnTick, bool SideReport, ImmutableArray<Traveller> Returned,
     ImmutableArray<string> Missing, ImmutableArray<Observation> Log, int TreasureSilver = 0)
 {
+    public JournalDelivery? JournalDelivery { get; init; }
     public Settlement Settlement { get; init; } = Settlement.Empty;
 }
 public sealed record LibraryEntry(int DepartureTick, string Destination, ExpeditionOrder Order,
@@ -64,6 +65,8 @@ public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableAr
 public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGroup? Fugitive,
     ulong RandomState, ImmutableArray<string> UsedSupplies)
 {
+    public ImmutableArray<string> MissingJournals { get; init; } = [];
+    public LostJournal? Journal { get; init; }
     public FoundSwordChoice? SwordChoice { get; init; }
 
     public const string Quarry = "old-quarry";

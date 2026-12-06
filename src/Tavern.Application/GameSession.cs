@@ -118,7 +118,7 @@ public sealed class GameSession
                         : null
                 };
             });
-        var library = current.Expeditions.Select(e => e.Entry).ToImmutableArray();
+        var library = current.Expeditions.Select(current.ReportedEntry).ToImmutableArray();
         var known = library.SelectMany(e => e.Reports).SelectMany(r => r.Log)
             .Where(o => o.Mapped).Select(o => o.Location).Distinct().ToImmutableArray();
         return new(new TownClock(current.Tick), applicants.ToImmutableArray(), roster.ToImmutableArray(),
@@ -222,7 +222,7 @@ public sealed class GameSession
             if (!closeWatch) return result;
             var arrivals = from entry in view.Library
                            from report in entry.Reports
-                           where report.ReturnTick == view.Time.Tick
+                           where report.ReturnTick == view.Time.Tick && report.JournalDelivery == null
                            select new ArrivalNotice(entry.DepartureTick, view.Time, report.SideReport,
                                report.Returned.Select(m => m.Id).ToImmutableArray());
             return result with { Arrivals = arrivals.ToImmutableArray() };
