@@ -16,8 +16,7 @@ public sealed class WeightedDecisionTests
     {
         var tags = new ActionTags([new("fighter", ["fighter", "favors-force"]), new("iron-bar", ["crowbar"]),
             new("keeper", quiet ? ["quiet-order"] : [])]);
-        ImmutableArray<WeightedAction> door =
-            [DoorPreferences.BreakHinges(tags), new("Lubricate", 4, []), new("Leave", 1, [])];
+        var door = DoorPreferences.Options(DoorCondition.Stuck, tags);
         Assert.Equal(hinges, door[0].AdjustedWeight);
         Assert.Equal(total, door.Sum(a => a.AdjustedWeight));
 
@@ -65,24 +64,83 @@ public sealed class WeightedDecisionTests
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void SharedPicksMatchOnceIndependentlyOfEachSpecialistsPreference(bool able, bool picks)
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void EachFavoringSpecialistHasOneVoteRegardlessOfSharedTools(int picks)
     {
-        ImmutableArray<string> skills = able ? ["specialist", "can-pick", "favors-picking"] : ["specialist", "favors-picking"];
-        var tags = new ActionTags([new("Ada", skills), new("Greta", skills), new("tools", picks ? ["lockpicks"] : []),
-            new("outsider", ["can-pick"])]);
-        var action = DoorPreferences.PickLock(tags, baseWeight: 3, toolsBonus: 4);
-        Assert.Equal(able && picks ? 9 : 5, action.AdjustedWeight);
-        Assert.Equal(new[] { "Ada", "Greta" }, action.Contributions.Where(c => c.Match!.Request == "FavorableSpecialist")
-            .Select(c => c.Source));
-        if (able && picks)
+        TaggedSource[] people = [new("Ada", ["specialist", "can-pick", "favors-picking"]),
+            new("Greta", ["specialist", "favors-picking"]), new("Bert", ["specialist", "can-pick"]),
+            new("Cora", ["favors-picking"])];
+        var tags = new ActionTags([.. people, .. Enumerable.Range(1, picks).Select(i => new TaggedSource($"picks-{i}", ["lockpicks"]))]);
+        var stuck = DoorPreferences.Options(DoorCondition.Stuck, tags, pickLockBaseWeight: 3);
+        Assert.Equal(new[] { "Hinges", "Lubricate", "Leave" }, stuck.Select(a => a.Id));
+        var locked = DoorPreferences.Options(DoorCondition.Locked, tags, pickLockBaseWeight: 3);
+        Assert.Equal(new[] { "Hinges", "PickLock", "Leave" }, locked.Select(a => a.Id));
+        var pick = locked[1];
+        Assert.Equal(5, pick.AdjustedWeight);
+        Assert.Equal(new[] { "Ada", "Greta" }, pick.Contributions.Select(c => c.Source));
+        Assert.All(pick.Contributions, c => Assert.Equal(1, c.Weight));
+        Assert.DoesNotContain(DoorPreferences.Options(DoorCondition.Locked, tags), a => a.Id == "PickLock");
+    }
+
+    [Theory]
+    [InlineData(2, 3, false)]
+    [InlineData(14, 1, true)]
+    public void LubricationSpendsOneTurnAndMakesOneLocalEncounterCheck(int seed, int roll, bool encounter)
+    {
+        var dice = new Dice((ulong)seed);
+        var approach = DoorPreferences.Choose(DoorCondition.Stuck, new([]), ref dice, encounterChanceInSix: 1);
+        Assert.Equal("Lubricate", approach.Decision.Action);
+        Assert.Equal(1, approach.ExplorationTurnsSpent);
+        Assert.Equal(roll, approach.EncounterRoll);
+        Assert.Equal(encounter, approach.EncounterTriggered);
+        Assert.Null(approach.Bash);
+
+        var expected = new Dice((ulong)seed);
+        Assert.Equal(approach.Decision.Roll, expected.Roll(8));
+        Assert.Equal(roll, expected.Roll(6));
+        Assert.Equal(expected.State, dice.State);
+    }
+
+    [Fact]
+    public void LockedBashUsesAHarderCheckAfterTheSamePreferenceDraw()
+    {
+        var tags = new ActionTags([]);
+        var stuckDice = new Dice(1);
+        var lockedDice = new Dice(1);
+        var stuck = DoorPreferences.Choose(DoorCondition.Stuck, tags, ref stuckDice, encounterChanceInSix: 1);
+        var locked = DoorPreferences.Choose(DoorCondition.Locked, tags, ref lockedDice, encounterChanceInSix: 1, pickLockBaseWeight: 4);
+        Assert.Equal("Hinges", stuck.Decision.Action);
+        Assert.Equal("Hinges", locked.Decision.Action);
+        Assert.Equal(stuck.Decision.Roll, locked.Decision.Roll);
+        Assert.Equal(new BashCheck(3, 2), stuck.Bash);
+        Assert.Equal(new BashCheck(1, 2), locked.Bash);
+        Assert.True(stuck.Bash!.CompleteSuccess);
+        Assert.False(locked.Bash!.CompleteSuccess);
+        Assert.Equal(1, locked.EncounterRoll);
+        Assert.Equal(stuck.EncounterRoll, locked.EncounterRoll);
+    }
+
+    [Fact]
+    public void StatueTraceRetainsBothPreferencesAndTheDiscouragingSourceOnReplay()
+    {
+        var touch = new WeightedAction("TouchStatue", 1,
+            [new("CuriousWizard", 1), new("Thief", 1), new("Warning", -1)]);
+        var sources = new HashSet<string>();
+        for (ulong seed = 0; seed < 100 && sources.Count < 2; seed++)
         {
-            var match = Assert.Single(action.Contributions, c => c.Source == "EquippedLockpicker");
-            Assert.Equal(new[] { "Ada", "Greta", "tools" }, match.Match!.Sources);
+            var dice = new Dice(seed);
+            var trace = WeightedDecision.Draw([touch, new("Leave", 1, [])], ref dice)!;
+            if (trace.Action != touch.Id || trace.Source == "Base") continue;
+            var saved = System.Text.Json.JsonSerializer.Serialize(trace);
+            var restored = System.Text.Json.JsonSerializer.Deserialize<WeightedDecision>(saved)!;
+            Assert.True(restored.IsValidReplay());
+            Assert.Equal(2, restored.EligibleActions[0].AdjustedWeight);
+            Assert.Equal(touch.Contributions.ToArray(), restored.EligibleActions[0].Contributions.ToArray());
+            sources.Add(restored.Source);
         }
+        Assert.Equal(2, sources.Count);
     }
 
     [Fact]
