@@ -9,7 +9,12 @@ namespace Tavern.Core.Town;
 public enum LoadKind { Ordinary, Oversized, MetalArmour, HeavyArmour }
 public enum FormationRole { Melee, Ranged, MagicUser, Support }
 
-public sealed record Item(string Id, string Name, LoadKind Load);
+public enum MeleeWeapon { None, Dagger, Sword, Mace }
+
+public sealed record Item(string Id, string Name, LoadKind Load)
+{
+    public MeleeWeapon MeleeWeapon { get; init; }
+}
 public sealed record Adventurer(string Id, string Name, string Class, int Level, int StrengthModifier,
     FormationRole Role, ImmutableArray<Item> Equipped)
 {
@@ -26,7 +31,7 @@ public static class TownFixtures
     public static ImmutableArray<Adventurer> Applicants { get; } =
     [
         new("fighter", "Fighter applicant", "Fighter", 1, -1, FormationRole.Melee,
-            [new("sword", "Sword", LoadKind.Ordinary), new("harness", "Three-quarter harness", LoadKind.HeavyArmour)]),
+            [new("sword", "Sword", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Sword }, new("harness", "Three-quarter harness", LoadKind.HeavyArmour)]),
         new("archer", "Archer applicant", "Fighter", 1, 1, FormationRole.Ranged,
             [new("bow", "Longbow", LoadKind.Oversized)]),
         new("scholar", "Scholar applicant", "Magic-User", 1, 0, FormationRole.MagicUser,
@@ -35,10 +40,10 @@ public static class TownFixtures
         new("specialist", "Specialist applicant", "Specialist", 1, 0, FormationRole.Ranged,
             [new("sling", "Sling", LoadKind.Ordinary)]),
         new("cleric", "Cleric applicant", "Cleric", 1, 0, FormationRole.Melee,
-            [new("mace", "Mace", LoadKind.Ordinary)])
+            [new("mace", "Mace", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Mace }])
     ];
 
-    internal static Item RecoveredSword(string id) => new(id, "Recovered magic sword", LoadKind.Ordinary);
+    internal static Item RecoveredSword(string id) => new(id, "Recovered magic sword", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Sword };
 
     public static ImmutableArray<Item> Supplies { get; } =
     [
@@ -49,11 +54,14 @@ public static class TownFixtures
         new("pole", "Long pole", LoadKind.Oversized)
     ];
 
-    public static ImmutableArray<Adventurer> ForSearch(int number, ulong? campaignSeed = null) =>
-        Applicants.Select(a => InCohort(a, number, campaignSeed)).ToImmutableArray();
+    public static ImmutableArray<Adventurer> ForSearch(int number, ulong? campaignSeed = null, bool fighterStartsWithDagger = false) =>
+        Applicants.Select(a => InCohort(a, number, campaignSeed, fighterStartsWithDagger)).ToImmutableArray();
 
-    private static Adventurer InCohort(Adventurer template, int number, ulong? campaignSeed)
+    private static Adventurer InCohort(Adventurer template, int number, ulong? campaignSeed, bool fighterStartsWithDagger)
     {
+        if (fighterStartsWithDagger && template.Id == "fighter")
+            template = template with { Equipped = template.Equipped.Select(i => i.MeleeWeapon == MeleeWeapon.Sword
+                ? new Item("dagger", "Dagger", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Dagger } : i).ToImmutableArray() };
         if (template.Class == "Specialist" && campaignSeed is ulong seed)
         {
             // Each search has one Specialist. Keep their creation stream independent
@@ -72,16 +80,16 @@ public static class TownFixtures
             Equipped = template.Equipped.Select(i => i with { Id = i.Id + suffix }).ToImmutableArray() };
     }
 
-    public static Adventurer? FindApplicant(string? id, ulong? campaignSeed = null)
+    public static Adventurer? FindApplicant(string? id, ulong? campaignSeed = null, bool fighterStartsWithDagger = false)
     {
         if (id == null) return null;
         var parts = id.Split('@');
         var template = Applicants.FirstOrDefault(a => a.Id == parts[0]);
         if (template == null) return null;
-        if (parts.Length == 1) return InCohort(template, 1, campaignSeed);
+        if (parts.Length == 1) return InCohort(template, 1, campaignSeed, fighterStartsWithDagger);
         if (parts.Length != 2 || !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int number) ||
             number < 2) return null;
-        var person = InCohort(template, number, campaignSeed);
+        var person = InCohort(template, number, campaignSeed, fighterStartsWithDagger);
         return person.Id == id ? person : null;
     }
 }

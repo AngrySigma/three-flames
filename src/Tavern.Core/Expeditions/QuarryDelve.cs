@@ -132,7 +132,11 @@ internal static class QuarryDelve
                         Members = group.Members.Replace(carrier, carrier with { Loot = carrier.Loot.Add(new(cache, LootKind.Coins, 140)) })
                     };
             }
-            if (light) group = FindSword(group, opening, tick, ref dice);
+            if (light)
+            {
+                group = FindSword(group, opening, tick, ref dice, out var choice);
+                trip = trip with { SwordChoice = choice };
+            }
             group = group.Observe(tick, "ReturnedToEntrance", Entrance, mapped: light)
                 with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
         }
@@ -144,8 +148,9 @@ internal static class QuarryDelve
 
     // The light reveals an unfamiliar blade in the cleared den. Once settled it
     // stays the tavern's property, including when issued on a subsequent trip.
-    private static TravelGroup FindSword(TravelGroup group, TownState town, int tick, ref Dice dice)
+    private static TravelGroup FindSword(TravelGroup group, TownState town, int tick, ref Dice dice, out FoundSwordChoice? choice)
     {
+        choice = null;
         const string id = "quarry-magic-sword";
         if (town.Settlements().SelectMany(s => s.CommonProperty).Any(item => item.Id == id)) return group;
         var mobile = group.Members.Where(m => m.Health.Mobile);
@@ -155,10 +160,14 @@ internal static class QuarryDelve
 
         var finder = carrier with { Loot = carrier.Loot.Add(new(id, LootKind.MagicSword, 100)) };
         group = group.Observe(tick, "FoundSword", Fork, finder.Id, subject: id);
-        // Fixture weights favour keeping a serviceable sword. A fighter lacking
-        // a comparable melee weapon is more likely to try the unfamiliar blade.
-        bool hasSword = finder.ReadiedSwordId != null || TownFixtures.FindApplicant(finder.Id)!.Equipped.Any(i => i.Name == "Sword");
-        if (fighter != null && dice.Roll(4) <= (hasSword ? 1 : 3))
+        if (fighter != null)
+        {
+            var readied = fighter.ReadiedSwordId != null ? MeleeWeapon.Sword :
+                town.Progress(fighter.Id).Person.Equipped.Select(i => i.MeleeWeapon).FirstOrDefault(w => w != MeleeWeapon.None);
+            var weights = FoundSwordWeights.Compare(readied, town.QuarrySword.Appearance, town.QuarrySword.Risk);
+            choice = weights.Draw(fighter.Id, readied, ref dice);
+        }
+        if (choice is { Equips: true })
         {
             finder = finder.EquipSword(id);
             group = group.Observe(tick, "EquippedFoundSword", Fork, finder.Id, subject: id);

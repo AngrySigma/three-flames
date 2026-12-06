@@ -51,9 +51,11 @@ At tick 5 the party has escaped the wolf and reached the surface. To replay from
 
 With seed `164` and the same inputs, the archer's main report arrives at tick 7. The fighter's side report arrives at tick 9 and reveals the old kiln. Town inspection during travel exposes the departure roster and orders. Discoveries and conditions reach town with their witnesses.
 
-These courses use fixture applicants, a two-watch safe road, a small quarry and one wolf guarding its den. Supply use, encounter values and decision weights are fixture parameters. The tavern divides recovered coins and jewels and keeps all other loot as common property. Returned books appear in `GetView().LibraryBooks`. Each returned book adds its full silver value to library strength. A qualifying book also earns treasure XP at that value. Version 8 reads versions 1–7 and values all settled books under this rule.
+These courses use fixture applicants, a two-watch safe road, a small quarry and one wolf guarding its den. Supply use, encounter values and decision weights are fixture parameters. The tavern divides recovered coins and jewels and keeps all other loot as common property. Returned books appear in `GetView().LibraryBooks`. Each returned book adds its full silver value to library strength. A qualifying book also earns treasure XP at that value. Version 9 reads versions 1–8 and values all settled books under this rule.
 
 For the sword course, hire the fighter on Improved in the first search and dispatch at tick 1 with a lantern. In a lit, cleared quarry den she can find a 100-silver magic sword. At seed 35 she keeps it packed and earns its treasure XP on return. At seed 6 she equips it, then repacks it for the road and forfeits its treasure XP. Both runs return at tick 7. Select `quarry-magic-sword` in the next party draft’s supply IDs to issue the tavern’s blade. The later use preserves the original settlement.
+
+To compare the fighter’s weapon choices on the same quarry course, use seed 36 and `GameSession.New(path, 36, quarrySword: new QuarrySwordConditions(FighterStartsWithDagger: true))` for the dagger branch. The default fighter has a serviceable sword. For the same good-looking, unfamiliar blade, the provisional equip and pack weights are 1 and 3 with the sword, or 9 and 3 with the dagger. The roll of 2 packs the find in the first case and equips it in the second. The private expedition record stores the weights, roll and sampled reason in `SwordChoice`. The return journal records the witnessed action.
 
 ### Settlement on return
 

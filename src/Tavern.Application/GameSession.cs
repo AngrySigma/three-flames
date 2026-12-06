@@ -60,11 +60,15 @@ public sealed class GameSession
     }
 
     // Fixture seed 1555 gives the first applicant's first offer an acceptance roll of 10.
-    public static GameSession New(string? savePath = null, ulong seed = 1555, ResearchConditions? research = null)
+    public static GameSession New(string? savePath = null, ulong seed = 1555, ResearchConditions? research = null,
+        QuarrySwordConditions? quarrySword = null)
     {
         if (research is { StartingLibrarySilver: < 0 })
             throw new System.ArgumentOutOfRangeException(nameof(research));
-        var initial = TownState.New(seed) with { ResearchConditions = research };
+        quarrySword ??= new();
+        if (!System.Enum.IsDefined(quarrySword.Appearance) || !System.Enum.IsDefined(quarrySword.Risk))
+            throw new System.ArgumentOutOfRangeException(nameof(quarrySword));
+        var initial = TownState.New(seed) with { ResearchConditions = research, QuarrySword = quarrySword };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);
@@ -91,7 +95,7 @@ public sealed class GameSession
 
     private static TavernView Project(TownState current)
     {
-        var applicants = TownFixtures.ForSearch(current.SearchNumber, current.CampaignSeed).Where(a => current.Search == RecruitmentPhase.Bargaining && !current.IsHired(a.Id))
+        var applicants = TownFixtures.ForSearch(current.SearchNumber, current.CampaignSeed, current.QuarrySword.FighterStartsWithDagger).Where(a => current.Search == RecruitmentPhase.Bargaining && !current.IsHired(a.Id))
             .Select(a => new ApplicantView(a, current.Negotiations.TryGetValue(a.Id, out var offer) ? offer.Terms : null));
         var roster = current.Negotiations.Where(n => n.Value.Hired).Select(n => current.Progress(n.Key))
             .OrderBy(h => h.Person.Role).Select(h =>

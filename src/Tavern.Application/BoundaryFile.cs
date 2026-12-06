@@ -12,8 +12,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 8;
-    private const string Rules = "recovery-use-1", Content = "quarry-fixtures-5";
+    private const int Version = 9;
+    private const string Rules = "sword-choice-1", Content = "quarry-fixtures-6";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -45,10 +45,12 @@ internal static class BoundaryFile
         bool researchV5 = save is { SaveVersion: 5, RulesVersion: "wizard-research-1", ContentVersion: "quarry-fixtures-4" };
         bool researchV6 = save is { SaveVersion: 6, RulesVersion: "autonomous-research-1", ContentVersion: "quarry-fixtures-4" };
         bool booksV7 = save is { SaveVersion: 7, RulesVersion: "library-settlement-1", ContentVersion: "quarry-fixtures-4" };
+        bool swordsV8 = save is { SaveVersion: 8, RulesVersion: "recovery-use-1", ContentVersion: "quarry-fixtures-5" };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
-        if (save.State == null || save.State.Tick < 0 || save.State.Negotiations == null ||
+        if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
+            !Enum.IsDefined(save.State.QuarrySword.Risk) || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
                 pair.Value.AcceptanceRoll is < 3 or > 18 ||
@@ -62,7 +64,7 @@ internal static class BoundaryFile
                 Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
         }
         var stateJson = document.RootElement.GetProperty("state");
-        if (((current || researchV5 || researchV6 || booksV7) && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
+        if (((current || researchV5 || researchV6 || booksV7 || swordsV8) && !stateJson.TryGetProperty("research", out _)) || !stateJson.TryGetProperty("expeditions", out _) || !stateJson.TryGetProperty("search", out _) ||
             !stateJson.TryGetProperty("search_number", out _) || !Enum.IsDefined(save.State.Search) ||
             save.State.SearchNumber < 0 || (save.State.SearchNumber == 0) != (save.State.Search == RecruitmentPhase.Unsearched) ||
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
@@ -123,6 +125,13 @@ internal static class BoundaryFile
                 entry.Roster.Distinct().Count() != entry.Roster.Length || entry.Roster.Any(id => id == null || !state.IsHired(id)) ||
                 entry.Reports.IsDefault || entry.Disappeared.IsDefault || trip.UsedSupplies.IsDefault)
                 return false;
+            if (trip.SwordChoice is { } choice)
+            {
+                if (choice.Weights is not { BaseWeight: > 0, Caution: >= 0 } weights ||
+                    !entry.Roster.Contains(choice.Actor) || !Enum.IsDefined(choice.Readied)) return false;
+                long total = 2L * weights.BaseWeight + Math.Abs((long)weights.WeaponAdvantage) + weights.Caution;
+                if (total > int.MaxValue || choice.Roll < 1 || choice.Roll > total) return false;
+            }
             lastDeparture = entry.DepartureTick;
             if (trip.Main != null) activeParties++;
             foreach (string item in trip.UsedSupplies)

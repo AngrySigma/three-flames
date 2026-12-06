@@ -60,6 +60,8 @@ public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableAr
 public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGroup? Fugitive,
     ulong RandomState, ImmutableArray<string> UsedSupplies)
 {
+    public FoundSwordChoice? SwordChoice { get; init; }
+
     public const string Quarry = "old-quarry";
     public const int RoadWatches = 2;
 

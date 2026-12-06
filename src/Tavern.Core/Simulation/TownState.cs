@@ -13,6 +13,7 @@ public sealed record TownState(
     [property: JsonRequired] ulong TownRandom,
     [property: JsonRequired] ImmutableSortedDictionary<string, Negotiation> Negotiations)
 {
+    public QuarrySwordConditions QuarrySword { get; init; } = new();
     public ulong? ResearchPlanRandom { get; init; }
     public ulong? ResearchRandom { get; init; }
     public ResearchConditions? ResearchConditions { get; init; }
@@ -31,7 +32,7 @@ public sealed record TownState(
 
     public (Adventurer Person, int Experience) Progress(string id)
     {
-        var applicant = TownFixtures.FindApplicant(id, CampaignSeed)!;
+        var applicant = TownFixtures.FindApplicant(id, CampaignSeed, QuarrySword.FighterStartsWithDagger)!;
         if (applicant.Class == "Magic-User")
             applicant = applicant with { Spellbook = applicant.Spellbook.AddRange(Research
                 .Where(a => a.Period.WizardId == id && a.Period.Status == ResearchStatus.Learned)
