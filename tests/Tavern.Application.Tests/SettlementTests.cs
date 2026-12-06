@@ -75,7 +75,7 @@ public sealed class SettlementTests : IDisposable
     [Fact]
     public async Task QuarryRecoverySettlesThroughTheNormalDispatchPath()
     {
-        var g = GameSession.New(Save, seed: 6);
+        var g = GameSession.New(Save, seed: 16);
         await g.CommitAsync(new StartRecruitment(0));
         Assert.Equal(TownOutcome.Hired, (await g.CommitAsync(new Offer(0, "fighter", OfferTerms.Improved))).Outcome);
         await g.CommitAsync(new FinishRecruitment(0));
@@ -95,8 +95,8 @@ public sealed class SettlementTests : IDisposable
     }
 
     [Theory]
-    [InlineData(6, true, 140, 13)]
-    [InlineData(35, false, 240, 15)]
+    [InlineData(83, true, 140, 13)]
+    [InlineData(46, false, 240, 15)]
     public async Task DiscoveryAndLaterIssueSettleTheSameSwordOnlyOnce(int seed, bool tried, int treasureXp, int secondReturn)
     {
         const string sword = "quarry-magic-sword";
@@ -317,7 +317,8 @@ public sealed class SettlementTests : IDisposable
                 Log = [sighting, .. companions.Select(m => new Observation(7, "Died", "quarry-fork", m.Id))] };
         }
         trip = trip with { Entry = trip.Entry with { Roster = [greta, .. companions.Select(m => m.Id)] },
-            Main = main, Fugitive = side with { Activity = Activity.Delve, WatchesLeft = 1 }, RandomState = 0 };
+            Main = main, Fugitive = side with { Activity = Activity.Delve, WatchesLeft = 1 },
+            RandomState = unchecked(16UL ^ 2 * 0xD1B54A32D192ED03UL) };
         var file = JsonNode.Parse(File.ReadAllText(Save))!;
         file["state"] = JsonSerializer.SerializeToNode(state with { Expeditions = [trip] },
             new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower });

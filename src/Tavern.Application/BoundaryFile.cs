@@ -12,8 +12,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 16;
-    private const string Rules = "light-return-1", Content = "quarry-fixtures-8";
+    private const int Version = 17;
+    private const string Rules = "quarry-combat-1", Content = "quarry-fixtures-8";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -53,8 +53,9 @@ internal static class BoundaryFile
         bool holyWaterV13 = save is { SaveVersion: 13, RulesVersion: "holy-water-1", ContentVersion: Content };
         bool decisionsV14 = save is { SaveVersion: 14, RulesVersion: "weighted-decisions-1", ContentVersion: Content };
         bool requestsV15 = save is { SaveVersion: 15, RulesVersion: "action-requests-1", ContentVersion: Content };
+        bool lightV16 = save is { SaveVersion: 16, RulesVersion: "light-return-1", ContentVersion: Content };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
             !Enum.IsDefined(save.State.QuarrySword.Risk) ||
@@ -188,7 +189,8 @@ internal static class BoundaryFile
             if (trip.Decisions.IsDefault || trip.Decisions.Any(d => d == null || d.Tick < lastDeparture ||
                 d.Tick > state.Tick || string.IsNullOrWhiteSpace(d.Context) || (d.Actor != null && !entry.Roster.Contains(d.Actor)) ||
                 (d.Context == "LightReturn" ? d.Light == null || !d.Light.IsValidReplay() || d.ExplorationTurn is null or < 0
-                    : d.Light != null || d.ExplorationTurn != null) || d.Selection == null || !d.Selection.IsValidReplay())) return false;
+                    : d.Light != null || d.ExplorationTurn != null) || d.Selection == null || !d.Selection.IsValidReplay() ||
+                (d.Retreat != null && (d.Context != "WolfRetreat" || !d.Retreat.Matches(d.Selection, entry.Roster))))) return false;
             if (trip.Main != null) activeParties++;
             foreach (string item in trip.UsedSupplies)
                 if (!AvailableItem(item)) return false;

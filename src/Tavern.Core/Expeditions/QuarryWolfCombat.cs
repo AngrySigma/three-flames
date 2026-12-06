@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Immutable;
+using System.Linq;
+using Tavern.Core.Simulation;
+using Tavern.Core.Town;
+using static Tavern.Core.Expeditions.QuarryDelve;
+
+namespace Tavern.Core.Expeditions;
+
+internal static class QuarryWolfCombat
+{
+    private const int WolfHitDice = 2, WolfWounds = 8, WolfMorale = 7;
+
+    internal static TravelGroup Resolve(TravelGroup group, TownState town, int tick, bool light, bool sideGroup,
+        ref Expedition trip, ref Dice dice, out bool cleared)
+    {
+        cleared = false;
+        group = group.Observe(tick, "WolfAmbush", Fork);
+        int startingFighters = group.Members.Count(CanFight);
+        int lost = 0, wolfWounds = WolfWounds;
+        for (int round = 1; ; round++)
+        {
+            var before = group.Members;
+            int previousWolfWounds = wolfWounds;
+            if (round == 1)
+            {
+                group = Bite(group, group.Members[0], tick, surprise: true, ref dice);
+            }
+            else
+            {
+                // Both sides use their positions at the start of the melee exchange.
+                wolfWounds = StrikeWolf(group, town, light, wolfWounds, ref dice, out var attacks);
+                group = Bite(group, group.Members.First(m => m.Health.Mobile), tick, surprise: false, ref dice);
+                for (int i = 0; i < attacks.Length; i++)
+                    group = group.Observe(tick, wolfWounds <= 0 && i == attacks.Length - 1 ? "WolfSlain" : "WolfWounded",
+                        Fork, attacks[i]);
+            }
+            foreach (var casualty in group.Members.Where(m => m.Health.Wounds <= -4))
+            {
+                group = group.Observe(tick, "Died", Fork, casualty.Id) with { Members = group.Members.Remove(casualty) };
+                trip = trip with { UsedSupplies = trip.UsedSupplies.AddRange(casualty.Supplies) };
+            }
+
+            var fighters = group.Members.Where(CanFight).ToImmutableArray();
+            if (wolfWounds <= 0 || (previousWolfWounds > WolfWounds / 2 && wolfWounds <= WolfWounds / 2 &&
+                dice.Roll(6) + dice.Roll(6) > WolfMorale))
+            {
+                if (wolfWounds > 0) group = group.Observe(tick, "WolfBroke", Fork);
+                cleared = group.Members.Any(m => m.Health.Mobile);
+                if (!cleared) return group with { Activity = Activity.Stranded };
+                return group with { Victories = group.Victories.Add(new("den-wolf", group.Members.Select(m => m.Id).ToImmutableArray(), [WolfHitDice])) };
+            }
+            if (group.Members.All(m => !m.Health.Mobile))
+                return group with { Activity = Activity.Stranded };
+
+            int currentLosses = startingFighters - fighters.Length;
+            int lossChecks = LossChecks(currentLosses, startingFighters) - LossChecks(lost, startingFighters);
+            lost = currentLosses;
+            var fleeing = FailingMorale(fighters, before, lossChecks, town, ref dice);
+            var staying = fighters.RemoveRange(fleeing);
+            if (staying.IsEmpty)
+            {
+                // With no one left to fight, the fleeing members take the main route
+                // together under the same casualty-carrying order as a party retreat.
+                if (fleeing.IsEmpty) group = group.Observe(tick, "PartyFlightAtRoundStart", Fork);
+                foreach (var runner in fleeing) group = group.Observe(tick, "FledAtRoundStart", Fork, runner.Id);
+                return Withdraw(group, tick, fleeing.Length == 1 ? fleeing[0].Id : null, ref trip, ref dice);
+            }
+
+            if (sideGroup)
+            {
+                fleeing = [];
+                staying = fighters;
+            }
+            var assessment = RetreatAssessment.For(round, WolfHitDice, staying, !fleeing.IsEmpty || (!sideGroup && trip.Fugitive != null));
+            var choice = Expedition.Decide(ref trip, tick, "WolfRetreat", null, assessment.Actions(), ref dice, assessment);
+
+            // The surprise round's end is the party's first chance to act.
+            // Declare all flight before anyone rolls an action in the next round.
+            if (!fleeing.IsEmpty)
+            {
+                foreach (var runner in fleeing) group = group.Observe(tick, "FledAtRoundStart", Fork, runner.Id);
+                var side = trip.Fugitive;
+                if (side == null)
+                {
+                    side = group with { Members = fleeing };
+                    side = Escape(side, tick, CarryPace(side, out _),
+                        fleeing.Length == 1 ? fleeing[0].Id : null, ref trip, ref dice);
+                }
+                else
+                {
+                    // This fixture's later fugitives follow the first group to the same exit.
+                    foreach (var runner in fleeing)
+                        side = side.Observe(tick, "RejoinedFugitives", side.SurfaceExit, runner.Id);
+                    side = side with { Members = side.Members.AddRange(fleeing) };
+                }
+                group = group with { Members = group.Members.RemoveRange(fleeing) };
+                trip = trip with { Fugitive = side };
+            }
+            if (choice.Action == "Retreat")
+                return Withdraw(group.Observe(tick, "PartyFlightAtRoundStart", Fork), tick, null, ref trip, ref dice);
+            if (round == 1) group = group.Observe(tick, "HeldGround", Fork);
+        }
+    }
+
+    private static bool CanFight(Traveller member) => member.Health.Mobile &&
+        TownFixtures.FindApplicant(member.Id)!.Role != FormationRole.Support;
+
+    private static int LossChecks(int lost, int starting) => starting == 0 ? 0
+        : (lost * 2 >= starting ? 1 : 0) + (lost * 4 >= starting * 3 ? 1 : 0);
+
+    private static ImmutableArray<Traveller> FailingMorale(ImmutableArray<Traveller> fighters,
+        ImmutableArray<Traveller> before, int lossChecks, TownState town, ref Dice dice)
+    {
+        var fleeing = ImmutableArray.CreateBuilder<Traveller>();
+        foreach (var fighter in fighters)
+        {
+            int checks = lossChecks;
+            var old = before.First(m => m.Id == fighter.Id).Health;
+            if (old.Wounds * 2 > old.MaxWounds && fighter.Health.Wounds * 2 <= old.MaxWounds) checks++;
+            bool failed = false;
+            for (int i = 0; i < checks; i++)
+                failed |= dice.Roll(6) + dice.Roll(6) > town.Negotiations[fighter.Id].BaseMorale;
+            if (failed) fleeing.Add(fighter);
+        }
+        return fleeing.ToImmutable();
+    }
+
+    private static TravelGroup Bite(TravelGroup group, Traveller target, int tick, bool surprise, ref Dice dice)
+    {
+        var defender = TownFixtures.FindApplicant(target.Id)!;
+        bool armoured = defender.Equipped.Any(item => item.Load == LoadKind.HeavyArmour);
+        int protection = defender.Role == FormationRole.MagicUser ? 10 : 11;
+        if (dice.Roll(20) + WolfHitDice < protection || (armoured && dice.Roll(6) <= 3))
+            return surprise ? group.Observe(tick, "BiteAvoided", Fork, target.Id) : group;
+        int damage = dice.Roll(8);
+        var health = target.Health;
+        int wounds = health.Wounds - (surprise ? damage : Math.Max(0, damage - health.Stamina));
+        var bitten = target with { Health = health with { Wounds = wounds,
+            Stamina = Math.Max(0, health.Stamina - damage), Mobile = wounds > 0 } };
+        return group.Observe(tick, "WolfBite", Fork, target.Id, value: wounds) with
+            { Members = group.Members.Replace(target, bitten) };
+    }
+
+    private static int StrikeWolf(TravelGroup group, TownState town, bool light, int wounds, ref Dice dice,
+        out ImmutableArray<string> attacks)
+    {
+        var allies = group.Members.Where(CanFight).Select(m =>
+        {
+            var person = town.Progress(m.Id).Person;
+            var weapon = m.ReadiedSwordId != null ? MeleeWeapon.Sword :
+                person.Equipped.Select(i => i.MeleeWeapon).FirstOrDefault(w => w != MeleeWeapon.None);
+            return (m.Id, Bonus: person.Class == "Fighter" ? 2 : 1, Die: weapon switch
+            {
+                MeleeWeapon.Sword => 8, MeleeWeapon.Mace => 6, _ => 4
+            });
+        }).ToList();
+        int attack = dice.Roll(20) + allies.Sum(a => a.Bonus) - (light ? 0 : 4);
+        var hits = ImmutableArray.CreateBuilder<string>();
+        while (allies.Count > 0 && attack >= 10 && wounds > 0)
+        {
+            int ticket = allies.Count == 1 ? 1 : dice.Roll(allies.Sum(a => a.Bonus));
+            int index = 0;
+            while ((ticket -= allies[index].Bonus) > 0) index++;
+            var attacker = allies[index];
+            allies.RemoveAt(index);
+            attack -= attacker.Bonus;
+            wounds -= dice.Roll(attacker.Die);
+            hits.Add(attacker.Id);
+        }
+        attacks = hits.ToImmutable();
+        return wounds;
+    }
+}

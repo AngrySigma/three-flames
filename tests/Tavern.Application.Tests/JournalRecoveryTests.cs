@@ -33,9 +33,9 @@ public sealed class JournalRecoveryTests : IDisposable
         var other = new TravelGroup(Activity.Stranded, 0, [], [Victory, OtherDeath]);
         var entry = new LibraryEntry(departure, Expedition.Quarry, ExpeditionOrder.BringEveryoneBack, roster, [], []);
         var trip = new Expedition(entry, separated ? other : group, separated ? group : null, 0, []);
-        // Reproduce the ordinary victorious seed-6 solo course at departure tick 31.
+        // Reproduce the ordinary victorious seed-16 solo course at departure tick 31.
         const ulong stream = 0xD1B54A32D192ED03UL;
-        ulong seed = unchecked(31 * stream ^ 2 * stream ^ 6UL);
+        ulong seed = unchecked(31 * stream ^ 2 * stream ^ 16UL);
         var town = TownState.New(seed) with
         {
             Tick = 7, SearchNumber = 1, Search = RecruitmentPhase.Closed, Expeditions = [trip],

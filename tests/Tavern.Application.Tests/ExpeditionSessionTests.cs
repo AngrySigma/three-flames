@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Tavern.Application;
 using Tavern.Core.Expeditions;
@@ -85,7 +86,7 @@ public sealed class ExpeditionSessionTests : IDisposable
     [Fact]
     public async Task MissingFighterBringsASeparateDatedAccountToTheSameEntry()
     {
-        var g = await Depart(164);
+        var g = await Depart(586);
         await PassTo(g, 7);
         var view = g.GetView();
         var main = Assert.Single(Assert.Single(view.Library).Reports);
@@ -93,6 +94,16 @@ public sealed class ExpeditionSessionTests : IDisposable
         Assert.Equal("archer", Assert.Single(main.Returned).Id);
         Assert.Equal("fighter", Assert.Single(main.Missing));
         Assert.Contains(main.Log, o => o.Action == "FledAtRoundStart" && o.Actor == "fighter");
+        var decisions = g.GetDeveloperDecisions(2).Where(d => d.Retreat != null).ToArray();
+        Assert.Equal(new[] { "Hold", "Retreat" }, decisions.Select(d => d.Selection.Action));
+        Assert.All(decisions, d =>
+        {
+            Assert.True(d.Retreat!.CompanionFled);
+            Assert.Equal(new FighterStrength("archer", 2, false), Assert.Single(d.Retreat.Fighters));
+            Assert.Equal(4, d.Selection.EligibleActions.Single(a => a.Id == "Retreat").AdjustedWeight);
+        });
+        Assert.Contains(main.Log.SkipWhile(o => o.Action != "FledAtRoundStart"),
+            o => o.Action == "WolfBite" && o.Actor == "archer");
         Assert.DoesNotContain("old-kiln", JsonSerializer.Serialize(view));
         Assert.Equal(Whereabouts.ReportedMissing, view.Roster.Single(m => m.Person.Id == "fighter").Status);
         string copy = Path.Combine(directory.FullName, "missing.json");
@@ -121,6 +132,103 @@ public sealed class ExpeditionSessionTests : IDisposable
         Assert.DoesNotContain(reports[1].Log, o => o.Action == "PartyFlightAtRoundStart");
         Assert.Contains("old-kiln", view.KnownLocations);
         Assert.Empty(view.Library[1].Reports);
+    }
+
+    [Fact]
+    public async Task UneventfulRoundPromptsAnotherDrawAndSelectedFlightPrecedesActions()
+    {
+        var live = await Depart(68);
+        await PassTo(live, 4);
+        string copy = Path.Combine(directory.FullName, "before-combat.json");
+        await live.SaveCopyAsync(copy);
+        var old = JsonNode.Parse(File.ReadAllText(copy))!;
+        old["save_version"] = 16;
+        old["rules_version"] = "light-return-1";
+        File.WriteAllText(copy, old.ToJsonString());
+
+        foreach (var game in new[] { live, GameSession.Load(copy) })
+        {
+            await PassTo(game, 7);
+            var decisions = game.GetDeveloperDecisions(2);
+            var combat = decisions.Where(d => d.Retreat != null).ToArray();
+            Assert.Equal(new[] { (1, "Hold"), (2, "Retreat") }, combat.Select(d => (d.Retreat!.Round, d.Selection.Action)));
+            Assert.All(combat, d =>
+            {
+                Assert.Equal(4, d.Retreat!.PartyHitDice);
+                Assert.Equal(new long[] { 1, 9 }, d.Selection.EligibleActions.Select(a => a.AdjustedWeight));
+                Assert.True(d.Selection.IsValidReplay());
+            });
+            Assert.Equal("EscapeRoute", decisions.Last().Context);
+            var report = game.GetView().Library.Single().Reports.Single();
+            Assert.Equal(new[] { "BiteAvoided", "HeldGround", "PartyFlightAtRoundStart", "RunningPace",
+                    "CrossedEntrance", "DungeonChaseEnded" },
+                report.Log.Where(o => o.Tick == 5).SkipWhile(o => o.Action != "BiteAvoided").Select(o => o.Action));
+        }
+        Assert.Equal(File.ReadAllBytes(Path.Combine(directory.FullName, "live.json")), File.ReadAllBytes(copy));
+        var tampered = JsonNode.Parse(File.ReadAllText(copy))!;
+        tampered["state"]!["expeditions"]![0]!["decisions"]![0]!["retreat"]!["round"] = 0;
+        File.WriteAllText(copy, tampered.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(copy));
+    }
+
+    [Fact]
+    public async Task LastOpponentFallingEndsTheFightWithoutAnotherChoice()
+    {
+        var game = await Depart(2);
+        await PassTo(game, 7);
+        var report = game.GetView().Library.Single().Reports.Single();
+        Assert.Contains(report.Log, o => o.Action == "WolfSlain" && o.Actor == "fighter");
+        Assert.Contains(report.Log, o => o.Action == "RecoveredHoard");
+        Assert.Equal(25, report.Settlement.Awards.Sum(a => a.CombatXp));
+        var combat = Assert.Single(game.GetDeveloperDecisions(2), d => d.Retreat != null);
+        Assert.Equal((1, "Hold"), (combat.Retreat!.Round, combat.Selection.Action));
+    }
+
+    [Theory]
+    [InlineData(4, 6, 2, false, 1, 3)]
+    [InlineData(0, 7, 2, false, 1, 3)]
+    [InlineData(0, 6, 1, false, 2, 4)]
+    [InlineData(0, 6, 1, true, 2, 6)]
+    public async Task WoundsAndExhaustionGiveOneContributionPerFighter(int stamina, int wounds, int effectiveHd,
+        bool archerExhausted, int baseWeight, int retreatWeight)
+    {
+        var game = await Depart(68);
+        await PassTo(game, 4);
+        string path = Path.Combine(directory.FullName, "live.json");
+        var save = JsonNode.Parse(File.ReadAllText(path))!;
+        var members = save["state"]!["expeditions"]![0]!["main"]!["members"]!.AsArray();
+        var fighter = members[0]!["health"]!;
+        fighter["max_stamina"] = 5;
+        fighter["stamina"] = stamina;
+        fighter["wounds"] = wounds;
+        if (archerExhausted)
+        {
+            members[1]!["health"]!["max_stamina"] = 5;
+            members[1]!["health"]!["stamina"] = 0;
+        }
+        File.WriteAllText(path, save.ToJsonString());
+
+        game = GameSession.Load(path);
+        await PassTo(game, 5);
+        var opening = game.GetDeveloperDecisions(2).First(d => d.Retreat != null);
+        Assert.Equal(effectiveHd + 2, opening.Retreat!.PartyHitDice);
+        var retreat = opening.Selection.EligibleActions.Single(a => a.Id == "Retreat");
+        Assert.Equal(baseWeight, retreat.BaseWeight);
+        Assert.Equal(retreatWeight, retreat.AdjustedWeight);
+        Assert.Equal(archerExhausted ? new[] { "fighter", "archer" } : ["fighter"],
+            retreat.Contributions.Select(c => c.Source));
+    }
+
+    [Theory]
+    [InlineData(4, 1, 9)]
+    [InlineData(2, 3, 6)]
+    [InlineData(1, 6, 3)]
+    public void TheWolfMatchupUsesTheThreeReferenceOdds(int partyHd, int retreat, int hold)
+    {
+        var fighters = partyHd == 4 ? new[] { new FighterStrength("fighter", 2, false), new("archer", 2, false) }
+            : [new FighterStrength("fighter", partyHd, false)];
+        var assessment = new RetreatAssessment(1, 2, [.. fighters], false);
+        Assert.Equal(new[] { retreat, hold }, assessment.Actions().Select(a => a.BaseWeight));
     }
 
     [Fact]

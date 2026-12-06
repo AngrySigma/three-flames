@@ -18,10 +18,10 @@ public sealed class FoundSwordChoiceTests : IDisposable
     public void Dispose() => directory.Delete(true);
 
     [Theory]
-    [InlineData(36, false, PerceivedHarm.Unfamiliar, 1, 3, 2, false)]
-    [InlineData(36, true, PerceivedHarm.Unfamiliar, 9, 3, 2, true)]
-    [InlineData(6, false, PerceivedHarm.Unfamiliar, 1, 3, 1, true)]
-    [InlineData(6, false, PerceivedHarm.Ominous, 1, 5, 5, false)]
+    [InlineData(57, false, PerceivedHarm.Unfamiliar, 1, 3, 2, false)]
+    [InlineData(57, true, PerceivedHarm.Unfamiliar, 9, 3, 2, true)]
+    [InlineData(53, false, PerceivedHarm.Unfamiliar, 1, 3, 1, true)]
+    [InlineData(4, false, PerceivedHarm.Ominous, 1, 5, 5, false)]
     public async Task FighterWeighsTheSameFindAndSettlesTheWitnessedAction(int seed, bool dagger, PerceivedHarm risk,
         int equipWeight, int packWeight, int roll, bool equips)
     {
@@ -50,7 +50,7 @@ public sealed class FoundSwordChoiceTests : IDisposable
             var choice = Assert.IsType<FoundSwordChoice>(trip.SwordChoice);
             Assert.Equal(("fighter", weapon, equipWeight, packWeight, roll, equips),
                 (choice.Actor, choice.Readied, choice.Weights.Equip, choice.Weights.Pack, choice.Roll, choice.Equips));
-            if (seed == 36) Assert.Equal(dagger ? "WeaponComparison" : "Base", choice.Source);
+            if (seed == 57) Assert.Equal(dagger ? "WeaponComparison" : "Base", choice.Source);
             if (risk == PerceivedHarm.Ominous) Assert.Equal("PerceivedHarm", choice.Source);
             var finder = trip.Main!.Members.Single();
             Assert.Equal(equips ? sword : null, finder.ReadiedSwordId);
@@ -73,7 +73,7 @@ public sealed class FoundSwordChoiceTests : IDisposable
     public async Task EarlierQuarrySaveUsesTheOriginalSwordLoadoutAndUnfamiliarBlade(int version, string rules, string content)
     {
         string path = Path.Combine(directory.FullName, "older-quarry.json");
-        var game = GameSession.New(path, 6);
+        var game = GameSession.New(path, 53);
         await game.CommitAsync(new StartRecruitment(0));
         await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Improved));
         await game.CommitAsync(new FinishRecruitment(0));

@@ -50,7 +50,7 @@ internal static class ExpeditionTravel
                         with { Activity = Activity.Delve, WatchesLeft = 1 };
                 break;
             case Activity.Delve:
-                group = QuarryDelve.Resolve(group, tick, opening, tryRecover, ref trip, ref dice);
+                group = QuarryDelve.Resolve(group, tick, opening, tryRecover, side, ref trip, ref dice);
                 break;
             case Activity.EntranceRest:
                 group = group.Observe(tick, "Rested", group.SurfaceExit);

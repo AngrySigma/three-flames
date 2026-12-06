@@ -50,6 +50,8 @@ public sealed record ExpeditionDecision(int Tick, string Context, string? Actor,
     public LightForecast? Light { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? ExplorationTurn { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RetreatAssessment? Retreat { get; init; }
 }
 public sealed record ReturnReport(int ReturnTick, bool SideReport, ImmutableArray<Traveller> Returned,
     ImmutableArray<string> Missing, ImmutableArray<Observation> Log, int TreasureSilver = 0)
@@ -79,11 +81,11 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
     public ImmutableArray<ExpeditionDecision> Decisions { get; init; } = [];
 
     internal static WeightedDecision Decide(ref Expedition trip, int tick, string context, string? actor,
-        ImmutableArray<WeightedAction> eligible, ref Dice dice)
+        ImmutableArray<WeightedAction> eligible, ref Dice dice, RetreatAssessment? retreat = null)
     {
         var selection = WeightedDecision.Draw(eligible, ref dice)
             ?? throw new InvalidOperationException("The quarry decision requires a selectable action.");
-        trip = trip with { Decisions = trip.Decisions.Add(new(tick, context, actor, selection)) };
+        trip = trip with { Decisions = trip.Decisions.Add(new ExpeditionDecision(tick, context, actor, selection) { Retreat = retreat }) };
         return selection;
     }
 
