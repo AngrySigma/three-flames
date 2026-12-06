@@ -8,9 +8,10 @@ namespace Tavern.Core.Expeditions;
 
 internal static class ExpeditionTravel
 {
-    internal static Expedition Advance(Expedition trip, TownState opening, TryRecoverItem tryRecover)
+    internal static Expedition Advance(Expedition trip, TownState opening, TryRecoverItem tryRecover, VisitMissingExpedition visit)
     {
         int tick = checked(opening.Tick + 1);
+        trip = QuarryCapture.ExpireAt(trip, tick);
         var dice = new Dice(trip.RandomState);
         // Only groups present at the opening get a watch. A newly separated
         // witness starts their own surface travel on the following watch.
@@ -18,17 +19,17 @@ internal static class ExpeditionTravel
         var existingSecondFugitive = trip.SecondFugitive;
         if (trip.Main is { } main)
         {
-            var advanced = Step(ref trip, main, false, tick, opening, tryRecover, ref dice);
+            var advanced = Step(ref trip, main, false, tick, opening, tryRecover, visit, ref dice);
             trip = trip with { Main = advanced };
         }
         if (existingFugitive != null)
         {
-            var advanced = Step(ref trip, trip.Fugitive!, true, tick, opening, tryRecover, ref dice);
+            var advanced = Step(ref trip, trip.Fugitive!, true, tick, opening, tryRecover, visit, ref dice);
             trip = trip with { Fugitive = advanced };
         }
         if (existingSecondFugitive != null)
         {
-            var advanced = Step(ref trip, trip.SecondFugitive!, true, tick, opening, tryRecover, ref dice);
+            var advanced = Step(ref trip, trip.SecondFugitive!, true, tick, opening, tryRecover, visit, ref dice);
             trip = trip with { SecondFugitive = advanced };
         }
         if (trip.Journal == null && LostJournal.AtDeath(trip) is { } journal)
@@ -37,14 +38,16 @@ internal static class ExpeditionTravel
         {
             var absent = trip.Groups().SelectMany(g => g.Members).ToArray();
             trip = trip with { Entry = trip.Entry with { Disappeared = Unaccounted(trip.Entry, []) },
-                MissingJournals = absent.SelectMany(m => m.Loot).Where(i => i.Kind == LootKind.Journal).Select(i => i.Id).ToImmutableArray(),
+                MissingJournals = trip.MissingJournals.AddRange(absent.SelectMany(m => m.Loot)
+                    .Where(i => i.Kind == LootKind.Journal).Select(i => i.Id)),
                 UsedSupplies = trip.UsedSupplies.AddRange(absent.SelectMany(m => m.Supplies)), Main = null, Fugitive = null,
                 SecondFugitive = null };
         }
         return trip with { RandomState = dice.State };
     }
 
-    private static TravelGroup? Step(ref Expedition trip, TravelGroup group, bool side, int tick, TownState opening, TryRecoverItem tryRecover, ref Dice dice)
+    private static TravelGroup? Step(ref Expedition trip, TravelGroup group, bool side, int tick, TownState opening,
+        TryRecoverItem tryRecover, VisitMissingExpedition visit, ref Dice dice)
     {
         if (group.Activity is Activity.EntranceRest or Activity.HomewardRoad)
         {
@@ -65,8 +68,7 @@ internal static class ExpeditionTravel
                         with { Activity = Activity.Delve, WatchesLeft = 1 };
                 break;
             case Activity.Delve:
-                group = QuarryDelve.Resolve(group, tick, opening, tryRecover, side, ref trip, ref dice);
-                break;
+                return QuarryDelve.Resolve(group, tick, opening, tryRecover, visit, side, ref trip, ref dice);
             case Activity.EntranceRest:
                 group = group.Observe(tick, "Rested", group.SurfaceExit);
                 if (group.Members.Any(m => m.Supplies.Contains("rations")))

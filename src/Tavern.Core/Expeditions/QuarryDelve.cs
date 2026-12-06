@@ -13,7 +13,8 @@ internal static class QuarryDelve
     internal const string Fork = "quarry-fork";
     private const string Entrance = "quarry-entrance";
 
-    internal static TravelGroup Resolve(TravelGroup group, int tick, TownState opening, TryRecoverItem tryRecover, bool side,
+    internal static TravelGroup? Resolve(TravelGroup group, int tick, TownState opening, TryRecoverItem tryRecover,
+        VisitMissingExpedition visit, bool side,
         ref Expedition trip, ref Dice dice)
     {
         bool light = group.Members.Any(m => m.Supplies.Contains("torch") || m.Supplies.Contains("lantern"));
@@ -27,7 +28,13 @@ internal static class QuarryDelve
                 route, light, tick, ref trip, ref dice);
         group = group.Observe(tick, "Entered", Entrance, mapped: light)
             .Observe(tick, "ReachedFork", Fork, mapped: light);
-        group = LostJournal.PickUpAt(group, opening, Fork, tick, tryRecover);
+        group = LostJournal.PickUpAt(group, opening.Expeditions, Fork, tick, tryRecover);
+        if (!side && opening.QuarrySurrender is { } surrender)
+            return trip.SearchTarget is int target ? QuarryCapture.Search(group, target, tick, light, visit, tryRecover)
+                : QuarryCapture.Resolve(group, surrender, tick, light, ref trip, ref dice);
+        if (!side && opening.QuarryWithdrawal is { } withdrawal &&
+            CoveredWithdrawal.TryResolve(group, withdrawal, tick, ref trip, ref dice) is { } covered)
+            return covered;
         if (opening.QuarryContact is { } contact)
         {
             if (light)
@@ -100,25 +107,35 @@ internal static class QuarryDelve
     }
 
     internal static TravelGroup Escape(TravelGroup group, int tick, int pace, string? runner, ref Expedition trip,
-        ref Dice dice, bool coordinated = false)
+        ref Dice dice, bool coordinated = false, int? startingLead = null, int round = 0, bool? gallery = null)
     {
         group = group.Observe(tick, "RunningPace", Fork, runner, value: pace);
         // Two traversable passages from the fork. The short passage opens at
         // the entrance. The descending gallery opens at a different surface exit.
         bool knowsEntranceRoute = group.Log.Any(o => o is { Action: "ReachedFork", Location: Fork, Mapped: true });
-        if ((coordinated && knowsEntranceRoute) ||
+        bool viaGallery = gallery ?? (!(coordinated && knowsEntranceRoute) &&
             Expedition.Decide(ref trip, tick, "EscapeRoute", runner,
-                [new("Entrance", 1, []), new("Gallery", 1, [])], ref dice).Action == "Entrance")
-            return group.Observe(tick, "CrossedEntrance", Entrance, runner)
-                .Observe(tick, "DungeonChaseEnded", Entrance, runner)
-                with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
+                [new("Entrance", 1, []), new("Gallery", 1, [])], ref dice).Action == "Gallery");
+        string passage = viaGallery ? "quarry-gallery" : Fork;
+        if (viaGallery) group = group.Observe(tick, "RanThrough", passage, runner);
+        if (viaGallery || startingLead.HasValue)
+        {
+            var pursuit = PursuitStep.RollStep(tick, round, group, pace, startingLead ?? 0, opposed: true, ref dice);
+            if (startingLead.HasValue) trip = trip with { Pursuit = trip.Pursuit.Add(pursuit) };
+            group = group.Observe(tick, pursuit.LeadAfter > pursuit.LeadBefore ? "GainedGround" : "WolfFollowed", passage, runner);
+        }
+        group = ReachSurface(group, tick, viaGallery, runner);
+        return group.Observe(tick, "DungeonChaseEnded", group.SurfaceExit, runner);
+    }
 
-        group = group.Observe(tick, "RanThrough", "quarry-gallery", runner);
-        int margin = dice.Roll(20) + pace / 10 - dice.Roll(20) - 9;
-        group = group.Observe(tick, margin > 0 ? "GainedGround" : "WolfFollowed", "quarry-gallery", runner)
-            .Observe(tick, "CrossedEntrance", "spillway", runner)
-            .Observe(tick, "DungeonChaseEnded", "spillway", runner);
-        return group with { Activity = Activity.KilnTrail, WatchesLeft = 2, SurfaceExit = "spillway" };
+    internal static TravelGroup ReachSurface(TravelGroup group, int tick, bool gallery, string? runner = null)
+    {
+        string exit = gallery ? "spillway" : Entrance;
+        return group.Observe(tick, "CrossedEntrance", exit, runner) with
+        {
+            Activity = gallery ? Activity.KilnTrail : Activity.HomewardRoad,
+            WatchesLeft = gallery ? 2 : Expedition.RoadWatches, SurfaceExit = exit
+        };
     }
 
     internal static TravelGroup Withdraw(TravelGroup group, int tick, string? runner, ref Expedition trip,
@@ -129,7 +146,7 @@ internal static class QuarryDelve
             : group with { Activity = Activity.Stranded };
     }
 
-    private static TravelGroup PrepareToCarry(TravelGroup group, int tick, ref Expedition trip, out int pace)
+    internal static TravelGroup PrepareToCarry(TravelGroup group, int tick, ref Expedition trip, out int pace)
     {
         pace = CarryPace(group, out string? rescuer);
         if (rescuer != null)

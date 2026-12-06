@@ -16,6 +16,7 @@ public readonly record struct TownClock(int Tick)
 }
 
 internal delegate bool TryRecoverItem(string id, bool claim = true);
+internal delegate (Expedition? Target, ImmutableArray<string> Freed) VisitMissingExpedition(int departureTick, int tick, string rescuer);
 
 public sealed class CompletedWatch
 {
@@ -25,26 +26,41 @@ public sealed class CompletedWatch
     public CompletedWatch(TownState opening)
     {
         openingTick = opening.Tick;
-        var changes = ImmutableArray.CreateBuilder<(int, Expedition)>();
+        var changes = new SortedDictionary<int, Expedition>();
         HashSet<string>? recovered = null;
         // Discoveries remain available until someone takes the item. All groups
         // advancing this watch claim against the same physical inventory.
         bool TryRecover(string id, bool claim)
         {
             recovered ??= opening.Expeditions.SelectMany(e => e.Entry.Reports.SelectMany(r => r.Returned)
-                    .Concat(e.Groups().SelectMany(g => g.Members)))
+                    .Concat(e.AwayGroups().SelectMany(g => g.Members)))
                 .SelectMany(m => m.Loot).Select(item => item.Id)
                 .Concat(opening.Expeditions.SelectMany(e => e.MissingJournals)).ToHashSet(StringComparer.Ordinal);
             return claim ? recovered.Add(id) : !recovered.Contains(id);
         }
 
+        (Expedition?, ImmutableArray<string>) VisitMissing(int departureTick, int tick, string rescuer)
+        {
+            for (int i = 0; i < opening.Expeditions.Length; i++)
+            {
+                if (opening.Expeditions[i].Entry.DepartureTick != departureTick) continue;
+                var target = changes.GetValueOrDefault(i) ?? opening.Expeditions[i];
+                if (target.Captivity is not { } captivity || tick >= captivity.Deadline) return (target, []);
+                changes[i] = QuarryCapture.FreeAt(target, tick, rescuer);
+                return (target, captivity.Group.Members.Select(m => m.Id).ToImmutableArray());
+            }
+            return (null, []);
+        }
+
+        // The target always departed first, so its deadlines have resolved
+        // by the time the visiting party reaches it at this boundary.
         for (int i = 0; i < opening.Expeditions.Length; i++)
         {
             var trip = opening.Expeditions[i];
-            if (trip.Groups().Any())
-                changes.Add((i, ExpeditionTravel.Advance(trip, opening, TryRecover)));
+            if (trip.HasWatchWork(opening.Tick))
+                changes[i] = ExpeditionTravel.Advance(trip, opening, TryRecover, VisitMissing);
         }
-        updates = changes.ToImmutable();
+        updates = changes.Select(c => (c.Key, c.Value)).ToImmutableArray();
     }
 
     public TownState CloseAfterPlayerAction(TownState staged)

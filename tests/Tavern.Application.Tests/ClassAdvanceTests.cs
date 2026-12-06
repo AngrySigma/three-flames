@@ -455,7 +455,7 @@ public sealed class ClassAdvanceTests : IDisposable
         game = GameSession.Load(Save);
         Assert.Equal(JsonSerializer.Serialize(arrival.View), JsonSerializer.Serialize(game.GetView()));
         await game.CommitAsync(new Pass(3));
-        Assert.Equal(18, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
+        Assert.Equal(19, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
     }
 
     [Fact]

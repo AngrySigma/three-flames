@@ -17,6 +17,10 @@ public sealed record TownState(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public QuarryLightRoute? QuarryLightRoute { get; init; }
     public QuarryContact? QuarryContact { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public QuarryWithdrawal? QuarryWithdrawal { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public QuarrySurrender? QuarrySurrender { get; init; }
     public HolyWaterRitual? HolyWater { get; init; }
 
     public ulong? ResearchPlanRandom { get; init; }
@@ -73,6 +77,14 @@ public sealed record TownState(
 
     public LibraryEntry ReportedEntry(Expedition trip) => trip.Journal?.PublishedEntry(trip, this) ?? trip.Entry;
 
+    public bool CanSearchFor(Expedition trip)
+    {
+        var entry = ReportedEntry(trip);
+        if (Tick - entry.DepartureTick < Expedition.RoadWatches * 2 + 1 && entry.Reports.IsEmpty) return false;
+        return entry.Roster.Any(id => !entry.Reports.Any(r => r.Returned.Any(m => m.Id == id) ||
+            r.Log.Any(o => o is { Action: "Died", Actor: var dead } && dead == id)));
+    }
+
     public Whereabouts Status(string id)
     {
         var trip = Expeditions.LastOrDefault(e => e.Entry.Roster.Contains(id));
@@ -99,7 +111,7 @@ public sealed record TownState(
     public ImmutableArray<Item> TownStock()
     {
         var unavailable = Expeditions.SelectMany(e => e.UsedSupplies.Concat(
-            e.Groups().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
+            e.AwayGroups().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
         var swords = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
             .Select(i => TownFixtures.RecoveredSword(i.Id));
         var stock = TownFixtures.Supplies;

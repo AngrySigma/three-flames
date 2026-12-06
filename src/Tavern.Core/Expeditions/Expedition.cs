@@ -82,8 +82,16 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
     public LostJournal? Journal { get; init; }
     public FoundSwordChoice? SwordChoice { get; init; }
     public ImmutableArray<ExpeditionDecision> Decisions { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CaptiveParty? Captivity { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? SearchTarget { get; init; }
+    public ImmutableArray<PursuitStep> Pursuit { get; init; } = [];
 
     public IEnumerable<TravelGroup> Groups() => new[] { Main, Fugitive, SecondFugitive }.OfType<TravelGroup>();
+    public IEnumerable<TravelGroup> AwayGroups() => Captivity == null ? Groups() : Groups().Append(Captivity.Group);
+    public bool HasWatchWork(int tick) => Groups().Any() || Captivity != null ||
+        (Journal?.IsCapture == true && tick - Entry.DepartureTick + 1 < 28);
 
     internal static WeightedDecision Decide(ref Expedition trip, int tick, string context, string? actor,
         ImmutableArray<WeightedAction> eligible, ref Dice dice, RetreatAssessment? retreat = null)
@@ -97,7 +105,7 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
     public const string Quarry = "old-quarry";
     public const int RoadWatches = 2;
 
-    public static Expedition Start(TownState state, PreparedParty party, ExpeditionOrder order)
+    public static Expedition Start(TownState state, PreparedParty party, ExpeditionOrder order, int? searchTarget = null)
     {
         int departure = checked(state.Tick + 1);
         var swords = state.Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
@@ -108,6 +116,7 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
         var entry = new LibraryEntry(departure, Quarry, order, members.Select(m => m.Id).ToImmutableArray(), [], []);
         var main = new TravelGroup(Activity.OutboundRoad, RoadWatches, members, [])
             .Observe(departure, "Dispatched", "town");
+        if (searchTarget is int target) main = main.Observe(departure, "DispatchedToSearch", "town", value: target);
         foreach (var member in members)
         {
             var issued = member.Supplies.FirstOrDefault(swords.Contains);
@@ -115,6 +124,7 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
                 main = main.Observe(departure, "EquippedIssuedSword", "town", member.Id, subject: issued) with
                     { Members = main.Members.Replace(member, member.EquipSword(issued)) };
         }
-        return new(entry, main, null, state.CampaignSeed ^ unchecked((ulong)departure * 0xD1B54A32D192ED03UL), []);
+        return new(entry, main, null, state.CampaignSeed ^ unchecked((ulong)departure * 0xD1B54A32D192ED03UL), [])
+            { SearchTarget = searchTarget };
     }
 }

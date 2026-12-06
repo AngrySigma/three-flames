@@ -142,16 +142,19 @@ public sealed class ExpeditionSessionTests : IDisposable
         Assert.Empty(view.Library[1].Reports);
     }
 
-    [Fact]
-    public async Task UneventfulRoundPromptsAnotherDrawAndSelectedFlightPrecedesActions()
+    [Theory]
+    [InlineData(17, "quarry-combat-1")]
+    [InlineData(18, "quarry-withdrawal-1")]
+    public async Task UneventfulRoundPromptsAnotherDrawAndSelectedFlightPrecedesActions(int version, string rules)
     {
         var live = await Depart(68);
         await PassTo(live, 4);
         string copy = Path.Combine(directory.FullName, "before-combat.json");
         await live.SaveCopyAsync(copy);
         var old = JsonNode.Parse(File.ReadAllText(copy))!;
-        old["save_version"] = 17;
-        old["rules_version"] = "quarry-combat-1";
+        old["save_version"] = version;
+        old["rules_version"] = rules;
+        old["state"]!["expeditions"]![0]!.AsObject().Remove("pursuit");
         File.WriteAllText(copy, old.ToJsonString());
 
         foreach (var game in new[] { live, GameSession.Load(copy) })

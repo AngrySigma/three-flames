@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Linq;
@@ -9,6 +10,8 @@ namespace Tavern.Core.Expeditions;
 public sealed record JournalDelivery(int FinderDepartureTick, string FinderId, string BearerId);
 public sealed record LostJournal(bool SideBranch, ImmutableArray<Observation> Log)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsCapture => !Log.IsDefaultOrEmpty && Log[^1]?.Action == "Captured";
     public static string ItemId(int departureTick) => "expedition-journal-" + departureTick.ToString(CultureInfo.InvariantCulture);
 
     // Empty, stranded branches retain their last observations up to the cutoff.
@@ -26,12 +29,12 @@ public sealed record LostJournal(bool SideBranch, ImmutableArray<Observation> Lo
         return bearer == null ? null : new(!ReferenceEquals(bearer, trip.Main), bearer.Log);
     }
 
-    internal static TravelGroup PickUpAt(TravelGroup group, TownState town, string location, int tick, TryRecoverItem tryRecover)
+    internal static TravelGroup PickUpAt(TravelGroup group, IEnumerable<Expedition> expeditions, string location, int tick, TryRecoverItem tryRecover)
     {
         var mobile = group.Members.FirstOrDefault(m => m.Health.Mobile);
         if (mobile == null) return group;
         int index = group.Members.IndexOf(mobile);
-        foreach (var original in town.Expeditions)
+        foreach (var original in expeditions)
         {
             if (original.Journal is not { } journal || journal.Log[^1].Location != location) continue;
             var id = ItemId(original.Entry.DepartureTick);

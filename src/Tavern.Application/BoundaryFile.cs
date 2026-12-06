@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -12,8 +13,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 18;
-    private const string Rules = "quarry-withdrawal-1", Content = "quarry-fixtures-8";
+    private const int Version = 19;
+    private const string Rules = "covered-withdrawal-and-capture-1", Content = "quarry-fixtures-8";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -55,12 +56,15 @@ internal static class BoundaryFile
         bool requestsV15 = save is { SaveVersion: 15, RulesVersion: "action-requests-1", ContentVersion: Content };
         bool lightV16 = save is { SaveVersion: 16, RulesVersion: "light-return-1", ContentVersion: Content };
         bool combatV17 = save is { SaveVersion: 17, RulesVersion: "quarry-combat-1", ContentVersion: Content };
+        bool withdrawalV18 = save is { SaveVersion: 18, RulesVersion: "quarry-withdrawal-1", ContentVersion: Content };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
             !Enum.IsDefined(save.State.QuarrySword.Risk) ||
-            save.State.QuarryLightRoute is { Valid: false } || (save.State.QuarryLightRoute != null && save.State.QuarryContact != null) ||
+            save.State.QuarryLightRoute is { Valid: false } || save.State.QuarrySurrender is { Valid: false } ||
+            new object?[] { save.State.QuarryLightRoute, save.State.QuarryContact, save.State.QuarryWithdrawal,
+                save.State.QuarrySurrender }.Count(course => course != null) > 1 ||
             (save.State.QuarryContact is { } contact && !Enum.IsDefined(contact.Opponents)) || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
@@ -164,21 +168,33 @@ internal static class BoundaryFile
         var recoveredItems = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
         var journals = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
         var issuedSwords = new System.Collections.Generic.Dictionary<string, int>(StringComparer.Ordinal);
-        int lastDeparture = 0, activeParties = 0;
+        var departures = new HashSet<int>();
+        var active = new List<Expedition>();
+        int lastDeparture = 0;
         foreach (var trip in state.Expeditions)
         {
             if (trip?.Entry is not { } entry || entry.DepartureTick <= lastDeparture || entry.DepartureTick > state.Tick ||
                 entry.Destination != Expedition.Quarry || !Enum.IsDefined(entry.Order) || entry.Roster.IsDefaultOrEmpty ||
                 entry.Roster.Distinct().Count() != entry.Roster.Length || entry.Roster.Any(id => id == null || !state.IsHired(id)) ||
-                entry.Reports.IsDefault || entry.Disappeared.IsDefault || trip.UsedSupplies.IsDefault)
+                entry.Reports.IsDefault || entry.Disappeared.IsDefault || trip.UsedSupplies.IsDefault ||
+                (trip.SearchTarget is int target && !departures.Contains(target)))
                 return false;
+            departures.Add(entry.DepartureTick);
             if (trip.MissingJournals.IsDefault || trip.MissingJournals.Any(id => !journals.Contains(id) || !recoveredItems.Add(id)) ||
-                (!trip.MissingJournals.IsEmpty && trip.Groups().Any())) return false;
+                (!trip.MissingJournals.IsEmpty && trip.AwayGroups().Any())) return false;
             if (trip.Journal is { } journal &&
                 (journal.Log.IsDefaultOrEmpty || journal.Log.Any(o => o == null || o.Tick < entry.DepartureTick || o.Tick > state.Tick) ||
-                 journal.Log[^1] is not { Action: "Died", Actor: { } bearer, Location.Length: > 0 } ||
+                 journal.Log[^1] is not { Action: "Died" or "Captured", Actor: { } bearer, Location.Length: > 0 } ||
+                 (journal.IsCapture && (state.QuarrySurrender == null || journal.Log[^1].Location != QuarrySurrender.Site)) ||
                  !entry.Roster.Contains(bearer) || entry.Reports.Length != 0 ||
-                 trip.Groups().Any(g => !g.Members.IsEmpty))) return false;
+                 trip.AwayGroups().Any(g => !g.Members.IsEmpty))) return false;
+            if (trip.Captivity is { } captive &&
+                (state.QuarrySurrender == null || trip.Groups().Any() || trip.Journal != null ||
+                 !entry.Reports.IsEmpty || captive.Group is not { Activity: Activity.Stranded } held ||
+                 held.Log.IsDefaultOrEmpty || held.Log[^1] is not { Action: "Captured", Location: QuarrySurrender.Site } last ||
+                 last.Tick < entry.DepartureTick || last.Tick > state.Tick || captive.Deadline <= state.Tick ||
+                 captive.Deadline != (long)last.Tick + QuarrySurrender.RescueWatches || held.Members.IsDefault ||
+                 !held.Members.Select(m => m?.Id).SequenceEqual(entry.Roster))) return false;
             if (trip.SwordChoice is { } choice)
             {
                 if (choice.Weights is not { BaseWeight: > 0, Caution: >= 0 } weights ||
@@ -192,10 +208,15 @@ internal static class BoundaryFile
                 (d.Context == "LightReturn" ? d.Light == null || !d.Light.IsValidReplay() || d.ExplorationTurn is null or < 0
                     : d.Light != null || d.ExplorationTurn != null) || d.Selection == null || !d.Selection.IsValidReplay() ||
                 (d.Retreat != null && (d.Context != "WolfRetreat" || !d.Retreat.Matches(d.Selection, entry.Roster))))) return false;
-            if (trip.Main != null) activeParties++;
+            if (trip.Pursuit.IsDefault || (!trip.Pursuit.IsEmpty && state.QuarryWithdrawal == null) ||
+                trip.Pursuit.Any(p => p == null || p.Tick < entry.DepartureTick || p.Tick > state.Tick ||
+                    p.Round < 1 || !entry.Roster.Contains(p.GroupLeader) || p.Pace is not (30 or 60 or 90 or 120) ||
+                    p.PursuerPace != 90 || p.Roll is < 1 or > 20 || p.PursuerRoll is < 1 or > 20 || p.LeadBefore is < 0 or > 29))
+                return false;
+            if (trip.Main != null) active.Add(trip);
             foreach (string item in trip.UsedSupplies)
                 if (!AvailableItem(item)) return false;
-            foreach (var group in trip.Groups())
+            foreach (var group in trip.AwayGroups())
             {
                 if (!Enum.IsDefined(group.Activity) || group.Members.IsDefault ||
                     (group.Members.IsEmpty && group.Activity != Activity.Stranded) || group.Log.IsDefault ||
@@ -224,7 +245,7 @@ internal static class BoundaryFile
             }
             if (trip.Journal != null) journals.Add(LostJournal.ItemId(entry.DepartureTick));
         }
-        return activeParties <= 1;
+        return active.Count <= 1 || (active.Count == 2 && active[1].SearchTarget == active[0].Entry.DepartureTick);
 
         bool AvailableItem(string id) => id != null && (TownFixtures.Supplies.Any(i => i.Id == id) ||
             (id == HolyWaterRitual.FinishedVial.Id && state.HolyWater?.VialBlessedTick < lastDeparture) ||
