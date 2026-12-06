@@ -99,7 +99,7 @@ public sealed record TownState(
     public ImmutableArray<Item> TownStock()
     {
         var unavailable = Expeditions.SelectMany(e => e.UsedSupplies.Concat(
-            new[] { e.Main, e.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
+            e.Groups().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
         var swords = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
             .Select(i => TownFixtures.RecoveredSword(i.Id));
         var stock = TownFixtures.Supplies;

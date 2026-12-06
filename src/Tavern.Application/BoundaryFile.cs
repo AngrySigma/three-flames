@@ -12,8 +12,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 17;
-    private const string Rules = "quarry-combat-1", Content = "quarry-fixtures-8";
+    private const int Version = 18;
+    private const string Rules = "quarry-withdrawal-1", Content = "quarry-fixtures-8";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -54,8 +54,9 @@ internal static class BoundaryFile
         bool decisionsV14 = save is { SaveVersion: 14, RulesVersion: "weighted-decisions-1", ContentVersion: Content };
         bool requestsV15 = save is { SaveVersion: 15, RulesVersion: "action-requests-1", ContentVersion: Content };
         bool lightV16 = save is { SaveVersion: 16, RulesVersion: "light-return-1", ContentVersion: Content };
+        bool combatV17 = save is { SaveVersion: 17, RulesVersion: "quarry-combat-1", ContentVersion: Content };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
             !Enum.IsDefined(save.State.QuarrySword.Risk) ||
@@ -172,12 +173,12 @@ internal static class BoundaryFile
                 entry.Reports.IsDefault || entry.Disappeared.IsDefault || trip.UsedSupplies.IsDefault)
                 return false;
             if (trip.MissingJournals.IsDefault || trip.MissingJournals.Any(id => !journals.Contains(id) || !recoveredItems.Add(id)) ||
-                (!trip.MissingJournals.IsEmpty && (trip.Main != null || trip.Fugitive != null))) return false;
+                (!trip.MissingJournals.IsEmpty && trip.Groups().Any())) return false;
             if (trip.Journal is { } journal &&
                 (journal.Log.IsDefaultOrEmpty || journal.Log.Any(o => o == null || o.Tick < entry.DepartureTick || o.Tick > state.Tick) ||
                  journal.Log[^1] is not { Action: "Died", Actor: { } bearer, Location.Length: > 0 } ||
                  !entry.Roster.Contains(bearer) || entry.Reports.Length != 0 ||
-                 trip.Main is { Members.Length: > 0 } || trip.Fugitive is { Members.Length: > 0 })) return false;
+                 trip.Groups().Any(g => !g.Members.IsEmpty))) return false;
             if (trip.SwordChoice is { } choice)
             {
                 if (choice.Weights is not { BaseWeight: > 0, Caution: >= 0 } weights ||
@@ -194,7 +195,7 @@ internal static class BoundaryFile
             if (trip.Main != null) activeParties++;
             foreach (string item in trip.UsedSupplies)
                 if (!AvailableItem(item)) return false;
-            foreach (var group in new[] { trip.Main, trip.Fugitive }.OfType<TravelGroup>())
+            foreach (var group in trip.Groups())
             {
                 if (!Enum.IsDefined(group.Activity) || group.Members.IsDefault ||
                     (group.Members.IsEmpty && group.Activity != Activity.Stranded) || group.Log.IsDefault ||

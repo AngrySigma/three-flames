@@ -15,21 +15,36 @@ internal static class ExpeditionTravel
         // Only groups present at the opening get a watch. A newly separated
         // witness starts their own surface travel on the following watch.
         var existingFugitive = trip.Fugitive;
-        if (trip.Main is { } main) trip = Step(trip, main, false, tick, opening, tryRecover, ref dice);
-        if (existingFugitive != null) trip = Step(trip, existingFugitive, true, tick, opening, tryRecover, ref dice);
+        var existingSecondFugitive = trip.SecondFugitive;
+        if (trip.Main is { } main)
+        {
+            var advanced = Step(ref trip, main, false, tick, opening, tryRecover, ref dice);
+            trip = trip with { Main = advanced };
+        }
+        if (existingFugitive != null)
+        {
+            var advanced = Step(ref trip, trip.Fugitive!, true, tick, opening, tryRecover, ref dice);
+            trip = trip with { Fugitive = advanced };
+        }
+        if (existingSecondFugitive != null)
+        {
+            var advanced = Step(ref trip, trip.SecondFugitive!, true, tick, opening, tryRecover, ref dice);
+            trip = trip with { SecondFugitive = advanced };
+        }
         if (trip.Journal == null && LostJournal.AtDeath(trip) is { } journal)
             trip = trip with { Journal = journal };
         if (tick - trip.Entry.DepartureTick + 1 >= 28)
         {
-            var absent = new[] { trip.Main, trip.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members).ToArray();
+            var absent = trip.Groups().SelectMany(g => g.Members).ToArray();
             trip = trip with { Entry = trip.Entry with { Disappeared = Unaccounted(trip.Entry, []) },
                 MissingJournals = absent.SelectMany(m => m.Loot).Where(i => i.Kind == LootKind.Journal).Select(i => i.Id).ToImmutableArray(),
-                UsedSupplies = trip.UsedSupplies.AddRange(absent.SelectMany(m => m.Supplies)), Main = null, Fugitive = null };
+                UsedSupplies = trip.UsedSupplies.AddRange(absent.SelectMany(m => m.Supplies)), Main = null, Fugitive = null,
+                SecondFugitive = null };
         }
         return trip with { RandomState = dice.State };
     }
 
-    private static Expedition Step(Expedition trip, TravelGroup group, bool side, int tick, TownState opening, TryRecoverItem tryRecover, ref Dice dice)
+    private static TravelGroup? Step(ref Expedition trip, TravelGroup group, bool side, int tick, TownState opening, TryRecoverItem tryRecover, ref Dice dice)
     {
         if (group.Activity is Activity.EntranceRest or Activity.HomewardRoad)
         {
@@ -91,15 +106,15 @@ internal static class ExpeditionTravel
                         Unaccounted(trip.Entry, group.Members, group.Log), group.Log);
                     report = ExpeditionSettlement.Settle(trip, group, report, opening, ref dice);
                     trip = trip with { Entry = trip.Entry with { Reports = trip.Entry.Reports.Add(report) } };
-                    return side ? trip with { Fugitive = null } : trip with { Main = null };
+                    return null;
                 }
                 break;
             case Activity.Stranded:
-                return trip;
+                break;
             default:
                 throw new InvalidOperationException("Unknown expedition activity.");
         }
-        return side ? trip with { Fugitive = group } : trip with { Main = group };
+        return group;
     }
 
     private static ImmutableArray<string> Unaccounted(LibraryEntry entry, ImmutableArray<Traveller> arrivals,

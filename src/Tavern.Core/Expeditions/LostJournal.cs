@@ -16,14 +16,14 @@ public sealed record LostJournal(bool SideBranch, ImmutableArray<Observation> Lo
     internal static LostJournal? AtDeath(Expedition trip)
     {
         if (trip.Entry.Reports.Length != 0) return null;
-        var branches = new[] { trip.Main, trip.Fugitive }.OfType<TravelGroup>().ToArray();
+        var branches = trip.Groups().ToArray();
         if (branches.Length == 0 || branches.Any(g => g.Members.Length != 0)) return null;
         var dead = branches.SelectMany(g => g.Log).Where(o => o.Action == "Died").Select(o => o.Actor!);
         if (trip.Entry.Roster.Except(dead).Any()) return null;
 
         var bearer = branches.Where(g => !g.Log.IsEmpty && g.Log[^1].Action == "Died")
             .OrderBy(g => g.Log[^1].Tick).LastOrDefault();
-        return bearer == null ? null : new(ReferenceEquals(bearer, trip.Fugitive), bearer.Log);
+        return bearer == null ? null : new(!ReferenceEquals(bearer, trip.Main), bearer.Log);
     }
 
     internal static TravelGroup PickUpAt(TravelGroup group, TownState town, string location, int tick, TryRecoverItem tryRecover)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Text.Json.Serialization;
@@ -75,10 +76,14 @@ public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableAr
 public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGroup? Fugitive,
     ulong RandomState, ImmutableArray<string> UsedSupplies)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TravelGroup? SecondFugitive { get; init; }
     public ImmutableArray<string> MissingJournals { get; init; } = [];
     public LostJournal? Journal { get; init; }
     public FoundSwordChoice? SwordChoice { get; init; }
     public ImmutableArray<ExpeditionDecision> Decisions { get; init; } = [];
+
+    public IEnumerable<TravelGroup> Groups() => new[] { Main, Fugitive, SecondFugitive }.OfType<TravelGroup>();
 
     internal static WeightedDecision Decide(ref Expedition trip, int tick, string context, string? actor,
         ImmutableArray<WeightedAction> eligible, ref Dice dice, RetreatAssessment? retreat = null)

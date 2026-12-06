@@ -99,14 +99,16 @@ internal static class QuarryDelve
         return EncounterEquipment.ConsiderSword(group, finder, id, town, tick, Fork, ref trip, ref dice, out choice, newlyFound: true);
     }
 
-    internal static TravelGroup Escape(TravelGroup group, int tick, int pace, string? runner, ref Expedition trip, ref Dice dice)
+    internal static TravelGroup Escape(TravelGroup group, int tick, int pace, string? runner, ref Expedition trip,
+        ref Dice dice, bool coordinated = false)
     {
         group = group.Observe(tick, "RunningPace", Fork, runner, value: pace);
         // Two traversable passages from the fork. The short passage opens at
         // the entrance. The descending gallery opens at a different surface exit.
-        var route = Expedition.Decide(ref trip, tick, "EscapeRoute", runner,
-            [new("Entrance", 1, []), new("Gallery", 1, [])], ref dice);
-        if (route.Action == "Entrance")
+        bool knowsEntranceRoute = group.Log.Any(o => o is { Action: "ReachedFork", Location: Fork, Mapped: true });
+        if ((coordinated && knowsEntranceRoute) ||
+            Expedition.Decide(ref trip, tick, "EscapeRoute", runner,
+                [new("Entrance", 1, []), new("Gallery", 1, [])], ref dice).Action == "Entrance")
             return group.Observe(tick, "CrossedEntrance", Entrance, runner)
                 .Observe(tick, "DungeonChaseEnded", Entrance, runner)
                 with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
@@ -119,10 +121,11 @@ internal static class QuarryDelve
         return group with { Activity = Activity.KilnTrail, WatchesLeft = 2, SurfaceExit = "spillway" };
     }
 
-    internal static TravelGroup Withdraw(TravelGroup group, int tick, string? runner, ref Expedition trip, ref Dice dice)
+    internal static TravelGroup Withdraw(TravelGroup group, int tick, string? runner, ref Expedition trip,
+        ref Dice dice, bool coordinated = false)
     {
         group = PrepareToCarry(group, tick, ref trip, out int pace);
-        return pace > 0 ? Escape(group, tick, pace, runner, ref trip, ref dice)
+        return pace > 0 ? Escape(group, tick, pace, runner, ref trip, ref dice, coordinated)
             : group with { Activity = Activity.Stranded };
     }
 

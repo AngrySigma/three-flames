@@ -147,7 +147,7 @@ public sealed class GameSession
     public PartyPreview PreviewParty(PartyDraft draft) => PartyPreparation.Preview(state, draft);
 
     private static Task<CompletedWatch> BeginWatch(TownState opening) =>
-        opening.Expeditions.Any(e => e.Main != null || e.Fugitive != null)
+        opening.Expeditions.Any(e => e.Groups().Any())
             ? Task.Run(() => new CompletedWatch(opening)) : Task.FromResult(new CompletedWatch(opening));
 
     public string? Validate(TownCommand command) => Validate(command, state);

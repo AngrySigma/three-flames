@@ -16,14 +16,15 @@ public sealed class ExpeditionSessionTests : IDisposable
     private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("three-flames-expedition-");
     public void Dispose() => directory.Delete(true);
 
-    private async Task<GameSession> Depart(ulong seed)
+    private async Task<GameSession> Depart(ulong seed, string[]? party = null)
     {
+        party ??= ["fighter", "archer"];
         var g = GameSession.New(Path.Combine(directory.FullName, "live.json"), seed);
         Assert.Equal(TownOutcome.SearchStarted, (await g.CommitAsync(new StartRecruitment(0))).Outcome);
-        foreach (var member in new[] { "fighter", "archer" })
+        foreach (var member in party)
             Assert.Equal(TownOutcome.Hired, (await g.CommitAsync(new Offer(0, member, OfferTerms.Improved))).Outcome);
         await g.CommitAsync(new FinishRecruitment(0));
-        var draft = new PartyDraft(["fighter", "archer"], ["rope", "torch", "rations"]);
+        var draft = new PartyDraft([.. party], ["rope", "torch", "rations"]);
         var dispatch = new Dispatch(1, draft);
         Assert.Null(g.Validate(dispatch));
         var result = await g.CommitAsync(dispatch);
@@ -94,7 +95,8 @@ public sealed class ExpeditionSessionTests : IDisposable
         Assert.Equal("archer", Assert.Single(main.Returned).Id);
         Assert.Equal("fighter", Assert.Single(main.Missing));
         Assert.Contains(main.Log, o => o.Action == "FledAtRoundStart" && o.Actor == "fighter");
-        var decisions = g.GetDeveloperDecisions(2).Where(d => d.Retreat != null).ToArray();
+        var trace = g.GetDeveloperDecisions(2);
+        var decisions = trace.Where(d => d.Retreat != null).ToArray();
         Assert.Equal(new[] { "Hold", "Retreat" }, decisions.Select(d => d.Selection.Action));
         Assert.All(decisions, d =>
         {
@@ -104,6 +106,11 @@ public sealed class ExpeditionSessionTests : IDisposable
         });
         Assert.Contains(main.Log.SkipWhile(o => o.Action != "FledAtRoundStart"),
             o => o.Action == "WolfBite" && o.Actor == "archer");
+        Assert.Contains(main.Log, o => o.Action == "CoordinatedBreakaway");
+        Assert.Contains(main.Log, o => o is { Action: "DungeonChaseEnded", Location: "quarry-entrance" });
+        var escape = Assert.Single(trace, d => d.Context == "EscapeRoute");
+        Assert.Equal(("fighter", "Gallery"), (escape.Actor, escape.Selection.Action));
+        Assert.Equal(new long[] { 1, 1 }, escape.Selection.EligibleActions.Select(a => a.AdjustedWeight));
         Assert.DoesNotContain("old-kiln", JsonSerializer.Serialize(view));
         Assert.Equal(Whereabouts.ReportedMissing, view.Roster.Single(m => m.Person.Id == "fighter").Status);
         string copy = Path.Combine(directory.FullName, "missing.json");
@@ -129,7 +136,8 @@ public sealed class ExpeditionSessionTests : IDisposable
         Assert.Equal(9, reports[1].ReturnTick);
         Assert.Empty(reports[1].Missing);
         Assert.Contains(reports[1].Log, o => o.Action == "FledAtRoundStart");
-        Assert.DoesNotContain(reports[1].Log, o => o.Action == "PartyFlightAtRoundStart");
+        Assert.Contains(reports[1].Log, o => o is { Action: "DungeonChaseEnded", Location: "spillway" });
+        Assert.DoesNotContain(reports[1].Log, o => o.Action == "CoordinatedBreakaway");
         Assert.Contains("old-kiln", view.KnownLocations);
         Assert.Empty(view.Library[1].Reports);
     }
@@ -142,8 +150,8 @@ public sealed class ExpeditionSessionTests : IDisposable
         string copy = Path.Combine(directory.FullName, "before-combat.json");
         await live.SaveCopyAsync(copy);
         var old = JsonNode.Parse(File.ReadAllText(copy))!;
-        old["save_version"] = 16;
-        old["rules_version"] = "light-return-1";
+        old["save_version"] = 17;
+        old["rules_version"] = "quarry-combat-1";
         File.WriteAllText(copy, old.ToJsonString());
 
         foreach (var game in new[] { live, GameSession.Load(copy) })
@@ -158,9 +166,9 @@ public sealed class ExpeditionSessionTests : IDisposable
                 Assert.Equal(new long[] { 1, 9 }, d.Selection.EligibleActions.Select(a => a.AdjustedWeight));
                 Assert.True(d.Selection.IsValidReplay());
             });
-            Assert.Equal("EscapeRoute", decisions.Last().Context);
+            Assert.DoesNotContain(decisions, d => d.Context == "EscapeRoute");
             var report = game.GetView().Library.Single().Reports.Single();
-            Assert.Equal(new[] { "BiteAvoided", "HeldGround", "PartyFlightAtRoundStart", "RunningPace",
+            Assert.Equal(new[] { "BiteAvoided", "HeldGround", "CoordinatedBreakaway", "RunningPace",
                     "CrossedEntrance", "DungeonChaseEnded" },
                 report.Log.Where(o => o.Tick == 5).SkipWhile(o => o.Action != "BiteAvoided").Select(o => o.Action));
         }
@@ -229,6 +237,30 @@ public sealed class ExpeditionSessionTests : IDisposable
             : [new FighterStrength("fighter", partyHd, false)];
         var assessment = new RetreatAssessment(1, 2, [.. fighters], false);
         Assert.Equal(new[] { retreat, hold }, assessment.Actions().Select(a => a.BaseWeight));
+    }
+
+    [Fact]
+    public async Task LaterPanicFlightCanTakeAnotherPassageAndBringItsOwnReport()
+    {
+        var game = await Depart(4562, ["fighter", "cleric", "archer"]);
+        await PassTo(game, 5);
+        Assert.Empty(game.GetView().Library.Single().Reports);
+        string copy = Path.Combine(directory.FullName, "after-combat.json");
+        await game.SaveCopyAsync(copy);
+        foreach (var branch in new[] { game, GameSession.Load(copy) })
+        {
+            var routes = branch.GetDeveloperDecisions(2).Where(d => d.Context == "EscapeRoute").ToArray();
+            Assert.Equal(new (string? Actor, string Action)[] { ("fighter", "Gallery"), ("cleric", "Entrance") },
+                routes.Select(d => (d.Actor, d.Selection.Action)));
+
+            await PassTo(branch, 9);
+            var reports = branch.GetView().Library.Single().Reports;
+            Assert.Equal(new[] { (7, false, "archer"), (7, true, "cleric"), (9, true, "fighter") },
+                reports.Select(r => (r.ReturnTick, r.SideReport, Assert.Single(r.Returned).Id)));
+            Assert.Contains(reports[1].Log, o => o is { Action: "DungeonChaseEnded", Location: "quarry-entrance" });
+            Assert.Contains(reports[2].Log, o => o is { Action: "DungeonChaseEnded", Location: "spillway" });
+        }
+        Assert.Equal(File.ReadAllBytes(Path.Combine(directory.FullName, "live.json")), File.ReadAllBytes(copy));
     }
 
     [Fact]

@@ -62,9 +62,9 @@ internal static class QuarryWolfCombat
             {
                 // With no one left to fight, the fleeing members take the main route
                 // together under the same casualty-carrying order as a party retreat.
-                if (fleeing.IsEmpty) group = group.Observe(tick, "PartyFlightAtRoundStart", Fork);
+                if (fleeing.IsEmpty) group = group.Observe(tick, "CoordinatedBreakaway", Fork);
                 foreach (var runner in fleeing) group = group.Observe(tick, "FledAtRoundStart", Fork, runner.Id);
-                return Withdraw(group, tick, fleeing.Length == 1 ? fleeing[0].Id : null, ref trip, ref dice);
+                return Withdraw(group, tick, fleeing.Length == 1 ? fleeing[0].Id : null, ref trip, ref dice, coordinated: fleeing.IsEmpty);
             }
 
             if (sideGroup)
@@ -72,7 +72,8 @@ internal static class QuarryWolfCombat
                 fleeing = [];
                 staying = fighters;
             }
-            var assessment = RetreatAssessment.For(round, WolfHitDice, staying, !fleeing.IsEmpty || (!sideGroup && trip.Fugitive != null));
+            bool companionFled = !fleeing.IsEmpty || (!sideGroup && (trip.Fugitive != null || trip.SecondFugitive != null));
+            var assessment = RetreatAssessment.For(round, WolfHitDice, staying, companionFled);
             var choice = Expedition.Decide(ref trip, tick, "WolfRetreat", null, assessment.Actions(), ref dice, assessment);
 
             // The surprise round's end is the party's first chance to act.
@@ -80,27 +81,27 @@ internal static class QuarryWolfCombat
             if (!fleeing.IsEmpty)
             {
                 foreach (var runner in fleeing) group = group.Observe(tick, "FledAtRoundStart", Fork, runner.Id);
-                var side = trip.Fugitive;
-                if (side == null)
-                {
-                    side = group with { Members = fleeing };
-                    side = Escape(side, tick, CarryPace(side, out _),
-                        fleeing.Length == 1 ? fleeing[0].Id : null, ref trip, ref dice);
-                }
+                var side = group with { Members = fleeing };
+                side = Escape(side, tick, CarryPace(side, out _),
+                    fleeing.Length == 1 ? fleeing[0].Id : null, ref trip, ref dice);
+                if (trip.Fugitive == null || trip.Fugitive.SurfaceExit == side.SurfaceExit)
+                    trip = trip with { Fugitive = JoinAtExit(trip.Fugitive, side, tick) };
                 else
-                {
-                    // This fixture's later fugitives follow the first group to the same exit.
-                    foreach (var runner in fleeing)
-                        side = side.Observe(tick, "RejoinedFugitives", side.SurfaceExit, runner.Id);
-                    side = side with { Members = side.Members.AddRange(fleeing) };
-                }
+                    trip = trip with { SecondFugitive = JoinAtExit(trip.SecondFugitive, side, tick) };
                 group = group with { Members = group.Members.RemoveRange(fleeing) };
-                trip = trip with { Fugitive = side };
             }
             if (choice.Action == "Retreat")
-                return Withdraw(group.Observe(tick, "PartyFlightAtRoundStart", Fork), tick, null, ref trip, ref dice);
+                return Withdraw(group.Observe(tick, "CoordinatedBreakaway", Fork), tick, null, ref trip, ref dice, coordinated: true);
             if (round == 1) group = group.Observe(tick, "HeldGround", Fork);
         }
+    }
+
+    private static TravelGroup JoinAtExit(TravelGroup? earlier, TravelGroup later, int tick)
+    {
+        if (earlier == null) return later;
+        foreach (var runner in later.Members)
+            earlier = earlier.Observe(tick, "RejoinedFugitives", earlier.SurfaceExit, runner.Id);
+        return earlier with { Members = earlier.Members.AddRange(later.Members) };
     }
 
     private static bool CanFight(Traveller member) => member.Health.Mobile &&

@@ -32,7 +32,7 @@ public sealed class CompletedWatch
         bool TryRecover(string id, bool claim)
         {
             recovered ??= opening.Expeditions.SelectMany(e => e.Entry.Reports.SelectMany(r => r.Returned)
-                    .Concat(new[] { e.Main, e.Fugitive }.OfType<TravelGroup>().SelectMany(g => g.Members)))
+                    .Concat(e.Groups().SelectMany(g => g.Members)))
                 .SelectMany(m => m.Loot).Select(item => item.Id)
                 .Concat(opening.Expeditions.SelectMany(e => e.MissingJournals)).ToHashSet(StringComparer.Ordinal);
             return claim ? recovered.Add(id) : !recovered.Contains(id);
@@ -41,7 +41,7 @@ public sealed class CompletedWatch
         for (int i = 0; i < opening.Expeditions.Length; i++)
         {
             var trip = opening.Expeditions[i];
-            if (trip.Main != null || trip.Fugitive != null)
+            if (trip.Groups().Any())
                 changes.Add((i, ExpeditionTravel.Advance(trip, opening, TryRecover)));
         }
         updates = changes.ToImmutable();
