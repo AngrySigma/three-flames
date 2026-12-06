@@ -137,6 +137,13 @@ internal static class Program
                 Console.WriteLine($"    Personal purse — {balance} silver");
             if (hire.Pay.DailyWageSilver > 0)
                 Console.WriteLine($"    Daily wage — {hire.Pay.DailyWageSilver} silver. Wages paid — {hire.WagesPaid} silver.");
+            if (hire.HolyWater is { } ritual)
+            {
+                string last = ritual.LastBasinTick is int tick ? $", last at tick {tick}" : "";
+                Console.WriteLine($"    Holy water — {ritual.Conditions.CastingWatch} watch. Basin castings — {ritual.BasinCastings}{last}.");
+                if (ritual.VialBlessedTick is int blessed)
+                    Console.WriteLine($"    Vial blessed at tick {blessed}.");
+            }
             if (!hire.Person.Spellbook.IsEmpty)
                 Console.WriteLine($"    Spells in book — {string.Join(", ", hire.Person.Spellbook)}");
             foreach (var subject in grants[hire.Person.Id])
