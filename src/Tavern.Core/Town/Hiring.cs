@@ -20,6 +20,8 @@ public sealed record Negotiation(
     [property: JsonRequired] OfferTerms Terms)
 {
     public HirePay Pay { get; init; } = HirePay.FullShare;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PaidThroughTick { get; init; }
 
     [JsonIgnore]
     public bool Hired => AcceptanceRoll + (Terms == OfferTerms.Improved ? 1 : 0) >= 11;
@@ -43,6 +45,10 @@ public static class Hiring
         if (state.Search != RecruitmentPhase.Bargaining) return "Start a recruitment search to make an offer.";
         if (!TownFixtures.ForSearch(state.SearchNumber).Any(a => a.Id == applicantId)) return "Unknown applicant.";
         if (!Enum.IsDefined(terms)) return "Unknown offer terms.";
+        if (state.FirstPlayable && state.Tick > int.MaxValue - PlaytestEconomy.WeekWatches)
+            return "The campaign clock cannot fit another contract.";
+        if (state.FirstPlayable && state.TreasuryKreuzer() < PlaytestEconomy.WeeklyPay(applicantId, terms) * PlaytestEconomy.KreuzerPerSechser)
+            return "The treasury cannot cover the first week.";
         return state.IsHired(applicantId) ? "This applicant has already been hired." : null;
     }
 
@@ -56,7 +62,8 @@ public static class Hiring
             : new Negotiation(dice.ThreeD6(), dice.ThreeD6(), terms);
 
         if (TownFixtures.FindApplicant(applicantId)!.Role == FormationRole.Support)
-            offer = offer with { Pay = new HirePay(0, terms == OfferTerms.Standard ? 4 : 6) };
-        return state with { TownRandom = dice.State, Negotiations = state.Negotiations.SetItem(applicantId, offer) };
+            offer = offer with { Pay = new HirePay(0, state.FirstPlayable ? 0 : terms == OfferTerms.Standard ? 4 : 6) };
+        var staged = state with { TownRandom = dice.State, Negotiations = state.Negotiations.SetItem(applicantId, offer) };
+        return state.FirstPlayable && offer.Hired ? PlaytestEconomy.PayWeek(staged, applicantId, state.Tick) : staged;
     }
 }

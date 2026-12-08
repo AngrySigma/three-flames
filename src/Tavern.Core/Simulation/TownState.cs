@@ -31,6 +31,11 @@ public sealed record TownState(
         ImmutableSortedDictionary.Create<string, ResearchPlan>(StringComparer.Ordinal);
     public int SearchNumber { get; init; }
     public RecruitmentPhase Search { get; init; }
+    public bool PreparingExpedition { get; init; }
+    public bool FirstPlayable { get; init; }
+    public SmallSiteConditions SmallSite { get; init; } = new();
+    public int TownCostsKreuzer { get; init; }
+    public ImmutableArray<string> PurchasedSupplies { get; init; } = [];
     public ImmutableArray<Expedition> Expeditions { get; init; } = [];
     public ImmutableSortedDictionary<string, long> WagesPaid { get; init; } =
         ImmutableSortedDictionary.Create<string, long>(StringComparer.Ordinal);
@@ -59,7 +64,11 @@ public sealed record TownState(
     public long ResearchLibrarySilver() => (ResearchConditions?.StartingLibrarySilver ?? 0L) +
         LibraryBooks().Sum(book => (long)book.SilverValue);
 
-    public long TreasurySilver() => Settlements().Sum(s => (long)s.TavernSilver) - WagesPaid.Values.Sum();
+    public long TreasuryKreuzer() =>
+        ((FirstPlayable ? PlaytestEconomy.StartingSechser : 0L) + Settlements().Sum(s => (long)s.TavernSilver) -
+        WagesPaid.Values.Sum()) * PlaytestEconomy.KreuzerPerSechser - TownCostsKreuzer;
+
+    public long TreasurySilver() => TreasuryKreuzer() / PlaytestEconomy.KreuzerPerSechser;
 
     public long? PersonalSilver(Adventurer person)
     {
@@ -80,7 +89,7 @@ public sealed record TownState(
     public bool CanSearchFor(Expedition trip)
     {
         var entry = ReportedEntry(trip);
-        if (Tick - entry.DepartureTick < Expedition.RoadWatches * 2 + 1 && entry.Reports.IsEmpty) return false;
+        if (Tick < entry.ExpectedReturnTick && entry.Reports.IsEmpty) return false;
         return entry.Roster.Any(id => !entry.Reports.Any(r => r.Returned.Any(m => m.Id == id) ||
             r.Log.Any(o => o is { Action: "Died", Actor: var dead } && dead == id)));
     }
@@ -114,7 +123,8 @@ public sealed record TownState(
             e.AwayGroups().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
         var swords = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
             .Select(i => TownFixtures.RecoveredSword(i.Id));
-        var stock = TownFixtures.Supplies;
+        var stock = FirstPlayable ? TownFixtures.Supplies.Where(s => PurchasedSupplies.Contains(s.Id)).ToImmutableArray()
+            : TownFixtures.Supplies;
         if (HolyWater?.VialBlessedTick != null) stock = stock.Add(HolyWaterRitual.FinishedVial);
         return stock.Concat(swords).Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();
     }

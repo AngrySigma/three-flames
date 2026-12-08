@@ -316,7 +316,7 @@ public sealed class SettlementTests : IDisposable
             main = main with { Activity = Activity.Stranded, WatchesLeft = 0, Members = [],
                 Log = [sighting, .. companions.Select(m => new Observation(7, "Died", "quarry-fork", m.Id))] };
         }
-        trip = trip with { Entry = trip.Entry with { Roster = [greta, .. companions.Select(m => m.Id)] },
+        trip = trip with { Entry = trip.Entry with { Roster = [greta, .. companions.Select(m => m.Id)], DispatchPacking = [] },
             Main = main, Fugitive = side with { Activity = Activity.Delve, WatchesLeft = 1 },
             RandomState = unchecked(16UL ^ 2 * 0xD1B54A32D192ED03UL) };
         var file = JsonNode.Parse(File.ReadAllText(Save))!;

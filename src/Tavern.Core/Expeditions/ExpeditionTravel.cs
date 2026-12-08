@@ -49,6 +49,9 @@ internal static class ExpeditionTravel
     private static TravelGroup? Step(ref Expedition trip, TravelGroup group, bool side, int tick, TownState opening,
         TryRecoverItem tryRecover, VisitMissingExpedition visit, ref Dice dice)
     {
+        bool smallSite = trip.Entry.Destination == SmallSite.Id;
+        string road = smallSite ? SmallSite.Road : "quarry-road";
+        string entrance = smallSite ? SmallSite.Entrance : "quarry-entrance";
         if (group.Activity is Activity.EntranceRest or Activity.HomewardRoad)
         {
             // Pack newly tried weapons for travel. Settlement still sees the first use.
@@ -62,13 +65,14 @@ internal static class ExpeditionTravel
         switch (group.Activity)
         {
             case Activity.OutboundRoad:
-                group = group.Observe(tick, "TravelOut", "quarry-road") with { WatchesLeft = group.WatchesLeft - 1 };
+                group = group.Observe(tick, "TravelOut", road) with { WatchesLeft = group.WatchesLeft - 1 };
                 if (group.WatchesLeft == 0)
-                    group = group.Observe(tick, "ReachedEntrance", "quarry-entrance", mapped: true)
+                    group = group.Observe(tick, "ReachedEntrance", entrance, mapped: true)
                         with { Activity = Activity.Delve, WatchesLeft = 1 };
                 break;
             case Activity.Delve:
-                return QuarryDelve.Resolve(group, tick, opening, tryRecover, visit, side, ref trip, ref dice);
+                return smallSite ? SmallSite.Delve(group, opening, tick, tryRecover, ref trip, ref dice)
+                    : QuarryDelve.Resolve(group, tick, opening, tryRecover, visit, side, ref trip, ref dice);
             case Activity.EntranceRest:
                 group = group.Observe(tick, "Rested", group.SurfaceExit);
                 if (group.Members.Any(m => m.Supplies.Contains("rations")))
@@ -100,7 +104,7 @@ internal static class ExpeditionTravel
                     group = group with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
                 break;
             case Activity.HomewardRoad:
-                group = group.Observe(tick, "TravelHome", "quarry-road") with { WatchesLeft = group.WatchesLeft - 1 };
+                group = group.Observe(tick, "TravelHome", road) with { WatchesLeft = group.WatchesLeft - 1 };
                 if (group.WatchesLeft == 0)
                 {
                     group = group.Observe(tick, "Returned", "town");

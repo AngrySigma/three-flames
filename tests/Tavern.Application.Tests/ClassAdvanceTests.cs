@@ -211,9 +211,7 @@ public sealed class ClassAdvanceTests : IDisposable
         var cancel = GameSession.Load(copy);
         var preview = cancel.PreviewParty(draft);
         Assert.NotNull(preview.Party);
-        var warning = Assert.Single(preview.ResearchInterruptions);
-        Assert.Equal(("scholar", subject, 12, 100),
-            (warning.WizardId, warning.Subject, warning.WatchesLost, warning.SilverAlreadySpent));
+        Assert.Empty(preview.ResearchInterruptions);
         Assert.False((await cancel.CommitAsync(new Dispatch(14, draft))).Committed);
         await cancel.SaveCopyAsync(copy);
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(copy));
@@ -232,7 +230,7 @@ public sealed class ClassAdvanceTests : IDisposable
         Assert.Equal(0L, returned.PersonalSilver);
         var fresh = new ResearchPeriod("scholar", subject, 17, 7, ResearchStatus.InProgress, null) { CostSilver = 100 };
         Assert.Equal(new[] { interrupted, fresh }, returned.Research.ToArray());
-        Assert.Equal(0, Assert.Single(game.PreviewParty(draft).ResearchInterruptions).WatchesLost);
+        Assert.Empty(game.PreviewParty(draft).ResearchInterruptions);
         for (int tick = 17; tick < 44; tick++) await game.CommitAsync(new Pass(tick));
         Assert.DoesNotContain(subject, game.GetView().Roster.Single().Person.Spellbook);
         await game.CommitAsync(new Pass(44));
@@ -386,8 +384,7 @@ public sealed class ClassAdvanceTests : IDisposable
         var rejected = await game.CommitAsync(new CommitResearchPeriod(3, "scholar", 7));
         Assert.False(rejected.Committed);
         for (int tick = 3; tick < 15; tick++) await game.CommitAsync(new Pass(tick));
-        var warning = Assert.Single(game.PreviewParty(new(["scholar"], [])).ResearchInterruptions);
-        Assert.Equal((subject, 12), (warning.Subject, warning.WatchesLost));
+        Assert.Empty(game.PreviewParty(new(["scholar"], [])).ResearchInterruptions);
         Assert.Equal(ResearchStatus.InProgress, game.GetView().Roster.Single().Research.Single().Status);
         game = await Homeward(game, "scholar", 1, 5);
         var interrupted = Assert.Single(game.GetView().Roster.Single().Research);
@@ -455,7 +452,7 @@ public sealed class ClassAdvanceTests : IDisposable
         game = GameSession.Load(Save);
         Assert.Equal(JsonSerializer.Serialize(arrival.View), JsonSerializer.Serialize(game.GetView()));
         await game.CommitAsync(new Pass(3));
-        Assert.Equal(19, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
+        Assert.Equal(20, JsonNode.Parse(File.ReadAllText(Save))!["save_version"]!.GetValue<int>());
     }
 
     [Fact]

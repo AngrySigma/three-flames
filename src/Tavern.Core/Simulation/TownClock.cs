@@ -70,7 +70,7 @@ public sealed class CompletedWatch
         var trips = staged.Expeditions;
         foreach (var update in updates) trips = trips.SetItem(update.Index, update.Trip);
         var next = staged with { Expeditions = trips, Tick = checked(openingTick + 1) };
-        if (next.Tick % 4 == 0)
+        if (!next.FirstPlayable && next.Tick % 4 == 0)
         {
             var payroll = next.WagesPaid.ToBuilder();
             foreach (var (id, agreement) in next.Negotiations)

@@ -8,7 +8,7 @@ using Tavern.Core.Town;
 
 namespace Tavern.Core.Expeditions;
 
-public enum ExpeditionOrder { BringEveryoneBack }
+public enum ExpeditionOrder { BringEveryoneBack, Explore }
 public enum Activity { OutboundRoad, Delve, EntranceRest, HomewardRoad, KilnTrail, Stranded }
 public enum Whereabouts { InTown, Away, ReportedMissing, Disappeared, ConfirmedDead }
 
@@ -44,7 +44,11 @@ public sealed record Traveller(string Id, Condition Health, ImmutableArray<strin
         throw new InvalidOperationException("The traveller must carry the sword to equip it.");
     }
 }
-public sealed record Observation(int Tick, string Action, string Location, string? Actor = null, bool Mapped = false, string? Subject = null, int? Value = null);
+public sealed record Observation(int Tick, string Action, string Location, string? Actor = null, bool Mapped = false, string? Subject = null, int? Value = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BriefingTag { get; init; }
+}
 public sealed record ExpeditionDecision(int Tick, string Context, string? Actor, WeightedDecision Selection)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -53,6 +57,8 @@ public sealed record ExpeditionDecision(int Tick, string Context, string? Actor,
     public int? ExplorationTurn { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RetreatAssessment? Retreat { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DoorResolution? Door { get; init; }
 }
 public sealed record ReturnReport(int ReturnTick, bool SideReport, ImmutableArray<Traveller> Returned,
     ImmutableArray<string> Missing, ImmutableArray<Observation> Log, int TreasureSilver = 0)
@@ -60,8 +66,13 @@ public sealed record ReturnReport(int ReturnTick, bool SideReport, ImmutableArra
     public JournalDelivery? JournalDelivery { get; init; }
     public Settlement Settlement { get; init; } = Settlement.Empty;
 }
+public sealed record DispatchPacking(string MemberId, ImmutableArray<string> SupplyIds);
 public sealed record LibraryEntry(int DepartureTick, string Destination, ExpeditionOrder Order,
-    ImmutableArray<string> Roster, ImmutableArray<ReturnReport> Reports, ImmutableArray<string> Disappeared);
+    ImmutableArray<string> Roster, ImmutableArray<ReturnReport> Reports, ImmutableArray<string> Disappeared)
+{
+    public long ExpectedReturnTick => Expedition.EstimateReturn(Destination, DepartureTick);
+    public ImmutableArray<DispatchPacking> DispatchPacking { get; init; } = [];
+}
 
 public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableArray<Traveller> Members,
     ImmutableArray<Observation> Log)
@@ -69,8 +80,9 @@ public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableAr
     public ImmutableArray<Victory> Victories { get; init; } = [];
     public string SurfaceExit { get; init; } = "quarry-entrance";
 
-    internal TravelGroup Observe(int tick, string action, string location, string? actor = null, bool mapped = false, string? subject = null, int? value = null) =>
-        this with { Log = Log.Add(new(tick, action, location, actor, mapped, subject, value)) };
+    internal TravelGroup Observe(int tick, string action, string location, string? actor = null, bool mapped = false,
+        string? subject = null, int? value = null, string? briefingTag = null) =>
+        this with { Log = Log.Add(new Observation(tick, action, location, actor, mapped, subject, value) { BriefingTag = briefingTag }) };
 }
 
 public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGroup? Fugitive,
@@ -104,8 +116,11 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
 
     public const string Quarry = "old-quarry";
     public const int RoadWatches = 2;
+    public static int RoadWatchesFor(string destination) => destination == SmallSite.Id ? 1 : RoadWatches;
+    public static long EstimateReturn(string destination, long departureTick) => departureTick + 2 * RoadWatchesFor(destination) + 1;
 
-    public static Expedition Start(TownState state, PreparedParty party, ExpeditionOrder order, int? searchTarget = null)
+    public static Expedition Start(TownState state, PreparedParty party, ExpeditionOrder order,
+        int? searchTarget = null, string destination = Quarry)
     {
         int departure = checked(state.Tick + 1);
         var swords = state.Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
@@ -113,8 +128,11 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
         var members = party.Formation.Select(c => new Traveller(c.Member.Id, state.TownCondition(c.Member.Id),
             c.Supplies.Select(s => s.Id).ToImmutableArray())
             { ShieldReadied = state.QuarryContact is { ShieldStartsReadied: true } && c.Supplies.Contains(TownFixtures.Shield) }).ToImmutableArray();
-        var entry = new LibraryEntry(departure, Quarry, order, members.Select(m => m.Id).ToImmutableArray(), [], []);
-        var main = new TravelGroup(Activity.OutboundRoad, RoadWatches, members, [])
+        var entry = new LibraryEntry(departure, destination, order, members.Select(m => m.Id).ToImmutableArray(), [], [])
+        {
+            DispatchPacking = members.Select(m => new DispatchPacking(m.Id, m.Supplies)).ToImmutableArray()
+        };
+        var main = new TravelGroup(Activity.OutboundRoad, RoadWatchesFor(destination), members, [])
             .Observe(departure, "Dispatched", "town");
         if (searchTarget is int target) main = main.Observe(departure, "DispatchedToSearch", "town", value: target);
         foreach (var member in members)

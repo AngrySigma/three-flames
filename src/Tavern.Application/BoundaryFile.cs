@@ -13,8 +13,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 19;
-    private const string Rules = "covered-withdrawal-and-capture-1", Content = "quarry-fixtures-8";
+    private const int Version = 20;
+    private const string Rules = "first-playable-1", Content = "quarry-fixtures-8";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -57,8 +57,9 @@ internal static class BoundaryFile
         bool lightV16 = save is { SaveVersion: 16, RulesVersion: "light-return-1", ContentVersion: Content };
         bool combatV17 = save is { SaveVersion: 17, RulesVersion: "quarry-combat-1", ContentVersion: Content };
         bool withdrawalV18 = save is { SaveVersion: 18, RulesVersion: "quarry-withdrawal-1", ContentVersion: Content };
+        bool captureV19 = save is { SaveVersion: 19, RulesVersion: "covered-withdrawal-and-capture-1", ContentVersion: Content };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
             !Enum.IsDefined(save.State.QuarrySword.Risk) ||
@@ -66,8 +67,13 @@ internal static class BoundaryFile
             new object?[] { save.State.QuarryLightRoute, save.State.QuarryContact, save.State.QuarryWithdrawal,
                 save.State.QuarrySurrender }.Count(course => course != null) > 1 ||
             (save.State.QuarryContact is { } contact && !Enum.IsDefined(contact.Opponents)) || save.State.Tick < 0 || save.State.Negotiations == null ||
+            save.State.SmallSite == null || save.State.TownCostsKreuzer < 0 || save.State.PurchasedSupplies.IsDefault ||
+            save.State.PurchasedSupplies.Distinct().Count() != save.State.PurchasedSupplies.Length ||
+            save.State.PurchasedSupplies.Any(id => !PlaytestEconomy.IsMarketItem(id)) ||
+            (save.State.PreparingExpedition && save.State.Search == RecruitmentPhase.Bargaining) ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
+                (save.State.FirstPlayable && pair.Value.Hired != (pair.Value.PaidThroughTick is > 0)) ||
                 pair.Value.AcceptanceRoll is < 3 or > 18 ||
                 pair.Value.MoraleRoll is < 3 or > 18 || !Enum.IsDefined(pair.Value.Terms)))
             throw new InvalidDataException("Invalid town state.");
@@ -174,11 +180,15 @@ internal static class BoundaryFile
         foreach (var trip in state.Expeditions)
         {
             if (trip?.Entry is not { } entry || entry.DepartureTick <= lastDeparture || entry.DepartureTick > state.Tick ||
-                entry.Destination != Expedition.Quarry || !Enum.IsDefined(entry.Order) || entry.Roster.IsDefaultOrEmpty ||
+                (entry.Destination != Expedition.Quarry && (!state.FirstPlayable || entry.Destination != SmallSite.Id)) ||
+                (entry.Order != ExpeditionOrder.BringEveryoneBack && (entry.Destination != SmallSite.Id || entry.Order != ExpeditionOrder.Explore)) ||
+                entry.Roster.IsDefaultOrEmpty || entry.DispatchPacking.IsDefault ||
                 entry.Roster.Distinct().Count() != entry.Roster.Length || entry.Roster.Any(id => id == null || !state.IsHired(id)) ||
                 entry.Reports.IsDefault || entry.Disappeared.IsDefault || trip.UsedSupplies.IsDefault ||
                 (trip.SearchTarget is int target && !departures.Contains(target)))
                 return false;
+            if (!entry.DispatchPacking.IsEmpty && (entry.DispatchPacking.Any(p => p == null || p.SupplyIds.IsDefault) ||
+                !entry.DispatchPacking.Select(p => p.MemberId).SequenceEqual(entry.Roster))) return false;
             departures.Add(entry.DepartureTick);
             if (trip.MissingJournals.IsDefault || trip.MissingJournals.Any(id => !journals.Contains(id) || !recoveredItems.Add(id)) ||
                 (!trip.MissingJournals.IsEmpty && trip.AwayGroups().Any())) return false;
@@ -207,7 +217,8 @@ internal static class BoundaryFile
                 d.Tick > state.Tick || string.IsNullOrWhiteSpace(d.Context) || (d.Actor != null && !entry.Roster.Contains(d.Actor)) ||
                 (d.Context == "LightReturn" ? d.Light == null || !d.Light.IsValidReplay() || d.ExplorationTurn is null or < 0
                     : d.Light != null || d.ExplorationTurn != null) || d.Selection == null || !d.Selection.IsValidReplay() ||
-                (d.Retreat != null && (d.Context != "WolfRetreat" || !d.Retreat.Matches(d.Selection, entry.Roster))))) return false;
+                (d.Retreat != null && (d.Context != "WolfRetreat" || !d.Retreat.Matches(d.Selection, entry.Roster))) ||
+                (d.Context == "SmallSiteDoor" ? entry.Destination != SmallSite.Id || !ValidDoor(d) : d.Door != null))) return false;
             if (trip.Pursuit.IsDefault || (!trip.Pursuit.IsEmpty && state.QuarryWithdrawal == null) ||
                 trip.Pursuit.Any(p => p == null || p.Tick < entry.DepartureTick || p.Tick > state.Tick ||
                     p.Round < 1 || !entry.Roster.Contains(p.GroupLeader) || p.Pace is not (30 or 60 or 90 or 120) ||
@@ -246,6 +257,20 @@ internal static class BoundaryFile
             if (trip.Journal != null) journals.Add(LostJournal.ItemId(entry.DepartureTick));
         }
         return active.Count <= 1 || (active.Count == 2 && active[1].SearchTarget == active[0].Entry.DepartureTick);
+
+        static bool ValidDoor(ExpeditionDecision decision)
+        {
+            if (decision.Door is not { Turn: 1 or 2 } door || door.NoiseRoll is < 1 or > 6 ||
+                door.EncounterTriggered != (door.NoiseRoll == 1)) return false;
+            return decision.Selection.Action switch
+            {
+                "Hinges" => door is { Bash: { ChanceInSix: 3, Roll: >= 1 and <= 6 } bash, NoiseRoll: not null } &&
+                    (door.Outcome == bash.AgainstOccupants(false) || door.Outcome == bash.AgainstOccupants(true)),
+                "Lubricate" => door is { Bash: null, NoiseRoll: not null, Outcome: BashOutcome.Opened },
+                "Leave" => door is { Bash: null, NoiseRoll: null, Outcome: null },
+                _ => false
+            };
+        }
 
         bool AvailableItem(string id) => id != null && (TownFixtures.Supplies.Any(i => i.Id == id) ||
             (id == HolyWaterRitual.FinishedVial.Id && state.HolyWater?.VialBlessedTick < lastDeparture) ||

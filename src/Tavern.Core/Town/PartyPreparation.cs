@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Town;
@@ -15,11 +16,16 @@ public sealed record ResearchInterruption(string WizardId, string Subject, int W
 public sealed record PartyPreview(PreparedParty? Party, string? Error)
 {
     public ImmutableArray<ResearchInterruption> ResearchInterruptions { get; init; } = [];
+    public ImmutableArray<MarketOffer> Purchases { get; init; } = [];
+    public ImmutableArray<ContractExtension> ContractExtensions { get; init; } = [];
+    public long ExpectedReturnTick { get; init; }
+    public long CostKreuzer => Purchases.Sum(p => (long)p.PriceKreuzer) +
+        PlaytestEconomy.KreuzerPerSechser * ContractExtensions.Sum(e => (long)e.PriceSechser);
 }
 
 public static class PartyPreparation
 {
-    public static PartyPreview Preview(TownState state, PartyDraft draft)
+    public static PartyPreview Preview(TownState state, PartyDraft draft, string destination = Expedition.Quarry)
     {
         if (draft is null || draft.MemberIds.IsDefaultOrEmpty)
             return new(null, "Select one to four available adventurers.");
@@ -34,15 +40,20 @@ public static class PartyPreparation
         int heroes = members.Count(m => m.Role != FormationRole.Support);
         if (heroes is < 1 or > 4 || members.Length - heroes > heroes)
             return new(null, "Select one to four adventurers and at most one fixture hireling per adventurer.");
-        var supplies = state.TownStock().Where(item => draft.SupplyIds.Contains(item.Id)).ToArray();
+        var purchases = PlaytestEconomy.Available(state).Where(o => draft.SupplyIds.Contains(o.Item.Id)).ToImmutableArray();
+        var supplies = state.TownStock().Concat(purchases.Select(p => p.Item)).Where(item => draft.SupplyIds.Contains(item.Id)).ToArray();
         if (supplies.Length != draft.SupplyIds.Length) return new(null, "A selected supply is unavailable.");
-        return new(Pack(members, supplies), null)
+        long expectedReturn = Expedition.EstimateReturn(destination, (long)state.Tick + 1);
+        var extensions = state.FirstPlayable ? members.Where(m => state.Negotiations[m.Id].PaidThroughTick < expectedReturn)
+            .Select(m => new ContractExtension(m.Id, PlaytestEconomy.WeeklyPay(m.Id, state.Negotiations[m.Id].Terms))).ToImmutableArray() : [];
+        var preview = new PartyPreview(Pack(members, supplies), null)
         {
-            ResearchInterruptions = state.Research.Select(a => a.Period)
-                .Where(p => p.Status == ResearchStatus.InProgress && draft.MemberIds.Contains(p.WizardId))
-                .Select(p => new ResearchInterruption(p.WizardId, p.Subject, state.Tick - p.StartTick)
-                    { SilverAlreadySpent = p.CostSilver }).ToImmutableArray()
+            ExpectedReturnTick = expectedReturn,
+            Purchases = purchases,
+            ContractExtensions = extensions
         };
+        return preview.CostKreuzer > 0 && preview.CostKreuzer > state.TreasuryKreuzer()
+            ? preview with { Error = "The treasury cannot cover preparation costs." } : preview;
     }
 
     private readonly record struct Load(int Ordinary, int Points)
