@@ -70,7 +70,10 @@ public sealed record DispatchPacking(string MemberId, ImmutableArray<string> Sup
 public sealed record LibraryEntry(int DepartureTick, string Destination, ExpeditionOrder Order,
     ImmutableArray<string> Roster, ImmutableArray<ReturnReport> Reports, ImmutableArray<string> Disappeared)
 {
-    public long ExpectedReturnTick => Expedition.EstimateReturn(Destination, DepartureTick);
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? PlannedReturnTick { get; init; }
+    [JsonIgnore]
+    public long ExpectedReturnTick => PlannedReturnTick ?? Expedition.EstimateReturn(Destination, DepartureTick);
     public ImmutableArray<DispatchPacking> DispatchPacking { get; init; } = [];
 }
 
@@ -130,7 +133,8 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
             { ShieldReadied = state.QuarryContact is { ShieldStartsReadied: true } && c.Supplies.Contains(TownFixtures.Shield) }).ToImmutableArray();
         var entry = new LibraryEntry(departure, destination, order, members.Select(m => m.Id).ToImmutableArray(), [], [])
         {
-            DispatchPacking = members.Select(m => new DispatchPacking(m.Id, m.Supplies)).ToImmutableArray()
+            DispatchPacking = members.Select(m => new DispatchPacking(m.Id, m.Supplies)).ToImmutableArray(),
+            PlannedReturnTick = EstimateReturn(destination, departure)
         };
         var main = new TravelGroup(Activity.OutboundRoad, RoadWatchesFor(destination), members, [])
             .Observe(departure, "Dispatched", "town");

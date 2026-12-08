@@ -241,6 +241,53 @@ public sealed class ClassAdvanceTests : IDisposable
     }
 
     [Fact]
+    public async Task FinishingPreparationLeavesPaidResearchAloneAndDispatchBuysOnlyOnConfirmation()
+    {
+        var game = await Homeward(await Recruit("scholar", new(1000, new("Shield", 100)), seed: 6520), "scholar", 800, 5);
+        for (int tick = 2; tick < 15; tick++) await game.CommitAsync(new Pass(tick));
+        var source = JsonNode.Parse(File.ReadAllText(Save))!;
+        source["state"]!["first_playable"] = true;
+        source["state"]!["negotiations"]!["scholar"]!["paid_through_tick"] = 18;
+        File.WriteAllText(Save, source.ToJsonString());
+
+        game = GameSession.Load(Save);
+        var start = game.GetView();
+        var scholar = Assert.Single(start.Roster);
+        var research = Assert.Single(scholar.Research);
+        Assert.Equal((15, 3, 7, 100), (start.Time.Tick, research.StartTick, research.CommittedDays, research.CostSilver));
+        Assert.True((await game.CommitAsync(new StartExpeditionPreparation(15))).Committed);
+        string copy = Path.Combine(directory.FullName, "paid-research-draft.json");
+        await game.SaveCopyAsync(copy);
+        var draft = new PartyDraft(["scholar"], ["rope"]);
+        var quote = game.PreviewParty(draft, SmallSite.Id);
+        Assert.Empty(quote.ResearchInterruptions);
+        Assert.Equal(180, Assert.Single(quote.Purchases).PriceKreuzer);
+        Assert.Equal(new ContractExtension("scholar", 50), Assert.Single(quote.ContractExtensions));
+        Assert.Equal(19, quote.ExpectedReturnTick);
+
+        var cancel = await GameSession.Load(copy).CommitAsync(new FinishExpeditionPreparation(15));
+        Assert.Equal((16, TownActivity.Town), (cancel.View.Time.Tick, cancel.View.Activity));
+        Assert.Equal(start.TreasuryKreuzer, cancel.View.TreasuryKreuzer);
+        Assert.Empty(cancel.View.Stock);
+        Assert.Equal(start.Library.Length, cancel.View.Library.Length);
+        var continued = Assert.Single(cancel.View.Roster);
+        Assert.Equal(scholar.PaidThroughTick, continued.PaidThroughTick);
+        Assert.Equal(scholar.PersonalSilver, continued.PersonalSilver);
+        Assert.Equal(research, Assert.Single(continued.Research));
+
+        Assert.False((await game.CommitAsync(new Dispatch(15, new([], []), SmallSite.Id))).Committed);
+        var dispatch = await game.CommitAsync(new Dispatch(15, draft, SmallSite.Id));
+        Assert.Equal(TownOutcome.Dispatched, dispatch.Outcome);
+        Assert.Equal((16, TownActivity.Town), (dispatch.View.Time.Tick, dispatch.View.Activity));
+        Assert.Equal(start.TreasuryKreuzer - 3180, dispatch.View.TreasuryKreuzer);
+        Assert.Equal("rope", Assert.Single(Assert.Single(dispatch.View.Library.Last().DispatchPacking).SupplyIds));
+        var departed = Assert.Single(GameSession.Load(Save).GetView().Roster);
+        Assert.Equal(46, departed.PaidThroughTick);
+        Assert.Equal(scholar.PersonalSilver, departed.PersonalSilver);
+        Assert.Equal(research with { Status = ResearchStatus.Interrupted, EndTick = 15 }, Assert.Single(departed.Research));
+    }
+
+    [Fact]
     public async Task UnfundedPaidPlanAllowsFreeAdvancementResearchWithAnEmptyPurse()
     {
         var game = await Recruit("scholar", new(0, new("Shield", 100)), seed: 6520);

@@ -53,7 +53,7 @@ public static class PlaytestEconomy
         foreach (var extension in preview.ContractExtensions)
         {
             var agreement = state.Negotiations[extension.MemberId];
-            state = PayWeek(state, extension.MemberId, Math.Max(state.Tick, agreement.PaidThroughTick ?? state.Tick));
+            state = PayWeek(state, extension.MemberId, agreement.PaidThroughTick ?? state.Tick);
         }
         return state with
         {

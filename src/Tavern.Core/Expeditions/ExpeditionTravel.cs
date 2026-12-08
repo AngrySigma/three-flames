@@ -65,7 +65,7 @@ internal static class ExpeditionTravel
         switch (group.Activity)
         {
             case Activity.OutboundRoad:
-                group = group.Observe(tick, "TravelOut", road) with { WatchesLeft = group.WatchesLeft - 1 };
+                group = group.Observe(tick, "TravelOut", road, mapped: smallSite) with { WatchesLeft = group.WatchesLeft - 1 };
                 if (group.WatchesLeft == 0)
                     group = group.Observe(tick, "ReachedEntrance", entrance, mapped: true)
                         with { Activity = Activity.Delve, WatchesLeft = 1 };

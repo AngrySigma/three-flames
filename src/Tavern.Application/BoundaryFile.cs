@@ -183,6 +183,7 @@ internal static class BoundaryFile
                 (entry.Destination != Expedition.Quarry && (!state.FirstPlayable || entry.Destination != SmallSite.Id)) ||
                 (entry.Order != ExpeditionOrder.BringEveryoneBack && (entry.Destination != SmallSite.Id || entry.Order != ExpeditionOrder.Explore)) ||
                 entry.Roster.IsDefaultOrEmpty || entry.DispatchPacking.IsDefault ||
+                entry.ExpectedReturnTick <= entry.DepartureTick || entry.ExpectedReturnTick - entry.DepartureTick > PlaytestEconomy.WeekWatches ||
                 entry.Roster.Distinct().Count() != entry.Roster.Length || entry.Roster.Any(id => id == null || !state.IsHired(id)) ||
                 entry.Reports.IsDefault || entry.Disappeared.IsDefault || trip.UsedSupplies.IsDefault ||
                 (trip.SearchTarget is int target && !departures.Contains(target)))
