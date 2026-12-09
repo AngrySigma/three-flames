@@ -20,18 +20,18 @@ The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exe
 
 ## Play the terminal town
 
-From the repository root, run `dotnet run --project src/Tavern.Terminal` in an interactive terminal. The game opens on Town. Use **Tab** to move between the tabs, list and actions. Use **Left/Right** on the tab bar, **Up/Down** to select, **Enter** to act and **Esc** to go back. Use **Page Up/Page Down** to scroll the details and journal. In Party, choose the members and supplies. Press **Esc** to return from supplies. Choose **Send to quarry** or press **D** on Party to review the dispatch. Choose **Back to draft** to keep editing, or **Confirm dispatch** to send the party and advance one watch.
+From the repository root, run `dotnet run --project src/Tavern.Terminal` in an interactive terminal. The game opens on Town. Use **Tab** to move between the tabs, list and actions. Use **Left/Right** on the tab bar, **Up/Down** to select, **Enter** to act and **Esc** to go back. Use **Page Up/Page Down** to scroll the details and journal. Choose **Prepare expedition** in Town to open the Party draft. Select members and supplies, then press **Esc** to return from supplies. Choose **Send to quarry** or press **D** on Party to review the dispatch. **Back to draft** keeps the draft intact. **Confirm dispatch** sends the party and advances one watch. **Finish without dispatching** spends the preparation watch and clears the draft without charging its costs.
 
 To enter one menu number per line, run `dotnet run --project src/Tavern.Terminal -- --numbered`. Redirected input also opens the numbered menu. A new town opens on day 1, Morning, at tick 0.
 
 1. Choose **2. Search and bargain**. Enter **1, 1, 1** to bargain with the fighter on standard terms. On the default seed the fighter refuses. Repeat **1, 1, 1** for another refusal.
 2. In the same search, enter **1, 1, 2** to hire the fighter on improved terms. The archer is now first on the applicant list. Enter **1, 1, 2** again to hire the archer. Choose **0. Finish the search**. All four offers took place at tick 0. Finishing advances to Afternoon, tick 1. Choose **1. Inspect town** to see both hires.
-3. Choose **3. Prepare party**. Enter **1, 2, 3, 4, 5** to select the fighter, archer, rope, torch and rations. The fighter leads with rope and torch (load 2), followed by the archer with rations (load 1). The party travels at 90 feet per exploration turn. Choose **0. Back to town** to return at tick 1.
-4. Choose **5. Save town to file**, enter a fresh filename, and choose **0. Quit**. Relaunch and use **6. Load town from file** with the same path. Both hires are still in town at tick 1. Choose **4. Pass one watch** to reach Evening, tick 2. Loading that file again resumes at tick 2.
+3. Choose **3. Prepare party**. Enter **1, 2, 3, 4, 5** to select the fighter, archer, rope, torch and rations. The fighter leads with rope and torch (load 2), followed by the archer with rations (load 1). The party travels at 90 feet per exploration turn. Choose **0. Back to menu** to return at tick 1.
+4. Choose **5. Save town to file**, enter a fresh filename, and choose **0. Quit**. Relaunch and use **6. Load town from file** with the same path. The file reopens preparation at tick 1 with a blank draft. Choose **Finish without dispatching** to reach Evening, tick 2. Loading that file again opens Town at tick 2.
 
 To depart in numbered mode, choose **Send to quarry** at the bottom of **3. Prepare party**, after the members and supply choices. In review, choose **0. Back to draft** to keep editing or **1. Confirm dispatch (one watch)** to send the party.
 
-When an expedition is overdue, prepare a search party in **Party**. Choose **Search for overdue expedition**, select its departure tick, and review the party and any research at risk. **Confirm search** sends the party and spends one watch. In numbered mode, use **3. Prepare party** and then **8. Search for overdue expedition** when it appears. Read the returning party's account in **Journal** or numbered option **7**.
+When an expedition is overdue, prepare a search party in **Party**. Choose **Search for overdue expedition**, select its departure tick, and review the party. **Confirm search** sends the party and spends one watch. In numbered mode, use **3. Prepare party** and then **8. Search for overdue expedition** when it appears. Read the returning party's account in **Journal** or numbered option **7**.
 
 When a group returns, the terminal shows its witnessed journal and settlement receipt. Each main or side account carries the day and watch it reached town. Choose **7. Read expedition journals and receipts** to reread the accounts without spending a watch. A recovered journal appears under its original expedition, dated when the finder delivered it. It names the last bearer and the finder. The finder's return roster and awards appear under the finder's own expedition. **1. Inspect town** shows all common property, the books reserved for the library and their credited research capacity.
 
@@ -40,6 +40,15 @@ For a recovered magic sword, the receipt shows the witnessed packing or equippin
 Select **Shield** in the same packing menu to assign it to a carrier. On return from the quarry patrol encounter, the receipt shows any advance warning, gear changes, the withdrawal and the party's gear choices after breaking contact, in the order the party witnessed them.
 
 Choose **1. Inspect town** to see a Wizard's personal purse and research. A project waiting for funds shows its planned duration and total price. Once the Wizard pays, its entry shows the start tick and the fee paid for that period.
+
+### First playable mechanics test
+
+Run `dotnet run --project src/Tavern.Terminal -- --playtest --save playtest.json` in an interactive terminal, or add `--numbered` for line input. Use a fresh save filename. Relaunch with `dotnet run --project src/Tavern.Terminal -- --load playtest.json` to continue. Loading an open preparation starts at the same watch with a blank party draft.
+
+1. Hire the Fighter and Cleric on Improved terms in one search. Finish the search at tick 1 with 400 Sechser in the treasury.
+2. Open preparation, select the Fighter first and the Cleric second, and select Rope and Torch from the market. Review **Send to Small site** to see **Explore**, the market total of 3 Sechser and 5 Kreuzer, and the estimated return at tick 5. **Back to draft** leaves the watch and packing intact.
+3. Confirm dispatch. At tick 2, **Journal** or numbered option **7** shows the committed formation, packing and estimated return.
+4. Pass three watches. The party returns at tick 5. Read the bash through the stuck door, the settlement, and the newly reported chamber tag in **Journal**.
 
 ## Headless expedition
 

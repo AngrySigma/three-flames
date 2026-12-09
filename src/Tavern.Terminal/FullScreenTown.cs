@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -13,13 +12,14 @@ namespace Tavern.Terminal;
 
 internal sealed class FullScreenTown(GameSession game)
 {
-    private enum Page { Town, Recruits, Party, Journal, Supplies, SearchTargets, Review }
+    private enum Page { Town, Recruits, Party, Journal, Supplies, Destinations, SearchTargets, Review }
     private enum Focus { Tabs, List, Actions }
     private enum Action
     {
         Search, FinishSearch, OfferStandard, OfferImproved, Pass, Quit,
         ToggleMember, MoveLater, ChooseSupplies, ReviewDispatch, ToggleSupply, Back,
-        ChooseSearchTarget, ReviewSearch, ConfirmDeparture
+        ChooseSearchTarget, ReviewSearch, ConfirmDeparture, PrepareExpedition, FinishPreparation,
+        ChooseDestination, SelectDestination
     }
 
     private sealed record Choice(string Id, string Label);
@@ -31,6 +31,7 @@ internal sealed class FullScreenTown(GameSession game)
     private static readonly Page[] tabs = [Page.Town, Page.Recruits, Page.Party, Page.Journal];
     private readonly Dictionary<Page, string> selections = [];
     private PartyDraft draft = new([], []);
+    private string? destinationId;
     private TownCommand? reviewedDeparture;
     private Page page = Page.Town;
     private Focus focus = Focus.Actions;
@@ -40,6 +41,7 @@ internal sealed class FullScreenTown(GameSession game)
 
     public async Task Run()
     {
+        if (game.GetView().Activity == TownActivity.ExpeditionPreparation) Open(Page.Party, Focus.List);
         using var stop = new CancellationTokenSource();
         void Cancel(object? sender, ConsoleCancelEventArgs args)
         {
@@ -93,6 +95,7 @@ internal sealed class FullScreenTown(GameSession game)
             Page.Town => Town(view),
             Page.Recruits => Recruits(view),
             Page.Journal => Journal(view),
+            Page.Destinations => Destinations(view),
             Page.SearchTargets => SearchTargets(view),
             _ => Party(view)
         };
@@ -110,6 +113,7 @@ internal sealed class FullScreenTown(GameSession game)
             string pay = hire.Pay.DailyWageSilver > 0 ? $"{hire.Pay.DailyWageSilver} silver per day"
                 : hire.Pay.Shares == 1 ? "1 share" : $"{hire.Pay.Shares} shares";
             details.Add($"  {hire.AgreedTerms} terms · {pay}");
+            if (hire.PaidThroughTick is int paidThrough) details.Add($"  Paid through tick {paidThrough}");
         }
 
         details.Add("");
@@ -117,6 +121,7 @@ internal sealed class FullScreenTown(GameSession game)
             details.Add($"Applicants available · {string.Join(", ", view.Applicants.Select(a => a.Person.Name).DefaultIfEmpty("none"))}");
         if (!view.SearchableDepartures.IsEmpty)
             details.Add("Overdue expeditions · Open Party to prepare a search.");
+        details.AddRange(Program.SupplySummary(view));
         var latest = view.Library.SelectMany(entry => entry.Reports
             .Select(report => (entry.DepartureTick, Report: report)))
             .OrderBy(x => x.Report.ReturnTick).LastOrDefault();
@@ -134,6 +139,8 @@ internal sealed class FullScreenTown(GameSession game)
                 ? new(Action.FinishSearch, "Finish search · 1 watch")
                 : new(Action.Search, "Search for applicants · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick))),
             new(Action.Pass, "Pass · 1 watch", game.Validate(new Pass(view.Time.Tick))),
+            new(Action.PrepareExpedition, view.Activity == TownActivity.ExpeditionPreparation ? "Resume preparation" : "Prepare expedition",
+                view.Activity == TownActivity.ExpeditionPreparation ? null : game.Validate(new StartExpeditionPreparation(view.Time.Tick))),
             new(Action.Quit, "Quit")
         };
         return new("Town", [], details, controls);
@@ -173,27 +180,29 @@ internal sealed class FullScreenTown(GameSession game)
 
     private Screen Party(TavernView view)
     {
-        var preview = game.PreviewParty(draft);
+        if (view.Activity != TownActivity.ExpeditionPreparation)
+            return new("Expedition preparation", [], [], [new(Action.PrepareExpedition, "Prepare expedition",
+                game.Validate(new StartExpeditionPreparation(view.Time.Tick)))]);
+
+        var search = page == Page.Review ? reviewedDeparture as SearchExpedition : null;
+        var destination = search == null ? Program.Destination(view, destinationId) : Program.SearchDestination(view, search.DepartureTick);
+        var preview = game.PreviewParty(draft, destination.Id);
         var available = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition is { Mobile: true })
             .OrderBy(h => h.Person.Role).ToList();
         var details = new List<string>();
         var choices = new List<Choice>();
         var controls = new List<Control>();
 
-        var search = reviewedDeparture as SearchExpedition;
-        if (page == Page.Review)
-            details.Add(search == null ? "The quarry · Bring everyone back · 1 watch"
-                : $"Search the quarry · {Program.SearchTargetLabel(view, search.DepartureTick)} · 1 watch");
+        details.Add(search == null ? $"Destination · {destination.Name} · {Program.OrderName(destination.DefaultOrder)}"
+            : $"Search {destination.Name} · {Program.SearchTargetLabel(view, search.DepartureTick)}");
         if (preview.Party is { } party)
-            details.Add($"Party pace · {party.FeetPerTurn} feet per turn");
-        else if (page != Page.Review && preview.Error is { } error)
-            details.Add(error);
-
-        foreach (var warning in preview.ResearchInterruptions)
         {
-            string wizard = view.Roster.First(h => h.Person.Id == warning.WizardId).Person.Name;
-            details.Add(Program.ResearchWarning(wizard, warning));
+            details.Add($"Party pace · {party.FeetPerTurn} feet per turn");
+            details.Add($"Estimated return tick {preview.ExpectedReturnTick}");
+            details.AddRange(Program.PreparationCosts(view, preview));
         }
+        if (page != Page.Review && preview.Error is { } error)
+            details.Add(error);
 
         if (page == Page.Review)
         {
@@ -208,8 +217,8 @@ internal sealed class FullScreenTown(GameSession game)
 
         if (page == Page.Supplies)
         {
-            choices.AddRange(view.Stock.Select(item => new Choice(item.Id,
-                $"[{(draft.SupplyIds.Contains(item.Id) ? "x" : " ")}] {item.Name}")));
+            choices.AddRange(Program.DraftSupplies(view).Select(supply => new Choice(supply.Item.Id,
+                $"[{(draft.SupplyIds.Contains(supply.Item.Id) ? "x" : " ")}] {supply.Label}")));
             AddFormation(details, preview.Party, includeEquipment: true);
             if (choices.Count == 0) details.Add("No supplies in town stock.");
             else controls.Add(new(Action.ToggleSupply, "Toggle supply"));
@@ -248,10 +257,23 @@ internal sealed class FullScreenTown(GameSession game)
 
         AddFormation(details, preview.Party, includeEquipment: false);
         controls.Add(new(Action.ChooseSupplies, "Choose supplies"));
+        if (view.Destinations.Length > 1) controls.Add(new(Action.ChooseDestination, "Choose destination"));
         if (!view.SearchableDepartures.IsEmpty)
             controls.Add(new(Action.ChooseSearchTarget, "Search for overdue expedition"));
-        controls.Add(new(Action.ReviewDispatch, Program.SendToQuarry));
+        controls.Add(new(Action.FinishPreparation, "Finish without dispatching · 1 watch",
+            game.Validate(new FinishExpeditionPreparation(view.Time.Tick))));
+        controls.Add(new(Action.ReviewDispatch, Program.SendLabel(destination)));
         return new("Party formation", choices, details, controls);
+    }
+
+    private Screen Destinations(TavernView view)
+    {
+        var selected = Program.Destination(view, selections.GetValueOrDefault(page) ?? destinationId);
+        var choices = view.Destinations.Select(destination => new Choice(destination.Id, destination.Name)).ToList();
+        var details = new List<string> { $"Order · {Program.OrderName(selected.DefaultOrder)}",
+            $"Known tags · {string.Join(", ", selected.KnownTags.DefaultIfEmpty("none"))}" };
+        return new("Choose destination", choices, details,
+            [new(Action.SelectDestination, "Use destination"), new(Action.Back, "Back to draft")]);
     }
 
     private Screen SearchTargets(TavernView view)
@@ -277,9 +299,8 @@ internal sealed class FullScreenTown(GameSession game)
     private static Screen Journal(TavernView view)
     {
         using var output = new StringWriter();
-        return new("Expedition journal", [], Program.ShowLibrary(output, view)
-            ? output.ToString().TrimEnd().Split(Environment.NewLine).ToList()
-            : ["No expedition reports yet."], []);
+        Program.ShowJournal(output, view);
+        return new("Expedition journal", [], output.ToString().TrimEnd().Split(Environment.NewLine).ToList(), []);
     }
 
     private string? LaterMember(TavernView view, string id)
@@ -296,7 +317,7 @@ internal sealed class FullScreenTown(GameSession game)
         switch (key.Key)
         {
             case ConsoleKey.Escape:
-                if (page is Page.Supplies or Page.SearchTargets or Page.Review) Open(Page.Party, Focus.Actions);
+                if (page is Page.Supplies or Page.Destinations or Page.SearchTargets or Page.Review) Open(Page.Party, Focus.Actions);
                 else if (page != Page.Town) Open(Page.Town, Focus.Actions);
                 else focus = Focus.Tabs;
                 break;
@@ -326,7 +347,8 @@ internal sealed class FullScreenTown(GameSession game)
                 detailOffset += detailPageRows;
                 break;
             case ConsoleKey.D when page == Page.Party && key.Modifiers is 0 or ConsoleModifiers.Shift:
-                OpenReview(new Dispatch(view.Time.Tick, draft));
+                if (view.Activity == TownActivity.ExpeditionPreparation) OpenDispatchReview(view);
+                else await OpenPreparation(view);
                 break;
             case ConsoleKey.Enter:
                 if (focus == Focus.Actions)
@@ -335,6 +357,8 @@ internal sealed class FullScreenTown(GameSession game)
                     draft = draft with { MemberIds = Program.Toggle(draft.MemberIds, selections[page]) };
                 else if (focus == Focus.List && page == Page.Supplies)
                     draft = draft with { SupplyIds = Program.Toggle(draft.SupplyIds, selections[page]) };
+                else if (focus == Focus.List && page == Page.Destinations)
+                    SelectDestination();
                 else
                     ChangeFocus(screen, 1);
                 break;
@@ -350,7 +374,7 @@ internal sealed class FullScreenTown(GameSession game)
                (focus == Focus.Actions && screen.Controls.Count == 0));
     }
 
-    private Page CurrentTab => page is Page.Supplies or Page.SearchTargets or Page.Review ? Page.Party : page;
+    private Page CurrentTab => page is Page.Supplies or Page.Destinations or Page.SearchTargets or Page.Review ? Page.Party : page;
 
     private void Open(Page next, Focus nextFocus)
     {
@@ -363,6 +387,24 @@ internal sealed class FullScreenTown(GameSession game)
     {
         reviewedDeparture = departure;
         Open(Page.Review, Focus.Actions);
+    }
+
+    private void OpenDispatchReview(TavernView view)
+    {
+        var destination = Program.Destination(view, destinationId);
+        OpenReview(new Dispatch(view.Time.Tick, draft, destination.Id, destination.DefaultOrder));
+    }
+
+    private async Task OpenPreparation(TavernView view)
+    {
+        if (view.Activity == TownActivity.ExpeditionPreparation || await Commit(new StartExpeditionPreparation(view.Time.Tick)))
+            Open(Page.Party, Focus.List);
+    }
+
+    private void SelectDestination()
+    {
+        destinationId = selections[Page.Destinations];
+        Open(Page.Party, Focus.Actions);
     }
 
     private async Task Activate(Control control, TavernView view)
@@ -407,6 +449,16 @@ internal sealed class FullScreenTown(GameSession game)
             case Action.ChooseSupplies:
                 Open(Page.Supplies, Focus.List);
                 break;
+            case Action.PrepareExpedition:
+                await OpenPreparation(view);
+                break;
+            case Action.ChooseDestination:
+                selections[Page.Destinations] = Program.Destination(view, destinationId).Id;
+                Open(Page.Destinations, Focus.List);
+                break;
+            case Action.SelectDestination:
+                SelectDestination();
+                break;
             case Action.ChooseSearchTarget:
                 Open(Page.SearchTargets, Focus.Actions);
                 break;
@@ -414,15 +466,17 @@ internal sealed class FullScreenTown(GameSession game)
                 OpenReview(new SearchExpedition(tick, target, draft));
                 break;
             case Action.ReviewDispatch:
-                OpenReview(new Dispatch(tick, draft));
+                OpenDispatchReview(view);
                 break;
             case Action.Back:
                 Open(Page.Party, Focus.Actions);
                 break;
-            case Action.ConfirmDeparture:
-                if (await Commit(reviewedDeparture!))
+            case Action.ConfirmDeparture or Action.FinishPreparation:
+                var command = control.Action == Action.ConfirmDeparture ? reviewedDeparture! : new FinishExpeditionPreparation(tick);
+                if (await Commit(command))
                 {
                     draft = new([], []);
+                    destinationId = null;
                     reviewedDeparture = null;
                     Open(Page.Town, Focus.Actions);
                 }
@@ -442,6 +496,8 @@ internal sealed class FullScreenTown(GameSession game)
                 TownOutcome.Hired when command is Offer hire => $"{MemberName(result.View, hire.ApplicantId)} hired on {hire.Terms} terms.",
                 TownOutcome.Refused when command is Offer offer => $"{MemberName(result.View, offer.ApplicantId)} refused {offer.Terms} terms.",
                 TownOutcome.Passed => "One watch passed.",
+                TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
+                TownOutcome.PreparationFinished => "Finished without dispatching. One watch passed.",
                 TownOutcome.Dispatched => Program.DepartureNotice(command, result.View),
                 _ => result.Error ?? ""
             };
@@ -477,7 +533,7 @@ internal sealed class FullScreenTown(GameSession game)
         string time = $"Day {view.Time.DayIndex + 1} · {view.Time.Watch} · tick {view.Time.Tick}";
         if (time.Length > frame.Width)
             time = $"D{view.Time.DayIndex + 1} {view.Time.Watch} · tick {view.Time.Tick}";
-        string funds = $"Treasury {view.TreasurySilver} silver";
+        string funds = $"Treasury {Program.Money(view.TreasuryKreuzer)}";
         if (time.Length + funds.Length + 4 <= frame.Width)
             frame.Add(time.PadRight(frame.Width - funds.Length) + funds);
         else
@@ -501,9 +557,10 @@ internal sealed class FullScreenTown(GameSession game)
         string heading = screen.Heading;
         if (page == Page.Party)
         {
-            string shortcut = $"[D] {Program.SendToQuarry}";
-            heading = heading.Length + 2 + shortcut.Length <= frame.Width
-                ? $"{heading}  {shortcut}" : $"Party {shortcut}";
+            string shortcut = view.Activity == TownActivity.ExpeditionPreparation
+                ? $"[D] {Program.SendLabel(Program.Destination(view, destinationId))}" : "[D] Prepare expedition";
+            if (heading.Length + 2 + shortcut.Length <= frame.Width) heading += $"  {shortcut}";
+            else heading = shortcut;
         }
         frame.Add(heading, TerminalFrame.Emphasis);
         var list = screen.Choices.Select((choice, i) =>
