@@ -45,7 +45,7 @@ Choose **1. Inspect town** to see a Wizard's personal purse and research. A proj
 
 Run `dotnet run --project src/Tavern.Terminal -- --playtest --save playtest.json` in an interactive terminal, or add `--numbered` for line input. Use a fresh save filename. Relaunch with `dotnet run --project src/Tavern.Terminal -- --load playtest.json` to continue. Loading an open preparation starts at the same watch with a blank party draft.
 
-1. Hire the Fighter and Cleric on Improved terms in one search. Finish the search at tick 1 with 400 Sechser in the treasury.
+1. Hire the Fighter and Cleric on Improved terms in one search. Before each offer, compare the full treasure share and one week of prepaid lodging at 25 Sechser on Standard or 50 on Improved. Finish the search at tick 1 with 400 Sechser in the treasury.
 2. Open preparation, select the Fighter first and the Cleric second, and select Rope and Torch from the market. Review **Send to Small site** to see **Explore**, the market total of 3 Sechser and 5 Kreuzer, and the estimated return at tick 5. **Back to draft** leaves the watch and packing intact.
 3. Confirm dispatch. At tick 2, **Journal** or numbered option **7** shows the committed formation, packing and estimated return.
 4. Pass three watches. The party returns at tick 5. Read the bash through the stuck door, the settlement, and the newly reported chamber tag in **Journal**.

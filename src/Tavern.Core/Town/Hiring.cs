@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Text.Json.Serialization;
 using Tavern.Core.Simulation;
@@ -13,6 +14,8 @@ public sealed record HirePay(decimal Shares, int DailyWageSilver)
 {
     public static HirePay FullShare { get; } = new(1, 0);
 }
+
+public sealed record HiringQuote(HirePay Pay, int? PrepaidWeekSechser);
 
 public sealed record Negotiation(
     [property: JsonRequired] int AcceptanceRoll,
@@ -40,6 +43,15 @@ public sealed record Negotiation(
 
 public static class Hiring
 {
+    public static HiringQuote Quote(TownState state, Adventurer applicant, OfferTerms terms)
+    {
+        var pay = applicant.Role == FormationRole.Support
+            ? new HirePay(0, state.FirstPlayable ? 0 : terms == OfferTerms.Standard ? 4 : 6)
+            : state.Negotiations.GetValueOrDefault(applicant.Id)?.Pay ?? HirePay.FullShare;
+        int? prepaid = state.FirstPlayable ? PlaytestEconomy.WeeklyPay(applicant.Id, terms) : null;
+        return new(pay, prepaid);
+    }
+
     public static string? Check(TownState state, string applicantId, OfferTerms terms)
     {
         if (state.Search != RecruitmentPhase.Bargaining) return "Start a recruitment search to make an offer.";
@@ -57,12 +69,11 @@ public static class Hiring
         if (Check(state, applicantId, terms) is string error) throw new InvalidOperationException(error);
 
         var dice = new Dice(state.TownRandom);
+        var pay = Quote(state, TownFixtures.FindApplicant(applicantId)!, terms).Pay;
         var offer = state.Negotiations.TryGetValue(applicantId, out var previous)
-            ? previous with { Terms = terms }
-            : new Negotiation(dice.ThreeD6(), dice.ThreeD6(), terms);
+            ? previous with { Terms = terms, Pay = pay }
+            : new Negotiation(dice.ThreeD6(), dice.ThreeD6(), terms) { Pay = pay };
 
-        if (TownFixtures.FindApplicant(applicantId)!.Role == FormationRole.Support)
-            offer = offer with { Pay = new HirePay(0, state.FirstPlayable ? 0 : terms == OfferTerms.Standard ? 4 : 6) };
         var staged = state with { TownRandom = dice.State, Negotiations = state.Negotiations.SetItem(applicantId, offer) };
         return state.FirstPlayable && offer.Hired ? PlaytestEconomy.PayWeek(staged, applicantId, state.Tick) : staged;
     }

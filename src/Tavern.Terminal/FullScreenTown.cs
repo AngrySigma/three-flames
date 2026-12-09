@@ -157,26 +157,35 @@ internal sealed class FullScreenTown(GameSession game)
 
         var details = new List<string>();
         var controls = new List<Control>();
+        string heading = "Recruits";
         if (applicant == null)
             details.Add("No applicants left in this search.");
         else
         {
-            details.Add(Program.Describe(applicant.Person));
+            heading = Program.TreasureShare(applicant.StandardOffer.Pay);
+            if (applicant.StandardOffer.PrepaidWeekSechser.HasValue)
+                details.Add(applicant.StandardOffer.Pay.Shares != 0 ? "Prepaid lodging · 1 week" : "Prepaid wages · 1 week");
+            else if (Program.OfferPayment(applicant.StandardOffer) is { } standard &&
+                Program.OfferPayment(applicant.ImprovedOffer) is { } improved)
+                details.Add($"Standard · {standard}. Improved · {improved}.");
+            details.Add("Improved is more likely to be accepted.");
             details.Add("");
-            details.Add("Standard · ordinary terms.");
-            details.Add("Improved · a better chance of acceptance.");
+            details.Add(Program.Describe(applicant.Person));
             if (applicant.LastRefusedTerms is { } refused)
                 details.Add($"Last offer refused · {refused}");
-            controls.Add(new(Action.OfferStandard, "Offer Standard",
+            controls.Add(new(Action.OfferStandard, OfferControl(OfferTerms.Standard, applicant.StandardOffer),
                 game.Validate(new Offer(view.Time.Tick, applicant.Person.Id, OfferTerms.Standard))));
-            controls.Add(new(Action.OfferImproved, "Offer Improved",
+            controls.Add(new(Action.OfferImproved, OfferControl(OfferTerms.Improved, applicant.ImprovedOffer),
                 game.Validate(new Offer(view.Time.Tick, applicant.Person.Id, OfferTerms.Improved))));
         }
 
         controls.Add(new(Action.FinishSearch, "Finish search · 1 watch",
             game.Validate(new FinishRecruitment(view.Time.Tick))));
-        return new("Recruits", choices, details, controls);
+        return new(heading, choices, details, controls);
     }
+
+    private static string OfferControl(OfferTerms terms, HiringQuote quote) => quote.PrepaidWeekSechser is int cost
+        ? $"{terms} · {cost} Sechser" : $"Offer {terms}";
 
     private Screen Party(TavernView view)
     {
@@ -529,7 +538,8 @@ internal sealed class FullScreenTown(GameSession game)
             return 0;
         }
 
-        frame.Add("THE THREE FLAMES · STERZING", TerminalFrame.Emphasis);
+        if (page != Page.Recruits || view.Recruitment != RecruitmentPhase.Bargaining || size.Height > MinimumHeight)
+            frame.Add("THE THREE FLAMES · STERZING", TerminalFrame.Emphasis);
         string time = $"Day {view.Time.DayIndex + 1} · {view.Time.Watch} · tick {view.Time.Tick}";
         if (time.Length > frame.Width)
             time = $"D{view.Time.DayIndex + 1} {view.Time.Watch} · tick {view.Time.Tick}";

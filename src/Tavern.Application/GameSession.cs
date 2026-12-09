@@ -22,7 +22,11 @@ public sealed record Dispatch(int ExpectedTick, PartyDraft Draft, string Destina
 public sealed record SearchExpedition(int ExpectedTick, int DepartureTick, PartyDraft Draft) : TownCommand(ExpectedTick);
 public sealed record Offer(int ExpectedTick, string ApplicantId, OfferTerms Terms) : TownCommand(ExpectedTick);
 
-public sealed record ApplicantView(Adventurer Person, OfferTerms? LastRefusedTerms);
+public sealed record ApplicantView(Adventurer Person, OfferTerms? LastRefusedTerms)
+{
+    public HiringQuote StandardOffer { get; init; } = new(HirePay.FullShare, null);
+    public HiringQuote ImprovedOffer { get; init; } = new(HirePay.FullShare, null);
+}
 public enum TownActivity { Town, Recruitment, ExpeditionPreparation }
 public sealed record DestinationView(string Id, string Name, ExpeditionOrder DefaultOrder, long ExpectedReturnTick,
     ImmutableArray<string> KnownTags);
@@ -130,7 +134,11 @@ public sealed class GameSession
     private static TavernView Project(TownState current)
     {
         var applicants = TownFixtures.ForSearch(current.SearchNumber, current.CampaignSeed, current.QuarrySword.FighterStartsWithDagger).Where(a => current.Search == RecruitmentPhase.Bargaining && !current.IsHired(a.Id))
-            .Select(a => new ApplicantView(a, current.Negotiations.TryGetValue(a.Id, out var offer) ? offer.Terms : null));
+            .Select(a => new ApplicantView(a, current.Negotiations.TryGetValue(a.Id, out var offer) ? offer.Terms : null)
+            {
+                StandardOffer = Hiring.Quote(current, a, OfferTerms.Standard),
+                ImprovedOffer = Hiring.Quote(current, a, OfferTerms.Improved)
+            });
         var roster = current.Negotiations.Where(n => n.Value.Hired).Select(n => current.Progress(n.Key))
             .OrderBy(h => h.Person.Role).Select(h =>
             {

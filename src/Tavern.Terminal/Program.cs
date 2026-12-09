@@ -253,6 +253,25 @@ internal static class Program
     private static string Describe(ApplicantView applicant) =>
         Describe(applicant.Person) + (applicant.LastRefusedTerms is { } terms ? $" (refused {terms})" : "");
 
+    internal static string TreasureShare(HirePay pay) => pay.Shares switch
+    {
+        0 => "no treasure share",
+        1 => "1 full treasure share",
+        _ => $"{pay.Shares} treasure shares"
+    };
+
+    internal static string? OfferPayment(HiringQuote quote)
+    {
+        if (quote.PrepaidWeekSechser is int cost)
+            return quote.Pay.Shares != 0 ? $"{cost} Sechser prepaid lodging for one week"
+                : $"{cost} Sechser in prepaid wages for one week";
+        return quote.Pay.DailyWageSilver > 0 ? $"{quote.Pay.DailyWageSilver} silver per day" : null;
+    }
+
+    private static string DescribeOffer(OfferTerms terms, HiringQuote quote) => OfferPayment(quote) is string payment
+        ? $"Offer {terms} · {payment} · {TreasureShare(quote.Pay)}"
+        : $"Offer {terms} · {TreasureShare(quote.Pay)}";
+
     private static void Inspect(TavernView view)
     {
         Console.WriteLine($"Applicants ({view.Applicants.Length})");
@@ -555,8 +574,11 @@ internal static class Program
         Console.WriteLine("0. Back");
         int applicant = ReadChoice(view.Applicants.Length);
         if (applicant == 0) return null;
-        Console.WriteLine("1. Offer standard terms\n2. Offer improved terms\n0. Back");
-        var id = view.Applicants[applicant - 1].Person.Id;
+        var selected = view.Applicants[applicant - 1];
+        Console.WriteLine($"1. {DescribeOffer(OfferTerms.Standard, selected.StandardOffer)}");
+        Console.WriteLine($"2. {DescribeOffer(OfferTerms.Improved, selected.ImprovedOffer)}");
+        Console.WriteLine("0. Back");
+        var id = selected.Person.Id;
         return ReadChoice(2) switch
         {
             1 => new Offer(view.Time.Tick, id, OfferTerms.Standard),
