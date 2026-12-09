@@ -374,6 +374,8 @@ internal static class Program
         bool shown = false;
         foreach (var entry in view.Library)
         {
+            string destination = entry.Destination == Expedition.Quarry
+                ? "the quarry" : Destination(view, entry.Destination).Name;
             foreach (var report in entry.Reports)
             {
                 if (deliveryTick.HasValue && report.ReturnTick != deliveryTick.Value) continue;
@@ -386,7 +388,7 @@ internal static class Program
                     output.WriteLine($"Recovered journal for departure tick {entry.DepartureTick}, delivered at {date} — {branch}");
                     output.WriteLine($"  Last bearer — {MemberLabel(view, journal.BearerId)}");
                     output.WriteLine($"  Finder — {MemberLabel(view, journal.FinderId)}, departure tick {journal.FinderDepartureTick}");
-                    ShowObservations(output, report, view);
+                    ShowObservations(output, report, view, destination);
                     continue;
                 }
 
@@ -396,7 +398,7 @@ internal static class Program
                     output.WriteLine($"  Returned — {MemberLabel(view, member.Id)} — {Health(member.Health)}");
                 if (!report.Missing.IsEmpty)
                     output.WriteLine($"  Missing at return — {string.Join(", ", report.Missing.Select(id => MemberLabel(view, id)))}");
-                ShowObservations(output, report, view);
+                ShowObservations(output, report, view, destination);
                 foreach (var award in receipt.Awards)
                 {
                     var name = view.Roster.FirstOrDefault(h => h.Person.Id == award.Id)?.Person.Name ?? award.Id;
@@ -413,7 +415,7 @@ internal static class Program
         return shown;
     }
 
-    private static void ShowObservations(TextWriter output, ReturnReport report, TavernView view)
+    private static void ShowObservations(TextWriter output, ReturnReport report, TavernView view, string destination)
     {
         foreach (var observation in report.Log)
         {
@@ -426,7 +428,7 @@ internal static class Program
             {
                 "Dispatched" => "departed",
                 "DispatchedToSearch" when observation.Value is int target => $"set out to search for departure tick {target}",
-                "TravelOut" => "travelled toward the quarry",
+                "TravelOut" => $"travelled toward {destination}",
                 "TravelHome" => "travelled home",
                 "ReachedEntrance" => "reached the entrance",
                 "ReturnedToEntrance" => "returned to the entrance",
@@ -480,7 +482,7 @@ internal static class Program
                 "WolfWounded" => "wounded the wolf",
                 "WolfSlain" => "killed the wolf",
                 "BiteAvoided" => "avoided the wolf's bite",
-                "Entered" => "entered the quarry",
+                "Entered" => $"entered {destination}",
                 "ReachedFork" => "reached the fork",
                 "EncounteredCaptors" => "encountered captors",
                 "SurrenderTerms" => "heard the demand to surrender",
