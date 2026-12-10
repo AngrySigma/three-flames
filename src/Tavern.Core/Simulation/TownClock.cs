@@ -35,7 +35,9 @@ public sealed class CompletedWatch
             recovered ??= opening.Expeditions.SelectMany(e => e.Entry.Reports.SelectMany(r => r.Returned)
                     .Concat(e.AwayGroups().SelectMany(g => g.Members)))
                 .SelectMany(m => m.Loot).Select(item => item.Id)
-                .Concat(opening.Expeditions.SelectMany(e => e.MissingJournals)).ToHashSet(StringComparer.Ordinal);
+                .Concat(opening.Expeditions.SelectMany(e => e.MissingJournals))
+                .Concat(opening.Expeditions.Where(e => e.AuthoredDelve != null)
+                    .SelectMany(e => e.AuthoredDelve!.World.ClaimedPickups)).ToHashSet(StringComparer.Ordinal);
             return claim ? recovered.Add(id) : !recovered.Contains(id);
         }
 

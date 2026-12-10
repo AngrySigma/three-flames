@@ -29,7 +29,7 @@ internal static class QuarryWolfCombat
             else
             {
                 // Both sides use their positions at the start of the melee exchange.
-                wolfWounds = StrikeWolf(group, town, light, wolfWounds, ref dice, out var attacks);
+                wolfWounds = StrikeOpponent(group, town, light, wolfWounds, ref dice, out var attacks);
                 group = Bite(group, group.Members.First(m => m.Health.Mobile), tick, surprise: false, ref dice);
                 for (int i = 0; i < attacks.Length; i++)
                     group = group.Observe(tick, wolfWounds <= 0 && i == attacks.Length - 1 ? "WolfSlain" : "WolfWounded",
@@ -143,7 +143,7 @@ internal static class QuarryWolfCombat
             { Members = group.Members.Replace(target, bitten) };
     }
 
-    private static int StrikeWolf(TravelGroup group, TownState town, bool light, int wounds, ref Dice dice,
+    internal static int StrikeOpponent(TravelGroup group, TownState town, bool light, int wounds, ref Dice dice,
         out ImmutableArray<string> attacks)
     {
         var allies = group.Members.Where(CanFight).Select(m =>

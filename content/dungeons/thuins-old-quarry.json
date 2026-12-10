@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "thuins-old-quarry",
+  "name": "Thuins Old Quarry",
+  "anchor": { "map": "sterzing-stage-a", "x": 835, "y": 720, "width": 1769, "height": 1388 },
+  "approach": {
+    "id": "thuins-quarry-approach", "from": "sterzing", "to": "thuins-mouth",
+    "outward_watches": 1, "homeward_watches": 1, "encounters_in_six": 0
+  },
+  "mouth": { "id": "thuins-mouth", "name": "Mouth" },
+  "fork": { "id": "thuins-cart-fork", "name": "Cart Fork" },
+  "recess": { "id": "thuins-tally-recess", "name": "Tally Recess" },
+  "bay": { "id": "thuins-loading-bay", "name": "Loading Bay" },
+  "passages": [
+    { "id": "thuins-mouth-fork", "from": "thuins-mouth", "to": "thuins-cart-fork", "unmapped_feet": 60, "mapped_feet": 30 },
+    { "id": "thuins-fork-recess", "from": "thuins-cart-fork", "to": "thuins-tally-recess", "unmapped_feet": 60, "mapped_feet": 30 },
+    { "id": "thuins-fork-bay", "from": "thuins-cart-fork", "to": "thuins-loading-bay", "unmapped_feet": 120, "mapped_feet": 60 }
+  ],
+  "dog": {
+    "id": "thuins-bay-dog", "warning_id": "thuins-dog-warning", "pursuit_ends_at": "thuins-cart-fork",
+    "hit_dice": 1, "stamina": 2, "wounds": 2, "bite_die": 4, "morale": 6, "warned_distance": 20
+  },
+  "pay": { "id": "thuins-haulers-pay", "silver": 140 },
+  "stash": { "id": "thuins-tally-stash", "silver": 35 },
+  "wandering": { "id": "thuins-quarry-mouse", "faces": 6, "trigger": 1 },
+  "rumours": [
+    {
+      "id": "thuins-haulers-rumour", "subject": "thuins-quarry", "weight": 12, "repeat_weight": 2,
+      "text": "Take the uphill track southwest out of Sterzing toward Thuins. Before the hamlet, turn off at the split boulder and follow the old cart ruts to the cut in the hill. A hauler swears he lost his pay pouch in there. He heard a dog down the right-hand gallery.",
+      "grants": ["thuins-mouth", "thuins-quarry-approach"]
+    },
+    {
+      "id": "sterzing-market-gossip", "subject": "sterzing-market", "weight": 3, "repeat_weight": 1,
+      "text": "The haulers are back in Sterzing for market day.", "grants": []
+    }
+  ]
+}

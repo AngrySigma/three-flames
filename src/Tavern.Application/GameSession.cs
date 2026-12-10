@@ -11,6 +11,7 @@ namespace Tavern.Application;
 
 public abstract record TownCommand(int ExpectedTick);
 public sealed record Pass(int ExpectedTick) : TownCommand(ExpectedTick);
+public sealed record GatherRumours(int ExpectedTick) : TownCommand(ExpectedTick);
 // Older clients may still submit this command. The Wizard now owns this decision.
 public sealed record CommitResearchPeriod(int ExpectedTick, string WizardId, int Days) : TownCommand(ExpectedTick);
 public sealed record StartRecruitment(int ExpectedTick) : TownCommand(ExpectedTick);
@@ -29,7 +30,13 @@ public sealed record ApplicantView(Adventurer Person, OfferTerms? LastRefusedTer
 }
 public enum TownActivity { Town, Recruitment, ExpeditionPreparation }
 public sealed record DestinationView(string Id, string Name, ExpeditionOrder DefaultOrder, long ExpectedReturnTick,
-    ImmutableArray<string> KnownTags);
+    ImmutableArray<string> KnownTags)
+{
+    public QuarrySiteKnowledge? SiteKnowledge { get; init; }
+}
+public sealed record RumourView(RumourHearing Hearing, string Text, string Subject, ImmutableArray<string> Grants);
+public sealed record ReportReference(int DepartureTick, int ReportIndex);
+public sealed record MemorialEntry(string AdventurerId, string Name, ReportReference Report);
 public sealed record HireView(Adventurer Person, OfferTerms AgreedTerms, Whereabouts Status, Condition? Condition)
 {
     public HirePay Pay { get; init; } = HirePay.FullShare;
@@ -54,9 +61,11 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public ImmutableArray<MarketOffer> MarketSupplies { get; init; } = [];
     public ImmutableArray<RecoveredLoot> CommonProperty { get; init; } = [];
     public ImmutableArray<int> SearchableDepartures { get; init; } = [];
+    public ImmutableArray<RumourView> Rumours { get; init; } = [];
+    public ImmutableArray<MemorialEntry> Memorial { get; init; } = [];
 }
 public enum TownOutcome { Rejected, Passed, Refused, Hired, SearchStarted, SearchFinished, Dispatched, ResearchStarted,
-    PreparationStarted, PreparationFinished }
+    PreparationStarted, PreparationFinished, RumoursGathered }
 public sealed record ArrivalNotice(int DepartureTick, TownClock ReturnedAt, bool SideReport, ImmutableArray<string> MemberIds);
 public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernView View)
 {
@@ -82,7 +91,18 @@ public sealed class GameSession
     public static GameSession New(string? savePath = null, ulong seed = 1555, ResearchConditions? research = null,
         QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null,
         QuarryLightRoute? quarryLightRoute = null, QuarryWithdrawal? quarryWithdrawal = null,
-        QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null)
+        QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null) =>
+        Create(savePath, seed, research, quarrySword, quarryContact, holyWater, quarryLightRoute, quarryWithdrawal,
+            quarrySurrender, firstPlayable, smallSite);
+
+    public static GameSession NewWithContent(string contentPath, string? savePath = null, ulong seed = 1555) =>
+        Create(savePath, seed, firstPlayable: true, authored: BoundaryFile.ReadContent(contentPath));
+
+    private static GameSession Create(string? savePath, ulong seed, ResearchConditions? research = null,
+        QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null,
+        QuarryLightRoute? quarryLightRoute = null, QuarryWithdrawal? quarryWithdrawal = null,
+        QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
+        AuthoredQuarry? authored = null)
     {
         if (research is { IsValid: false })
             throw new System.ArgumentOutOfRangeException(nameof(research));
@@ -100,7 +120,7 @@ public sealed class GameSession
         var initial = TownState.New(seed) with { ResearchConditions = research, QuarrySword = quarrySword,
             QuarryLightRoute = quarryLightRoute, QuarryContact = quarryContact, QuarryWithdrawal = quarryWithdrawal,
             QuarrySurrender = quarrySurrender, HolyWater = new(holyWater), FirstPlayable = firstPlayable,
-            SmallSite = smallSite ?? new() };
+            SmallSite = smallSite ?? new(), AuthoredQuarry = authored, RumourHistory = authored == null ? default : [] };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);
@@ -130,6 +150,8 @@ public sealed class GameSession
         state.Expeditions.FirstOrDefault(e => e.Entry.DepartureTick == departureTick)?.Decisions ?? [];
     public ImmutableArray<PursuitStep> GetDeveloperPursuit(int departureTick) =>
         state.Expeditions.FirstOrDefault(e => e.Entry.DepartureTick == departureTick)?.Pursuit ?? [];
+    public QuarryDelveRecord? GetDeveloperQuarryDelve(int departureTick) =>
+        state.Expeditions.FirstOrDefault(e => e.Entry.DepartureTick == departureTick)?.AuthoredDelve;
 
     private static TavernView Project(TownState current)
     {
@@ -158,11 +180,24 @@ public sealed class GameSession
                     PersonalSilver = current.PersonalSilver(a),
                     PaidThroughTick = agreement.PaidThroughTick
                 };
-            });
+            }).ToImmutableArray();
         var library = current.Expeditions.Select(current.ReportedEntry).ToImmutableArray();
+        var rumours = current.AuthoredQuarry is { } site ? current.RumourHistory.Select(h =>
+        {
+            var rumour = site.Rumours.First(r => r.Id == h.Id);
+            return new RumourView(h, rumour.Text, rumour.Subject, rumour.Grants);
+        }).ToImmutableArray() : [];
         var known = library.SelectMany(e => e.Reports).SelectMany(r => r.Log)
-            .Where(o => o.Mapped).Select(o => o.Location).Distinct().ToImmutableArray();
-        return new(new TownClock(current.Tick), applicants.ToImmutableArray(), roster.ToImmutableArray(),
+            .Where(o => o.Mapped).Select(o => o.Location).Concat(rumours.SelectMany(r => r.Grants))
+            .Distinct().ToImmutableArray();
+        var memorial = (from hire in roster
+                        where hire.Status == Whereabouts.ConfirmedDead
+                        let witness = (from entry in library.Reverse()
+                                       from indexed in entry.Reports.Select((report, index) => (report, index))
+                                       where indexed.report.Log.Any(o => o.Action == "Died" && o.Actor == hire.Person.Id)
+                                       select new ReportReference(entry.DepartureTick, indexed.index)).First()
+                        select new MemorialEntry(hire.Person.Id, hire.Person.Name, witness)).ToImmutableArray();
+        return new(new TownClock(current.Tick), applicants.ToImmutableArray(), roster,
             current.TownStock(), current.Search, library, known)
         {
             TreasurySilver = current.TreasurySilver(),
@@ -174,7 +209,9 @@ public sealed class GameSession
             LibraryBooks = current.LibraryBooks().ToImmutableArray(),
             ResearchLibrarySilver = current.ResearchLibrarySilver(),
             CommonProperty = current.Settlements().SelectMany(s => s.CommonProperty).ToImmutableArray(),
-            SearchableDepartures = current.Expeditions.Where(current.CanSearchFor).Select(e => e.Entry.DepartureTick).ToImmutableArray()
+            SearchableDepartures = current.Expeditions.Where(current.CanSearchFor).Select(e => e.Entry.DepartureTick).ToImmutableArray(),
+            Rumours = rumours,
+            Memorial = memorial
         };
     }
 
@@ -186,14 +223,23 @@ public sealed class GameSession
         var smallSiteTags = library.Where(e => e.Destination == SmallSite.Id).SelectMany(e => e.Reports)
             .SelectMany(r => r.Log).Select(o => o.BriefingTag).OfType<string>().Prepend(SmallSite.Entrance)
             .Distinct().ToImmutableArray();
-        return [new(SmallSite.Id, "Small site", ExpeditionOrder.Explore,
+        ImmutableArray<DestinationView> destinations = [new(SmallSite.Id, "Small site", ExpeditionOrder.Explore,
             Expedition.EstimateReturn(SmallSite.Id, (long)current.Tick + 1), smallSiteTags), quarry];
+        if (current.AuthoredQuarry is not { } site || !site.IsKnown(current)) return destinations;
+        var tags = library.Where(e => e.Destination == site.Id).SelectMany(e => e.Reports)
+            .SelectMany(r => r.Log).Select(o => o.BriefingTag).OfType<string>()
+            .Prepend(site.Approach.Id).Prepend(site.Mouth.Id).Distinct().ToImmutableArray();
+        return destinations.Add(new(site.Id, site.Name, ExpeditionOrder.Explore,
+            current.EstimateReturn(site.Id, (long)current.Tick + 1), tags) { SiteKnowledge = site.Knowledge(current) });
     }
 
     // Drafts belong to the caller. A preview never reserves stock, spends time or dispatches the party.
-    public PartyPreview PreviewParty(PartyDraft draft, string destination = Expedition.Quarry) =>
-        KnownDestination(state, destination) ? PartyPreparation.Preview(state, draft, destination) :
+    public PartyPreview PreviewParty(PartyDraft draft, string destination = Expedition.Quarry)
+    {
+        var current = state;
+        return current.KnowsDestination(destination) ? PartyPreparation.Preview(current, draft, destination) :
             new(null, "Unknown destination.");
+    }
 
     private static Task<CompletedWatch> BeginWatch(TownState opening) =>
         opening.Expeditions.Any(e => e.HasWatchWork(opening.Tick))
@@ -213,6 +259,7 @@ public sealed class GameSession
         return command switch
         {
             Pass => null,
+            GatherRumours => current.AuthoredQuarry != null ? null : "No town rumour pool is loaded.",
             CommitResearchPeriod => "The Wizard chooses her own research commitment.",
             StartRecruitment => null,
             FinishRecruitment => current.Search == RecruitmentPhase.Bargaining ? null : "No recruitment search is open.",
@@ -220,8 +267,7 @@ public sealed class GameSession
             FinishExpeditionPreparation => current.PreparingExpedition ? null : "Expedition preparation is not open.",
             Dispatch or SearchExpedition when current.FirstPlayable && !current.PreparingExpedition =>
                 "Open expedition preparation first.",
-            Dispatch d when !KnownDestination(current, d.Destination) ||
-                (d.Order != ExpeditionOrder.BringEveryoneBack && (d.Destination != SmallSite.Id || d.Order != ExpeditionOrder.Explore)) =>
+            Dispatch d when !current.KnowsDestination(d.Destination) || !current.SupportsOrder(d.Destination, d.Order) =>
                 "Unknown destination or orders.",
             Dispatch when current.Expeditions.Any(e => e.Main != null) => "An organised expedition is already away.",
             Dispatch d => PartyPreparation.Preview(current, d.Draft, d.Destination).Error,
@@ -234,9 +280,6 @@ public sealed class GameSession
             _ => "Unknown town action."
         };
     }
-
-    private static bool KnownDestination(TownState current, string destination) =>
-        destination == Expedition.Quarry || (current.FirstPlayable && destination == SmallSite.Id);
 
     private static string SearchDestination(TownState state, int target) =>
         state.Expeditions.First(e => e.Entry.DepartureTick == target).Entry.Destination;
@@ -267,6 +310,10 @@ public sealed class GameSession
             bool closeWatch = true;
             switch (command)
             {
+                case GatherRumours:
+                    staged = current.AuthoredQuarry!.GatherRumours(current);
+                    outcome = TownOutcome.RumoursGathered;
+                    break;
                 case StartRecruitment:
                     staged = current with { Search = RecruitmentPhase.Bargaining, SearchNumber = checked(current.SearchNumber + 1) };
                     outcome = TownOutcome.SearchStarted;

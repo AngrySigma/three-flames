@@ -43,7 +43,7 @@ public static class PartyPreparation
         var purchases = PlaytestEconomy.Available(state).Where(o => draft.SupplyIds.Contains(o.Item.Id)).ToImmutableArray();
         var supplies = state.TownStock().Concat(purchases.Select(p => p.Item)).Where(item => draft.SupplyIds.Contains(item.Id)).ToArray();
         if (supplies.Length != draft.SupplyIds.Length) return new(null, "A selected supply is unavailable.");
-        long expectedReturn = Expedition.EstimateReturn(destination, (long)state.Tick + 1);
+        long expectedReturn = state.EstimateReturn(destination, (long)state.Tick + 1);
         var extensions = state.FirstPlayable ? members.Where(m => state.Negotiations[m.Id].PaidThroughTick < expectedReturn)
             .Select(m => new ContractExtension(m.Id, PlaytestEconomy.WeeklyPay(m.Id, state.Negotiations[m.Id].Terms))).ToImmutableArray() : [];
         var preview = new PartyPreview(Pack(members, supplies), null)

@@ -14,7 +14,9 @@ namespace Tavern.Application;
 internal static class BoundaryFile
 {
     private const int Version = 20;
+    private const int AuthoredVersion = 21;
     private const string Rules = "first-playable-1", Content = "quarry-fixtures-8";
+    private const string AuthoredContent = "authored-quarry-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -23,6 +25,20 @@ internal static class BoundaryFile
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         WriteIndented = true
     };
+
+    internal static AuthoredQuarry ReadContent(string path)
+    {
+        using var stream = File.OpenRead(path);
+        try
+        {
+            var site = JsonSerializer.Deserialize<AuthoredQuarry>(stream, Options);
+            return site is { } && site.IsValid() ? site : throw new InvalidDataException("Invalid authored quarry content.");
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException("Invalid authored quarry file.", exception);
+        }
+    }
 
     internal static TownState Read(string path)
     {
@@ -59,7 +75,8 @@ internal static class BoundaryFile
         bool withdrawalV18 = save is { SaveVersion: 18, RulesVersion: "quarry-withdrawal-1", ContentVersion: Content };
         bool captureV19 = save is { SaveVersion: 19, RulesVersion: "covered-withdrawal-and-capture-1", ContentVersion: Content };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || current))
+        bool authored = save is { SaveVersion: AuthoredVersion, RulesVersion: Rules, ContentVersion: AuthoredContent };
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || current || authored))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
             !Enum.IsDefined(save.State.QuarrySword.Risk) ||
@@ -67,7 +84,8 @@ internal static class BoundaryFile
             new object?[] { save.State.QuarryLightRoute, save.State.QuarryContact, save.State.QuarryWithdrawal,
                 save.State.QuarrySurrender }.Count(course => course != null) > 1 ||
             (save.State.QuarryContact is { } contact && !Enum.IsDefined(contact.Opponents)) || save.State.Tick < 0 || save.State.Negotiations == null ||
-            save.State.SmallSite == null || save.State.TownCostsKreuzer < 0 || save.State.PurchasedSupplies.IsDefault ||
+            save.State.SmallSite == null || !ValidAuthoredContent(save.State, authored) ||
+            save.State.TownCostsKreuzer < 0 || save.State.PurchasedSupplies.IsDefault ||
             save.State.PurchasedSupplies.Distinct().Count() != save.State.PurchasedSupplies.Length ||
             save.State.PurchasedSupplies.Any(id => !PlaytestEconomy.IsMarketItem(id)) ||
             (save.State.PreparingExpedition && save.State.Search == RecruitmentPhase.Bargaining) ||
@@ -96,6 +114,26 @@ internal static class BoundaryFile
         if (save.State.HolyWater == null || !save.State.HolyWater.ValidAt(save.State))
             throw new InvalidDataException("Invalid holy-water ritual.");
         return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
+    }
+
+    private static bool ValidAuthoredContent(TownState state, bool authored)
+    {
+        if (!authored) return state.AuthoredQuarry == null && state.RumourHistory.IsDefault;
+        if (state.AuthoredQuarry is not { } site || !site.IsValid() || !state.FirstPlayable || state.RumourHistory.IsDefault)
+            return false;
+        var known = new HashSet<string>(StringComparer.Ordinal);
+        int lastTick = 0;
+        foreach (var hearing in state.RumourHistory)
+        {
+            if (hearing == null || hearing.Tick < 1 || hearing.Tick < lastTick || hearing.Tick > state.Tick) return false;
+            var rumour = site.Rumours.FirstOrDefault(r => r.Id == hearing.Id);
+            if (rumour == null || hearing.Repeat != known.Contains(hearing.Id) ||
+                hearing.SubjectExhausted != (hearing.Repeat &&
+                    site.Rumours.Where(r => r.Subject == rumour.Subject).All(r => known.Contains(r.Id)))) return false;
+            known.Add(hearing.Id);
+            lastTick = hearing.Tick;
+        }
+        return true;
     }
 
     private static bool ValidResearch(TownState state)
@@ -176,18 +214,32 @@ internal static class BoundaryFile
         var issuedSwords = new System.Collections.Generic.Dictionary<string, int>(StringComparer.Ordinal);
         var departures = new HashSet<int>();
         var active = new List<Expedition>();
+        QuarryWorld? priorQuarry = null;
         int lastDeparture = 0;
         foreach (var trip in state.Expeditions)
         {
             if (trip?.Entry is not { } entry || entry.DepartureTick <= lastDeparture || entry.DepartureTick > state.Tick ||
-                (entry.Destination != Expedition.Quarry && (!state.FirstPlayable || entry.Destination != SmallSite.Id)) ||
-                (entry.Order != ExpeditionOrder.BringEveryoneBack && (entry.Destination != SmallSite.Id || entry.Order != ExpeditionOrder.Explore)) ||
+                !state.KnowsDestination(entry.Destination) || !state.SupportsOrder(entry.Destination, entry.Order) ||
                 entry.Roster.IsDefaultOrEmpty || entry.DispatchPacking.IsDefault ||
                 entry.ExpectedReturnTick <= entry.DepartureTick || entry.ExpectedReturnTick - entry.DepartureTick > PlaytestEconomy.WeekWatches ||
                 entry.Roster.Distinct().Count() != entry.Roster.Length || entry.Roster.Any(id => id == null || !state.IsHired(id)) ||
                 entry.Reports.IsDefault || entry.Disappeared.IsDefault || trip.UsedSupplies.IsDefault ||
                 (trip.SearchTarget is int target && !departures.Contains(target)))
                 return false;
+            if (state.AuthoredQuarry is { } site && entry.Destination == site.Id)
+            {
+                if (entry.ExpectedReturnTick != site.ReturnTick(entry.DepartureTick) ||
+                    !state.RumourHistory.Any(h => h.Tick < entry.DepartureTick &&
+                        site.Rumours.Any(r => r.Id == h.Id && r.Grants.Contains(site.Mouth.Id)))) return false;
+                bool hasDelved = state.Tick > (long)entry.DepartureTick + site.Approach.OutwardWatches;
+                if (hasDelved != (trip.AuthoredDelve != null)) return false;
+                if (trip.AuthoredDelve is { } record)
+                {
+                    if (!ValidQuarryDelve(site, record, priorQuarry, state.Tick)) return false;
+                    priorQuarry = record.World;
+                }
+            }
+            else if (trip.AuthoredDelve != null) return false;
             if (!entry.DispatchPacking.IsEmpty && (entry.DispatchPacking.Any(p => p == null || p.SupplyIds.IsDefault) ||
                 !entry.DispatchPacking.Select(p => p.MemberId).SequenceEqual(entry.Roster))) return false;
             departures.Add(entry.DepartureTick);
@@ -297,6 +349,25 @@ internal static class BoundaryFile
                 member.Loot.Any(i => i.Id == member.ReadiedSwordId && i.Kind == LootKind.MagicSword && i.UsedDuringRecovery));
     }
 
+    private static bool ValidQuarryDelve(AuthoredQuarry site, QuarryDelveRecord record, QuarryWorld? prior, int tick)
+    {
+        if (record.World is not { } world || world.ClaimedPickups.IsDefault ||
+            world.ClaimedPickups.Any(id => id != site.Pay.Id && id != site.Stash.Id) ||
+            world.ClaimedPickups.Distinct().Count() != world.ClaimedPickups.Length ||
+            (world.ClaimedPickups.Contains(site.Stash.Id) && !world.StashExposed) ||
+            (world.ClaimedPickups.Contains(site.Pay.Id) && !world.BayCleared) ||
+            world.DogStamina < 0 || world.DogStamina > site.Dog.Stamina ||
+            world.DogWounds < 0 || world.DogWounds > site.Dog.Wounds ||
+            (!world.BayCleared && world.DogWounds == 0) || world.DogLastFightTick is <= 0 || world.DogLastFightTick > tick ||
+            (prior != null && ((prior.BayCleared && !world.BayCleared) || (prior.StashExposed && !world.StashExposed) ||
+                !world.ClaimedPickups.Take(prior.ClaimedPickups.Length).SequenceEqual(prior.ClaimedPickups))))
+            return false;
+        return record.Turns >= 0 && record.RemainingLight is >= 0 and <= 24 &&
+            (long)record.EncounterChecks - record.Turns is 0 or 1 && !record.MappedPassages.IsDefault &&
+            record.MappedPassages.Distinct().Count() == record.MappedPassages.Length &&
+            record.MappedPassages.All(id => site.Passages.Any(p => p.Id == id));
+    }
+
     internal static void Write(string path, TownState state)
     {
         string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -304,7 +375,9 @@ internal static class BoundaryFile
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                JsonSerializer.Serialize(stream, new Save(Version, Rules, Content, state), Options);
+                var save = state.AuthoredQuarry == null ? new Save(Version, Rules, Content, state)
+                    : new Save(AuthoredVersion, Rules, AuthoredContent, state);
+                JsonSerializer.Serialize(stream, save, Options);
                 stream.Flush(flushToDisk: true);
             }
             if (File.Exists(path)) File.Replace(temporary, path, path + ".bak");

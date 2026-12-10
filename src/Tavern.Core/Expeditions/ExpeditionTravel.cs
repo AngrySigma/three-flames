@@ -50,8 +50,9 @@ internal static class ExpeditionTravel
         TryRecoverItem tryRecover, VisitMissingExpedition visit, ref Dice dice)
     {
         bool smallSite = trip.Entry.Destination == SmallSite.Id;
-        string road = smallSite ? SmallSite.Road : "quarry-road";
-        string entrance = smallSite ? SmallSite.Entrance : "quarry-entrance";
+        var site = opening.AuthoredQuarry?.Id == trip.Entry.Destination ? opening.AuthoredQuarry : null;
+        string road = site?.Approach.Id ?? (smallSite ? SmallSite.Road : "quarry-road");
+        string entrance = site?.Mouth.Id ?? (smallSite ? SmallSite.Entrance : "quarry-entrance");
         if (group.Activity is Activity.EntranceRest or Activity.HomewardRoad)
         {
             // Pack newly tried weapons for travel. Settlement still sees the first use.
@@ -65,12 +66,13 @@ internal static class ExpeditionTravel
         switch (group.Activity)
         {
             case Activity.OutboundRoad:
-                group = group.Observe(tick, "TravelOut", road, mapped: smallSite) with { WatchesLeft = group.WatchesLeft - 1 };
+                group = group.Observe(tick, "TravelOut", road, mapped: smallSite || site != null) with { WatchesLeft = group.WatchesLeft - 1 };
                 if (group.WatchesLeft == 0)
                     group = group.Observe(tick, "ReachedEntrance", entrance, mapped: true)
                         with { Activity = Activity.Delve, WatchesLeft = 1 };
                 break;
             case Activity.Delve:
+                if (site != null) return AuthoredQuarryDelve.Resolve(site, group, opening, tick, tryRecover, ref trip, ref dice);
                 return smallSite ? SmallSite.Delve(group, opening, tick, tryRecover, ref trip, ref dice)
                     : QuarryDelve.Resolve(group, tick, opening, tryRecover, visit, side, ref trip, ref dice);
             case Activity.EntranceRest:

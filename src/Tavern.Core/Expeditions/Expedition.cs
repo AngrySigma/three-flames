@@ -102,6 +102,8 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? SearchTarget { get; init; }
     public ImmutableArray<PursuitStep> Pursuit { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public QuarryDelveRecord? AuthoredDelve { get; init; }
 
     public IEnumerable<TravelGroup> Groups() => new[] { Main, Fugitive, SecondFugitive }.OfType<TravelGroup>();
     public IEnumerable<TravelGroup> AwayGroups() => Captivity == null ? Groups() : Groups().Append(Captivity.Group);
@@ -134,9 +136,11 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
         var entry = new LibraryEntry(departure, destination, order, members.Select(m => m.Id).ToImmutableArray(), [], [])
         {
             DispatchPacking = members.Select(m => new DispatchPacking(m.Id, m.Supplies)).ToImmutableArray(),
-            PlannedReturnTick = EstimateReturn(destination, departure)
+            PlannedReturnTick = state.EstimateReturn(destination, departure)
         };
-        var main = new TravelGroup(Activity.OutboundRoad, RoadWatchesFor(destination), members, [])
+        var site = state.AuthoredQuarry;
+        var main = new TravelGroup(Activity.OutboundRoad,
+            site?.Id == destination ? site.Approach.OutwardWatches : RoadWatchesFor(destination), members, [])
             .Observe(departure, "Dispatched", "town");
         if (searchTarget is int target) main = main.Observe(departure, "DispatchedToSearch", "town", value: target);
         foreach (var member in members)

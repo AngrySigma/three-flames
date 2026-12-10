@@ -70,6 +70,7 @@ public sealed class JournalRecoveryTests : IDisposable
         await PassTo(game, 30);
         game = GameSession.Load(Save);
         Assert.Empty(game.GetView().Library.Single().Reports);
+        Assert.Empty(game.GetView().Memorial);
         Assert.Equal(Whereabouts.Disappeared, game.GetView().Roster.Single(h => h.Person.Id == "archer").Status);
         Assert.True((await game.CommitAsync(new Dispatch(30, new PartyDraft(["fighter"], [])))).Committed);
         await PassTo(game, 34);
@@ -96,6 +97,14 @@ public sealed class JournalRecoveryTests : IDisposable
             Assert.Equal(Whereabouts.ConfirmedDead, view.Roster.Single(h => h.Person.Id == "archer").Status);
             Assert.Equal(separated ? Whereabouts.Disappeared : Whereabouts.ConfirmedDead,
                 view.Roster.Single(h => h.Person.Id == "scholar").Status);
+            Assert.Equal(separated ? new[] { "archer" } : new[] { "archer", "scholar" },
+                view.Memorial.Select(m => m.AdventurerId).Order());
+            Assert.All(view.Memorial, m =>
+            {
+                var linked = view.Library.Single(e => e.DepartureTick == m.Report.DepartureTick).Reports[m.Report.ReportIndex];
+                Assert.Same(historical, linked);
+                Assert.Contains(linked.Log, o => o.Action == "Died" && o.Actor == m.AdventurerId);
+            });
 
             var finding = Assert.Single(view.Library[1].Reports);
             Assert.Contains(finding.Log, o => o.Action == "RecoveredJournal" && o.Value == 3 && o.Actor == "fighter");

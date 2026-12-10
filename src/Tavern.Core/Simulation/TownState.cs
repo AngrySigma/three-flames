@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json.Serialization;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Town;
+using SmallSiteRuntime = Tavern.Core.Expeditions.SmallSite;
 
 namespace Tavern.Core.Simulation;
 
@@ -34,6 +35,10 @@ public sealed record TownState(
     public bool PreparingExpedition { get; init; }
     public bool FirstPlayable { get; init; }
     public SmallSiteConditions SmallSite { get; init; } = new();
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AuthoredQuarry? AuthoredQuarry { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<RumourHearing> RumourHistory { get; init; }
     public int TownCostsKreuzer { get; init; }
     public ImmutableArray<string> PurchasedSupplies { get; init; } = [];
     public ImmutableArray<Expedition> Expeditions { get; init; } = [];
@@ -85,6 +90,18 @@ public sealed record TownState(
     public bool IsHired(string id) => Negotiations.TryGetValue(id, out var offer) && offer.Hired;
 
     public LibraryEntry ReportedEntry(Expedition trip) => trip.Journal?.PublishedEntry(trip, this) ?? trip.Entry;
+
+    public bool KnowsDestination(string destination) => destination == Expedition.Quarry ||
+        (FirstPlayable && destination == SmallSiteRuntime.Id) ||
+        (AuthoredQuarry is { } site && destination == site.Id && site.IsKnown(this));
+
+    public bool SupportsOrder(string destination, ExpeditionOrder order) =>
+        order == ExpeditionOrder.BringEveryoneBack ||
+        (order == ExpeditionOrder.Explore && (destination == SmallSiteRuntime.Id || destination == AuthoredQuarry?.Id));
+
+    public long EstimateReturn(string destination, long departure) =>
+        AuthoredQuarry is { } site && destination == site.Id ? site.ReturnTick(departure) :
+            Expedition.EstimateReturn(destination, departure);
 
     public bool CanSearchFor(Expedition trip)
     {

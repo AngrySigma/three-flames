@@ -164,9 +164,10 @@ internal static class QuarryDelve
         return group;
     }
 
-    internal static int CarryPace(TravelGroup group, out string? rescuer)
+    internal static int CarryPace(TravelGroup group, out string? rescuer, bool includeCoinPurses = false)
     {
         var casualty = group.Members.FirstOrDefault(m => !m.Health.Mobile);
+        int Load(Traveller member) => TravellerLoad(member, includeCoinPurses);
         var movers = group.Members.Where(m => m.Health.Mobile).OrderBy(Load).ToArray();
         rescuer = casualty == null || movers.Length == 0 ? null : movers[0].Id;
         if (movers.Length == 0) return 0;
@@ -182,12 +183,13 @@ internal static class QuarryDelve
         return PartyPreparation.FeetPerTurn(points.Max());
     }
 
-    private static int Load(Traveller m)
+    private static int TravellerLoad(Traveller m, bool includeCoinPurses)
     {
         var person = TownFixtures.FindApplicant(m.Id)!;
         var supplies = m.Supplies.Select(id => TownFixtures.Supplies.FirstOrDefault(s => s.Id == id)
             ?? (id == HolyWaterRitual.FinishedVial.Id ? HolyWaterRitual.FinishedVial : TownFixtures.RecoveredSword(id)));
-        return PartyPreparation.LoadPoints(person, supplies.Concat(m.Loot.Where(i => i.Kind == LootKind.MagicSword)
-            .Select(i => TownFixtures.RecoveredSword(i.Id))));
+        var loot = m.Loot.Where(i => i.Kind == LootKind.MagicSword || (includeCoinPurses && i.Kind == LootKind.Coins))
+            .Select(i => new Item(i.Id, i.Id, LoadKind.Ordinary));
+        return PartyPreparation.LoadPoints(person, supplies.Concat(loot));
     }
 }
