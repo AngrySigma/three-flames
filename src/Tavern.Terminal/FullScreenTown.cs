@@ -16,7 +16,7 @@ internal sealed class FullScreenTown(GameSession game)
     private enum Focus { Tabs, List, Actions }
     private enum Action
     {
-        Search, FinishSearch, OfferStandard, OfferImproved, Pass, Quit,
+        Search, FinishSearch, OfferStandard, OfferImproved, Pass, GatherRumours, Quit,
         ToggleMember, MoveLater, ChooseSupplies, ReviewDispatch, ToggleSupply, Back,
         ChooseSearchTarget, ReviewSearch, ConfirmDeparture, PrepareExpedition, FinishPreparation,
         ChooseDestination, SelectDestination
@@ -140,9 +140,11 @@ internal sealed class FullScreenTown(GameSession game)
                 : new(Action.Search, "Search for applicants · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick))),
             new(Action.Pass, "Pass · 1 watch", game.Validate(new Pass(view.Time.Tick))),
             new(Action.PrepareExpedition, view.Activity == TownActivity.ExpeditionPreparation ? "Resume preparation" : "Prepare expedition",
-                view.Activity == TownActivity.ExpeditionPreparation ? null : game.Validate(new StartExpeditionPreparation(view.Time.Tick))),
-            new(Action.Quit, "Quit")
+                view.Activity == TownActivity.ExpeditionPreparation ? null : game.Validate(new StartExpeditionPreparation(view.Time.Tick)))
         };
+        if (game.Validate(new GatherRumours(view.Time.Tick)) == null)
+            controls.Add(new(Action.GatherRumours, "Gather rumours · 1 watch"));
+        controls.Add(new(Action.Quit, "Quit"));
         return new("Town", [], details, controls);
     }
 
@@ -440,6 +442,9 @@ internal sealed class FullScreenTown(GameSession game)
             case Action.Pass:
                 await Commit(new Pass(tick));
                 break;
+            case Action.GatherRumours:
+                await Commit(new GatherRumours(tick));
+                break;
             case Action.Quit:
                 quit = true;
                 break;
@@ -505,6 +510,7 @@ internal sealed class FullScreenTown(GameSession game)
                 TownOutcome.Hired when command is Offer hire => $"{MemberName(result.View, hire.ApplicantId)} hired on {hire.Terms} terms.",
                 TownOutcome.Refused when command is Offer offer => $"{MemberName(result.View, offer.ApplicantId)} refused {offer.Terms} terms.",
                 TownOutcome.Passed => "One watch passed.",
+                TownOutcome.RumoursGathered => Program.RumourNotice(result.View),
                 TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
                 TownOutcome.PreparationFinished => "Finished without dispatching. One watch passed.",
                 TownOutcome.Dispatched => Program.DepartureNotice(command, result.View),

@@ -19,7 +19,7 @@ internal static class Program
     private static async Task<int> Main(string[] args)
     {
         bool numbered = false, playtest = false;
-        string? loadPath = null, savePath = null;
+        string? loadPath = null, savePath = null, contentPath = null;
         for (int i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -29,6 +29,9 @@ internal static class Program
                     break;
                 case "--playtest":
                     playtest = true;
+                    break;
+                case "--content" when i + 1 < args.Length:
+                    contentPath = args[++i];
                     break;
                 case "--load" when i + 1 < args.Length:
                     loadPath = args[++i];
@@ -40,7 +43,8 @@ internal static class Program
                     return Usage();
             }
         }
-        if (loadPath != null && (playtest || savePath != null)) return Usage();
+        if (loadPath != null && (playtest || savePath != null || contentPath != null) ||
+            playtest && contentPath != null) return Usage();
         if (savePath != null && File.Exists(savePath))
         {
             Console.Error.WriteLine("This save already exists. Use --load to resume it or choose a new --save path.");
@@ -50,12 +54,14 @@ internal static class Program
         GameSession game;
         try
         {
-            game = loadPath != null ? GameSession.Load(loadPath)
-                : playtest ? GameSession.New(savePath, seed: 107, firstPlayable: true) : GameSession.New(savePath);
+            if (loadPath != null) game = GameSession.Load(loadPath);
+            else if (contentPath != null) game = GameSession.NewWithContent(contentPath, savePath, seed: 4);
+            else game = playtest ? GameSession.New(savePath, seed: 107, firstPlayable: true) : GameSession.New(savePath);
         }
         catch (Exception ex) when (IsFileError(ex))
         {
             Console.Error.WriteLine(loadPath != null ? "Could not load this town. Check the file and save version."
+                : contentPath != null ? "Could not start this town. Check the content file and save path."
                 : "Could not create the town save. Check the file path and permissions.");
             return 1;
         }
@@ -70,7 +76,7 @@ internal static class Program
 
     private static int Usage()
     {
-        Console.Error.WriteLine("Usage: Tavern.Terminal [--numbered] [--load <town save> | [--playtest] [--save <new path>]]");
+        Console.Error.WriteLine("Usage: Tavern.Terminal [--numbered] [--load <town save> | [--playtest | --content <quarry file>] [--save <new path>]]");
         return 2;
     }
 
@@ -97,9 +103,13 @@ internal static class Program
             Console.WriteLine($"\nDay {view.Time.DayIndex + 1} / {view.Time.Watch} (tick {view.Time.Tick})");
             string preparation = view.Activity == TownActivity.ExpeditionPreparation ? "Resume expedition preparation" : "Prepare party";
             Console.WriteLine($"1. Inspect town\n2. Search and bargain (one watch)\n3. {preparation}\n4. Pass one watch\n5. Save town to file\n6. Load town from file\n7. Read expedition journals and receipts");
-            if (!view.SearchableDepartures.IsEmpty) Console.WriteLine("8. Search for overdue expedition");
+            bool canSearch = !view.SearchableDepartures.IsEmpty;
+            bool canGather = game.Validate(new GatherRumours(view.Time.Tick)) == null;
+            int lastChoice = canSearch ? 8 : 7;
+            if (canSearch) Console.WriteLine("8. Search for overdue expedition");
+            if (canGather) Console.WriteLine($"{++lastChoice}. Gather rumours (one watch)");
             Console.WriteLine("0. Quit");
-            var choice = ReadChoice(view.SearchableDepartures.IsEmpty ? 7 : 8);
+            var choice = ReadChoice(lastChoice);
             try
             {
                 switch (choice)
@@ -142,9 +152,12 @@ internal static class Program
                     case 7:
                         ShowJournal(Console.Out, view);
                         break;
-                    case 8:
+                    case 8 when canSearch:
                         if (await OpenPreparation(game, view) && await SearchForExpedition(game, game.GetView(), draft))
                             (draft, destinationId) = (new([], []), null);
+                        break;
+                    case 8 or 9 when canGather:
+                        await Commit(game, new GatherRumours(view.Time.Tick));
                         break;
                     default:
                         return;
@@ -374,6 +387,7 @@ internal static class Program
     {
         foreach (var destination in view.Destinations)
             output.WriteLine($"{destination.Name} · Known destination tags: {string.Join(", ", destination.KnownTags.DefaultIfEmpty("none"))}");
+        ShowRumours(output, view.Rumours);
 
         foreach (var entry in view.Library)
         {
@@ -388,6 +402,26 @@ internal static class Program
         if (!ShowLibrary(output, view)) output.WriteLine("No expedition reports yet.");
     }
 
+    private static void ShowRumours(TextWriter output, IEnumerable<RumourView> rumours)
+    {
+        foreach (var rumour in rumours)
+        {
+            string repeat = rumour.Hearing.Repeat ? " (heard before)" : "";
+            output.WriteLine($"Rumour heard at {ReportDate(rumour.Hearing.Tick)}{repeat} — {rumour.Text}");
+        }
+    }
+
+    internal static string RumourNotice(TavernView view) =>
+        view.Rumours.Any(rumour => rumour.Hearing.Tick == view.Time.Tick)
+            ? "Spent one watch gathering rumours. Read the leads in Journal."
+            : "Spent one watch gathering rumours. Nothing new was heard.";
+
+    private static string ReportDate(int tick)
+    {
+        var when = new TownClock(tick);
+        return $"tick {when.Tick} (day {when.DayIndex + 1}, {when.Watch})";
+    }
+
     internal static bool ShowLibrary(TextWriter output, TavernView view, int? deliveryTick = null)
     {
         bool shown = false;
@@ -399,9 +433,8 @@ internal static class Program
             {
                 if (deliveryTick.HasValue && report.ReturnTick != deliveryTick.Value) continue;
                 shown = true;
-                var when = new TownClock(report.ReturnTick);
                 string branch = report.SideReport ? "side account" : "main account";
-                string date = $"tick {when.Tick} (day {when.DayIndex + 1}, {when.Watch})";
+                string date = ReportDate(report.ReturnTick);
                 if (report.JournalDelivery is { } journal)
                 {
                     output.WriteLine($"Recovered journal for departure tick {entry.DepartureTick}, delivered at {date} — {branch}");
@@ -418,6 +451,7 @@ internal static class Program
                 if (!report.Missing.IsEmpty)
                     output.WriteLine($"  Missing at return — {string.Join(", ", report.Missing.Select(id => MemberLabel(view, id)))}");
                 ShowObservations(output, report, view, destination);
+                if (report.TreasureSilver > 0) output.WriteLine($"Cash to divide — {report.TreasureSilver} Sechser");
                 foreach (var award in receipt.Awards)
                 {
                     var name = view.Roster.FirstOrDefault(h => h.Person.Id == award.Id)?.Person.Name ?? award.Id;
@@ -526,6 +560,34 @@ internal static class Program
                 "LookedForCompanion" => "looked for a missing companion",
                 "WanderingScoutsPassed" => "saw the wandering scouts pass",
                 "RecoveredSmallSiteTreasure" => "recovered treasure",
+                "LitLantern" => "lit the lantern",
+                "HeardDogWarning" => "heard a dog",
+                "SawBaySigns" => "saw signs of the dog",
+                "ChoseBay" => "chose to explore the bay",
+                "ChoseRecess" => "chose to explore the recess",
+                "TurnedBack" => "turned back",
+                "ReachedRoom" => "reached another room",
+                "MappedPassage" => "mapped a passage",
+                "RestedInDungeon" => "stopped to rest",
+                "SawQuarryMouse" => "saw a quarry mouse",
+                "HeardQuarryMouse" => "heard a quarry mouse",
+                "FoundTrayEmpty" => "found the tray empty",
+                "FoundPayPouch" => "found the pay pouch",
+                "FoundExposedStash" => "found the exposed stash",
+                "FoundStashEmpty" => "found the stash empty",
+                "SawTallyScrape" => "noticed a scrape beside the tally",
+                "ExposedStash" => "uncovered the stash",
+                "SearchedTallyRecess" => "searched the tally recess",
+                "PackedCoins" => "packed the coins",
+                "DogSurprisedParty" => "was surprised by the dog",
+                "MetBayDog" => "encountered the dog in the bay",
+                "StruckBayDog" => "struck the dog",
+                "DogBroke" => "saw the dog break and flee",
+                "DogSlain" => "killed the dog",
+                "DogBite" => "was bitten by the dog",
+                "WithdrewFromBayDog" => "withdrew from the dog",
+                "DogPursuitEnded" => "escaped the dog's pursuit",
+                "FoundBayClear" => "found the bay clear",
                 "Died" => "died",
                 _ => observation.Action
             };
@@ -601,6 +663,7 @@ internal static class Program
             TownOutcome.SearchStarted => "The applicants are ready to bargain.",
             TownOutcome.SearchFinished => "Search finished. One watch passed.",
             TownOutcome.Passed => "Watch passed.",
+            TownOutcome.RumoursGathered => RumourNotice(result.View),
             TownOutcome.Refused => "Offer refused.",
             TownOutcome.Hired => "Applicant hired.",
             TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
@@ -608,6 +671,8 @@ internal static class Program
             TownOutcome.Dispatched => DepartureNotice(command, result.View),
             _ => result.Error
         });
+        if (result.Outcome == TownOutcome.RumoursGathered)
+            ShowRumours(Console.Out, result.View.Rumours.Where(rumour => rumour.Hearing.Tick == result.View.Time.Tick));
         if (!result.Arrivals.IsEmpty) ShowLibrary(Console.Out, result.View, result.View.Time.Tick);
         return result.Committed;
     }
