@@ -8,7 +8,10 @@ namespace Tavern.Core.Town;
 
 public sealed record PartyDraft(ImmutableArray<string> MemberIds, ImmutableArray<string> SupplyIds);
 public sealed record Carrier(Adventurer Member, ImmutableArray<Item> Supplies, int LoadPoints, int FeetPerTurn);
-public sealed record PreparedParty(ImmutableArray<Carrier> Formation, int FeetPerTurn);
+public sealed record PreparedParty(ImmutableArray<Carrier> Formation, int FeetPerTurn)
+{
+    public ImmutableArray<EmployerGroup> EmployerGroups { get; init; } = [];
+}
 public sealed record ResearchInterruption(string WizardId, string Subject, int WatchesLost)
 {
     public int SilverAlreadySpent { get; init; }
@@ -37,16 +40,15 @@ public static class PartyPreparation
             return new(null, "Select each town supply at most once.");
 
         var members = draft.MemberIds.Select(id => state.Progress(id).Person).OrderBy(person => person.Role).ToArray();
-        int heroes = members.Count(m => m.Role != FormationRole.Support);
-        if (heroes is < 1 or > 4 || members.Length - heroes > heroes)
-            return new(null, "Select one to four adventurers and at most one fixture hireling per adventurer.");
+        var employerError = Retainers.Organize(state, members, out var employerGroups);
+        if (employerError != null) return new(null, employerError);
         var purchases = PlaytestEconomy.Available(state).Where(o => draft.SupplyIds.Contains(o.Item.Id)).ToImmutableArray();
         var supplies = state.TownStock().Concat(purchases.Select(p => p.Item)).Where(item => draft.SupplyIds.Contains(item.Id)).ToArray();
         if (supplies.Length != draft.SupplyIds.Length) return new(null, "A selected supply is unavailable.");
         long expectedReturn = state.EstimateReturn(destination, (long)state.Tick + 1);
         var extensions = state.FirstPlayable ? members.Where(m => state.Negotiations[m.Id].PaidThroughTick < expectedReturn)
             .Select(m => new ContractExtension(m.Id, PlaytestEconomy.WeeklyPay(m.Id, state.Negotiations[m.Id].Terms))).ToImmutableArray() : [];
-        var preview = new PartyPreview(Pack(members, supplies), null)
+        var preview = new PartyPreview(Pack(members, supplies) with { EmployerGroups = employerGroups }, null)
         {
             ExpectedReturnTick = expectedReturn,
             Purchases = purchases,

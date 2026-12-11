@@ -41,6 +41,8 @@ public sealed class AuthoredQuarryTests : IDisposable
         Assert.Contains("thuins-quarry-approach", opening.View.KnownLocations);
         Assert.False(learned.ReportedClearBay);
         Assert.False(learned.ReportedExposedStash);
+        Assert.Empty(learned.PublishedTags);
+        Assert.Empty(learned.SurveyedPassages);
 
         await Hire(game);
         await Commit(game, new StartExpeditionPreparation(2));
@@ -55,6 +57,8 @@ public sealed class AuthoredQuarryTests : IDisposable
             await PassTo(replay, 5);
             Assert.Empty(replay.GetView().Library[0].Reports);
             Assert.Empty(Knowledge(replay).MappedPassages);
+            Assert.Empty(Knowledge(replay).PublishedTags);
+            Assert.Empty(Knowledge(replay).SurveyedPassages);
             Assert.False(Knowledge(replay).ReportedExposedStash);
             var firstDelve = replay.GetDeveloperQuarryDelve(3)!;
             Assert.Equal((10, 14, 11), (firstDelve.Turns, firstDelve.RemainingLight, firstDelve.EncounterChecks));
@@ -78,6 +82,10 @@ public sealed class AuthoredQuarryTests : IDisposable
             Assert.Equal("thuins-haulers-pay", Assert.Single(published.ReportedCoinPickups));
             Assert.Equal(3, published.MappedPassages.Length);
             Assert.Contains("thuins-fork-bay", published.MappedPassages);
+            Assert.Contains(new PublishedSiteTag("thuins-bay-dog", "Feral dog", SiteTagKind.Creature, "thuins-loading-bay"), published.PublishedTags);
+            Assert.Contains(published.PublishedTags, tag => tag is { Id: "thuins-loading-bay", Kind: SiteTagKind.Room });
+            Assert.Contains(published.PublishedTags, tag => tag is { Id: "thuins-tally-stash", Kind: SiteTagKind.Feature });
+            Assert.Contains(new SurveyedPassage("thuins-fork-bay", "thuins-cart-fork", "thuins-loading-bay"), published.SurveyedPassages);
         }
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(Copy));
 

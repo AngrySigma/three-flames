@@ -48,7 +48,10 @@ public sealed record Observation(int Tick, string Action, string Location, strin
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? BriefingTag { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WitnessedEquipment? Equipment { get; init; }
 }
+public sealed record WitnessedEquipment(ImmutableArray<string> CarriedIds, bool ShieldReadied, string? ReadiedSwordId);
 public sealed record ExpeditionDecision(int Tick, string Context, string? Actor, WeightedDecision Selection)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -75,6 +78,7 @@ public sealed record LibraryEntry(int DepartureTick, string Destination, Expedit
     [JsonIgnore]
     public long ExpectedReturnTick => PlannedReturnTick ?? Expedition.EstimateReturn(Destination, DepartureTick);
     public ImmutableArray<DispatchPacking> DispatchPacking { get; init; } = [];
+    public ImmutableArray<EmployerGroup> EmployerGroups { get; init; } = [];
 }
 
 public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableArray<Traveller> Members,
@@ -86,6 +90,17 @@ public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableAr
     internal TravelGroup Observe(int tick, string action, string location, string? actor = null, bool mapped = false,
         string? subject = null, int? value = null, string? briefingTag = null) =>
         this with { Log = Log.Add(new Observation(tick, action, location, actor, mapped, subject, value) { BriefingTag = briefingTag }) };
+
+    internal TravelGroup ObserveDeath(int tick, string location, Traveller casualty) =>
+        this with
+        {
+            Log = Log.Add(new Observation(tick, "Died", location, casualty.Id)
+            {
+                Equipment = new(casualty.Supplies.AddRange(casualty.Loot.Select(i => i.Id)), casualty.ShieldReadied,
+                    casualty.ReadiedSwordId)
+            }),
+            Members = Members.Remove(casualty)
+        };
 }
 
 public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGroup? Fugitive,
@@ -136,6 +151,7 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
         var entry = new LibraryEntry(departure, destination, order, members.Select(m => m.Id).ToImmutableArray(), [], [])
         {
             DispatchPacking = members.Select(m => new DispatchPacking(m.Id, m.Supplies)).ToImmutableArray(),
+            EmployerGroups = party.EmployerGroups,
             PlannedReturnTick = state.EstimateReturn(destination, departure)
         };
         var site = state.AuthoredQuarry;

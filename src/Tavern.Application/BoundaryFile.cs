@@ -13,9 +13,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 20;
-    private const int AuthoredVersion = 21;
-    private const string Rules = "first-playable-1", Content = "quarry-fixtures-8";
+    private const int Version = 22;
+    private const string Rules = "town-visits-1", Content = "quarry-fixtures-8";
     private const string AuthoredContent = "authored-quarry-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
@@ -74,9 +73,10 @@ internal static class BoundaryFile
         bool combatV17 = save is { SaveVersion: 17, RulesVersion: "quarry-combat-1", ContentVersion: Content };
         bool withdrawalV18 = save is { SaveVersion: 18, RulesVersion: "quarry-withdrawal-1", ContentVersion: Content };
         bool captureV19 = save is { SaveVersion: 19, RulesVersion: "covered-withdrawal-and-capture-1", ContentVersion: Content };
-        bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content };
-        bool authored = save is { SaveVersion: AuthoredVersion, RulesVersion: Rules, ContentVersion: AuthoredContent };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || current || authored))
+        bool firstPlayableV20 = save is { SaveVersion: 20, RulesVersion: "first-playable-1", ContentVersion: Content };
+        bool authoredV21 = save is { SaveVersion: 21, RulesVersion: "first-playable-1", ContentVersion: AuthoredContent };
+        bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content or AuthoredContent };
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
             !Enum.IsDefined(save.State.QuarrySword.Risk) ||
@@ -84,11 +84,13 @@ internal static class BoundaryFile
             new object?[] { save.State.QuarryLightRoute, save.State.QuarryContact, save.State.QuarryWithdrawal,
                 save.State.QuarrySurrender }.Count(course => course != null) > 1 ||
             (save.State.QuarryContact is { } contact && !Enum.IsDefined(contact.Opponents)) || save.State.Tick < 0 || save.State.Negotiations == null ||
-            save.State.SmallSite == null || !ValidAuthoredContent(save.State, authored) ||
+            save.State.SmallSite == null || !ValidAuthoredContent(save.State, save.ContentVersion == AuthoredContent) ||
             save.State.TownCostsKreuzer < 0 || save.State.PurchasedSupplies.IsDefault ||
             save.State.PurchasedSupplies.Distinct().Count() != save.State.PurchasedSupplies.Length ||
             save.State.PurchasedSupplies.Any(id => !PlaytestEconomy.IsMarketItem(id)) ||
             (save.State.PreparingExpedition && save.State.Search == RecruitmentPhase.Bargaining) ||
+            (save.State.ActiveTownVisit != null && (!current || CitySite.Find(save.State.ActiveTownVisit) is not { WatchCost: 1 } ||
+                save.State.PreparingExpedition || save.State.Search == RecruitmentPhase.Bargaining)) ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
                 (save.State.FirstPlayable && pair.Value.Hired != (pair.Value.PaidThroughTick is > 0)) ||
@@ -97,6 +99,7 @@ internal static class BoundaryFile
             throw new InvalidDataException("Invalid town state.");
         // Earlier towns receive the fixture at load, with no backdated castings.
         if (save.SaveVersion < 13) save = save with { State = save.State with { HolyWater = new(new()) } };
+        if (!ValidRetainerAssignments(save.State)) throw new InvalidDataException("Invalid retainer assignment.");
         if (legacy)
         {
             // Existing hires, private rolls and the already-spent watches survive.
@@ -114,6 +117,40 @@ internal static class BoundaryFile
         if (save.State.HolyWater == null || !save.State.HolyWater.ValidAt(save.State))
             throw new InvalidDataException("Invalid holy-water ritual.");
         return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
+    }
+
+    private static bool ValidRetainerAssignments(TownState state)
+    {
+        var retainers = new HashSet<string>(StringComparer.Ordinal);
+        return !state.RetainerAssignments.IsDefault && state.RetainerAssignments.All(a => a != null &&
+            TownFixtures.FindApplicant(a.RetainerId) is { Role: FormationRole.Support } &&
+            state.IsHired(a.RetainerId) && retainers.Add(a.RetainerId) &&
+            TownFixtures.FindApplicant(a.EmployerId) is { Role: not FormationRole.Support } && state.IsHired(a.EmployerId));
+    }
+
+    private static bool ValidEmployerGroups(LibraryEntry entry)
+    {
+        if (entry.EmployerGroups.IsDefault) return false;
+        if (entry.EmployerGroups.IsEmpty) return true; // Departures saved before employer groups have no receipt.
+        var employerIds = new HashSet<string>(StringComparer.Ordinal);
+        var retainerIds = new HashSet<string>(StringComparer.Ordinal);
+        return entry.EmployerGroups.All(group => group != null && !group.RetainerIds.IsDefault &&
+            TownFixtures.FindApplicant(group.EmployerId) is { Role: not FormationRole.Support } employer &&
+            employerIds.Add(group.EmployerId) && group.Allowance == Retainers.Allowance(employer) &&
+            group.RetainerIds.Length <= group.Allowance && group.RetainerIds.All(id =>
+                TownFixtures.FindApplicant(id) is { Role: FormationRole.Support } && retainerIds.Add(id))) &&
+            employerIds.Concat(retainerIds).ToHashSet(StringComparer.Ordinal).SetEquals(entry.Roster);
+    }
+
+    private static bool ValidObservation(Observation? observation, LibraryEntry entry)
+    {
+        if (observation == null) return false;
+        if (observation.Equipment is not { } equipment) return true;
+        return observation.Action == "Died" && observation.Actor != null && entry.Roster.Contains(observation.Actor) &&
+            !equipment.CarriedIds.IsDefault && equipment.CarriedIds.All(id => !string.IsNullOrWhiteSpace(id)) &&
+            equipment.CarriedIds.Distinct(StringComparer.Ordinal).Count() == equipment.CarriedIds.Length &&
+            (!equipment.ShieldReadied || equipment.CarriedIds.Contains(TownFixtures.Shield.Id)) &&
+            (equipment.ReadiedSwordId == null || equipment.CarriedIds.Contains(equipment.ReadiedSwordId));
     }
 
     private static bool ValidAuthoredContent(TownState state, bool authored)
@@ -220,7 +257,7 @@ internal static class BoundaryFile
         {
             if (trip?.Entry is not { } entry || entry.DepartureTick <= lastDeparture || entry.DepartureTick > state.Tick ||
                 !state.KnowsDestination(entry.Destination) || !state.SupportsOrder(entry.Destination, entry.Order) ||
-                entry.Roster.IsDefaultOrEmpty || entry.DispatchPacking.IsDefault ||
+                entry.Roster.IsDefaultOrEmpty || entry.DispatchPacking.IsDefault || !ValidEmployerGroups(entry) ||
                 entry.ExpectedReturnTick <= entry.DepartureTick || entry.ExpectedReturnTick - entry.DepartureTick > PlaytestEconomy.WeekWatches ||
                 entry.Roster.Distinct().Count() != entry.Roster.Length || entry.Roster.Any(id => id == null || !state.IsHired(id)) ||
                 entry.Reports.IsDefault || entry.Disappeared.IsDefault || trip.UsedSupplies.IsDefault ||
@@ -246,7 +283,7 @@ internal static class BoundaryFile
             if (trip.MissingJournals.IsDefault || trip.MissingJournals.Any(id => !journals.Contains(id) || !recoveredItems.Add(id)) ||
                 (!trip.MissingJournals.IsEmpty && trip.AwayGroups().Any())) return false;
             if (trip.Journal is { } journal &&
-                (journal.Log.IsDefaultOrEmpty || journal.Log.Any(o => o == null || o.Tick < entry.DepartureTick || o.Tick > state.Tick) ||
+                (journal.Log.IsDefaultOrEmpty || journal.Log.Any(o => !ValidObservation(o, entry) || o.Tick < entry.DepartureTick || o.Tick > state.Tick) ||
                  journal.Log[^1] is not { Action: "Died" or "Captured", Actor: { } bearer, Location.Length: > 0 } ||
                  (journal.IsCapture && (state.QuarrySurrender == null || journal.Log[^1].Location != QuarrySurrender.Site)) ||
                  !entry.Roster.Contains(bearer) || entry.Reports.Length != 0 ||
@@ -287,7 +324,7 @@ internal static class BoundaryFile
                     group.Victories.IsDefault || group.Victories.Any(v => v == null || string.IsNullOrEmpty(v.FightId) ||
                         v.ParticipantIds.IsDefaultOrEmpty || v.ParticipantIds.Any(id => !entry.Roster.Contains(id)) ||
                         v.EffectiveHitDice.IsDefaultOrEmpty || v.EffectiveHitDice.Any(hd => hd < 0)) ||
-                    group.Log.Any(o => o == null) || (group.Activity != Activity.Stranded && group.WatchesLeft <= 0))
+                    group.Log.Any(o => !ValidObservation(o, entry)) || (group.Activity != Activity.Stranded && group.WatchesLeft <= 0))
                     return false;
                 foreach (var member in group.Members)
                     if (!ValidMember(member) || !entry.Roster.Contains(member.Id) || !ids.Add(member.Id) ||
@@ -295,7 +332,8 @@ internal static class BoundaryFile
             }
             foreach (var report in entry.Reports)
             {
-                if (report == null || report.JournalDelivery != null || report.Log.IsDefault || report.Log.Any(o => o == null) || report.Missing.IsDefault ||
+                if (report == null || report.JournalDelivery != null || report.Log.IsDefault ||
+                    report.Log.Any(o => !ValidObservation(o, entry)) || report.Missing.IsDefault ||
                     report.ReturnTick < entry.DepartureTick || report.ReturnTick > state.Tick || report.Returned.IsDefaultOrEmpty ||
                     report.Returned.Any(m => !ValidMember(m) || !entry.Roster.Contains(m.Id)) ||
                     report.Settlement is not { } settlement || settlement.Awards.IsDefault || settlement.CommonProperty.IsDefault ||
@@ -375,8 +413,7 @@ internal static class BoundaryFile
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                var save = state.AuthoredQuarry == null ? new Save(Version, Rules, Content, state)
-                    : new Save(AuthoredVersion, Rules, AuthoredContent, state);
+                var save = new Save(Version, Rules, state.AuthoredQuarry == null ? Content : AuthoredContent, state);
                 JsonSerializer.Serialize(stream, save, Options);
                 stream.Flush(flushToDisk: true);
             }

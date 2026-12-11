@@ -333,8 +333,7 @@ internal sealed class AuthoredQuarryDelve
         Observe("DogBite", target.Id, subject: site.Dog.Id, value: wounds);
         if (wounds <= -4)
         {
-            Observe("Died", target.Id);
-            group = group with { Members = group.Members.Remove(target) };
+            group = group.ObserveDeath(tick, location, target);
             trip = trip with { UsedSupplies = trip.UsedSupplies.AddRange(target.Supplies) };
             return;
         }

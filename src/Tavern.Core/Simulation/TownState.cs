@@ -33,6 +33,9 @@ public sealed record TownState(
     public int SearchNumber { get; init; }
     public RecruitmentPhase Search { get; init; }
     public bool PreparingExpedition { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ActiveTownVisit { get; init; }
+    public ImmutableArray<RetainerAssignment> RetainerAssignments { get; init; } = [];
     public bool FirstPlayable { get; init; }
     public SmallSiteConditions SmallSite { get; init; } = new();
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

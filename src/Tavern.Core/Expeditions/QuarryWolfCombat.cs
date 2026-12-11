@@ -37,7 +37,7 @@ internal static class QuarryWolfCombat
             }
             foreach (var casualty in group.Members.Where(m => m.Health.Wounds <= -4))
             {
-                group = group.Observe(tick, "Died", Fork, casualty.Id) with { Members = group.Members.Remove(casualty) };
+                group = group.ObserveDeath(tick, Fork, casualty);
                 trip = trip with { UsedSupplies = trip.UsedSupplies.AddRange(casualty.Supplies) };
             }
 

@@ -15,10 +15,23 @@ public sealed record Item(string Id, string Name, LoadKind Load)
 {
     public MeleeWeapon MeleeWeapon { get; init; }
 }
-public sealed record Adventurer(string Id, string Name, string Class, int Level, int StrengthModifier,
+public sealed record Adventurer(string Id, string Name, string Class, int Level, AbilityScores Abilities,
     FormationRole Role, ImmutableArray<Item> Equipped)
 {
-    public int IntelligenceModifier { get; init; }
+    public int StrengthModifier => AbilityScores.Modifier(Abilities.Strength);
+    public int IntelligenceModifier => AbilityScores.Modifier(Abilities.Intelligence);
+    public int WillpowerModifier => AbilityScores.Modifier(Abilities.Willpower);
+    public int LeadershipModifier => AbilityScores.Modifier(Abilities.Leadership);
+    public SavingThrows BaseSavingThrows => SavingThrows.Base(Class, Level);
+    // Magic and Device usually describe magical effects. Other categories
+    // can also be magical, such as a spell resolved against Paralyse.
+    public SavingThrows SavingThrows => BaseSavingThrows.WithModifiers(WillpowerModifier, IntelligenceModifier);
+    public SavingThrows SavingThrowsAgainst(bool magical)
+    {
+        int modifier = magical ? IntelligenceModifier : WillpowerModifier;
+        return BaseSavingThrows.WithModifiers(modifier, modifier);
+    }
+
     public ImmutableArray<string> Spellbook { get; init; } = [];
     public ImmutableSortedDictionary<SpecialistSkill, int> SkillIncreases { get; init; } =
         ImmutableSortedDictionary<SpecialistSkill, int>.Empty;
@@ -30,16 +43,16 @@ public static class TownFixtures
 {
     public static ImmutableArray<Adventurer> Applicants { get; } =
     [
-        new("fighter", "Fighter applicant", "Fighter", 1, -1, FormationRole.Melee,
+        new("fighter", "Fighter applicant", "Fighter", 1, new(8, 10, 12, 14, 11, 10), FormationRole.Melee,
             [new("sword", "Sword", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Sword }, new("harness", "Three-quarter harness", LoadKind.HeavyArmour)]),
-        new("archer", "Archer applicant", "Fighter", 1, 1, FormationRole.Ranged,
+        new("archer", "Archer applicant", "Fighter", 1, new(13, 12, 10, 15, 10, 11), FormationRole.Ranged,
             [new("bow", "Longbow", LoadKind.Oversized)]),
-        new("scholar", "Scholar applicant", "Magic-User", 1, 0, FormationRole.MagicUser,
-            [new("book", "Spellbook", LoadKind.Ordinary)]) { IntelligenceModifier = 1 },
-        new("linkboy", "Linkboy applicant", "Linkboy", 0, 0, FormationRole.Support, []),
-        new("specialist", "Specialist applicant", "Specialist", 1, 0, FormationRole.Ranged,
+        new("scholar", "Scholar applicant", "Magic-User", 1, new(10, 14, 12, 9, 10, 11), FormationRole.MagicUser,
+            [new("book", "Spellbook", LoadKind.Ordinary)]),
+        new("linkboy", "Linkboy applicant", "Linkboy", 0, new(9, 10, 9, 12, 10, 9), FormationRole.Support, []),
+        new("specialist", "Specialist applicant", "Specialist", 1, new(11, 12, 10, 14, 10, 12), FormationRole.Ranged,
             [new("sling", "Sling", LoadKind.Ordinary)]),
-        new("cleric", "Cleric applicant", "Cleric", 1, 0, FormationRole.Melee,
+        new("cleric", "Cleric applicant", "Cleric", 1, new(11, 10, 14, 9, 12, 13), FormationRole.Melee,
             [new("mace", "Mace", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Mace }])
     ];
 

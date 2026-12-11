@@ -20,8 +20,15 @@ public sealed record QuarryWandering(string Id, int Faces, int Trigger);
 public sealed record OpeningRumour(string Id, string Text, string Subject, int Weight, int RepeatWeight,
     ImmutableArray<string> Grants);
 public sealed record RumourHearing(int Tick, string Id, bool Repeat, bool SubjectExhausted);
+public enum SiteTagKind { Creature, Room, Feature }
+public sealed record PublishedSiteTag(string Id, string Name, SiteTagKind Kind, string LocationId);
+public sealed record SurveyedPassage(string Id, string From, string To);
 public sealed record QuarrySiteKnowledge(MapAnchor Mouth, AuthoredApproach Approach, ImmutableArray<string> MappedPassages,
-    bool ReportedClearBay, bool ReportedExposedStash, ImmutableArray<string> ReportedCoinPickups);
+    bool ReportedClearBay, bool ReportedExposedStash, ImmutableArray<string> ReportedCoinPickups)
+{
+    public ImmutableArray<PublishedSiteTag> PublishedTags { get; init; } = [];
+    public ImmutableArray<SurveyedPassage> SurveyedPassages { get; init; } = [];
+}
 
 /// <summary>Version 1 binds authored references to the four-room quarry course.</summary>
 public sealed record AuthoredQuarry(int SchemaVersion, string Id, string Name, MapAnchor Anchor,
@@ -71,12 +78,39 @@ public sealed record AuthoredQuarry(int SchemaVersion, string Id, string Name, M
     {
         var observations = town.Expeditions.Where(e => e.Entry.Destination == Id)
             .Select(town.ReportedEntry).SelectMany(e => e.Reports).SelectMany(r => r.Log).ToArray();
-        return new(Anchor, Approach, observations.Where(o => o is { Action: "MappedPassage", Mapped: true })
-            .Select(o => o.Subject!).Distinct(StringComparer.Ordinal).ToImmutableArray(),
+        var mapped = observations.Where(o => o is { Action: "MappedPassage", Mapped: true })
+            .Select(o => o.Subject!).Distinct(StringComparer.Ordinal).ToImmutableArray();
+        var surveyed = mapped.Join(Passages, id => id, passage => passage.Id,
+            (id, passage) => new SurveyedPassage(id, passage.From, passage.To)).ToImmutableArray();
+        return new(Anchor, Approach, mapped,
             observations.Any(o => (o.Action is "DogSlain" or "DogBroke" or "FoundBayClear") && o.Subject == Dog.Id),
             observations.Any(o => (o.Action is "ExposedStash" or "FoundExposedStash") && o.Subject == Stash.Id),
             observations.Where(o => o is { Action: "PackedCoins", Subject: { } id } && (id == Pay.Id || id == Stash.Id))
-                .Select(o => o.Subject!).Distinct(StringComparer.Ordinal).ToImmutableArray());
+                .Select(o => o.Subject!).Distinct(StringComparer.Ordinal).ToImmutableArray())
+        {
+            PublishedTags = PublishedTags(observations, surveyed),
+            SurveyedPassages = surveyed
+        };
+    }
+
+    private ImmutableArray<PublishedSiteTag> PublishedTags(Observation[] observations, ImmutableArray<SurveyedPassage> surveyed)
+    {
+        var rooms = surveyed.SelectMany(p => new[] { p.From, p.To }).ToHashSet(StringComparer.Ordinal);
+        if (observations.Any(o => o is { Action: "ReachedEntrance", Mapped: true } && o.Location == Mouth.Id))
+            rooms.Add(Mouth.Id);
+        var tags = ImmutableArray.CreateBuilder<PublishedSiteTag>();
+        foreach (var room in new[] { Mouth, Fork, Recess, Bay }.Where(r => rooms.Contains(r.Id)))
+            tags.Add(new(room.Id, room.Name, SiteTagKind.Room, room.Id));
+
+        if (observations.Any(o => o.Subject == Dog.Id && o.Action is "MetBayDog" or "DogSurprisedParty"))
+            tags.Add(new(Dog.Id, "Feral dog", SiteTagKind.Creature, Bay.Id));
+        var mouse = observations.FirstOrDefault(o => o.Subject == Wandering.Id && o.Action is "SawQuarryMouse" or "HeardQuarryMouse");
+        if (mouse != null) tags.Add(new(Wandering.Id, "Quarry mouse", SiteTagKind.Creature, mouse.Location));
+        if (observations.Any(o => o.Subject == Pay.Id && o.Action is "FoundPayPouch" or "FoundTrayEmpty"))
+            tags.Add(new(Pay.Id, "Loading tray", SiteTagKind.Feature, Bay.Id));
+        if (observations.Any(o => o.Subject == Stash.Id && o.Action is "ExposedStash" or "FoundExposedStash"))
+            tags.Add(new(Stash.Id, "Tally stash", SiteTagKind.Feature, Recess.Id));
+        return tags.ToImmutable();
     }
 
     public long ReturnTick(long departure) => departure + Approach.OutwardWatches + 1 + Approach.HomewardWatches;

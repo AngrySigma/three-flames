@@ -26,12 +26,15 @@ public sealed class JournalRecoveryTests : IDisposable
     {
         const int departure = 3;
         ImmutableArray<string> roster = ["archer", "scholar"];
-        var bearer = new Traveller("archer", new Condition(1, 7, 3, 3, true), []);
+        var bearer = new Traveller("archer", new Condition(1, 7, 3, 3, true), ["rope", "shield"]) { ShieldReadied = true };
         var group = new TravelGroup(stranded ? Activity.Stranded : Activity.Delve, 1, [bearer],
             separated ? [Victory] : [Victory, OtherDeath])
             { Victories = [new("lost-wolves", roster, [1, 1, 1, 1])] };
         var other = new TravelGroup(Activity.Stranded, 0, [], [Victory, OtherDeath]);
-        var entry = new LibraryEntry(departure, Expedition.Quarry, ExpeditionOrder.BringEveryoneBack, roster, [], []);
+        var entry = new LibraryEntry(departure, Expedition.Quarry, ExpeditionOrder.BringEveryoneBack, roster, [], [])
+        {
+            DispatchPacking = [new("archer", ["rope", "shield"]), new("scholar", [])]
+        };
         var trip = new Expedition(entry, separated ? other : group, separated ? group : null, 0, []);
         // Reproduce the ordinary victorious seed-16 solo course at departure tick 31.
         const ulong stream = 0xD1B54A32D192ED03UL;
@@ -75,6 +78,7 @@ public sealed class JournalRecoveryTests : IDisposable
         Assert.True((await game.CommitAsync(new Dispatch(30, new PartyDraft(["fighter"], [])))).Committed);
         await PassTo(game, 34);
         Assert.All(game.GetView().Library, e => Assert.Empty(e.Reports));
+        Assert.Empty(game.GetView().Memorial);
         Assert.DoesNotContain("old-gallery", game.GetView().KnownLocations);
 
         string copy = Path.Combine(directory.FullName, "carried.json");
@@ -82,6 +86,7 @@ public sealed class JournalRecoveryTests : IDisposable
         foreach (var branch in new[] { game, GameSession.Load(copy) })
         {
             await PassTo(branch, 35);
+            Assert.Empty(branch.GetView().Memorial);
             var arrival = await branch.CommitAsync(new Pass(35));
             Assert.Equal(31, Assert.Single(arrival.Arrivals).DepartureTick);
             var view = arrival.View;
@@ -105,6 +110,16 @@ public sealed class JournalRecoveryTests : IDisposable
                 Assert.Same(historical, linked);
                 Assert.Contains(linked.Log, o => o.Action == "Died" && o.Actor == m.AdventurerId);
             });
+            var archer = Assert.Single(view.Memorial, m => m.AdventurerId == "archer");
+            Assert.Equal(new ReportReference(3, 0), archer.Report);
+            Assert.Equal(13, archer.Person.Abilities.Strength);
+            Assert.Equal(14, archer.Person.SavingThrows.Paralyse);
+            Assert.True(archer.Equipment.RecordedAtDeath);
+            Assert.Contains(archer.Equipment.Equipped, i => i.Id == "shield");
+            Assert.Contains(archer.Equipment.Equipped, i => i.Name.Contains("bow", StringComparison.OrdinalIgnoreCase));
+            Assert.Equal("rope", Assert.Single(archer.Equipment.Carried).Id);
+            if (!separated)
+                Assert.False(view.Memorial.Single(m => m.AdventurerId == "scholar").Equipment.RecordedAtDeath);
 
             var finding = Assert.Single(view.Library[1].Reports);
             Assert.Contains(finding.Log, o => o.Action == "RecoveredJournal" && o.Value == 3 && o.Actor == "fighter");
