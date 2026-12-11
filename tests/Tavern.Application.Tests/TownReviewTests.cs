@@ -50,6 +50,8 @@ public sealed class TownReviewTests : IDisposable
     [Theory]
     [InlineData(20, "quarry-fixtures-8", false)]
     [InlineData(21, "authored-quarry-1", true)]
+    [InlineData(22, "quarry-fixtures-8", false)]
+    [InlineData(22, "authored-quarry-1", true)]
     public void LoadsPriorSaveEnvelopesWithoutTheNewTownFields(int version, string content, bool authored)
     {
         if (authored)
@@ -58,7 +60,7 @@ public sealed class TownReviewTests : IDisposable
             GameSession.New(Save);
         var previous = JsonNode.Parse(File.ReadAllText(Save))!;
         previous["save_version"] = version;
-        previous["rules_version"] = "first-playable-1";
+        previous["rules_version"] = version == 22 ? "town-visits-1" : "first-playable-1";
         previous["content_version"] = content;
         previous["state"]!.AsObject().Remove("active_town_visit");
         previous["state"]!.AsObject().Remove("retainer_assignments");

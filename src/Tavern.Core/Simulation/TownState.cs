@@ -42,7 +42,7 @@ public sealed record TownState(
     public AuthoredQuarry? AuthoredQuarry { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<RumourHearing> RumourHistory { get; init; }
-    public int TownCostsKreuzer { get; init; }
+    public long TownCostsKreuzer { get; init; }
     public ImmutableArray<string> PurchasedSupplies { get; init; } = [];
     public ImmutableArray<Expedition> Expeditions { get; init; } = [];
     public ImmutableSortedDictionary<string, long> WagesPaid { get; init; } =
@@ -143,7 +143,8 @@ public sealed record TownState(
             e.AwayGroups().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
         var swords = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
             .Select(i => TownFixtures.RecoveredSword(i.Id));
-        var stock = FirstPlayable ? TownFixtures.Supplies.Where(s => PurchasedSupplies.Contains(s.Id)).ToImmutableArray()
+        var stock = FirstPlayable ? TownFixtures.Supplies.SelectMany(item => PurchasedSupplies
+            .Where(id => PlaytestEconomy.SupplyKind(id) == item.Id).Select(id => PlaytestEconomy.FindSupply(id)!)).ToImmutableArray()
             : TownFixtures.Supplies;
         if (HolyWater?.VialBlessedTick != null) stock = stock.Add(HolyWaterRitual.FinishedVial);
         return stock.Concat(swords).Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();

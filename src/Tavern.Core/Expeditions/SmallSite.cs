@@ -20,13 +20,14 @@ public static class SmallSite
     internal static TravelGroup Delve(TravelGroup group, TownState town, int tick, TryRecoverItem tryRecover,
         ref Expedition trip, ref Dice dice)
     {
-        bool lit = group.Members.Any(m => m.Supplies.Contains("torch") || m.Supplies.Contains("lantern"));
+        string? torch = group.FindSupply("torch");
+        bool lit = torch != null || group.FindSupply("lantern") != null;
         group = group.Observe(tick, "Entered", Entrance, mapped: lit);
         if (!lit) return Home(group.Observe(tick, "TurnedBackInDarkness", Entrance), tick);
-        if (group.Members.Any(m => m.Supplies.Contains("torch")))
+        if (torch != null)
         {
-            group = ExpeditionTravel.UseSupply(group, "torch", tick, Entrance);
-            trip = trip with { UsedSupplies = trip.UsedSupplies.Add("torch") };
+            group = ExpeditionTravel.UseSupply(group, torch, tick, Entrance);
+            trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
         }
 
         group = group.Observe(tick, "ReachedFork", Fork, mapped: true);

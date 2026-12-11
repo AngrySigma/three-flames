@@ -2,6 +2,7 @@ using System;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Town;
@@ -14,6 +15,8 @@ public enum MeleeWeapon { None, Dagger, Sword, Mace }
 public sealed record Item(string Id, string Name, LoadKind Load)
 {
     public MeleeWeapon MeleeWeapon { get; init; }
+    [JsonIgnore]
+    public string SupplyId => PlaytestEconomy.SupplyKind(Id);
 }
 public sealed record Adventurer(string Id, string Name, string Class, int Level, AbilityScores Abilities,
     FormationRole Role, ImmutableArray<Item> Equipped)

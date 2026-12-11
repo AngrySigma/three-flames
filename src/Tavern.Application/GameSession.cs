@@ -22,7 +22,10 @@ public sealed record StartTownVisit(int ExpectedTick, string SiteId) : TownComma
 public sealed record FinishTownVisit(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record AssignRetainer(int ExpectedTick, string RetainerId, string EmployerId) : TownCommand(ExpectedTick);
 public sealed record Dispatch(int ExpectedTick, PartyDraft Draft, string Destination = Expedition.Quarry,
-    ExpeditionOrder Order = ExpeditionOrder.BringEveryoneBack) : TownCommand(ExpectedTick);
+    ExpeditionOrder Order = ExpeditionOrder.BringEveryoneBack) : TownCommand(ExpectedTick)
+{
+    public ExpeditionBriefing? Briefing { get; init; }
+}
 public sealed record SearchExpedition(int ExpectedTick, int DepartureTick, PartyDraft Draft) : TownCommand(ExpectedTick);
 public sealed record Offer(int ExpectedTick, string ApplicantId, OfferTerms Terms) : TownCommand(ExpectedTick)
 {
@@ -39,6 +42,7 @@ public sealed record DestinationView(string Id, string Name, ExpeditionOrder Def
     ImmutableArray<string> KnownTags)
 {
     public QuarrySiteKnowledge? SiteKnowledge { get; init; }
+    public BriefingOptions Briefings { get; init; } = BriefingOptions.Empty;
 }
 public sealed record RumourView(RumourHearing Hearing, string Text, string Subject, ImmutableArray<string> Grants);
 public sealed record ReportReference(int DepartureTick, int ReportIndex);
@@ -59,6 +63,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     ImmutableArray<HireView> Roster, ImmutableArray<Item> Stock, RecruitmentPhase Recruitment,
     ImmutableArray<LibraryEntry> Library, ImmutableArray<string> KnownLocations)
 {
+    public ImmutableArray<SupplyQuantity> StockQuantities => PlaytestEconomy.CountSupplies(Stock.Select(item => item.Id));
     public ImmutableArray<RecoveredLoot> LibraryBooks { get; init; } = [];
     public long ResearchLibrarySilver { get; init; }
     public long TreasurySilver { get; init; }
@@ -239,15 +244,21 @@ public sealed class GameSession
             .SelectMany(r => r.Log).Select(o => o.BriefingTag).OfType<string>()
             .Prepend(site.Approach.Id).Prepend(site.Mouth.Id).Distinct().ToImmutableArray();
         return destinations.Add(new(site.Id, site.Name, ExpeditionOrder.Explore,
-            current.EstimateReturn(site.Id, (long)current.Tick + 1), tags) { SiteKnowledge = site.Knowledge(current) });
+            current.EstimateReturn(site.Id, (long)current.Tick + 1), tags)
+            { SiteKnowledge = site.Knowledge(current), Briefings = BriefingOptions.For(current, site.Id) });
     }
 
     // Drafts belong to the caller. A preview never reserves stock, spends time or dispatches the party.
     public PartyPreview PreviewParty(PartyDraft draft, string destination = Expedition.Quarry)
+        => PreviewParty(draft, destination, null);
+
+    public PartyPreview PreviewParty(PartyDraft draft, string destination, ExpeditionBriefing? briefing)
     {
         var current = state;
-        return current.KnowsDestination(destination) ? PartyPreparation.Preview(current, draft, destination) :
-            new(null, "Unknown destination.");
+        if (!current.KnowsDestination(destination)) return new(null, "Unknown destination.");
+        if (briefing != null && !BriefingOptions.For(current, destination).Supports(briefing))
+            return new(null, "Choose an available goal and briefing for this destination.");
+        return PartyPreparation.Preview(current, draft, destination) with { Briefing = briefing };
     }
 
     private static Task<CompletedWatch> BeginWatch(TownState opening) =>
@@ -290,6 +301,8 @@ public sealed class GameSession
                 "Open expedition preparation first.",
             Dispatch d when !current.KnowsDestination(d.Destination) || !current.SupportsOrder(d.Destination, d.Order) =>
                 "Unknown destination or orders.",
+            Dispatch { Briefing: { } briefing } d when d.Order != ExpeditionOrder.Explore ||
+                !BriefingOptions.For(current, d.Destination).Supports(briefing) => "Choose an available goal and briefing for this destination.",
             Dispatch when current.Expeditions.Any(e => e.Main != null) => "An organised expedition is already away.",
             Dispatch d => PartyPreparation.Preview(current, d.Draft, d.Destination).Error,
             SearchExpedition s when !current.Expeditions.Any(e => e.Entry.DepartureTick == s.DepartureTick && current.CanSearchFor(e))
@@ -307,7 +320,7 @@ public sealed class GameSession
         state.Expeditions.First(e => e.Entry.DepartureTick == target).Entry.Destination;
 
     private static TownState StageDispatch(TownState current, PartyDraft draft, ExpeditionOrder order,
-        string destination, int? target = null)
+        string destination, int? target = null, ExpeditionBriefing? briefing = null)
     {
         var preview = PartyPreparation.Preview(current, draft, destination);
         var party = preview.Party!;
@@ -316,10 +329,12 @@ public sealed class GameSession
             foreach (string retainer in group.RetainerIds)
                 if (!prepared.RetainerAssignments.Any(a => a.RetainerId == retainer))
                     prepared = Retainers.Assign(prepared, new(retainer, group.EmployerId));
+        var trip = Expedition.Start(prepared, party, order, target, destination);
+        trip = trip with { Entry = trip.Entry with { SupplyPurchases = preview.SupplyPurchases, Briefing = briefing } };
         return WizardResearch.Interrupt(prepared, draft.MemberIds) with
         {
             PreparingExpedition = false,
-            Expeditions = current.Expeditions.Add(Expedition.Start(prepared, party, order, target, destination))
+            Expeditions = current.Expeditions.Add(trip)
         };
     }
 
@@ -381,7 +396,7 @@ public sealed class GameSession
                     outcome = TownOutcome.PreparationFinished;
                     break;
                 case Dispatch d:
-                    staged = StageDispatch(current, d.Draft, d.Order, d.Destination);
+                    staged = StageDispatch(current, d.Draft, d.Order, d.Destination, briefing: d.Briefing);
                     outcome = TownOutcome.Dispatched;
                     break;
                 case SearchExpedition s:

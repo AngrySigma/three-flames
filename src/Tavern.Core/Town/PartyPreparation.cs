@@ -6,11 +6,16 @@ using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Town;
 
-public sealed record PartyDraft(ImmutableArray<string> MemberIds, ImmutableArray<string> SupplyIds);
+public sealed record PartyDraft(ImmutableArray<string> MemberIds, ImmutableArray<string> SupplyIds)
+{
+    public ImmutableArray<SupplyQuantity> SupplyQuantities { get; init; } = [];
+}
 public sealed record Carrier(Adventurer Member, ImmutableArray<Item> Supplies, int LoadPoints, int FeetPerTurn);
 public sealed record PreparedParty(ImmutableArray<Carrier> Formation, int FeetPerTurn)
 {
     public ImmutableArray<EmployerGroup> EmployerGroups { get; init; } = [];
+    public ImmutableArray<SupplyQuantity> PackedSupplies => PlaytestEconomy.CountSupplies(
+        Formation.SelectMany(carrier => carrier.Supplies).Select(item => item.Id));
 }
 public sealed record ResearchInterruption(string WizardId, string Subject, int WatchesLost)
 {
@@ -20,7 +25,10 @@ public sealed record PartyPreview(PreparedParty? Party, string? Error)
 {
     public ImmutableArray<ResearchInterruption> ResearchInterruptions { get; init; } = [];
     public ImmutableArray<MarketOffer> Purchases { get; init; } = [];
+    public ImmutableArray<SupplyPurchase> SupplyPurchases => [.. Purchases.GroupBy(p => p.SupplyId)
+        .Select(group => new SupplyPurchase(group.Key, group.Count(), group.First().PriceKreuzer))];
     public ImmutableArray<ContractExtension> ContractExtensions { get; init; } = [];
+    public ExpeditionBriefing? Briefing { get; init; }
     public long ExpectedReturnTick { get; init; }
     public long CostKreuzer => Purchases.Sum(p => (long)p.PriceKreuzer) +
         PlaytestEconomy.KreuzerPerSechser * ContractExtensions.Sum(e => (long)e.PriceSechser);
@@ -38,20 +46,50 @@ public static class PartyPreparation
             return new(null, "Select only adventurers available in town.");
         if (draft.SupplyIds.IsDefault || draft.SupplyIds.Distinct().Count() != draft.SupplyIds.Length)
             return new(null, "Select each town supply at most once.");
+        if (draft.SupplyIds.Any(string.IsNullOrEmpty) || draft.SupplyQuantities.IsDefault ||
+            draft.SupplyQuantities.Any(q => q == null || string.IsNullOrEmpty(q.SupplyId) || q.Quantity <= 0) ||
+            draft.SupplyQuantities.Select(q => q.SupplyId).Distinct().Count() != draft.SupplyQuantities.Length)
+            return new(null, "Enter one positive quantity per supply.");
 
         var members = draft.MemberIds.Select(id => state.Progress(id).Person).OrderBy(person => person.Role).ToArray();
         var employerError = Retainers.Organize(state, members, out var employerGroups);
         if (employerError != null) return new(null, employerError);
-        var purchases = PlaytestEconomy.Available(state).Where(o => draft.SupplyIds.Contains(o.Item.Id)).ToImmutableArray();
-        var supplies = state.TownStock().Concat(purchases.Select(p => p.Item)).Where(item => draft.SupplyIds.Contains(item.Id)).ToArray();
-        if (supplies.Length != draft.SupplyIds.Length) return new(null, "A selected supply is unavailable.");
+        var stock = state.TownStock();
+        var market = PlaytestEconomy.Available(state);
+        var purchases = market.Where(o => draft.SupplyIds.Contains(o.Item.Id)).ToImmutableArray().ToBuilder();
+        var supplies = stock.Concat(purchases.Select(p => p.Item)).Where(item => draft.SupplyIds.Contains(item.Id)).ToList();
+        if (supplies.Count != draft.SupplyIds.Length) return new(null, "A selected supply is unavailable.");
+        long total = supplies.Count + draft.SupplyQuantities.Sum(q => (long)q.Quantity);
+        if (total > members.Sum(m => 5 * (5 + m.StrengthModifier) - 1))
+            return new(null, "The selected expedition cannot carry that quantity.");
+        if (!draft.SupplyQuantities.IsEmpty)
+        {
+            foreach (var requested in draft.SupplyQuantities)
+            {
+                if (draft.SupplyIds.Any(id => PlaytestEconomy.SupplyKind(id) == requested.SupplyId))
+                    return new(null, "Choose either a quantity or individual copies of a supply.");
+                var offer = market.FirstOrDefault(o => o.SupplyId == requested.SupplyId);
+                if (offer == null) return new(null, "A selected market supply is unavailable.");
+                var owned = stock.Where(i => PlaytestEconomy.SupplyKind(i.Id) == requested.SupplyId)
+                    .Take(requested.Quantity).ToArray();
+                var buying = PlaytestEconomy.Quote(offer, requested.Quantity - owned.Length);
+                purchases.AddRange(buying);
+                supplies.AddRange(owned);
+                supplies.AddRange(buying.Select(p => p.Item));
+            }
+        }
         long expectedReturn = state.EstimateReturn(destination, (long)state.Tick + 1);
         var extensions = state.FirstPlayable ? members.Where(m => state.Negotiations[m.Id].PaidThroughTick < expectedReturn)
             .Select(m => new ContractExtension(m.Id, PlaytestEconomy.WeeklyPay(m.Id, state.Negotiations[m.Id].Terms))).ToImmutableArray() : [];
-        var preview = new PartyPreview(Pack(members, supplies) with { EmployerGroups = employerGroups }, null)
+        // Keep the original carrier tie-break for the small unique fixture kits.
+        var packed = draft.SupplyQuantities.IsEmpty && supplies.Count <= 6 && members.Length <= 5 &&
+            supplies.Select(item => PlaytestEconomy.SupplyKind(item.Id)).Distinct().Count() == supplies.Count
+            ? PackSmallSelection(members, [.. supplies]) : PackQuantities(members, [.. supplies]);
+        if (packed == null) return new(null, "The selected expedition cannot carry that quantity.");
+        var preview = new PartyPreview(packed with { EmployerGroups = employerGroups }, null)
         {
             ExpectedReturnTick = expectedReturn,
-            Purchases = purchases,
+            Purchases = purchases.ToImmutable(),
             ContractExtensions = extensions
         };
         return preview.CostKreuzer > 0 && preview.CostKreuzer > state.TreasuryKreuzer()
@@ -80,7 +118,7 @@ public static class PartyPreparation
         <= 1 => 120, 2 => 90, 3 => 60, 4 => 30, _ => 0
     };
 
-    private static PreparedParty Pack(Adventurer[] members, Item[] supplies)
+    private static PreparedParty PackSmallSelection(Adventurer[] members, Item[] supplies)
     {
         var loads = members.Select(m => m.Equipped.Aggregate(new Load(), (load, item) => load.Add(item))).ToArray();
         var carriers = new int[supplies.Length];
@@ -111,7 +149,7 @@ public static class PartyPreparation
 
             for (int i = 0; i < members.Length; i++)
             {
-                if (members[i].Role == FormationRole.Support && supplies[itemIndex].Id is not ("torch" or "lantern"))
+                if (members[i].Role == FormationRole.Support && !SupportSupply(supplies[itemIndex]))
                     continue;
                 var before = loads[i];
                 loads[i] = before.Add(supplies[itemIndex]);
@@ -130,5 +168,63 @@ public static class PartyPreparation
             formation.Add(new(members[i], carried, points, FeetPerTurn(points)));
         }
         return new(formation.MoveToImmutable(), FeetPerTurn(bestScore.Item1));
+    }
+
+    private static bool SupportSupply(Item item) => PlaytestEconomy.SupplyKind(item.Id) is "torch" or "lantern";
+
+    // Identical loads are interchangeable for packing. Solve over counts so the
+    // cost depends on quantities and carriers, without branching on each copy.
+    private static PreparedParty? PackQuantities(Adventurer[] members, Item[] supplies)
+    {
+        var ordinary = supplies.Where(i => i.Load == LoadKind.Ordinary).OrderBy(SupportSupply).ToArray();
+        var bulky = supplies.Where(i => i.Load is LoadKind.Oversized or LoadKind.MetalArmour).ToArray();
+        var flexible = ordinary.Count(SupportSupply);
+        var loads = members.Select(m => m.Equipped.Aggregate(new Load(), (load, item) => load.Add(item))).ToArray();
+        const int impossible = int.MaxValue;
+        if (ordinary.Length + bulky.Length != supplies.Length) return null;
+
+        for (int cap = loads.Select((load, index) => load.Total(members[index])).Max(); cap <= 4; cap++)
+        {
+            var plans = new System.Collections.Generic.Dictionary<(int Member, int Ordinary, int Bulky),
+                (int Score, int Ordinary, int Bulky)>();
+            int Score(int index, int small, int large)
+            {
+                if (index == members.Length) return small == 0 && large == 0 ? 0 : impossible;
+                bool support = members[index].Role == FormationRole.Support;
+                if (support && (large > 0 || small > flexible)) return impossible;
+                if (plans.TryGetValue((index, small, large), out var known)) return known.Score;
+                var load = loads[index];
+                int divisor = 5 + members[index].StrengthModifier;
+                var best = (Score: impossible, Ordinary: 0, Bulky: 0);
+                for (int b = Math.Min(large, cap - load.Total(members[index])); b >= 0; b--)
+                {
+                    int remainder = (cap - load.Points - b + 1) * divisor - 1 - load.Ordinary;
+                    for (int s = Math.Min(small, remainder); s >= 0; s--)
+                    {
+                        int rest = Score(index + 1, small - s, large - b);
+                        int own = load.Points + b + (load.Ordinary + s) / divisor;
+                        if (rest != impossible && rest + own < best.Score) best = (rest + own, s, b);
+                    }
+                }
+                plans.Add((index, small, large), best);
+                return best.Score;
+            }
+
+            if (Score(0, ordinary.Length, bulky.Length) == impossible) continue;
+            var formation = ImmutableArray.CreateBuilder<Carrier>(members.Length);
+            int ordinaryOffset = 0, bulkyOffset = 0;
+            for (int i = 0; i < members.Length; i++)
+            {
+                var plan = plans[(i, ordinary.Length - ordinaryOffset, bulky.Length - bulkyOffset)];
+                ImmutableArray<Item> carried = [.. ordinary.AsSpan(ordinaryOffset, plan.Ordinary),
+                    .. bulky.AsSpan(bulkyOffset, plan.Bulky)];
+                int points = carried.Aggregate(loads[i], (load, item) => load.Add(item)).Total(members[i]);
+                formation.Add(new(members[i], carried, points, FeetPerTurn(points)));
+                ordinaryOffset += plan.Ordinary;
+                bulkyOffset += plan.Bulky;
+            }
+            return new(formation.MoveToImmutable(), FeetPerTurn(cap));
+        }
+        return null;
     }
 }

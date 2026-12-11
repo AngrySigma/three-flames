@@ -13,8 +13,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 22;
-    private const string Rules = "town-visits-1", Content = "quarry-fixtures-8";
+    private const int Version = 23;
+    private const string Rules = "expedition-preparation-2", Content = "quarry-fixtures-8";
     private const string AuthoredContent = "authored-quarry-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
@@ -75,8 +75,9 @@ internal static class BoundaryFile
         bool captureV19 = save is { SaveVersion: 19, RulesVersion: "covered-withdrawal-and-capture-1", ContentVersion: Content };
         bool firstPlayableV20 = save is { SaveVersion: 20, RulesVersion: "first-playable-1", ContentVersion: Content };
         bool authoredV21 = save is { SaveVersion: 21, RulesVersion: "first-playable-1", ContentVersion: AuthoredContent };
+        bool townVisitsV22 = save is { SaveVersion: 22, RulesVersion: "town-visits-1", ContentVersion: Content or AuthoredContent };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content or AuthoredContent };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || townVisitsV22 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
             !Enum.IsDefined(save.State.QuarrySword.Risk) ||
@@ -85,11 +86,9 @@ internal static class BoundaryFile
                 save.State.QuarrySurrender }.Count(course => course != null) > 1 ||
             (save.State.QuarryContact is { } contact && !Enum.IsDefined(contact.Opponents)) || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.SmallSite == null || !ValidAuthoredContent(save.State, save.ContentVersion == AuthoredContent) ||
-            save.State.TownCostsKreuzer < 0 || save.State.PurchasedSupplies.IsDefault ||
-            save.State.PurchasedSupplies.Distinct().Count() != save.State.PurchasedSupplies.Length ||
-            save.State.PurchasedSupplies.Any(id => !PlaytestEconomy.IsMarketItem(id)) ||
+            save.State.TownCostsKreuzer < 0 || !PlaytestEconomy.ValidPurchasedSupplies(save.State.PurchasedSupplies) ||
             (save.State.PreparingExpedition && save.State.Search == RecruitmentPhase.Bargaining) ||
-            (save.State.ActiveTownVisit != null && (!current || CitySite.Find(save.State.ActiveTownVisit) is not { WatchCost: 1 } ||
+            (save.State.ActiveTownVisit != null && (!(current || townVisitsV22) || CitySite.Find(save.State.ActiveTownVisit) is not { WatchCost: 1 } ||
                 save.State.PreparingExpedition || save.State.Search == RecruitmentPhase.Bargaining)) ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
@@ -277,8 +276,12 @@ internal static class BoundaryFile
                 }
             }
             else if (trip.AuthoredDelve != null) return false;
-            if (!entry.DispatchPacking.IsEmpty && (entry.DispatchPacking.Any(p => p == null || p.SupplyIds.IsDefault) ||
+            if (!entry.DispatchPacking.IsEmpty && (entry.DispatchPacking.Any(p => p == null || p.SupplyIds.IsDefault ||
+                p.SupplyIds.Any(string.IsNullOrEmpty)) ||
                 !entry.DispatchPacking.Select(p => p.MemberId).SequenceEqual(entry.Roster))) return false;
+            if (entry.SupplyPurchases.IsDefault || entry.SupplyPurchases.Any(p => !PlaytestEconomy.ValidPurchase(p)) ||
+                entry.SupplyPurchases.Select(p => p.SupplyId).Distinct().Count() != entry.SupplyPurchases.Length ||
+                entry.SupplyPurchases.Any(p => !entry.PackedSupplies.Any(q => q.SupplyId == p.SupplyId && q.Quantity >= p.Quantity))) return false;
             departures.Add(entry.DepartureTick);
             if (trip.MissingJournals.IsDefault || trip.MissingJournals.Any(id => !journals.Contains(id) || !recoveredItems.Add(id)) ||
                 (!trip.MissingJournals.IsEmpty && trip.AwayGroups().Any())) return false;
@@ -347,7 +350,10 @@ internal static class BoundaryFile
             }
             if (trip.Journal != null) journals.Add(LostJournal.ItemId(entry.DepartureTick));
         }
-        return active.Count <= 1 || (active.Count == 2 && active[1].SearchTarget == active[0].Entry.DepartureTick);
+        return (active.Count <= 1 || (active.Count == 2 && active[1].SearchTarget == active[0].Entry.DepartureTick)) &&
+            state.Expeditions.All(e => e.Entry.Briefing is not { } briefing || (e.SearchTarget == null &&
+                e.Entry.Order == ExpeditionOrder.Explore &&
+                BriefingOptions.For(state, e.Entry.Destination, e.Entry.DepartureTick).Supports(briefing)));
 
         static bool ValidDoor(ExpeditionDecision decision)
         {
@@ -364,6 +370,7 @@ internal static class BoundaryFile
         }
 
         bool AvailableItem(string id) => id != null && (TownFixtures.Supplies.Any(i => i.Id == id) ||
+            state.PurchasedSupplies.Contains(id) ||
             (id == HolyWaterRitual.FinishedVial.Id && state.HolyWater?.VialBlessedTick < lastDeparture) ||
             (issuedSwords.TryGetValue(id, out int returned) && returned < lastDeparture)) && supplies.Add(id);
         static bool ValidSkillIncreases(ParticipantAward award)

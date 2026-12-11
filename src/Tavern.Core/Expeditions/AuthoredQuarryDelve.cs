@@ -57,10 +57,10 @@ internal sealed class AuthoredQuarryDelve
 
     private TravelGroup Run()
     {
-        if (group.Members.Any(m => m.Supplies.Contains("lantern")))
+        if (group.FindSupply("lantern") is { } lantern)
         {
             light = 24;
-            Observe("LitLantern", subject: "lantern");
+            Observe("LitLantern", subject: lantern);
         }
         else TryLightTorch();
 
@@ -78,7 +78,9 @@ internal sealed class AuthoredQuarryDelve
             if (world.BayCleared && light > 0) InspectPay();
             if (!Move(site.Fork.Id, fleeingDog)) return group;
             if (fleeingDog) Observe("DogPursuitEnded", subject: site.Dog.Id);
-            if (!fleeingDog && light > ReturnTurnsFromRecess() + 2 && !knowledge.ReportedExposedStash)
+            if (!fleeingDog && light > ReturnTurnsFromRecess() + 2 &&
+                (!knowledge.ReportedExposedStash || Briefing?.Variation == GoalVariation.MaximumHaul ||
+                    Briefing?.TargetId == site.Stash.Id) && ContinueAfterFight())
                 branch = "Recess";
         }
 
@@ -94,6 +96,7 @@ internal sealed class AuthoredQuarryDelve
     }
 
     private int Pace => QuarryDelve.CarryPace(group, out _, includeCoinPurses: true);
+    private ExpeditionBriefing? Briefing => trip.Entry.Briefing;
 
     private int ReturnTurnsFromRecess() => Pace == 0 ? int.MaxValue : TurnsAtPace(site.Recess.Id, site.Fork.Id) +
         TurnsAtPace(site.Fork.Id, site.Mouth.Id);
@@ -117,16 +120,40 @@ internal sealed class AuthoredQuarryDelve
 
         bool uncollectedLead = knowledge.ReportedExposedStash && !knowledge.ReportedCoinPickups.Contains(site.Stash.Id);
         var bay = new WeightedAction("Bay", 2, [new("HaulersLead", 12)]);
-        if (uncollectedLead && trip.SearchTarget == null) return "Recess";
+        if (uncollectedLead && trip.SearchTarget == null && Briefing == null) return "Recess";
         var recess = new WeightedAction("Recess", 2, []);
         var home = new WeightedAction("Home", 1, []);
         if (trip.Entry.Order == ExpeditionOrder.BringEveryoneBack && warned)
             home = home with { Contributions = [new("BringEveryoneBack", 3)] };
         if (light == 0) home = home with { Contributions = home.Contributions.Add(new("Darkness", 8)) };
+        if (Briefing is { } briefing)
+        {
+            if (uncollectedLead) recess = AddWeight(recess, "KnownStash", 12);
+            if (briefing.Goal == ExpeditionGoal.Explore && light > 0) recess = AddWeight(recess, "Explore", 2);
+            if (briefing.Goal == ExpeditionGoal.GetTheGold && !world.ClaimedPickups.Contains(site.Pay.Id))
+                bay = AddWeight(bay, "GetTheGold", 5);
+            if (briefing.Goal == ExpeditionGoal.RecoverKnownTarget)
+                recess = AddWeight(recess, "RecoverKnownTarget", briefing.Variation == GoalVariation.FocusOnTarget ? 18 : 10);
+            if (warned && briefing.Caution == ExpeditionCaution.Cautious) home = AddWeight(home, "Cautious", 4);
+            if (warned && briefing.Caution == ExpeditionCaution.Bold) bay = AddWeight(bay, "Bold", 4);
+        }
         var chosen = Decide("AuthoredQuarryFork", [bay, recess, home]);
         Observe(chosen switch { "Bay" => "ChoseBay", "Recess" => "ChoseRecess", _ => "TurnedBack" });
         return chosen;
     }
+
+    private bool ContinueAfterFight()
+    {
+        if (Briefing is not { Variation: GoalVariation.ReturnSafely } ||
+            !group.Members.Any(m => m.Health.Wounds < m.Health.MaxWounds)) return true;
+        if (Decide("AuthoredQuarryAfterFight", [new("Continue", 4, []),
+            new("Home", 2, [new("ReturnSafely", 6)])]) == "Continue") return true;
+        Observe("TurnedBack");
+        return false;
+    }
+
+    private static WeightedAction AddWeight(WeightedAction action, string source, int weight) =>
+        action with { Contributions = action.Contributions.Add(new(source, weight)) };
 
     private bool Move(string destination, bool chased = false)
     {
@@ -169,9 +196,9 @@ internal sealed class AuthoredQuarryDelve
 
     private void TryLightTorch()
     {
-        if (!group.Members.Any(m => m.Supplies.Contains("torch"))) return;
-        group = ExpeditionTravel.UseSupply(group, "torch", tick, location, "LitTorch");
-        trip = trip with { UsedSupplies = trip.UsedSupplies.Add("torch") };
+        if (group.FindSupply("torch") is not { } torch) return;
+        group = ExpeditionTravel.UseSupply(group, torch, tick, location, "LitTorch");
+        trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
         light = 6;
     }
 
@@ -208,9 +235,15 @@ internal sealed class AuthoredQuarryDelve
         if (world.StashExposed)
         {
             Observe("FoundExposedStash", subject: site.Stash.Id, briefingTag: site.Stash.Id);
-            if (!tryRecover(site.Stash.Id, false))
+            bool available = tryRecover(site.Stash.Id, false);
+            if (!available)
+            {
                 Observe("FoundStashEmpty", subject: site.Stash.Id);
-            else if (recover || !CarryingPay())
+                if (Briefing?.TargetId == site.Stash.Id) Observe("ExpeditionGoalBlocked", subject: site.Stash.Id);
+            }
+            if (ReturnOnSeeingStash()) return;
+            if (available && (recover || !CarryingPay() || Briefing?.Variation == GoalVariation.MaximumHaul ||
+                Briefing?.TargetId == site.Stash.Id))
                 Take(site.Stash);
             return;
         }
@@ -237,11 +270,23 @@ internal sealed class AuthoredQuarryDelve
             EndTurn();
             if (found)
             {
-                if (!CarryingPay()) Take(site.Stash);
+                if (!ReturnOnSeeingStash() && (!CarryingPay() || Briefing?.Variation == GoalVariation.MaximumHaul))
+                    Take(site.Stash);
                 return;
             }
-            if (Decide("AuthoredQuarrySearch", [new("SearchAgain", 3, []), new("Home", 2, [])]) == "Home") return;
+            var search = new WeightedAction("SearchAgain", 3, []);
+            if (Briefing?.Variation == GoalVariation.MaximumHaul) search = AddWeight(search, "MaximumHaul", 5);
+            if (Decide("AuthoredQuarrySearch", [search, new("Home", 2, [])]) == "Home") return;
         }
+    }
+
+    private bool ReturnOnSeeingStash()
+    {
+        if (Briefing?.ReturnWhenSeenId != site.Stash.Id ||
+            Decide("AuthoredQuarryConditionalReturn", [new("Continue", 4, []),
+                new("Home", 1, [new("ConditionalReturn", 12)])]) != "Home") return false;
+        Observe("TurnedBack", subject: site.Stash.Id);
+        return true;
     }
 
     private bool CarryingPay() => group.Members.Any(m => m.Loot.Any(i => i.Id == site.Pay.Id));
@@ -260,11 +305,27 @@ internal sealed class AuthoredQuarryDelve
         if (candidates.Length == 0 || candidates[0].Pace == 0) return;
         var carrier = candidates[0];
         var take = new WeightedAction("Take", 10, [new("ExpeditionObjective", 10)]);
+        var leave = new WeightedAction("Leave", 1, []);
         if (carrier.Pace < pace) take = take with { Contributions = take.Contributions.Add(new("SlowerReturn", -6)) };
-        if (Decide("AuthoredQuarryPickup", [take, new("Leave", 1, [])]) == "Leave" || !tryRecover(pickup.Id)) return;
+        if (Briefing is { } briefing)
+        {
+            if (briefing.TargetId == pickup.Id) take = AddWeight(take, "RecoverKnownTarget", 12);
+            else if (briefing.Variation == GoalVariation.FocusOnTarget) take = AddWeight(take, "FocusOnTarget", -12);
+            else if (briefing.Variation == GoalVariation.AvoidAddedLoads) take = AddWeight(take, "AvoidAddedLoads", -8);
+            else if (briefing.Variation is GoalVariation.CollectTreasure or GoalVariation.TakeOpportunities)
+                take = AddWeight(take, briefing.Variation.ToString(), 4);
+            if (briefing.Goal == ExpeditionGoal.GetTheGold) take = AddWeight(take, "GetTheGold", 6);
+            var instruction = briefing.IndividualInstructions.FirstOrDefault(i => i.SubjectId == pickup.Id);
+            if (instruction?.Choice == BriefingInstructionChoice.RecoverIfUseful)
+                take = AddWeight(take, "RecoverIfUseful", 10);
+            else if (instruction?.Choice == BriefingInstructionChoice.LeaveInPlace)
+                leave = AddWeight(leave, "LeaveInPlace", 10);
+        }
+        if (Decide("AuthoredQuarryPickup", [take, leave]) == "Leave" || !tryRecover(pickup.Id)) return;
         group = group with { Members = carrier.Members };
         world = world with { ClaimedPickups = world.ClaimedPickups.Add(pickup.Id) };
         Observe("PackedCoins", carrier.Id, subject: pickup.Id, value: pickup.Silver);
+        if (Briefing?.TargetId == pickup.Id) Observe("ExpeditionGoalCompleted", subject: pickup.Id);
         EndTurn();
     }
 
@@ -310,7 +371,12 @@ internal sealed class AuthoredQuarryDelve
             var fighters = group.Members.Where(m => m.Health.Mobile && town.Progress(m.Id).Person.Role != FormationRole.Support)
                 .ToImmutableArray();
             var assessment = RetreatAssessment.For(round, site.Dog.HitDice, fighters, false);
-            if (Decide("AuthoredQuarryDog", assessment.Actions()) == "Retreat")
+            var actions = assessment.Actions();
+            if (Briefing?.Caution == ExpeditionCaution.Cautious)
+                actions = [.. actions.Select(a => a.Id == "Retreat" ? AddWeight(a, "Cautious", 4) : a)];
+            if (Briefing?.Caution == ExpeditionCaution.Bold)
+                actions = [.. actions.Select(a => a.Id == "Fight" ? AddWeight(a, "Bold", 4) : a)];
+            if (Decide("AuthoredQuarryDog", actions) == "Retreat")
             {
                 Observe("WithdrewFromBayDog", subject: site.Dog.Id);
                 fleeingDog = true;

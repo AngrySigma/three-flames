@@ -94,7 +94,7 @@ public sealed record MemorialEntry(string AdventurerId, string Name, ReportRefer
 
     private static MemorialItem Label(string id, Adventurer person)
     {
-        var item = person.Equipped.Concat(TownFixtures.Supplies).FirstOrDefault(i => i.Id == id);
+        var item = person.Equipped.FirstOrDefault(i => i.Id == id) ?? PlaytestEconomy.FindSupply(id);
         return new(id, item?.Name ?? (id switch
         {
             "quarry-magic-sword" => "Recovered magic sword",

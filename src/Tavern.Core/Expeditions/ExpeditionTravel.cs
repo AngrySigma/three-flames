@@ -77,10 +77,10 @@ internal static class ExpeditionTravel
                     : QuarryDelve.Resolve(group, tick, opening, tryRecover, visit, side, ref trip, ref dice);
             case Activity.EntranceRest:
                 group = group.Observe(tick, "Rested", group.SurfaceExit);
-                if (group.Members.Any(m => m.Supplies.Contains("rations")))
+                if (group.FindSupply("rations") is { } rations)
                 {
-                    group = UseSupply(group, "rations", tick, group.SurfaceExit);
-                    trip = trip with { UsedSupplies = trip.UsedSupplies.Add("rations") };
+                    group = UseSupply(group, rations, tick, group.SurfaceExit);
+                    trip = trip with { UsedSupplies = trip.UsedSupplies.Add(rations) };
                 }
                 var rested = group.Members.ToBuilder();
                 for (int i = 0; i < rested.Count; i++)

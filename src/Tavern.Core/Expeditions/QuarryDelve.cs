@@ -17,11 +17,12 @@ internal static class QuarryDelve
         VisitMissingExpedition visit, bool side,
         ref Expedition trip, ref Dice dice)
     {
-        bool light = group.Members.Any(m => m.Supplies.Contains("torch") || m.Supplies.Contains("lantern"));
-        if (group.Members.Any(m => m.Supplies.Contains("torch")))
+        string? torch = group.FindSupply("torch");
+        bool light = torch != null || group.FindSupply("lantern") != null;
+        if (torch != null)
         {
-            group = ExpeditionTravel.UseSupply(group, "torch", tick, Entrance);
-            trip = trip with { UsedSupplies = trip.UsedSupplies.Add("torch") };
+            group = ExpeditionTravel.UseSupply(group, torch, tick, Entrance);
+            trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
         }
         if (opening.QuarryLightRoute is { } route)
             return QuarryLightDelve.Resolve(group.Observe(tick, "Entered", Entrance, mapped: light && route.LightTurns > 0),
@@ -153,7 +154,7 @@ internal static class QuarryDelve
         {
             group = group.Observe(tick, "PickedUpCasualty", Fork, rescuer,
                 subject: group.Members.First(m => !m.Health.Mobile).Id);
-            foreach (var item in group.Members.SelectMany(m => m.Supplies).OrderByDescending(id => id == "pole").ToArray())
+            foreach (var item in group.Members.SelectMany(m => m.Supplies).OrderByDescending(id => PlaytestEconomy.SupplyKind(id) == "pole").ToArray())
             {
                 if (pace > 0) break;
                 group = ExpeditionTravel.UseSupply(group, item, tick, Fork, "Dropped");
@@ -186,7 +187,7 @@ internal static class QuarryDelve
     private static int TravellerLoad(Traveller m, bool includeCoinPurses)
     {
         var person = TownFixtures.FindApplicant(m.Id)!;
-        var supplies = m.Supplies.Select(id => TownFixtures.Supplies.FirstOrDefault(s => s.Id == id)
+        var supplies = m.Supplies.Select(id => PlaytestEconomy.FindSupply(id)
             ?? (id == HolyWaterRitual.FinishedVial.Id ? HolyWaterRitual.FinishedVial : TownFixtures.RecoveredSword(id)));
         var loot = m.Loot.Where(i => i.Kind == LootKind.MagicSword || (includeCoinPurses && i.Kind == LootKind.Coins))
             .Select(i => new Item(i.Id, i.Id, LoadKind.Ordinary));

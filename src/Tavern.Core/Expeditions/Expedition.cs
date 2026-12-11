@@ -78,6 +78,12 @@ public sealed record LibraryEntry(int DepartureTick, string Destination, Expedit
     [JsonIgnore]
     public long ExpectedReturnTick => PlannedReturnTick ?? Expedition.EstimateReturn(Destination, DepartureTick);
     public ImmutableArray<DispatchPacking> DispatchPacking { get; init; } = [];
+    public ImmutableArray<SupplyPurchase> SupplyPurchases { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ExpeditionBriefing? Briefing { get; init; }
+    [JsonIgnore]
+    public ImmutableArray<SupplyQuantity> PackedSupplies =>
+        PlaytestEconomy.CountSupplies(DispatchPacking.SelectMany(p => p.SupplyIds));
     public ImmutableArray<EmployerGroup> EmployerGroups { get; init; } = [];
 }
 
@@ -86,6 +92,8 @@ public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableAr
 {
     public ImmutableArray<Victory> Victories { get; init; } = [];
     public string SurfaceExit { get; init; } = "quarry-entrance";
+    internal string? FindSupply(string kind) => Members.SelectMany(m => m.Supplies)
+        .FirstOrDefault(id => PlaytestEconomy.SupplyKind(id) == kind);
 
     internal TravelGroup Observe(int tick, string action, string location, string? actor = null, bool mapped = false,
         string? subject = null, int? value = null, string? briefingTag = null) =>

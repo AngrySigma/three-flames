@@ -1,12 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Linq;
 using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Town;
 
-public sealed record MarketOffer(Item Item, int PriceKreuzer);
+public sealed record MarketOffer(Item Item, int PriceKreuzer)
+{
+    public string SupplyId => PlaytestEconomy.SupplyKind(Item.Id);
+    public int AffordableQuantity { get; init; }
+}
+public sealed record SupplyQuantity(string SupplyId, int Quantity);
+public sealed record SupplyPurchase(string SupplyId, int Quantity, int UnitPriceKreuzer)
+{
+    public long CostKreuzer => (long)Quantity * UnitPriceKreuzer;
+}
 public sealed record ContractExtension(string MemberId, int PriceSechser);
 
 public static class PlaytestEconomy
@@ -15,7 +25,6 @@ public static class PlaytestEconomy
     public const int WeekWatches = 28;
     public const int StartingSechser = 500;
 
-    // One physical instance of each neutral fixture supply.
     private static readonly ImmutableArray<MarketOffer> Offers =
     [
         new(TownFixtures.Supplies.Single(i => i.Id == "rope"), 180),
@@ -26,9 +35,62 @@ public static class PlaytestEconomy
     ];
 
     public static ImmutableArray<MarketOffer> Available(TownState state) => !state.FirstPlayable ? [] :
-        Offers.Where(o => !state.PurchasedSupplies.Contains(o.Item.Id)).ToImmutableArray();
+        Offers.Select(o => NextOffer(state, o)).ToImmutableArray();
 
-    public static bool IsMarketItem(string id) => Offers.Any(o => o.Item.Id == id);
+    private static MarketOffer NextOffer(TownState state, MarketOffer offer)
+    {
+        int serial = state.PurchasedSupplies.Count(id => SupplyKind(id) == offer.SupplyId) + 1;
+        return offer with
+        {
+            Item = AtSerial(offer.Item, serial),
+            AffordableQuantity = (int)Math.Clamp(state.TreasuryKreuzer() / offer.PriceKreuzer, 0, int.MaxValue)
+        };
+    }
+
+    internal static ImmutableArray<MarketOffer> Quote(MarketOffer first, int quantity)
+    {
+        int serial = Serial(first.Item.Id);
+        return [.. Enumerable.Range(serial, quantity).Select(n => first with { Item = AtSerial(first.Item, n) })];
+    }
+
+    public static Item? FindSupply(string id)
+    {
+        var template = TownFixtures.Supplies.FirstOrDefault(item => item.Id == SupplyKind(id));
+        return template == null ? null : template with { Id = id };
+    }
+
+    public static string SupplyKind(string id)
+    {
+        int separator = id.IndexOf('@');
+        if (separator <= 0 || Serial(id) <= 1) return id;
+        string kind = id[..separator];
+        return Offers.Any(o => o.Item.Id == kind) ? kind : id;
+    }
+
+    public static ImmutableArray<SupplyQuantity> CountSupplies(IEnumerable<string> ids) => [..
+        ids.GroupBy(SupplyKind).Select(group => new SupplyQuantity(group.Key, group.Count()))];
+
+    private static int Serial(string id)
+    {
+        int separator = id.IndexOf('@');
+        if (separator < 0) return 1;
+        var suffix = id.AsSpan(separator + 1);
+        return suffix.Length > 0 && suffix[0] != '0' &&
+            int.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out int serial) ? serial : 0;
+    }
+
+    private static Item AtSerial(Item item, int serial) => item with
+        { Id = serial == 1 ? SupplyKind(item.Id) : SupplyKind(item.Id) + "@" + serial.ToString(CultureInfo.InvariantCulture) };
+
+    public static bool ValidPurchasedSupplies(ImmutableArray<string> ids)
+    {
+        if (ids.IsDefault || ids.Any(id => id == null) || ids.Distinct().Count() != ids.Length) return false;
+        return ids.GroupBy(SupplyKind).All(group => Offers.Any(o => o.Item.Id == group.Key) &&
+            group.Select(Serial).Order().SequenceEqual(Enumerable.Range(1, group.Count())));
+    }
+
+    public static bool ValidPurchase(SupplyPurchase? purchase) => purchase is { Quantity: > 0 } &&
+        Offers.Any(offer => offer.SupplyId == purchase.SupplyId && offer.PriceKreuzer == purchase.UnitPriceKreuzer);
 
     public static int WeeklyPay(string id, OfferTerms terms) =>
         TownFixtures.FindApplicant(id)!.Role == FormationRole.Support
@@ -58,7 +120,7 @@ public static class PlaytestEconomy
         return state with
         {
             PurchasedSupplies = state.PurchasedSupplies.AddRange(preview.Purchases.Select(p => p.Item.Id)),
-            TownCostsKreuzer = checked(state.TownCostsKreuzer + preview.Purchases.Sum(p => p.PriceKreuzer))
+            TownCostsKreuzer = checked(state.TownCostsKreuzer + preview.Purchases.Sum(p => (long)p.PriceKreuzer))
         };
     }
 }
