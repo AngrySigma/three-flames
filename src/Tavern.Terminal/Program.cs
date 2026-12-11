@@ -104,6 +104,8 @@ internal static class Program
             Console.WriteLine($"\nDay {view.Time.DayIndex + 1} / {view.Time.Watch} (tick {view.Time.Tick})");
             var visit = view.ActiveTownVisit;
             if (visit != null) Console.WriteLine($"Active town visit — {visit.Name}");
+            if (view.Rathaus.CanInquire)
+                foreach (string line in RathausDetails(view.Rathaus)) Console.WriteLine(line);
             Console.WriteLine("1. Inspect town");
             if (visit != null) Console.WriteLine("2. Finish visit (one watch)");
             else
@@ -111,12 +113,20 @@ internal static class Program
                 string preparation = view.Activity == TownActivity.ExpeditionPreparation ? "Resume expedition preparation" : "Prepare party";
                 Console.WriteLine($"2. Search and bargain (one watch)\n3. {preparation}\n4. Pass one watch");
             }
+            if (view.Rathaus.CanInquire) Console.WriteLine("3. Inquire about petitions (one watch)");
             Console.WriteLine("5. Save town to file\n6. Load town from file\n7. Read expedition journals and receipts");
             bool canSearch = visit == null && !view.SearchableDepartures.IsEmpty;
-            bool canGather = game.Validate(new GatherRumours(view.Time.Tick)) == null;
             int lastChoice = canSearch ? 8 : 7;
             if (canSearch) Console.WriteLine("8. Search for overdue expedition");
-            if (canGather) Console.WriteLine($"{++lastChoice}. Gather rumours (one watch)");
+            int gatherChoice = game.Validate(new GatherRumours(view.Time.Tick)) == null ? ++lastChoice : -1;
+            if (gatherChoice >= 0) Console.WriteLine($"{gatherChoice}. Gather rumours (one watch)");
+            var openRathaus = new StartTownVisit(view.Time.Tick, Rathaus.SiteId);
+            int rathausChoice = game.Validate(openRathaus) == null ? ++lastChoice : -1;
+            if (rathausChoice >= 0) Console.WriteLine($"{rathausChoice}. Visit the Rathaus (one watch)");
+            var claims = view.Rathaus.CanInquire ? view.Rathaus.Petitions.Where(p => p.CanClaim).ToArray() : [];
+            int firstClaimChoice = lastChoice + 1;
+            foreach (var claim in claims)
+                Console.WriteLine($"{++lastChoice}. {RathausClaimLabel(claim.Petition)} (one watch)");
             Console.WriteLine("0. Quit");
             var choice = ReadChoice(lastChoice);
             try
@@ -131,6 +141,9 @@ internal static class Program
                         break;
                     case 2:
                         await Recruit(game);
+                        break;
+                    case 3 when view.Rathaus.CanInquire:
+                        await Commit(game, new FinishTownVisit(view.Time.Tick) { RathausAction = new RathausInquiry() });
                         break;
                     case 3:
                         if (await OpenPreparation(game, view))
@@ -169,8 +182,17 @@ internal static class Program
                         if (await OpenPreparation(game, view) && await SearchForExpedition(game, game.GetView(), draft))
                             (draft, destinationId, briefing) = (new([], []), null, null);
                         break;
-                    case 8 or 9 when canGather:
+                    case var _ when choice == gatherChoice:
                         await Commit(game, new GatherRumours(view.Time.Tick));
+                        break;
+                    case var _ when choice == rathausChoice:
+                        await Commit(game, openRathaus);
+                        break;
+                    case var _ when choice >= firstClaimChoice:
+                        await Commit(game, new FinishTownVisit(view.Time.Tick)
+                        {
+                            RathausAction = new ClaimRathausReward(claims[choice - firstClaimChoice].Petition.Id)
+                        });
                         break;
                     default:
                         return;
@@ -215,6 +237,28 @@ internal static class Program
         if (remainder == 0) return $"{sign}{sechser} Sechser";
         return sechser == 0 ? $"{sign}{remainder} Kreuzer" : $"{sign}{sechser} Sechser, {remainder} Kreuzer";
     }
+
+    internal static string RathausClaimLabel(RathausPetition petition) => $"Claim {petition.RewardSilver} Sechser · {petition.Title}";
+
+    internal static IEnumerable<string> RathausDetails(RathausView rathaus)
+    {
+        if (rathaus.Petitions.IsEmpty) yield break;
+        yield return "Rathaus petitions";
+        foreach (var entry in rathaus.Petitions)
+        {
+            string status = entry.Reward is { } receipt ? $"{receipt.Silver} Sechser paid at tick {receipt.Tick}"
+                : entry.CanClaim ? $"{entry.Petition.RewardSilver} Sechser ready to claim"
+                : $"Requirement pending · {entry.Petition.RewardSilver} Sechser reward";
+            yield return $"  {entry.Petition.Title} · {status}";
+            yield return $"    {entry.Petition.Requirement}";
+        }
+    }
+
+    internal static string RathausOutcome(RathausVisitResult outcome) =>
+        outcome.Claimed is { } claimed ? $"Claimed {claimed.RewardSilver} Sechser for {claimed.Title}. One watch passed."
+            : outcome.NoNewPetitions ? "No new Rathaus petitions. One watch passed."
+            : outcome.Learned.Length == 1 ? "Learned a new Rathaus petition. One watch passed."
+            : $"Learned {outcome.Learned.Length} new Rathaus petitions. One watch passed.";
 
     internal static DestinationView Destination(TavernView view, string? id) =>
         view.Destinations.FirstOrDefault(destination => destination.Id == id) ?? view.Destinations[0];
@@ -750,6 +794,8 @@ internal static class Program
             TownOutcome.SearchStarted => "The applicants are ready to bargain.",
             TownOutcome.SearchFinished => "Search finished. One watch passed.",
             TownOutcome.Passed => "Watch passed.",
+            TownOutcome.VisitStarted => $"{result.View.ActiveTownVisit!.Name} visit opened. The watch has not advanced.",
+            TownOutcome.VisitFinished when result.RathausVisit is { } rathaus => RathausOutcome(rathaus),
             TownOutcome.VisitFinished => "Town visit finished. One watch passed.",
             TownOutcome.RumoursGathered => RumourNotice(result.View),
             TownOutcome.Refused => "Offer refused.",
@@ -759,6 +805,9 @@ internal static class Program
             TownOutcome.Dispatched => DepartureNotice(command, result.View),
             _ => result.Error
         });
+        if (result.RathausVisit is { } visit)
+            foreach (var petition in visit.Learned)
+                Console.WriteLine($"  {petition.Title} · {petition.Requirement}");
         if (result.Outcome == TownOutcome.RumoursGathered)
             ShowRumours(Console.Out, result.View.Rumours.Where(rumour => rumour.Hearing.Tick == result.View.Time.Tick));
         if (!result.Arrivals.IsEmpty) ShowLibrary(Console.Out, result.View, result.View.Time.Tick);

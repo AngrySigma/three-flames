@@ -19,11 +19,12 @@ internal sealed class FullScreenTown(GameSession game)
         Search, FinishSearch, OfferStandard, OfferImproved, Pass, GatherRumours, Quit,
         ToggleMember, MoveLater, ChooseSupplies, ReviewDispatch, ToggleSupply, Back,
         ChooseSearchTarget, ReviewSearch, ConfirmDeparture, PrepareExpedition, FinishPreparation,
-        ChooseDestination, SelectDestination, FinishTownVisit, ChooseBriefing
+        ChooseDestination, SelectDestination, VisitRathaus, FinishTownVisit, ChooseBriefing
     }
 
     private sealed record Choice(string Id, string Label);
-    private sealed record Control(Action Action, string Label, string? Unavailable = null, int? DepartureTick = null);
+    private sealed record Control(Action Action, string Label, string? Unavailable = null, int? DepartureTick = null,
+        RathausVisitAction? RathausAction = null);
     private sealed record Screen(string Heading, List<Choice> Choices, List<string> Details, List<Control> Controls);
 
     private const int MinimumWidth = 25;
@@ -105,7 +106,9 @@ internal sealed class FullScreenTown(GameSession game)
 
     private Screen Town(TavernView view)
     {
-        var details = new List<string> { "Hired roster" };
+        var details = Program.RathausDetails(view.Rathaus).ToList();
+        if (details.Count > 0) details.Add("");
+        details.Add("Hired roster");
         if (view.Roster.IsEmpty) details.Add("No hires yet.");
         foreach (var hire in view.Roster)
         {
@@ -137,9 +140,21 @@ internal sealed class FullScreenTown(GameSession game)
         details.AddRange(Program.MemorialSummary(view));
 
         if (view.ActiveTownVisit is { } visit)
-            return new($"Active visit · {visit.Name}", [], details,
-                [new(Action.FinishTownVisit, "Finish visit · 1 watch", game.Validate(new FinishTownVisit(view.Time.Tick))),
-                 new(Action.Quit, "Quit")]);
+        {
+            var visitControls = new List<Control>
+            {
+                new(Action.FinishTownVisit, "Finish visit · 1 watch", game.Validate(new FinishTownVisit(view.Time.Tick)))
+            };
+            if (view.Rathaus.CanInquire)
+            {
+                visitControls.Add(RathausControl(view, new RathausInquiry(), "Inquire about petitions"));
+                foreach (var claim in view.Rathaus.Petitions.Where(p => p.CanClaim))
+                    visitControls.Add(RathausControl(view, new ClaimRathausReward(claim.Petition.Id),
+                        Program.RathausClaimLabel(claim.Petition)));
+            }
+            visitControls.Add(new(Action.Quit, "Quit"));
+            return new($"Active visit · {visit.Name}", [], details, visitControls);
+        }
 
         var controls = new List<Control>
         {
@@ -152,9 +167,15 @@ internal sealed class FullScreenTown(GameSession game)
         };
         if (game.Validate(new GatherRumours(view.Time.Tick)) == null)
             controls.Add(new(Action.GatherRumours, "Gather rumours · 1 watch"));
+        if (game.Validate(new StartTownVisit(view.Time.Tick, Rathaus.SiteId)) == null)
+            controls.Add(new(Action.VisitRathaus, "Visit the Rathaus · 1 watch"));
         controls.Add(new(Action.Quit, "Quit"));
         return new("Town", [], details, controls);
     }
+
+    private Control RathausControl(TavernView view, RathausVisitAction action, string label) =>
+        new(Action.FinishTownVisit, $"{label} · 1 watch",
+            game.Validate(new FinishTownVisit(view.Time.Tick) { RathausAction = action }), RathausAction: action);
 
     private Screen Recruits(TavernView view)
     {
@@ -518,8 +539,12 @@ internal sealed class FullScreenTown(GameSession game)
             case Action.Pass:
                 await Commit(new Pass(tick));
                 break;
+            case Action.VisitRathaus:
+                if (await Commit(new StartTownVisit(tick, Rathaus.SiteId))) Open(Page.Town, Focus.Actions);
+                break;
             case Action.FinishTownVisit:
-                await Commit(new FinishTownVisit(tick));
+                if (await Commit(new FinishTownVisit(tick) { RathausAction = control.RathausAction }))
+                    Open(Page.Town, Focus.Actions);
                 break;
             case Action.GatherRumours:
                 await Commit(new GatherRumours(tick));
@@ -594,6 +619,8 @@ internal sealed class FullScreenTown(GameSession game)
                 TownOutcome.Hired when command is Offer hire => $"{MemberName(result.View, hire.ApplicantId)} hired on {hire.Terms} terms.",
                 TownOutcome.Refused when command is Offer offer => $"{MemberName(result.View, offer.ApplicantId)} refused {offer.Terms} terms.",
                 TownOutcome.Passed => "One watch passed.",
+                TownOutcome.VisitStarted => $"{result.View.ActiveTownVisit!.Name} visit opened. The watch has not advanced.",
+                TownOutcome.VisitFinished when result.RathausVisit is { } rathaus => Program.RathausOutcome(rathaus),
                 TownOutcome.VisitFinished => "Town visit finished. One watch passed.",
                 TownOutcome.RumoursGathered => Program.RumourNotice(result.View),
                 TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
