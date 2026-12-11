@@ -19,7 +19,10 @@ public sealed record FinishRecruitment(int ExpectedTick) : TownCommand(ExpectedT
 public sealed record StartExpeditionPreparation(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record FinishExpeditionPreparation(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record StartTownVisit(int ExpectedTick, string SiteId) : TownCommand(ExpectedTick);
-public sealed record FinishTownVisit(int ExpectedTick) : TownCommand(ExpectedTick);
+public sealed record FinishTownVisit(int ExpectedTick) : TownCommand(ExpectedTick)
+{
+    public RathausVisitAction? RathausAction { get; init; }
+}
 public sealed record AssignRetainer(int ExpectedTick, string RetainerId, string EmployerId) : TownCommand(ExpectedTick);
 public sealed record Dispatch(int ExpectedTick, PartyDraft Draft, string Destination = Expedition.Quarry,
     ExpeditionOrder Order = ExpeditionOrder.BringEveryoneBack) : TownCommand(ExpectedTick)
@@ -77,6 +80,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public ImmutableArray<MemorialEntry> Memorial { get; init; } = [];
     public ImmutableArray<CitySite> CitySites { get; init; } = [];
     public CitySite? ActiveTownVisit { get; init; }
+    public RathausView Rathaus { get; init; } = new(false, []);
 }
 public enum TownOutcome { Rejected, Passed, Refused, Hired, SearchStarted, SearchFinished, Dispatched, ResearchStarted,
     PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned }
@@ -84,6 +88,7 @@ public sealed record ArrivalNotice(int DepartureTick, TownClock ReturnedAt, bool
 public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernView View)
 {
     public ImmutableArray<ArrivalNotice> Arrivals { get; init; } = [];
+    public RathausVisitResult? RathausVisit { get; init; }
     public bool Committed => Outcome != TownOutcome.Rejected;
 }
 
@@ -105,9 +110,10 @@ public sealed class GameSession
     public static GameSession New(string? savePath = null, ulong seed = 1555, ResearchConditions? research = null,
         QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null,
         QuarryLightRoute? quarryLightRoute = null, QuarryWithdrawal? quarryWithdrawal = null,
-        QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null) =>
+        QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
+        bool rathausFixture = false) =>
         Create(savePath, seed, research, quarrySword, quarryContact, holyWater, quarryLightRoute, quarryWithdrawal,
-            quarrySurrender, firstPlayable, smallSite);
+            quarrySurrender, firstPlayable, smallSite, rathausFixture: rathausFixture);
 
     public static GameSession NewWithContent(string contentPath, string? savePath = null, ulong seed = 1555) =>
         Create(savePath, seed, firstPlayable: true, authored: BoundaryFile.ReadContent(contentPath));
@@ -116,7 +122,7 @@ public sealed class GameSession
         QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null,
         QuarryLightRoute? quarryLightRoute = null, QuarryWithdrawal? quarryWithdrawal = null,
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
-        AuthoredQuarry? authored = null)
+        AuthoredQuarry? authored = null, bool rathausFixture = false)
     {
         if (research is { IsValid: false })
             throw new System.ArgumentOutOfRangeException(nameof(research));
@@ -134,7 +140,8 @@ public sealed class GameSession
         var initial = TownState.New(seed) with { ResearchConditions = research, QuarrySword = quarrySword,
             QuarryLightRoute = quarryLightRoute, QuarryContact = quarryContact, QuarryWithdrawal = quarryWithdrawal,
             QuarrySurrender = quarrySurrender, HolyWater = new(holyWater), FirstPlayable = firstPlayable,
-            SmallSite = smallSite ?? new(), AuthoredQuarry = authored, RumourHistory = authored == null ? default : [] };
+            SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
+            AuthoredQuarry = authored, RumourHistory = authored == null ? default : [] };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);
@@ -225,7 +232,8 @@ public sealed class GameSession
             Rumours = rumours,
             Memorial = memorial,
             CitySites = CitySite.Sterzing,
-            ActiveTownVisit = CitySite.Find(current.ActiveTownVisit)
+            ActiveTownVisit = CitySite.Find(current.ActiveTownVisit),
+            Rathaus = RathausView.Project(current)
         };
     }
 
@@ -293,7 +301,12 @@ public sealed class GameSession
                 { WatchCost: 0 } => "This location is free to inspect.",
                 _ => "Unknown town site."
             },
-            FinishTownVisit => current.ActiveTownVisit != null ? null : "No town visit is open.",
+            FinishTownVisit when current.ActiveTownVisit == null => "No town visit is open.",
+            FinishTownVisit { RathausAction: null } => null,
+            FinishTownVisit when current.ActiveTownVisit != Rathaus.SiteId => "Open a Rathaus visit first.",
+            FinishTownVisit { RathausAction: RathausInquiry } => null,
+            FinishTownVisit { RathausAction: ClaimRathausReward claim } => Rathaus.CheckClaim(current, claim.PetitionId),
+            FinishTownVisit => "Choose an available Rathaus action.",
             AssignRetainer assignment when string.IsNullOrEmpty(assignment.RetainerId) || !current.IsHired(assignment.RetainerId) ||
                 current.Status(assignment.RetainerId) != Whereabouts.InTown => "Select a hired retainer in town.",
             AssignRetainer assignment => Retainers.CheckEmployer(current, assignment.RetainerId, assignment.EmployerId),
@@ -378,8 +391,14 @@ public sealed class GameSession
                     outcome = TownOutcome.VisitStarted;
                     closeWatch = false;
                     break;
-                case FinishTownVisit:
-                    staged = current with { ActiveTownVisit = null };
+                case FinishTownVisit finish:
+                    var visited = finish.RathausAction switch
+                    {
+                        RathausInquiry => Rathaus.Inquire(current),
+                        ClaimRathausReward claim => Rathaus.Claim(current, claim.PetitionId),
+                        _ => current
+                    };
+                    staged = visited with { ActiveTownVisit = null };
                     outcome = TownOutcome.VisitFinished;
                     break;
                 case FinishRecruitment:
@@ -427,7 +446,17 @@ public sealed class GameSession
             state = next;
             if (closeWatch) openWatch = BeginWatch(next);
             var view = Project(next);
-            var result = new CommandResult(outcome, null, view);
+            var result = new CommandResult(outcome, null, view)
+            {
+                RathausVisit = command switch
+                {
+                    FinishTownVisit { RathausAction: RathausInquiry } => new(
+                        [.. view.Rathaus.Petitions.Where(p => p.LearnedTick == next.Tick).Select(p => p.Petition)], null),
+                    FinishTownVisit { RathausAction: ClaimRathausReward claim } => new(
+                        [], view.Rathaus.Petitions.Single(p => p.Petition.Id == claim.PetitionId).Petition),
+                    _ => null
+                }
+            };
             if (!closeWatch) return result;
             var arrivals = from entry in view.Library
                            from report in entry.Reports

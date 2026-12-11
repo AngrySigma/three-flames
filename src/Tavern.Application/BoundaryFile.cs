@@ -13,8 +13,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 23;
-    private const string Rules = "expedition-preparation-2", Content = "quarry-fixtures-8";
+    private const int Version = 24;
+    private const string Rules = "rathaus-visits-1", Content = "quarry-fixtures-8";
     private const string AuthoredContent = "authored-quarry-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
@@ -76,8 +76,9 @@ internal static class BoundaryFile
         bool firstPlayableV20 = save is { SaveVersion: 20, RulesVersion: "first-playable-1", ContentVersion: Content };
         bool authoredV21 = save is { SaveVersion: 21, RulesVersion: "first-playable-1", ContentVersion: AuthoredContent };
         bool townVisitsV22 = save is { SaveVersion: 22, RulesVersion: "town-visits-1", ContentVersion: Content or AuthoredContent };
+        bool preparationV23 = save is { SaveVersion: 23, RulesVersion: "expedition-preparation-2", ContentVersion: Content or AuthoredContent };
         bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content or AuthoredContent };
-        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || townVisitsV22 || current))
+        if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || townVisitsV22 || preparationV23 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
             !Enum.IsDefined(save.State.QuarrySword.Risk) ||
@@ -88,8 +89,11 @@ internal static class BoundaryFile
             save.State.SmallSite == null || !ValidAuthoredContent(save.State, save.ContentVersion == AuthoredContent) ||
             save.State.TownCostsKreuzer < 0 || !PlaytestEconomy.ValidPurchasedSupplies(save.State.PurchasedSupplies) ||
             (save.State.PreparingExpedition && save.State.Search == RecruitmentPhase.Bargaining) ||
-            (save.State.ActiveTownVisit != null && (!(current || townVisitsV22) || CitySite.Find(save.State.ActiveTownVisit) is not { WatchCost: 1 } ||
+            (save.State.ActiveTownVisit != null && (!(current || preparationV23 || townVisitsV22) ||
+                CitySite.Find(save.State.ActiveTownVisit) is not { WatchCost: 1 } ||
                 save.State.PreparingExpedition || save.State.Search == RecruitmentPhase.Bargaining)) ||
+            (save.State.RathausFixture && !current) || save.State.RathausPetitions.IsDefault ||
+            (!save.State.RathausFixture && !save.State.RathausPetitions.IsEmpty) ||
             save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
                 (save.State.FirstPlayable && pair.Value.Hired != (pair.Value.PaidThroughTick is > 0)) ||
@@ -115,6 +119,7 @@ internal static class BoundaryFile
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
         if (save.State.HolyWater == null || !save.State.HolyWater.ValidAt(save.State))
             throw new InvalidDataException("Invalid holy-water ritual.");
+        if (!Rathaus.ValidProgress(save.State)) throw new InvalidDataException("Invalid Rathaus petition progress.");
         return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
     }
 

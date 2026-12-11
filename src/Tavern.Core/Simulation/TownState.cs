@@ -35,6 +35,9 @@ public sealed record TownState(
     public bool PreparingExpedition { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ActiveTownVisit { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RathausFixture { get; init; }
+    public ImmutableArray<RathausPetitionProgress> RathausPetitions { get; init; } = [];
     public ImmutableArray<RetainerAssignment> RetainerAssignments { get; init; } = [];
     public bool FirstPlayable { get; init; }
     public SmallSiteConditions SmallSite { get; init; } = new();
@@ -73,7 +76,7 @@ public sealed record TownState(
         LibraryBooks().Sum(book => (long)book.SilverValue);
 
     public long TreasuryKreuzer() =>
-        ((FirstPlayable ? PlaytestEconomy.StartingSechser : 0L) + Settlements().Sum(s => (long)s.TavernSilver) -
+        ((FirstPlayable ? PlaytestEconomy.StartingSechser : 0L) + Settlements().Sum(s => (long)s.TavernSilver) + Rathaus.RewardSilver(this) -
         WagesPaid.Values.Sum()) * PlaytestEconomy.KreuzerPerSechser - TownCostsKreuzer;
 
     public long TreasurySilver() => TreasuryKreuzer() / PlaytestEconomy.KreuzerPerSechser;

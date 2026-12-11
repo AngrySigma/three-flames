@@ -12,7 +12,7 @@ public sealed record CitySite(string Id, string Name, int WatchCost)
         new("doctor", "Doctor", 1),
         new("smithy", "Smithy", 1),
         new("armory", "Armory", 1),
-        new("rathaus", "Rathaus", 1),
+        new(Rathaus.SiteId, "Rathaus", 1),
         new("builders-yard", "Builders’ yard", 1),
         new("book-dealer", "Book dealer", 1),
         new("graveyard", "Graveyard", 0)
