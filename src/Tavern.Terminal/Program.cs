@@ -101,9 +101,17 @@ internal static class Program
                 continue;
             }
             Console.WriteLine($"\nDay {view.Time.DayIndex + 1} / {view.Time.Watch} (tick {view.Time.Tick})");
-            string preparation = view.Activity == TownActivity.ExpeditionPreparation ? "Resume expedition preparation" : "Prepare party";
-            Console.WriteLine($"1. Inspect town\n2. Search and bargain (one watch)\n3. {preparation}\n4. Pass one watch\n5. Save town to file\n6. Load town from file\n7. Read expedition journals and receipts");
-            bool canSearch = !view.SearchableDepartures.IsEmpty;
+            var visit = view.ActiveTownVisit;
+            if (visit != null) Console.WriteLine($"Active town visit — {visit.Name}");
+            Console.WriteLine("1. Inspect town");
+            if (visit != null) Console.WriteLine("2. Finish visit (one watch)");
+            else
+            {
+                string preparation = view.Activity == TownActivity.ExpeditionPreparation ? "Resume expedition preparation" : "Prepare party";
+                Console.WriteLine($"2. Search and bargain (one watch)\n3. {preparation}\n4. Pass one watch");
+            }
+            Console.WriteLine("5. Save town to file\n6. Load town from file\n7. Read expedition journals and receipts");
+            bool canSearch = visit == null && !view.SearchableDepartures.IsEmpty;
             bool canGather = game.Validate(new GatherRumours(view.Time.Tick)) == null;
             int lastChoice = canSearch ? 8 : 7;
             if (canSearch) Console.WriteLine("8. Search for overdue expedition");
@@ -116,6 +124,9 @@ internal static class Program
                 {
                     case 1:
                         Inspect(view);
+                        break;
+                    case 2 when visit != null:
+                        await Commit(game, new FinishTownVisit(view.Time.Tick));
                         break;
                     case 2:
                         await Recruit(game);
@@ -245,6 +256,22 @@ internal static class Program
             yield return $"Market supplies — {string.Join(", ", view.MarketSupplies.Select(offer => $"{offer.Item.Name} ({Money(offer.PriceKreuzer)})"))}";
     }
 
+    internal static IEnumerable<string> MemorialSummary(TavernView view)
+    {
+        yield return "Graveyard memorial";
+        if (view.Memorial.IsEmpty) yield return "  No confirmed deaths.";
+        foreach (var entry in view.Memorial)
+        {
+            var report = view.Library.First(expedition => expedition.DepartureTick == entry.Report.DepartureTick)
+                .Reports[entry.Report.ReportIndex];
+            yield return $"  {entry.Name} · Journal departure {entry.Report.DepartureTick}, report at tick {report.ReturnTick}";
+            var equipment = entry.Equipment;
+            yield return equipment.RecordedAtDeath ? "    Equipment witnessed at death" : "    Equipment from the published account";
+            yield return $"    Equipped — {string.Join(", ", equipment.Equipped.Select(item => item.Name).DefaultIfEmpty("none"))}";
+            yield return $"    Carried — {string.Join(", ", equipment.Carried.Select(item => item.Name).DefaultIfEmpty("none"))}";
+        }
+    }
+
     private static string SkillName(SpecialistSkill skill) => skill switch
     {
         SpecialistSkill.SneakAttack => "Sneak Attack",
@@ -336,6 +363,7 @@ internal static class Program
         ShowProperty(Console.Out, "Common property", view.CommonProperty);
         ShowProperty(Console.Out, "Library catalogue", view.LibraryBooks);
         Console.WriteLine($"Research library value — {view.ResearchLibrarySilver} silver");
+        foreach (string line in MemorialSummary(view)) Console.WriteLine(line);
     }
 
     private static string StudyDays(int days) => days == 1 ? "1 day" : $"{days} days";
@@ -663,6 +691,7 @@ internal static class Program
             TownOutcome.SearchStarted => "The applicants are ready to bargain.",
             TownOutcome.SearchFinished => "Search finished. One watch passed.",
             TownOutcome.Passed => "Watch passed.",
+            TownOutcome.VisitFinished => "Town visit finished. One watch passed.",
             TownOutcome.RumoursGathered => RumourNotice(result.View),
             TownOutcome.Refused => "Offer refused.",
             TownOutcome.Hired => "Applicant hired.",

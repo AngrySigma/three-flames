@@ -19,7 +19,7 @@ internal sealed class FullScreenTown(GameSession game)
         Search, FinishSearch, OfferStandard, OfferImproved, Pass, GatherRumours, Quit,
         ToggleMember, MoveLater, ChooseSupplies, ReviewDispatch, ToggleSupply, Back,
         ChooseSearchTarget, ReviewSearch, ConfirmDeparture, PrepareExpedition, FinishPreparation,
-        ChooseDestination, SelectDestination
+        ChooseDestination, SelectDestination, FinishTownVisit
     }
 
     private sealed record Choice(string Id, string Label);
@@ -132,6 +132,12 @@ internal sealed class FullScreenTown(GameSession game)
                 : $"{string.Join(", ", report.Returned.Select(member => Program.MemberLabel(view, member.Id)))} returned";
             details.Add($"Latest report · departure {latest.DepartureTick}, tick {report.ReturnTick} · {outcome}");
         }
+        details.AddRange(Program.MemorialSummary(view));
+
+        if (view.ActiveTownVisit is { } visit)
+            return new($"Active visit · {visit.Name}", [], details,
+                [new(Action.FinishTownVisit, "Finish visit · 1 watch", game.Validate(new FinishTownVisit(view.Time.Tick))),
+                 new(Action.Quit, "Quit")]);
 
         var controls = new List<Control>
         {
@@ -442,6 +448,9 @@ internal sealed class FullScreenTown(GameSession game)
             case Action.Pass:
                 await Commit(new Pass(tick));
                 break;
+            case Action.FinishTownVisit:
+                await Commit(new FinishTownVisit(tick));
+                break;
             case Action.GatherRumours:
                 await Commit(new GatherRumours(tick));
                 break;
@@ -510,6 +519,7 @@ internal sealed class FullScreenTown(GameSession game)
                 TownOutcome.Hired when command is Offer hire => $"{MemberName(result.View, hire.ApplicantId)} hired on {hire.Terms} terms.",
                 TownOutcome.Refused when command is Offer offer => $"{MemberName(result.View, offer.ApplicantId)} refused {offer.Terms} terms.",
                 TownOutcome.Passed => "One watch passed.",
+                TownOutcome.VisitFinished => "Town visit finished. One watch passed.",
                 TownOutcome.RumoursGathered => Program.RumourNotice(result.View),
                 TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
                 TownOutcome.PreparationFinished => "Finished without dispatching. One watch passed.",
