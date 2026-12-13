@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Tavern.Core.Expeditions;
@@ -22,6 +23,9 @@ public static class Rathaus
     public static ImmutableArray<RathausPetition> Catalogue(TownState town) =>
         town.RathausFixture ? [ChamberPetition] : [];
 
+    public static IEnumerable<RathausPetition> UnseenAvailable(TownState town) =>
+        Catalogue(town).Where(petition => town.RathausPetitions.All(progress => progress.PetitionId != petition.Id));
+
     public static bool RequirementMet(TownState town, RathausPetition petition, int? beforeTick = null) =>
         town.Expeditions.Where(trip => trip.Entry.Destination == petition.RequiredDestinationId).Select(town.ReportedEntry)
             .SelectMany(entry => entry.Reports)
@@ -31,7 +35,7 @@ public static class Rathaus
     public static TownState Inquire(TownState town)
     {
         int closingTick = checked(town.Tick + 1);
-        var learned = Catalogue(town).Where(petition => town.RathausPetitions.All(p => p.PetitionId != petition.Id))
+        var learned = UnseenAvailable(town)
             .Select(petition => new RathausPetitionProgress(petition.Id, closingTick));
         return town with { RathausPetitions = town.RathausPetitions.AddRange(learned) };
     }

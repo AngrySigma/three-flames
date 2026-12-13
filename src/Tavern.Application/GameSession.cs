@@ -78,6 +78,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public ImmutableArray<int> SearchableDepartures { get; init; } = [];
     public ImmutableArray<RumourView> Rumours { get; init; } = [];
     public ImmutableArray<MemorialEntry> Memorial { get; init; } = [];
+    public string? TownName { get; init; }
     public ImmutableArray<CitySite> CitySites { get; init; } = [];
     public CitySite? ActiveTownVisit { get; init; }
     public RathausView Rathaus { get; init; } = new(false, []);
@@ -231,6 +232,7 @@ public sealed class GameSession
             SearchableDepartures = current.Expeditions.Where(current.CanSearchFor).Select(e => e.Entry.DepartureTick).ToImmutableArray(),
             Rumours = rumours,
             Memorial = memorial,
+            TownName = "Sterzing",
             CitySites = CitySite.Sterzing,
             ActiveTownVisit = CitySite.Find(current.ActiveTownVisit),
             Rathaus = RathausView.Project(current)

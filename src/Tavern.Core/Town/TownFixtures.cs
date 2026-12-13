@@ -78,6 +78,8 @@ public static class TownFixtures
 
     private static Adventurer InCohort(Adventurer template, int number, ulong? campaignSeed, bool fighterStartsWithDagger)
     {
+        int slot = Applicants.IndexOf(template);
+        template = template with { Name = ApplicantNames.For(campaignSeed ?? 0, number, slot, Applicants.Length) };
         if (fighterStartsWithDagger && template.Id == "fighter")
             template = template with { Equipped = template.Equipped.Select(i => i.MeleeWeapon == MeleeWeapon.Sword
                 ? new Item("dagger", "Dagger", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Dagger } : i).ToImmutableArray() };

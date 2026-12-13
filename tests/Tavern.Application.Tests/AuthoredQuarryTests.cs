@@ -52,10 +52,13 @@ public sealed class AuthoredQuarryTests : IDisposable
         Assert.Null(game.GetDeveloperQuarryDelve(3));
         await game.SaveCopyAsync(Copy);
 
+        ReportReference journalReference = new(3, 0);
+        string? publishedJournal = null;
         foreach (var replay in new[] { game, GameSession.Load(Copy) })
         {
             await PassTo(replay, 5);
             Assert.Empty(replay.GetView().Library[0].Reports);
+            Assert.Null(JournalProse.Render(replay.GetView(), journalReference));
             Assert.Empty(Knowledge(replay).MappedPassages);
             Assert.Empty(Knowledge(replay).PublishedTags);
             Assert.Empty(Knowledge(replay).SurveyedPassages);
@@ -86,12 +89,35 @@ public sealed class AuthoredQuarryTests : IDisposable
             Assert.Contains(published.PublishedTags, tag => tag is { Id: "thuins-loading-bay", Kind: SiteTagKind.Room });
             Assert.Contains(published.PublishedTags, tag => tag is { Id: "thuins-tally-stash", Kind: SiteTagKind.Feature });
             Assert.Contains(new SurveyedPassage("thuins-fork-bay", "thuins-cart-fork", "thuins-loading-bay"), published.SurveyedPassages);
+            var journal = JournalProse.Render(returned.View, journalReference)!;
+            Assert.Equal((JournalAccountKind.Main, "Thuins Old Quarry", 6), (journal.Kind, journal.Destination, journal.Arrival.Tick));
+            Assert.Equal(new[] { 1, 2 }, journal.Days.Select(d => d.Number));
+            Assert.Equal(new[] { 3, 4, 5, 6 }, journal.Days.SelectMany(d => d.Watches).Select(w => w.Time.Tick));
+            var prose = journal.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines).ToArray();
+            Assert.Equal(28, prose.Length);
+            Assert.DoesNotContain(prose, line => line.Contains("is unavailable."));
+            string fighter = returned.View.Roster.Single(h => h.Person.Id == "fighter").Person.Name;
+            Assert.Contains("20 feet", prose[11]);
+            Assert.Contains(fighter, prose[12]);
+            Assert.DoesNotMatch("[0-9]", prose[12]);
+            Assert.Contains("140 Sechser", prose[16]);
+            Assert.Contains("the Cart Fork", prose[10]);
+            var displayedName = JournalProse.Render(returned.View, journalReference, id => id == "fighter" ? "Katryne Blome" : null)!;
+            Assert.Equal(prose.Select(line => line.Replace(fighter, "Katryne Blome")),
+                displayedName.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines));
+            string drawn = System.Text.Json.JsonSerializer.Serialize(journal);
+            publishedJournal ??= drawn;
+            Assert.Equal(publishedJournal, drawn);
         }
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(Copy));
 
         foreach (var path in new[] { Save, Copy })
         {
             game = GameSession.Load(path);
+            byte[] saved = File.ReadAllBytes(path);
+            Assert.Equal(publishedJournal, System.Text.Json.JsonSerializer.Serialize(JournalProse.Render(game.GetView(), journalReference)));
+            Assert.Equal(6, game.GetView().Time.Tick);
+            Assert.Equal(saved, File.ReadAllBytes(path));
             await Commit(game, new StartExpeditionPreparation(6));
             await Commit(game, Send(6));
             await PassTo(game, 9);
@@ -101,6 +127,7 @@ public sealed class AuthoredQuarryTests : IDisposable
             Assert.Equal((5, 19, 5), (secondDelve.Turns, secondDelve.RemainingLight, secondDelve.EncounterChecks));
             Assert.Equal(new[] { "thuins-haulers-pay", "thuins-tally-stash" }, secondDelve.World.ClaimedPickups);
             var second = Assert.Single((await Commit(revisit, new Pass(9))).View.Library[1].Reports);
+            Assert.Equal(publishedJournal, System.Text.Json.JsonSerializer.Serialize(JournalProse.Render(revisit.GetView(), journalReference)));
             Assert.Equal(35, second.TreasureSilver);
             Assert.DoesNotContain(second.Log, o => o.Action is "ExposedStash" or "SearchedTallyRecess" or "HeardDogWarning");
             Assert.Contains(second.Log, o => o is { Action: "PackedCoins", Subject: "thuins-tally-stash" });

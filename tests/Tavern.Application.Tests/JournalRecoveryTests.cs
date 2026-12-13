@@ -93,6 +93,18 @@ public sealed class JournalRecoveryTests : IDisposable
             var historical = Assert.Single(view.Library[0].Reports);
             Assert.Equal(new JournalDelivery(31, "fighter", "archer"), historical.JournalDelivery);
             Assert.Equal((36, separated), (historical.ReturnTick, historical.SideReport));
+            var journal = JournalProse.Render(view, new(3, 0))!;
+            Assert.Equal((JournalAccountKind.Recovered, 36), (journal.Kind, journal.Arrival.Tick));
+            Assert.Equal(31, journal.Recovery!.FinderDeparture.Tick);
+            Assert.Equal(view.Roster.Single(h => h.Person.Id == "fighter").Person.Name, journal.Recovery.FinderName);
+            Assert.Equal(view.Roster.Single(h => h.Person.Id == "archer").Person.Name, journal.Recovery.LastBearerName);
+            var historicalWatches = journal.Days.SelectMany(d => d.Watches).ToArray();
+            Assert.Equal(historical.Log.Select(o => o.Tick).Distinct(), historicalWatches.Select(w => w.Time.Tick));
+            Assert.Equal($"{journal.Recovery.LastBearerName} died.", historicalWatches[^1].Lines[^1]);
+            var findersJournal = JournalProse.Render(view, new(31, 0))!;
+            Assert.Null(findersJournal.Recovery);
+            Assert.Contains(findersJournal.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines),
+                line => line == $"{journal.Recovery.FinderName} picked up the journal last carried by {journal.Recovery.LastBearerName}.");
             Assert.Empty(historical.Returned);
             Assert.Empty(historical.Settlement.Awards);
             Assert.Contains(Victory, historical.Log);

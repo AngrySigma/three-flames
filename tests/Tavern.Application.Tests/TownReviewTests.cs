@@ -18,6 +18,27 @@ public sealed class TownReviewTests : IDisposable
     public void Dispose() => directory.Delete(true);
 
     [Fact]
+    public async Task RecruitmentNamesFollowTheSamePersonAcrossCohortsAndReload()
+    {
+        var game = GameSession.New(Save, seed: 107, firstPlayable: true);
+        await Commit(game, new StartRecruitment(0), TownOutcome.SearchStarted);
+        var first = game.GetView().Applicants.Select(a => a.Person).ToArray();
+        Assert.All(first, person => Assert.Matches(@"^[A-Z][a-z]+ [A-Z][a-z]+$", person.Name));
+        Assert.Equal(first.Select(p => p.Name), GameSession.Load(Save).GetView().Applicants.Select(a => a.Person.Name));
+        var hire = await Commit(game, new Offer(0, "fighter", OfferTerms.Improved), TownOutcome.Hired);
+        Assert.Equal(first.Single(p => p.Id == "fighter").Name, Assert.Single(hire.View.Roster).Person.Name);
+        await Commit(game, new FinishRecruitment(0), TownOutcome.SearchFinished);
+
+        await Commit(game, new StartRecruitment(1), TownOutcome.SearchStarted);
+        var next = game.GetView().Applicants.Select(a => a.Person).ToArray();
+        Assert.All(next, person => Assert.EndsWith("@2", person.Id));
+        Assert.Equal(12, first.Concat(next).Select(p => p.Name).Distinct().Count());
+        var reopened = GameSession.Load(Save).GetView();
+        Assert.Equal(next.Select(p => p.Name), reopened.Applicants.Select(a => a.Person.Name));
+        Assert.Equal(Assert.Single(hire.View.Roster).Person.Name, Assert.Single(reopened.Roster).Person.Name);
+    }
+
+    [Fact]
     public async Task PaidVisitClosesOneWatchAndFreeSitesCanBeInspectedWithoutOpeningIt()
     {
         var game = GameSession.New(Save);

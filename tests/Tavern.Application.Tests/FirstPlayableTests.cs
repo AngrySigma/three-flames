@@ -143,6 +143,11 @@ public sealed class FirstPlayableTests : IDisposable
             Assert.Equal(0, Assert.Single(first.Settlement.Awards).TreasureXp);
             Assert.Contains(SmallSite.Landmark, firstArrival.View.Destinations[0].KnownTags);
             Assert.DoesNotContain(SmallSite.Chamber, firstArrival.View.Destinations[0].KnownTags);
+            var side = JournalProse.Render(firstArrival.View, new(2, 0))!;
+            var sideLines = side.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines).ToArray();
+            Assert.Equal(JournalAccountKind.Side, side.Kind);
+            Assert.Contains(sideLines, l => l.Contains("wayside marker"));
+            Assert.DoesNotContain(sideLines, l => l.Contains("chamber"));
             string originalReport = JsonSerializer.Serialize(first);
             Assert.Equal(originalReport, JsonSerializer.Serialize(branch.GetView().Library[0].Reports[0]));
             Assert.Equal(5, branch.GetView().Time.Tick);
@@ -154,6 +159,13 @@ public sealed class FirstPlayableTests : IDisposable
                 Assert.Single(second.Settlement.Awards).TreasureXp));
             Assert.Contains(SmallSite.Chamber, secondArrival.View.Destinations[0].KnownTags);
             Assert.DoesNotContain(second.Log, o => o.Location == SmallSite.Landmark);
+            Assert.Equal(JsonSerializer.Serialize(side), JsonSerializer.Serialize(JournalProse.Render(secondArrival.View, new(2, 0))));
+            var main = JournalProse.Render(secondArrival.View, new(2, 1))!;
+            var mainLines = main.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines).ToArray();
+            Assert.Equal(JournalAccountKind.Main, main.Kind);
+            Assert.Equal(sideLines[0], mainLines[0]);
+            Assert.Contains(mainLines, l => l.Contains("chamber"));
+            Assert.DoesNotContain(mainLines, l => l.Contains("wayside marker"));
         }
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(Copy));
     }

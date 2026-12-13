@@ -147,6 +147,14 @@ public sealed class QuarryWithdrawalAndCaptureTests : IDisposable
                 Assert.DoesNotContain(search.Log, o => o.Action == "FreedCaptive");
                 Assert.Equal(start + 1, Assert.Single(arrival.Arrivals).DepartureTick);
                 Assert.Single(arrival.View.CommonProperty, i => i.Kind == LootKind.Journal);
+                var journal = JournalProse.Render(arrival.View, new(2, 0))!;
+                Assert.Equal((JournalAccountKind.Recovered, start + 6), (journal.Kind, journal.Arrival.Tick));
+                Assert.Equal(start + 1, journal.Recovery!.FinderDeparture.Tick);
+                var lastWatch = journal.Days[^1].Watches[^1];
+                Assert.Equal(5, lastWatch.Time.Tick);
+                Assert.Contains("Lay down arms", string.Join(" ", lastWatch.Lines));
+                Assert.Contains("captive", lastWatch.Lines[^1]);
+                Assert.DoesNotContain(lastWatch.Lines, line => line.Contains("picked up the journal"));
             }
         }
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(Copy));
