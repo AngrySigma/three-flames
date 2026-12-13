@@ -18,15 +18,22 @@ public sealed class TownReviewTests : IDisposable
     public void Dispose() => directory.Delete(true);
 
     [Fact]
-    public async Task RecruitmentNamesFollowTheSamePersonAcrossCohortsAndReload()
+    public async Task RecruitmentIdentityFollowsTheSamePersonAcrossCohortsAndReload()
     {
         var game = GameSession.New(Save, seed: 107, firstPlayable: true);
         await Commit(game, new StartRecruitment(0), TownOutcome.SearchStarted);
         var first = game.GetView().Applicants.Select(a => a.Person).ToArray();
         Assert.All(first, person => Assert.Matches(@"^[A-Z][a-z]+ [A-Z][a-z]+$", person.Name));
-        Assert.Equal(first.Select(p => p.Name), GameSession.Load(Save).GetView().Applicants.Select(a => a.Person.Name));
+        Assert.All(first, person => Assert.NotNull(person.PortraitVariant));
+        Assert.Equal(first.Select(p => (p.Name, p.PortraitVariant)),
+            GameSession.Load(Save).GetView().Applicants.Select(a => (a.Person.Name, a.Person.PortraitVariant)));
+        var firstFighter = first.Single(p => p.Id == "fighter");
+        Assert.Equal(("Jakob Egger", (RecruitPortraitVariant?)RecruitPortraitVariant.Male),
+            (firstFighter.Name, firstFighter.PortraitVariant));
+        var archer = first.Single(p => p.Id == "archer");
+        Assert.Equal(("Klara Egger", (RecruitPortraitVariant?)RecruitPortraitVariant.Female), (archer.Name, archer.PortraitVariant));
         var hire = await Commit(game, new Offer(0, "fighter", OfferTerms.Improved), TownOutcome.Hired);
-        Assert.Equal(first.Single(p => p.Id == "fighter").Name, Assert.Single(hire.View.Roster).Person.Name);
+        Assert.Equal(firstFighter, Assert.Single(hire.View.Roster).Person);
         await Commit(game, new FinishRecruitment(0), TownOutcome.SearchFinished);
 
         await Commit(game, new StartRecruitment(1), TownOutcome.SearchStarted);
@@ -34,8 +41,9 @@ public sealed class TownReviewTests : IDisposable
         Assert.All(next, person => Assert.EndsWith("@2", person.Id));
         Assert.Equal(12, first.Concat(next).Select(p => p.Name).Distinct().Count());
         var reopened = GameSession.Load(Save).GetView();
-        Assert.Equal(next.Select(p => p.Name), reopened.Applicants.Select(a => a.Person.Name));
-        Assert.Equal(Assert.Single(hire.View.Roster).Person.Name, Assert.Single(reopened.Roster).Person.Name);
+        Assert.Equal(next.Select(p => (p.Name, p.PortraitVariant)),
+            reopened.Applicants.Select(a => (a.Person.Name, a.Person.PortraitVariant)));
+        Assert.Equal(Assert.Single(hire.View.Roster).Person, Assert.Single(reopened.Roster).Person);
     }
 
     [Fact]

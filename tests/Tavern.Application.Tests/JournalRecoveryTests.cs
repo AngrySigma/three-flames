@@ -123,6 +123,9 @@ public sealed class JournalRecoveryTests : IDisposable
                 Assert.Contains(linked.Log, o => o.Action == "Died" && o.Actor == m.AdventurerId);
             });
             var archer = Assert.Single(view.Memorial, m => m.AdventurerId == "archer");
+            Assert.Equal("Klara Auer", archer.Name);
+            Assert.Equal(RecruitPortraitVariant.Female, archer.Person.PortraitVariant);
+            Assert.Equal(archer.Person, view.Roster.Single(h => h.Person.Id == "archer").Person);
             Assert.Equal(new ReportReference(3, 0), archer.Report);
             Assert.Equal(13, archer.Person.Abilities.Strength);
             Assert.Equal(14, archer.Person.SavingThrows.Paralyse);

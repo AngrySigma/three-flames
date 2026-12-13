@@ -9,6 +9,7 @@ namespace Tavern.Core.Town;
 
 public enum LoadKind { Ordinary, Oversized, MetalArmour, HeavyArmour }
 public enum FormationRole { Melee, Ranged, MagicUser, Support }
+public enum RecruitPortraitVariant { Female, Male }
 
 public enum MeleeWeapon { None, Dagger, Sword, Mace }
 
@@ -21,6 +22,7 @@ public sealed record Item(string Id, string Name, LoadKind Load)
 public sealed record Adventurer(string Id, string Name, string Class, int Level, AbilityScores Abilities,
     FormationRole Role, ImmutableArray<Item> Equipped)
 {
+    public RecruitPortraitVariant? PortraitVariant { get; init; }
     public int StrengthModifier => AbilityScores.Modifier(Abilities.Strength);
     public int IntelligenceModifier => AbilityScores.Modifier(Abilities.Intelligence);
     public int WillpowerModifier => AbilityScores.Modifier(Abilities.Willpower);
@@ -79,7 +81,8 @@ public static class TownFixtures
     private static Adventurer InCohort(Adventurer template, int number, ulong? campaignSeed, bool fighterStartsWithDagger)
     {
         int slot = Applicants.IndexOf(template);
-        template = template with { Name = ApplicantNames.For(campaignSeed ?? 0, number, slot, Applicants.Length) };
+        var identity = ApplicantNames.For(campaignSeed ?? 0, number, slot, Applicants.Length);
+        template = template with { Name = identity.Name, PortraitVariant = identity.PortraitVariant };
         if (fighterStartsWithDagger && template.Id == "fighter")
             template = template with { Equipped = template.Equipped.Select(i => i.MeleeWeapon == MeleeWeapon.Sword
                 ? new Item("dagger", "Dagger", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Dagger } : i).ToImmutableArray() };
