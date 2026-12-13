@@ -4,7 +4,9 @@ A desktop tavern-management game set in Sterzing in 1540. The headless session c
 
 ## Open the projects
 
-Use Godot 4.5.1 .NET and a .NET 8 SDK in the 8.0.4xx feature band. The [solution](src/Tavern.Game/Tavern.Game.sln) lives next to the [Godot project](src/Tavern.Game/project.godot) so the editor and terminal use the same projects. Import project.godot to open the editor. A playable scene is future work.
+Use Godot 4.5.1 .NET and a .NET 8 SDK in the 8.0.4xx feature band. The [solution](src/Tavern.Game/Tavern.Game.sln) lives next to the [Godot project](src/Tavern.Game/project.godot) so the editor and terminal use the same projects. Import project.godot and run the [town scene](src/Tavern.Game/scenes/Town.tscn) to recruit, dispatch and read the expedition library.
+
+To try the overdue quarry search scenario, build the Godot project and run `godot --path src/Tavern.Game -- --rescue-fixture` with the .NET editor executable. Recruit the Fighter and Archer on Improved terms, then dispatch the Fighter with a torch and lantern. At tick 7, select departure 2 in the Library and choose **Prepare search party**. Select the Archer and confirm the search. Pass to tick 13 and read both departures in the Library. In a fresh run, send the same search at tick 8 and read the reports at tick 14.
 
 From the repository root, with NuGet access for the initial restore, run:
 

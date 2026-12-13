@@ -1,0 +1,204 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://adapters/TownScreen.cs" id="1_town"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+bg_color = Color(0.145, 0.12, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.31, 0.243, 0.183, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="Theme" id="Theme_town"]
+default_font_size = 16
+BoxContainer/constants/separation = 10
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
+TabContainer/styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Town" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_town")
+script = ExtResource("1_town")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Layout/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.957, 0.792, 0.529, 1)
+theme_override_font_sizes/font_size = 30
+text = "The Three Flames"
+
+[node name="Clock" type="Label" parent="Margin/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Pass" type="Button" parent="Margin/Layout/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 36)
+layout_mode = 2
+text = "Pass watch"
+
+[node name="Status" type="Label" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 27)
+theme_override_colors/font_color = Color(0.957, 0.792, 0.529, 1)
+autowrap_mode = 3
+
+[node name="Workspace" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TownPanel" type="PanelContainer" parent="Margin/Layout/Workspace"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="TownColumn" type="VBoxContainer" parent="Margin/Layout/Workspace/TownPanel"]
+layout_mode = 2
+
+[node name="TownHeading" type="Label" parent="Margin/Layout/Workspace/TownPanel/TownColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Tavern roster"
+
+[node name="Recruit" type="Button" parent="Margin/Layout/Workspace/TownPanel/TownColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Recruit adventurers"
+
+[node name="TownScroll" type="ScrollContainer" parent="Margin/Layout/Workspace/TownPanel/TownColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Roster" type="VBoxContainer" parent="Margin/Layout/Workspace/TownPanel/TownColumn/TownScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ExpeditionTabs" type="TabContainer" parent="Margin/Layout/Workspace"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Party" type="VBoxContainer" parent="Margin/Layout/Workspace/ExpeditionTabs"]
+layout_mode = 2
+
+[node name="DraftTitle" type="Label" parent="Margin/Layout/Workspace/ExpeditionTabs/Party"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="DraftScroll" type="ScrollContainer" parent="Margin/Layout/Workspace/ExpeditionTabs/Party"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="DraftBody" type="VBoxContainer" parent="Margin/Layout/Workspace/ExpeditionTabs/Party/DraftScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Options" type="HBoxContainer" parent="Margin/Layout/Workspace/ExpeditionTabs/Party/DraftScroll/DraftBody"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Members" type="VBoxContainer" parent="Margin/Layout/Workspace/ExpeditionTabs/Party/DraftScroll/DraftBody/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Supplies" type="VBoxContainer" parent="Margin/Layout/Workspace/ExpeditionTabs/Party/DraftScroll/DraftBody/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PreviewDivider" type="HSeparator" parent="Margin/Layout/Workspace/ExpeditionTabs/Party/DraftScroll/DraftBody"]
+layout_mode = 2
+
+[node name="Preview" type="Label" parent="Margin/Layout/Workspace/ExpeditionTabs/Party/DraftScroll/DraftBody"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="DraftActions" type="HBoxContainer" parent="Margin/Layout/Workspace/ExpeditionTabs/Party"]
+layout_mode = 2
+
+[node name="CancelSearch" type="Button" parent="Margin/Layout/Workspace/ExpeditionTabs/Party/DraftActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Cancel search draft"
+
+[node name="Confirm" type="Button" parent="Margin/Layout/Workspace/ExpeditionTabs/Party/DraftActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Confirm dispatch"
+
+[node name="Library" type="HBoxContainer" parent="Margin/Layout/Workspace/ExpeditionTabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="LibraryNav" type="VBoxContainer" parent="Margin/Layout/Workspace/ExpeditionTabs/Library"]
+custom_minimum_size = Vector2(205, 0)
+layout_mode = 2
+
+[node name="ListHeading" type="Label" parent="Margin/Layout/Workspace/ExpeditionTabs/Library/LibraryNav"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Departures"
+
+[node name="Departures" type="ItemList" parent="Margin/Layout/Workspace/ExpeditionTabs/Library/LibraryNav"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Search" type="Button" parent="Margin/Layout/Workspace/ExpeditionTabs/Library/LibraryNav"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Prepare search party"
+
+[node name="Report" type="RichTextLabel" parent="Margin/Layout/Workspace/ExpeditionTabs/Library"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+selection_enabled = true
+theme_override_constants/line_separation = 5
