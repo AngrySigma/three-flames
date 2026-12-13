@@ -1,0 +1,295 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Tavern.Application;
+using Tavern.Core.Expeditions;
+using Tavern.Core.Town;
+
+namespace Tavern.Game;
+
+public partial class TownScreen
+{
+    private enum SupplySection { Light, Food, Tools, Miscellaneous }
+
+    private readonly HashSet<SupplySection> collapsedSupplySections = [];
+
+    private void DrawPreparation(VBoxContainer menu)
+    {
+        var preview = session.PreviewParty(Draft(), destinationId!, draftBriefing);
+        string? blocked = session.Validate(DepartureCommand()) ?? preview.Error;
+        string title = searchTarget == null ? "Expedition" : "Search expedition";
+        var details = Flow(right);
+        DrawManifest(details, preview);
+
+        if (showReview)
+        {
+            DrawLineup();
+            var controls = Column(8);
+            AnchorBetween(center, controls, 0.035f, 0.035f, 0.39f, 0.035f);
+            Heading(controls, "Departure");
+            ButtonFor(controls, "Back to preparation", () => Change(() => showReview = false));
+            ButtonFor(controls, "Confirm departure", async () => await Submit(DepartureCommand(), FinishDraft),
+                emphasized: true, disabled: blocked != null);
+            if (blocked != null) Note(controls, blocked);
+            return;
+        }
+
+        Heading(menu, title);
+        foreach (var page in new[] { DraftPage.Party, DraftPage.Supplies, DraftPage.Orders })
+            ButtonFor(menu, Words(page), () => Change(() => draftPage = page), draftPage == page);
+        Gap(menu);
+        ButtonFor(menu, "Review departure", () => Change(() => showReview = true), emphasized: true, disabled: blocked != null);
+        if (blocked != null) Note(menu, blocked);
+        ButtonFor(menu, "Finish without dispatching", async () =>
+            await Submit(new FinishExpeditionPreparation(view.Time.Tick), FinishDraft));
+
+        switch (draftPage)
+        {
+            case DraftPage.Party:
+                DrawDraftRoster();
+                break;
+            case DraftPage.Supplies:
+                DrawDraftSupplies();
+                break;
+            case DraftPage.Orders:
+                DrawDraftOrders();
+                break;
+        }
+    }
+
+    private void DrawDraftRoster()
+    {
+        var sheet = Sheet("Choose the party", close: false);
+        var available = view.Roster.Where(hire => hire.Status == Whereabouts.InTown && hire.Condition is { Mobile: true })
+            .ToArray();
+        var leaders = available.Where(hire => hire.Person.Role != FormationRole.Support).ToArray();
+        if (leaders.Length == 0) Note(sheet, "No adventurers are ready to depart.", true);
+        int selectedLeaders = SelectedAdventurers().Count();
+        var retainers = available.Where(hire => hire.Person.Role == FormationRole.Support).ToArray();
+
+        foreach (var leader in leaders)
+        {
+            var person = leader.Person;
+            bool selected = draftMembers.Contains(person.Id);
+            var choice = ButtonFor(sheet, $"{(selected ? "✓  " : "+  ")}{DisplayName(person)} · {person.Class}",
+                () => ToggleMember(person), selected, paper: true, disabled: !selected && selectedLeaders >= 4);
+            choice.Icon = PortraitHead(person);
+            choice.ExpandIcon = true;
+            choice.AddThemeConstantOverride("icon_max_width", 48);
+            choice.AddThemeConstantOverride("h_separation", 12);
+            choice.CustomMinimumSize = new Vector2(0, 62);
+            var attached = retainers.Where(retainer => retainer.EmployerId == person.Id).ToArray();
+            if (attached.Length == 0) continue;
+            var nested = Indented(sheet);
+            foreach (var retainer in attached) DraftRetainer(nested, retainer.Person, selected);
+        }
+
+        var unattached = retainers.Where(retainer => retainer.EmployerId == null).ToArray();
+        if (unattached.Length == 0) return;
+        Gap(sheet);
+        RowTitle(sheet, "Unattached retainers", true);
+        foreach (var retainer in unattached) DraftRetainer(sheet, retainer.Person, selectedLeaders > 0);
+    }
+
+    private void DraftRetainer(Control sheet, Adventurer person, bool canSelect)
+    {
+        bool selected = draftMembers.Contains(person.Id);
+        ButtonFor(sheet, $"{(selected ? "✓  " : "+  ")}{DisplayName(person)}",
+            () => ToggleMember(person), selected, paper: true, disabled: !selected && !canSelect);
+    }
+
+    private void DrawDraftSupplies()
+    {
+        var sheet = Sheet("Supplies", close: false);
+        if (view.Stock.IsEmpty && view.MarketSupplies.IsEmpty)
+        {
+            Note(sheet, "No supplies are available.", true);
+            return;
+        }
+
+        var marketIds = view.MarketSupplies.Select(offer => offer.SupplyId).ToHashSet();
+        var exactStock = view.Stock.Where(item => !marketIds.Contains(item.SupplyId)).ToLookup(item => SectionFor(item.SupplyId));
+        var offers = view.MarketSupplies.ToLookup(offer => SectionFor(offer.SupplyId));
+        var stock = view.StockQuantities.ToDictionary(supply => supply.SupplyId, supply => supply.Quantity);
+        if (!view.MarketSupplies.IsEmpty)
+            Note(sheet, "Pack from storage first. Buy the rest on departure.", true);
+
+        foreach (var section in Enum.GetValues<SupplySection>())
+        {
+            if (!offers.Contains(section) && !exactStock.Contains(section)) continue;
+            bool collapsed = collapsedSupplySections.Contains(section);
+            var toggle = ButtonFor(sheet, $"{(collapsed ? "▸" : "▾")}  {Words(section)}", () => Change(() =>
+            {
+                if (!collapsedSupplySections.Remove(section)) collapsedSupplySections.Add(section);
+            }), paper: true);
+            toggle.TooltipText = $"Toggle {Words(section)} supplies";
+            if (collapsed) continue;
+
+            var rows = Indented(sheet);
+            foreach (var offer in offers[section]) SupplyQuantityRow(rows, offer, stock.GetValueOrDefault(offer.SupplyId));
+            foreach (var item in exactStock[section]) SupplyButton(rows, item);
+        }
+    }
+
+    private static SupplySection SectionFor(string id) => id switch
+    {
+        "torch" or "lantern" => SupplySection.Light,
+        "rations" => SupplySection.Food,
+        "rope" or "pole" => SupplySection.Tools,
+        _ => SupplySection.Miscellaneous
+    };
+
+    private void SupplyButton(Control sheet, Item item)
+    {
+        bool selected = draftSupplies.Contains(item.Id);
+        ButtonFor(sheet, $"{(selected ? "✓  " : "+  ")}{item.Name}", () => Change(() =>
+        {
+            if (!draftSupplies.Remove(item.Id)) draftSupplies.Add(item.Id);
+        }), selected, paper: true);
+    }
+
+    private void SupplyQuantityRow(Control sheet, MarketOffer offer, int owned)
+    {
+        int quantity = draftQuantities.GetValueOrDefault(offer.SupplyId);
+        sheet.AddChild(new HSeparator());
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 8);
+        sheet.AddChild(row);
+        var details = Column(2);
+        row.AddChild(details);
+        RowTitle(details, offer.Item.Name, true);
+        Note(details, $"{offer.PriceKreuzer} kr each · {owned} in storage · Can buy {offer.AffordableQuantity}", true);
+
+        var remove = ButtonFor(row, "−", () => Change(() =>
+        {
+            if (quantity == 1) draftQuantities.Remove(offer.SupplyId);
+            else draftQuantities[offer.SupplyId] = quantity - 1;
+        }), paper: true, disabled: quantity == 0);
+        remove.TooltipText = $"Pack one less {offer.Item.Name}";
+        var amount = Text(quantity.ToString(), 20, Ink, true, HorizontalAlignment.Center);
+        amount.CustomMinimumSize = new Vector2(32, 0);
+        row.AddChild(amount);
+        var add = ButtonFor(row, "+", () => Change(() => draftQuantities[offer.SupplyId] = quantity + 1),
+            paper: true, disabled: quantity == int.MaxValue || quantity >= (long)owned + offer.AffordableQuantity);
+        add.TooltipText = $"Pack one more {offer.Item.Name}";
+        foreach (var button in new[] { remove, add })
+        {
+            button.Alignment = HorizontalAlignment.Center;
+            button.ClipText = false;
+            button.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+            button.CustomMinimumSize = new Vector2(42, 39);
+            button.AddThemeFontSizeOverride("font_size", 23);
+        }
+    }
+
+    private void DrawDraftOrders()
+    {
+        var sheet = Sheet("Orders", close: false);
+        if (searchTarget != null)
+        {
+            Note(sheet, $"Search for departure {Date(searchTarget.Value)} · {DestinationName(destinationId!)}", true);
+            Note(sheet, "Bring everyone back", true);
+            return;
+        }
+        RowTitle(sheet, "Destination", true);
+        foreach (var destination in view.Destinations)
+            ButtonFor(sheet, destination.Name, () => Change(() =>
+            {
+                if (destination.Id != destinationId) SelectDestination(destination.Id, destination.DefaultOrder);
+            }), destination.Id == destinationId, paper: true);
+        Gap(sheet);
+        var selected = view.Destinations.First(destination => destination.Id == destinationId);
+        if (!selected.Briefings.Goals.IsEmpty) DrawBriefingChoices(sheet, selected.Briefings);
+        else
+        {
+            RowTitle(sheet, "Objective", true);
+            ButtonFor(sheet, "Bring everyone back", () => Change(() => order = ExpeditionOrder.BringEveryoneBack),
+                order == ExpeditionOrder.BringEveryoneBack, paper: true);
+            if (selected.DefaultOrder == ExpeditionOrder.Explore)
+                ButtonFor(sheet, "Explore", () => Change(() => order = ExpeditionOrder.Explore),
+                    order == ExpeditionOrder.Explore, paper: true);
+        }
+        if (!selected.KnownTags.IsEmpty)
+        {
+            Gap(sheet);
+            Note(sheet, $"Journal references · {string.Join(", ", selected.KnownTags.Select(tag => Words(tag)))}", true);
+        }
+    }
+
+    private void DrawManifest(Control details, PartyPreview preview)
+    {
+        var leaders = SelectedAdventurers().ToArray();
+        var support = SelectedRetainers().ToArray();
+        string adventurers = leaders.Length == 1 ? "adventurer" : "adventurers";
+        string retainers = support.Length == 1 ? "retainer" : "retainers";
+        Heading(details, "Manifest", $"{leaders.Length + support.Length} travelling · {leaders.Length} {adventurers} · {support.Length} {retainers}");
+        RowTitle(details, DestinationName(destinationId!));
+        if (preview.Briefing is { } briefing) DrawBriefingSummary(details, destinationId!, briefing);
+        else Note(details, Words(order));
+        if (preview.Party is not { } party) return;
+        Note(details, $"{party.FeetPerTurn} feet per turn · Expected back {Date((int)preview.ExpectedReturnTick)}");
+        if (preview.CostKreuzer != 0) Note(details, $"Departure cost · {preview.CostKreuzer} kr");
+        DrawSupplyTotals(details, party.PackedSupplies, preview.SupplyPurchases);
+        foreach (var extension in preview.ContractExtensions)
+            Note(details, $"{NameOf(extension.MemberId)} · extra week {extension.PriceSechser} Sechser");
+        foreach (var interruption in preview.ResearchInterruptions)
+            Note(details, $"{NameOf(interruption.WizardId)} · {interruption.Subject} loses {interruption.WatchesLost} watches of work");
+
+        foreach (var group in party.EmployerGroups)
+        {
+            Gap(details);
+            DrawCarrier(details, party.Formation.First(carrier => carrier.Member.Id == group.EmployerId));
+            if (group.RetainerIds.IsEmpty) continue;
+            var retainersList = Indented(details);
+            foreach (string id in group.RetainerIds)
+            {
+                var carrier = party.Formation.First(candidate => candidate.Member.Id == id);
+                string carried = carrier.Supplies.IsEmpty ? "" :
+                    $" · {SupplyList(PlaytestEconomy.CountSupplies(carrier.Supplies.Select(item => item.Id)))}";
+                Note(retainersList, $"{DisplayName(carrier.Member)}{carried}");
+            }
+        }
+    }
+
+    private void DrawCarrier(Control panel, Carrier carrier)
+    {
+        RowTitle(panel, DisplayName(carrier.Member));
+        string equipment = string.Join(", ", carrier.Member.Equipped.Select(item => item.Name));
+        Note(panel, $"{carrier.Member.Class} · Load {carrier.LoadPoints}");
+        if (equipment.Length > 0) Note(panel, equipment);
+        if (!carrier.Supplies.IsEmpty)
+            Note(panel, $"Carries · {SupplyList(PlaytestEconomy.CountSupplies(carrier.Supplies.Select(item => item.Id)))}");
+    }
+
+    private string SupplyList(IEnumerable<SupplyQuantity> supplies) => string.Join(" · ",
+        supplies.Select(supply => $"{supply.Quantity} × {SupplyName(supply.SupplyId)}"));
+
+    private string SupplyName(string id) => view.Stock.FirstOrDefault(item => item.Id == id)?.Name ??
+        PlaytestEconomy.FindSupply(id)?.Name ?? Words(id);
+
+    private void DrawSupplyTotals(Control panel, IReadOnlyCollection<SupplyQuantity> packed,
+        IReadOnlyCollection<SupplyPurchase> purchases, bool receipt = false)
+    {
+        if (packed.Count > 0) Note(panel, $"Packed · {SupplyList(packed)}", receipt);
+        foreach (var purchase in purchases)
+            Note(panel, $"{(receipt ? "Bought" : "Buy")} {purchase.Quantity} × {SupplyName(purchase.SupplyId)} · {purchase.CostKreuzer} kr", receipt);
+        if (purchases.Count > 1) Note(panel, $"Supply cost · {purchases.Sum(purchase => purchase.CostKreuzer)} kr", receipt);
+    }
+
+    private void DrawLineup()
+    {
+        Full(center, SceneBackdrop("tavern", wide: true));
+        Full(center, Solid(new Color("#21160e91")));
+        var adventurers = SelectedAdventurers().ToArray();
+        const float width = 0.375f;
+        const float step = 0.205f;
+        for (int i = 0; i < adventurers.Length; i++)
+        {
+            var person = adventurers[i];
+            float leftEdge = (1 - width - (adventurers.Length - 1) * step) / 2 + i * step;
+            float topEdge = i % 2 == 0 ? 0.1375f : 0.225f;
+            PlaceSprite(center, PortraitFor(person), DisplayName(person), leftEdge, topEdge, leftEdge + width, 1f);
+        }
+    }
+}

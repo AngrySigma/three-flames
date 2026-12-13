@@ -4,7 +4,7 @@ A desktop tavern-management game set in Sterzing in 1540. The headless session c
 
 ## Open the projects
 
-Use Godot 4.5.1 .NET and a .NET 8 SDK in the 8.0.4xx feature band. The [solution](src/Tavern.Game/Tavern.Game.sln) lives next to the [Godot project](src/Tavern.Game/project.godot) so the editor and terminal use the same projects. Import project.godot to open the editor. A playable scene is future work.
+Use Godot 4.5.1 .NET and a .NET 8 SDK in the 8.0.4xx feature band. The [solution](src/Tavern.Game/Tavern.Game.sln) lives next to the [Godot project](src/Tavern.Game/project.godot) so the editor and terminal use the same projects. Import `project.godot` and run the main scene to open Sterzing.
 
 From the repository root, with NuGet access for the initial restore, run:
 
@@ -17,6 +17,20 @@ dotnet run --project src/Tavern.Cli
 ```
 
 The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exercise the public API from a new morning through a provisioned party. Tavern.Cli is the batch project and currently has a placeholder entry point.
+
+## Play the Godot town
+
+After the editor imports the project, run `godot --path src/Tavern.Game` from the repository root. Open **The Three Flames** from the city, recruit adventurers, then choose **Prepare expedition**. Fill the three draft pages, review the departure lineup, and confirm from the left pane. Use **Pass watch** and open the **Journal** to read accounts as they arrive. The **Library** catalogues published discoveries by location. In the **Graveyard**, select a name to open the memorial profile, then choose **Read expedition account** to read its source. The tavern rooms and graveyard are free to browse.
+
+In **Supplies**, use **−** and **+** to set how many of each regular supply to pack. The manifest shows the total packed, each carrier's load and the cost of buying any shortfall. Purchases happen when you confirm departure. Open the departure in the **Journal** to see what the party bought and carried.
+
+Run `godot --path src/Tavern.Game -- --layout-fixture` to begin with the four named adventurers and Mogens's linkboy already hired. In **Rooms**, select a character and use **Talk** on their sheet to open small talk. A retainer's sheet lets you assign them to an available adventurer in town. Their assignment appears in the roster, departure manifest, and journal receipt, and the expedition travels as one party.
+
+Select a paid city site, then choose **Visit · 1 watch** to open it. **Finish visit** advances the clock, including after a visit with no orders. City transactions such as commissions and bookings are still pending. To persist a town, launch with `-- --save /absolute/path/to/town.json` after the Godot options. Resume with `-- --load /absolute/path/to/town.json`. A saved visit reopens at the same watch with its dialogue and service panel reset. Without a save path, the town stays in memory.
+
+Select **Rathaus** on the city map to review known petitions for free. Open a visit to **Ask about new petitions** or **Claim reward** for an eligible petition, then choose **Finish visit**. The notice reports the result and paid rewards stay on the petition record. A loaded visit starts with its committed petition record and no action selected.
+
+Run `godot --path src/Tavern.Game -- --content "$PWD/content/dungeons/thuins-old-quarry.json"` for the Thuins playtest. In the **Great hall**, gather rumours to learn the approach, then open the destination in the **Library** to see it on the regional relief. The library adds mapped passages and tags as accounts arrive. Choose **Thuins Old Quarry** in **Orders** to set a goal, an approach and a degree of caution. Published discoveries can unlock new goals, instructions and conditions for returning. The **Journal** records the briefing with the departure.
 
 ## Play the terminal town
 

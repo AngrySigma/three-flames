@@ -13,7 +13,10 @@ public sealed record MemorialEquipment(ImmutableArray<MemorialItem> Equipped, Im
 public sealed record MemorialEntry(string AdventurerId, string Name, ReportReference Report, Adventurer Person,
     MemorialEquipment Equipment)
 {
-    internal static MemorialEntry FromPublishedDeath(HireView hire, ImmutableArray<LibraryEntry> library)
+    public int MaxWounds { get; init; }
+    public int MaxStamina { get; init; }
+
+    internal static MemorialEntry FromPublishedDeath(HireView hire, ImmutableArray<LibraryEntry> library, Condition lastTownCondition)
     {
         var witness = (from entry in library.Reverse()
                        from indexedReport in entry.Reports.Select((report, index) => (report, index))
@@ -29,7 +32,11 @@ public sealed record MemorialEntry(string AdventurerId, string Name, ReportRefer
         var ids = equipment.CarriedIds.Concat(hire.Person.Equipped.Select(i => i.Id));
         var carried = ids.Distinct().Where(id => !equipped.Any(i => i.Id == id)).Select(id => Label(id, hire.Person));
         return new(hire.Person.Id, hire.Person.Name, new(witness.entry.DepartureTick, witness.index), hire.Person,
-            new([.. equipped], [.. carried], RecordedAtDeath: witness.observation.Equipment != null));
+            new([.. equipped], [.. carried], RecordedAtDeath: witness.observation.Equipment != null))
+        {
+            MaxWounds = lastTownCondition.MaxWounds,
+            MaxStamina = lastTownCondition.MaxStamina
+        };
     }
 
     private static WitnessedEquipment Reconstruct(string actor, LibraryEntry entry, ReturnReport report)

@@ -215,7 +215,7 @@ public sealed class GameSession
             .Where(o => o.Mapped).Select(o => o.Location).Concat(rumours.SelectMany(r => r.Grants))
             .Distinct().ToImmutableArray();
         var memorial = roster.Where(h => h.Status == Whereabouts.ConfirmedDead)
-            .Select(h => MemorialEntry.FromPublishedDeath(h, library)).ToImmutableArray();
+            .Select(h => MemorialEntry.FromPublishedDeath(h, library, current.TownCondition(h.Person.Id))).ToImmutableArray();
         return new(new TownClock(current.Tick), applicants.ToImmutableArray(), roster,
             current.TownStock(), current.Search, library, known)
         {

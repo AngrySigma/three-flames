@@ -1,0 +1,302 @@
+using System.Linq;
+using Godot;
+using Tavern.Application;
+using Tavern.Core.Expeditions;
+using Tavern.Core.Town;
+
+namespace Tavern.Game;
+
+public partial class TownScreen
+{
+    private void DrawRoster()
+    {
+        var roster = Flow(right);
+        Heading(roster, "Roster");
+        var living = view.Roster.Where(hire => hire.Status != Whereabouts.ConfirmedDead).ToArray();
+        if (living.Length == 0) Note(roster, "No adventurers on the roster.");
+
+        foreach (var (title, status) in new[]
+            {
+                ("In town", Whereabouts.InTown), ("Adventuring", Whereabouts.Away),
+                ("Reported missing", Whereabouts.ReportedMissing), ("Disappeared", Whereabouts.Disappeared)
+            })
+        {
+            var members = living.Where(hire => hire.Status == status).ToArray();
+            if (members.Length == 0) continue;
+            RosterSection(roster, title);
+            foreach (var group in members.Where(hire => hire.Person.Role != FormationRole.Support)
+                .GroupBy(hire => hire.Person.Class).OrderBy(group => group.Key))
+            {
+                RowTitle(roster, group.Key == "Magic-User" ? "Magic-users" : group.Key + "s");
+                foreach (var hire in group)
+                {
+                    RosterButton(roster, hire);
+                    var attached = members.Where(candidate => candidate.EmployerId == hire.Person.Id).ToArray();
+                    if (attached.Length == 0) continue;
+                    var retainers = Indented(roster);
+                    Note(retainers, "Retainers");
+                    foreach (var retainer in attached) RosterButton(retainers, retainer);
+                }
+            }
+
+            var separateRetainers = members.Where(hire => hire.Person.Role == FormationRole.Support &&
+                !members.Any(member => member.Person.Id == hire.EmployerId)).ToArray();
+            if (separateRetainers.Length == 0) continue;
+            RowTitle(roster, "Retainers");
+            foreach (var retainer in separateRetainers)
+            {
+                RosterButton(roster, retainer);
+                if (retainer.EmployerId is { } employer) Note(roster, $"Retained by {NameOf(employer)}");
+            }
+        }
+
+        if (examinedPerson is { } examined && dialogue == null)
+            {
+            var hire = view.Roster.First(member => member.Person.Id == examined.Id);
+            DrawCharacter(hire.Person, hire);
+        }
+    }
+
+    private void RosterSection(Control roster, string title)
+    {
+        Gap(roster, 4);
+        roster.AddChild(Text(title, 24, Gold, true));
+        roster.AddChild(new HSeparator());
+    }
+
+    private void RosterButton(Control roster, HireView hire) =>
+        ButtonFor(roster, DisplayName(hire.Person), () => Change(() => examinedPerson = hire.Person),
+            examinedPerson == hire.Person);
+
+    private static VBoxContainer Indented(Control parent)
+    {
+        var indent = new MarginContainer();
+        Insets(indent, 16, 0, 0, 0);
+        parent.AddChild(indent);
+        var column = Column(4);
+        indent.AddChild(column);
+        return column;
+    }
+
+    private void DrawCharacter(Adventurer person, HireView? hire = null, LibraryEntry? departure = null, MemorialEntry? memorial = null)
+    {
+        string name = DisplayName(person);
+        Clear(center);
+        Surface(center, Paper, false);
+        var margin = new MarginContainer();
+        Insets(margin, 24, 20, 0, 0);
+        Full(center, margin);
+        var sheet = Column(10);
+        margin.AddChild(sheet);
+        var headerMargin = new MarginContainer();
+        Insets(headerMargin, 0, 0, 24, 0);
+        sheet.AddChild(headerMargin);
+        var header = Column(10);
+        headerMargin.AddChild(header);
+        DrawCharacterHeader(header, name, person, hire, departure, memorial);
+
+        var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        body.AddThemeConstantOverride("separation", 2);
+        sheet.AddChild(body);
+        var details = new MarginContainer { CustomMinimumSize = new Vector2(216, 0) };
+        Insets(details, 0, 0, 0, 18);
+        body.AddChild(details);
+        var scroll = new ScrollContainer
+        {
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            FollowFocus = true
+        };
+        details.AddChild(scroll);
+        var stats = Column(6);
+        scroll.AddChild(stats);
+        DrawCharacterStats(stats, person);
+        DrawCharacterEquipment(stats, person, memorial);
+        if (hire != null)
+        {
+            Note(stats, $"{hire.Experience} XP · {hire.AgreedTerms} terms · {hire.WagesPaid} silver paid in wages", true);
+            DrawRetainerDetails(stats, hire);
+        }
+        if (person.Spellbook.Length > 0) Note(stats, $"Spellbook · {string.Join(", ", person.Spellbook.Select(tag => Words(tag)))}", true);
+        foreach (var skill in person.SkillIncreases) Note(stats, $"{Words(skill.Key)} +{skill.Value}", true);
+        var profile = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        body.AddChild(profile);
+        if (SpriteTexture(PortraitFor(person)) is { } portrait)
+        {
+            var image = DisplayTexture(portrait, cover: true);
+            if (memorial != null) image.Modulate = new Color(1f, 1f, 1f, 0.30f);
+            AnchorBetween(profile, image, 0f, 0.16f, 1f, 1f);
+        }
+        var summary = Column(1);
+        AnchorBetween(profile, summary, 0f, 0f, 1f, 0f);
+        Note(summary, $"{person.Class} · Level {person.Level}", true);
+        if (hire != null)
+        {
+            Note(summary, Words(hire.Status), true);
+            if (hire.Condition is { } health)
+            {
+                Note(summary, $"Wounds · {health.Wounds}/{health.MaxWounds}", true);
+                Note(summary, $"Stamina · {health.Stamina}/{health.MaxStamina}", true);
+            }
+        }
+        if (memorial != null)
+        {
+            Note(summary, $"Max wounds · {memorial.MaxWounds}", true);
+            Note(summary, $"Max stamina · {memorial.MaxStamina}", true);
+        }
+    }
+
+    private void DrawCharacterHeader(Control sheet, string name, Adventurer person, HireView? hire,
+        LibraryEntry? departure, MemorialEntry? memorial)
+    {
+        var actions = new HBoxContainer();
+        actions.AddThemeConstantOverride("separation", 14);
+        sheet.AddChild(actions);
+        var close = ButtonFor(actions, "‹  Close", () => Change(CloseSheet), paper: true);
+        close.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var summary = new HBoxContainer();
+        summary.AddThemeConstantOverride("separation", 14);
+        sheet.AddChild(summary);
+        var title = Text(name, 30, Ink, true);
+        title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        title.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+        summary.AddChild(title);
+        summary.CustomMinimumSize = new Vector2(0, 66);
+        var memorialDetails = Column(1);
+        summary.AddChild(memorialDetails);
+
+        if (memorial != null && departure != null)
+        {
+            var account = departure.Reports[memorial.Report.ReportIndex];
+            var death = account.Log.First(observation => observation.Action == "Died" && observation.Actor == person.Id);
+            RowTitle(memorialDetails, "In memoriam", true);
+            Note(memorialDetails, $"{Date(death.Tick)} · {Words(death.Location)}", true);
+            var accountButton = ButtonFor(actions, "Read expedition account", () => Change(() => readingMemorialAccount = true),
+                paper: true, emphasized: true);
+            accountButton.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        }
+        else if (hire?.Status == Whereabouts.InTown && reviewCast && Cast.TryGetValue(person.Id, out var persona))
+        {
+            var talk = ButtonFor(actions, $"Talk to {persona.Name.Split(' ')[0]}", () => OpenDialogue(persona),
+                paper: true, emphasized: true);
+            talk.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        }
+        if (actions.GetChildCount() == 1) actions.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        sheet.AddChild(new HSeparator());
+    }
+
+    private void DrawCharacterStats(Control details, Adventurer person)
+    {
+        RowTitle(details, "Attributes", true);
+        var attributes = StatGrid(details);
+        var scores = person.Abilities;
+        Stat(attributes, "Strength", scores.Strength, AbilityScores.Modifier(scores.Strength));
+        Stat(attributes, "Intelligence", scores.Intelligence, AbilityScores.Modifier(scores.Intelligence));
+        Stat(attributes, "Willpower", scores.Willpower, AbilityScores.Modifier(scores.Willpower));
+        Stat(attributes, "Agility", scores.Agility, AbilityScores.Modifier(scores.Agility));
+        Stat(attributes, "Toughness", scores.Toughness, AbilityScores.Modifier(scores.Toughness));
+        Stat(attributes, "Leadership", scores.Leadership, AbilityScores.Modifier(scores.Leadership));
+
+        if (person.Role == FormationRole.Support) return;
+        RowTitle(details, "Saving throws", true);
+        var saves = StatGrid(details);
+        saves.TooltipText = "Adjusted target, with the usual roll modifier in parentheses.";
+        var targets = person.SavingThrows;
+        Stat(saves, "Paralyse", targets.Paralyse, person.WillpowerModifier);
+        Stat(saves, "Poison", targets.Poison, person.WillpowerModifier);
+        Stat(saves, "Breath", targets.Breath, person.WillpowerModifier);
+        Stat(saves, "Device", targets.Device, person.IntelligenceModifier);
+        Stat(saves, "Magic", targets.Magic, person.IntelligenceModifier);
+    }
+
+    private void DrawCharacterEquipment(Control sheet, Adventurer person, MemorialEntry? memorial)
+    {
+        if (memorial is { Equipment: var equipment })
+        {
+            RowTitle(sheet, equipment.RecordedAtDeath ? "Equipment at death" : "Last recorded equipment", true);
+            if (equipment.Equipped.IsEmpty && equipment.Carried.IsEmpty)
+                Note(sheet, "No equipment recorded.", true);
+            if (!equipment.Equipped.IsEmpty)
+            {
+                Note(sheet, "Equipped", true);
+                foreach (var item in equipment.Equipped) EquipmentRow(sheet, item.Id, item.Name);
+            }
+            if (!equipment.Carried.IsEmpty)
+            {
+                Note(sheet, "Carried", true);
+                foreach (var item in equipment.Carried) EquipmentRow(sheet, item.Id, item.Name);
+            }
+        }
+        else
+        {
+            RowTitle(sheet, "Equipment", true);
+            if (person.Equipped.IsEmpty) Note(sheet, "No personal equipment recorded.", true);
+            foreach (var item in person.Equipped) EquipmentRow(sheet, item.Id, item.Name);
+        }
+    }
+
+    private void DrawRetainerDetails(Control sheet, HireView hire)
+    {
+        if (hire.RetainerAllowance is int allowance)
+        {
+            int occupied = view.Roster.Count(retainer =>
+                retainer.EmployerId == hire.Person.Id && retainer.Status != Whereabouts.ConfirmedDead);
+            Note(sheet, $"Retainer places · {occupied}/{allowance} filled", true);
+            return;
+        }
+
+        if (hire.EmployerId is { } current) Note(sheet, $"Retained by {NameOf(current)}", true);
+        if (hire.Status != Whereabouts.InTown) return;
+        var assignments = view.Roster.Where(employer => employer.RetainerAllowance > 0 && employer.Person.Id != hire.EmployerId)
+            .Select(employer => new AssignRetainer(view.Time.Tick, hire.Person.Id, employer.Person.Id))
+            .Where(assignment => session.Validate(assignment) == null).ToArray();
+        if (assignments.Length == 0) return;
+        RowTitle(sheet, "Assign retainer", true);
+        foreach (var assignment in assignments)
+            ButtonFor(sheet, NameOf(assignment.EmployerId), async () => await Submit(assignment), paper: true);
+    }
+
+    private static GridContainer StatGrid(Control parent)
+    {
+        var grid = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+        grid.AddThemeConstantOverride("h_separation", 4);
+        grid.AddThemeConstantOverride("v_separation", 1);
+        parent.AddChild(grid);
+        return grid;
+    }
+
+    private void Stat(GridContainer grid, string label, int value, int modifier)
+    {
+        var text = Text(label, 16, SoftInk);
+        text.AutowrapMode = TextServer.AutowrapMode.Off;
+        text.CustomMinimumSize = new Vector2(98, 0);
+        grid.AddChild(text);
+        var amount = Text(value.ToString(), 16, Ink, align: HorizontalAlignment.Right);
+        amount.CustomMinimumSize = new Vector2(bodyFont.GetStringSize("00", fontSize: 16).X, 0);
+        amount.AutowrapMode = TextServer.AutowrapMode.Off;
+        grid.AddChild(amount);
+        var adjustment = new HBoxContainer();
+        adjustment.AddThemeConstantOverride("separation", 0);
+        grid.AddChild(adjustment);
+        foreach (var (glyph, width) in new (string, int)[]
+        {
+            ("(", 0), (modifier < 0 ? "−" : "+", 12), (Mathf.Abs(modifier).ToString(), 10), (")", 0)
+        })
+        {
+            var part = Text(glyph, 16, Ink, align: HorizontalAlignment.Center);
+            part.AutowrapMode = TextServer.AutowrapMode.Off;
+            part.CustomMinimumSize = new Vector2(width, 0);
+            adjustment.AddChild(part);
+        }
+    }
+
+    private void EquipmentRow(Control parent, string key, string name)
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 9);
+        parent.AddChild(row);
+        row.AddChild(ItemIcon(key, 64));
+        var label = Text(name, 16, SoftInk);
+        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        row.AddChild(label);
+    }
+}
