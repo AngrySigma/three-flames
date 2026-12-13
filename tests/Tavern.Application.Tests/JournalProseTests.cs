@@ -24,7 +24,12 @@ public sealed class JournalProseTests
             new(5, "DispatchedToSearch", "town", Value: 1),
             new(5, "SurrenderTerms", "quarry-holding-room", Subject: "Lay down arms!"),
             new(5, "Captured", "quarry-holding-room", Actor: "missing-name", Subject: "quarry-cultists"),
-            .. Enumerable.Repeat(new Observation(5, "LitLantern", bay), 12)
+            new(5, "LitLantern", bay),
+            new(5, "ReachedRoom", bay),
+            new(5, "MappedPassage", bay),
+            new(5, "ExposedStash", bay),
+            new(5, "PackedCoins", bay, Subject: "thuins-haulers-pay"),
+            .. Enumerable.Repeat(new Observation(5, "ReachedBlindEnd", bay), 12)
         ]);
         view = view with
         {
@@ -47,7 +52,12 @@ public sealed class JournalProseTests
         Assert.Contains("Day 1, Afternoon", watch.Lines[7]);
         Assert.Equal("They called out their terms. “Lay down arms!”", watch.Lines[8]);
         Assert.Contains("captive", watch.Lines[9]);
-        Assert.Equal(2, watch.Lines.Skip(10).Distinct().Count());
+        Assert.Equal("We lit the lantern.", watch.Lines[10]);
+        Assert.Equal("We reached the next part of the quarry.", watch.Lines[11]);
+        Assert.Equal("The passage went on our map.", watch.Lines[12]);
+        Assert.Equal("We uncovered the tally stash.", watch.Lines[13]);
+        Assert.Equal("We packed the pay pouch.", watch.Lines[14]);
+        Assert.Equal(2, watch.Lines.Skip(15).Distinct().Count());
         Assert.Equal(watch.Lines.AsEnumerable(),
             Assert.Single(Assert.Single(JournalProse.Render(view, new(2, 0))!.Days).Watches).Lines.AsEnumerable());
     }

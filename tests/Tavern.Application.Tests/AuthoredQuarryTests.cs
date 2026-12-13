@@ -93,15 +93,46 @@ public sealed class AuthoredQuarryTests : IDisposable
             Assert.Equal((JournalAccountKind.Main, "Thuins Old Quarry", 6), (journal.Kind, journal.Destination, journal.Arrival.Tick));
             Assert.Equal(new[] { 1, 2 }, journal.Days.Select(d => d.Number));
             Assert.Equal(new[] { 3, 4, 5, 6 }, journal.Days.SelectMany(d => d.Watches).Select(w => w.Time.Tick));
+            Assert.Equal(new[] { 1, 2, 23, 2 }, journal.Days.SelectMany(d => d.Watches).Select(w => w.Lines.Length));
             var prose = journal.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines).ToArray();
-            Assert.Equal(28, prose.Length);
-            Assert.DoesNotContain(prose, line => line.Contains("is unavailable."));
+            string[] expected =
+            [
+                "We set out from town for Thuins Old Quarry.",
+                "Along the road, we made for Thuins Old Quarry.",
+                "The approach brought us to the quarry mouth.",
+                "At the quarry mouth, we lit the lantern.",
+                "Next came the Cart Fork.",
+                "On our map, we drew the way from the quarry mouth to the Cart Fork.",
+                "A growl came from the passage to the bay.",
+                "Paw prints marked the ground at the fork.",
+                "We chose the right-hand passage.",
+                "We reached the loading bay.",
+                "The passage from the Cart Fork to the loading bay went on our map.",
+                "A dog was 20 feet from us.",
+                "The dog bit Christina Auer.",
+                "Christina Auer struck the dog.",
+                "The dog was dead.",
+                "Under the tray was the hauler’s pay pouch.",
+                "Christina Auer packed the hauler’s pay pouch, with 140 Sechser in it.",
+                "We reached the Cart Fork.",
+                "Before going on, we took a rest.",
+                "We reached the Tally Recess.",
+                "The passage from the Cart Fork to the Tally Recess went on our map.",
+                "Beside the tally mark, we noticed a scrape.",
+                "The tally stash held 35 Sechser.",
+                "Our route took us to the Cart Fork.",
+                "Next came the quarry mouth.",
+                "We stepped outside.",
+                "The road took us back toward town.",
+                "We came back to town."
+            ];
+            Assert.Equal(expected, prose);
+            Assert.All(journal.Days.SelectMany(d => d.Watches), watch =>
+                Assert.DoesNotContain(Enumerable.Range(0, Math.Max(0, watch.Lines.Length - 2)),
+                    i => watch.Lines.Skip(i).Take(3).All(line => line.StartsWith("We ", StringComparison.Ordinal))));
             string fighter = returned.View.Roster.Single(h => h.Person.Id == "fighter").Person.Name;
-            Assert.Contains("20 feet", prose[11]);
-            Assert.Contains(fighter, prose[12]);
-            Assert.DoesNotMatch("[0-9]", prose[12]);
-            Assert.Contains("140 Sechser", prose[16]);
-            Assert.Contains("the Cart Fork", prose[10]);
+            Assert.Equal("MetBayDog", first.Log[11].Action);
+            Assert.Equal("PackedCoins", first.Log[16].Action);
             var displayedName = JournalProse.Render(returned.View, journalReference, id => id == "fighter" ? "Katryne Blome" : null)!;
             Assert.Equal(prose.Select(line => line.Replace(fighter, "Katryne Blome")),
                 displayedName.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines));
