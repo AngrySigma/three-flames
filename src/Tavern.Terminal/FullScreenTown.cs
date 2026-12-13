@@ -106,7 +106,9 @@ internal sealed class FullScreenTown(GameSession game)
 
     private Screen Town(TavernView view)
     {
-        var details = Program.RathausDetails(view.Rathaus).ToList();
+        var details = new List<string>();
+        if (view.ActiveTownVisit == null || view.Rathaus.CanInquire)
+            details.AddRange(Program.RathausDetails(view.Rathaus));
         if (details.Count > 0) details.Add("");
         details.Add("Hired roster");
         if (view.Roster.IsEmpty) details.Add("No hires yet.");

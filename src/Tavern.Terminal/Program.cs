@@ -242,14 +242,16 @@ internal static class Program
 
     internal static IEnumerable<string> RathausDetails(RathausView rathaus)
     {
-        if (rathaus.Petitions.IsEmpty) yield break;
+        if (rathaus.Petitions.IsEmpty && !rathaus.HasNewPetitions) yield break;
         yield return "Rathaus petitions";
+        if (rathaus.HasNewPetitions) yield return "  New petitions may be available. Ask at the Rathaus.";
         foreach (var entry in rathaus.Petitions)
         {
-            string status = entry.Reward is { } receipt ? $"{receipt.Silver} Sechser paid at tick {receipt.Tick}"
+            string progress = entry.Reward is { } receipt ? $"{receipt.Silver} Sechser paid at tick {entry.ClaimedTick}"
                 : entry.CanClaim ? $"{entry.Petition.RewardSilver} Sechser ready to claim"
                 : $"Requirement pending · {entry.Petition.RewardSilver} Sechser reward";
-            yield return $"  {entry.Petition.Title} · {status}";
+            yield return $"  {entry.Petition.Title} · {entry.Status} · {progress}";
+            yield return $"    Learned at tick {entry.LearnedTick}";
             yield return $"    {entry.Petition.Requirement}";
         }
     }
@@ -411,6 +413,7 @@ internal static class Program
 
     private static void Inspect(TavernView view)
     {
+        foreach (string line in RathausDetails(view.Rathaus)) Console.WriteLine(line);
         Console.WriteLine($"Applicants ({view.Applicants.Length})");
         foreach (var applicant in view.Applicants) Console.WriteLine($"  {Describe(applicant)}");
         Console.WriteLine($"Hired roster ({view.Roster.Length})");
@@ -480,11 +483,8 @@ internal static class Program
         }
     }
 
-    internal static string MemberLabel(TavernView view, string id)
-    {
-        var person = view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person;
-        return person == null ? id : $"{person.Name} ({id})";
-    }
+    internal static string MemberLabel(TavernView view, string id) =>
+        view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ?? id;
 
     internal static string SearchTargetLabel(TavernView view, int departureTick)
     {
@@ -556,34 +556,43 @@ internal static class Program
         bool shown = false;
         foreach (var entry in view.Library)
         {
-            string destination = entry.Destination == Expedition.Quarry
-                ? "the quarry" : Destination(view, entry.Destination).Name;
-            foreach (var report in entry.Reports)
+            for (int i = 0; i < entry.Reports.Length; i++)
             {
+                var report = entry.Reports[i];
                 if (deliveryTick.HasValue && report.ReturnTick != deliveryTick.Value) continue;
+                var account = JournalProse.Render(view, new ReportReference(entry.DepartureTick, i));
+                if (account == null) continue;
                 shown = true;
-                string branch = report.SideReport ? "side account" : "main account";
-                string date = ReportDate(report.ReturnTick);
-                if (report.JournalDelivery is { } journal)
+                string arrival = account.Recovery == null ? "Returned" : "Delivered";
+                output.WriteLine($"{account.Heading} · {account.Destination} · departure tick {entry.DepartureTick}");
+                output.WriteLine($"{arrival} {JournalProse.Date(account.Arrival)} (tick {account.Arrival.Tick})");
+                if (account.Recovery is { } recovery)
                 {
-                    output.WriteLine($"Recovered journal for departure tick {entry.DepartureTick}, delivered at {date} — {branch}");
-                    output.WriteLine($"  Last bearer — {MemberLabel(view, journal.BearerId)}");
-                    output.WriteLine($"  Finder — {MemberLabel(view, journal.FinderId)}, departure tick {journal.FinderDepartureTick}");
-                    ShowObservations(output, report, view, destination);
-                    continue;
+                    output.WriteLine($"  Last bearer — {recovery.LastBearerName ?? "Unknown"}");
+                    output.WriteLine($"  Finder — {recovery.FinderName ?? "Unknown"}, departed {JournalProse.Date(recovery.FinderDeparture)} (tick {recovery.FinderDeparture.Tick})");
                 }
-
+                foreach (var day in account.Days)
+                {
+                    output.WriteLine($"Day {day.Number}");
+                    foreach (var watch in day.Watches)
+                    {
+                        output.WriteLine($"  {watch.Time.Watch}");
+                        foreach (string line in watch.Lines) output.WriteLine($"    {line}");
+                    }
+                }
+                var reportedTags = report.Log.Select(o => o.BriefingTag).OfType<string>();
+                if (reportedTags.Any()) output.WriteLine($"Reported tags · {string.Join(", ", reportedTags)}");
+                if (account.Recovery != null) continue;
                 var receipt = report.Settlement;
-                output.WriteLine($"Settlement for departure tick {entry.DepartureTick}, return {date} — {branch}");
+                output.WriteLine("Settlement");
                 foreach (var member in report.Returned)
                     output.WriteLine($"  Returned — {MemberLabel(view, member.Id)} — {Health(member.Health)}");
                 if (!report.Missing.IsEmpty)
                     output.WriteLine($"  Missing at return — {string.Join(", ", report.Missing.Select(id => MemberLabel(view, id)))}");
-                ShowObservations(output, report, view, destination);
                 if (report.TreasureSilver > 0) output.WriteLine($"Cash to divide — {report.TreasureSilver} Sechser");
                 foreach (var award in receipt.Awards)
                 {
-                    var name = view.Roster.FirstOrDefault(h => h.Person.Id == award.Id)?.Person.Name ?? award.Id;
+                    var name = MemberLabel(view, award.Id);
                     output.WriteLine($"  {name} — {award.TreasureXp} treasure XP, {award.CombatXp} combat XP, {award.Silver} Sechser paid");
                     if (!award.SkillIncreases.IsEmpty)
                         output.WriteLine($"    {DescribeIncreases(award.SkillIncreases)}");
@@ -595,146 +604,6 @@ internal static class Program
             }
         }
         return shown;
-    }
-
-    private static void ShowObservations(TextWriter output, ReturnReport report, TavernView view, string destination)
-    {
-        foreach (var observation in report.Log)
-        {
-            if (observation.Action == "RecoveredJournal" && observation.Actor is string finder && observation.Subject is string bearer)
-            {
-                output.WriteLine($"  Tick {observation.Tick} — {MemberLabel(view, finder)} recovered the journal of {MemberLabel(view, bearer)} from departure tick {observation.Value} at {observation.Location}.");
-                continue;
-            }
-            string action = observation.Action switch
-            {
-                "Dispatched" => "departed",
-                "DispatchedToSearch" when observation.Value is int target => $"set out to search for departure tick {target}",
-                "TravelOut" => $"travelled toward {destination}",
-                "TravelHome" => "travelled home",
-                "ReachedEntrance" => "reached the entrance",
-                "ReturnedToEntrance" => "returned to the entrance",
-                "Returned" => "returned to town",
-                "HeldGround" => "held ground",
-                "WolfWithdrew" => "saw the wolf withdraw",
-                "RecoveredHoard" => "recovered the hoard",
-                "ExpeditionGoalBlocked" => "could not complete the expedition goal",
-                "ExpeditionGoalCompleted" => "completed the expedition goal",
-                "DeclinedFoundSword" => "declined to take the sword",
-                "Rested" => "rested",
-                "RegainedMobility" => "could walk again",
-                "FoundOldKiln" => "found the old kiln",
-                "RejoinedRoad" => "rejoined the road",
-                "FledAtRoundStart" or "PartyFlightAtRoundStart" => "fled at the start of the round",
-                "CoordinatedBreakaway" => "made a coordinated breakaway",
-                "CoveredWithdrawal" => "began a covered withdrawal",
-                "WithdrewUnderCover" => "withdrew under cover",
-                "HeldRearGuard" => "held position as the rear guard",
-                "RunnersCleared" => "got clear of pursuit",
-                "RearGuardBreakaway" => "broke away from the rear guard position",
-                "CoverFailed" => "saw the cover fail",
-                "RejoinedFugitives" => "rejoined the other fugitives",
-                "PickedUpCasualty" => "picked up a casualty",
-                "RunningPace" => "ran",
-                "RanThrough" => "ran through the gallery",
-                "GainedGround" => "gained ground",
-                "WolfFollowed" => "was pursued by the wolf",
-                "CrossedEntrance" => "crossed the entrance",
-                "DungeonChaseEnded" => "escaped pursuit",
-                "Used" => "used a supply",
-                "Dropped" => "dropped a supply",
-                "HeardArchersAhead" => "heard archers ahead",
-                "HeardMeleePatrolAhead" => "heard a melee patrol ahead",
-                "ReadiedShield" => "readied the shield",
-                "KeptShieldReadied" => "kept the shield ready",
-                "PackedShield" => "packed the shield",
-                "KeptShieldPacked" => "kept the shield packed",
-                "SawGoblinBows" => "saw goblins carrying bows",
-                "SawGoblinSpears" => "saw goblins carrying spears",
-                "WithdrewBehindShield" => "withdrew behind the shield",
-                "WithdrewBehindStone" => "withdrew behind stone",
-                "BrokeContact" => "broke contact",
-                "FoundSword" => "found a sword",
-                "PackedFoundSword" => "packed the newly found sword",
-                "EquippedFoundSword" => "equipped the newly found sword",
-                "RepackedSword" => "repacked the sword",
-                "EquippedIssuedSword" => "equipped the tavern-issued sword",
-                "KeptSwordReadied" => "kept the sword ready",
-                "WolfBroke" => "saw the wolf break and flee",
-                "WolfAmbush" => "was ambushed by a wolf",
-                "WolfBite" => "was bitten by the wolf",
-                "WolfWounded" => "wounded the wolf",
-                "WolfSlain" => "killed the wolf",
-                "BiteAvoided" => "avoided the wolf's bite",
-                "Entered" => $"entered {destination}",
-                "ReachedFork" => "reached the fork",
-                "EncounteredCaptors" => "encountered captors",
-                "SurrenderTerms" => "heard the demand to surrender",
-                "Surrendered" => "surrendered",
-                "Captured" => "was captured by",
-                "SearchedHoldingRoom" => "searched the holding room",
-                "Rescued" => "was rescued by",
-                "FreedCaptive" => "freed",
-                "FoundHoldingRoomEmpty" => "found the holding room empty",
-                "TurnedBackInDarkness" => "turned back in darkness",
-                "FoundDoorOpen" => "found the door already open",
-                "FoundStuckDoor" => "found a stuck door",
-                "LubricatedDoor" => "lubricated the door",
-                "BashedDoor" => "bashed the door",
-                "SurprisedRoomOccupants" => "opened the door and surprised the occupants",
-                "OpenedDoor" => "opened the door",
-                "DoorStayedShut" => "saw the door stay shut",
-                "OccupantsYielded" => "saw the occupants yield the passage",
-                "DiscoveredChamber" => "discovered the chamber",
-                "MetWanderingScouts" => "encountered wandering scouts",
-                "FoundWaysideMarker" => "found a wayside marker",
-                "LookedForCompanion" => "looked for a missing companion",
-                "WanderingScoutsPassed" => "saw the wandering scouts pass",
-                "RecoveredSmallSiteTreasure" => "recovered treasure",
-                "LitLantern" => "lit the lantern",
-                "HeardDogWarning" => "heard a dog",
-                "SawBaySigns" => "saw signs of the dog",
-                "ChoseBay" => "chose to explore the bay",
-                "ChoseRecess" => "chose to explore the recess",
-                "TurnedBack" => "turned back",
-                "ReachedRoom" => "reached another room",
-                "MappedPassage" => "mapped a passage",
-                "RestedInDungeon" => "stopped to rest",
-                "SawQuarryMouse" => "saw a quarry mouse",
-                "HeardQuarryMouse" => "heard a quarry mouse",
-                "FoundTrayEmpty" => "found the tray empty",
-                "FoundPayPouch" => "found the pay pouch",
-                "FoundExposedStash" => "found the exposed stash",
-                "FoundStashEmpty" => "found the stash empty",
-                "SawTallyScrape" => "noticed a scrape beside the tally",
-                "ExposedStash" => "uncovered the stash",
-                "SearchedTallyRecess" => "searched the tally recess",
-                "PackedCoins" => "packed the coins",
-                "DogSurprisedParty" => "was surprised by the dog",
-                "MetBayDog" => "encountered the dog in the bay",
-                "StruckBayDog" => "struck the dog",
-                "DogBroke" => "saw the dog break and flee",
-                "DogSlain" => "killed the dog",
-                "DogBite" => "was bitten by the dog",
-                "WithdrewFromBayDog" => "withdrew from the dog",
-                "DogPursuitEnded" => "escaped the dog's pursuit",
-                "FoundBayClear" => "found the bay clear",
-                "Died" => "died",
-                _ => observation.Action
-            };
-            string actor = observation.Actor is string id
-                ? view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ?? id
-                : "The party";
-            string subject = observation.Subject is string item ? observation.Action switch
-            {
-                "Rescued" or "FreedCaptive" => $" {MemberLabel(view, item)}",
-                "Captured" => $" {item}",
-                _ => $" ({item})"
-            } : "";
-            string value = observation.Value is int amount && observation.Action != "DispatchedToSearch" ? $" [{amount}]" : "";
-            string tag = observation.BriefingTag is string reported ? $" Reported tag: {reported}." : "";
-            output.WriteLine($"  Tick {observation.Tick} — {actor} {action}{subject} at {observation.Location}{value}.{tag}");
-        }
     }
 
     private static async Task Recruit(GameSession game)
