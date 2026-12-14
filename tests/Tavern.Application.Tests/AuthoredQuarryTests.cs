@@ -29,11 +29,29 @@ public sealed class AuthoredQuarryTests : IDisposable
         Assert.False((await game.CommitAsync(new Dispatch(0, Draft, Destination, ExpeditionOrder.Explore))).Committed);
         Assert.Equal("Unknown destination.", game.PreviewParty(Draft, Destination).Error);
         Assert.Empty(game.GetView().Rumours);
+        var openingMap = game.GetView().RegionalMap;
+        Assert.Equal("sterzing-basin", openingMap.MapId);
+        Assert.Equal(new[] { "sterzing" }, openingMap.WaypointIds);
+        Assert.Empty(openingMap.Connections);
+        Assert.Empty(openingMap.Destinations);
+        Assert.Empty(openingMap.Routes);
         File.Delete(pack);
         game = GameSession.Load(Save);
         var opening = await Commit(game, new GatherRumours(0));
         Assert.Equal((TownOutcome.RumoursGathered, 1), (opening.Outcome, opening.View.Time.Tick));
         Assert.Contains(opening.View.Rumours, r => r.Hearing is { Id: "thuins-haulers-rumour", Repeat: false });
+        var learnedMap = opening.View.RegionalMap;
+        Assert.Equal(new[] { "sterzing", "thuins-fork", "thuins-quarry" }, learnedMap.WaypointIds);
+        Assert.Equal(new RegionalDestinationView(Destination, "Thuins Old Quarry", "thuins-quarry"),
+            Assert.Single(learnedMap.Destinations));
+        var route = Assert.Single(learnedMap.Routes);
+        Assert.Equal(("thuins-quarry-approach", Destination), (route.Id, route.DestinationId));
+        Assert.Equal(new[] { "sterzing--thuins-fork", "thuins-fork--thuins-quarry" }, route.ConnectionIds);
+        Assert.Equal(new[]
+        {
+            new RegionalConnectionView(route.ConnectionIds[0], "sterzing", "thuins-fork", RegionalConnectionKnowledge.Rumoured),
+            new RegionalConnectionView(route.ConnectionIds[1], "thuins-fork", "thuins-quarry", RegionalConnectionKnowledge.Rumoured)
+        }, learnedMap.Connections.ToArray());
         var learned = Knowledge(game);
         Assert.Equal(new MapAnchor("sterzing-stage-a", 835, 720, 1769, 1388), learned.Mouth);
         Assert.Equal(new AuthoredApproach("thuins-quarry-approach", "sterzing", "thuins-mouth", 1, 1, 0), learned.Approach);
@@ -58,6 +76,7 @@ public sealed class AuthoredQuarryTests : IDisposable
         {
             await PassTo(replay, 5);
             Assert.Empty(replay.GetView().Library[0].Reports);
+            Assert.Equal(learnedMap.Connections.ToArray(), replay.GetView().RegionalMap.Connections.ToArray());
             Assert.Null(JournalProse.Render(replay.GetView(), journalReference));
             Assert.Empty(Knowledge(replay).MappedPassages);
             Assert.Empty(Knowledge(replay).PublishedTags);
@@ -71,6 +90,9 @@ public sealed class AuthoredQuarryTests : IDisposable
 
             var returned = await Commit(replay, new Pass(5));
             Assert.Equal((3, 6), (Assert.Single(returned.Arrivals).DepartureTick, returned.View.Time.Tick));
+            Assert.Equal(learnedMap.Connections.Select(connection => connection with
+                { Knowledge = RegionalConnectionKnowledge.Witnessed }).ToArray(),
+                returned.View.RegionalMap.Connections.ToArray());
             var first = Assert.Single(returned.View.Library[0].Reports);
             Assert.Equal((140, 60), (first.TreasureSilver, first.Settlement.TavernSilver));
             Assert.All(first.Settlement.Awards, a => Assert.Equal((1m, 20, 35), (a.Shares, a.Silver, a.TreasureXp)));

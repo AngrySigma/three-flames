@@ -73,6 +73,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public long TreasuryKreuzer { get; init; }
     public TownActivity Activity { get; init; }
     public ImmutableArray<DestinationView> Destinations { get; init; } = [];
+    public RegionalMapView RegionalMap { get; init; } = RegionalMapView.Opening;
     public ImmutableArray<MarketOffer> MarketSupplies { get; init; } = [];
     public ImmutableArray<RecoveredLoot> CommonProperty { get; init; } = [];
     public ImmutableArray<int> SearchableDepartures { get; init; } = [];
@@ -216,6 +217,7 @@ public sealed class GameSession
             .Distinct().ToImmutableArray();
         var memorial = roster.Where(h => h.Status == Whereabouts.ConfirmedDead)
             .Select(h => MemorialEntry.FromPublishedDeath(h, library, current.TownCondition(h.Person.Id))).ToImmutableArray();
+        var destinations = Destinations(current, library);
         return new(new TownClock(current.Tick), applicants.ToImmutableArray(), roster,
             current.TownStock(), current.Search, library, known)
         {
@@ -224,7 +226,8 @@ public sealed class GameSession
             Activity = current.ActiveTownVisit != null ? TownActivity.TownVisit :
                 current.PreparingExpedition ? TownActivity.ExpeditionPreparation :
                 current.Search == RecruitmentPhase.Bargaining ? TownActivity.Recruitment : TownActivity.Town,
-            Destinations = Destinations(current, library),
+            Destinations = destinations,
+            RegionalMap = RegionalMapView.Project(destinations, library),
             MarketSupplies = PlaytestEconomy.Available(current),
             LibraryBooks = current.LibraryBooks().ToImmutableArray(),
             ResearchLibrarySilver = current.ResearchLibrarySilver(),
