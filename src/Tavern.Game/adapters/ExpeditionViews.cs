@@ -74,7 +74,7 @@ public partial class TownScreen
             bool selected = draftMembers.Contains(person.Id);
             var choice = ButtonFor(sheet, $"{(selected ? "✓  " : "+  ")}{DisplayName(person)} · {person.Class}",
                 () => ToggleMember(person), selected, paper: true, disabled: !selected && selectedLeaders >= 4);
-            choice.Icon = PortraitHead(person);
+            choice.Icon = PortraitHead(person, forExpedition: true);
             choice.ExpandIcon = true;
             choice.AddThemeConstantOverride("icon_max_width", 48);
             choice.AddThemeConstantOverride("h_separation", 12);
@@ -289,7 +289,7 @@ public partial class TownScreen
             var person = adventurers[i];
             float leftEdge = (1 - width - (adventurers.Length - 1) * step) / 2 + i * step;
             float topEdge = i % 2 == 0 ? 0.1375f : 0.225f;
-            PlaceSprite(center, PortraitFor(person), DisplayName(person), leftEdge, topEdge, leftEdge + width, 1f);
+            PlaceSprite(center, PortraitFor(person, forExpedition: true), DisplayName(person), leftEdge, topEdge, leftEdge + width, 1f);
         }
     }
 }

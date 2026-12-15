@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bjmhv000x10c3"
-path="res://.godot/imported/fighter_guard.webp-4a9ff01a1fe0a844f6f0f96e636f165f.ctex"
+uid="uid://7mys75mxq6oe"
+path="res://.godot/imported/top.webp-023cfef29eeca0a864dbd86525c72b1c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/town/fighter_guard.webp"
-dest_files=["res://.godot/imported/fighter_guard.webp-4a9ff01a1fe0a844f6f0f96e636f165f.ctex"]
+source_file="res://art/town/chrome/joinery/top.webp"
+dest_files=["res://.godot/imported/top.webp-023cfef29eeca0a864dbd86525c72b1c.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

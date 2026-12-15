@@ -39,7 +39,7 @@ public partial class TownScreen
 
     private sealed record Reply(string Text, int NextLine);
     private sealed record Line(string Speaker, string Text, Reply[]? Replies = null);
-    private sealed record Dialogue(string Name, string? Portrait, Line[] Lines);
+    private sealed record Dialogue(string Name, string? Portrait, Line[] Lines, string? ExpeditionPortrait = null);
 
     private static readonly Dialogue SmithyPreview = new("Smith", null,
     [
@@ -49,9 +49,10 @@ public partial class TownScreen
         new("Smith", "I’ll be here.")
     ]);
 
-    private string? PortraitFor(Adventurer person)
+    private string? PortraitFor(Adventurer person, bool forExpedition = false)
     {
-        if (reviewCast && Cast.TryGetValue(person.Id, out var persona)) return persona.Portrait;
+        if (reviewCast && Cast.TryGetValue(person.Id, out var persona))
+            return (forExpedition ? persona.ExpeditionPortrait : null) ?? persona.Portrait;
 
         string? artClass = person.Class switch
         {
@@ -80,9 +81,9 @@ public partial class TownScreen
         };
     }
 
-    private Texture2D? PortraitHead(Adventurer person)
+    private Texture2D? PortraitHead(Adventurer person, bool forExpedition = false)
     {
-        string? art = PortraitFor(person);
+        string? art = PortraitFor(person, forExpedition);
         if (art == null) return null;
         string path = $"res://art/town/heads/{art}.png";
         if (ResourceLoader.Exists(path)) return GD.Load<Texture2D>(path);
@@ -114,12 +115,12 @@ public partial class TownScreen
             new("Elsbeth", "Which one?"),
             new("Lorenzo", "Ah. I should’ve asked the man who gave me directions.")
         ]),
-        ["specialist"] = new("Juliana Schlosser", "specialist_maid",
+        ["specialist"] = new("Juliana Schlosser", "specialist_maid_home",
         [
             new("Juliana", "Did you see me carry six cups in one hand?"),
             new("Elsbeth", "I saw you carry five."),
             new("Juliana", "Then you missed the good part.")
-        ]),
+        ], ExpeditionPortrait: "specialist_maid"),
         ["cleric"] = new("Mogens Pedersen", "cleric_brewer",
         [
             new("Mogens", "Would you taste this mead for me?"),

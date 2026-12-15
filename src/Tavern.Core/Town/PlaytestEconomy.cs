@@ -22,6 +22,7 @@ public sealed record ContractExtension(string MemberId, int PriceSechser);
 public static class PlaytestEconomy
 {
     public const int KreuzerPerSechser = 60;
+    public const int SechserPerGulden = 10;
     public const int WeekWatches = 28;
     public const int StartingSechser = 500;
 

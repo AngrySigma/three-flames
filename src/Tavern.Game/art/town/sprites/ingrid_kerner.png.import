@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3a6583rlcql4"
-path="res://.godot/imported/cleric_brewer.webp-551c239f79a1c38c8b19609b01ce9b64.ctex"
+uid="uid://ixv467ju4bem"
+path="res://.godot/imported/ingrid_kerner.png-0d6f42f37f2ace74565e8f882d16c123.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/town/cleric_brewer.webp"
-dest_files=["res://.godot/imported/cleric_brewer.webp-551c239f79a1c38c8b19609b01ce9b64.ctex"]
+source_file="res://art/town/sprites/ingrid_kerner.png"
+dest_files=["res://.godot/imported/ingrid_kerner.png-0d6f42f37f2ace74565e8f882d16c123.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2qhxg4x3v02s"
-path="res://.godot/imported/magic_user_cartographer.webp-e015adf1227827c1750184f94ce970d8.ctex"
+uid="uid://cpyhu48fgjge0"
+path="res://.godot/imported/tavern_keeper.png-2e9e544b48b1b809a45005469a7ea950.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/town/magic_user_cartographer.webp"
-dest_files=["res://.godot/imported/magic_user_cartographer.webp-e015adf1227827c1750184f94ce970d8.ctex"]
+source_file="res://art/town/sprites/tavern_keeper.png"
+dest_files=["res://.godot/imported/tavern_keeper.png-2e9e544b48b1b809a45005469a7ea950.ctex"]
 
 [params]
 

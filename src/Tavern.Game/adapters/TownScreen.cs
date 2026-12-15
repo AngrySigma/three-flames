@@ -56,6 +56,8 @@ public partial class TownScreen : Control
             string? loadPath = LaunchOption(args, "--load");
             string? savePath = LaunchOption(args, "--save");
             string? contentPath = LaunchOption(args, "--content");
+            string? mapReviewPath = LaunchOption(args, "--regional-map-review");
+            if (mapReviewPath != null) regionalMapReview = ReadMapReview(mapReviewPath);
             if (loadPath != null && (savePath != null || contentPath != null))
                 throw new ArgumentException("Use --load on its own to resume a town.");
             if (savePath != null && System.IO.File.Exists(savePath))
@@ -180,6 +182,7 @@ public partial class TownScreen : Control
         examinedMemorial = null;
         readingMemorialAccount = false;
         examinedLocation = null;
+        regionalMapOpen = false;
         dialogue = null;
     }
 
@@ -290,6 +293,7 @@ public partial class TownScreen : Control
         if (@event is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } || busy || view == null) return;
         if (dialogue != null) Change(() => dialogue = null);
         else if (showReview) Change(() => showReview = false);
+        else if (RegionalMapVisible) Change(() => regionalMapOpen = false);
         else if (examinedPerson != null || examinedItem != null || examinedDeparture != null ||
             examinedMemorial != null || examinedLocation != null) Change(CloseSheet);
         else if (place != Place.City && InTown) Navigate(Place.City);

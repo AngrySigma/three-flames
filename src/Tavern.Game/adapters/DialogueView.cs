@@ -21,7 +21,8 @@ public partial class TownScreen
 
         var card = new PanelContainer();
         card.AddThemeStyleboxOverride("panel", Frame(new Color("#211811eb"), Brass, 1, 4));
-        AnchorBetween(dialogueOverlay, card, 0.243f, 0.70f, 0.757f, 0.965f);
+        AnchorBetween(dialogueOverlay, card, 0.243f, 0.70f, 0.757f, 1f);
+        card.OffsetBottom = -BottomBeamHeight - 7;
         var margin = new MarginContainer();
         Insets(margin, 17, 7, 17, 7);
         card.AddChild(margin);
@@ -29,20 +30,6 @@ public partial class TownScreen
         margin.AddChild(dialogueText);
 
         DrawDialogueLine(conversation);
-
-        // A brief opening wipe follows the side panes offscreen and reveals the full backdrop.
-        SlideDialoguePanel(0f, 0.30f, -1);
-        SlideDialoguePanel(0.70f, 1f, 1);
-    }
-
-    private void SlideDialoguePanel(float start, float end, int direction)
-    {
-        var panel = new Control { MouseFilter = MouseFilterEnum.Ignore };
-        AnchorBetween(dialogueOverlay!, panel, start, 0f, end, 1f);
-        Surface(panel, Wood, true);
-        Border(panel);
-        CreateTween().BindNode(panel).TweenProperty(panel, "position:x",
-            panel.Position.X + direction * Size.X * 0.32f, 0.30).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
     }
 
     private void DrawDialogueLine(Dialogue conversation)

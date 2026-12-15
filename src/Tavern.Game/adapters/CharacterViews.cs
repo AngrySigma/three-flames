@@ -84,51 +84,77 @@ public partial class TownScreen
         Clear(center);
         Surface(center, Paper, false);
         var margin = new MarginContainer();
-        Insets(margin, 24, 20, 0, 0);
+        Insets(margin, 24, 20, 24, 18);
         Full(center, margin);
-        var sheet = Column(10);
+        var sheet = Column(8);
         margin.AddChild(sheet);
-        var headerMargin = new MarginContainer();
-        Insets(headerMargin, 0, 0, 24, 0);
-        sheet.AddChild(headerMargin);
-        var header = Column(10);
-        headerMargin.AddChild(header);
+        var header = Column(6);
+        sheet.AddChild(header);
         DrawCharacterHeader(header, name, person, hire, departure, memorial);
 
-        var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        body.AddThemeConstantOverride("separation", 2);
-        sheet.AddChild(body);
-        var details = new MarginContainer { CustomMinimumSize = new Vector2(216, 0) };
-        Insets(details, 0, 0, 0, 18);
-        body.AddChild(details);
-        var scroll = new ScrollContainer
+        var overview = new HBoxContainer();
+        overview.AddThemeConstantOverride("separation", 16);
+        sheet.AddChild(overview);
+        var attributes = Column(6);
+        overview.AddChild(attributes);
+        DrawCharacterAttributes(attributes, person);
+        if (person.Role != FormationRole.Support)
         {
+            var saves = Column(6);
+            overview.AddChild(saves);
+            DrawCharacterSaves(saves, person);
+        }
+        var condition = Column(1);
+        overview.AddChild(condition);
+        DrawCharacterCondition(condition, person, hire, memorial);
+
+        var equipmentScroll = new ScrollContainer
+        {
+            CustomMinimumSize = new Vector2(216, 0),
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
+            SizeFlagsVertical = SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             FollowFocus = true
         };
-        details.AddChild(scroll);
-        var stats = Column(6);
-        scroll.AddChild(stats);
-        DrawCharacterStats(stats, person);
-        DrawCharacterEquipment(stats, person, memorial);
+        sheet.AddChild(equipmentScroll);
+        var equipment = Column(6);
+        equipmentScroll.AddChild(equipment);
+        DrawCharacterEquipment(equipment, person, memorial);
         if (hire != null)
         {
-            Note(stats, $"{hire.Experience} XP · {hire.AgreedTerms} terms · {hire.WagesPaid} silver paid in wages", true);
-            DrawRetainerDetails(stats, hire);
+            Note(equipment, $"{hire.Experience} XP · {hire.AgreedTerms} terms · {hire.WagesPaid} silver paid in wages", true);
+            DrawRetainerDetails(equipment, hire);
         }
-        if (person.Spellbook.Length > 0) Note(stats, $"Spellbook · {string.Join(", ", person.Spellbook.Select(tag => Words(tag)))}", true);
-        foreach (var skill in person.SkillIncreases) Note(stats, $"{Words(skill.Key)} +{skill.Value}", true);
-        var profile = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        body.AddChild(profile);
-        if (SpriteTexture(PortraitFor(person)) is { } portrait)
-        {
-            var image = DisplayTexture(portrait, cover: true);
-            if (memorial != null) image.Modulate = new Color(1f, 1f, 1f, 0.30f);
-            AnchorBetween(profile, image, 0f, 0.16f, 1f, 1f);
-        }
-        var summary = Column(1);
-        AnchorBetween(profile, summary, 0f, 0f, 1f, 0f);
-        Note(summary, $"{person.Class} · Level {person.Level}", true);
+        if (person.Spellbook.Length > 0) Note(equipment, $"Spellbook · {string.Join(", ", person.Spellbook.Select(tag => Words(tag)))}", true);
+        foreach (var skill in person.SkillIncreases) Note(equipment, $"{Words(skill.Key)} +{skill.Value}", true);
+        DrawCharacterPortrait(person, faded: memorial != null);
+    }
+
+    private void DrawCharacterPortrait(Adventurer person, bool faded)
+    {
+        if (SpriteTexture(PortraitFor(person)) is not { } portrait) return;
+
+        // Anchor the portrait to the pane so the text layout does not move or resize it.
+        center.ClipContents = false;
+        var profile = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        Full(center, profile);
+        profile.OffsetLeft = 242;
+        profile.OffsetTop = 159;
+        var image = DisplayTexture(portrait);
+        image.ZIndex = CharacterPortraitLayer;
+        if (faded) image.Modulate = new Color(1f, 1f, 1f, 0.30f);
+        AnchorBetween(profile, image, 0f, 0.16f, 0f, 1f);
+        image.OffsetLeft = 16;
+        float aspect = portrait.GetWidth() / (float)portrait.GetHeight();
+        void FitPortraitWidth() => image.OffsetRight = image.OffsetLeft + profile.Size.Y *
+            (image.AnchorBottom - image.AnchorTop) * aspect;
+        profile.Resized += FitPortraitWidth;
+        FitPortraitWidth();
+    }
+
+    private void DrawCharacterCondition(Control summary, Adventurer person, HireView? hire, MemorialEntry? memorial)
+    {
+        RowTitle(summary, $"{person.Class} · Level {person.Level}", true);
         if (hire != null)
         {
             Note(summary, Words(hire.Status), true);
@@ -160,7 +186,6 @@ public partial class TownScreen
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         summary.AddChild(title);
-        summary.CustomMinimumSize = new Vector2(0, 66);
         var memorialDetails = Column(1);
         summary.AddChild(memorialDetails);
 
@@ -184,7 +209,7 @@ public partial class TownScreen
         sheet.AddChild(new HSeparator());
     }
 
-    private void DrawCharacterStats(Control details, Adventurer person)
+    private void DrawCharacterAttributes(Control details, Adventurer person)
     {
         RowTitle(details, "Attributes", true);
         var attributes = StatGrid(details);
@@ -195,8 +220,10 @@ public partial class TownScreen
         Stat(attributes, "Agility", scores.Agility, AbilityScores.Modifier(scores.Agility));
         Stat(attributes, "Toughness", scores.Toughness, AbilityScores.Modifier(scores.Toughness));
         Stat(attributes, "Leadership", scores.Leadership, AbilityScores.Modifier(scores.Leadership));
+    }
 
-        if (person.Role == FormationRole.Support) return;
+    private void DrawCharacterSaves(Control details, Adventurer person)
+    {
         RowTitle(details, "Saving throws", true);
         var saves = StatGrid(details);
         saves.TooltipText = "Adjusted target, with the usual roll modifier in parentheses.";
@@ -271,7 +298,7 @@ public partial class TownScreen
         text.CustomMinimumSize = new Vector2(98, 0);
         grid.AddChild(text);
         var amount = Text(value.ToString(), 16, Ink, align: HorizontalAlignment.Right);
-        amount.CustomMinimumSize = new Vector2(bodyFont.GetStringSize("00", fontSize: 16).X, 0);
+        amount.CustomMinimumSize = new Vector2(fonts.Body.GetStringSize("00", fontSize: 16).X, 0);
         amount.AutowrapMode = TextServer.AutowrapMode.Off;
         grid.AddChild(amount);
         var adjustment = new HBoxContainer();

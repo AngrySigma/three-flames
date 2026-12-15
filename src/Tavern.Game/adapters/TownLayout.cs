@@ -6,7 +6,6 @@ namespace Tavern.Game;
 
 public partial class TownScreen
 {
-    private static readonly Color Canvas = new("#291d16");
     private static readonly Color Brass = new("#9c7049");
     private static readonly Color Gold = new("#e5ba7b");
     private static readonly Color Cream = new("#f9e8cb");
@@ -15,61 +14,35 @@ public partial class TownScreen
     private static readonly Color SoftInk = new("#644832");
     private static readonly Color Wood = new("#543626");
     private static readonly Color Paper = new("#e2c89d");
-    private readonly Font bodyFont = GD.Load<Font>("res://fonts/texgyrepagella-regular.otf");
-    private readonly Font headingFont = GD.Load<Font>("res://fonts/texgyrepagella-bold.otf");
+    private readonly TownFonts fonts = new();
 
     private readonly Dictionary<string, Texture2D> textures = new();
     private Control left = null!;
     private Control center = null!;
     private Control right = null!;
-    private Control sceneArea = null!;
     private Control townChrome = null!;
     private MarginContainer townMargin = null!;
-    private Label dateLabel = null!;
-    private Label treasury = null!;
     private Label notice = null!;
     private Control? dialogueOverlay;
 
     private void BuildShell()
     {
-        AddChild(Solid(Canvas));
-        var wrapper = new MarginContainer();
-        townMargin = wrapper;
-        townChrome = wrapper;
-        wrapper.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        Insets(wrapper, 20, 14, 20, 16);
-        AddChild(wrapper);
+        townChrome = new Control();
+        Full(this, townChrome);
+        Surface(townChrome, Wood.Darkened(0.35f), true);
+        townMargin = new MarginContainer();
+        Insets(townMargin, 0, TopBeamHeight - BeamOverlap, 0, BottomBeamHeight - BeamOverlap);
+        Full(townChrome, townMargin);
 
-        var root = Column(12);
-        wrapper.AddChild(root);
-
-        var header = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        root.AddChild(header);
-        dateLabel = Text("", 18, Muted, align: HorizontalAlignment.Left);
-        dateLabel.AutowrapMode = TextServer.AutowrapMode.Off;
-        dateLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        header.AddChild(dateLabel);
-        var title = Text("The Three Flames", 34, Cream, true);
-        title.AutowrapMode = TextServer.AutowrapMode.Off;
-        header.AddChild(title);
-        treasury = Text("", 18, Gold, align: HorizontalAlignment.Right);
-        treasury.AutowrapMode = TextServer.AutowrapMode.Off;
-        treasury.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        header.AddChild(treasury);
-
-        root.AddChild(new HSeparator());
-        sceneArea = new Control { SizeFlagsVertical = SizeFlags.ExpandFill };
-        root.AddChild(sceneArea);
         var panels = new HBoxContainer();
-        panels.AddThemeConstantOverride("separation", 10);
-        Full(sceneArea, panels);
+        panels.AddThemeConstantOverride("separation", 0);
+        townMargin.AddChild(panels);
         left = Pane(panels, 3);
         center = Pane(panels, 4);
         right = Pane(panels, 3);
+        left.ZIndex = right.ZIndex = PanelContentLayer;
 
-        notice = Text("", 17, Gold);
-        root.AddChild(notice);
-        notice.Hide();
+        BuildTownFrame();
     }
 
     private static Control Pane(HBoxContainer panels, float stretch)
@@ -146,13 +119,6 @@ public partial class TownScreen
         return style;
     }
 
-    private static void Border(Control pane)
-    {
-        var outline = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-        outline.AddThemeStyleboxOverride("panel", Frame(Colors.Transparent, Brass.Darkened(0.30f)));
-        Full(pane, outline);
-    }
-
     private static void Surface(Control pane, Color color, bool wood)
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://art/town/surface.gdshader") };
@@ -166,7 +132,9 @@ public partial class TownScreen
     private VBoxContainer Flow(Control pane, int padding = 25)
     {
         var margin = new MarginContainer();
-        Insets(margin, padding, padding, padding, padding);
+        int leftInset = pane == right ? ShutterInnerInset : pane == left ? ShutterOuterInset : padding;
+        int rightInset = pane == left ? ShutterInnerInset : pane == right ? ShutterOuterInset : padding;
+        Insets(margin, leftInset, padding, rightInset, padding);
         Full(pane, margin);
         var scroll = new ScrollContainer
         {
@@ -191,7 +159,7 @@ public partial class TownScreen
         };
         label.AddThemeColorOverride("font_color", color);
         label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeFontOverride("font", title ? headingFont : bodyFont);
+        label.AddThemeFontOverride("font", title ? fonts.Heading : fonts.Body);
         return label;
     }
 
@@ -241,7 +209,7 @@ public partial class TownScreen
             fill = paper ? new("#c9a878") : new("#775133");
             edge = Brass.Lightened(0.17f);
         }
-        button.AddThemeFontOverride("font", bodyFont);
+        button.AddThemeFontOverride("font", fonts.Body);
         button.AddThemeFontSizeOverride("font_size", 18);
         button.AddThemeColorOverride("font_color", foreground);
         button.AddThemeColorOverride("font_hover_color", foreground);

@@ -31,21 +31,14 @@ public partial class TownScreen
             townChrome.Show();
         }
         foreach (var pane in panes) Clear(pane);
+        center.ClipContents = true;
         bool departureReview = view.Activity == TownActivity.ExpeditionPreparation && showReview;
         left.Visible = !departureReview;
-        center.SizeFlagsStretchRatio = departureReview ? 7f : 4f;
-        townMargin.AddThemeConstantOverride("margin_bottom", departureReview ? 0 : 16);
-        dateLabel.Text = Date(view.Time.Tick) + (reviewCast ? " · Layout fixture" : "");
-        treasury.Text = $"Treasury · {view.TreasurySilver:N0} silver";
-        long remainder = view.TreasuryKreuzer % PlaytestEconomy.KreuzerPerSechser;
-        if (remainder != 0)
-            treasury.Text += $" · {Math.Abs(remainder)} kr";
-        notice.Text = status ?? "";
-        notice.Visible = status != null;
+        right.Visible = !RegionalMapVisible;
+        center.SizeFlagsStretchRatio = departureReview || RegionalMapVisible ? 7f : 4f;
+        RefreshTownFrame(departureReview);
 
-        Surface(left, Wood, true);
-        Surface(right, Wood, true);
-        center.AddChild(Solid(Canvas.Darkened(0.19f)));
+        Surface(center, Wood.Darkened(0.28f), true);
         var menu = Flow(left);
 
         if (view.Activity == TownActivity.ExpeditionPreparation) DrawPreparation(menu);
@@ -57,7 +50,6 @@ public partial class TownScreen
         for (int i = 0; i < panes.Length; i++)
         {
             var pane = panes[i];
-            Border(pane);
             var (scroll, title) = ScrollState(pane);
             if (scroll != null && scrolling[i].Title == title && scrolling[i].Scroll is { } previous)
                 scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, previous.ScrollVertical);
@@ -109,7 +101,10 @@ public partial class TownScreen
         if (site.Id == "smithy" && dialogue == null)
         {
             const float scale = 0.75f;
-            PlaceSprite(center, "smith", "Smith", 1f - 0.89f * scale, 1f - 0.90f * scale, 1f, 1f, alignRight: true);
+            center.ClipContents = false;
+            var smith = PlaceSprite(center, "smith", "Smith", 1f - 0.89f * scale, 1f - 0.90f * scale, 1f, 1f,
+                alignRight: true);
+            smith.ZIndex = CharacterPortraitLayer;
         }
         Plaque(center, site.Name);
         Heading(menu, site.Name, WithWatchCost("Visit in progress", site));
@@ -236,6 +231,11 @@ public partial class TownScreen
 
     private void DrawTavern(VBoxContainer menu)
     {
+        if (RegionalMapVisible)
+        {
+            DrawRegionalMap(menu);
+            return;
+        }
         TavernArt();
         Heading(menu, "The Tavern");
 
@@ -435,10 +435,14 @@ public partial class TownScreen
         {
             if (reportIndex is int selected && i != selected) continue;
             var account = entry.Reports[i];
-            var prose = JournalProse.Render(view, new ReportReference(entry.DepartureTick, i), reviewCast ? NameOf : null);
+            var reference = new ReportReference(entry.DepartureTick, i);
+            var prose = JournalProse.Render(view, reference, reviewCast ? NameOf : null);
             if (prose == null) continue;
+            bool recoveredFromDead = account.JournalDelivery is { } delivery && !account.Log.IsDefaultOrEmpty &&
+                account.Log[^1] is { Action: "Died" } last && last.Actor == delivery.BearerId;
+            var (heading, handwriting) = fonts.ForJournal(reference, account.JournalDelivery != null, recoveredFromDead);
             Gap(sheet);
-            RowTitle(sheet, prose.Heading, true);
+            DrawJournalHeading(sheet, prose, heading);
             Note(sheet, $"{prose.Destination} · Arrived {JournalProse.Date(prose.Arrival)}", true);
             if (prose.Recovery is { } recovery)
             {
@@ -451,7 +455,7 @@ public partial class TownScreen
                 Note(sheet, $"Returned · {string.Join(", ", account.Returned.Select(member => NameOf(member.Id)))}", true);
             if (!account.Missing.IsEmpty)
                 Note(sheet, $"Reported missing · {string.Join(", ", account.Missing.Select(NameOf))}", true);
-            DrawJournalDays(sheet, prose);
+            DrawJournalDays(sheet, prose, handwriting);
             var discoveries = NewKnowledge(entry, i).ToArray();
             if (discoveries.Length > 0)
             {
@@ -468,7 +472,39 @@ public partial class TownScreen
         }
     }
 
-    private void DrawJournalDays(Control sheet, JournalAccount account)
+    private void DrawJournalHeading(Control sheet, JournalAccount account, Font? face)
+    {
+        var label = Text(account.Heading, 26, Ink, true);
+        sheet.AddChild(label);
+        if (face != null)
+        {
+            label.AddThemeFontOverride("font", face);
+            return;
+        }
+
+        string art = account.Kind switch
+        {
+            JournalAccountKind.Side => "vinque-side",
+            JournalAccountKind.Recovered => "vinque-recovered",
+            _ => "vinque-main"
+        };
+        var texture = GD.Load<Texture2D>($"res://art/town/journal/{art}.png");
+        var size = texture.GetSize() / 2f;
+        label.CustomMinimumSize = new Vector2(0, size.Y);
+        label.SelfModulate = Colors.Transparent;
+        var lettering = new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+            Texture = texture,
+            Modulate = Ink,
+            MouseFilter = MouseFilterEnum.Ignore
+        };
+        label.AddChild(lettering);
+        lettering.Size = size;
+    }
+
+    private void DrawJournalDays(Control sheet, JournalAccount account, Font? handwriting)
     {
         foreach (var day in account.Days)
         {
@@ -480,7 +516,11 @@ public partial class TownScreen
                 sheet.AddChild(passage);
                 passage.AddChild(Text(Words(watch.Time.Watch), 17, SoftInk, true));
                 foreach (string line in watch.Lines)
-                    passage.AddChild(Text(line, 18, Ink));
+                {
+                    var paragraph = Text(line, handwriting == null ? 18 : 20, Ink);
+                    if (handwriting != null) paragraph.AddThemeFontOverride("font", handwriting);
+                    passage.AddChild(paragraph);
+                }
             }
         }
     }

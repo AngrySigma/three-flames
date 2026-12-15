@@ -45,6 +45,7 @@ public partial class TownScreen
     {
         var catalogue = Flow(right);
         Heading(catalogue, "Library");
+        ButtonFor(catalogue, "Regional map", () => Change(() => OpenRegionalMap()));
         var destinations = view.Destinations.Select(destination => destination.Id).ToHashSet();
         foreach (var id in view.Library.Select(entry => entry.Destination)) destinations.Add(id);
         foreach (string id in destinations.OrderBy(DestinationName))
@@ -62,7 +63,7 @@ public partial class TownScreen
         if (examinedLocation is not { } selected)
         {
             var empty = Sheet("Library", close: false);
-            Note(empty, "Choose a destination or recorded place.", true);
+            Note(empty, "Choose a map, destination or recorded place.", true);
             return;
         }
 
@@ -78,7 +79,8 @@ public partial class TownScreen
             Section("Features and leads", metadata.KnownTags.Except(map.PublishedTags.Select(tag => tag.Id)).Select(tag => Words(tag)));
             Gap(sheet);
             RowTitle(sheet, "Approach sketch", true);
-            if (map.Mouth.Map == "sterzing-stage-a") DrawRegionalApproach(sheet, map.Mouth, DestinationName(selected));
+            if (view.RegionalMap.Destinations.Any(site => site.Id == selected))
+                ButtonFor(sheet, "Open regional map", () => Change(() => OpenRegionalMap(selected)), paper: true);
             Note(sheet, $"{Words(map.Approach.From)}   ─────────   {Words(map.Approach.To)}", true);
 
             if (!map.SurveyedPassages.IsEmpty)
@@ -134,36 +136,5 @@ public partial class TownScreen
             RowTitle(sheet, title, true);
             Note(sheet, string.Join(" · ", names), true);
         }
-    }
-
-    private void DrawRegionalApproach(Control sheet, MapAnchor anchor, string name)
-    {
-        var frame = new Control { CustomMinimumSize = new Vector2(0, 372) };
-        sheet.AddChild(frame);
-        var terrain = Illustration("regional-terrain");
-        Full(frame, terrain);
-        var town = MapDot(frame, new Color("#fbdd93"));
-        var destination = MapDot(frame, new Color("#dc6250"));
-        void PlaceDots()
-        {
-            var native = terrain.Texture.GetSize();
-            float scale = Mathf.Min(terrain.Size.X / native.X, terrain.Size.Y / native.Y);
-            var drawn = native * scale;
-            var origin = (terrain.Size - drawn) / 2f;
-            town.Position = origin + drawn * new Vector2(861.35f / 1769f, 709.95f / 1388f) - town.Size / 2f;
-            destination.Position = origin + drawn * new Vector2(anchor.X / (float)anchor.Width, anchor.Y / (float)anchor.Height)
-                - destination.Size / 2f;
-        }
-        terrain.Resized += PlaceDots;
-        PlaceDots();
-        Note(sheet, $"Gold · Sterzing   /   Red · {name}", true);
-    }
-
-    private static Panel MapDot(Control parent, Color colour)
-    {
-        var dot = new Panel { Size = new Vector2(7, 7), MouseFilter = MouseFilterEnum.Ignore };
-        dot.AddThemeStyleboxOverride("panel", Frame(colour, Ink, 1, 4));
-        parent.AddChild(dot);
-        return dot;
     }
 }

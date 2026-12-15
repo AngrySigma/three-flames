@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b417gbujgj0eh"
-path="res://.godot/imported/specialist_maid.webp-2a7ea4825c3221ee2600175f161c0731.ctex"
+uid="uid://s8sxd4ou5fj"
+path="res://.godot/imported/fighter_guard.png-296182225d752425442eac4f2ea9c3e6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/town/specialist_maid.webp"
-dest_files=["res://.godot/imported/specialist_maid.webp-2a7ea4825c3221ee2600175f161c0731.ctex"]
+source_file="res://art/town/sprites/fighter_guard.png"
+dest_files=["res://.godot/imported/fighter_guard.png-296182225d752425442eac4f2ea9c3e6.ctex"]
 
 [params]
 

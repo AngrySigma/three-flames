@@ -7,5 +7,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../Tavern.Application/Tavern.Application.csproj" />
+    <EmbeddedResource Include="art/region/*.json" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
