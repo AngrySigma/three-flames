@@ -130,6 +130,61 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         Assert.Equal(0, report.Settlement.Awards.Single(award => award.Id == "infantry").LevelAfter);
     }
 
+    [Fact]
+    public async Task FourEmployerPlacesDispatchAndIdleContractsRenewAfterInclusiveCoverage()
+    {
+        var initial = GameSession.New(Save, seed: 21, generatedRecruitment: true);
+        string[] ids = ["fighter", "specialist", "scholar", "cleric", "infantry", "marksman", "polearm", "linkboy"];
+        var people = TownFixtures.ForSearch(1, 21).Where(a => ids.Contains(a.Id))
+            .Select(a => a with { Abilities = a.Abilities with { Leadership = 10 } })
+            .Concat(initial.GetView().StandingApplicants.Select(candidate => candidate.Person));
+        var state = Read(Save) with
+        {
+            Tick = 27,
+            ApplicantProfiles = people.ToImmutableSortedDictionary(p => p.Id, p => p, StringComparer.Ordinal),
+            RetainerAssignments = [new("infantry", "fighter"), new("marksman", "specialist"),
+                new("polearm", "scholar"), new("linkboy", "cleric")]
+        };
+        foreach (string id in ids)
+        {
+            var pay = Hiring.Quote(state, state.Applicant(id)!, OfferTerms.Standard).Pay;
+            state = state with { Negotiations = state.Negotiations.Add(id, new(14, 11, OfferTerms.Standard) { Pay = pay }) };
+            state = PlaytestEconomy.PayWeek(state, id, 0);
+        }
+        Write(state);
+        var game = GameSession.Load(Save);
+        Assert.NotNull(game.PreviewParty(new(["scholar", "infantry"], []), SmallSite.Id).Error);
+        Assert.NotNull(game.Validate(new AssignRetainer(27, "polearm", "fighter")));
+        await Commit(game, new AssignRetainer(27, "polearm", "scholar"), TownOutcome.RetainerAssigned);
+
+        var draft = new PartyDraft([.. ids], []);
+        var preview = game.PreviewParty(draft, SmallSite.Id);
+        Assert.Equal(8, preview.Party!.Formation.Length);
+        Assert.Equal(4, preview.Party.EmployerGroups.Length);
+        Assert.All(preview.Party.EmployerGroups, group =>
+        {
+            Assert.Equal(1, group.Allowance);
+            Assert.Single(group.RetainerIds);
+        });
+        Assert.Equal(ids.Order(StringComparer.Ordinal), preview.ContractExtensions.Select(e => e.MemberId).Order(StringComparer.Ordinal));
+
+        await game.SaveCopyAsync(Copy);
+        var dispatch = GameSession.Load(Copy);
+        await Commit(dispatch, new StartExpeditionPreparation(27), TownOutcome.PreparationStarted);
+        var departed = await Commit(dispatch, new Dispatch(27, draft, SmallSite.Id, ExpeditionOrder.Explore), TownOutcome.Dispatched);
+        Assert.All(departed.View.Roster, hire => Assert.Equal(56, hire.PaidThroughTick));
+
+        foreach (int tick in new[] { 27, 28 })
+        {
+            var idle = await Commit(game, new Pass(tick), TownOutcome.Passed);
+            foreach (var retainer in idle.View.Roster.Where(hire => Retainers.IsRetainer(hire.Person)))
+            {
+                Assert.Equal(tick == 27 ? 28 : 56, retainer.PaidThroughTick);
+                Assert.Equal(PlaytestEconomy.WeeklyPay(retainer.Person, OfferTerms.Standard) * (tick - 26), retainer.WagesPaid);
+            }
+        }
+    }
+
     [Theory]
     [InlineData(560, false)]
     [InlineData(52000, false)]
