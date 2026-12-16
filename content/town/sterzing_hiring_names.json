@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "local_origin_id": "wipptal",
+  "local_given_names": {
+    "male": [
+      "Jeronime",
+      "Jörg",
+      "Kaspar",
+      "Lorenz",
+      "Sigmund",
+      "Gilg",
+      "Lienhart",
+      "Thoman",
+      "Urban",
+      "Christian",
+      "Balthasar",
+      "Franz",
+      "Klaus",
+      "Lukas",
+      "Nikolaus",
+      "Hans",
+      "Peter",
+      "Heinrich",
+      "Paul",
+      "Augustin",
+      "Bartl",
+      "Jakob",
+      "Martin",
+      "Sebastian",
+      "Wolfgang",
+      "Andreas",
+      "Christof",
+      "Michael",
+      "Ruprecht",
+      "Georg",
+      "Hildebrand",
+      "Philipp",
+      "Gregor",
+      "Stefan",
+      "Ulrich",
+      "Ludwig",
+      "Matthäus",
+      "Melchior",
+      "Oswald",
+      "Simon"
+    ],
+    "female": [
+      "Magdalena",
+      "Elsbeth",
+      "Dorothea",
+      "Anna",
+      "Katharina",
+      "Leonora",
+      "Maria",
+      "Margreth",
+      "Salome",
+      "Ursula",
+      "Juliana",
+      "Klara",
+      "Agatha",
+      "Eva",
+      "Helena",
+      "Regina",
+      "Veronika",
+      "Ismeria",
+      "Martha",
+      "Agnes",
+      "Apollonia",
+      "Christina",
+      "Felicitas",
+      "Justina",
+      "Lucia"
+    ]
+  },
+  "local_family_names": [
+    "Gasteiner",
+    "Gstürner",
+    "Heuerling",
+    "Kessler",
+    "Schernperger",
+    "Türing",
+    "Winkler",
+    "Gatt",
+    "Halder",
+    "Hüngerle",
+    "Kastner",
+    "Schontzner",
+    "Stöckl",
+    "Weinolt",
+    "Huetter",
+    "Larcher",
+    "Pacher",
+    "Riederer",
+    "Steuxner",
+    "Luschn",
+    "Mair",
+    "Pauhofer",
+    "Peckh",
+    "Sinibl",
+    "Stämpffl",
+    "Triendl",
+    "Kolb",
+    "Leitner",
+    "Malger",
+    "Stibnitzer",
+    "Haindler",
+    "Putzer",
+    "Rach",
+    "Tschukkh",
+    "Freywagen",
+    "Gley",
+    "Kalchschmid",
+    "Krälinger",
+    "Peer",
+    "Weber",
+    "Wohlgeschaffen",
+    "Fröhlich",
+    "Perckhamer",
+    "Rattgeb",
+    "Zill",
+    "Egger",
+    "Häckhl",
+    "Kammerlander",
+    "Schmidt",
+    "Werndl",
+    "Haller",
+    "Knöbelsberger",
+    "Messing",
+    "Murnauer",
+    "Pölsterl",
+    "Treibseisen",
+    "Erching",
+    "Moosmüller",
+    "Zetl",
+    "Gänsl",
+    "Ginzhaimer",
+    "Graber",
+    "Grasspeintner",
+    "Heller",
+    "Huber",
+    "Moser",
+    "Prenner",
+    "Söll",
+    "Straub",
+    "Ecker",
+    "Staudinger",
+    "Streun",
+    "Walch",
+    "Wirtl",
+    "Feirabent",
+    "Freitag",
+    "Hinterburger",
+    "Jordan",
+    "Kaltenegger",
+    "Märkl",
+    "Oberpollinger",
+    "Penn",
+    "Pfraumbaumer",
+    "Player",
+    "Schneider"
+  ],
+  "travelers": [
+    {
+      "given": "Giacomo",
+      "family_or_patronymic": "Fasoli",
+      "origin_id": "trentino",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Sebastiano",
+      "family_or_patronymic": "Dalponte",
+      "origin_id": "trentino",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Pietro",
+      "family_or_patronymic": "Dorigato",
+      "origin_id": "trentino",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Nicolò",
+      "family_or_patronymic": "Coret",
+      "origin_id": "trentino",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Anna",
+      "family_or_patronymic": "Malfer",
+      "origin_id": "trentino",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Dorotea",
+      "family_or_patronymic": "Scutelli",
+      "origin_id": "trentino",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Caterina",
+      "family_or_patronymic": "Simoni",
+      "origin_id": "trentino",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Margherita",
+      "family_or_patronymic": "Bonadiman",
+      "origin_id": "trentino",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Lutje",
+      "family_or_patronymic": "Blome",
+      "origin_id": "lower-elbe",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Barthold",
+      "family_or_patronymic": "Hennyge",
+      "origin_id": "lower-elbe",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Claus",
+      "family_or_patronymic": "Lutze",
+      "origin_id": "lower-elbe",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Albert",
+      "family_or_patronymic": "Gudenrath",
+      "origin_id": "lower-elbe",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Beke",
+      "family_or_patronymic": "Semmelhake",
+      "origin_id": "lower-elbe",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Gretke",
+      "family_or_patronymic": "Holser",
+      "origin_id": "lower-elbe",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Ilsebe",
+      "family_or_patronymic": "Mynrike",
+      "origin_id": "lower-elbe",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Katryne",
+      "family_or_patronymic": "Visselhovet",
+      "origin_id": "lower-elbe",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Jens",
+      "family_or_patronymic": "Olsen",
+      "origin_id": "danish-lands",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Iver",
+      "family_or_patronymic": "Madsen",
+      "origin_id": "danish-lands",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Torkel",
+      "family_or_patronymic": "Hansen",
+      "origin_id": "danish-lands",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Adser",
+      "family_or_patronymic": "Terkilsen",
+      "origin_id": "danish-lands",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Astrid",
+      "family_or_patronymic": "Pedersdatter",
+      "origin_id": "danish-lands",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Else",
+      "family_or_patronymic": "Hansdatter",
+      "origin_id": "danish-lands",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Cecilie",
+      "family_or_patronymic": "Nielsdatter",
+      "origin_id": "danish-lands",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Bodil",
+      "family_or_patronymic": "Jensdatter",
+      "origin_id": "danish-lands",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Rudolf",
+      "family_or_patronymic": "Blarer",
+      "origin_id": "zurich",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Ulrich",
+      "family_or_patronymic": "Mörner",
+      "origin_id": "zurich",
+      "portrait_variant": "male"
+    },
+    {
+      "given": "Elsi",
+      "family_or_patronymic": "Schärer",
+      "origin_id": "zurich",
+      "portrait_variant": "female"
+    },
+    {
+      "given": "Agatha",
+      "family_or_patronymic": "Bühlmeier",
+      "origin_id": "zurich",
+      "portrait_variant": "female"
+    }
+  ],
+  "reserved_identities": [
+    "Elsbeth Leitner",
+    "Katryne Blome",
+    "Lorenzo Fasoli",
+    "Juliana Schlosser",
+    "Mogens Pedersen",
+    "Ingrid Kerner"
+  ]
+}

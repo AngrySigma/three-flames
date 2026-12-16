@@ -63,7 +63,7 @@ public static class GeneratedRecruitment
             throw new ArgumentOutOfRangeException(nameof(draw));
     }
 
-    internal static ImmutableArray<Adventurer> Cohort(ulong seed, int number)
+    internal static ImmutableArray<Adventurer> Cohort(HiringNamePack names, ulong seed, int number)
     {
         var profiles = ImmutableArray.CreateBuilder<Adventurer>(ClassedApplicants + 2);
         for (int slot = 0; slot < ClassedApplicants; slot++)
@@ -77,7 +77,7 @@ public static class GeneratedRecruitment
             var template = TownFixtures.Applicants.First(a => a.Class == characterClass &&
                 (a.Class != "Fighter" || (a.Role == FormationRole.Ranged) == archer));
             string id = CohortId($"recruit-{slot + 1}", number);
-            var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(seed, number, slot, ClassedApplicants + 2);
+            var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(names, seed, number, slot, ClassedApplicants + 2);
             var person = template with
             {
                 Id = id, Name = name, PortraitVariant = portrait, PortraitIndex = portraitIndex, OriginId = origin,
@@ -98,14 +98,14 @@ public static class GeneratedRecruitment
         Adventurer Support(Adventurer template, int slot)
         {
             var (name, portrait, origin, portraitIndex) =
-                ApplicantNames.ForGenerated(seed, number, slot, ClassedApplicants + 2, maleOnly: true);
+                ApplicantNames.ForGenerated(names, seed, number, slot, ClassedApplicants + 2, maleOnly: true);
             string id = CohortId(template.Id, number);
             return template with { Id = id, Name = name, PortraitVariant = portrait, PortraitIndex = portraitIndex,
                 OriginId = origin, Equipped = Kit(id, template.Equipped) };
         }
     }
 
-    internal static Adventurer Standing(ulong seed, HireKind kind, int serial)
+    internal static Adventurer Standing(HiringNamePack names, ulong seed, HireKind kind, int serial)
     {
         FormationRole role = kind == HireKind.Marksman ? FormationRole.Ranged : FormationRole.Melee;
         var items = kind switch
@@ -127,7 +127,7 @@ public static class GeneratedRecruitment
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
         string id = CohortId(kind.ToString().ToLowerInvariant(), serial);
-        var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(seed ^ 0xE7037ED1A0B428DBUL, serial,
+        var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(names, seed ^ 0xE7037ED1A0B428DBUL, serial,
             StandingKinds.IndexOf(kind), StandingKinds.Length);
         return new(id, name, "Warrior", 0, new(10, 10, 10, 10, 10, 10), role,
             Kit(id, items.Add(new("padded-doublet", "Padded doublet", LoadKind.Ordinary))))

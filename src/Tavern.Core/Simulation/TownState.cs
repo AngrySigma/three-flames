@@ -34,6 +34,8 @@ public sealed record TownState(
     public RecruitmentPhase Search { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool GeneratedRecruitmentEnabled { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public HiringNamePack? HiringNames { get; init; }
     public ImmutableSortedDictionary<string, Adventurer> ApplicantProfiles { get; init; } =
         ImmutableSortedDictionary.Create<string, Adventurer>(StringComparer.Ordinal);
     public bool PreparingExpedition { get; init; }
@@ -88,7 +90,7 @@ public sealed record TownState(
             int serial = 1;
             while (IsHired(GeneratedRecruitment.CohortId(role, serial))) serial++;
             return Applicant(GeneratedRecruitment.CohortId(role, serial)) ??
-                GeneratedRecruitment.Standing(CampaignSeed, kind, serial);
+                GeneratedRecruitment.Standing(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, kind, serial);
         })];
     }
 
@@ -96,7 +98,7 @@ public sealed record TownState(
     {
         int next = checked(SearchNumber + 1);
         var profiles = GeneratedRecruitmentEnabled ? ApplicantProfiles.AddRange(
-            GeneratedRecruitment.Cohort(CampaignSeed, next).Select(person =>
+            GeneratedRecruitment.Cohort(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, next).Select(person =>
                 new System.Collections.Generic.KeyValuePair<string, Adventurer>(person.Id, person))) : ApplicantProfiles;
         return this with { Search = RecruitmentPhase.Bargaining, SearchNumber = next, ApplicantProfiles = profiles };
     }

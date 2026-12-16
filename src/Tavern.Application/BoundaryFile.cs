@@ -13,8 +13,9 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 25;
-    private const string Rules = "december-playtest-1", Content = "quarry-fixtures-8";
+    private const int DecemberVersion = 25, HiringNamesVersion = 26;
+    private const string DecemberRules = "december-playtest-1", HiringNamesRules = "authored-hiring-names-1";
+    private const string Content = "quarry-fixtures-8";
     private const string AuthoredContent = "authored-quarry-1";
     private const string WanderingContent = "authored-quarry-wandering-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
@@ -105,8 +106,9 @@ internal static class BoundaryFile
         bool townVisitsV22 = save is { SaveVersion: 22, RulesVersion: "town-visits-1", ContentVersion: Content or AuthoredContent };
         bool preparationV23 = save is { SaveVersion: 23, RulesVersion: "expedition-preparation-2", ContentVersion: Content or AuthoredContent };
         bool rathausV24 = save is { SaveVersion: 24, RulesVersion: "rathaus-visits-1", ContentVersion: Content or AuthoredContent or WanderingContent };
-        bool december = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content or AuthoredContent or WanderingContent };
-        bool current = rathausV24 || december;
+        bool december = save is { SaveVersion: DecemberVersion, RulesVersion: DecemberRules, ContentVersion: Content or AuthoredContent or WanderingContent };
+        bool hiringNames = save is { SaveVersion: HiringNamesVersion, RulesVersion: HiringNamesRules, ContentVersion: AuthoredContent or WanderingContent };
+        bool current = rathausV24 || december || hiringNames;
         if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || townVisitsV22 || preparationV23 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
@@ -124,7 +126,9 @@ internal static class BoundaryFile
                 save.State.PreparingExpedition || save.State.Search == RecruitmentPhase.Bargaining)) ||
             (save.State.RathausFixture && !current) || save.State.RathausPetitions.IsDefault ||
             (!save.State.RathausFixture && !save.State.RathausPetitions.IsEmpty) ||
-            (save.State.GeneratedRecruitmentEnabled && (!december || !save.State.FirstPlayable)) ||
+            ((save.State.HiringNames != null) != hiringNames) ||
+            (hiringNames && (!save.State.GeneratedRecruitmentEnabled || save.State.HiringNames is not { IsValid: true })) ||
+            (save.State.GeneratedRecruitmentEnabled && (!(december || hiringNames) || !save.State.FirstPlayable)) ||
             !ValidApplicantProfiles(save.State) ||
             save.State.Negotiations.Any(pair => save.State.Applicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
@@ -548,8 +552,10 @@ internal static class BoundaryFile
                     { WanderingTable: not null } => WanderingContent,
                     _ => AuthoredContent
                 };
-                var (version, rules) = state.GeneratedRecruitmentEnabled || state.Market != null || state.AuthoredQuarry?.RoadEncounters != null ||
-                    state.AuthoredQuarry?.WanderingTable != null ? (Version, Rules) : (24, "rathaus-visits-1");
+                bool december = state.GeneratedRecruitmentEnabled || state.Market != null ||
+                    state.AuthoredQuarry?.RoadEncounters != null || state.AuthoredQuarry?.WanderingTable != null;
+                var (version, rules) = state.HiringNames != null ? (HiringNamesVersion, HiringNamesRules) :
+                    december ? (DecemberVersion, DecemberRules) : (24, "rathaus-visits-1");
                 var save = new Save(version, rules, contentVersion, state);
                 JsonSerializer.Serialize(stream, save, Options);
                 stream.Flush(flushToDisk: true);

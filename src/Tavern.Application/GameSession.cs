@@ -129,10 +129,11 @@ public sealed class GameSession
     public static GameSession NewWithContent(string contentPath, string? savePath = null, ulong seed = 1555,
         string? roadEncountersPath = null, string? roadProfileOverride = null,
         string? marketCataloguePath = null, bool fundedMarket = false, string? wanderingPath = null,
-        bool generatedRecruitment = false) =>
+        bool generatedRecruitment = false, string? hiringNamesPath = null) =>
         Create(savePath, seed, firstPlayable: true, authored:
             BoundaryFile.ReadRoadContent(BoundaryFile.ReadContent(contentPath, wanderingPath), roadEncountersPath, roadProfileOverride),
-            market: ReadMarket(marketCataloguePath, fundedMarket), generatedRecruitment: generatedRecruitment);
+            market: ReadMarket(marketCataloguePath, fundedMarket), generatedRecruitment: generatedRecruitment,
+            hiringNames: ReadHiringNames(hiringNamesPath));
 
     public static GameSession NewWithMarket(string cataloguePath, string? savePath = null, ulong seed = 1555,
         bool funded = false) => Create(savePath, seed, firstPlayable: true, market: ReadMarket(cataloguePath, funded));
@@ -141,13 +142,21 @@ public sealed class GameSession
         cataloguePath != null ? new(MarketView.ReadCatalogue(cataloguePath), funded, []) :
         funded ? throw new System.ArgumentException("A funded market start needs a catalogue.", nameof(cataloguePath)) : null;
 
+    private static HiringNamePack? ReadHiringNames(string? path)
+    {
+        if (path == null) return null;
+        using var stream = File.OpenRead(path);
+        return HiringNamePack.Read(stream);
+    }
+
     private static GameSession Create(string? savePath, ulong seed, ResearchConditions? research = null,
         QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null,
         QuarryLightRoute? quarryLightRoute = null, QuarryWithdrawal? quarryWithdrawal = null,
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
         AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null,
-        bool generatedRecruitment = false)
+        bool generatedRecruitment = false, HiringNamePack? hiringNames = null)
     {
+        generatedRecruitment |= hiringNames != null;
         if (research is { IsValid: false })
             throw new System.ArgumentOutOfRangeException(nameof(research));
         quarrySword ??= new();
@@ -164,7 +173,7 @@ public sealed class GameSession
         var initial = TownState.New(seed) with { ResearchConditions = research, QuarrySword = quarrySword,
             QuarryLightRoute = quarryLightRoute, QuarryContact = quarryContact, QuarryWithdrawal = quarryWithdrawal,
             QuarrySurrender = quarrySurrender, HolyWater = new(holyWater), FirstPlayable = firstPlayable || generatedRecruitment,
-            GeneratedRecruitmentEnabled = generatedRecruitment,
+            GeneratedRecruitmentEnabled = generatedRecruitment, HiringNames = hiringNames,
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
             AuthoredQuarry = authored, RumourHistory = authored == null ? default : [], Market = market };
         if (savePath != null)
