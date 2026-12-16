@@ -26,7 +26,7 @@ internal static class QuarryDelve
         }
         if (opening.QuarryLightRoute is { } route)
             return QuarryLightDelve.Resolve(group.Observe(tick, "Entered", Entrance, mapped: light && route.LightTurns > 0),
-                route, light, tick, ref trip, ref dice);
+                route, opening, light, tick, ref trip, ref dice);
         group = group.Observe(tick, "Entered", Entrance, mapped: light)
             .Observe(tick, "ReachedFork", Fork, mapped: light);
         group = LostJournal.PickUpAt(group, opening.Expeditions, Fork, tick, tryRecover);
@@ -34,7 +34,7 @@ internal static class QuarryDelve
             return trip.SearchTarget is int target ? QuarryCapture.Search(group, target, tick, light, visit, tryRecover)
                 : QuarryCapture.Resolve(group, surrender, tick, light, ref trip, ref dice);
         if (!side && opening.QuarryWithdrawal is { } withdrawal &&
-            CoveredWithdrawal.TryResolve(group, withdrawal, tick, ref trip, ref dice) is { } covered)
+            CoveredWithdrawal.TryResolve(group, withdrawal, opening, tick, ref trip, ref dice) is { } covered)
             return covered;
         if (opening.QuarryContact is { } contact)
         {
@@ -53,7 +53,7 @@ internal static class QuarryDelve
             // A single qualifying coin hoard is accessible once the den clears.
             // Its carrier owns the recovery until their group reaches town.
             const string cache = "quarry-coin-hoard";
-            var carrier = group.Members.FirstOrDefault(m => m.Health.Mobile && TownFixtures.FindApplicant(m.Id)!.Role != FormationRole.Support);
+            var carrier = group.Members.FirstOrDefault(m => m.Health.Mobile && opening.Applicant(m.Id)!.Role != FormationRole.Support);
             if (carrier != null && tryRecover(cache))
                 group = group.Observe(tick, "RecoveredHoard", Fork, carrier.Id) with
                 {
@@ -64,7 +64,7 @@ internal static class QuarryDelve
                 group = FindSword(group, opening, tick, tryRecover, ref trip, ref dice, out var choice);
                 if (choice != null) trip = trip with { SwordChoice = choice };
             }
-            group = PrepareToCarry(group, tick, ref trip, out int pace);
+            group = PrepareToCarry(group, opening, tick, ref trip, out int pace);
             if (pace == 0) return group with { Activity = Activity.Stranded };
             group = ReturnToEntrance(group, tick, light);
         }
@@ -86,8 +86,8 @@ internal static class QuarryDelve
         choice = null;
         const string id = "quarry-magic-sword";
         var mobile = group.Members.Where(m => m.Health.Mobile);
-        var fighter = mobile.FirstOrDefault(m => TownFixtures.FindApplicant(m.Id)!.Class == "Fighter");
-        var carrier = fighter ?? mobile.FirstOrDefault(m => TownFixtures.FindApplicant(m.Id)!.Role != FormationRole.Support);
+        var fighter = mobile.FirstOrDefault(m => town.Applicant(m.Id)!.Class == "Fighter");
+        var carrier = fighter ?? mobile.FirstOrDefault(m => town.Applicant(m.Id)!.Role != FormationRole.Support);
         if (carrier == null || !tryRecover(id, claim: false)) return group;
         group = group.Observe(tick, "FoundSword", Fork, carrier.Id, subject: id);
         if (town.QuarrySword.PossiblyCursed)
@@ -139,17 +139,17 @@ internal static class QuarryDelve
         };
     }
 
-    internal static TravelGroup Withdraw(TravelGroup group, int tick, string? runner, ref Expedition trip,
+    internal static TravelGroup Withdraw(TravelGroup group, TownState town, int tick, string? runner, ref Expedition trip,
         ref Dice dice, bool coordinated = false)
     {
-        group = PrepareToCarry(group, tick, ref trip, out int pace);
+        group = PrepareToCarry(group, town, tick, ref trip, out int pace);
         return pace > 0 ? Escape(group, tick, pace, runner, ref trip, ref dice, coordinated)
             : group with { Activity = Activity.Stranded };
     }
 
-    internal static TravelGroup PrepareToCarry(TravelGroup group, int tick, ref Expedition trip, out int pace)
+    internal static TravelGroup PrepareToCarry(TravelGroup group, TownState town, int tick, ref Expedition trip, out int pace)
     {
-        pace = CarryPace(group, out string? rescuer);
+        pace = CarryPace(group, town, out string? rescuer);
         if (rescuer != null)
         {
             group = group.Observe(tick, "PickedUpCasualty", Fork, rescuer,
@@ -159,16 +159,16 @@ internal static class QuarryDelve
                 if (pace > 0) break;
                 group = ExpeditionTravel.UseSupply(group, item, tick, Fork, "Dropped");
                 trip = trip with { UsedSupplies = trip.UsedSupplies.Add(item) };
-                pace = CarryPace(group, out _);
+                pace = CarryPace(group, town, out _);
             }
         }
         return group;
     }
 
-    internal static int CarryPace(TravelGroup group, out string? rescuer, bool includeCoinPurses = false)
+    internal static int CarryPace(TravelGroup group, TownState town, out string? rescuer, bool includeCoinPurses = false)
     {
         var casualty = group.Members.FirstOrDefault(m => !m.Health.Mobile);
-        int Load(Traveller member) => TravellerLoad(member, group.MarketGear, includeCoinPurses);
+        int Load(Traveller member) => TravellerLoad(member, town, group.MarketGear, includeCoinPurses);
         var movers = group.Members.Where(m => m.Health.Mobile).OrderBy(Load).ToArray();
         rescuer = casualty == null || movers.Length == 0 ? null : movers[0].Id;
         if (movers.Length == 0) return 0;
@@ -184,9 +184,9 @@ internal static class QuarryDelve
         return PartyPreparation.FeetPerTurn(points.Max());
     }
 
-    private static int TravellerLoad(Traveller m, ImmutableArray<Item> marketGear, bool includeCoinPurses)
+    private static int TravellerLoad(Traveller m, TownState town, ImmutableArray<Item> marketGear, bool includeCoinPurses)
     {
-        var person = TownFixtures.FindApplicant(m.Id)!;
+        var person = town.Applicant(m.Id)!;
         var supplies = m.Supplies.Select(id => (marketGear.IsDefault ? null : marketGear.FirstOrDefault(item => item.Id == id))
             ?? PlaytestEconomy.FindSupply(id)
             ?? (id == HolyWaterRitual.FinishedVial.Id ? HolyWaterRitual.FinishedVial : TownFixtures.RecoveredSword(id)));

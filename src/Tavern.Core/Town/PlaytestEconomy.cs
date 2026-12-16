@@ -96,20 +96,33 @@ public static class PlaytestEconomy
     public static bool ValidPurchase(SupplyPurchase? purchase) => purchase is { Quantity: > 0 } &&
         Offers.Any(offer => offer.SupplyId == purchase.SupplyId && offer.PriceKreuzer == purchase.UnitPriceKreuzer);
 
-    public static int WeeklyPay(string id, OfferTerms terms) =>
-        TownFixtures.FindApplicant(id)!.Role == FormationRole.Support
-            ? terms == OfferTerms.Standard ? 8 : 12
-            : terms == OfferTerms.Standard ? 25 : 50;
+    public static int WeeklyPay(Adventurer person, OfferTerms terms) => (person.Kind, terms) switch
+    {
+        (HireKind.Linkboy, OfferTerms.Standard) => 8,
+        (HireKind.Linkboy, _) => 12,
+        (HireKind.Labourer, OfferTerms.Standard) => 10,
+        (HireKind.Labourer, _) => 15,
+        (HireKind.Infantry, OfferTerms.Standard) => 19,
+        (HireKind.Infantry, _) => 29,
+        (HireKind.Marksman, OfferTerms.Standard) => 30,
+        (HireKind.Marksman, _) => 45,
+        (HireKind.Polearm, OfferTerms.Standard) => 25,
+        (HireKind.Polearm, _) => 38,
+        (_, OfferTerms.Standard) => 25,
+        _ => 50
+    };
 
     public static TownState PayWeek(TownState state, string id, int fromTick)
     {
         var agreement = state.Negotiations[id];
-        int cost = WeeklyPay(id, agreement.Terms);
+        var person = state.Applicant(id)!;
+        int cost = WeeklyPay(person, agreement.Terms);
         var updated = state with
         {
-            Negotiations = state.Negotiations.SetItem(id, agreement with { PaidThroughTick = checked(fromTick + WeekWatches) })
+            Negotiations = state.Negotiations.SetItem(id, agreement with
+                { PaidThroughTick = (int)Math.Min(int.MaxValue, (long)fromTick + WeekWatches) })
         };
-        if (agreement.Pay.Shares != 0)
+        if (!Retainers.IsRetainer(person))
             return updated with { TownCostsKreuzer = checked(updated.TownCostsKreuzer + cost * KreuzerPerSechser) };
         return updated with { WagesPaid = updated.WagesPaid.SetItem(id, updated.WagesPaid.GetValueOrDefault(id) + cost) };
     }

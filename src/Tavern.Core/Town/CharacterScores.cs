@@ -30,7 +30,8 @@ public sealed record SavingThrows(int Paralyse, int Poison, int Breath, int Devi
         "Cleric" => new(14, 11, 16, 12, 15),
         "Magic-User" when level >= 6 => new(11, 11, 14, 11, 12),
         "Magic-User" => new(13, 13, 16, 13, 14),
-        "Linkboy" => new(16, 14, 17, 15, 18),
+        "Linkboy" or "Labourer" => new(16, 14, 17, 15, 18),
+        "Warrior" => new(16, 16, 16, 15, 18),
         _ => throw new ArgumentOutOfRangeException(nameof(characterClass))
     };
 

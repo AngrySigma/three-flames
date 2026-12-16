@@ -32,6 +32,10 @@ public sealed record TownState(
         ImmutableSortedDictionary.Create<string, ResearchPlan>(StringComparer.Ordinal);
     public int SearchNumber { get; init; }
     public RecruitmentPhase Search { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool GeneratedRecruitmentEnabled { get; init; }
+    public ImmutableSortedDictionary<string, Adventurer> ApplicantProfiles { get; init; } =
+        ImmutableSortedDictionary.Create<string, Adventurer>(StringComparer.Ordinal);
     public bool PreparingExpedition { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ActiveTownVisit { get; init; }
@@ -59,9 +63,47 @@ public sealed record TownState(
     public ParticipantAward? LastAward(string id) =>
         Settlements().SelectMany(s => s.Awards).LastOrDefault(a => a.Id == id);
 
+    public Adventurer? Applicant(string? id) => id == null ? null : GeneratedRecruitmentEnabled
+        ? ApplicantProfiles.GetValueOrDefault(id)
+        : TownFixtures.FindApplicant(id, CampaignSeed, QuarrySword.FighterStartsWithDagger);
+
+    public ImmutableArray<Adventurer> SearchApplicants()
+    {
+        if (Search != RecruitmentPhase.Bargaining) return [];
+        if (!GeneratedRecruitmentEnabled)
+            return TownFixtures.ForSearch(SearchNumber, CampaignSeed, QuarrySword.FighterStartsWithDagger);
+        return [.. SearchApplicantIds().Select(id => ApplicantProfiles[id])];
+    }
+
+    public System.Collections.Generic.IEnumerable<string> SearchApplicantIds() =>
+        Enumerable.Range(1, GeneratedRecruitment.ClassedApplicants).Select(slot => $"recruit-{slot}")
+            .Concat(["linkboy", "labourer"]).Select(id => GeneratedRecruitment.CohortId(id, SearchNumber));
+
+    public ImmutableArray<Adventurer> StandingApplicants()
+    {
+        if (!GeneratedRecruitmentEnabled) return [];
+        return [.. GeneratedRecruitment.StandingKinds.Select(kind =>
+        {
+            string role = kind.ToString().ToLowerInvariant();
+            int serial = 1;
+            while (IsHired(GeneratedRecruitment.CohortId(role, serial))) serial++;
+            return Applicant(GeneratedRecruitment.CohortId(role, serial)) ??
+                GeneratedRecruitment.Standing(CampaignSeed, kind, serial);
+        })];
+    }
+
+    public TownState OpenRecruitment()
+    {
+        int next = checked(SearchNumber + 1);
+        var profiles = GeneratedRecruitmentEnabled ? ApplicantProfiles.AddRange(
+            GeneratedRecruitment.Cohort(CampaignSeed, next).Select(person =>
+                new System.Collections.Generic.KeyValuePair<string, Adventurer>(person.Id, person))) : ApplicantProfiles;
+        return this with { Search = RecruitmentPhase.Bargaining, SearchNumber = next, ApplicantProfiles = profiles };
+    }
+
     public (Adventurer Person, int Experience) Progress(string id)
     {
-        var applicant = TownFixtures.FindApplicant(id, CampaignSeed, QuarrySword.FighterStartsWithDagger)!;
+        var applicant = Applicant(id)!;
         if (applicant.Class == "Magic-User")
             applicant = applicant with { Spellbook = applicant.Spellbook.AddRange(Research
                 .Where(a => a.Period.WizardId == id && a.Period.Status == ResearchStatus.Learned)
@@ -137,7 +179,7 @@ public sealed record TownState(
     {
         var report = Expeditions.SelectMany(e => e.Entry.Reports)
             .LastOrDefault(r => r.Returned.Any(m => m.Id == id));
-        if (report == null) return Condition.Initial(id, CampaignSeed);
+        if (report == null) return Condition.Initial(Applicant(id)!, CampaignSeed);
         var health = report.Returned.First(m => m.Id == id).Health;
         int nights = Tick / 4 - report.ReturnTick / 4;
         return health with { Wounds = Math.Min(health.MaxWounds, health.Wounds + nights) };

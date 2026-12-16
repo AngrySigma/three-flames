@@ -45,36 +45,50 @@ public static class Hiring
 {
     public static HiringQuote Quote(TownState state, Adventurer applicant, OfferTerms terms)
     {
-        var pay = applicant.Role == FormationRole.Support
-            ? new HirePay(0, state.FirstPlayable ? 0 : terms == OfferTerms.Standard ? 4 : 6)
-            : state.Negotiations.GetValueOrDefault(applicant.Id)?.Pay ?? HirePay.FullShare;
-        int? prepaid = state.FirstPlayable ? PlaytestEconomy.WeeklyPay(applicant.Id, terms) : null;
+        var pay = applicant.Kind switch
+        {
+            HireKind.Linkboy or HireKind.Labourer => new HirePay(0, state.FirstPlayable ? 0 : terms == OfferTerms.Standard ? 4 : 6),
+            HireKind.Infantry or HireKind.Marksman or HireKind.Polearm => new HirePay(0.2m, 0),
+            _ => state.Negotiations.GetValueOrDefault(applicant.Id)?.Pay ?? HirePay.FullShare
+        };
+        int? prepaid = state.FirstPlayable ? PlaytestEconomy.WeeklyPay(applicant, terms) : null;
         return new(pay, prepaid);
     }
 
     public static string? Check(TownState state, string applicantId, OfferTerms terms)
     {
-        if (state.Search != RecruitmentPhase.Bargaining) return "Start a recruitment search to make an offer.";
-        if (!TownFixtures.ForSearch(state.SearchNumber).Any(a => a.Id == applicantId)) return "Unknown applicant.";
+        if (applicantId == null) return "Unknown applicant.";
+        if (state.IsHired(applicantId)) return "This applicant has already been hired.";
+        var applicant = AvailableApplicant(state, applicantId);
+        if (applicant == null)
+            return state.Search == RecruitmentPhase.Bargaining ? "Unknown applicant." :
+                "Start a recruitment search to make an offer.";
         if (!Enum.IsDefined(terms)) return "Unknown offer terms.";
         if (state.FirstPlayable && state.Tick > int.MaxValue - PlaytestEconomy.WeekWatches)
             return "The campaign clock cannot fit another contract.";
-        if (state.FirstPlayable && state.TreasuryKreuzer() < PlaytestEconomy.WeeklyPay(applicantId, terms) * PlaytestEconomy.KreuzerPerSechser)
+        if (state.FirstPlayable && state.TreasuryKreuzer() < PlaytestEconomy.WeeklyPay(applicant, terms) * PlaytestEconomy.KreuzerPerSechser)
             return "The treasury cannot cover the first week.";
-        return state.IsHired(applicantId) ? "This applicant has already been hired." : null;
+        return null;
     }
+
+    public static Adventurer? AvailableApplicant(TownState state, string applicantId) =>
+        (state.Search == RecruitmentPhase.Bargaining ? state.SearchApplicants() : state.StandingApplicants())
+            .FirstOrDefault(person => person.Id == applicantId);
 
     public static TownState MakeOffer(TownState state, string applicantId, OfferTerms terms)
     {
         if (Check(state, applicantId, terms) is string error) throw new InvalidOperationException(error);
 
         var dice = new Dice(state.TownRandom);
-        var pay = Quote(state, TownFixtures.FindApplicant(applicantId)!, terms).Pay;
+        var applicant = AvailableApplicant(state, applicantId)!;
+        var pay = Quote(state, applicant, terms).Pay;
         var offer = state.Negotiations.TryGetValue(applicantId, out var previous)
             ? previous with { Terms = terms, Pay = pay }
             : new Negotiation(dice.ThreeD6(), dice.ThreeD6(), terms) { Pay = pay };
 
         var staged = state with { TownRandom = dice.State, Negotiations = state.Negotiations.SetItem(applicantId, offer) };
+        if (state.GeneratedRecruitmentEnabled)
+            staged = staged with { ApplicantProfiles = staged.ApplicantProfiles.SetItem(applicantId, applicant) };
         return state.FirstPlayable && offer.Hired ? PlaytestEconomy.PayWeek(staged, applicantId, state.Tick) : staged;
     }
 }

@@ -46,7 +46,7 @@ internal static class EncounterEquipment
                         subject: shield) with { Members = group.Members.SetItem(i, member) };
                 }
             }
-            if (TownFixtures.FindApplicant(member.Id)!.Class == "Fighter" &&
+            if (town.Applicant(member.Id)!.Class == "Fighter" &&
                 member.Loot.FirstOrDefault(item => item.Kind == LootKind.MagicSword) is { } sword)
                 group = ConsiderSword(group, member, sword.Id, town, tick, where, ref trip, ref dice, out _);
         }

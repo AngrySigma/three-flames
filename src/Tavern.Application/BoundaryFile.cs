@@ -13,8 +13,8 @@ namespace Tavern.Application;
 
 internal static class BoundaryFile
 {
-    private const int Version = 24;
-    private const string Rules = "rathaus-visits-1", Content = "quarry-fixtures-8";
+    private const int Version = 25;
+    private const string Rules = "generated-recruitment-1", Content = "quarry-fixtures-8";
     private const string AuthoredContent = "authored-quarry-1";
     private const string WanderingContent = "authored-quarry-wandering-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
@@ -104,7 +104,9 @@ internal static class BoundaryFile
         bool authoredV21 = save is { SaveVersion: 21, RulesVersion: "first-playable-1", ContentVersion: AuthoredContent };
         bool townVisitsV22 = save is { SaveVersion: 22, RulesVersion: "town-visits-1", ContentVersion: Content or AuthoredContent };
         bool preparationV23 = save is { SaveVersion: 23, RulesVersion: "expedition-preparation-2", ContentVersion: Content or AuthoredContent };
-        bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content or AuthoredContent or WanderingContent };
+        bool rathausV24 = save is { SaveVersion: 24, RulesVersion: "rathaus-visits-1", ContentVersion: Content or AuthoredContent or WanderingContent };
+        bool generated = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content or AuthoredContent or WanderingContent };
+        bool current = rathausV24 || generated;
         if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || townVisitsV22 || preparationV23 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
@@ -122,8 +124,12 @@ internal static class BoundaryFile
                 save.State.PreparingExpedition || save.State.Search == RecruitmentPhase.Bargaining)) ||
             (save.State.RathausFixture && !current) || save.State.RathausPetitions.IsDefault ||
             (!save.State.RathausFixture && !save.State.RathausPetitions.IsEmpty) ||
-            save.State.Negotiations.Any(pair => TownFixtures.FindApplicant(pair.Key) == null ||
+            (save.State.GeneratedRecruitmentEnabled && (!generated || !save.State.FirstPlayable)) ||
+            !ValidApplicantProfiles(save.State) ||
+            save.State.Negotiations.Any(pair => save.State.Applicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
+                (save.State.GeneratedRecruitmentEnabled && pair.Value.Pay != Hiring.Quote(save.State,
+                    save.State.Applicant(pair.Key)!, pair.Value.Terms).Pay) ||
                 (save.State.FirstPlayable && pair.Value.Hired != (pair.Value.PaidThroughTick is > 0)) ||
                 pair.Value.AcceptanceRoll is < 3 or > 18 ||
                 pair.Value.MoraleRoll is < 3 or > 18 || !Enum.IsDefined(pair.Value.Terms)))
@@ -148,29 +154,66 @@ internal static class BoundaryFile
         if (save.State.HolyWater == null || !save.State.HolyWater.ValidAt(save.State))
             throw new InvalidDataException("Invalid holy-water ritual.");
         if (!Rathaus.ValidProgress(save.State)) throw new InvalidDataException("Invalid Rathaus petition progress.");
-        return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
+        return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal),
+            ApplicantProfiles = save.State.ApplicantProfiles.WithComparers(StringComparer.Ordinal) };
+    }
+
+    private static bool ValidApplicantProfiles(TownState state)
+    {
+        if (state.ApplicantProfiles == null) return false;
+        if (!state.GeneratedRecruitmentEnabled) return state.ApplicantProfiles.IsEmpty;
+        if (state.Search == RecruitmentPhase.Bargaining && state.SearchApplicantIds().Any(id => !state.ApplicantProfiles.ContainsKey(id)))
+            return false;
+        var items = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (id, person) in state.ApplicantProfiles)
+        {
+            if (person == null || string.IsNullOrWhiteSpace(id) || id != person.Id || string.IsNullOrWhiteSpace(person.Name) ||
+                person.PortraitVariant is not { } portrait || !Enum.IsDefined(portrait) ||
+                !Enum.IsDefined(person.Kind) || !Enum.IsDefined(person.Role) || person.Abilities is not { } scores ||
+                new[] { scores.Strength, scores.Intelligence, scores.Willpower, scores.Agility, scores.Toughness, scores.Leadership }
+                    .Any(score => score is < 3 or > 18) ||
+                person.Equipped.IsDefault || person.Equipped.Any(item => item == null || string.IsNullOrWhiteSpace(item.Id) ||
+                    !Enum.IsDefined(item.Load) || !Enum.IsDefined(item.MeleeWeapon) || !items.Add(item.Id)) ||
+                person.Spellbook.IsDefault || person.SkillIncreases == null) return false;
+            bool validClass = person.Kind switch
+            {
+                HireKind.Adventurer => person.Level == 1 && person.Role != FormationRole.Support &&
+                    person.Class is "Fighter" or "Magic-User" or "Specialist" or "Cleric",
+                HireKind.Linkboy => person.Level == 0 && person.Role == FormationRole.Support && person.Class == "Linkboy",
+                HireKind.Labourer => person.Level == 0 && person.Role == FormationRole.Support && person.Class == "Labourer",
+                HireKind.Marksman => ValidMercenary(FormationRole.Ranged),
+                _ => ValidMercenary(FormationRole.Melee)
+            };
+            if (!validClass) return false;
+
+            bool ValidMercenary(FormationRole role) => person.Level == 0 && person.Role == role &&
+                person.Class == "Warrior" && scores == new AbilityScores(10, 10, 10, 10, 10, 10);
+        }
+        return true;
     }
 
     private static bool ValidRetainerAssignments(TownState state)
     {
         var retainers = new HashSet<string>(StringComparer.Ordinal);
         return !state.RetainerAssignments.IsDefault && state.RetainerAssignments.All(a => a != null &&
-            TownFixtures.FindApplicant(a.RetainerId) is { Role: FormationRole.Support } &&
+            state.Applicant(a.RetainerId) is { } hired && Retainers.IsRetainer(hired) &&
             state.IsHired(a.RetainerId) && retainers.Add(a.RetainerId) &&
-            TownFixtures.FindApplicant(a.EmployerId) is { Role: not FormationRole.Support } && state.IsHired(a.EmployerId));
+            state.Applicant(a.EmployerId) is { Kind: HireKind.Adventurer } && state.IsHired(a.EmployerId)) &&
+            (!state.GeneratedRecruitmentEnabled || state.Negotiations.Where(pair => pair.Value.Hired)
+                .All(pair => !Retainers.IsMercenary(state.Applicant(pair.Key)!) || retainers.Contains(pair.Key)));
     }
 
-    private static bool ValidEmployerGroups(LibraryEntry entry)
+    private static bool ValidEmployerGroups(TownState state, LibraryEntry entry)
     {
         if (entry.EmployerGroups.IsDefault) return false;
         if (entry.EmployerGroups.IsEmpty) return true; // Departures saved before employer groups have no receipt.
         var employerIds = new HashSet<string>(StringComparer.Ordinal);
         var retainerIds = new HashSet<string>(StringComparer.Ordinal);
         return entry.EmployerGroups.All(group => group != null && !group.RetainerIds.IsDefault &&
-            TownFixtures.FindApplicant(group.EmployerId) is { Role: not FormationRole.Support } employer &&
+            state.Applicant(group.EmployerId) is { Kind: HireKind.Adventurer } employer &&
             employerIds.Add(group.EmployerId) && group.Allowance == Retainers.Allowance(employer) &&
             group.RetainerIds.Length <= group.Allowance && group.RetainerIds.All(id =>
-                TownFixtures.FindApplicant(id) is { Role: FormationRole.Support } && retainerIds.Add(id))) &&
+                state.Applicant(id) is { } candidate && Retainers.IsRetainer(candidate) && retainerIds.Add(id))) &&
             employerIds.Concat(retainerIds).ToHashSet(StringComparer.Ordinal).SetEquals(entry.Roster);
     }
 
@@ -223,7 +266,7 @@ internal static class BoundaryFile
         var grants = state.Expeditions.SelectMany(e => e.Entry.Reports)
             .SelectMany(r => r.Settlement.Awards.Where(a => a.ResearchSubject != null)
                 .Select(a => (a.Id, Subject: a.ResearchSubject!, r.ReturnTick, a.LevelAfter))).ToArray();
-        if (grants.Any(g => TownFixtures.FindApplicant(g.Id, state.CampaignSeed) is not { Class: "Magic-User" } wizard ||
+        if (grants.Any(g => state.Applicant(g.Id) is not { Class: "Magic-User" } wizard ||
             g.LevelAfter is < 2 or > 6 || WizardResearch.SpellLevel(g.Subject) != (g.LevelAfter + 1) / 2 ||
             wizard.Spellbook.Contains(g.Subject)) || grants.DistinctBy(g => (g.Id, g.Subject)).Count() != grants.Length)
             return false;
@@ -248,7 +291,7 @@ internal static class BoundaryFile
             {
                 if (granted || project == null || project.Subject != p.Subject || project.CostSilver != p.CostSilver ||
                     !state.IsHired(p.WizardId) ||
-                    TownFixtures.FindApplicant(p.WizardId, state.CampaignSeed) is not { Class: "Magic-User" } wizard ||
+                    state.Applicant(p.WizardId) is not { Class: "Magic-User" } wizard ||
                     wizard.Spellbook.Contains(p.Subject)) return false;
                 var earlierAwards = state.Expeditions.SelectMany(e => e.Entry.Reports).Where(r => r.ReturnTick <= p.StartTick)
                     .SelectMany(r => r.Settlement.Awards).Where(a => a.Id == p.WizardId).ToArray();
@@ -301,7 +344,7 @@ internal static class BoundaryFile
         {
             if (trip?.Entry is not { } entry || entry.DepartureTick <= lastDeparture || entry.DepartureTick > state.Tick ||
                 !state.KnowsDestination(entry.Destination) || !state.SupportsOrder(entry.Destination, entry.Order) ||
-                entry.Roster.IsDefaultOrEmpty || entry.DispatchPacking.IsDefault || !ValidEmployerGroups(entry) ||
+                entry.Roster.IsDefaultOrEmpty || entry.DispatchPacking.IsDefault || !ValidEmployerGroups(state, entry) ||
                 entry.ExpectedReturnTick <= entry.DepartureTick || entry.ExpectedReturnTick - entry.DepartureTick > PlaytestEconomy.WeekWatches ||
                 entry.Roster.Distinct().Count() != entry.Roster.Length || entry.Roster.Any(id => id == null || !state.IsHired(id)) ||
                 entry.Reports.IsDefault || entry.Disappeared.IsDefault || trip.UsedSupplies.IsDefault ||
@@ -442,10 +485,14 @@ internal static class BoundaryFile
             marketStock?.ContainsKey(id) == true ||
             (id == HolyWaterRitual.FinishedVial.Id && state.HolyWater?.VialBlessedTick < lastDeparture) ||
             (issuedSwords.TryGetValue(id, out int returned) && returned < lastDeparture)) && supplies.Add(id);
-        static bool ValidSkillIncreases(ParticipantAward award)
+        bool ValidSkillIncreases(ParticipantAward award)
         {
             if (award.SkillIncreases == null) return false;
-            if (TownFixtures.FindApplicant(award.Id)!.Class != "Specialist") return award.SkillIncreases.IsEmpty;
+            var person = state.Applicant(award.Id);
+            if (person == null) return false;
+            if (Retainers.IsMercenary(person))
+                return award.LevelAfter == 0 && award.Shares == 0.2m && award.SkillIncreases.IsEmpty;
+            if (person.Class != "Specialist") return award.SkillIncreases.IsEmpty;
             return award.LevelAfter is >= 1 and <= 6 &&
                 award.SkillIncreases.All(p => Enum.IsDefined(p.Key) && p.Value > 0) &&
                 award.SkillIncreases.Values.Sum(value => (long)value) == 4 + 2 * (award.LevelAfter - 1);
@@ -454,7 +501,8 @@ internal static class BoundaryFile
         bool ValidLoot(RecoveredLoot item) => item != null && !string.IsNullOrEmpty(item.Id) &&
             item.SilverValue >= 0 && Enum.IsDefined(item.Kind) &&
             (item.Kind != LootKind.Journal || (item.SilverValue == 0 && !item.QualifiesForXp && journals.Contains(item.Id)));
-        bool ValidMember(Traveller member) => member?.Health is { } h && h.MaxStamina > 0 && h.MaxWounds > 0 &&
+        bool ValidMember(Traveller member) => member?.Health is { } h && state.Applicant(member.Id) is { } person &&
+            (Retainers.IsMercenary(person) ? h.MaxStamina == 0 && h.MaxWounds == 7 : h.MaxStamina > 0 && h.MaxWounds > 0) &&
             h.Stamina >= 0 && h.Stamina <= h.MaxStamina && h.Wounds <= h.MaxWounds && !member.Supplies.IsDefault &&
             (!member.ShieldReadied || member.Supplies.Any(id => id != null && PlaytestEconomy.SupplyKind(id) == TownFixtures.Shield.Id)) &&
             !member.Loot.IsDefault && member.Loot.All(item => ValidLoot(item) && recoveredItems.Add(item.Id)) &&
@@ -495,7 +543,9 @@ internal static class BoundaryFile
                     { WanderingTable: not null } => WanderingContent,
                     _ => AuthoredContent
                 };
-                var save = new Save(Version, Rules, contentVersion, state);
+                var (version, rules) = state.GeneratedRecruitmentEnabled || state.Market != null || state.AuthoredQuarry?.RoadEncounters != null ||
+                    state.AuthoredQuarry?.WanderingTable != null ? (Version, Rules) : (24, "rathaus-visits-1");
+                var save = new Save(version, rules, contentVersion, state);
                 JsonSerializer.Serialize(stream, save, Options);
                 stream.Flush(flushToDisk: true);
             }

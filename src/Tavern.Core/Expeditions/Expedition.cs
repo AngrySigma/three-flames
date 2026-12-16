@@ -16,12 +16,11 @@ public sealed record Condition(int Wounds, int MaxWounds, int Stamina, int MaxSt
 {
     public bool NeedsTreatment => Wounds < MaxWounds;
 
-    internal static Condition Initial(string id, ulong seed)
+    public static Condition Initial(Adventurer person, ulong seed)
     {
-        var person = TownFixtures.FindApplicant(id)!;
         var table = ClassTable.For(person.Class);
         var dice = new Dice(seed ^ ((ulong)person.Role + 1));
-        int wounds = table.BaseWounds, stamina = dice.Roll(table.StaminaDie);
+        int wounds = table.BaseWounds, stamina = table.StaminaDie == 0 ? 0 : dice.Roll(table.StaminaDie);
         return new(wounds, wounds, stamina, stamina, true);
     }
 }

@@ -83,7 +83,7 @@ public static class PartyPreparation
         }
         long expectedReturn = state.EstimateReturn(destination, (long)state.Tick + 1);
         var extensions = state.FirstPlayable ? members.Where(m => state.Negotiations[m.Id].PaidThroughTick < expectedReturn)
-            .Select(m => new ContractExtension(m.Id, PlaytestEconomy.WeeklyPay(m.Id, state.Negotiations[m.Id].Terms))).ToImmutableArray() : [];
+            .Select(m => new ContractExtension(m.Id, PlaytestEconomy.WeeklyPay(m, state.Negotiations[m.Id].Terms))).ToImmutableArray() : [];
         // Keep the original carrier tie-break for the small unique fixture kits.
         var packed = draft.SupplyQuantities.IsEmpty && supplies.Count <= 6 && members.Length <= 5 &&
             supplies.Select(item => PlaytestEconomy.SupplyKind(item.Id)).Distinct().Count() == supplies.Count
@@ -152,7 +152,7 @@ public static class PartyPreparation
 
             for (int i = 0; i < members.Length; i++)
             {
-                if (members[i].Role == FormationRole.Support && !SupportSupply(supplies[itemIndex]))
+                if (members[i].Kind == HireKind.Linkboy && !SupportSupply(supplies[itemIndex]))
                     continue;
                 var before = loads[i];
                 loads[i] = before.Add(supplies[itemIndex]);
@@ -195,7 +195,7 @@ public static class PartyPreparation
             int Score(int index, int ordinaryLeft, int bulkyLeft, int heavyLeft)
             {
                 if (index == members.Length) return ordinaryLeft == 0 && bulkyLeft == 0 && heavyLeft == 0 ? 0 : impossible;
-                bool support = members[index].Role == FormationRole.Support;
+                bool support = members[index].Kind == HireKind.Linkboy;
                 if (support && (bulkyLeft > 0 || heavyLeft > 0 || ordinaryLeft > flexible)) return impossible;
                 if (plans.TryGetValue((index, ordinaryLeft, bulkyLeft, heavyLeft), out var known)) return known.Score;
                 var load = loads[index];

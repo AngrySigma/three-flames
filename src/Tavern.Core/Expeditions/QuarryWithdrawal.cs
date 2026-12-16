@@ -21,19 +21,19 @@ public sealed record PursuitStep(int Tick, int Round, string GroupLeader, int Pa
 
 internal static class CoveredWithdrawal
 {
-    internal static TravelGroup? TryResolve(TravelGroup group, QuarryWithdrawal fixture, int tick, ref Expedition trip, ref Dice dice)
+    internal static TravelGroup? TryResolve(TravelGroup group, QuarryWithdrawal fixture, TownState town, int tick, ref Expedition trip, ref Dice dice)
     {
         var guardMembers = group.Members.Where(m => m.Health.Mobile &&
-            TownFixtures.FindApplicant(m.Id)!.Role == FormationRole.Melee).ToImmutableArray();
+            town.Applicant(m.Id)!.Role == FormationRole.Melee).ToImmutableArray();
         if (guardMembers.IsEmpty) return null;
         var movingMembers = group.Members.RemoveRange(guardMembers);
         var runners = group with { Members = movingMembers };
         var guard = group with { Members = guardMembers };
-        int guardPace = CarryPace(guard, out _);
+        int guardPace = CarryPace(guard, town, out _);
         if (guardPace == 0) return null;
 
         var prepared = trip;
-        runners = PrepareToCarry(runners.Observe(tick, "CoveredWithdrawal", Fork), tick, ref prepared, out int pace)
+        runners = PrepareToCarry(runners.Observe(tick, "CoveredWithdrawal", Fork), town, tick, ref prepared, out int pace)
             .Observe(tick, "WithdrewUnderCover", Fork);
         if (pace == 0) return null;
         trip = prepared;

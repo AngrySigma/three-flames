@@ -16,7 +16,7 @@ internal static class QuarryWolfCombat
     {
         cleared = false;
         group = group.Observe(tick, "WolfAmbush", Fork);
-        int startingFighters = group.Members.Count(CanFight);
+        int startingFighters = group.Members.Count(m => CanFight(m, town));
         int lost = 0, wolfWounds = WolfWounds;
         for (int round = 1; ; round++)
         {
@@ -24,13 +24,13 @@ internal static class QuarryWolfCombat
             int previousWolfWounds = wolfWounds;
             if (round == 1)
             {
-                group = Bite(group, group.Members[0], tick, surprise: true, ref dice);
+                group = Bite(group, group.Members[0], town, tick, surprise: true, ref dice);
             }
             else
             {
                 // Both sides use their positions at the start of the melee exchange.
                 wolfWounds = StrikeOpponent(group, town, light, wolfWounds, ref dice, out var attacks);
-                group = Bite(group, group.Members.First(m => m.Health.Mobile), tick, surprise: false, ref dice);
+                group = Bite(group, group.Members.First(m => m.Health.Mobile), town, tick, surprise: false, ref dice);
                 for (int i = 0; i < attacks.Length; i++)
                     group = group.Observe(tick, wolfWounds <= 0 && i == attacks.Length - 1 ? "WolfSlain" : "WolfWounded",
                         Fork, attacks[i]);
@@ -41,7 +41,7 @@ internal static class QuarryWolfCombat
                 trip = trip with { UsedSupplies = trip.UsedSupplies.AddRange(casualty.Supplies) };
             }
 
-            var fighters = group.Members.Where(CanFight).ToImmutableArray();
+            var fighters = group.Members.Where(m => CanFight(m, town)).ToImmutableArray();
             if (wolfWounds <= 0 || (previousWolfWounds > WolfWounds / 2 && wolfWounds <= WolfWounds / 2 &&
                 dice.Roll(6) + dice.Roll(6) > WolfMorale))
             {
@@ -64,7 +64,7 @@ internal static class QuarryWolfCombat
                 // together under the same casualty-carrying order as a party retreat.
                 if (fleeing.IsEmpty) group = group.Observe(tick, "CoordinatedBreakaway", Fork);
                 foreach (var runner in fleeing) group = group.Observe(tick, "FledAtRoundStart", Fork, runner.Id);
-                return Withdraw(group, tick, fleeing.Length == 1 ? fleeing[0].Id : null, ref trip, ref dice, coordinated: fleeing.IsEmpty);
+                return Withdraw(group, town, tick, fleeing.Length == 1 ? fleeing[0].Id : null, ref trip, ref dice, coordinated: fleeing.IsEmpty);
             }
 
             if (sideGroup)
@@ -82,7 +82,7 @@ internal static class QuarryWolfCombat
             {
                 foreach (var runner in fleeing) group = group.Observe(tick, "FledAtRoundStart", Fork, runner.Id);
                 var side = group with { Members = fleeing };
-                side = Escape(side, tick, CarryPace(side, out _),
+                side = Escape(side, tick, CarryPace(side, town, out _),
                     fleeing.Length == 1 ? fleeing[0].Id : null, ref trip, ref dice);
                 if (trip.Fugitive == null || trip.Fugitive.SurfaceExit == side.SurfaceExit)
                     trip = trip with { Fugitive = JoinAtExit(trip.Fugitive, side, tick) };
@@ -91,7 +91,7 @@ internal static class QuarryWolfCombat
                 group = group with { Members = group.Members.RemoveRange(fleeing) };
             }
             if (choice.Action == "Retreat")
-                return Withdraw(group.Observe(tick, "CoordinatedBreakaway", Fork), tick, null, ref trip, ref dice, coordinated: true);
+                return Withdraw(group.Observe(tick, "CoordinatedBreakaway", Fork), town, tick, null, ref trip, ref dice, coordinated: true);
             if (round == 1) group = group.Observe(tick, "HeldGround", Fork);
         }
     }
@@ -104,8 +104,8 @@ internal static class QuarryWolfCombat
         return earlier with { Members = earlier.Members.AddRange(later.Members) };
     }
 
-    private static bool CanFight(Traveller member) => member.Health.Mobile &&
-        TownFixtures.FindApplicant(member.Id)!.Role != FormationRole.Support;
+    private static bool CanFight(Traveller member, TownState town) => member.Health.Mobile &&
+        town.Applicant(member.Id)!.Role != FormationRole.Support;
 
     private static int LossChecks(int lost, int starting) => starting == 0 ? 0
         : (lost * 2 >= starting ? 1 : 0) + (lost * 4 >= starting * 3 ? 1 : 0);
@@ -127,12 +127,14 @@ internal static class QuarryWolfCombat
         return fleeing.ToImmutable();
     }
 
-    private static TravelGroup Bite(TravelGroup group, Traveller target, int tick, bool surprise, ref Dice dice)
+    private static TravelGroup Bite(TravelGroup group, Traveller target, TownState town, int tick, bool surprise, ref Dice dice)
     {
-        var defender = TownFixtures.FindApplicant(target.Id)!;
-        bool armoured = defender.Equipped.Any(item => item.Load == LoadKind.HeavyArmour);
+        var defender = town.Applicant(target.Id)!;
+        int armourSave = ArmourSave(defender);
         int protection = defender.Role == FormationRole.MagicUser ? 10 : 11;
-        if (dice.Roll(20) + WolfHitDice < protection || (armoured && dice.Roll(6) <= 3))
+        if (dice.Roll(20) + WolfHitDice < protection ||
+            (defender.Kind == HireKind.Infantry && dice.Roll(6) == 1) ||
+            (armourSave > 0 && dice.Roll(6) <= armourSave))
             return surprise ? group.Observe(tick, "BiteAvoided", Fork, target.Id) : group;
         int damage = dice.Roll(8);
         var health = target.Health;
@@ -143,17 +145,21 @@ internal static class QuarryWolfCombat
             { Members = group.Members.Replace(target, bitten) };
     }
 
+    internal static int ArmourSave(Adventurer person) =>
+        person.Equipped.Any(item => item.Load == LoadKind.HeavyArmour) ? 3 :
+            Retainers.IsMercenary(person) ? 1 : 0;
+
     internal static int StrikeOpponent(TravelGroup group, TownState town, bool light, int wounds, ref Dice dice,
         out ImmutableArray<string> attacks)
     {
-        var allies = group.Members.Where(CanFight).Select(m =>
+        var allies = group.Members.Where(m => CanFight(m, town)).Select(m =>
         {
             var person = town.Progress(m.Id).Person;
             var weapon = m.ReadiedSwordId != null ? MeleeWeapon.Sword :
                 person.Equipped.Select(i => i.MeleeWeapon).FirstOrDefault(w => w != MeleeWeapon.None);
-            return (m.Id, Bonus: person.Class == "Fighter" ? 2 : 1, Die: weapon switch
+            return (m.Id, Bonus: 1 + person.WeaponSkill, Die: weapon switch
             {
-                MeleeWeapon.Sword => 8, MeleeWeapon.Mace => 6, _ => 4
+                MeleeWeapon.Polearm => 10, MeleeWeapon.Sword => 8, MeleeWeapon.Mace => 6, _ => 4
             });
         }).ToList();
         int attack = dice.Roll(20) + allies.Sum(a => a.Bonus) - (light ? 0 : 4);

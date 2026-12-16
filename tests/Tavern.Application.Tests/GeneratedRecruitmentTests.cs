@@ -1,0 +1,224 @@
+using System;
+using System.Collections.Immutable;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Tavern.Application;
+using Tavern.Core.Expeditions;
+using Tavern.Core.Simulation;
+using Tavern.Core.Town;
+using Xunit;
+
+namespace Tavern.Application.Tests;
+
+public sealed class GeneratedRecruitmentTests : IDisposable
+{
+    private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("generated-recruitment-");
+    private string Save => Path.Combine(directory.FullName, "town.json");
+    private string Copy => Path.Combine(directory.FullName, "copy.json");
+    private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+
+    [Fact]
+    public void AllClassRankingsAndBothDrawsMatchTheDesignTable()
+    {
+        // Each row follows the CSV's second- and third-ability order for one highest ability.
+        string[] table =
+        [
+            "MF FM FM MF CF FC FC CF FS FS FS FS FC FC FC FC FS CF FS FC",
+            "MS MS MF MS MC MS MC MC MS MS MS MS MF MF MF MS MS MS MS MS",
+            "CF CF CF CF CM CM CM CM CF CS CF CS CF CF CF CF CS CS CS CS",
+            "FS FS FS FS SF SM SF SM FS SF FS SF FS FS FS FS SF SF SF SF",
+            "FC FC FC FC FM FC FM FC FC CF FC CF FS FS FC FS FC FC CF FC",
+            "SC CS SF CF SM SC SM SC CS CS CS CS SF SF SC SF CF CS CF FC"
+        ];
+        var abilities = Enum.GetValues<RecruitAbility>();
+        foreach (var first in abilities)
+        {
+            var actual = from second in abilities where first != second
+                         from third in abilities where third != first && third != second
+                         select ImmutableArray.Create(first, second, third);
+            var choices = actual.Select(ranking =>
+            {
+                var (preferred, alternative) = GeneratedRecruitment.ClassesFor(ranking[0], ranking[1], ranking[2]);
+                Assert.All(new[] { 1, 2, 3 }, draw => Assert.Equal(preferred, GeneratedRecruitment.DrawClass(ranking, draw)));
+                Assert.Equal(alternative, GeneratedRecruitment.DrawClass(ranking, 4));
+                return string.Concat(preferred[0], alternative[0]);
+            });
+            Assert.Equal(table[(int)first].Split(' '), choices);
+        }
+
+        CheckTies(new(10, 10, 10, 10, 10, 10), 120, 140, 260);
+        CheckTies(new(15, 13, 13, 13, 11, 10), 6, 3700, 4300);
+
+        static void CheckTies(AbilityScores raw, int possible, int minimum, int maximum)
+        {
+            var dice = new Dice(640);
+            var orders = Enumerable.Range(0, 24000)
+                .Select(_ => string.Join("/", GeneratedRecruitment.Rank(raw, ref dice))).GroupBy(order => order).ToArray();
+            Assert.Equal(possible, orders.Length);
+            Assert.All(orders, order => Assert.InRange(order.Count(), minimum, maximum));
+            if (possible == 6) Assert.All(orders, order => Assert.StartsWith("Strength/", order.Key));
+        }
+    }
+
+    [Fact]
+    public async Task StandingContractBargainsAndHiresFromTownWithNoWatchCostAndKeepsItsProfile()
+    {
+        var game = GameSession.New(Save, seed: 21, generatedRecruitment: true);
+        var standing = game.GetView().StandingApplicants;
+        Assert.Equal(new[] { HireKind.Infantry, HireKind.Marksman, HireKind.Polearm }, standing.Select(a => a.Person.Kind));
+        Assert.Equal(new int?[] { 19, 30, 25 }, standing.Select(a => a.StandardOffer.PrepaidWeekSechser));
+        Assert.Equal(new int?[] { 29, 45, 38 }, standing.Select(a => a.ImprovedOffer.PrepaidWeekSechser));
+        Assert.All(standing, candidate =>
+        {
+            var person = candidate.Person;
+            Assert.Equal(("Warrior", 0, 0, 0), (person.Class, person.Level, person.WeaponSkill, person.BallisticSkill));
+            Assert.Equal(new SavingThrows(16, 16, 16, 15, 18), person.BaseSavingThrows);
+            Assert.Equal(new Condition(7, 7, 0, 0, true), candidate.StartingCondition);
+            Assert.Equal(0.2m, candidate.StandardOffer.Pay.Shares);
+        });
+        Assert.False((await game.CommitAsync(new Offer(0, "infantry", OfferTerms.Standard))).Committed);
+
+        await Commit(game, new StartRecruitment(0), TownOutcome.SearchStarted);
+        string profiles = JsonSerializer.Serialize(game.GetView().Applicants, Json);
+        game = GameSession.Load(Save);
+        Assert.Equal(profiles, JsonSerializer.Serialize(game.GetView().Applicants, Json));
+        Assert.Equal(4, game.GetView().Applicants.Count(a => a.Person.Kind == HireKind.Adventurer));
+        Assert.Contains(game.GetView().Applicants, a => a.Person.Kind == HireKind.Linkboy && a.StandardOffer.PrepaidWeekSechser == 8);
+        Assert.Contains(game.GetView().Applicants, a => a.Person.Kind == HireKind.Labourer && a.StandardOffer.PrepaidWeekSechser == 10);
+        await Commit(game, new Offer(0, "recruit-1", OfferTerms.Standard), TownOutcome.Hired);
+        await Commit(game, new FinishRecruitment(0), TownOutcome.SearchFinished);
+
+        var standard = new Offer(1, "infantry", OfferTerms.Standard) { EmployerId = "recruit-1" };
+        await Commit(game, standard, TownOutcome.Refused);
+        var refused = Read(Save).Negotiations["infantry"];
+        Assert.Equal(10, refused.AcceptanceRoll);
+        Assert.Equal(11, refused.MoraleRoll);
+        game = GameSession.Load(Save);
+        await Commit(game, standard, TownOutcome.Refused);
+        var improved = await Commit(game, standard with { Terms = OfferTerms.Improved }, TownOutcome.Hired);
+        Assert.Equal((1, 446L), (improved.View.Time.Tick, improved.View.TreasurySilver));
+        var hire = improved.View.Roster.Single(h => h.Person.Id == "infantry");
+        Assert.Equal(("recruit-1", 29L, 29), (hire.EmployerId, hire.WagesPaid, hire.PaidThroughTick));
+        Assert.Equal(refused.MoraleRoll, Read(Save).Negotiations["infantry"].MoraleRoll);
+        Assert.Equal(JsonSerializer.Serialize(standing[0].Person, Json), JsonSerializer.Serialize(hire.Person, Json));
+        Assert.Equal("infantry@2", improved.View.StandingApplicants[0].Person.Id);
+        Assert.False((await game.CommitAsync(standard)).Committed);
+        Assert.Null(game.PreviewParty(new(["recruit-1", "infantry"], []), SmallSite.Id).Error);
+        var reloaded = GameSession.Load(Save);
+        Assert.Equal(JsonSerializer.Serialize(improved.View, Json), JsonSerializer.Serialize(reloaded.GetView(), Json));
+
+        await reloaded.SaveCopyAsync(Copy);
+        var newSearch = GameSession.Load(Copy);
+        await Commit(newSearch, new StartRecruitment(1), TownOutcome.SearchStarted);
+        Assert.All(newSearch.GetView().Applicants, candidate => Assert.EndsWith("@2", candidate.Person.Id));
+
+        var draft = new PartyDraft(["recruit-1", "infantry"], ["torch"]);
+        var prepared = reloaded.PreviewParty(draft, SmallSite.Id).Party!;
+        var assignment = Assert.Single(prepared.EmployerGroups);
+        Assert.Equal("recruit-1", assignment.EmployerId);
+        Assert.Equal("infantry", Assert.Single(assignment.RetainerIds));
+        await Commit(reloaded, new StartExpeditionPreparation(1), TownOutcome.PreparationStarted);
+        await Commit(reloaded, new Dispatch(1, draft, SmallSite.Id, ExpeditionOrder.Explore), TownOutcome.Dispatched);
+        reloaded = GameSession.Load(Save);
+        for (int tick = 2; tick < 7 && reloaded.GetView().Library.Single().Reports.IsEmpty; tick++)
+            await Commit(reloaded, new Pass(tick), TownOutcome.Passed);
+        var report = Assert.Single(reloaded.GetView().Library.Single().Reports);
+        Assert.Equal(0, report.Returned.Single(member => member.Id == "infantry").Health.MaxStamina);
+        Assert.Equal(0, report.Settlement.Awards.Single(award => award.Id == "infantry").LevelAfter);
+    }
+
+    [Theory]
+    [InlineData(560, false)]
+    [InlineData(52000, false)]
+    [InlineData(560, true)]
+    public async Task MixedReturnPaysSharesWithoutAdvancingWarriorsAndSettlesTheirLateWeek(int silver, bool late)
+    {
+        var initial = GameSession.New(Save, seed: 21, generatedRecruitment: true);
+        string[] ids = ["fighter", "specialist", "infantry", "marksman", "polearm", "linkboy"];
+        var people = TownFixtures.ForSearch(1, 21).Where(a => a.Id is "fighter" or "specialist" or "linkboy")
+            .Select(a => a.Kind == HireKind.Adventurer ? a with { Abilities = a.Abilities with { Leadership = 13 } } : a)
+            .Concat(initial.GetView().StandingApplicants.Select(candidate => candidate.Person));
+        var state = Read(Save) with
+        {
+            Tick = 4,
+            ApplicantProfiles = people.ToImmutableSortedDictionary(p => p.Id, p => p, StringComparer.Ordinal),
+            RetainerAssignments =
+            [
+                new("infantry", "fighter"), new("marksman", "fighter"),
+                new("polearm", "specialist"), new("linkboy", "specialist")
+            ]
+        };
+        foreach (string id in ids)
+        {
+            var pay = Hiring.Quote(state, state.Applicant(id)!, OfferTerms.Standard).Pay;
+            state = state with { Negotiations = state.Negotiations.Add(id, new(14, 11, OfferTerms.Standard) { Pay = pay }) };
+            state = PlaytestEconomy.PayWeek(state, id, late ? 0 : 4);
+        }
+        Assert.Equal(368, state.TreasurySilver());
+        var party = PartyPreparation.Preview(state, new([.. ids], [])).Party!;
+        var trip = Expedition.Start(state, party, ExpeditionOrder.BringEveryoneBack);
+        var group = trip.Main! with { Activity = Activity.HomewardRoad, WatchesLeft = 1 };
+        var carrier = group.Members.First(m => m.Id == "fighter");
+        group = group with { Members = group.Members.Replace(carrier,
+            carrier with { Loot = [new("mixed-coins", LootKind.Coins, silver)] }),
+            Victories = silver < 1000 ? [new("wolves", [.. ids.Take(5)], [5, 2, 0])] : [] };
+        Write(state with { Tick = late ? 28 : 8, Expeditions = [trip with { Main = group }] });
+        var game = GameSession.Load(Save);
+        await game.SaveCopyAsync(Copy);
+        foreach (var branch in new[] { game, GameSession.Load(Copy) })
+        {
+            int tick = branch.GetView().Time.Tick;
+            var arrived = await Commit(branch, new Pass(tick), TownOutcome.Passed);
+            var receipt = arrived.View.Library.Single().Reports.Single().Settlement;
+            var awards = receipt.Awards.ToDictionary(a => a.Id, StringComparer.Ordinal);
+            foreach (string id in ids.Skip(2).Take(3))
+            {
+                var award = awards[id];
+                Assert.Equal(0, award.LevelAfter);
+                Assert.Equal(0.2m, award.Shares);
+                Assert.Equal(silver < 1000 ? (20, 43, 10, 53) : (1857, 4000, 0, 4000),
+                    (award.Silver, award.TreasureXp, award.CombatXp, award.ExperienceAfter));
+                var hire = arrived.View.Roster.Single(h => h.Person.Id == id);
+                long baseWages = PlaytestEconomy.WeeklyPay(hire.Person, OfferTerms.Standard);
+                Assert.Equal(baseWages * (late ? 2 : 1), hire.WagesPaid);
+                Assert.Equal(new Condition(7, 7, 0, 0, true), hire.Condition);
+            }
+            Assert.Equal(0, awards["linkboy"].TreasureXp + awards["linkboy"].CombatXp + awards["linkboy"].Silver);
+            if (silver < 1000)
+            {
+                Assert.Equal(300, receipt.TavernSilver);
+                Assert.Equal((100, 216, 50), (awards["fighter"].Silver, awards["fighter"].TreasureXp, awards["fighter"].CombatXp));
+                Assert.Equal((100, 215, 50), (awards["specialist"].Silver, awards["specialist"].TreasureXp, awards["specialist"].CombatXp));
+            }
+            else
+            {
+                Assert.Equal((2, 2000, 20000), (awards["fighter"].LevelAfter, awards["fighter"].ExperienceAfter, awards["fighter"].TreasureXp));
+                Assert.Equal((2, 1500, 20000), (awards["specialist"].LevelAfter, awards["specialist"].ExperienceAfter, awards["specialist"].TreasureXp));
+            }
+        }
+        Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(Copy));
+        Assert.Equal(3, GameSession.Load(Save).GetView().Roster.Count(h => Retainers.IsMercenary(h.Person)));
+    }
+
+    private static async Task<CommandResult> Commit(GameSession session, TownCommand command, TownOutcome outcome)
+    {
+        var result = await session.CommitAsync(command);
+        Assert.Equal(outcome, result.Outcome);
+        return result;
+    }
+
+    private static TownState Read(string file) =>
+        JsonNode.Parse(File.ReadAllText(file))!["state"]!.Deserialize<TownState>(Json)!;
+
+    private void Write(TownState state)
+    {
+        var file = JsonNode.Parse(File.ReadAllText(Save))!;
+        file["state"] = JsonSerializer.SerializeToNode(state, Json);
+        File.WriteAllText(Save, file.ToJsonString());
+    }
+
+    public void Dispose() => directory.Delete(true);
+}

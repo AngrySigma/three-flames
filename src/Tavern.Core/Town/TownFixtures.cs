@@ -11,7 +11,7 @@ public enum LoadKind { Ordinary, Oversized, MetalArmour, HeavyArmour }
 public enum FormationRole { Melee, Ranged, MagicUser, Support }
 public enum RecruitPortraitVariant { Female, Male }
 
-public enum MeleeWeapon { None, Dagger, Sword, Mace }
+public enum MeleeWeapon { None, Dagger, Sword, Mace, Polearm }
 
 public sealed record Item(string Id, string Name, LoadKind Load)
 {
@@ -22,7 +22,10 @@ public sealed record Item(string Id, string Name, LoadKind Load)
 public sealed record Adventurer(string Id, string Name, string Class, int Level, AbilityScores Abilities,
     FormationRole Role, ImmutableArray<Item> Equipped)
 {
+    public HireKind Kind { get; init; }
     public RecruitPortraitVariant? PortraitVariant { get; init; }
+    public int WeaponSkill => Class == "Fighter" ? 1 : 0;
+    public int BallisticSkill => Class == "Fighter" ? 1 : 0;
     public int StrengthModifier => AbilityScores.Modifier(Abilities.Strength);
     public int IntelligenceModifier => AbilityScores.Modifier(Abilities.Intelligence);
     public int WillpowerModifier => AbilityScores.Modifier(Abilities.Willpower);
@@ -54,7 +57,8 @@ public static class TownFixtures
             [new("bow", "Longbow", LoadKind.Oversized)]),
         new("scholar", "Scholar applicant", "Magic-User", 1, new(10, 14, 12, 9, 10, 11), FormationRole.MagicUser,
             [new("book", "Spellbook", LoadKind.Ordinary)]),
-        new("linkboy", "Linkboy applicant", "Linkboy", 0, new(9, 10, 9, 12, 10, 9), FormationRole.Support, []),
+        new Adventurer("linkboy", "Linkboy applicant", "Linkboy", 0, new(9, 10, 9, 12, 10, 9), FormationRole.Support, [])
+            { Kind = HireKind.Linkboy },
         new("specialist", "Specialist applicant", "Specialist", 1, new(11, 12, 10, 14, 10, 12), FormationRole.Ranged,
             [new("sling", "Sling", LoadKind.Ordinary)]),
         new("cleric", "Cleric applicant", "Cleric", 1, new(11, 10, 14, 9, 12, 13), FormationRole.Melee,

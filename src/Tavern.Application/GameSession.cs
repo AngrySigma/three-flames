@@ -41,6 +41,7 @@ public sealed record ApplicantView(Adventurer Person, OfferTerms? LastRefusedTer
 {
     public HiringQuote StandardOffer { get; init; } = new(HirePay.FullShare, null);
     public HiringQuote ImprovedOffer { get; init; } = new(HirePay.FullShare, null);
+    public Condition? StartingCondition { get; init; }
 }
 public enum TownActivity { Town, Recruitment, ExpeditionPreparation, TownVisit }
 public sealed record DestinationView(string Id, string Name, ExpeditionOrder DefaultOrder, long ExpectedReturnTick,
@@ -75,6 +76,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public long TreasuryKreuzer { get; init; }
     public TownActivity Activity { get; init; }
     public ImmutableArray<DestinationView> Destinations { get; init; } = [];
+    public ImmutableArray<ApplicantView> StandingApplicants { get; init; } = [];
     public RegionalMapView RegionalMap { get; init; } = RegionalMapView.Opening;
     public ImmutableArray<MarketOffer> MarketSupplies { get; init; } = [];
     public ImmutableArray<EquipmentSellerView> EquipmentSellers { get; init; } = [];
@@ -119,16 +121,18 @@ public sealed class GameSession
         QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null,
         QuarryLightRoute? quarryLightRoute = null, QuarryWithdrawal? quarryWithdrawal = null,
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
-        bool rathausFixture = false) =>
+        bool rathausFixture = false, bool generatedRecruitment = false) =>
         Create(savePath, seed, research, quarrySword, quarryContact, holyWater, quarryLightRoute, quarryWithdrawal,
-            quarrySurrender, firstPlayable, smallSite, rathausFixture: rathausFixture);
+            quarrySurrender, firstPlayable, smallSite, rathausFixture: rathausFixture,
+            generatedRecruitment: generatedRecruitment);
 
     public static GameSession NewWithContent(string contentPath, string? savePath = null, ulong seed = 1555,
         string? roadEncountersPath = null, string? roadProfileOverride = null,
-        string? marketCataloguePath = null, bool fundedMarket = false, string? wanderingPath = null) =>
+        string? marketCataloguePath = null, bool fundedMarket = false, string? wanderingPath = null,
+        bool generatedRecruitment = false) =>
         Create(savePath, seed, firstPlayable: true, authored:
             BoundaryFile.ReadRoadContent(BoundaryFile.ReadContent(contentPath, wanderingPath), roadEncountersPath, roadProfileOverride),
-            market: ReadMarket(marketCataloguePath, fundedMarket));
+            market: ReadMarket(marketCataloguePath, fundedMarket), generatedRecruitment: generatedRecruitment);
 
     public static GameSession NewWithMarket(string cataloguePath, string? savePath = null, ulong seed = 1555,
         bool funded = false) => Create(savePath, seed, firstPlayable: true, market: ReadMarket(cataloguePath, funded));
@@ -141,7 +145,8 @@ public sealed class GameSession
         QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null,
         QuarryLightRoute? quarryLightRoute = null, QuarryWithdrawal? quarryWithdrawal = null,
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
-        AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null)
+        AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null,
+        bool generatedRecruitment = false)
     {
         if (research is { IsValid: false })
             throw new System.ArgumentOutOfRangeException(nameof(research));
@@ -158,7 +163,8 @@ public sealed class GameSession
         if (!holyWater.Valid()) throw new System.ArgumentOutOfRangeException(nameof(holyWater));
         var initial = TownState.New(seed) with { ResearchConditions = research, QuarrySword = quarrySword,
             QuarryLightRoute = quarryLightRoute, QuarryContact = quarryContact, QuarryWithdrawal = quarryWithdrawal,
-            QuarrySurrender = quarrySurrender, HolyWater = new(holyWater), FirstPlayable = firstPlayable,
+            QuarrySurrender = quarrySurrender, HolyWater = new(holyWater), FirstPlayable = firstPlayable || generatedRecruitment,
+            GeneratedRecruitmentEnabled = generatedRecruitment,
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
             AuthoredQuarry = authored, RumourHistory = authored == null ? default : [], Market = market };
         if (savePath != null)
@@ -195,12 +201,14 @@ public sealed class GameSession
 
     private static TavernView Project(TownState current)
     {
-        var applicants = TownFixtures.ForSearch(current.SearchNumber, current.CampaignSeed, current.QuarrySword.FighterStartsWithDagger).Where(a => current.Search == RecruitmentPhase.Bargaining && !current.IsHired(a.Id))
-            .Select(a => new ApplicantView(a, current.Negotiations.TryGetValue(a.Id, out var offer) ? offer.Terms : null)
+        ApplicantView Applicant(Adventurer person) =>
+            new(person, current.Negotiations.TryGetValue(person.Id, out var offer) ? offer.Terms : null)
             {
-                StandardOffer = Hiring.Quote(current, a, OfferTerms.Standard),
-                ImprovedOffer = Hiring.Quote(current, a, OfferTerms.Improved)
-            });
+                StandardOffer = Hiring.Quote(current, person, OfferTerms.Standard),
+                ImprovedOffer = Hiring.Quote(current, person, OfferTerms.Improved),
+                StartingCondition = Condition.Initial(person, current.CampaignSeed)
+            };
+        var applicants = current.SearchApplicants().Where(a => !current.IsHired(a.Id)).Select(Applicant);
         var roster = current.Negotiations.Where(n => n.Value.Hired).Select(n => current.Progress(n.Key))
             .OrderBy(h => h.Person.Role).Select(h =>
             {
@@ -247,6 +255,7 @@ public sealed class GameSession
                 current.PreparingExpedition ? TownActivity.ExpeditionPreparation :
                 current.Search == RecruitmentPhase.Bargaining ? TownActivity.Recruitment : TownActivity.Town,
             Destinations = destinations,
+            StandingApplicants = current.StandingApplicants().Select(Applicant).ToImmutableArray(),
             RegionalMap = RegionalMapView.Project(destinations, library),
             MarketSupplies = PlaytestEconomy.Available(current),
             EquipmentSellers = MarketView.Project(current),
@@ -359,9 +368,16 @@ public sealed class GameSession
                 => "An organised expedition is already away.",
             SearchExpedition s => PartyPreparation.Preview(current, s.Draft, SearchDestination(current, s.DepartureTick)).Error,
             Offer offer => Hiring.Check(current, offer.ApplicantId, offer.Terms) ??
-                (offer.EmployerId == null ? null : Retainers.CheckEmployer(current, offer.ApplicantId, offer.EmployerId)),
+                CheckOfferEmployer(current, offer),
             _ => "Unknown town action."
         };
+    }
+
+    private static string? CheckOfferEmployer(TownState current, Offer offer)
+    {
+        if (offer.EmployerId != null) return Retainers.CheckEmployer(current, offer.ApplicantId, offer.EmployerId);
+        return Retainers.IsMercenary(Hiring.AvailableApplicant(current, offer.ApplicantId)!) ?
+            "Select an adventurer in town as employer." : null;
     }
 
     private static string SearchDestination(TownState state, int target) =>
@@ -405,7 +421,7 @@ public sealed class GameSession
                     outcome = TownOutcome.RumoursGathered;
                     break;
                 case StartRecruitment:
-                    staged = current with { Search = RecruitmentPhase.Bargaining, SearchNumber = checked(current.SearchNumber + 1) };
+                    staged = current.OpenRecruitment();
                     outcome = TownOutcome.SearchStarted;
                     closeWatch = false;
                     break;

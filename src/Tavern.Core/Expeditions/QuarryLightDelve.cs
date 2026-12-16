@@ -8,11 +8,11 @@ namespace Tavern.Core.Expeditions;
 
 internal static class QuarryLightDelve
 {
-    internal static TravelGroup Resolve(TravelGroup group, QuarryLightRoute route, bool hasLight, int tick,
+    internal static TravelGroup Resolve(TravelGroup group, QuarryLightRoute route, TownState town, bool hasLight, int tick,
         ref Expedition trip, ref Dice dice)
     {
         int light = hasLight ? route.LightTurns : 0;
-        int pace = QuarryDelve.CarryPace(group, out _);
+        int pace = QuarryDelve.CarryPace(group, town, out _);
         if (pace == 0) return group with { Activity = Activity.Stranded };
         int turn = 0;
         long distance;
@@ -26,7 +26,7 @@ internal static class QuarryLightDelve
         }
         bool mapped = !route.KnownExitFeet.HasValue || route.Mapped;
         int rate = pace * (mapped ? 2 : 1);
-        var loads = ReturnLoads(group, pace, route.HeavierLoadPoints);
+        var loads = ReturnLoads(group, town, pace, route.HeavierLoadPoints);
         LightBand? previous = null;
         int goal = Math.Min((int)route.ProposedAdvanceTurns, route.GoalTurns ?? route.ProposedAdvanceTurns);
         for (int advanced = 0; advanced <= goal; advanced++)
@@ -68,7 +68,7 @@ internal static class QuarryLightDelve
             with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
     }
 
-    private static ImmutableArray<ReturnPace> ReturnLoads(TravelGroup group, int pace, int? heavierLoad)
+    private static ImmutableArray<ReturnPace> ReturnLoads(TravelGroup group, TownState town, int pace, int? heavierLoad)
     {
         var rates = ImmutableArray.CreateBuilder<ReturnPace>();
         if (heavierLoad is int load)
@@ -78,7 +78,7 @@ internal static class QuarryLightDelve
             {
                 var injured = member with { Health = member.Health with { Mobile = false } };
                 var carrying = group with { Members = group.Members.Replace(member, injured) };
-                rates.Add(new("Carry:" + member.Id, QuarryDelve.CarryPace(carrying, out _)));
+                rates.Add(new("Carry:" + member.Id, QuarryDelve.CarryPace(carrying, town, out _)));
             }
         return rates.ToImmutable();
     }

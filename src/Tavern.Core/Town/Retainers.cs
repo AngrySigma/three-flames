@@ -13,12 +13,14 @@ public static class Retainers
 {
     private const int BaseAllowance = 1;
 
-    public static bool IsRetainer(Adventurer person) => person.Role == FormationRole.Support;
+    public static bool IsRetainer(Adventurer person) => person.Kind != HireKind.Adventurer;
+    public static bool IsMercenary(Adventurer person) => GeneratedRecruitment.StandingKinds.Contains(person.Kind);
     public static int Allowance(Adventurer employer) => Math.Max(0, BaseAllowance + employer.LeadershipModifier);
 
     public static string? CheckEmployer(TownState town, string retainer, string employer)
     {
-        if (TownFixtures.FindApplicant(retainer) is not { Role: FormationRole.Support })
+        if ((town.Applicant(retainer) ?? town.StandingApplicants().FirstOrDefault(candidate => candidate.Id == retainer))
+            is not { } candidate || !IsRetainer(candidate))
             return "Select a retainer.";
         if (string.IsNullOrEmpty(employer) || !town.IsHired(employer) || town.Status(employer) != Whereabouts.InTown ||
             IsRetainer(town.Progress(employer).Person))
@@ -48,7 +50,7 @@ public static class Retainers
         // Reserve explicitly attached places first. A flat draft from an
         // older client can put an unattached hire into a remaining place.
         var support = members.Where(IsRetainer).Select(m =>
-            (m.Id, Assignment: town.RetainerAssignments.FirstOrDefault(a => a.RetainerId == m.Id)))
+            (m.Id, Mercenary: IsMercenary(m), Assignment: town.RetainerAssignments.FirstOrDefault(a => a.RetainerId == m.Id)))
             .OrderBy(m => m.Assignment == null);
         foreach (var member in support)
         {
@@ -60,6 +62,7 @@ public static class Retainers
             }
             else
             {
+                if (member.Mercenary) return "Assign each mercenary to an employer before dispatch.";
                 index = Array.FindIndex(vacancies, remaining => remaining > 0);
                 if (index < 0) return "Select an employer with an available retainer place.";
                 vacancies[index]--;

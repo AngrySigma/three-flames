@@ -100,7 +100,7 @@ internal sealed class AuthoredQuarryDelve
             SurfaceExit = site.Mouth.Id };
     }
 
-    private int Pace => QuarryDelve.CarryPace(group, out _, includeCoinPurses: true);
+    private int Pace => QuarryDelve.CarryPace(group, town, out _, includeCoinPurses: true);
     private ExpeditionBriefing? Briefing => trip.Entry.Briefing;
 
     private int ReturnTurnsFromRecess() => Pace == 0 ? int.MaxValue : TurnsAtPace(site.Recess.Id, site.Fork.Id) +
@@ -363,7 +363,7 @@ internal sealed class AuthoredQuarryDelve
         var candidates = group.Members.Where(m => m.Health.Mobile).Select(m =>
         {
             var next = group.Members.Replace(m, m with { Loot = m.Loot.Add(loot) });
-            return (m.Id, Members: next, Pace: QuarryDelve.CarryPace(group with { Members = next }, out _, includeCoinPurses: true));
+            return (m.Id, Members: next, Pace: QuarryDelve.CarryPace(group with { Members = next }, town, out _, includeCoinPurses: true));
         }).OrderByDescending(c => c.Pace).ToArray();
         if (candidates.Length == 0 || candidates[0].Pace == 0) return;
         var carrier = candidates[0];
@@ -454,8 +454,10 @@ internal sealed class AuthoredQuarryDelve
     {
         var person = town.Progress(target.Id).Person;
         int protection = surprise || person.Role != FormationRole.Melee ? 10 : 11;
-        if (dice.Roll(20) + site.Dog.HitDice < protection || (target.ShieldReadied && dice.Roll(6) == 1) ||
-            (person.Equipped.Any(i => i.Load == LoadKind.HeavyArmour) && dice.Roll(6) <= 3)) return;
+        int armourSave = QuarryWolfCombat.ArmourSave(person);
+        if (dice.Roll(20) + site.Dog.HitDice < protection ||
+            ((target.ShieldReadied || person.Kind == HireKind.Infantry) && dice.Roll(6) == 1) ||
+            (armourSave > 0 && dice.Roll(6) <= armourSave)) return;
         var health = target.Health;
         int damage = dice.Roll(site.Dog.BiteDie);
         int wounds = health.Wounds - (surprise ? damage : Math.Max(0, damage - health.Stamina));

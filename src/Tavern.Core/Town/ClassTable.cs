@@ -12,6 +12,7 @@ internal sealed record ClassTable(int BaseWounds, int StaminaDie, int LevelTwoXp
     private static readonly ClassTable MagicUser = new(5, 2, 2250, [4]);
     private static readonly ClassTable Cleric = new(6, 3, 1750, [3, 5]);
     private static readonly ClassTable Linkboy = new(7, 6, 0, []);
+    private static readonly ClassTable Warrior = new(7, 0, 0, []);
 
     public static ClassTable For(string name) => name switch
     {
@@ -19,7 +20,8 @@ internal sealed record ClassTable(int BaseWounds, int StaminaDie, int LevelTwoXp
         "Specialist" => Specialist,
         "Magic-User" => MagicUser,
         "Cleric" => Cleric,
-        "Linkboy" => Linkboy,
+        "Linkboy" or "Labourer" => Linkboy,
+        "Warrior" => Warrior,
         _ => throw new ArgumentOutOfRangeException(nameof(name))
     };
 

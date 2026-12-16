@@ -88,8 +88,8 @@ internal static class ExpeditionTravel
                 {
                     var m = rested[i];
                     var h = m.Health;
-                    var table = ClassTable.For(TownFixtures.FindApplicant(m.Id)!.Class);
-                    int stamina = Math.Min(h.MaxStamina, h.Stamina + dice.Roll(table.StaminaDie));
+                    var table = ClassTable.For(opening.Applicant(m.Id)!.Class);
+                    int stamina = table.StaminaDie == 0 ? 0 : Math.Min(h.MaxStamina, h.Stamina + dice.Roll(table.StaminaDie));
                     bool mobile = h.Mobile || h.Wounds >= -2;
                     if (mobile && !h.Mobile) group = group.Observe(tick, "RegainedMobility", group.SurfaceExit, m.Id);
                     rested[i] = m with { Health = h with { Mobile = mobile, Stamina = stamina } };
