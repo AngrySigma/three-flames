@@ -14,7 +14,7 @@ namespace Tavern.Application;
 internal static class BoundaryFile
 {
     private const int Version = 25;
-    private const string Rules = "generated-recruitment-1", Content = "quarry-fixtures-8";
+    private const string Rules = "december-playtest-1", Content = "quarry-fixtures-8";
     private const string AuthoredContent = "authored-quarry-1";
     private const string WanderingContent = "authored-quarry-wandering-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
@@ -32,7 +32,7 @@ internal static class BoundaryFile
         try
         {
             var site = JsonSerializer.Deserialize<AuthoredQuarry>(stream, Options);
-            if (site is not { WanderingTable: null } || !site.IsValid())
+            if (site is not { WanderingTable: null, RoadEncounters: null, RoadProfileOverride: null } || !site.IsValid())
                 throw new InvalidDataException("Invalid authored quarry content.");
             if (wanderingPath == null) return site;
 
@@ -105,8 +105,8 @@ internal static class BoundaryFile
         bool townVisitsV22 = save is { SaveVersion: 22, RulesVersion: "town-visits-1", ContentVersion: Content or AuthoredContent };
         bool preparationV23 = save is { SaveVersion: 23, RulesVersion: "expedition-preparation-2", ContentVersion: Content or AuthoredContent };
         bool rathausV24 = save is { SaveVersion: 24, RulesVersion: "rathaus-visits-1", ContentVersion: Content or AuthoredContent or WanderingContent };
-        bool generated = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content or AuthoredContent or WanderingContent };
-        bool current = rathausV24 || generated;
+        bool december = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content or AuthoredContent or WanderingContent };
+        bool current = rathausV24 || december;
         if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || townVisitsV22 || preparationV23 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
@@ -124,7 +124,7 @@ internal static class BoundaryFile
                 save.State.PreparingExpedition || save.State.Search == RecruitmentPhase.Bargaining)) ||
             (save.State.RathausFixture && !current) || save.State.RathausPetitions.IsDefault ||
             (!save.State.RathausFixture && !save.State.RathausPetitions.IsEmpty) ||
-            (save.State.GeneratedRecruitmentEnabled && (!generated || !save.State.FirstPlayable)) ||
+            (save.State.GeneratedRecruitmentEnabled && (!december || !save.State.FirstPlayable)) ||
             !ValidApplicantProfiles(save.State) ||
             save.State.Negotiations.Any(pair => save.State.Applicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
@@ -169,6 +169,7 @@ internal static class BoundaryFile
         {
             if (person == null || string.IsNullOrWhiteSpace(id) || id != person.Id || string.IsNullOrWhiteSpace(person.Name) ||
                 person.PortraitVariant is not { } portrait || !Enum.IsDefined(portrait) ||
+                person.PortraitIndex is < 1 or > 2 || person.OriginId is { } origin && string.IsNullOrWhiteSpace(origin) ||
                 !Enum.IsDefined(person.Kind) || !Enum.IsDefined(person.Role) || person.Abilities is not { } scores ||
                 new[] { scores.Strength, scores.Intelligence, scores.Willpower, scores.Agility, scores.Toughness, scores.Leadership }
                     .Any(score => score is < 3 or > 18) ||
@@ -220,11 +221,12 @@ internal static class BoundaryFile
     private static bool ValidObservation(Observation? observation, LibraryEntry entry)
     {
         if (observation == null) return false;
+        bool roadAction = observation.Action is "RoadWorkStarted" or "RoadWorkFinished" or "RoadEncounterResolved" or "RoadRumourHeard";
+        if (roadAction != (observation.RoadWitness != null)) return false;
         if (observation.RoadWitness is { } road && (observation.Subject == null || string.IsNullOrWhiteSpace(road.Report) ||
             road.LearnedWaypoints.IsDefault || road.LearnedConnections.IsDefault ||
             road.LearnedWaypoints.Any(string.IsNullOrWhiteSpace) ||
             road.LearnedConnections.Any(id => id == null || id.Split("--") is not [{ Length: > 0 }, { Length: > 0 }]) ||
-            observation.Action is not ("RoadWorkStarted" or "RoadWorkFinished" or "RoadEncounterResolved" or "RoadRumourHeard") ||
             observation.Actor != null && !entry.Roster.Contains(observation.Actor))) return false;
         if (observation.WanderingCue is { } cue &&
             (!QuarryWanderingTable.IsCueAction(observation.Action) || string.IsNullOrWhiteSpace(cue))) return false;
@@ -423,6 +425,9 @@ internal static class BoundaryFile
                         v.EffectiveHitDice.IsDefaultOrEmpty || v.EffectiveHitDice.Any(hd => hd < 0)) ||
                     group.Log.Any(o => !ValidObservation(o, entry)) ||
                     (group.Activity != Activity.Stranded && group.WatchesLeft <= 0 && group.RoadDelay == null) ||
+                    (group.Activity is Activity.OutboundRoad or Activity.HomewardRoad &&
+                        state.AuthoredQuarry is { RoadEncounters: { } roadPack } roadSite && roadSite.Id == entry.Destination &&
+                        group.WatchesLeft > roadPack.MvpOutboundWatches[roadSite.Id].Length) ||
                     (group.RoadDelay is { } delay &&
                         (group.Activity is not (Activity.OutboundRoad or Activity.HomewardRoad) || group.WatchesLeft < 0 ||
                             delay.LeadId != null && !group.Members.Any(member => member?.Id == delay.LeadId) ||

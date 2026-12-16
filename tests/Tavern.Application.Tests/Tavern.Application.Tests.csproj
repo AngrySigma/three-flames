@@ -11,6 +11,7 @@
     <None Include="../../content/dungeons/thuins-old-quarry.json" Link="thuins-old-quarry.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../content/equipment/vogelfrei.json" Link="vogelfrei.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../content/dungeons/thuins-old-quarry-wandering.json" Link="thuins-old-quarry-wandering.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../content/region/basin-road-encounters.json" Link="basin-road-encounters.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

@@ -64,6 +64,32 @@ public sealed class GeneratedRecruitmentTests : IDisposable
     }
 
     [Fact]
+    public async Task LocalAndTravellerIdentitiesKeepTheirPortraitSelectionThroughReload()
+    {
+        var local = GameSession.New(Save, seed: 107, generatedRecruitment: true);
+        await Commit(local, new StartRecruitment(0), TownOutcome.SearchStarted);
+        var people = local.GetView().Applicants.Select(a => a.Person).ToArray();
+        var surnames = people.Where(a => a.OriginId == "wipptal").Select(a => a.Name.Split(' ')[^1]).ToArray();
+        Assert.True(surnames.Length >= 2);
+        Assert.Equal(surnames.Length, surnames.Distinct().Count());
+        Assert.All(people, person => Assert.InRange(person.PortraitIndex!.Value, 1, 2));
+        Assert.All(people.Where(a => a.Kind is HireKind.Labourer or HireKind.Linkboy),
+            person => Assert.Equal(RecruitPortraitVariant.Male, person.PortraitVariant));
+        Assert.DoesNotContain(people, person => person.Name == "Elsbeth Leitner");
+        Assert.Equal(JsonSerializer.Serialize(people, Json),
+            JsonSerializer.Serialize(GameSession.Load(Save).GetView().Applicants.Select(a => a.Person).ToArray(), Json));
+
+        var travel = GameSession.New(Copy, seed: 8, generatedRecruitment: true);
+        await Commit(travel, new StartRecruitment(0), TownOutcome.SearchStarted);
+        var traveller = Assert.Single(travel.GetView().Applicants.Where(a => a.Person.OriginId != "wipptal")).Person;
+        Assert.Equal(("recruit-3", "Albert Gudenrath", "lower-elbe", RecruitPortraitVariant.Male, 1),
+            (traveller.Id, traveller.Name, traveller.OriginId, traveller.PortraitVariant, traveller.PortraitIndex));
+        await Commit(travel, new FinishRecruitment(0), TownOutcome.SearchFinished);
+        await Commit(travel, new StartRecruitment(1), TownOutcome.SearchStarted);
+        Assert.All(GameSession.Load(Copy).GetView().Applicants, candidate => Assert.EndsWith("@2", candidate.Person.Id));
+    }
+
+    [Fact]
     public async Task StandingContractBargainsAndHiresFromTownWithNoWatchCostAndKeepsItsProfile()
     {
         var game = GameSession.New(Save, seed: 21, generatedRecruitment: true);

@@ -77,9 +77,12 @@ public static class GeneratedRecruitment
             var template = TownFixtures.Applicants.First(a => a.Class == characterClass &&
                 (a.Class != "Fighter" || (a.Role == FormationRole.Ranged) == archer));
             string id = CohortId($"recruit-{slot + 1}", number);
-            var (name, portrait) = ApplicantNames.For(seed, number, slot, ClassedApplicants + 2);
-            var person = template with { Id = id, Name = name, PortraitVariant = portrait, Abilities = scores,
-                Equipped = Kit(id, template.Equipped) };
+            var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(seed, number, slot, ClassedApplicants + 2);
+            var person = template with
+            {
+                Id = id, Name = name, PortraitVariant = portrait, PortraitIndex = portraitIndex, OriginId = origin,
+                Abilities = scores, Equipped = Kit(id, template.Equipped)
+            };
             if (characterClass == "Specialist")
                 person = person with { SkillIncreases = SpecialistSkills.Allocate(person.SkillIncreases, 4, ref dice) };
             if (characterClass == "Magic-User")
@@ -94,8 +97,11 @@ public static class GeneratedRecruitment
 
         Adventurer Support(Adventurer template, int slot)
         {
-            var (name, portrait) = ApplicantNames.For(seed, number, slot, ClassedApplicants + 2);
-            return template with { Id = CohortId(template.Id, number), Name = name, PortraitVariant = portrait };
+            var (name, portrait, origin, portraitIndex) =
+                ApplicantNames.ForGenerated(seed, number, slot, ClassedApplicants + 2, maleOnly: true);
+            string id = CohortId(template.Id, number);
+            return template with { Id = id, Name = name, PortraitVariant = portrait, PortraitIndex = portraitIndex,
+                OriginId = origin, Equipped = Kit(id, template.Equipped) };
         }
     }
 
@@ -121,11 +127,11 @@ public static class GeneratedRecruitment
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
         string id = CohortId(kind.ToString().ToLowerInvariant(), serial);
-        var (name, portrait) = ApplicantNames.For(seed ^ 0xE7037ED1A0B428DBUL, serial,
+        var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(seed ^ 0xE7037ED1A0B428DBUL, serial,
             StandingKinds.IndexOf(kind), StandingKinds.Length);
         return new(id, name, "Warrior", 0, new(10, 10, 10, 10, 10, 10), role,
             Kit(id, items.Add(new("padded-doublet", "Padded doublet", LoadKind.Ordinary))))
-            { Kind = kind, PortraitVariant = portrait };
+            { Kind = kind, PortraitVariant = portrait, PortraitIndex = portraitIndex, OriginId = origin };
     }
 
     public static string CohortId(string id, int number) => number <= 1 ? id :

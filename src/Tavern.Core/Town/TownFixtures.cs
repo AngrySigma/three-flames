@@ -24,6 +24,10 @@ public sealed record Adventurer(string Id, string Name, string Class, int Level,
 {
     public HireKind Kind { get; init; }
     public RecruitPortraitVariant? PortraitVariant { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? OriginId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PortraitIndex { get; init; }
     public int WeaponSkill => Class == "Fighter" ? 1 : 0;
     public int BallisticSkill => Class == "Fighter" ? 1 : 0;
     public int StrengthModifier => AbilityScores.Modifier(Abilities.Strength);
