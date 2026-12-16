@@ -94,6 +94,8 @@ public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableAr
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RoadDelay? RoadDelay { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<Item> MarketGear { get; init; }
     public ImmutableArray<Victory> Victories { get; init; } = [];
     public string SurfaceExit { get; init; } = "quarry-entrance";
     internal string? FindSupply(string kind) => Members.SelectMany(m => m.Supplies)
@@ -159,7 +161,8 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
             .Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
         var members = party.Formation.Select(c => new Traveller(c.Member.Id, state.TownCondition(c.Member.Id),
             c.Supplies.Select(s => s.Id).ToImmutableArray())
-            { ShieldReadied = state.QuarryContact is { ShieldStartsReadied: true } && c.Supplies.Contains(TownFixtures.Shield) }).ToImmutableArray();
+            { ShieldReadied = state.QuarryContact is { ShieldStartsReadied: true } &&
+                c.Supplies.Any(s => s.SupplyId == TownFixtures.Shield.Id) }).ToImmutableArray();
         var entry = new LibraryEntry(departure, destination, order, members.Select(m => m.Id).ToImmutableArray(), [], [])
         {
             DispatchPacking = members.Select(m => new DispatchPacking(m.Id, m.Supplies)).ToImmutableArray(),
@@ -170,6 +173,9 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
         var main = new TravelGroup(Activity.OutboundRoad,
             site?.Id == destination ? site.Approach.OutwardWatches : RoadWatchesFor(destination), members, [])
             .Observe(departure, "Dispatched", "town");
+        var purchasedGear = party.Formation.SelectMany(c => c.Supplies)
+            .Where(s => SterzingMarketState.IsMarketInstance(s.Id)).ToImmutableArray();
+        if (!purchasedGear.IsEmpty) main = main with { MarketGear = purchasedGear };
         if (searchTarget is int target) main = main.Observe(departure, "DispatchedToSearch", "town", value: target);
         foreach (var member in members)
         {

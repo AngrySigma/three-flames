@@ -106,6 +106,7 @@ internal static class BoundaryFile
             (save.State.QuarryContact is { } contact && !Enum.IsDefined(contact.Opponents)) || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.SmallSite == null || !ValidAuthoredContent(save.State, save.ContentVersion == AuthoredContent) ||
             save.State.TownCostsKreuzer < 0 || !PlaytestEconomy.ValidPurchasedSupplies(save.State.PurchasedSupplies) ||
+            (save.State.Market != null && (!current || !save.State.Market.IsValid(save.State))) ||
             (save.State.PreparingExpedition && save.State.Search == RecruitmentPhase.Bargaining) ||
             (save.State.ActiveTownVisit != null && (!(current || preparationV23 || townVisitsV22) ||
                 CitySite.Find(save.State.ActiveTownVisit) is not { WatchCost: 1 } ||
@@ -177,7 +178,7 @@ internal static class BoundaryFile
         return observation.Action == "Died" && observation.Actor != null && entry.Roster.Contains(observation.Actor) &&
             !equipment.CarriedIds.IsDefault && equipment.CarriedIds.All(id => !string.IsNullOrWhiteSpace(id)) &&
             equipment.CarriedIds.Distinct(StringComparer.Ordinal).Count() == equipment.CarriedIds.Length &&
-            (!equipment.ShieldReadied || equipment.CarriedIds.Contains(TownFixtures.Shield.Id)) &&
+            (!equipment.ShieldReadied || equipment.CarriedIds.Any(id => PlaytestEconomy.SupplyKind(id) == TownFixtures.Shield.Id)) &&
             (equipment.ReadiedSwordId == null || equipment.CarriedIds.Contains(equipment.ReadiedSwordId));
     }
 
@@ -281,6 +282,7 @@ internal static class BoundaryFile
         var active = new List<Expedition>();
         QuarryWorld? priorQuarry = null;
         int lastDeparture = 0;
+        Dictionary<string, Item>? marketStock = null;
         foreach (var trip in state.Expeditions)
         {
             if (trip?.Entry is not { } entry || entry.DepartureTick <= lastDeparture || entry.DepartureTick > state.Tick ||
@@ -340,6 +342,7 @@ internal static class BoundaryFile
                 if (total > int.MaxValue || choice.Roll < 1 || choice.Roll > total) return false;
             }
             lastDeparture = entry.DepartureTick;
+            marketStock = state.Market?.PackableStock(lastDeparture - 1).ToDictionary(item => item.Id, StringComparer.Ordinal);
             if (trip.Decisions.IsDefault || trip.Decisions.Any(d => d == null || d.Tick < lastDeparture ||
                 d.Tick > state.Tick || string.IsNullOrWhiteSpace(d.Context) || (d.Actor != null && !entry.Roster.Contains(d.Actor)) ||
                 (d.Context == "LightReturn" ? d.Light == null || !d.Light.IsValidReplay() || d.ExplorationTurn is null or < 0
@@ -367,7 +370,7 @@ internal static class BoundaryFile
                         (group.Activity is not (Activity.OutboundRoad or Activity.HomewardRoad) || group.WatchesLeft < 0 ||
                             delay.LeadId != null && !group.Members.Any(member => member?.Id == delay.LeadId) ||
                             state.AuthoredQuarry?.Id != entry.Destination ||
-                            state.AuthoredQuarry.RoadEncounters?.ValidDelay(delay) != true)))
+                            state.AuthoredQuarry.RoadEncounters?.ValidDelay(delay) != true)) || !ValidMarketGear(group, marketStock))
                     return false;
                 foreach (var member in group.Members)
                     if (!ValidMember(member) || !entry.Roster.Contains(member.Id) || !ids.Add(member.Id) ||
@@ -409,8 +412,20 @@ internal static class BoundaryFile
             };
         }
 
+        static bool ValidMarketGear(TravelGroup group, Dictionary<string, Item>? marketStock)
+        {
+            var instances = group.Members.SelectMany(member => member?.Supplies ?? [])
+                .Where(id => id != null && SterzingMarketState.IsMarketInstance(id));
+            if (group.MarketGear.IsDefaultOrEmpty) return !instances.Any();
+            return marketStock != null && group.MarketGear.All(item => item is { Id: not null } &&
+                    marketStock.TryGetValue(item.Id, out var bought) && bought == item) &&
+                group.MarketGear.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() == group.MarketGear.Length &&
+                instances.All(id => group.MarketGear.Any(item => item.Id == id));
+        }
+
         bool AvailableItem(string id) => id != null && (TownFixtures.Supplies.Any(i => i.Id == id) ||
             state.PurchasedSupplies.Contains(id) ||
+            marketStock?.ContainsKey(id) == true ||
             (id == HolyWaterRitual.FinishedVial.Id && state.HolyWater?.VialBlessedTick < lastDeparture) ||
             (issuedSwords.TryGetValue(id, out int returned) && returned < lastDeparture)) && supplies.Add(id);
         static bool ValidSkillIncreases(ParticipantAward award)
@@ -427,7 +442,7 @@ internal static class BoundaryFile
             (item.Kind != LootKind.Journal || (item.SilverValue == 0 && !item.QualifiesForXp && journals.Contains(item.Id)));
         bool ValidMember(Traveller member) => member?.Health is { } h && h.MaxStamina > 0 && h.MaxWounds > 0 &&
             h.Stamina >= 0 && h.Stamina <= h.MaxStamina && h.Wounds <= h.MaxWounds && !member.Supplies.IsDefault &&
-            (!member.ShieldReadied || member.Supplies.Contains(TownFixtures.Shield.Id)) &&
+            (!member.ShieldReadied || member.Supplies.Any(id => id != null && PlaytestEconomy.SupplyKind(id) == TownFixtures.Shield.Id)) &&
             !member.Loot.IsDefault && member.Loot.All(item => ValidLoot(item) && recoveredItems.Add(item.Id)) &&
             (member.ReadiedSwordId == null ||
                 (member.Supplies.Contains(member.ReadiedSwordId) && issuedSwords.ContainsKey(member.ReadiedSwordId)) ||

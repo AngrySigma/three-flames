@@ -69,13 +69,16 @@ public static class PartyPreparation
                 if (draft.SupplyIds.Any(id => PlaytestEconomy.SupplyKind(id) == requested.SupplyId))
                     return new(null, "Choose either a quantity or individual copies of a supply.");
                 var offer = market.FirstOrDefault(o => o.SupplyId == requested.SupplyId);
-                if (offer == null) return new(null, "A selected market supply is unavailable.");
                 var owned = stock.Where(i => PlaytestEconomy.SupplyKind(i.Id) == requested.SupplyId)
                     .Take(requested.Quantity).ToArray();
-                var buying = PlaytestEconomy.Quote(offer, requested.Quantity - owned.Length);
-                purchases.AddRange(buying);
                 supplies.AddRange(owned);
-                supplies.AddRange(buying.Select(p => p.Item));
+                if (owned.Length < requested.Quantity)
+                {
+                    if (offer == null) return new(null, "A selected market supply is unavailable.");
+                    var buying = PlaytestEconomy.Quote(offer, requested.Quantity - owned.Length);
+                    purchases.AddRange(buying);
+                    supplies.AddRange(buying.Select(p => p.Item));
+                }
             }
         }
         long expectedReturn = state.EstimateReturn(destination, (long)state.Tick + 1);
@@ -118,7 +121,7 @@ public static class PartyPreparation
         <= 1 => 120, 2 => 90, 3 => 60, 4 => 30, _ => 0
     };
 
-    private static PreparedParty PackSmallSelection(Adventurer[] members, Item[] supplies)
+    private static PreparedParty? PackSmallSelection(Adventurer[] members, Item[] supplies)
     {
         var loads = members.Select(m => m.Equipped.Aggregate(new Load(), (load, item) => load.Add(item))).ToArray();
         var carriers = new int[supplies.Length];
@@ -160,6 +163,7 @@ public static class PartyPreparation
         }
 
         Assign(0);
+        if (bestScore.Item1 > 4) return null;
         var formation = ImmutableArray.CreateBuilder<Carrier>(members.Length);
         for (int i = 0; i < members.Length; i++)
         {
@@ -178,50 +182,57 @@ public static class PartyPreparation
     {
         var ordinary = supplies.Where(i => i.Load == LoadKind.Ordinary).OrderBy(SupportSupply).ToArray();
         var bulky = supplies.Where(i => i.Load is LoadKind.Oversized or LoadKind.MetalArmour).ToArray();
+        var heavy = supplies.Where(i => i.Load == LoadKind.HeavyArmour).ToArray();
         var flexible = ordinary.Count(SupportSupply);
         var loads = members.Select(m => m.Equipped.Aggregate(new Load(), (load, item) => load.Add(item))).ToArray();
         const int impossible = int.MaxValue;
-        if (ordinary.Length + bulky.Length != supplies.Length) return null;
+        if (ordinary.Length + bulky.Length + heavy.Length != supplies.Length) return null;
 
         for (int cap = loads.Select((load, index) => load.Total(members[index])).Max(); cap <= 4; cap++)
         {
-            var plans = new System.Collections.Generic.Dictionary<(int Member, int Ordinary, int Bulky),
-                (int Score, int Ordinary, int Bulky)>();
-            int Score(int index, int small, int large)
+            var plans = new System.Collections.Generic.Dictionary<(int Member, int Ordinary, int Bulky, int Heavy),
+                (int Score, int Ordinary, int Bulky, int Heavy)>();
+            int Score(int index, int ordinaryLeft, int bulkyLeft, int heavyLeft)
             {
-                if (index == members.Length) return small == 0 && large == 0 ? 0 : impossible;
+                if (index == members.Length) return ordinaryLeft == 0 && bulkyLeft == 0 && heavyLeft == 0 ? 0 : impossible;
                 bool support = members[index].Role == FormationRole.Support;
-                if (support && (large > 0 || small > flexible)) return impossible;
-                if (plans.TryGetValue((index, small, large), out var known)) return known.Score;
+                if (support && (bulkyLeft > 0 || heavyLeft > 0 || ordinaryLeft > flexible)) return impossible;
+                if (plans.TryGetValue((index, ordinaryLeft, bulkyLeft, heavyLeft), out var known)) return known.Score;
                 var load = loads[index];
                 int divisor = 5 + members[index].StrengthModifier;
-                var best = (Score: impossible, Ordinary: 0, Bulky: 0);
-                for (int b = Math.Min(large, cap - load.Total(members[index])); b >= 0; b--)
+                var best = (Score: impossible, Ordinary: 0, Bulky: 0, Heavy: 0);
+                int spare = cap - load.Total(members[index]);
+                for (int h = Math.Min(heavyLeft, spare / 2); h >= 0; h--)
                 {
-                    int remainder = (cap - load.Points - b + 1) * divisor - 1 - load.Ordinary;
-                    for (int s = Math.Min(small, remainder); s >= 0; s--)
+                    for (int b = Math.Min(bulkyLeft, spare - 2 * h); b >= 0; b--)
                     {
-                        int rest = Score(index + 1, small - s, large - b);
-                        int own = load.Points + b + (load.Ordinary + s) / divisor;
-                        if (rest != impossible && rest + own < best.Score) best = (rest + own, s, b);
+                        int fixedPoints = load.Points + 2 * h + b;
+                        int remainder = (cap - fixedPoints + 1) * divisor - 1 - load.Ordinary;
+                        for (int s = Math.Min(ordinaryLeft, remainder); s >= 0; s--)
+                        {
+                            int rest = Score(index + 1, ordinaryLeft - s, bulkyLeft - b, heavyLeft - h);
+                            int own = fixedPoints + (load.Ordinary + s) / divisor;
+                            if (rest != impossible && rest + own < best.Score) best = (rest + own, s, b, h);
+                        }
                     }
                 }
-                plans.Add((index, small, large), best);
+                plans.Add((index, ordinaryLeft, bulkyLeft, heavyLeft), best);
                 return best.Score;
             }
 
-            if (Score(0, ordinary.Length, bulky.Length) == impossible) continue;
+            if (Score(0, ordinary.Length, bulky.Length, heavy.Length) == impossible) continue;
             var formation = ImmutableArray.CreateBuilder<Carrier>(members.Length);
-            int ordinaryOffset = 0, bulkyOffset = 0;
+            int ordinaryOffset = 0, bulkyOffset = 0, heavyOffset = 0;
             for (int i = 0; i < members.Length; i++)
             {
-                var plan = plans[(i, ordinary.Length - ordinaryOffset, bulky.Length - bulkyOffset)];
+                var plan = plans[(i, ordinary.Length - ordinaryOffset, bulky.Length - bulkyOffset, heavy.Length - heavyOffset)];
                 ImmutableArray<Item> carried = [.. ordinary.AsSpan(ordinaryOffset, plan.Ordinary),
-                    .. bulky.AsSpan(bulkyOffset, plan.Bulky)];
+                    .. bulky.AsSpan(bulkyOffset, plan.Bulky), .. heavy.AsSpan(heavyOffset, plan.Heavy)];
                 int points = carried.Aggregate(loads[i], (load, item) => load.Add(item)).Total(members[i]);
                 formation.Add(new(members[i], carried, points, FeetPerTurn(points)));
                 ordinaryOffset += plan.Ordinary;
                 bulkyOffset += plan.Bulky;
+                heavyOffset += plan.Heavy;
             }
             return new(formation.MoveToImmutable(), FeetPerTurn(cap));
         }

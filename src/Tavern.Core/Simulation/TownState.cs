@@ -46,6 +46,8 @@ public sealed record TownState(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<RumourHearing> RumourHistory { get; init; }
     public long TownCostsKreuzer { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SterzingMarketState? Market { get; init; }
     public ImmutableArray<string> PurchasedSupplies { get; init; } = [];
     public ImmutableArray<Expedition> Expeditions { get; init; } = [];
     public ImmutableSortedDictionary<string, long> WagesPaid { get; init; } =
@@ -77,7 +79,10 @@ public sealed record TownState(
 
     public long TreasuryKreuzer() =>
         ((FirstPlayable ? PlaytestEconomy.StartingSechser : 0L) + Settlements().Sum(s => (long)s.TavernSilver) + Rathaus.RewardSilver(this) -
-        WagesPaid.Values.Sum()) * PlaytestEconomy.KreuzerPerSechser - TownCostsKreuzer;
+        WagesPaid.Values.Sum()) * PlaytestEconomy.KreuzerPerSechser - TownCostsKreuzer +
+        (Market is { Funded: true }
+            ? SterzingMarketState.FundedStartingKreuzer - PlaytestEconomy.StartingSechser * PlaytestEconomy.KreuzerPerSechser
+            : 0);
 
     public long TreasurySilver() => TreasuryKreuzer() / PlaytestEconomy.KreuzerPerSechser;
 
@@ -150,6 +155,7 @@ public sealed record TownState(
             .Where(id => PlaytestEconomy.SupplyKind(id) == item.Id).Select(id => PlaytestEconomy.FindSupply(id)!)).ToImmutableArray()
             : TownFixtures.Supplies;
         if (HolyWater?.VialBlessedTick != null) stock = stock.Add(HolyWaterRitual.FinishedVial);
-        return stock.Concat(swords).Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();
+        return stock.Concat(swords).Concat(Market?.PackableStock(Tick) ?? [])
+            .Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();
     }
 }

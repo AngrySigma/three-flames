@@ -159,7 +159,8 @@ internal static class ExpeditionTravel
         return group.Observe(tick, action, where, carrier.Id, subject: supply) with
         {
             Members = group.Members.Replace(carrier, carrier with { Supplies = carrier.Supplies.Remove(supply),
-                ShieldReadied = carrier.ShieldReadied && supply != TownFixtures.Shield.Id,
+                ShieldReadied = carrier.ShieldReadied &&
+                    supply != carrier.Supplies.FirstOrDefault(id => PlaytestEconomy.SupplyKind(id) == TownFixtures.Shield.Id),
                 ReadiedSwordId = carrier.ReadiedSwordId == supply ? null : carrier.ReadiedSwordId })
         };
     }

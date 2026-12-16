@@ -34,7 +34,7 @@ internal static class EncounterEquipment
         {
             var member = group.Members[i];
             if (!member.Health.Mobile) continue;
-            if (member.Supplies.Contains(TownFixtures.Shield.Id))
+            if (member.Supplies.FirstOrDefault(id => PlaytestEconomy.SupplyKind(id) == TownFixtures.Shield.Id) is { } shield)
             {
                 var selection = Expedition.Decide(ref trip, tick, "ShieldReadiness", member.Id,
                     ShieldReadiness.Actions(member.ShieldReadied, knownBows), ref dice);
@@ -43,7 +43,7 @@ internal static class EncounterEquipment
                 {
                     member = member with { ShieldReadied = raise };
                     group = group.Observe(tick, raise ? "ReadiedShield" : "PackedShield", where, member.Id,
-                        subject: TownFixtures.Shield.Id) with { Members = group.Members.SetItem(i, member) };
+                        subject: shield) with { Members = group.Members.SetItem(i, member) };
                 }
             }
             if (TownFixtures.FindApplicant(member.Id)!.Class == "Fighter" &&

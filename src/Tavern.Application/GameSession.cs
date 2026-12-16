@@ -22,6 +22,8 @@ public sealed record StartTownVisit(int ExpectedTick, string SiteId) : TownComma
 public sealed record FinishTownVisit(int ExpectedTick) : TownCommand(ExpectedTick)
 {
     public RathausVisitAction? RathausAction { get; init; }
+    public MarketPurchaseRequest? MarketPurchase { get; init; }
+    public CollectMarketOrder? MarketCollection { get; init; }
 }
 public sealed record AssignRetainer(int ExpectedTick, string RetainerId, string EmployerId) : TownCommand(ExpectedTick);
 public sealed record Dispatch(int ExpectedTick, PartyDraft Draft, string Destination = Expedition.Quarry,
@@ -75,6 +77,9 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public ImmutableArray<DestinationView> Destinations { get; init; } = [];
     public RegionalMapView RegionalMap { get; init; } = RegionalMapView.Opening;
     public ImmutableArray<MarketOffer> MarketSupplies { get; init; } = [];
+    public ImmutableArray<EquipmentSellerView> EquipmentSellers { get; init; } = [];
+    public ImmutableArray<MarketPurchaseReceipt> MarketReceipts { get; init; } = [];
+    public ImmutableArray<OwnedMarketUnit> MarketInventory { get; init; } = [];
     public ImmutableArray<RecoveredLoot> CommonProperty { get; init; } = [];
     public ImmutableArray<int> SearchableDepartures { get; init; } = [];
     public ImmutableArray<RumourView> Rumours { get; init; } = [];
@@ -91,6 +96,7 @@ public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernVie
 {
     public ImmutableArray<ArrivalNotice> Arrivals { get; init; } = [];
     public RathausVisitResult? RathausVisit { get; init; }
+    public MarketPurchaseReceipt? MarketReceipt { get; init; }
     public bool Committed => Outcome != TownOutcome.Rejected;
 }
 
@@ -118,15 +124,24 @@ public sealed class GameSession
             quarrySurrender, firstPlayable, smallSite, rathausFixture: rathausFixture);
 
     public static GameSession NewWithContent(string contentPath, string? savePath = null, ulong seed = 1555,
-        string? roadEncountersPath = null, string? roadProfileOverride = null) =>
+        string? roadEncountersPath = null, string? roadProfileOverride = null,
+        string? marketCataloguePath = null, bool fundedMarket = false) =>
         Create(savePath, seed, firstPlayable: true, authored:
-            BoundaryFile.ReadRoadContent(BoundaryFile.ReadContent(contentPath), roadEncountersPath, roadProfileOverride));
+            BoundaryFile.ReadRoadContent(BoundaryFile.ReadContent(contentPath), roadEncountersPath, roadProfileOverride),
+            market: ReadMarket(marketCataloguePath, fundedMarket));
+
+    public static GameSession NewWithMarket(string cataloguePath, string? savePath = null, ulong seed = 1555,
+        bool funded = false) => Create(savePath, seed, firstPlayable: true, market: ReadMarket(cataloguePath, funded));
+
+    private static SterzingMarketState? ReadMarket(string? cataloguePath, bool funded) =>
+        cataloguePath != null ? new(MarketView.ReadCatalogue(cataloguePath), funded, []) :
+        funded ? throw new System.ArgumentException("A funded market start needs a catalogue.", nameof(cataloguePath)) : null;
 
     private static GameSession Create(string? savePath, ulong seed, ResearchConditions? research = null,
         QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null,
         QuarryLightRoute? quarryLightRoute = null, QuarryWithdrawal? quarryWithdrawal = null,
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
-        AuthoredQuarry? authored = null, bool rathausFixture = false)
+        AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null)
     {
         if (research is { IsValid: false })
             throw new System.ArgumentOutOfRangeException(nameof(research));
@@ -145,7 +160,7 @@ public sealed class GameSession
             QuarryLightRoute = quarryLightRoute, QuarryContact = quarryContact, QuarryWithdrawal = quarryWithdrawal,
             QuarrySurrender = quarrySurrender, HolyWater = new(holyWater), FirstPlayable = firstPlayable,
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
-            AuthoredQuarry = authored, RumourHistory = authored == null ? default : [] };
+            AuthoredQuarry = authored, RumourHistory = authored == null ? default : [], Market = market };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);
@@ -219,10 +234,12 @@ public sealed class GameSession
                 o.Mapped ? [o.Location] : ImmutableArray<string>.Empty).Concat(rumours.SelectMany(r => r.Grants))
             .Distinct().ToImmutableArray();
         var memorial = roster.Where(h => h.Status == Whereabouts.ConfirmedDead)
-            .Select(h => MemorialEntry.FromPublishedDeath(h, library, current.TownCondition(h.Person.Id))).ToImmutableArray();
+            .Select(h => MemorialEntry.FromPublishedDeath(h, library, current.TownCondition(h.Person.Id),
+                current.Market?.Catalogue)).ToImmutableArray();
         var destinations = Destinations(current, library);
+        var stock = current.TownStock();
         return new(new TownClock(current.Tick), applicants.ToImmutableArray(), roster,
-            current.TownStock(), current.Search, library, known)
+            stock, current.Search, library, known)
         {
             TreasurySilver = current.TreasurySilver(),
             TreasuryKreuzer = current.TreasuryKreuzer(),
@@ -232,6 +249,9 @@ public sealed class GameSession
             Destinations = destinations,
             RegionalMap = RegionalMapView.Project(destinations, library),
             MarketSupplies = PlaytestEconomy.Available(current),
+            EquipmentSellers = MarketView.Project(current),
+            MarketReceipts = current.Market?.Receipts ?? [],
+            MarketInventory = current.Market?.Inventory(current, stock) ?? [],
             LibraryBooks = current.LibraryBooks().ToImmutableArray(),
             ResearchLibrarySilver = current.ResearchLibrarySilver(),
             CommonProperty = current.Settlements().SelectMany(s => s.CommonProperty).ToImmutableArray(),
@@ -310,6 +330,13 @@ public sealed class GameSession
                 _ => "Unknown town site."
             },
             FinishTownVisit when current.ActiveTownVisit == null => "No town visit is open.",
+            FinishTownVisit { MarketPurchase: { }, MarketCollection: { } } or
+                FinishTownVisit { MarketPurchase: { }, RathausAction: { } } or
+                FinishTownVisit { MarketCollection: { }, RathausAction: { } } => "Choose one action for this visit.",
+            FinishTownVisit { MarketPurchase: { } purchase } => current.Market is { } market
+                ? market.Check(current, purchase) : "No town equipment catalogue is loaded.",
+            FinishTownVisit { MarketCollection: { } collection } => current.Market is { } market
+                ? market.CheckCollection(current, collection) : "No town equipment catalogue is loaded.",
             FinishTownVisit { RathausAction: null } => null,
             FinishTownVisit when current.ActiveTownVisit != Rathaus.SiteId => "Open a Rathaus visit first.",
             FinishTownVisit { RathausAction: RathausInquiry } => null,
@@ -400,10 +427,12 @@ public sealed class GameSession
                     closeWatch = false;
                     break;
                 case FinishTownVisit finish:
-                    var visited = finish.RathausAction switch
+                    var visited = finish switch
                     {
-                        RathausInquiry => Rathaus.Inquire(current),
-                        ClaimRathausReward claim => Rathaus.Claim(current, claim.PetitionId),
+                        { MarketPurchase: { } purchase } => current.Market!.Buy(current, purchase),
+                        { MarketCollection: { } collection } => current.Market!.Collect(current, collection),
+                        { RathausAction: RathausInquiry } => Rathaus.Inquire(current),
+                        { RathausAction: ClaimRathausReward claim } => Rathaus.Claim(current, claim.PetitionId),
                         _ => current
                     };
                     staged = visited with { ActiveTownVisit = null };
@@ -456,6 +485,13 @@ public sealed class GameSession
             var view = Project(next);
             var result = new CommandResult(outcome, null, view)
             {
+                MarketReceipt = command switch
+                {
+                    FinishTownVisit { MarketPurchase: { } } => view.MarketReceipts[^1],
+                    FinishTownVisit { MarketCollection: { } collection } =>
+                        view.MarketReceipts.Single(receipt => receipt.PurchaseTick == collection.PurchaseTick),
+                    _ => null
+                },
                 RathausVisit = command switch
                 {
                     FinishTownVisit { RathausAction: RathausInquiry } => new(

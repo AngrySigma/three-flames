@@ -56,12 +56,14 @@ public static class PlaytestEconomy
 
     public static Item? FindSupply(string id)
     {
+        if (SterzingMarketState.IsMarketInstance(id)) return null;
         var template = TownFixtures.Supplies.FirstOrDefault(item => item.Id == SupplyKind(id));
         return template == null ? null : template with { Id = id };
     }
 
     public static string SupplyKind(string id)
     {
+        if (SterzingMarketState.IsMarketInstance(id)) return SterzingMarketState.InstanceKind(id);
         int separator = id.IndexOf('@');
         if (separator <= 0 || Serial(id) <= 1) return id;
         string kind = id[..separator];
@@ -85,7 +87,8 @@ public static class PlaytestEconomy
 
     public static bool ValidPurchasedSupplies(ImmutableArray<string> ids)
     {
-        if (ids.IsDefault || ids.Any(id => id == null) || ids.Distinct().Count() != ids.Length) return false;
+        if (ids.IsDefault || ids.Any(id => id == null || SterzingMarketState.IsMarketInstance(id)) ||
+            ids.Distinct().Count() != ids.Length) return false;
         return ids.GroupBy(SupplyKind).All(group => Offers.Any(o => o.Item.Id == group.Key) &&
             group.Select(Serial).Order().SequenceEqual(Enumerable.Range(1, group.Count())));
     }
