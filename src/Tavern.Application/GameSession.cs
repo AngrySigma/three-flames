@@ -125,9 +125,9 @@ public sealed class GameSession
 
     public static GameSession NewWithContent(string contentPath, string? savePath = null, ulong seed = 1555,
         string? roadEncountersPath = null, string? roadProfileOverride = null,
-        string? marketCataloguePath = null, bool fundedMarket = false) =>
+        string? marketCataloguePath = null, bool fundedMarket = false, string? wanderingPath = null) =>
         Create(savePath, seed, firstPlayable: true, authored:
-            BoundaryFile.ReadRoadContent(BoundaryFile.ReadContent(contentPath), roadEncountersPath, roadProfileOverride),
+            BoundaryFile.ReadRoadContent(BoundaryFile.ReadContent(contentPath, wanderingPath), roadEncountersPath, roadProfileOverride),
             market: ReadMarket(marketCataloguePath, fundedMarket));
 
     public static GameSession NewWithMarket(string cataloguePath, string? savePath = null, ulong seed = 1555,

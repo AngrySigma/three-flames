@@ -7,6 +7,7 @@ public static partial class JournalProse
 {
     private static string Line(Observation observation, int departure, int ordinal, Labels labels, bool lastBearerDeath)
     {
+        if (observation.WanderingCue is { } cue) return cue;
         uint occurrence = Occurrence(departure, ordinal);
         string Choose(params string[] variants) => variants[occurrence % (uint)variants.Length];
 
@@ -16,6 +17,10 @@ public static partial class JournalProse
             return road.Report.Replace("{lead}", actor);
         if (observation.Action is { } action && JournalSentences.ByAction.TryGetValue(action, out var variants))
             return Choose(variants).Replace("[Name]", actor).Replace("[name]", person ?? "one of us");
+        if (observation.Action == "RakedTallyScrape")
+            return Supply(observation.Subject) is { } light
+                ? $"We raked light from {light} across the scrape beneath the shelf."
+                : "We raked our light across the scrape beneath the shelf.";
 
         string? place = Place(observation.Location, labels.Site);
         string? placeBefore = null;

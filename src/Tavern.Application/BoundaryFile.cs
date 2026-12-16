@@ -16,6 +16,7 @@ internal static class BoundaryFile
     private const int Version = 24;
     private const string Rules = "rathaus-visits-1", Content = "quarry-fixtures-8";
     private const string AuthoredContent = "authored-quarry-1";
+    private const string WanderingContent = "authored-quarry-wandering-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -25,13 +26,21 @@ internal static class BoundaryFile
         WriteIndented = true
     };
 
-    internal static AuthoredQuarry ReadContent(string path)
+    internal static AuthoredQuarry ReadContent(string path, string? wanderingPath = null)
     {
         using var stream = File.OpenRead(path);
         try
         {
             var site = JsonSerializer.Deserialize<AuthoredQuarry>(stream, Options);
-            return site is { } && site.IsValid() ? site : throw new InvalidDataException("Invalid authored quarry content.");
+            if (site is not { WanderingTable: null } || !site.IsValid())
+                throw new InvalidDataException("Invalid authored quarry content.");
+            if (wanderingPath == null) return site;
+
+            using var sidecar = File.OpenRead(wanderingPath);
+            var wandering = JsonSerializer.Deserialize<QuarryWanderingTable>(sidecar, Options);
+            var weighted = site with { WanderingTable = wandering };
+            return wandering != null && weighted.IsValid() ? weighted :
+                throw new InvalidDataException("Invalid authored quarry wandering table.");
         }
         catch (JsonException exception)
         {
@@ -95,7 +104,7 @@ internal static class BoundaryFile
         bool authoredV21 = save is { SaveVersion: 21, RulesVersion: "first-playable-1", ContentVersion: AuthoredContent };
         bool townVisitsV22 = save is { SaveVersion: 22, RulesVersion: "town-visits-1", ContentVersion: Content or AuthoredContent };
         bool preparationV23 = save is { SaveVersion: 23, RulesVersion: "expedition-preparation-2", ContentVersion: Content or AuthoredContent };
-        bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content or AuthoredContent };
+        bool current = save is { SaveVersion: Version, RulesVersion: Rules, ContentVersion: Content or AuthoredContent or WanderingContent };
         if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || townVisitsV22 || preparationV23 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
@@ -104,7 +113,7 @@ internal static class BoundaryFile
             new object?[] { save.State.QuarryLightRoute, save.State.QuarryContact, save.State.QuarryWithdrawal,
                 save.State.QuarrySurrender }.Count(course => course != null) > 1 ||
             (save.State.QuarryContact is { } contact && !Enum.IsDefined(contact.Opponents)) || save.State.Tick < 0 || save.State.Negotiations == null ||
-            save.State.SmallSite == null || !ValidAuthoredContent(save.State, save.ContentVersion == AuthoredContent) ||
+            save.State.SmallSite == null || !ValidAuthoredContent(save.State, save.ContentVersion) ||
             save.State.TownCostsKreuzer < 0 || !PlaytestEconomy.ValidPurchasedSupplies(save.State.PurchasedSupplies) ||
             (save.State.Market != null && (!current || !save.State.Market.IsValid(save.State))) ||
             (save.State.PreparingExpedition && save.State.Search == RecruitmentPhase.Bargaining) ||
@@ -174,6 +183,8 @@ internal static class BoundaryFile
             road.LearnedConnections.Any(id => id == null || id.Split("--") is not [{ Length: > 0 }, { Length: > 0 }]) ||
             observation.Action is not ("RoadWorkStarted" or "RoadWorkFinished" or "RoadEncounterResolved" or "RoadRumourHeard") ||
             observation.Actor != null && !entry.Roster.Contains(observation.Actor))) return false;
+        if (observation.WanderingCue is { } cue &&
+            (!QuarryWanderingTable.IsCueAction(observation.Action) || string.IsNullOrWhiteSpace(cue))) return false;
         if (observation.Equipment is not { } equipment) return true;
         return observation.Action == "Died" && observation.Actor != null && entry.Roster.Contains(observation.Actor) &&
             !equipment.CarriedIds.IsDefault && equipment.CarriedIds.All(id => !string.IsNullOrWhiteSpace(id)) &&
@@ -182,10 +193,13 @@ internal static class BoundaryFile
             (equipment.ReadiedSwordId == null || equipment.CarriedIds.Contains(equipment.ReadiedSwordId));
     }
 
-    private static bool ValidAuthoredContent(TownState state, bool authored)
+    private static bool ValidAuthoredContent(TownState state, string contentVersion)
     {
-        if (!authored) return state.AuthoredQuarry == null && state.RumourHistory.IsDefault;
-        if (state.AuthoredQuarry is not { } site || !site.IsValid() || !state.FirstPlayable || state.RumourHistory.IsDefault)
+        if (contentVersion is not (AuthoredContent or WanderingContent))
+            return state.AuthoredQuarry == null && state.RumourHistory.IsDefault;
+        if (state.AuthoredQuarry is not { } site || !site.IsValid() ||
+            (site.WanderingTable != null) != (contentVersion == WanderingContent) ||
+            !state.FirstPlayable || state.RumourHistory.IsDefault)
             return false;
         var known = new HashSet<string>(StringComparer.Ordinal);
         int lastTick = 0;
@@ -475,7 +489,13 @@ internal static class BoundaryFile
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                var save = new Save(Version, Rules, state.AuthoredQuarry == null ? Content : AuthoredContent, state);
+                var contentVersion = state.AuthoredQuarry switch
+                {
+                    null => Content,
+                    { WanderingTable: not null } => WanderingContent,
+                    _ => AuthoredContent
+                };
+                var save = new Save(Version, Rules, contentVersion, state);
                 JsonSerializer.Serialize(stream, save, Options);
                 stream.Flush(flushToDisk: true);
             }

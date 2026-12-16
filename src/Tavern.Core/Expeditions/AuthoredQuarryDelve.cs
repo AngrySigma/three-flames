@@ -14,11 +14,14 @@ internal sealed class AuthoredQuarryDelve
     private readonly int tick;
     private readonly TryRecoverItem tryRecover;
     private readonly List<string> mapped;
+    private readonly HashSet<string> resolvedWandering = new(StringComparer.Ordinal);
+    private readonly bool bayClearedAtStart;
     private TravelGroup group;
     private Expedition trip;
     private Dice dice;
     private QuarryWorld world;
     private string location;
+    private string? lightSource;
     private int light;
     private int turns;
     private int checks;
@@ -38,6 +41,7 @@ internal sealed class AuthoredQuarryDelve
         this.dice = dice;
         var prior = town.Expeditions.LastOrDefault(e => e.Entry.Destination == site.Id && e.AuthoredDelve != null);
         world = prior?.AuthoredDelve?.World ?? QuarryWorld.Initial(site);
+        bayClearedAtStart = world.BayCleared;
         mapped = site.Knowledge(town).MappedPassages.ToList();
         location = site.Mouth.Id;
     }
@@ -60,6 +64,7 @@ internal sealed class AuthoredQuarryDelve
         if (group.FindSupply("lantern") is { } lantern)
         {
             light = 24;
+            lightSource = lantern;
             Observe("LitLantern", subject: lantern);
         }
         else TryLightTorch();
@@ -166,14 +171,16 @@ internal sealed class AuthoredQuarryDelve
         bool charted = mapped.Contains(passage.Id);
         bool visibleThroughout = true;
         int feet = charted ? passage.MappedFeet : passage.UnmappedFeet;
+        bool inPassage = false;
         while (feet > 0)
         {
-            BeforeAction();
+            BeforeAction(inPassage ? passage.Id : null, chased);
             bool visible = light > 0;
             visibleThroughout &= visible;
             feet -= visible ? Pace : Pace / 2;
-            if (feet <= 0) location = destination;
-            EndTurn();
+            inPassage = feet > 0;
+            if (!inPassage) location = destination;
+            EndTurn(inPassage ? passage.Id : null, !inPassage && destination == site.Mouth.Id, chased);
         }
         Observe("ReachedRoom");
         if (!charted && visibleThroughout && !chased)
@@ -185,12 +192,12 @@ internal sealed class AuthoredQuarryDelve
         return true;
     }
 
-    private void BeforeAction()
+    private void BeforeAction(string? passage = null, bool chased = false)
     {
         if (light == 0) TryLightTorch();
         if (turns % 6 != 5) return;
         Observe("RestedInDungeon");
-        EndTurn();
+        EndTurn(passage, chased: chased);
         if (light == 0) TryLightTorch();
     }
 
@@ -200,22 +207,76 @@ internal sealed class AuthoredQuarryDelve
         group = ExpeditionTravel.UseSupply(group, torch, tick, location, "LitTorch");
         trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
         light = 6;
+        lightSource = torch;
     }
 
-    private void EndTurn()
+    private void EndTurn(string? passage = null, bool finalMouth = false, bool chased = false)
     {
-        CheckWandering();
+        CheckWandering(passage, finalMouth, chased);
         turns++;
         light = Math.Max(0, light - 1);
     }
 
-    private void CheckWandering()
+    private void CheckWandering(string? passage = null, bool finalMouth = false, bool chased = false)
     {
         checks++;
+        if (site.WanderingTable is { } table)
+        {
+            CheckWanderingTable(table, passage, finalMouth, chased);
+            return;
+        }
         if (dice.Roll(site.Wandering.Faces) != site.Wandering.Trigger || sawMouse ||
             !group.Members.Any(m => m.Health.Mobile)) return;
         sawMouse = true;
         Observe(light > 0 ? "SawQuarryMouse" : "HeardQuarryMouse", subject: site.Wandering.Id);
+    }
+
+    private void CheckWanderingTable(QuarryWanderingTable table, string? passage, bool finalMouth, bool chased)
+    {
+        if (dice.Roll(table.Gate.Faces) != table.Gate.Trigger || !group.Members.Any(m => m.Health.Mobile)) return;
+        string selected = Decide("ThuinsWanderingTicket", [.. table.Results.Select(row => new WeightedAction(row.Id, row.Weight, []))]);
+        var result = table.Results.Single(row => row.Id == selected);
+        if (result.Outcome == "silence" || resolvedWandering.Contains(result.Id) ||
+            !WanderingEligible(result, passage, finalMouth, chased)) return;
+        resolvedWandering.Add(result.Id);
+
+        var response = ChooseWanderingResponse(result);
+        bool seen = light > 0 && result.Sight != null;
+        var action = result.Outcome switch
+        {
+            "mouse" => seen ? "SawQuarryMouse" : "HeardQuarryMouse",
+            "bats" when response?.Id == "WatchFlight" => "WatchedQuarryBats",
+            "bats" => seen ? "SawQuarryBats" : "HeardQuarryBats",
+            "grit" => seen ? "SawFallingGrit" : "HeardFallingGrit",
+            "picker" => response?.Id == "ExchangeWords" ? "SpokeToSpoilPicker" : "PassedSpoilPicker",
+            "marten" => seen ? "SawBayMarten" : "HeardBayMarten",
+            _ => throw new InvalidOperationException("Unknown quarry wandering outcome.")
+        };
+        string cue = seen ? result.Sight! : result.Sound!;
+        var suffix = seen ? response?.SightSuffix : response?.SoundSuffix;
+        if (suffix != null) cue += " " + suffix;
+        var witness = new Observation(tick, action, passage ?? location, Subject: result.Id) { WanderingCue = cue };
+        group = group with { Log = group.Log.Add(witness) };
+    }
+
+    private bool WanderingEligible(QuarryWanderingResult result, string? passage, bool finalMouth, bool chased) =>
+        result.Selector switch
+        {
+            "any-position" => true,
+            "fork-or-recess" => !chased && passage == null && (location == site.Fork.Id || location == site.Recess.Id),
+            "interior-or-passage" => passage != null || location != site.Mouth.Id,
+            "final-arrival-mouth" => finalMouth && !chased,
+            "bay-cleared-at-start" => !chased && passage == null && location == site.Bay.Id && bayClearedAtStart,
+            _ => false
+        };
+
+    private QuarryWanderingResponse? ChooseWanderingResponse(QuarryWanderingResult result)
+    {
+        if (result.Responses.IsDefaultOrEmpty) return null;
+        var eligible = result.Responses.Where(response => !response.RequiresLight || light > 0).ToArray();
+        if (eligible.Length == 1) return eligible[0];
+        string chosen = Decide(result.Id, [.. eligible.Select(response => new WeightedAction(response.Id, response.Weight, []))]);
+        return eligible.Single(response => response.Id == chosen);
     }
 
     private void InspectPay()
@@ -253,6 +314,8 @@ internal sealed class AuthoredQuarryDelve
         {
             BeforeAction();
             if (light <= ReturnTurnsFromRecess()) return;
+            if (site.WanderingTable != null)
+                Observe("RakedTallyScrape", subject: lightSource);
             bool found = false;
             foreach (var member in group.Members.Where(m => m.Health.Mobile))
             {
@@ -384,7 +447,7 @@ internal sealed class AuthoredQuarryDelve
             }
         }
         world = world with { DogStamina = stamina, DogWounds = Math.Max(0, wounds), DogLastFightTick = tick };
-        CheckWandering();
+        CheckWandering(chased: fleeingDog);
     }
 
     private void DogBite(Traveller target, bool surprise)

@@ -38,6 +38,8 @@ public sealed record AuthoredQuarry(int SchemaVersion, string Id, string Name, M
     QuarryWandering Wandering, ImmutableArray<OpeningRumour> Rumours)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public QuarryWanderingTable? WanderingTable { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RoadEncounterPack? RoadEncounters { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? RoadProfileOverride { get; init; }
@@ -69,7 +71,8 @@ public sealed record AuthoredQuarry(int SchemaVersion, string Id, string Name, M
             Rumours.Any(r => r == null || !ValidId(r.Subject) || string.IsNullOrWhiteSpace(r.Text) ||
                 r.Weight is < 2 or > 10000 || r.RepeatWeight < 1 || r.RepeatWeight >= r.Weight || r.Grants.IsDefault ||
                 !(r.Grants.IsEmpty || (r.Grants.Length == 2 && r.Grants.Contains(Mouth.Id) && r.Grants.Contains(Approach.Id)))) ||
-            !Rumours.Any(r => !r.Grants.IsEmpty)) return false;
+            !Rumours.Any(r => !r.Grants.IsEmpty) ||
+            (WanderingTable != null && !WanderingTable.IsValidFor(this))) return false;
 
         var ids = Passages.Select(p => p.Id).Concat(Rumours.Select(r => r.Id))
             .Concat([Id, Approach.Id, Mouth.Id, Fork.Id, Recess.Id, Bay.Id, Dog.Id, Dog.WarningId, Pay.Id, Stash.Id, Wandering.Id]);
