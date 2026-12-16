@@ -34,13 +34,13 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
         // The authored Thuins approach is one travel unit spanning these two map connections.
         var quarry = destinations.FirstOrDefault(d => d.Id == ThuinsDestination &&
             d.SiteKnowledge is { Mouth.Map: "sterzing-stage-a", Approach.Id: ThuinsApproach });
-        if (quarry?.SiteKnowledge is not { } site) return Opening;
+        if (quarry?.SiteKnowledge is not { } site) return PublishRoadLeads(Opening, library);
 
         bool reached = library.Where(e => e.Destination == quarry.Id).SelectMany(e => e.Reports)
             .SelectMany(r => r.Log).Any(o => o is { Action: "ReachedEntrance", Mapped: true } &&
                 o.Location == site.Approach.To);
         var knowledge = reached ? RegionalConnectionKnowledge.Witnessed : RegionalConnectionKnowledge.Rumoured;
-        return Opening with
+        var known = Opening with
         {
             WaypointIds = [Sterzing, ThuinsFork, ThuinsQuarry],
             Connections =
@@ -51,5 +51,29 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
             Destinations = [new(quarry.Id, quarry.Name, ThuinsQuarry)],
             Routes = [new(ThuinsApproach, quarry.Id, [SterzingToThuinsFork, ThuinsForkToQuarry])]
         };
+        return PublishRoadLeads(known, library);
+    }
+
+    private static RegionalMapView PublishRoadLeads(RegionalMapView map, ImmutableArray<LibraryEntry> library)
+    {
+        var reports = library.SelectMany(entry => entry.Reports).SelectMany(report => report.Log)
+            .Select(observation => observation.RoadWitness).OfType<RoadWitness>().ToArray();
+        if (reports.Length == 0) return map;
+
+        var connections = map.Connections.ToBuilder();
+        var waypoints = map.WaypointIds.ToBuilder();
+        foreach (var witness in reports)
+        {
+            foreach (string waypoint in witness.LearnedWaypoints)
+                if (!waypoints.Contains(waypoint)) waypoints.Add(waypoint);
+            foreach (string id in witness.LearnedConnections)
+            {
+                if (id.Split("--") is not [string from, string to] || connections.Any(edge => edge.Id == id)) continue;
+                if (!waypoints.Contains(from)) waypoints.Add(from);
+                if (!waypoints.Contains(to)) waypoints.Add(to);
+                connections.Add(new(id, from, to, RegionalConnectionKnowledge.Rumoured));
+            }
+        }
+        return map with { WaypointIds = waypoints.ToImmutable(), Connections = connections.ToImmutable() };
     }
 }

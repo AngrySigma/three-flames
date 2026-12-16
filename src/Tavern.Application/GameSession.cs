@@ -117,8 +117,10 @@ public sealed class GameSession
         Create(savePath, seed, research, quarrySword, quarryContact, holyWater, quarryLightRoute, quarryWithdrawal,
             quarrySurrender, firstPlayable, smallSite, rathausFixture: rathausFixture);
 
-    public static GameSession NewWithContent(string contentPath, string? savePath = null, ulong seed = 1555) =>
-        Create(savePath, seed, firstPlayable: true, authored: BoundaryFile.ReadContent(contentPath));
+    public static GameSession NewWithContent(string contentPath, string? savePath = null, ulong seed = 1555,
+        string? roadEncountersPath = null, string? roadProfileOverride = null) =>
+        Create(savePath, seed, firstPlayable: true, authored:
+            BoundaryFile.ReadRoadContent(BoundaryFile.ReadContent(contentPath), roadEncountersPath, roadProfileOverride));
 
     private static GameSession Create(string? savePath, ulong seed, ResearchConditions? research = null,
         QuarrySwordConditions? quarrySword = null, QuarryContact? quarryContact = null, HolyWaterConditions? holyWater = null,
@@ -213,7 +215,8 @@ public sealed class GameSession
             return new RumourView(h, rumour.Text, rumour.Subject, rumour.Grants);
         }).ToImmutableArray() : [];
         var known = library.SelectMany(e => e.Reports).SelectMany(r => r.Log)
-            .Where(o => o.Mapped).Select(o => o.Location).Concat(rumours.SelectMany(r => r.Grants))
+            .SelectMany(o => o.RoadWitness is { } road ? road.LearnedWaypoints.AddRange(road.LearnedConnections) :
+                o.Mapped ? [o.Location] : ImmutableArray<string>.Empty).Concat(rumours.SelectMany(r => r.Grants))
             .Distinct().ToImmutableArray();
         var memorial = roster.Where(h => h.Status == Whereabouts.ConfirmedDead)
             .Select(h => MemorialEntry.FromPublishedDeath(h, library, current.TownCondition(h.Person.Id))).ToImmutableArray();

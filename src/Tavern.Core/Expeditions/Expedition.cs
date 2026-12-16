@@ -50,6 +50,8 @@ public sealed record Observation(int Tick, string Action, string Location, strin
     public string? BriefingTag { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public WitnessedEquipment? Equipment { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RoadWitness? RoadWitness { get; init; }
 }
 public sealed record WitnessedEquipment(ImmutableArray<string> CarriedIds, bool ShieldReadied, string? ReadiedSwordId);
 public sealed record ExpeditionDecision(int Tick, string Context, string? Actor, WeightedDecision Selection)
@@ -90,6 +92,8 @@ public sealed record LibraryEntry(int DepartureTick, string Destination, Expedit
 public sealed record TravelGroup(Activity Activity, int WatchesLeft, ImmutableArray<Traveller> Members,
     ImmutableArray<Observation> Log)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RoadDelay? RoadDelay { get; init; }
     public ImmutableArray<Victory> Victories { get; init; } = [];
     public string SurfaceExit { get; init; } = "quarry-entrance";
     internal string? FindSupply(string kind) => Members.SelectMany(m => m.Supplies)

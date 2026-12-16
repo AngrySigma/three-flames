@@ -66,7 +66,8 @@ internal static class ExpeditionTravel
         switch (group.Activity)
         {
             case Activity.OutboundRoad:
-                group = group.Observe(tick, "TravelOut", road, mapped: smallSite || site != null) with { WatchesLeft = group.WatchesLeft - 1 };
+                group = RoadWatch(ref trip, group, site, tick, road, outbound: true, smallSite, ref dice);
+                if (group.RoadDelay != null || group.Activity == Activity.Stranded) break;
                 if (group.WatchesLeft == 0)
                     group = group.Observe(tick, "ReachedEntrance", entrance, mapped: true)
                         with { Activity = Activity.Delve, WatchesLeft = 1 };
@@ -106,7 +107,8 @@ internal static class ExpeditionTravel
                     group = group with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
                 break;
             case Activity.HomewardRoad:
-                group = group.Observe(tick, "TravelHome", road) with { WatchesLeft = group.WatchesLeft - 1 };
+                group = RoadWatch(ref trip, group, site, tick, road, outbound: false, smallSite, ref dice);
+                if (group.RoadDelay != null || group.Activity == Activity.Stranded) break;
                 if (group.WatchesLeft == 0)
                 {
                     group = group.Observe(tick, "Returned", "town");
@@ -123,6 +125,23 @@ internal static class ExpeditionTravel
                 throw new InvalidOperationException("Unknown expedition activity.");
         }
         return group;
+    }
+
+    private static TravelGroup RoadWatch(ref Expedition trip, TravelGroup group, AuthoredQuarry? site,
+        int tick, string road, bool outbound, bool smallSite, ref Dice dice)
+    {
+        var pack = site?.RoadEncounters;
+        if (group.RoadDelay != null)
+            return RoadEncounterResolution.ContinueWork(ref trip, group, pack!, tick);
+
+        group = group.Observe(tick, outbound ? "TravelOut" : "TravelHome", road,
+            mapped: outbound && (smallSite || site != null)) with { WatchesLeft = group.WatchesLeft - 1 };
+        if (site == null || pack == null) return group;
+
+        var stretches = pack.MvpOutboundWatches[site.Id];
+        int stretchIndex = outbound ? stretches.Length - group.WatchesLeft - 1 : group.WatchesLeft;
+        return RoadEncounterResolution.AfterTravel(ref trip, group, pack, stretches[stretchIndex],
+            site.RoadProfileOverride, tick, ref dice);
     }
 
     private static ImmutableArray<string> Unaccounted(LibraryEntry entry, ImmutableArray<Traveller> arrivals,

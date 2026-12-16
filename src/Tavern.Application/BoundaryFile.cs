@@ -39,6 +39,24 @@ internal static class BoundaryFile
         }
     }
 
+    internal static AuthoredQuarry ReadRoadContent(AuthoredQuarry site, string? path, string? profileOverride)
+    {
+        if (path == null && profileOverride == null) return site;
+        if (path == null) throw new InvalidDataException("A road profile requires its encounter pack.");
+        using var stream = File.OpenRead(path);
+        try
+        {
+            var pack = JsonSerializer.Deserialize<RoadEncounterPack>(stream, Options);
+            var withRoad = site with { RoadEncounters = pack, RoadProfileOverride = profileOverride };
+            return pack != null && withRoad.ValidRoadEncounters() ? withRoad :
+                throw new InvalidDataException("Invalid road encounter content or quarry route binding.");
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException("Invalid road encounter file.", exception);
+        }
+    }
+
     internal static TownState Read(string path)
     {
         using var stream = File.OpenRead(path);
@@ -149,6 +167,12 @@ internal static class BoundaryFile
     private static bool ValidObservation(Observation? observation, LibraryEntry entry)
     {
         if (observation == null) return false;
+        if (observation.RoadWitness is { } road && (observation.Subject == null || string.IsNullOrWhiteSpace(road.Report) ||
+            road.LearnedWaypoints.IsDefault || road.LearnedConnections.IsDefault ||
+            road.LearnedWaypoints.Any(string.IsNullOrWhiteSpace) ||
+            road.LearnedConnections.Any(id => id == null || id.Split("--") is not [{ Length: > 0 }, { Length: > 0 }]) ||
+            observation.Action is not ("RoadWorkStarted" or "RoadWorkFinished" or "RoadEncounterResolved" or "RoadRumourHeard") ||
+            observation.Actor != null && !entry.Roster.Contains(observation.Actor))) return false;
         if (observation.Equipment is not { } equipment) return true;
         return observation.Action == "Died" && observation.Actor != null && entry.Roster.Contains(observation.Actor) &&
             !equipment.CarriedIds.IsDefault && equipment.CarriedIds.All(id => !string.IsNullOrWhiteSpace(id)) &&
@@ -272,7 +296,12 @@ internal static class BoundaryFile
                 if (entry.ExpectedReturnTick != site.ReturnTick(entry.DepartureTick) ||
                     !state.RumourHistory.Any(h => h.Tick < entry.DepartureTick &&
                         site.Rumours.Any(r => r.Id == h.Id && r.Grants.Contains(site.Mouth.Id)))) return false;
-                bool hasDelved = state.Tick > (long)entry.DepartureTick + site.Approach.OutwardWatches;
+                bool hasDelved = site.RoadEncounters == null
+                    ? state.Tick > (long)entry.DepartureTick + site.Approach.OutwardWatches
+                    : trip.AwayGroups().SelectMany(group => group.Log)
+                        .Concat(entry.Reports.SelectMany(report => report.Log)).Concat(trip.Journal?.Log ?? [])
+                        .Any(obs => obs.Action == "ReachedEntrance" && obs.Location == site.Mouth.Id && state.Tick > obs.Tick)
+                        || (!trip.Groups().Any() && !entry.Disappeared.IsEmpty && trip.AuthoredDelve != null);
                 if (hasDelved != (trip.AuthoredDelve != null)) return false;
                 if (trip.AuthoredDelve is { } record)
                 {
@@ -332,7 +361,13 @@ internal static class BoundaryFile
                     group.Victories.IsDefault || group.Victories.Any(v => v == null || string.IsNullOrEmpty(v.FightId) ||
                         v.ParticipantIds.IsDefaultOrEmpty || v.ParticipantIds.Any(id => !entry.Roster.Contains(id)) ||
                         v.EffectiveHitDice.IsDefaultOrEmpty || v.EffectiveHitDice.Any(hd => hd < 0)) ||
-                    group.Log.Any(o => !ValidObservation(o, entry)) || (group.Activity != Activity.Stranded && group.WatchesLeft <= 0))
+                    group.Log.Any(o => !ValidObservation(o, entry)) ||
+                    (group.Activity != Activity.Stranded && group.WatchesLeft <= 0 && group.RoadDelay == null) ||
+                    (group.RoadDelay is { } delay &&
+                        (group.Activity is not (Activity.OutboundRoad or Activity.HomewardRoad) || group.WatchesLeft < 0 ||
+                            delay.LeadId != null && !group.Members.Any(member => member?.Id == delay.LeadId) ||
+                            state.AuthoredQuarry?.Id != entry.Destination ||
+                            state.AuthoredQuarry.RoadEncounters?.ValidDelay(delay) != true)))
                     return false;
                 foreach (var member in group.Members)
                     if (!ValidMember(member) || !entry.Roster.Contains(member.Id) || !ids.Add(member.Id) ||

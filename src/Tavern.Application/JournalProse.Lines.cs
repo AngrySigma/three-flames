@@ -12,6 +12,8 @@ public static partial class JournalProse
 
         string? person = labels.Person(observation.Actor);
         string actor = person ?? "One of us";
+        if (observation.RoadWitness is { } road)
+            return road.Report.Replace("{lead}", actor);
         if (observation.Action is { } action && JournalSentences.ByAction.TryGetValue(action, out var variants))
             return Choose(variants).Replace("[Name]", actor).Replace("[name]", person ?? "one of us");
 

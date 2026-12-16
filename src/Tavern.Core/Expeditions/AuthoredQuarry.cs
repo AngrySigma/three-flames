@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Expeditions;
@@ -36,6 +37,17 @@ public sealed record AuthoredQuarry(int SchemaVersion, string Id, string Name, M
     ImmutableArray<QuarryPassage> Passages, QuarryDog Dog, QuarryPickup Pay, QuarryPickup Stash,
     QuarryWandering Wandering, ImmutableArray<OpeningRumour> Rumours)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RoadEncounterPack? RoadEncounters { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? RoadProfileOverride { get; init; }
+
+    public bool ValidRoadEncounters() => RoadEncounters == null ? RoadProfileOverride == null :
+        RoadEncounters.IsValid() && Id == "thuins-old-quarry" && Approach.Id == "thuins-quarry-approach" &&
+        RoadEncounters.SupportsProfile(Id, RoadProfileOverride) &&
+        RoadEncounters.MvpOutboundWatches[Id].Length == Approach.OutwardWatches &&
+        RoadEncounters.MvpOutboundWatches[Id].Length == Approach.HomewardWatches;
+
     public bool IsValid()
     {
         if (SchemaVersion != 1 || !ValidId(Id) || Id is Expedition.Quarry or SmallSite.Id || string.IsNullOrWhiteSpace(Name) ||
@@ -61,7 +73,7 @@ public sealed record AuthoredQuarry(int SchemaVersion, string Id, string Name, M
 
         var ids = Passages.Select(p => p.Id).Concat(Rumours.Select(r => r.Id))
             .Concat([Id, Approach.Id, Mouth.Id, Fork.Id, Recess.Id, Bay.Id, Dog.Id, Dog.WarningId, Pay.Id, Stash.Id, Wandering.Id]);
-        return ids.All(ValidId) && ids.Distinct(StringComparer.Ordinal).Count() == ids.Count();
+        return ids.All(ValidId) && ids.Distinct(StringComparer.Ordinal).Count() == ids.Count() && ValidRoadEncounters();
     }
 
     private static bool ValidId(string? id) => !string.IsNullOrEmpty(id) && id.Length <= 80 &&
