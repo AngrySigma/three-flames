@@ -1,5 +1,6 @@
 using System.Linq;
 using Tavern.Core.Expeditions;
+using Tavern.Core.Town;
 
 namespace Tavern.Application;
 
@@ -18,9 +19,13 @@ public static partial class JournalProse
         if (observation.Action is { } action && JournalSentences.ByAction.TryGetValue(action, out var variants))
             return Choose(variants).Replace("[Name]", actor).Replace("[name]", person ?? "one of us");
         if (observation.Action == "RakedTallyScrape")
-            return Supply(observation.Subject) is { } light
-                ? $"We raked light from {light} across the scrape beneath the shelf."
-                : "We raked our light across the scrape beneath the shelf.";
+            return (observation.Subject == null ? null :
+                PlaytestEconomy.SupplyKind(observation.Subject)) switch
+            {
+                "lantern" => "We angled the lantern’s light across the scrape beneath the shelf.",
+                "torch" => "We angled the torchlight across the scrape beneath the shelf.",
+                _ => "We angled our light across the scrape beneath the shelf."
+            };
 
         string? place = Place(observation.Location, labels.Site);
         string? placeBefore = null;

@@ -15,6 +15,7 @@ public sealed class ThuinsWanderingTests : IDisposable
 {
     private const string Site = "thuins-old-quarry";
     private const string Ticket = "ThuinsWanderingTicket";
+    private const string LanternSearch = "We angled the lantern’s light across the scrape beneath the shelf.";
     private static readonly string Pack = Path.Combine(AppContext.BaseDirectory, Site + ".json");
     private static readonly string Sidecar = Path.Combine(AppContext.BaseDirectory, Site + "-wandering.json");
     private static readonly ImmutableArray<string> Crew = ["fighter", "cleric", "archer", "specialist"];
@@ -54,9 +55,11 @@ public sealed class ThuinsWanderingTests : IDisposable
                 report.Log.Where(o => o.WanderingCue != null).Select(o => o.Action));
             Assert.Contains(report.Log, o => o is { Action: "SawFallingGrit", Location: "thuins-fork-bay", Mapped: false });
             Assert.Contains(report.Log, o => o is { Action: "RakedTallyScrape", Subject: "lantern" });
-            var lines = JournalProse.Render(view, new(3, 0))!.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines);
+            var lines = JournalProse.Render(view, new(3, 0))!.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines).ToArray();
             Assert.Contains("Small bats passed overhead. They came out of a seam in the ceiling.", lines);
-            Assert.Contains("We raked light from the lantern across the scrape beneath the shelf.", lines);
+            int searchIndex = report.Log.IndexOf(report.Log.Single(o => o.Action == "RakedTallyScrape"));
+            Assert.Equal(LanternSearch, lines[searchIndex]);
+            Assert.Equal("ExposedStash", report.Log[searchIndex + 1].Action);
         }
         Assert.Equal(File.ReadAllBytes(save), File.ReadAllBytes(copy));
         Assert.Equal(6, GameSession.Load(save).GetView().Time.Tick);
@@ -155,7 +158,10 @@ public sealed class ThuinsWanderingTests : IDisposable
         var grit = Assert.Single(report.Log.Where(o => o.Action == "SawFallingGrit"));
         Assert.Equal("DogSlain", report.Log[report.Log.IndexOf(grit) - 1].Action);
         var search = Assert.Single(report.Log.Where(o => o.Action == "RakedTallyScrape"));
-        Assert.Equal("SearchedTallyRecess", report.Log[report.Log.IndexOf(search) + 1].Action);
+        int searchIndex = report.Log.IndexOf(search);
+        Assert.Equal("SearchedTallyRecess", report.Log[searchIndex + 1].Action);
+        var lines = JournalProse.Render(game.GetView(), new(3, 0))!.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines).ToArray();
+        Assert.Equal(LanternSearch, lines[searchIndex]);
     }
 
     [Fact]
