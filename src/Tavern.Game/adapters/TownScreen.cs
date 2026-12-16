@@ -83,6 +83,7 @@ public partial class TownScreen : Control
                 place = Place.Tavern;
             if (view.Activity == TownActivity.ExpeditionPreparation)
                 SetDraftDestination(null);
+            StartMusic();
             RenderTown();
         }
         catch (Exception exception)
