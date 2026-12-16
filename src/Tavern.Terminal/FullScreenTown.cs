@@ -12,19 +12,24 @@ namespace Tavern.Terminal;
 
 internal sealed class FullScreenTown(GameSession game)
 {
-    private enum Page { Town, Recruits, Party, Journal, Supplies, Destinations, SearchTargets, Review, Briefing, BriefingChoices }
+    private enum Page
+    {
+        Town, Recruits, Party, Journal, Supplies, Destinations, SearchTargets, Review, Briefing, BriefingChoices,
+        Employers, Market, MarketOrder
+    }
     private enum Focus { Tabs, List, Actions }
     private enum Action
     {
         Search, FinishSearch, OfferStandard, OfferImproved, Pass, GatherRumours, Quit,
         ToggleMember, MoveLater, ChooseSupplies, ReviewDispatch, ToggleSupply, Back,
         ChooseSearchTarget, ReviewSearch, ConfirmDeparture, PrepareExpedition, FinishPreparation,
-        ChooseDestination, SelectDestination, VisitRathaus, FinishTownVisit, ChooseBriefing
+        ChooseDestination, SelectDestination, VisitRathaus, FinishTownVisit, ChooseBriefing,
+        StandingApplicants, ChooseEmployer, SelectEmployer, OpenMarket, ReviewPurchase, AdjustOrder, MarketOrderBack
     }
 
     private sealed record Choice(string Id, string Label);
     private sealed record Control(Action Action, string Label, string? Unavailable = null, int? DepartureTick = null,
-        RathausVisitAction? RathausAction = null);
+        RathausVisitAction? RathausAction = null, TownCommand? MarketCommand = null, int QuantityStep = 0);
     private sealed record Screen(string Heading, List<Choice> Choices, List<string> Details, List<Control> Controls);
 
     private const int MinimumWidth = 25;
@@ -35,6 +40,9 @@ internal sealed class FullScreenTown(GameSession game)
     private string? destinationId;
     private ExpeditionBriefing? briefing;
     private TownCommand? reviewedDeparture;
+    private string? employerId;
+    private string marketFilter = "";
+    private int marketQuantity = 1;
     private Page page = Page.Town;
     private Focus focus = Focus.Actions;
     private int actionIndex, detailOffset;
@@ -43,7 +51,9 @@ internal sealed class FullScreenTown(GameSession game)
 
     public async Task Run()
     {
-        if (game.GetView().Activity == TownActivity.ExpeditionPreparation) Open(Page.Party, Focus.List);
+        var initial = game.GetView();
+        if (initial.Activity == TownActivity.ExpeditionPreparation) Open(Page.Party, Focus.List);
+        else if (MarketMenu.ActiveSeller(initial) != null) Open(Page.Market, Focus.List);
         using var stop = new CancellationTokenSource();
         void Cancel(object? sender, ConsoleCancelEventArgs args)
         {
@@ -96,6 +106,8 @@ internal sealed class FullScreenTown(GameSession game)
         {
             Page.Town => Town(view),
             Page.Recruits => Recruits(view),
+            Page.Employers => Employers(view),
+            Page.Market or Page.MarketOrder => Market(view),
             Page.Journal => Journal(view),
             Page.Destinations => Destinations(view),
             Page.SearchTargets => SearchTargets(view),
@@ -120,6 +132,7 @@ internal sealed class FullScreenTown(GameSession game)
             string pay = hire.Pay.DailyWageSilver > 0 ? $"{hire.Pay.DailyWageSilver} silver per day"
                 : hire.Pay.Shares == 1 ? "1 share" : $"{hire.Pay.Shares} shares";
             details.Add($"  {hire.AgreedTerms} terms · {pay}");
+            if (hire.EmployerId is string employer) details.Add($"  Employer · {Program.MemberLabel(view, employer)}");
             if (hire.PaidThroughTick is int paidThrough) details.Add($"  Paid through tick {paidThrough}");
         }
 
@@ -129,6 +142,7 @@ internal sealed class FullScreenTown(GameSession game)
         if (!view.SearchableDepartures.IsEmpty)
             details.Add("Overdue expeditions · Open Party to prepare a search.");
         details.AddRange(Program.SupplySummary(view));
+        details.AddRange(MarketMenu.TownDetails(view));
         var latest = view.Library.SelectMany(entry => entry.Reports
             .Select(report => (entry.DepartureTick, Report: report)))
             .OrderBy(x => x.Report.ReturnTick).LastOrDefault();
@@ -154,6 +168,8 @@ internal sealed class FullScreenTown(GameSession game)
                     visitControls.Add(RathausControl(view, new ClaimRathausReward(claim.Petition.Id),
                         Program.RathausClaimLabel(claim.Petition)));
             }
+            if (MarketMenu.ActiveSeller(view) != null)
+                visitControls.Insert(0, new(Action.OpenMarket, "Browse equipment"));
             visitControls.Add(new(Action.Quit, "Quit"));
             return new($"Active visit · {visit.Name}", [], details, visitControls);
         }
@@ -171,6 +187,16 @@ internal sealed class FullScreenTown(GameSession game)
             controls.Add(new(Action.GatherRumours, "Gather rumours · 1 watch"));
         if (game.Validate(new StartTownVisit(view.Time.Tick, Rathaus.SiteId)) == null)
             controls.Add(new(Action.VisitRathaus, "Visit the Rathaus · 1 watch"));
+        if (view.Activity == TownActivity.Town)
+        {
+            if (!view.StandingApplicants.IsEmpty) controls.Add(new(Action.StandingApplicants, "Bargain with standing applicants"));
+            foreach (var seller in view.EquipmentSellers)
+            {
+                var command = new StartTownVisit(view.Time.Tick, seller.SiteId);
+                controls.Add(new(Action.OpenMarket, $"Visit {MarketMenu.SellerName(view, seller.SiteId)} · 1 watch",
+                    game.Validate(command), MarketCommand: command));
+            }
+        }
         controls.Add(new(Action.Quit, "Quit"));
         return new("Town", [], details, controls);
     }
@@ -181,44 +207,103 @@ internal sealed class FullScreenTown(GameSession game)
 
     private Screen Recruits(TavernView view)
     {
-        var choices = view.Applicants.Select(a => new Choice(a.Person.Id, a.Person.Name)).ToList();
-        var applicant = view.Applicants.FirstOrDefault(a => a.Person.Id == selections.GetValueOrDefault(page))
-            ?? view.Applicants.FirstOrDefault();
-        if (view.Recruitment != RecruitmentPhase.Bargaining)
-            return new("Recruits", choices, ["Search to invite applicants and open bargaining."],
-                [new(Action.Search, "Search for applicants · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick)))]);
-
+        bool bargaining = view.Recruitment == RecruitmentPhase.Bargaining;
+        var applicants = bargaining ? view.Applicants : view.StandingApplicants;
+        var choices = applicants.Select(a => new Choice(a.Person.Id,
+            bargaining ? a.Person.Name : $"{a.Person.Name} · {a.Person.Kind}")).ToList();
+        var applicant = applicants.FirstOrDefault(a => a.Person.Id == selections.GetValueOrDefault(page))
+            ?? applicants.FirstOrDefault();
         var details = new List<string>();
         var controls = new List<Control>();
-        string heading = "Recruits";
+        string heading = bargaining || choices.Count == 0 ? "Recruits" : "Standing applicants";
         if (applicant == null)
-            details.Add("No applicants left in this search.");
+            details.Add(bargaining ? "No applicants left in this search." : "Search to invite applicants and open bargaining.");
         else
         {
-            heading = Program.TreasureShare(applicant.StandardOffer.Pay);
-            if (applicant.StandardOffer.PrepaidWeekSechser.HasValue)
-                details.Add(applicant.StandardOffer.Pay.Shares != 0 ? "Prepaid lodging · 1 week" : "Prepaid wages · 1 week");
-            else if (Program.OfferPayment(applicant.StandardOffer) is { } standard &&
-                Program.OfferPayment(applicant.ImprovedOffer) is { } improved)
-                details.Add($"Standard · {standard}. Improved · {improved}.");
+            if (bargaining) heading = Program.TreasureShare(applicant.StandardOffer.Pay);
+            details.Add(Program.Describe(applicant));
+            details.Add(Program.DescribeOffer(OfferTerms.Standard, applicant.StandardOffer, applicant.Person));
+            details.Add(Program.DescribeOffer(OfferTerms.Improved, applicant.ImprovedOffer, applicant.Person));
             details.Add("Improved is more likely to be accepted.");
-            details.Add("");
-            details.Add(Program.Describe(applicant.Person));
-            if (applicant.LastRefusedTerms is { } refused)
-                details.Add($"Last offer refused · {refused}");
+            if (Retainers.IsMercenary(applicant.Person))
+            {
+                string label = employerId == null ? "Choose an employer" : $"Employer · {Program.MemberLabel(view, employerId)}";
+                details.Add(label);
+                controls.Add(new(Action.ChooseEmployer, "Choose employer"));
+            }
             controls.Add(new(Action.OfferStandard, OfferControl(OfferTerms.Standard, applicant.StandardOffer),
-                game.Validate(new Offer(view.Time.Tick, applicant.Person.Id, OfferTerms.Standard))));
+                game.Validate(RecruitmentOffer(view, applicant, OfferTerms.Standard))));
             controls.Add(new(Action.OfferImproved, OfferControl(OfferTerms.Improved, applicant.ImprovedOffer),
-                game.Validate(new Offer(view.Time.Tick, applicant.Person.Id, OfferTerms.Improved))));
+                game.Validate(RecruitmentOffer(view, applicant, OfferTerms.Improved))));
         }
 
-        controls.Add(new(Action.FinishSearch, "Finish search · 1 watch",
-            game.Validate(new FinishRecruitment(view.Time.Tick))));
+        controls.Add(bargaining
+            ? new(Action.FinishSearch, "Finish search · 1 watch", game.Validate(new FinishRecruitment(view.Time.Tick)))
+            : new(Action.Search, "Search for applicants · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick))));
         return new(heading, choices, details, controls);
+    }
+
+    private Offer RecruitmentOffer(TavernView view, ApplicantView applicant, OfferTerms terms) =>
+        new(view.Time.Tick, applicant.Person.Id, terms)
+        {
+            EmployerId = Retainers.IsMercenary(applicant.Person) ? employerId : null
+        };
+
+    private static Screen Employers(TavernView view)
+    {
+        var choices = Program.Employers(view).Select(hire => new Choice(hire.Person.Id, hire.Person.Name)).ToList();
+        return new("Choose an employer", choices, choices.Count == 0 ? ["No adventurer is in town to employ this applicant."] : [],
+            choices.Count == 0 ? [] : [new(Action.SelectEmployer, "Use employer")]);
     }
 
     private static string OfferControl(OfferTerms terms, HiringQuote quote) => quote.PrepaidWeekSechser is int cost
         ? $"{terms} · {cost} Sechser" : $"Offer {terms}";
+
+    private Screen Market(TavernView view)
+    {
+        var seller = MarketMenu.ActiveSeller(view)!;
+        string name = MarketMenu.SellerName(view, seller.SiteId);
+        if (page == Page.MarketOrder)
+        {
+            var quote = seller.Offers.First(item => item.Equipment.Id == selections[Page.Market]);
+            var wearers = MarketMenu.RequiresWearer(quote.Equipment)
+                ? MarketMenu.Wearers(view).Select(hire => new Choice(hire.Person.Id, hire.Person.Name)).ToList() : [];
+            var wearer = wearers.FirstOrDefault(choice => choice.Id == selections.GetValueOrDefault(Page.MarketOrder))
+                ?? wearers.FirstOrDefault();
+            var command = MarketMenu.Buy(view, quote, marketQuantity, wearer?.Id);
+            var details = new List<string>
+            {
+                MarketMenu.Quote(quote),
+                $"Quantity {marketQuantity} · total {(long)quote.Equipment.CityPriceKreuzer * marketQuantity} Kreuzer",
+            };
+            if (MarketMenu.RequiresWearer(quote.Equipment)) details.Add("Choose the wearer for this fitted commission.");
+            return new("Review equipment order", wearers, details,
+                [new(Action.FinishTownVisit, "Confirm purchase · 1 watch", game.Validate(command), MarketCommand: command),
+                 new(Action.AdjustOrder, "Increase quantity", marketQuantity >= quote.AffordableQuantity
+                     ? "The treasury cannot cover another unit." : null, QuantityStep: 1),
+                 new(Action.AdjustOrder, "Decrease quantity", marketQuantity == 1
+                     ? "The minimum order is one." : null, QuantityStep: -1),
+                 new(Action.MarketOrderBack, "Back to equipment")]);
+        }
+
+        var offers = seller.Offers.Where(quote => quote.Equipment.Name.Contains(marketFilter, StringComparison.OrdinalIgnoreCase) ||
+            quote.Equipment.Id.Contains(marketFilter, StringComparison.OrdinalIgnoreCase)).ToList();
+        var choices = offers.Select(quote => new Choice(quote.Equipment.Id, MarketMenu.Quote(quote))).ToList();
+        var selected = offers.FirstOrDefault(quote => quote.Equipment.Id == selections.GetValueOrDefault(Page.Market))
+            ?? offers.FirstOrDefault();
+        var marketDetails = new List<string> { $"Type to filter by item name or ID · {marketFilter}" };
+        if (selected == null) marketDetails.Add("No equipment matches this filter.");
+        else marketDetails.Add(MarketMenu.Quote(selected));
+        marketDetails.AddRange(MarketMenu.TownDetails(view));
+        var controls = new List<Control>();
+        if (choices.Count > 0) controls.Add(new(Action.ReviewPurchase, "Review purchase"));
+        foreach (var receipt in MarketMenu.Ready(view, seller))
+            controls.Add(new(Action.FinishTownVisit, $"{MarketMenu.CollectionLabel(view, receipt)} · 1 watch",
+                MarketCommand: MarketMenu.Collect(view, receipt.PurchaseTick)));
+        controls.Add(new(Action.FinishTownVisit, "Finish visit · 1 watch", game.Validate(new FinishTownVisit(view.Time.Tick))));
+        controls.Add(new(Action.Quit, "Quit"));
+        return new(name, choices, marketDetails, controls);
+    }
 
     private Screen Party(TavernView view)
     {
@@ -389,7 +474,9 @@ internal sealed class FullScreenTown(GameSession game)
         switch (key.Key)
         {
             case ConsoleKey.Escape:
-                if (CurrentTab == Page.Party && page != Page.Party) BackToDraft();
+                if (page == Page.MarketOrder) Open(Page.Market, Focus.List);
+                else if (page == Page.Employers) Open(Page.Recruits, Focus.Actions);
+                else if (CurrentTab == Page.Party && page != Page.Party) BackToDraft();
                 else if (page != Page.Town) Open(Page.Town, Focus.Actions);
                 else focus = Focus.Tabs;
                 break;
@@ -425,6 +512,13 @@ internal sealed class FullScreenTown(GameSession game)
             case var _ when page == Page.Supplies && focus == Focus.List && key.KeyChar is '+' or '=' or '-':
                 AdjustQuantity(view, key.KeyChar == '-' ? -1 : 1);
                 break;
+            case var _ when page == Page.Market && focus != Focus.Tabs && key.Key == ConsoleKey.Backspace:
+                if (marketFilter.Length > 0) FilterMarket(marketFilter[..^1]);
+                break;
+            case var _ when page == Page.Market && focus != Focus.Tabs &&
+                (char.IsLetterOrDigit(key.KeyChar) || key.KeyChar is ' ' or '-' or '\''):
+                FilterMarket(marketFilter + key.KeyChar);
+                break;
             case ConsoleKey.Enter:
                 if (focus == Focus.Actions)
                     await Activate(screen.Controls[actionIndex], view);
@@ -434,6 +528,10 @@ internal sealed class FullScreenTown(GameSession game)
                     ToggleSupply(view);
                 else if (focus == Focus.List && page == Page.Destinations)
                     SelectDestination(view);
+                else if (focus == Focus.List && page == Page.Market)
+                    ReviewPurchase();
+                else if (focus == Focus.List && page == Page.Employers)
+                    SelectEmployer();
                 else if (focus == Focus.List && page == Page.Briefing)
                 {
                     selections.Remove(Page.BriefingChoices);
@@ -460,8 +558,32 @@ internal sealed class FullScreenTown(GameSession game)
                (focus == Focus.Actions && screen.Controls.Count == 0));
     }
 
-    private Page CurrentTab => page is Page.Supplies or Page.Destinations or Page.SearchTargets or Page.Review or
-        Page.Briefing or Page.BriefingChoices ? Page.Party : page;
+    private Page CurrentTab => page switch
+    {
+        Page.Supplies or Page.Destinations or Page.SearchTargets or Page.Review or Page.Briefing or Page.BriefingChoices => Page.Party,
+        Page.Employers => Page.Recruits,
+        Page.Market or Page.MarketOrder => Page.Town,
+        _ => page
+    };
+
+    private void FilterMarket(string filter)
+    {
+        marketFilter = filter;
+        Open(Page.Market, Focus.List);
+    }
+
+    private void ReviewPurchase()
+    {
+        marketQuantity = 1;
+        selections.Remove(Page.MarketOrder);
+        Open(Page.MarketOrder, Focus.Actions);
+    }
+
+    private void SelectEmployer()
+    {
+        employerId = selections[Page.Employers];
+        Open(Page.Recruits, Focus.Actions);
+    }
 
     private void BackToDraft()
     {
@@ -531,11 +653,22 @@ internal sealed class FullScreenTown(GameSession game)
             case Action.Search:
                 if (await Commit(new StartRecruitment(tick))) Open(Page.Recruits, Focus.List);
                 break;
+            case Action.StandingApplicants:
+                Open(Page.Recruits, Focus.List);
+                break;
+            case Action.ChooseEmployer:
+                Open(Page.Employers, Focus.List);
+                break;
+            case Action.SelectEmployer:
+                SelectEmployer();
+                break;
             case Action.FinishSearch:
                 if (await Commit(new FinishRecruitment(tick))) Open(Page.Town, Focus.Actions);
                 break;
             case Action.OfferStandard or Action.OfferImproved:
-                await Commit(new Offer(tick, selections[page],
+                var applicants = view.Recruitment == RecruitmentPhase.Bargaining ? view.Applicants : view.StandingApplicants;
+                var applicant = applicants.First(choice => choice.Person.Id == selections[Page.Recruits]);
+                await Commit(RecruitmentOffer(view, applicant,
                     control.Action == Action.OfferStandard ? OfferTerms.Standard : OfferTerms.Improved));
                 break;
             case Action.Pass:
@@ -545,8 +678,21 @@ internal sealed class FullScreenTown(GameSession game)
                 if (await Commit(new StartTownVisit(tick, Rathaus.SiteId))) Open(Page.Town, Focus.Actions);
                 break;
             case Action.FinishTownVisit:
-                if (await Commit(new FinishTownVisit(tick) { RathausAction = control.RathausAction }))
+                if (await Commit(control.MarketCommand ?? new FinishTownVisit(tick) { RathausAction = control.RathausAction }))
                     Open(Page.Town, Focus.Actions);
+                break;
+            case Action.OpenMarket:
+                if (control.MarketCommand == null || await Commit(control.MarketCommand))
+                    FilterMarket("");
+                break;
+            case Action.ReviewPurchase:
+                ReviewPurchase();
+                break;
+            case Action.AdjustOrder:
+                marketQuantity += control.QuantityStep;
+                break;
+            case Action.MarketOrderBack:
+                Open(Page.Market, Focus.List);
                 break;
             case Action.GatherRumours:
                 await Commit(new GatherRumours(tick));
@@ -623,6 +769,7 @@ internal sealed class FullScreenTown(GameSession game)
                 TownOutcome.Passed => "One watch passed.",
                 TownOutcome.VisitStarted => $"{result.View.ActiveTownVisit!.Name} visit opened. The watch has not advanced.",
                 TownOutcome.VisitFinished when result.RathausVisit is { } rathaus => Program.RathausOutcome(rathaus),
+                TownOutcome.VisitFinished when result.MarketReceipt is { } receipt => MarketMenu.Receipt(result.View, receipt),
                 TownOutcome.VisitFinished => "Town visit finished. One watch passed.",
                 TownOutcome.RumoursGathered => Program.RumourNotice(result.View),
                 TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
@@ -643,7 +790,7 @@ internal sealed class FullScreenTown(GameSession game)
 
     private static string MemberName(TavernView view, string id) =>
         view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ??
-        view.Applicants.FirstOrDefault(a => a.Person.Id == id)?.Person.Name ?? id;
+        view.Applicants.Concat(view.StandingApplicants).FirstOrDefault(a => a.Person.Id == id)?.Person.Name ?? id;
 
     private static bool ControlsFit((int Width, int Height) size) =>
         size.Width >= MinimumWidth && size.Height >= MinimumHeight;

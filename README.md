@@ -64,6 +64,16 @@ Run `dotnet run --project src/Tavern.Terminal -- --playtest --save playtest.json
 3. Confirm dispatch. At tick 2, **Journal** or numbered option **7** shows the committed formation, packing and estimated return.
 4. Pass three watches. The party returns at tick 5. Read the bash through the stuck door, the settlement, and the newly reported chamber tag in **Journal**.
 
+### December campaign
+
+Run `dotnet run --project src/Tavern.Terminal -- --december-playtest --save december.json` from the repository root. Add `--numbered` for line input. Resume with `dotnet run --project src/Tavern.Terminal -- --load december.json`. Use a fresh filename when starting a campaign.
+
+1. **Search for applicants**, hire an adventurer, then **Finish search** to advance one watch. Open **Bargain with standing applicants** in town to compare mercenaries. Choose a hired adventurer as employer before making a Standard or Improved offer. Bargaining with standing applicants takes place in the current watch.
+2. Visit **Market** and find **Rope**. In the full-screen terminal, type `rope` to filter, select Rope, and use **Increase quantity** to make it two. In the numbered terminal, choose **Buy or commission equipment** and enter item ID `rope` and quantity `2`. Confirm the 360-Kreuzer purchase to close the visit and advance one watch. Town inspection shows both instances and the receipt. For a commission, come back to the same seller once the receipt says it is ready, then choose **Collect**.
+3. **Gather rumours** until you learn about Thuins Old Quarry. In **Prepare expedition**, include any mercenary’s employer, pack a lantern, and choose Thuins Old Quarry. Confirm the dispatch. Pass watches until the party returns, then read the account in **Journal** or numbered option **7**.
+
+The default Thuins route is quiet. To exercise authored road encounters, start a fresh December campaign with `--seed 8 --road-profile thuins-terraces`. Use `--funded-market` for the large-commission fixture. Developer traces are available with `dotnet run --project src/Tavern.Cli -- decisions december.json <departure-tick>`. The command prints JSON from the saved expedition and leaves the save untouched.
+
 ## Headless expedition
 
 The [application regressions](tests/Tavern.Application.Tests/ExpeditionSessionTests.cs) exercise both courses. Start in an empty town, bargain with two applicants during one search, then dispatch with orders to bring everyone back.

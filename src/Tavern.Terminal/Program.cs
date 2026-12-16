@@ -18,8 +18,10 @@ internal static class Program
 
     private static async Task<int> Main(string[] args)
     {
-        bool numbered = false, playtest = false;
+        bool numbered = false, playtest = false, december = false, fundedMarket = false;
         string? loadPath = null, savePath = null, contentPath = null;
+        string? roadProfile = null;
+        ulong? seed = null;
         for (int i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -29,6 +31,19 @@ internal static class Program
                     break;
                 case "--playtest":
                     playtest = true;
+                    break;
+                case "--december-playtest":
+                    december = true;
+                    break;
+                case "--funded-market":
+                    fundedMarket = true;
+                    break;
+                case "--road-profile" when i + 1 < args.Length:
+                    roadProfile = args[++i];
+                    break;
+                case "--seed" when i + 1 < args.Length && ulong.TryParse(args[i + 1], out ulong parsed):
+                    seed = parsed;
+                    i++;
                     break;
                 case "--content" when i + 1 < args.Length:
                     contentPath = args[++i];
@@ -43,8 +58,9 @@ internal static class Program
                     return Usage();
             }
         }
-        if (loadPath != null && (playtest || savePath != null || contentPath != null) ||
-            playtest && contentPath != null) return Usage();
+        if (loadPath != null && (playtest || december || savePath != null || contentPath != null || seed.HasValue) ||
+            playtest && (december || contentPath != null) || december && contentPath != null ||
+            !december && (fundedMarket || roadProfile != null)) return Usage();
         if (savePath != null && File.Exists(savePath))
         {
             Console.Error.WriteLine("This save already exists. Use --load to resume it or choose a new --save path.");
@@ -55,12 +71,22 @@ internal static class Program
         try
         {
             if (loadPath != null) game = GameSession.Load(loadPath);
-            else if (contentPath != null) game = GameSession.NewWithContent(contentPath, savePath, seed: 4);
-            else game = playtest ? GameSession.New(savePath, seed: 107, firstPlayable: true) : GameSession.New(savePath);
+            else if (december)
+            {
+                string Pack(string name) => Path.Combine(AppContext.BaseDirectory, "DecemberPlaytest", name);
+                game = GameSession.NewWithContent(Pack("thuins-old-quarry.json"), savePath, seed ?? 4,
+                    wanderingPath: Pack("thuins-old-quarry-wandering.json"),
+                    marketCataloguePath: Pack("vogelfrei.json"), fundedMarket: fundedMarket,
+                    roadEncountersPath: Pack("basin-road-encounters.json"), roadProfileOverride: roadProfile,
+                    generatedRecruitment: true);
+            }
+            else if (contentPath != null) game = GameSession.NewWithContent(contentPath, savePath, seed ?? 4);
+            else game = GameSession.New(savePath, seed ?? (playtest ? 107UL : 1555UL), firstPlayable: playtest);
         }
         catch (Exception ex) when (IsFileError(ex))
         {
             Console.Error.WriteLine(loadPath != null ? "Could not load this town. Check the file and save version."
+                : december ? "Could not start this town. Check the content, road profile and save path."
                 : contentPath != null ? "Could not start this town. Check the content file and save path."
                 : "Could not create the town save. Check the file path and permissions.");
             return 1;
@@ -76,7 +102,7 @@ internal static class Program
 
     private static int Usage()
     {
-        Console.Error.WriteLine("Usage: Tavern.Terminal [--numbered] [--load <town save> | [--playtest | --content <quarry file>] [--save <new path>]]");
+        Console.Error.WriteLine("Usage: Tavern.Terminal [--numbered] [--load <town save> | [--playtest | --content <quarry file> | --december-playtest [--road-profile <id>] [--funded-market]] [--seed <number>] [--save <new path>]]");
         return 2;
     }
 
@@ -94,6 +120,7 @@ internal static class Program
         while (true)
         {
             var view = game.GetView();
+            var seller = MarketMenu.ActiveSeller(view);
             if (resumePreparation)
             {
                 resumePreparation = false;
@@ -114,6 +141,11 @@ internal static class Program
                 Console.WriteLine($"2. Search and bargain (one watch)\n3. {preparation}\n4. Pass one watch");
             }
             if (view.Rathaus.CanInquire) Console.WriteLine("3. Inquire about petitions (one watch)");
+            if (seller != null)
+            {
+                Console.WriteLine("3. Buy or commission equipment");
+                if (MarketMenu.Ready(view, seller).Any()) Console.WriteLine("4. Collect an equipment order");
+            }
             Console.WriteLine("5. Save town to file\n6. Load town from file\n7. Read expedition journals and receipts");
             bool canSearch = visit == null && !view.SearchableDepartures.IsEmpty;
             int lastChoice = canSearch ? 8 : 7;
@@ -123,6 +155,11 @@ internal static class Program
             var openRathaus = new StartTownVisit(view.Time.Tick, Rathaus.SiteId);
             int rathausChoice = game.Validate(openRathaus) == null ? ++lastChoice : -1;
             if (rathausChoice >= 0) Console.WriteLine($"{rathausChoice}. Visit the Rathaus (one watch)");
+            bool inTown = view.Activity == TownActivity.Town;
+            int standingChoice = inTown && !view.StandingApplicants.IsEmpty ? ++lastChoice : -1;
+            if (standingChoice >= 0) Console.WriteLine($"{standingChoice}. Bargain with standing applicants");
+            int sellersChoice = inTown && !view.EquipmentSellers.IsEmpty ? ++lastChoice : -1;
+            if (sellersChoice >= 0) Console.WriteLine($"{sellersChoice}. Visit an equipment seller (one watch)");
             var claims = view.Rathaus.CanInquire ? view.Rathaus.Petitions.Where(p => p.CanClaim).ToArray() : [];
             int firstClaimChoice = lastChoice + 1;
             foreach (var claim in claims)
@@ -145,12 +182,16 @@ internal static class Program
                     case 3 when view.Rathaus.CanInquire:
                         await Commit(game, new FinishTownVisit(view.Time.Tick) { RathausAction = new RathausInquiry() });
                         break;
+                    case 3 when seller != null:
+                        if (ChoosePurchase(view, seller) is { } purchase) await Commit(game, purchase);
+                        break;
                     case 3:
                         if (await OpenPreparation(game, view))
                             (draft, destinationId, briefing) = await Prepare(game, game.GetView(), draft, destinationId, briefing);
                         break;
                     case 4:
-                        await Commit(game, new Pass(view.Time.Tick));
+                        if (seller == null) await Commit(game, new Pass(view.Time.Tick));
+                        else if (ChooseCollection(view, seller) is { } collection) await Commit(game, collection);
                         break;
                     case 5:
                         if (ReadPath() is string savePath)
@@ -188,6 +229,13 @@ internal static class Program
                     case var _ when choice == rathausChoice:
                         await Commit(game, openRathaus);
                         break;
+                    case var _ when choice == standingChoice:
+                        if (ChooseOffer(game, view, view.StandingApplicants) is { } offer) await Commit(game, offer);
+                        break;
+                    case var _ when choice == sellersChoice:
+                        if (SelectOption(view.EquipmentSellers, s => MarketMenu.SellerName(view, s.SiteId)) is { } selected)
+                            await Commit(game, new StartTownVisit(view.Time.Tick, selected.SiteId));
+                        break;
                     case var _ when choice >= firstClaimChoice:
                         await Commit(game, new FinishTownVisit(view.Time.Tick)
                         {
@@ -224,6 +272,49 @@ internal static class Program
         Console.Write("Town save path (blank to cancel)> ");
         string? path = Console.ReadLine()?.Trim();
         return string.IsNullOrEmpty(path) ? null : path;
+    }
+
+    private static T? SelectOption<T>(ImmutableArray<T> options, Func<T, string> label) where T : class
+    {
+        for (int i = 0; i < options.Length; i++) Console.WriteLine($"{i + 1}. {label(options[i])}");
+        Console.WriteLine("0. Back");
+        int choice = ReadChoice(options.Length);
+        return choice == 0 ? null : options[choice - 1];
+    }
+
+    private static FinishTownVisit? ChoosePurchase(TavernView view, EquipmentSellerView seller)
+    {
+        foreach (var offer in seller.Offers)
+            Console.WriteLine($"  {offer.Equipment.Id} · {MarketMenu.Quote(offer)}");
+        Console.Write("Enter an item ID (blank to cancel)> ");
+        string? id = Console.ReadLine()?.Trim();
+        if (string.IsNullOrEmpty(id)) return null;
+        var quote = seller.Offers.FirstOrDefault(q => q.Equipment.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+        if (quote == null)
+        {
+            Console.WriteLine("This seller does not offer that item.");
+            return null;
+        }
+        Console.WriteLine($"Quantity · {quote.AffordableQuantity} affordable, 0 to cancel");
+        int quantity = ReadChoice(quote.AffordableQuantity);
+        if (quantity == 0) return null;
+        string? wearer = null;
+        if (MarketMenu.RequiresWearer(quote.Equipment))
+        {
+            Console.WriteLine("Choose an available wearer.");
+            wearer = SelectOption(MarketMenu.Wearers(view).ToImmutableArray(), h => h.Person.Name)?.Person.Id;
+            if (wearer == null) return null;
+        }
+        long cost = (long)quote.Equipment.CityPriceKreuzer * quantity;
+        Console.WriteLine($"1. Confirm {quote.Equipment.Name} ×{quantity} · {cost} Kreuzer (one watch)\n0. Cancel");
+        return ReadChoice(1) == 1 ? MarketMenu.Buy(view, quote, quantity, wearer) : null;
+    }
+
+    private static FinishTownVisit? ChooseCollection(TavernView view, EquipmentSellerView seller)
+    {
+        var receipt = SelectOption(MarketMenu.Ready(view, seller).ToImmutableArray(),
+            r => $"{MarketMenu.CollectionLabel(view, r)} (one watch)");
+        return receipt == null ? null : MarketMenu.Collect(view, receipt.PurchaseTick);
     }
 
     internal static string Items(IEnumerable<Item> items) =>
@@ -380,6 +471,7 @@ internal static class Program
 
     internal static string Describe(Adventurer person)
     {
+        if (Retainers.IsRetainer(person)) return $"{person.Name} — {person.Kind}, equipped with {Items(person.Equipped)}";
         string description = $"{person.Name} — level {person.Level} {person.Class}, {person.Role}, equipped with {Items(person.Equipped)}";
         if (person.SkillIncreases.IsEmpty) return description;
 
@@ -389,8 +481,13 @@ internal static class Program
     private static string DescribeIncreases(ImmutableSortedDictionary<SpecialistSkill, int> increases) =>
         "Skill increases — " + string.Join(", ", increases.Select(pair => $"{SkillName(pair.Key)} +{pair.Value}"));
 
-    private static string Describe(ApplicantView applicant) =>
-        Describe(applicant.Person) + (applicant.LastRefusedTerms is { } terms ? $" (refused {terms})" : "");
+    internal static string Describe(ApplicantView applicant)
+    {
+        string description = Describe(applicant.Person);
+        if (applicant.StartingCondition is { } health) description += $" · {Health(health)}";
+        if (applicant.LastRefusedTerms is { } terms) description += $" (refused {terms})";
+        return description;
+    }
 
     internal static string TreasureShare(HirePay pay) => pay.Shares switch
     {
@@ -399,15 +496,16 @@ internal static class Program
         _ => $"{pay.Shares} treasure shares"
     };
 
-    internal static string? OfferPayment(HiringQuote quote)
+    private static string? OfferPayment(HiringQuote quote, Adventurer person)
     {
         if (quote.PrepaidWeekSechser is int cost)
-            return quote.Pay.Shares != 0 ? $"{cost} Sechser prepaid lodging for one week"
+            return !Retainers.IsRetainer(person) ? $"{cost} Sechser prepaid lodging for one week"
                 : $"{cost} Sechser in prepaid wages for one week";
         return quote.Pay.DailyWageSilver > 0 ? $"{quote.Pay.DailyWageSilver} silver per day" : null;
     }
 
-    private static string DescribeOffer(OfferTerms terms, HiringQuote quote) => OfferPayment(quote) is string payment
+    internal static string DescribeOffer(OfferTerms terms, HiringQuote quote, Adventurer person) =>
+        OfferPayment(quote, person) is string payment
         ? $"Offer {terms} · {payment} · {TreasureShare(quote.Pay)}"
         : $"Offer {terms} · {TreasureShare(quote.Pay)}";
 
@@ -416,6 +514,16 @@ internal static class Program
         foreach (string line in RathausDetails(view.Rathaus)) Console.WriteLine(line);
         Console.WriteLine($"Applicants ({view.Applicants.Length})");
         foreach (var applicant in view.Applicants) Console.WriteLine($"  {Describe(applicant)}");
+        if (!view.StandingApplicants.IsEmpty)
+        {
+            Console.WriteLine($"Standing applicants ({view.StandingApplicants.Length})");
+            foreach (var applicant in view.StandingApplicants)
+            {
+                Console.WriteLine($"  {Describe(applicant)}");
+                Console.WriteLine($"    {DescribeOffer(OfferTerms.Standard, applicant.StandardOffer, applicant.Person)}");
+                Console.WriteLine($"    {DescribeOffer(OfferTerms.Improved, applicant.ImprovedOffer, applicant.Person)}");
+            }
+        }
         Console.WriteLine($"Hired roster ({view.Roster.Length})");
         var grants = view.Library.SelectMany(entry => entry.Reports)
             .SelectMany(report => report.Settlement.Awards)
@@ -424,6 +532,10 @@ internal static class Program
         foreach (var hire in view.Roster)
         {
             Console.WriteLine($"  {Describe(hire.Person)} ({hire.AgreedTerms} terms, {hire.Status})");
+            if (hire.Condition is { } health)
+                Console.WriteLine($"    {Health(health)} · {TreasureShare(hire.Pay)}");
+            if (hire.EmployerId is string employer)
+                Console.WriteLine($"    Employer — {MemberLabel(view, employer)}");
             if (hire.PaidThroughTick is int paidThrough)
                 Console.WriteLine($"    Paid through tick {paidThrough}");
             if (hire.PersonalSilver is long balance)
@@ -459,6 +571,7 @@ internal static class Program
             }
         }
         foreach (string line in SupplySummary(view)) Console.WriteLine(line);
+        foreach (string line in MarketMenu.TownDetails(view)) Console.WriteLine(line);
         Console.WriteLine($"Treasury after payroll — {Money(view.TreasuryKreuzer)}");
         ShowProperty(Console.Out, "Common property", view.CommonProperty);
         ShowProperty(Console.Out, "Library catalogue", view.LibraryBooks);
@@ -619,34 +732,44 @@ internal static class Program
                 await Commit(game, new FinishRecruitment(tick));
                 return;
             }
-            if (ChooseOffer(game.GetView()) is Offer offer) await Commit(game, offer);
+            var view = game.GetView();
+            if (ChooseOffer(game, view, view.Applicants) is Offer offer) await Commit(game, offer);
         }
     }
 
-    private static Offer? ChooseOffer(TavernView view)
+    internal static IEnumerable<HireView> Employers(TavernView view) =>
+        view.Roster.Where(hire => hire.Status == Whereabouts.InTown && !Retainers.IsRetainer(hire.Person));
+
+    private static Offer? ChooseOffer(GameSession game, TavernView view, ImmutableArray<ApplicantView> applicants)
     {
-        if (view.Applicants.IsEmpty)
+        if (applicants.IsEmpty)
         {
             Console.WriteLine("There are no applicants in town.");
             return null;
         }
         Console.WriteLine("Choose an applicant");
-        for (int i = 0; i < view.Applicants.Length; i++)
-            Console.WriteLine($"{i + 1}. {Describe(view.Applicants[i])}");
-        Console.WriteLine("0. Back");
-        int applicant = ReadChoice(view.Applicants.Length);
-        if (applicant == 0) return null;
-        var selected = view.Applicants[applicant - 1];
-        Console.WriteLine($"1. {DescribeOffer(OfferTerms.Standard, selected.StandardOffer)}");
-        Console.WriteLine($"2. {DescribeOffer(OfferTerms.Improved, selected.ImprovedOffer)}");
+        var selected = SelectOption(applicants, Describe);
+        if (selected == null) return null;
+        Console.WriteLine($"1. {DescribeOffer(OfferTerms.Standard, selected.StandardOffer, selected.Person)}");
+        Console.WriteLine($"2. {DescribeOffer(OfferTerms.Improved, selected.ImprovedOffer, selected.Person)}");
         Console.WriteLine("0. Back");
         var id = selected.Person.Id;
-        return ReadChoice(2) switch
+        var offer = ReadChoice(2) switch
         {
             1 => new Offer(view.Time.Tick, id, OfferTerms.Standard),
             2 => new Offer(view.Time.Tick, id, OfferTerms.Improved),
             _ => null
         };
+        if (offer == null || !Retainers.IsMercenary(selected.Person)) return offer;
+        var employers = Employers(view).ToImmutableArray();
+        if (employers.IsEmpty)
+        {
+            Console.WriteLine(game.Validate(offer));
+            return null;
+        }
+        Console.WriteLine("Choose the applicant's employer in the hired roster.");
+        var employer = SelectOption(employers, hire => hire.Person.Name);
+        return employer == null ? null : offer with { EmployerId = employer.Person.Id };
     }
 
     private static async Task<bool> Commit(GameSession game, TownCommand command)
@@ -665,6 +788,7 @@ internal static class Program
             TownOutcome.Passed => "Watch passed.",
             TownOutcome.VisitStarted => $"{result.View.ActiveTownVisit!.Name} visit opened. The watch has not advanced.",
             TownOutcome.VisitFinished when result.RathausVisit is { } rathaus => RathausOutcome(rathaus),
+            TownOutcome.VisitFinished when result.MarketReceipt is { } receipt => MarketMenu.Receipt(result.View, receipt),
             TownOutcome.VisitFinished => "Town visit finished. One watch passed.",
             TownOutcome.RumoursGathered => RumourNotice(result.View),
             TownOutcome.Refused => "Offer refused.",

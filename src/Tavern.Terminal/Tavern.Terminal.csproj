@@ -7,5 +7,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../Tavern.Application/Tavern.Application.csproj" />
+    <None Include="../../content/dungeons/thuins-old-quarry.json;../../content/dungeons/thuins-old-quarry-wandering.json;../../content/equipment/vogelfrei.json;../../content/region/basin-road-encounters.json"
+          Link="DecemberPlaytest/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
