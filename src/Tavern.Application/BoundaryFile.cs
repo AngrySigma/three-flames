@@ -18,6 +18,7 @@ internal static class BoundaryFile
     private const string Content = "quarry-fixtures-8";
     private const string AuthoredContent = "authored-quarry-1";
     private const string WanderingContent = "authored-quarry-wandering-1";
+    private const string PointcrawlContent = "authored-pointcrawl-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -27,29 +28,42 @@ internal static class BoundaryFile
         WriteIndented = true
     };
 
-    internal static AuthoredQuarry ReadContent(string path, string? wanderingPath = null)
+    internal static (AuthoredQuarry? Quarry, DungeonSite? Dungeon) ReadContent(string path, string? wanderingPath,
+        string? roadPath, string? roadProfile)
     {
         using var stream = File.OpenRead(path);
         try
         {
-            var site = JsonSerializer.Deserialize<AuthoredQuarry>(stream, Options);
+            using var document = JsonDocument.Parse(stream);
+            var root = document.RootElement;
+            if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("kind", out var kind) &&
+                kind.ValueKind == JsonValueKind.String && kind.GetString() == DungeonSite.Format)
+            {
+                if (wanderingPath != null || roadPath != null || roadProfile != null)
+                    throw new InvalidDataException("A pointcrawl uses its own authored approach and wandering profiles.");
+                var graph = root.Deserialize<DungeonSite>(Options);
+                return graph != null && graph.IsValid() ? (null, graph)
+                    : throw new InvalidDataException("Invalid authored pointcrawl content.");
+            }
+
+            var site = root.Deserialize<AuthoredQuarry>(Options);
             if (site is not { WanderingTable: null, RoadEncounters: null, RoadProfileOverride: null } || !site.IsValid())
                 throw new InvalidDataException("Invalid authored quarry content.");
-            if (wanderingPath == null) return site;
+            if (wanderingPath == null) return (ReadRoadContent(site, roadPath, roadProfile), null);
 
             using var sidecar = File.OpenRead(wanderingPath);
             var wandering = JsonSerializer.Deserialize<QuarryWanderingTable>(sidecar, Options);
             var weighted = site with { WanderingTable = wandering };
-            return wandering != null && weighted.IsValid() ? weighted :
+            return wandering != null && weighted.IsValid() ? (ReadRoadContent(weighted, roadPath, roadProfile), null) :
                 throw new InvalidDataException("Invalid authored quarry wandering table.");
         }
         catch (JsonException exception)
         {
-            throw new InvalidDataException("Invalid authored quarry file.", exception);
+            throw new InvalidDataException("Invalid authored dungeon file.", exception);
         }
     }
 
-    internal static AuthoredQuarry ReadRoadContent(AuthoredQuarry site, string? path, string? profileOverride)
+    private static AuthoredQuarry ReadRoadContent(AuthoredQuarry site, string? path, string? profileOverride)
     {
         if (path == null && profileOverride == null) return site;
         if (path == null) throw new InvalidDataException("A road profile requires its encounter pack.");
@@ -108,7 +122,8 @@ internal static class BoundaryFile
         bool rathausV24 = save is { SaveVersion: 24, RulesVersion: "rathaus-visits-1", ContentVersion: Content or AuthoredContent or WanderingContent };
         bool december = save is { SaveVersion: DecemberVersion, RulesVersion: DecemberRules, ContentVersion: Content or AuthoredContent or WanderingContent };
         bool hiringNames = save is { SaveVersion: HiringNamesVersion, RulesVersion: HiringNamesRules, ContentVersion: AuthoredContent or WanderingContent };
-        bool current = rathausV24 || december || hiringNames;
+        bool pointcrawl = save is { SaveVersion: 27, RulesVersion: PointcrawlContent, ContentVersion: PointcrawlContent };
+        bool current = rathausV24 || december || hiringNames || pointcrawl;
         if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || townVisitsV22 || preparationV23 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
         if (save.State?.QuarrySword == null || !Enum.IsDefined(save.State.QuarrySword.Appearance) ||
@@ -126,9 +141,10 @@ internal static class BoundaryFile
                 save.State.PreparingExpedition || save.State.Search == RecruitmentPhase.Bargaining)) ||
             (save.State.RathausFixture && !current) || save.State.RathausPetitions.IsDefault ||
             (!save.State.RathausFixture && !save.State.RathausPetitions.IsEmpty) ||
-            ((save.State.HiringNames != null) != hiringNames) ||
+            (!pointcrawl && (save.State.HiringNames != null) != hiringNames) ||
+            (pointcrawl && save.State.HiringNames is { IsValid: false }) ||
             (hiringNames && (!save.State.GeneratedRecruitmentEnabled || save.State.HiringNames is not { IsValid: true })) ||
-            (save.State.GeneratedRecruitmentEnabled && (!(december || hiringNames) || !save.State.FirstPlayable)) ||
+            (save.State.GeneratedRecruitmentEnabled && (!(december || hiringNames || pointcrawl) || !save.State.FirstPlayable)) ||
             !ValidApplicantProfiles(save.State) ||
             save.State.Negotiations.Any(pair => save.State.Applicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
@@ -234,6 +250,11 @@ internal static class BoundaryFile
             observation.Actor != null && !entry.Roster.Contains(observation.Actor))) return false;
         if (observation.WanderingCue is { } cue &&
             (!QuarryWanderingTable.IsCueAction(observation.Action) || string.IsNullOrWhiteSpace(cue))) return false;
+        bool dungeonAction = observation.Action is "DungeonCue" or "DungeonRoomMapped" or "DungeonPassageMapped" or
+            "DungeonPickupSeen" or "DungeonPickupTaken" or "DungeonReport";
+        if (dungeonAction != (observation.DungeonText != null) ||
+            dungeonAction && (string.IsNullOrWhiteSpace(observation.DungeonText) || string.IsNullOrWhiteSpace(observation.Subject) ||
+                observation.Actor != null && !entry.Roster.Contains(observation.Actor))) return false;
         if (observation.Equipment is not { } equipment) return true;
         return observation.Action == "Died" && observation.Actor != null && entry.Roster.Contains(observation.Actor) &&
             !equipment.CarriedIds.IsDefault && equipment.CarriedIds.All(id => !string.IsNullOrWhiteSpace(id)) &&
@@ -244,21 +265,29 @@ internal static class BoundaryFile
 
     private static bool ValidAuthoredContent(TownState state, string contentVersion)
     {
-        if (contentVersion is not (AuthoredContent or WanderingContent))
-            return state.AuthoredQuarry == null && state.RumourHistory.IsDefault;
-        if (state.AuthoredQuarry is not { } site || !site.IsValid() ||
-            (site.WanderingTable != null) != (contentVersion == WanderingContent) ||
-            !state.FirstPlayable || state.RumourHistory.IsDefault)
-            return false;
+        if (contentVersion == PointcrawlContent)
+        {
+            if (state.Dungeon is not { } graph || state.AuthoredQuarry != null || !graph.IsValid()) return false;
+        }
+        else
+        {
+            if (state.Dungeon != null) return false;
+            if (contentVersion is not (AuthoredContent or WanderingContent))
+                return state.AuthoredQuarry == null && state.RumourHistory.IsDefault;
+            if (state.AuthoredQuarry is not { } site || !site.IsValid() ||
+                (site.WanderingTable != null) != (contentVersion == WanderingContent)) return false;
+        }
+        if (!state.FirstPlayable || state.RumourHistory.IsDefault) return false;
+        var rumours = state.OpeningRumours;
         var known = new HashSet<string>(StringComparer.Ordinal);
         int lastTick = 0;
         foreach (var hearing in state.RumourHistory)
         {
             if (hearing == null || hearing.Tick < 1 || hearing.Tick < lastTick || hearing.Tick > state.Tick) return false;
-            var rumour = site.Rumours.FirstOrDefault(r => r.Id == hearing.Id);
+            var rumour = rumours.FirstOrDefault(r => r.Id == hearing.Id);
             if (rumour == null || hearing.Repeat != known.Contains(hearing.Id) ||
                 hearing.SubjectExhausted != (hearing.Repeat &&
-                    site.Rumours.Where(r => r.Subject == rumour.Subject).All(r => known.Contains(r.Id)))) return false;
+                    rumours.Where(r => r.Subject == rumour.Subject).All(r => known.Contains(r.Id)))) return false;
             known.Add(hearing.Id);
             lastTick = hearing.Tick;
         }
@@ -334,6 +363,23 @@ internal static class BoundaryFile
         return true;
     }
 
+    private static bool ValidDungeonDelve(DungeonSite site, DungeonDelveRecord delve, int departure)
+    {
+        if (delve.World is not { } world || world.Flags.IsDefault || world.Objects.IsDefault || world.SpentWandering.IsDefault ||
+            world.Flags.Except(site.Flags).Any() || world.Flags.Distinct().Count() != world.Flags.Length ||
+            world.SpentWandering.Except(site.Wandering.SelectMany(w => w.Results).Where(w => w.Once).Select(w => w.Id)).Any() ||
+            world.SpentWandering.Distinct().Count() != world.SpentWandering.Length ||
+            !world.Objects.Select(o => o?.Id).SequenceEqual(site.Pickups.Select(p => p.Id)) ||
+            world.Objects.Any(o => o.Claim is { } claim && (o.Room != null || claim <= 0 || claim > departure) ||
+                o.Room != null && !site.Rooms.Any(r => r.Id == o.Room)) ||
+            delve.Turns.IsDefault || !site.Rooms.Any(r => r.Id == delve.EndRoom))
+            return false;
+        return delve.Turns.Select((turn, index) => turn != null && turn.Number == index + 1 &&
+            !string.IsNullOrWhiteSpace(turn.Action) && turn.LightRemaining is >= 0 and <= 24 &&
+            turn.Pace is 0 or 30 or 60 or 90 or 120 &&
+            (site.Rooms.Any(r => r.Id == turn.Location) || site.Edges.Any(e => e.Id == turn.Location))).All(valid => valid);
+    }
+
     private static bool ValidExpeditions(TownState state)
     {
         var ids = new System.Collections.Generic.HashSet<string>();
@@ -375,6 +421,17 @@ internal static class BoundaryFile
                 }
             }
             else if (trip.AuthoredDelve != null) return false;
+            if (state.Dungeon is { } graph && entry.Destination == graph.Id)
+            {
+                long delveTick = (long)entry.DepartureTick + graph.Approach.OutwardWatches + 1;
+                if (entry.ExpectedReturnTick != graph.ReturnTick(entry.DepartureTick) ||
+                    !state.RumourHistory.Any(h => h.Tick < entry.DepartureTick &&
+                        graph.Rumours.Any(r => r.Id == h.Id && r.Grants.Contains(graph.Approach.To))) ||
+                    (state.Tick >= delveTick) != (trip.DungeonDelve != null) ||
+                    trip.DungeonDelve is { } delve && (delve.Tick != delveTick ||
+                        !ValidDungeonDelve(graph, delve, entry.DepartureTick))) return false;
+            }
+            else if (trip.DungeonDelve != null) return false;
             if (!entry.DispatchPacking.IsEmpty && (entry.DispatchPacking.Any(p => p == null || p.SupplyIds.IsDefault ||
                 p.SupplyIds.Any(string.IsNullOrEmpty)) ||
                 !entry.DispatchPacking.Select(p => p.MemberId).SequenceEqual(entry.Roster))) return false;
@@ -546,7 +603,7 @@ internal static class BoundaryFile
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                var contentVersion = state.AuthoredQuarry switch
+                var contentVersion = state.Dungeon != null ? PointcrawlContent : state.AuthoredQuarry switch
                 {
                     null => Content,
                     { WanderingTable: not null } => WanderingContent,
@@ -554,7 +611,8 @@ internal static class BoundaryFile
                 };
                 bool december = state.GeneratedRecruitmentEnabled || state.Market != null ||
                     state.AuthoredQuarry?.RoadEncounters != null || state.AuthoredQuarry?.WanderingTable != null;
-                var (version, rules) = state.HiringNames != null ? (HiringNamesVersion, HiringNamesRules) :
+                var (version, rules) = state.Dungeon != null ? (27, PointcrawlContent) :
+                    state.HiringNames != null ? (HiringNamesVersion, HiringNamesRules) :
                     december ? (DecemberVersion, DecemberRules) : (24, "rathaus-visits-1");
                 var save = new Save(version, rules, contentVersion, state);
                 JsonSerializer.Serialize(stream, save, Options);

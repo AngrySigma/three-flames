@@ -130,8 +130,9 @@ public sealed record AuthoredQuarry(int SchemaVersion, string Id, string Name, M
 
     public long ReturnTick(long departure) => departure + Approach.OutwardWatches + 1 + Approach.HomewardWatches;
 
-    public TownState GatherRumours(TownState town)
+    public static TownState GatherRumours(TownState town)
     {
+        var rumours = town.OpeningRumours;
         var dice = new Dice(town.CampaignSeed ^ unchecked((ulong)(town.Tick + 1) * 0xA0761D6478BD642FUL));
         var heard = town.RumourHistory.ToBuilder();
         int roll;
@@ -140,10 +141,10 @@ public sealed record AuthoredQuarry(int SchemaVersion, string Id, string Name, M
             roll = dice.Roll(6);
             if (roll > 4) break;
             long Weight(OpeningRumour entry) => heard.Any(h => h.Id == entry.Id) ? entry.RepeatWeight : entry.Weight;
-            long ticket = dice.Roll(Rumours.Sum(Weight));
-            var selected = Rumours.First(r => (ticket -= Weight(r)) <= 0);
+            long ticket = dice.Roll(rumours.Sum(Weight));
+            var selected = rumours.First(r => (ticket -= Weight(r)) <= 0);
             bool repeat = heard.Any(h => h.Id == selected.Id);
-            bool exhausted = repeat && Rumours.Where(r => r.Subject == selected.Subject).All(r => heard.Any(h => h.Id == r.Id));
+            bool exhausted = repeat && rumours.Where(r => r.Subject == selected.Subject).All(r => heard.Any(h => h.Id == r.Id));
             heard.Add(new(town.Tick + 1, selected.Id, repeat, exhausted));
         } while (roll == 1);
         return town with { RumourHistory = heard.ToImmutable() };

@@ -28,12 +28,23 @@ public sealed record BriefingOptions(ImmutableArray<BriefingGoalOption> Goals, I
 
     public static BriefingOptions For(TownState town, string destination, int? beforeTick = null)
     {
-        if (town.AuthoredQuarry is not { } site || site.Id != destination || !site.IsKnown(town)) return Empty;
         var goals = ImmutableArray.Create<BriefingGoalOption>(
             new(ExpeditionGoal.Explore, "Explore", [GoalVariation.Standard, GoalVariation.AvoidAddedLoads,
                 GoalVariation.CollectTreasure, GoalVariation.ReturnSafely]),
             new(ExpeditionGoal.GetTheGold, "Get the Gold", [GoalVariation.Standard, GoalVariation.MaximumHaul]));
         var caution = ImmutableArray.Create(ExpeditionCaution.Cautious, ExpeditionCaution.Usual, ExpeditionCaution.Bold);
+        if (town.Dungeon is { } graph && graph.Id == destination && graph.IsKnown(town))
+        {
+            var known = town.Expeditions.Where(e => e.Entry.Destination == destination)
+                .Select(town.ReportedEntry).SelectMany(e => e.Reports)
+                .Where(r => beforeTick == null || r.ReturnTick < beforeTick)
+                .SelectMany(r => r.Log).Select(o => o.Subject).ToHashSet(StringComparer.Ordinal);
+            var targets = graph.Objectives.Where(o => known.Contains(o.Cue)).ToArray();
+            return new(goals.AddRange(targets.Select(o => new BriefingGoalOption(ExpeditionGoal.RecoverKnownTarget,
+                o.Name, [GoalVariation.Standard, GoalVariation.FocusOnTarget, GoalVariation.TakeOpportunities], o.Id))),
+                caution, targets.Select(o => new BriefingReturnOption(o.Id, "Head home when you see " + o.Name)).ToImmutableArray(), []);
+        }
+        if (town.AuthoredQuarry is not { } site || site.Id != destination || !site.IsKnown(town)) return Empty;
         var stashReported = town.Expeditions.Where(e => e.Entry.Destination == destination)
             .Select(town.ReportedEntry).SelectMany(e => e.Reports)
             .Any(r => (beforeTick == null || r.ReturnTick < beforeTick) &&

@@ -48,6 +48,7 @@ public sealed record DestinationView(string Id, string Name, ExpeditionOrder Def
     ImmutableArray<string> KnownTags)
 {
     public QuarrySiteKnowledge? SiteKnowledge { get; init; }
+    public DungeonKnowledgeView? DungeonKnowledge { get; init; }
     public BriefingOptions Briefings { get; init; } = BriefingOptions.Empty;
 }
 public sealed record RumourView(RumourHearing Hearing, string Text, string Subject, ImmutableArray<string> Grants);
@@ -129,11 +130,13 @@ public sealed class GameSession
     public static GameSession NewWithContent(string contentPath, string? savePath = null, ulong seed = 1555,
         string? roadEncountersPath = null, string? roadProfileOverride = null,
         string? marketCataloguePath = null, bool fundedMarket = false, string? wanderingPath = null,
-        bool generatedRecruitment = false, string? hiringNamesPath = null) =>
-        Create(savePath, seed, firstPlayable: true, authored:
-            BoundaryFile.ReadRoadContent(BoundaryFile.ReadContent(contentPath, wanderingPath), roadEncountersPath, roadProfileOverride),
+        bool generatedRecruitment = false, string? hiringNamesPath = null)
+    {
+        var (quarry, dungeon) = BoundaryFile.ReadContent(contentPath, wanderingPath, roadEncountersPath, roadProfileOverride);
+        return Create(savePath, seed, firstPlayable: true, authored: quarry, dungeon: dungeon,
             market: ReadMarket(marketCataloguePath, fundedMarket), generatedRecruitment: generatedRecruitment,
             hiringNames: ReadHiringNames(hiringNamesPath));
+    }
 
     public static GameSession NewWithMarket(string cataloguePath, string? savePath = null, ulong seed = 1555,
         bool funded = false) => Create(savePath, seed, firstPlayable: true, market: ReadMarket(cataloguePath, funded));
@@ -154,7 +157,7 @@ public sealed class GameSession
         QuarryLightRoute? quarryLightRoute = null, QuarryWithdrawal? quarryWithdrawal = null,
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
         AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null,
-        bool generatedRecruitment = false, HiringNamePack? hiringNames = null)
+        bool generatedRecruitment = false, HiringNamePack? hiringNames = null, DungeonSite? dungeon = null)
     {
         generatedRecruitment |= hiringNames != null;
         if (research is { IsValid: false })
@@ -175,7 +178,7 @@ public sealed class GameSession
             QuarrySurrender = quarrySurrender, HolyWater = new(holyWater), FirstPlayable = firstPlayable || generatedRecruitment,
             GeneratedRecruitmentEnabled = generatedRecruitment, HiringNames = hiringNames,
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
-            AuthoredQuarry = authored, RumourHistory = authored == null ? default : [], Market = market };
+            AuthoredQuarry = authored, Dungeon = dungeon, RumourHistory = authored == null && dungeon == null ? default : [], Market = market };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);
@@ -241,11 +244,11 @@ public sealed class GameSession
                 };
             }).ToImmutableArray();
         var library = current.Expeditions.Select(current.ReportedEntry).ToImmutableArray();
-        var rumours = current.AuthoredQuarry is { } site ? current.RumourHistory.Select(h =>
+        var rumours = current.OpeningRumours.IsEmpty ? [] : current.RumourHistory.Select(h =>
         {
-            var rumour = site.Rumours.First(r => r.Id == h.Id);
+            var rumour = current.OpeningRumours.First(r => r.Id == h.Id);
             return new RumourView(h, rumour.Text, rumour.Subject, rumour.Grants);
-        }).ToImmutableArray() : [];
+        }).ToImmutableArray();
         var known = library.SelectMany(e => e.Reports).SelectMany(r => r.Log)
             .SelectMany(o => o.RoadWitness is { } road ? road.LearnedWaypoints.AddRange(road.LearnedConnections) :
                 o.Mapped ? [o.Location] : ImmutableArray<string>.Empty).Concat(rumours.SelectMany(r => r.Grants))
@@ -293,6 +296,14 @@ public sealed class GameSession
             .Distinct().ToImmutableArray();
         ImmutableArray<DestinationView> destinations = [new(SmallSite.Id, "Small site", ExpeditionOrder.Explore,
             Expedition.EstimateReturn(SmallSite.Id, (long)current.Tick + 1), smallSiteTags), quarry];
+        if (current.Dungeon is { } graph && graph.IsKnown(current))
+        {
+            var knowledge = DungeonKnowledgeView.Project(graph, library);
+            return destinations.Add(new(graph.Id, graph.Name, ExpeditionOrder.Explore,
+                current.EstimateReturn(graph.Id, (long)current.Tick + 1), knowledge.CueIds.Prepend(graph.Approach.Id)
+                    .Prepend(graph.Approach.To).Distinct().ToImmutableArray())
+                { DungeonKnowledge = knowledge, Briefings = BriefingOptions.For(current, graph.Id) });
+        }
         if (current.AuthoredQuarry is not { } site || !site.IsKnown(current)) return destinations;
         var tags = library.Where(e => e.Destination == site.Id).SelectMany(e => e.Reports)
             .SelectMany(r => r.Log).Select(o => o.BriefingTag).OfType<string>()
@@ -301,6 +312,9 @@ public sealed class GameSession
             current.EstimateReturn(site.Id, (long)current.Tick + 1), tags)
             { SiteKnowledge = site.Knowledge(current), Briefings = BriefingOptions.For(current, site.Id) });
     }
+
+    public DungeonDelveRecord? GetDeveloperDungeonDelve(int departureTick) =>
+        state.Expeditions.FirstOrDefault(e => e.Entry.DepartureTick == departureTick)?.DungeonDelve;
 
     // Drafts belong to the caller. A preview never reserves stock, spends time or dispatches the party.
     public PartyPreview PreviewParty(PartyDraft draft, string destination = Expedition.Quarry)
@@ -335,7 +349,7 @@ public sealed class GameSession
         return command switch
         {
             Pass => null,
-            GatherRumours => current.AuthoredQuarry != null ? null : "No town rumour pool is loaded.",
+            GatherRumours => !current.OpeningRumours.IsEmpty ? null : "No town rumour pool is loaded.",
             CommitResearchPeriod => "The Wizard chooses her own research commitment.",
             StartRecruitment => null,
             FinishRecruitment => current.Search == RecruitmentPhase.Bargaining ? null : "No recruitment search is open.",
@@ -426,7 +440,7 @@ public sealed class GameSession
             switch (command)
             {
                 case GatherRumours:
-                    staged = current.AuthoredQuarry!.GatherRumours(current);
+                    staged = AuthoredQuarry.GatherRumours(current);
                     outcome = TownOutcome.RumoursGathered;
                     break;
                 case StartRecruitment:

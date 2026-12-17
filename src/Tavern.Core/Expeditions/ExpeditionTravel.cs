@@ -51,8 +51,9 @@ internal static class ExpeditionTravel
     {
         bool smallSite = trip.Entry.Destination == SmallSite.Id;
         var site = opening.AuthoredQuarry?.Id == trip.Entry.Destination ? opening.AuthoredQuarry : null;
-        string road = site?.Approach.Id ?? (smallSite ? SmallSite.Road : "quarry-road");
-        string entrance = site?.Mouth.Id ?? (smallSite ? SmallSite.Entrance : "quarry-entrance");
+        var graph = opening.Dungeon?.Id == trip.Entry.Destination ? opening.Dungeon : null;
+        string road = graph?.Approach.Id ?? site?.Approach.Id ?? (smallSite ? SmallSite.Road : "quarry-road");
+        string entrance = graph?.Approach.To ?? site?.Mouth.Id ?? (smallSite ? SmallSite.Entrance : "quarry-entrance");
         if (group.Activity is Activity.EntranceRest or Activity.HomewardRoad)
         {
             // Pack newly tried weapons for travel. Settlement still sees the first use.
@@ -66,13 +67,14 @@ internal static class ExpeditionTravel
         switch (group.Activity)
         {
             case Activity.OutboundRoad:
-                group = RoadWatch(ref trip, group, site, tick, road, outbound: true, smallSite, ref dice);
+                group = RoadWatch(ref trip, group, site, tick, road, outbound: true, smallSite || graph != null, ref dice);
                 if (group.RoadDelay != null || group.Activity == Activity.Stranded) break;
                 if (group.WatchesLeft == 0)
                     group = group.Observe(tick, "ReachedEntrance", entrance, mapped: true)
                         with { Activity = Activity.Delve, WatchesLeft = 1 };
                 break;
             case Activity.Delve:
+                if (graph != null) return DungeonDelve.Resolve(graph, group, opening, tick, tryRecover, ref trip, ref dice);
                 if (site != null) return AuthoredQuarryDelve.Resolve(site, group, opening, tick, tryRecover, ref trip, ref dice);
                 return smallSite ? SmallSite.Delve(group, opening, tick, tryRecover, ref trip, ref dice)
                     : QuarryDelve.Resolve(group, tick, opening, tryRecover, visit, side, ref trip, ref dice);
@@ -107,7 +109,7 @@ internal static class ExpeditionTravel
                     group = group with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
                 break;
             case Activity.HomewardRoad:
-                group = RoadWatch(ref trip, group, site, tick, road, outbound: false, smallSite, ref dice);
+                group = RoadWatch(ref trip, group, site, tick, road, outbound: false, smallSite || graph != null, ref dice);
                 if (group.RoadDelay != null || group.Activity == Activity.Stranded) break;
                 if (group.WatchesLeft == 0)
                 {

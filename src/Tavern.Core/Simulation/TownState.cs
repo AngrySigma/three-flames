@@ -49,6 +49,8 @@ public sealed record TownState(
     public SmallSiteConditions SmallSite { get; init; } = new();
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AuthoredQuarry? AuthoredQuarry { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonSite? Dungeon { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<RumourHearing> RumourHistory { get; init; }
     public long TownCostsKreuzer { get; init; }
@@ -146,15 +148,20 @@ public sealed record TownState(
 
     public LibraryEntry ReportedEntry(Expedition trip) => trip.Journal?.PublishedEntry(trip, this) ?? trip.Entry;
 
+    [JsonIgnore]
+    public ImmutableArray<OpeningRumour> OpeningRumours => Dungeon?.Rumours ?? AuthoredQuarry?.Rumours ?? [];
+
     public bool KnowsDestination(string destination) => destination == Expedition.Quarry ||
         (FirstPlayable && destination == SmallSiteRuntime.Id) ||
-        (AuthoredQuarry is { } site && destination == site.Id && site.IsKnown(this));
+        (AuthoredQuarry is { } site && destination == site.Id && site.IsKnown(this)) ||
+        (Dungeon is { } graph && destination == graph.Id && graph.IsKnown(this));
 
     public bool SupportsOrder(string destination, ExpeditionOrder order) =>
         order == ExpeditionOrder.BringEveryoneBack ||
-        (order == ExpeditionOrder.Explore && (destination == SmallSiteRuntime.Id || destination == AuthoredQuarry?.Id));
+        (order == ExpeditionOrder.Explore && (destination == SmallSiteRuntime.Id || destination == AuthoredQuarry?.Id || destination == Dungeon?.Id));
 
     public long EstimateReturn(string destination, long departure) =>
+        Dungeon is { } graph && destination == graph.Id ? graph.ReturnTick(departure) :
         AuthoredQuarry is { } site && destination == site.Id ? site.ReturnTick(departure) :
             Expedition.EstimateReturn(destination, departure);
 

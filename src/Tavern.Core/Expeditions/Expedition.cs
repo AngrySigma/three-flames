@@ -53,6 +53,8 @@ public sealed record Observation(int Tick, string Action, string Location, strin
     public RoadWitness? RoadWitness { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? WanderingCue { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DungeonText { get; init; }
 }
 public sealed record WitnessedEquipment(ImmutableArray<string> CarriedIds, bool ShieldReadied, string? ReadiedSwordId);
 public sealed record ExpeditionDecision(int Tick, string Context, string? Actor, WeightedDecision Selection)
@@ -134,6 +136,8 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
     public ImmutableArray<PursuitStep> Pursuit { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public QuarryDelveRecord? AuthoredDelve { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonDelveRecord? DungeonDelve { get; init; }
 
     public IEnumerable<TravelGroup> Groups() => new[] { Main, Fugitive, SecondFugitive }.OfType<TravelGroup>();
     public IEnumerable<TravelGroup> AwayGroups() => Captivity == null ? Groups() : Groups().Append(Captivity.Group);
@@ -171,8 +175,10 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
             PlannedReturnTick = state.EstimateReturn(destination, departure)
         };
         var site = state.AuthoredQuarry;
-        var main = new TravelGroup(Activity.OutboundRoad,
-            site?.Id == destination ? site.Approach.OutwardWatches : RoadWatchesFor(destination), members, [])
+        var graph = state.Dungeon;
+        int outward = graph?.Id == destination ? graph.Approach.OutwardWatches :
+            site?.Id == destination ? site.Approach.OutwardWatches : RoadWatchesFor(destination);
+        var main = new TravelGroup(Activity.OutboundRoad, outward, members, [])
             .Observe(departure, "Dispatched", "town");
         var purchasedGear = party.Formation.SelectMany(c => c.Supplies)
             .Where(s => SterzingMarketState.IsMarketInstance(s.Id)).ToImmutableArray();
