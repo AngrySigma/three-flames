@@ -1,0 +1,199 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "ktt-old-quarry",
+  "name": "Old Quarry",
+  "anchor": {
+    "map": "sterzing-stage-a",
+    "x": 835,
+    "y": 720,
+    "width": 1769,
+    "height": 1388
+  },
+  "approach": {
+    "id": "ktt-quarry-approach",
+    "from": "sterzing",
+    "to": "ktt-mouth",
+    "outward_watches": 1,
+    "homeward_watches": 1,
+    "encounters_in_six": 0
+  },
+  "rooms": [
+    {
+      "id": "ktt-mouth",
+      "name": "Quarry mouth",
+      "cue": {
+        "id": "ktt-mouth-cue",
+        "text": "Daylight falls on the split block and the first stair."
+      },
+      "wandering": "shallow"
+    },
+    {
+      "id": "ktt-dare-stair",
+      "name": "Dare stair",
+      "cue": {
+        "id": "ktt-dare-stair-cue",
+        "text": "Child-height chalk reads “I can still hear you” and “That’s me”. A torn strap holds a satchel in a crack on the broad step."
+      },
+      "wandering": "shallow"
+    },
+    {
+      "id": "ktt-red-dog",
+      "name": "Red Dog",
+      "cue": {
+        "id": "ktt-red-dog-cue",
+        "text": "A red dog points its nose toward the cloakroom. Beneath the bench are a heel scrape and a fine seam."
+      },
+      "wandering": "shallow"
+    }
+  ],
+  "edges": [
+    {
+      "id": "ktt-e01",
+      "from": "ktt-mouth",
+      "to": "ktt-dare-stair",
+      "feet": 60,
+      "cue": {
+        "id": "ktt-e01-cue",
+        "text": "Ruts end at the stair. Daylight remains visible back over its first straight flight."
+      }
+    },
+    {
+      "id": "ktt-e02",
+      "from": "ktt-dare-stair",
+      "to": "ktt-red-dog",
+      "feet": 120,
+      "cue": {
+        "id": "ktt-e02-cue",
+        "text": "Child-height chalk gives way to a red tail painted round the bend."
+      }
+    }
+  ],
+  "rumours": [
+    {
+      "id": "ktt-silver-horse-rumour",
+      "text": "“There's a split block down in the old quarry. Have to go round the back of it to see the stairs. We used to go down as far as the red dog. My brother got a little silver horse out of there. Father beat him bloody for it.” “What became of the horse?” “Mother wears it to church.”",
+      "subject": "ktt-old-quarry",
+      "grants": [
+        "ktt-mouth",
+        "ktt-quarry-approach"
+      ],
+      "weight": 12,
+      "repeat_weight": 2
+    }
+  ],
+  "pickups": [
+    {
+      "id": "ktt-horses-stair",
+      "room": "ktt-dare-stair",
+      "silver": 112,
+      "hidden": false,
+      "name": "the silver horses"
+    },
+    {
+      "id": "ktt-reserve-outer",
+      "room": "ktt-red-dog",
+      "silver": 84,
+      "hidden": true,
+      "name": "the reserve parcel"
+    }
+  ],
+  "flags": [
+    "ktt-reserve-exposed"
+  ],
+  "triggers": [
+    {
+      "id": "ktt-reserve-cache",
+      "location": "ktt-red-dog",
+      "activation": "optional",
+      "repeatable": true,
+      "cue": {
+        "id": "ktt-reserve-cache-search-cue",
+        "text": "The scrape marks a small patch beneath the bench."
+      },
+      "stage": "ktt-reserve-cache-stage",
+      "purpose": "treasure",
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-reserve-exposed"
+        ]
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "ktt-reserve-cache-stage",
+      "options": [
+        {
+          "id": "search",
+          "turns": 1,
+          "weight": 1,
+          "check": {
+            "kind": "search"
+          },
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-reserve-exposed"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-reserve-outer"
+              }
+            ]
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-reserve-search-failed",
+                "value": "We found nothing beneath the dog bench."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "wandering": [
+    {
+      "id": "shallow",
+      "results": [
+        {
+          "id": "ktt-shallow-small-sign",
+          "weight": 3,
+          "cue": {
+            "id": "ktt-shallow-small-sign-cue",
+            "text": "A small animal has left signs."
+          }
+        },
+        {
+          "id": "ktt-shallow-fox-sign",
+          "weight": 2,
+          "cue": {
+            "id": "ktt-shallow-fox-sign-cue",
+            "text": "A fox has passed here."
+          }
+        },
+        {
+          "id": "ktt-shallow-fox-crossing",
+          "weight": 1,
+          "cue": {
+            "id": "ktt-shallow-fox-crossing-cue",
+            "text": "A fox crosses to safety."
+          }
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "ktt-recover-reserve",
+      "name": "the seam under the red-dog bench",
+      "room": "ktt-red-dog",
+      "cue": "ktt-reserve-cache-search-cue"
+    }
+  ]
+}
