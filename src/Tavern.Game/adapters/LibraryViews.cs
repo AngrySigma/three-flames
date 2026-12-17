@@ -46,24 +46,36 @@ public partial class TownScreen
         var catalogue = Flow(right);
         Heading(catalogue, "Library");
         ButtonFor(catalogue, "Regional map", () => Change(() => OpenRegionalMap()));
+        DrawDungeonReviewControls(catalogue);
         var destinations = view.Destinations.Select(destination => destination.Id).ToHashSet();
         foreach (var id in view.Library.Select(entry => entry.Destination)) destinations.Add(id);
         foreach (string id in destinations.OrderBy(DestinationName))
-            ButtonFor(catalogue, DestinationName(id), () => Change(() => examinedLocation = id), examinedLocation == id);
+            ButtonFor(catalogue, DestinationName(id), () => Change(() => SelectLibraryLocation(id)), examinedLocation == id);
 
-        var landmarks = view.KnownLocations.Where(id => !destinations.Contains(id)).OrderBy(id => id).ToArray();
+        var chartPlaces = view.Destinations.Select(destination => destination.SiteKnowledge).OfType<QuarrySiteKnowledge>()
+            .SelectMany(map => map.PublishedTags.Where(tag => tag.Kind == SiteTagKind.Room).Select(tag => tag.Id)
+                .Prepend(map.Approach.To).Prepend(map.Approach.Id)).ToHashSet();
+        var landmarks = view.KnownLocations.Where(id => !destinations.Contains(id) && !chartPlaces.Contains(id))
+            .OrderBy(id => id).ToArray();
         if (landmarks.Length > 0)
         {
             Gap(catalogue);
             RowTitle(catalogue, "Recorded places");
             foreach (string id in landmarks)
-                ButtonFor(catalogue, Words(id), () => Change(() => examinedLocation = id), examinedLocation == id);
+                ButtonFor(catalogue, Words(id), () => Change(() => SelectLibraryLocation(id)), examinedLocation == id);
         }
 
         if (examinedLocation is not { } selected)
         {
             var empty = Sheet("Library", close: false);
             Note(empty, "Choose a map, destination or recorded place.", true);
+            return;
+        }
+
+        if (selected == DungeonReviewLocation && dungeonMapReview is { } review)
+        {
+            var sample = Sheet(review.Site, "Dungeon map · Review fixture");
+            DrawDungeonNotebook(sample, catalogue, review.Frames[dungeonReviewFrame].Notebook);
             return;
         }
 
@@ -75,22 +87,14 @@ public partial class TownScreen
             .Where(observation => isDestination || observation.Location == selected).ToArray();
         if (metadata?.SiteKnowledge is { } map)
         {
-            DrawPublishedTags(sheet, map.PublishedTags);
-            Section("Features and leads", metadata.KnownTags.Except(map.PublishedTags.Select(tag => tag.Id)).Select(tag => Words(tag)));
+            DrawDungeonNotebook(sheet, catalogue, ThuinsNotebook(map, observations));
             Gap(sheet);
             RowTitle(sheet, "Approach sketch", true);
             if (view.RegionalMap.Destinations.Any(site => site.Id == selected))
                 ButtonFor(sheet, "Open regional map", () => Change(() => OpenRegionalMap(selected)), paper: true);
             Note(sheet, $"{Words(map.Approach.From)}   ─────────   {Words(map.Approach.To)}", true);
-
-            if (!map.SurveyedPassages.IsEmpty)
-            {
-                RowTitle(sheet, "Surveyed passages", true);
-                string RoomName(string id) =>
-                    map.PublishedTags.FirstOrDefault(tag => tag.Kind == SiteTagKind.Room && tag.Id == id)?.Name ?? Words(id);
-                foreach (var passage in map.SurveyedPassages)
-                    Note(sheet, $"{RoomName(passage.From)} ↔ {RoomName(passage.To)}", true);
-            }
+            Section("Other recorded features", metadata.KnownTags.Except(map.PublishedTags.Select(tag => tag.Id))
+                .Where(id => id != map.Approach.Id && id != map.Approach.To).Select(tag => Words(tag)));
             return;
         }
 
