@@ -10,7 +10,7 @@ namespace Tavern.Core.Expeditions;
 public sealed record DungeonCue(string Id, string Text, string? DarkText = null);
 public sealed record DungeonRoom(string Id, string Name, DungeonCue Cue, string? Wandering = null);
 public sealed record DungeonEdge(string Id, string From, string To, int Feet, DungeonCue Cue,
-    bool OneWay = false, string? Access = null, string? InwardFlag = null)
+    bool OneWay = false, string? Access = null, string? InwardFlag = null, string? Purpose = null)
 {
     internal string? FromRoom(string room) => room == From ? To : room == To && !OneWay ? From : null;
 }
@@ -26,12 +26,14 @@ public sealed record DungeonTrigger(string Id, string Location, string Activatio
 public sealed record DungeonDamage(int Dice, int Faces, bool DirectWounds = false);
 public sealed record DungeonEffect(string Kind, string Id, string? Value = null, DungeonDamage? Damage = null);
 public sealed record DungeonOutcome(ImmutableArray<DungeonEffect> Effects, string? Next = null);
-public sealed record DungeonCheck(string Kind, int Chance = 0, int Modifier = 0, string? Subject = null);
+public sealed record DungeonCheck(string Kind, int Chance = 0, int Modifier = 0, string? Subject = null,
+    bool Noisy = true);
 public sealed record DungeonOption(string Id, int Weight, int Turns, DungeonOutcome Result, DungeonCheck? Check = null,
     DungeonOutcome? Failure = null, DungeonRequirement? Requires = null, string? Purpose = null, bool Emergency = false,
     DungeonOutcome? OnNaturalSix = null);
 public sealed record DungeonStage(string Id, ImmutableArray<DungeonOption> Options);
-public sealed record DungeonWander(string Id, int Weight, DungeonCue Cue, string? Stage = null, bool Once = false);
+public sealed record DungeonWander(string Id, int Weight, DungeonCue Cue, string? Stage = null, bool Once = false,
+    bool NeedsApproach = false, string? Fallback = null);
 public sealed record DungeonWandering(string Id, ImmutableArray<DungeonWander> Results);
 public sealed record DungeonObjective(string Id, string Name, string Room, string Cue);
 public sealed record DungeonSupper(string Hall, string Sill, string Threshold, string? Hatch = null);
@@ -69,7 +71,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
         if (Rooms.Any(r => r == null || string.IsNullOrWhiteSpace(r.Name) || !PrimaryCue(r.Id, r.Cue)) ||
             Edges.Any(e => e == null || e.Feet is < 1 or > 1000 || e.From == e.To || !PrimaryCue(e.Id, e.Cue) ||
                 e.Access is not (null or "no-casualty" or "empty-pack" or "small-load") ||
-                e.InwardFlag != null && !HasFlag(e.InwardFlag)) ||
+                !ValidPurpose(e.Purpose) || e.InwardFlag != null && !HasFlag(e.InwardFlag)) ||
             Cues.Any(cue => !ValidCue(cue)) ||
             Wandering.Any(w => w == null || w.Results.IsDefaultOrEmpty ||
                 w.Results.Any(r => r == null || !ValidWeight(r.Weight) || !ValidCue(r.Cue))) ||
@@ -108,7 +110,9 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             !roomIds.Contains(Approach.To) || Edges.Any(e => !roomIds.Contains(e.From) || !roomIds.Contains(e.To)) ||
             Pickups.Any(p => !roomIds.Contains(p.Room)) ||
             Rooms.Any(r => r.Wandering != null && !Wandering.Any(w => w.Id == r.Wandering)) ||
-            Wandering.SelectMany(w => w.Results).Any(r => r.Stage != null && !stageIds.Contains(r.Stage)) ||
+            Wandering.Any(w => w.Results.Any(r => r.Stage != null && !stageIds.Contains(r.Stage) ||
+                r.NeedsApproach && r.Stage == null ||
+                r.Fallback != null && !w.Results.Any(f => f.Id == r.Fallback && f.Stage == null && !f.Once && f.Fallback == null))) ||
             Triggers.Any(t => !stageIds.Contains(t.Stage) ||
                 !(t.Activation == "approach" ? edgeIds.Contains(t.Location) : roomIds.Contains(t.Location))) ||
             Objectives.Any(o => !roomIds.Contains(o.Room) || !cueIds.Contains(o.Cue)) ||
@@ -139,12 +143,13 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             "witness" => e.Value == null && AllCues().Any(c => c.Id == e.Id),
             "report" => ValidId(e.Id) && !string.IsNullOrWhiteSpace(e.Value),
             "avoid-passage" => e.Value == null && Edges.Any(edge => edge.Id == e.Id),
-            "withdraw" => e.Value == null && ValidId(e.Id),
+            "withdraw" or "noise-check" or "consume-supply" => e.Value == null && ValidId(e.Id),
             "damage" => ValidId(e.Id) && !string.IsNullOrWhiteSpace(e.Value) &&
                 e.Damage is { Dice: >= 1 and <= 6, Faces: 4 or 6 or 8 or 10 or 12 },
             "embrace" => e.Value is null or "journal-hidden" && ValidId(e.Id),
-            "leave-observer" => Supper != null && e.Value == null && (e.Id == Supper.Hatch || e.Id == Supper.Sill),
-            "see-remains" => e.Value == null && e.Id == "relief",
+            "leave-observer" => Supper != null && e.Value is null or "station-in-view" &&
+                (e.Id == Supper.Hatch || e.Id == Supper.Sill || e.Id == Supper.Hall),
+            "see-remains" or "see-relief-gear" => e.Value == null && e.Id == "relief",
             "take-found-journal" => e.Value == null && e.Id == "relief",
             "capture" => Supper != null && e.Id is "cup" or "encore" or "bout" && (e.Value == null || AllCues().Any(c => c.Id == e.Value)),
             "release-captive" => Supper != null && e.Id is "cup" or "encore" or "bout" && (e.Value == null || Supper.Threshold == e.Value),

@@ -1,0 +1,60 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "keep-them-at-table",
+  "name": "Old Quarry",
+  "anchor": { "map": "sterzing-stage-a", "x": 835, "y": 720, "width": 1769, "height": 1388 },
+  "approach": { "id": "ktt-approach", "from": "sterzing", "to": "ktt-mouth", "outward_watches": 1, "homeward_watches": 1, "encounters_in_six": 0 },
+  "rooms": [
+    { "id": "ktt-mouth", "name": "Quarry mouth", "cue": { "id": "ktt-mouth-cue", "text": "The quarry opened behind the rubble." }, "wandering": "shallow" },
+    { "id": "ktt-carriers-arcade", "name": "Carriers' arcade", "cue": { "id": "ktt-carriers-arcade-cue", "text": "Clear stripes marked safe standing beyond the porter." }, "wandering": "shallow" },
+    { "id": "ktt-freight-platform", "name": "Freight platform", "cue": { "id": "ktt-freight-platform-cue", "text": "A square was chalked on the platform." }, "wandering": "shallow" },
+    { "id": "ktt-service-landing", "name": "Service landing", "cue": { "id": "ktt-service-landing-cue", "text": "We reached the landing." }, "wandering": "shallow" },
+    { "id": "ktt-ossuary-view", "name": "Ossuary view", "cue": { "id": "ktt-ossuary-view-cue", "text": "Dust hung beyond the screen." }, "wandering": "shallow" }
+  ],
+  "edges": [
+    { "id": "ktt-e14", "from": "ktt-mouth", "to": "ktt-carriers-arcade", "feet": 60, "purpose": "treasure", "cue": { "id": "ktt-e14-cue", "text": "We followed the painted bale marks." } },
+    { "id": "ktt-e15", "from": "ktt-carriers-arcade", "to": "ktt-freight-platform", "feet": 60, "purpose": "treasure", "cue": { "id": "ktt-e15-cue", "text": "A pedestrian ramp ran beside the porter's track." } },
+    { "id": "ktt-e17", "from": "ktt-freight-platform", "to": "ktt-service-landing", "feet": 60, "purpose": "treasure", "cue": { "id": "ktt-e17-cue", "text": "Steps climbed to the landing." } },
+    { "id": "ktt-e18", "from": "ktt-service-landing", "to": "ktt-ossuary-view", "feet": 90, "purpose": "treasure", "cue": { "id": "ktt-e18-cue", "text": "The recess stays behind the screen." } }
+  ],
+  "rumours": [
+    { "id": "ktt-horse-rumour", "subject": "keep-them-at-table", "weight": 12, "repeat_weight": 2, "text": "The quarry entrance is behind the rubble.", "grants": ["ktt-mouth", "ktt-approach"] }
+  ],
+  "cues": [
+    { "id": "ktt-ossuary-sweep-cue", "text": "From behind the screen we saw where the arm reached and counted its cycle." }
+  ],
+  "flags": ["ktt-porter-unbound"],
+  "pickups": [
+    { "id": "ktt-porter-belt", "name": "the porter's belt", "room": "ktt-carriers-arcade", "silver": 140, "hidden": true, "initially_bound": true },
+    { "id": "ktt-porter-sack", "name": "the marked sack", "room": "ktt-carriers-arcade", "silver": 70 }
+  ],
+  "triggers": [
+    { "id": "ktt-porter", "location": "ktt-carriers-arcade", "activation": "entry", "cue": { "id": "ktt-porter-cue", "text": "The clasp was in easy reach." }, "stage": "ktt-porter-release", "requires": { "set": [], "clear": ["ktt-porter-unbound"] } },
+    { "id": "ktt-porter-platform-take", "location": "ktt-freight-platform", "activation": "entry", "cue": { "id": "ktt-porter-platform-take-cue", "text": "The sack lay at the receiving square." }, "stage": "ktt-porter-platform-pickup", "requires": { "set": ["ktt-porter-unbound"], "clear": [], "local_object": "ktt-porter-sack" } },
+    { "id": "ktt-ossuary-sweep", "location": "ktt-ossuary-view", "activation": "optional", "cue": { "id": "ktt-ossuary-survey-cue", "text": "We had room to watch from behind the screen." }, "stage": "ktt-ossuary-survey", "purpose": "treasure", "weight": 60 }
+  ],
+  "stages": [
+    { "id": "ktt-porter-release", "options": [
+      { "id": "release", "weight": 1, "turns": 1, "result": { "effects": [
+        { "kind": "set-flag", "id": "ktt-porter-unbound" }, { "kind": "expose", "id": "ktt-porter-belt" }, { "kind": "take", "id": "ktt-porter-belt" }
+      ], "next": "ktt-porter-delivered" } }
+    ] },
+    { "id": "ktt-porter-delivered", "options": [
+      { "id": "haul", "weight": 1, "turns": 1, "requires": { "set": [], "clear": [], "local_object": "ktt-porter-sack" }, "result": { "effects": [
+        { "kind": "move-item", "id": "ktt-porter-sack", "value": "ktt-freight-platform" }, { "kind": "withdraw", "id": "ktt-loaded" }
+      ] } }
+    ] },
+    { "id": "ktt-porter-platform-pickup", "options": [
+      { "id": "take-sack", "weight": 1, "turns": 1, "result": { "effects": [{ "kind": "take", "id": "ktt-porter-sack" }] } }
+    ] },
+    { "id": "ktt-ossuary-survey", "options": [
+      { "id": "survey", "weight": 1, "turns": 1, "result": { "effects": [
+        { "kind": "witness", "id": "ktt-ossuary-sweep-cue" }, { "kind": "withdraw", "id": "ktt-surveyed" }
+      ] } }
+    ] }
+  ],
+  "wandering": [
+    { "id": "shallow", "results": [{ "id": "ktt-mouse-sign", "weight": 1, "cue": { "id": "ktt-mouse-sign-cue", "text": "A mouse rustled." } }] }
+  ]
+}

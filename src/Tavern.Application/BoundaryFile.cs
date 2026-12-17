@@ -383,7 +383,8 @@ internal static class BoundaryFile
                 .Any(e => e.Kind == "embrace" && e.Id == id)) ||
             world.ClearedSkeletons.Any(id => !HasText(id) || !id.StartsWith("dungeon-remains-", StringComparison.Ordinal)) ||
             !site.Rooms.Any(r => r.Id == delve.EndRoom) || !ValidTurns(delve.Turns) || delve.NoiseChecks < 0 ||
-            delve.Fights.IsDefault || delve.Fights.Any(f => f == null || !HasText(f.Id) || f.Rounds is < 1 or > 15 || f.WoundsRemaining < 0) ||
+            delve.Fights.IsDefault || delve.Fights.Any(f => f == null || !HasText(f.Id) || f.Rounds is < 1 or > 15 ||
+                f.WoundsRemaining < 0 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
             delve.Embraces.IsDefault || delve.Embraces.Any(e => e == null || !HasText(e.Id) || !entry.Roster.Contains(e.Captive) ||
                 e.Helper != null && (!entry.Roster.Contains(e.Helper) || e.Helper == e.Captive) || e.HeldTurns is < 1 or > 3 ||
                 (e.SharedDamage != null) != (e.Helper != null) || e.SharedDamage is <= 0 || e.Set && e.HeldTurns != 3) ||
@@ -462,6 +463,7 @@ internal static class BoundaryFile
                         capture.Actor != heldGroup.Members[0]?.Id || capture.Subject != dungeonHeld.Task)) return false;
                 if (!trip.DungeonRemains.IsDefault && trip.DungeonRemains.Any(r => r == null ||
                     r.Kind is not ("relief" or "skeleton") || !entry.Roster.Contains(r.PersonId) ||
+                    r.VisibleGear.IsDefault || r.VisibleGear.Any(string.IsNullOrWhiteSpace) ||
                     !graph.Rooms.Any(room => room.Id == r.Room) ||
                     r.Id != "dungeon-remains-" + entry.DepartureTick.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-" + r.PersonId ||
                     r.Journal && trip.Journal?.Log.LastOrDefault()?.Actor != r.PersonId)) return false;

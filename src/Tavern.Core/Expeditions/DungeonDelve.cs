@@ -42,13 +42,13 @@ internal sealed partial class DungeonDelve
     private readonly HashSet<string> priorCues;
     private readonly HashSet<string> delveWandering = new(StringComparer.Ordinal);
     private readonly HashSet<string> localClaims = new(StringComparer.Ordinal);
-    private readonly HashSet<string> blocked = new(StringComparer.Ordinal);
-    private readonly HashSet<string> mapped;
-    private readonly HashSet<string> traversed = new(StringComparer.Ordinal);
+    private HashSet<string> blocked = new(StringComparer.Ordinal);
+    private HashSet<string> mapped;
+    private HashSet<string> traversed = new(StringComparer.Ordinal);
     private readonly HashSet<string> traversedDirections = new(StringComparer.Ordinal);
-    private readonly HashSet<string> witnessed = new(StringComparer.Ordinal);
+    private HashSet<string> witnessed = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> attempts = new(StringComparer.Ordinal);
-    private readonly HashSet<string> reportedRooms = new(StringComparer.Ordinal);
+    private HashSet<string> reportedRooms = new(StringComparer.Ordinal);
     private readonly ImmutableArray<DungeonTurn>.Builder turns = ImmutableArray.CreateBuilder<DungeonTurn>();
     private Expedition trip;
     private TravelGroup group;
@@ -168,7 +168,7 @@ internal sealed partial class DungeonDelve
         };
         if (group.Members.IsEmpty && trip.DungeonCaptivity != null) return null;
         if (room != site.Approach.To || Pace == 0)
-            return group with { Activity = Activity.Stranded, SurfaceExit = site.Approach.To };
+            return group with { Activity = Activity.Stranded, SurfaceExit = room };
         return group.Observe(tick, "ReturnedToEntrance", room, value: turns.Count) with
             { Activity = Activity.HomewardRoad, WatchesLeft = site.Approach.HomewardWatches, SurfaceExit = room };
     }
@@ -194,7 +194,7 @@ internal sealed partial class DungeonDelve
             {
                 var instruction = Briefing?.IndividualInstructions.FirstOrDefault(i => i.SubjectId == item.Id);
                 if (instruction?.Choice == BriefingInstructionChoice.LeaveInPlace) continue;
-                choices.Add(new("take:" + item.Id, 8, gold ? [new("GetTheGold", 8)] : []));
+                choices.Add(new("take:" + item.Id, 8, gold ? [new("GetTheGold", 5)] : []));
             }
             foreach (var evidence in EvidenceChoices()) choices.Add(evidence);
             foreach (var option in options)
@@ -209,7 +209,9 @@ internal sealed partial class DungeonDelve
                 int weight = 3;
                 if (edge == target) weight += 20;
                 if (pickups.Length > 0 && gold) continue;
-                choices.Add(new(edge.Id, weight, edge == rescueRoute ? [new("SearchExpedition", 8)] : []));
+                var preferences = edge == rescueRoute ? [new ActionContribution("SearchExpedition", 8)] :
+                    Preference(edge.From == room ? edge.Purpose : null);
+                choices.Add(new(edge.Id, weight, preferences));
             }
         }
         int band = LightBand(choices, objective?.Room);
@@ -259,5 +261,8 @@ internal sealed partial class DungeonDelve
     }
 
     private void Observe(string action, string subject, string report, string? actor = null, bool mapped = false, int? value = null) =>
-        group = group with { Log = group.Log.Add(new(tick, action, room, actor, mapped, subject, value) { DungeonText = report }) };
+        group = group with
+        {
+            Log = group.Log.Add(new(tick, action, walking ?? room, actor, mapped, subject, value) { DungeonText = report })
+        };
 }

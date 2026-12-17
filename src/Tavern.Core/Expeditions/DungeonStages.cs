@@ -84,7 +84,7 @@ internal sealed partial class DungeonDelve
     {
         if (check.Kind == "combat")
         {
-            bool won = Fight(site.Opponents.First(o => o.Id == check.Subject), check.Subject!);
+            bool won = Fight(site.Opponents.First(o => o.Id == check.Subject), check.Subject!, check.Noisy);
             return (won, 0);
         }
 
@@ -130,6 +130,13 @@ internal sealed partial class DungeonDelve
                 break;
             case "take": Take(effect.Id, spendTurn: false); break;
             case "consume": Consume(effect.Id); break;
+            case "consume-supply":
+                if (group.FindSupply(effect.Id) is { } supply)
+                {
+                    group = ExpeditionTravel.UseSupply(group, supply, tick, room);
+                    trip = trip with { UsedSupplies = trip.UsedSupplies.Add(supply) };
+                }
+                break;
             case "restore": Bind(effect.Id, allowLoose: false); break;
             case "bind": Bind(effect.Id, allowLoose: true); break;
             case "remove":
@@ -145,15 +152,19 @@ internal sealed partial class DungeonDelve
                 break;
             case "report": Observe("DungeonReport", effect.Id, effect.Value!); break;
             case "withdraw": goingHome = true; break;
+            case "noise-check": NoiseCheck(); break;
             case "avoid-passage": blocked.Add(effect.Id + ":" + room); break;
             case "damage":
                 if (group.Members.FirstOrDefault(m => m.Health.Mobile) is { } target && effect.Damage is { } damage)
                     Damage(target, RollDice(damage.Dice, damage.Faces), damage.DirectWounds, effect.Id, effect.Value!);
                 break;
             case "embrace": Embrace(effect.Id, effect.Value != "journal-hidden"); break;
-            case "leave-observer": LeaveObserver(effect.Id); break;
+            case "leave-observer": LeaveObserver(effect.Id, effect.Value == "station-in-view"); break;
             case "see-remains":
                 foreach (var remains in FindRemains(room, effect.Id)) IdentifyRelief(remains.Remains.Id);
+                break;
+            case "see-relief-gear":
+                foreach (var remains in FindRemains(room, effect.Id)) SeeReliefGear(remains.Remains);
                 break;
             case "take-found-journal":
                 foreach (var remains in FindRemains(room, effect.Id)) RecoverEvidenceJournal(remains.Remains.Id);

@@ -15,9 +15,9 @@ internal sealed partial class DungeonDelve
 
     private bool Fits(DungeonEdge edge) => edge.Access switch
     {
-        "no-casualty" => group.Members.All(m => m.Health.Mobile),
-        "small-load" => group.Members.All(m => m.Health.Mobile) && Pace >= 60,
-        "empty-pack" => group.Members.All(m => m.Health.Mobile && m.Loot.IsEmpty &&
+        "no-casualty" => MovingGroup.Members.All(m => m.Health.Mobile),
+        "small-load" => MovingGroup.Members.All(m => m.Health.Mobile && m.Supplies.All(id => !IsOversized(id))) && Pace >= 60,
+        "empty-pack" => MovingGroup.Members.All(m => m.Health.Mobile && m.Loot.IsEmpty &&
             m.Supplies.All(id => !IsOversized(id))),
         _ => true
     };
@@ -29,7 +29,7 @@ internal sealed partial class DungeonDelve
     private bool Passable(DungeonEdge edge, string from) => Fits(edge) && !blocked.Contains(edge.Id + ":" + from) &&
         (edge.From != from || edge.InwardFlag == null || flags.Contains(edge.InwardFlag));
 
-    private DungeonEdge? FindRoute(string goal) => Route(goal, room, Math.Max(30, Pace)).First;
+    private DungeonEdge? FindRoute(string goal) => Route(goal, room, Math.Max(30, Pace), LightRemaining == 0).First;
 
     private int LightBand(ImmutableArray<WeightedAction>.Builder choices, string? goal)
     {
@@ -92,7 +92,7 @@ internal sealed partial class DungeonDelve
 
     private static int DivideUp(int distance, int pace) => (distance + pace - 1) / pace;
 
-    private (DungeonEdge? First, int Turns) Route(string goal, string start, int pace)
+    private (DungeonEdge? First, int Turns) Route(string goal, string start, int pace, bool dark = false)
     {
         var queue = new PriorityQueue<(string Room, DungeonEdge? First), (int Turns, int Order)>();
         var distances = new Dictionary<string, int>(StringComparer.Ordinal) { [start] = 0 };
@@ -106,7 +106,7 @@ internal sealed partial class DungeonDelve
             {
                 if (!(mapped.Contains(edge.Id) || traversed.Contains(edge.Id)) ||
                     edge.FromRoom(at.Room) is not { } next || !Passable(edge, at.Room)) continue;
-                int speed = mapped.Contains(edge.Id) ? pace * 2 : pace;
+                int speed = MovementSpeed(edge, pace, dark);
                 int distance = cost.Turns + (edge.Feet + speed - 1) / speed;
                 if (distances.TryGetValue(next, out int known) && known <= distance) continue;
                 distances[next] = distance;
@@ -168,7 +168,7 @@ internal sealed partial class DungeonDelve
             BeforeTurn();
             int pace = Pace;
             if (pace == 0) break;
-            int speed = light == 0 ? pace / 2 : mapped.Contains(edge.Id) ? 2 * pace : pace;
+            int speed = MovementSpeed(edge, pace, light == 0);
             lit &= light > 0;
             left -= speed;
             walkingFeet = Math.Min(edge.Feet, walkingFeet + speed);
@@ -184,6 +184,9 @@ internal sealed partial class DungeonDelve
         Arrive(lit);
     }
 
+    private int MovementSpeed(DungeonEdge edge, int pace, bool dark) =>
+        (mapped.Contains(edge.Id) ? 2 * pace : pace) / (dark ? 2 : 1);
+
     private void BackOutOfPassage(DungeonEdge edge)
     {
         while (walkingFeet > 0 && Pace > 0)
@@ -191,7 +194,7 @@ internal sealed partial class DungeonDelve
             BeforeTurn();
             int pace = Pace;
             if (pace == 0) break;
-            int speed = light == 0 ? pace / 2 : mapped.Contains(edge.Id) ? 2 * pace : pace;
+            int speed = MovementSpeed(edge, pace, light == 0);
             walkingFeet = Math.Max(0, walkingFeet - speed);
             EndTurn("backtrack", edge.Id, walkingProfile, pace);
         }
@@ -212,7 +215,7 @@ internal sealed partial class DungeonDelve
         foreach (var trigger in site.Triggers.Where(t => t.Location == arrived))
         {
             if (room != arrived || group.Members.IsEmpty) break;
-            if (!trigger.RequiresLight || light > 0) Witness(trigger.Cue);
+            if ((!trigger.RequiresLight || light > 0) && Meets(trigger.Requires)) Witness(trigger.Cue);
             if (trigger.Activation == "entry" && CanTrigger(trigger)) Trigger(trigger);
         }
         foreach (var pickup in site.Pickups.Where(p => Available(p.Id, room) && light > 0))
@@ -267,12 +270,30 @@ internal sealed partial class DungeonDelve
         string result = Decide("DungeonWandering:" + profile,
             entries.Select(w => new WeightedAction(w.Id, w.Weight, [])).ToImmutableArray());
         var encounter = entries.First(w => w.Id == result);
-        if (encounter.Once && !delveWandering.Add(encounter.Id)) return;
+        var approach = encounter.NeedsApproach ? WanderApproach() : null;
+        if (encounter.NeedsApproach && approach == null || encounter.Once && !delveWandering.Add(encounter.Id))
+        {
+            if (encounter.Fallback != null)
+                Witness(entries.First(w => w.Id == encounter.Fallback).Cue, repeat: true);
+            return;
+        }
         Witness(encounter.Cue, repeat: !encounter.Once);
         if (encounter.Stage == null || resolvingWander) return;
         resolvingWander = true;
+        wanderApproach = approach?.Id;
         ResolveStages(encounter.Stage);
+        wanderApproach = null;
         resolvingWander = false;
+    }
+
+    private DungeonEdge? WanderApproach()
+    {
+        if (walking != null) return site.Edges.First(e => e.Id == walking);
+        return site.Edges.Where(e => e.FromRoom(e.From) == room && OpenFrom(e, e.From) ||
+            e.FromRoom(e.To) == room && OpenFrom(e, e.To)).MinBy(e => e.Id, StringComparer.Ordinal);
+
+        bool OpenFrom(DungeonEdge edge, string from) => !blocked.Contains(edge.Id + ":" + from) &&
+            (from != edge.From || edge.InwardFlag == null || flags.Contains(edge.InwardFlag));
     }
 
 }

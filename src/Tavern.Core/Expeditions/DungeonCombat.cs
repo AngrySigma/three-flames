@@ -6,7 +6,10 @@ using Tavern.Core.Town;
 
 namespace Tavern.Core.Expeditions;
 
-public sealed record DungeonFight(string Id, int Rounds, bool Won, bool Wandering, int WoundsRemaining);
+public sealed record DungeonFight(string Id, int Rounds, bool Won, bool Wandering, int WoundsRemaining)
+{
+    public string? Approach { get; init; }
+}
 public sealed record DungeonEmbrace(string Id, string Captive, string? Helper, int HeldTurns, int? SharedDamage,
     int ReliefWounds, int CaptiveWounds, bool Set);
 
@@ -17,6 +20,7 @@ internal sealed partial class DungeonDelve
     private readonly HashSet<string> brokenReliefs;
     private int fightNumber;
     private int noiseChecks;
+    private string? wanderApproach;
 
     private int RollDice(int count, int faces)
     {
@@ -53,7 +57,7 @@ internal sealed partial class DungeonDelve
         return target.ShieldReadied || person.Role != FormationRole.MagicUser ? 1 : 0;
     }
 
-    private bool Fight(DungeonOpponent enemy, string identity)
+    private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true)
     {
         var participants = group.Members.Select(m => m.Id).ToImmutableArray();
         int remaining = enemy.Wounds + enemy.Stamina;
@@ -85,7 +89,8 @@ internal sealed partial class DungeonDelve
         }
 
         won &= Pace > 0;
-        fights.Add(new(identity, Math.Min(15, round), won, resolvingWander, Math.Max(0, remaining)));
+        fights.Add(new(identity, Math.Min(15, round), won, resolvingWander, Math.Max(0, remaining))
+            { Approach = wanderApproach });
         if (won)
         {
             Observe("DungeonReport", enemy.Id, "We overcame " + enemy.Name + ".");
@@ -99,13 +104,15 @@ internal sealed partial class DungeonDelve
             walkingInterrupted = true;
         }
 
-        if (!resolvingWander && Pace > 0)
-        {
-            string? profile = site.Rooms.First(r => r.Id == room).Wandering;
-            noiseChecks++;
-            Wander(profile);
-        }
+        if (noisy) NoiseCheck();
         return won;
+    }
+
+    private void NoiseCheck()
+    {
+        if (resolvingWander || Pace == 0) return;
+        noiseChecks++;
+        Wander(site.Rooms.First(r => r.Id == room).Wandering);
     }
 
     private void Embrace(string id, bool journalAccessible)
@@ -115,25 +122,29 @@ internal sealed partial class DungeonDelve
             (!trip.DungeonRemains.IsDefault && trip.DungeonRemains.Any(r => r.Kind == "relief" && r.Room == reliefLocation)) ||
             group.Members.FirstOrDefault(m => m.Health.Mobile) is not { } target ||
             dice.Roll(20) + 2 < 10 + Defence(target)) return;
-        var companion = group.Members.FirstOrDefault(m => m != target && m.Health.Mobile &&
-            town.Progress(m.Id).Person.Role != FormationRole.Support);
+        string captive = target.Id;
         int relief = 6;
         Observe("DungeonReport", id, "The stone arm caught {actor}.", target.Id);
         for (int held = 1; held <= 3; held++)
         {
-            if (!group.Members.Contains(target)) return;
+            if (group.Members.FirstOrDefault(m => m.Id == captive) is not { } current) return;
+            target = current;
+            var companion = group.Members.FirstOrDefault(m => m.Id != captive && m.Health.Mobile &&
+                town.Progress(m.Id).Person.Role != FormationRole.Support);
             var options = ImmutableArray.CreateBuilder<Tavern.Core.Simulation.WeightedAction>();
-            options.Add(new("wrestle", 6, []));
-            if (companion != null && group.Members.Contains(companion))
+            options.Add(target.Health.Mobile ? new("wrestle", 6, []) : new("held", 1, []));
+            if (companion != null)
                 options.Add(new("rescue-blow", 3, held == 3 ? [new("LastHeldTurn", 4)] : []));
             string choice = Decide("DungeonEmbrace:" + id, options.ToImmutable());
             BeforeTurn(emergency: true);
             EndTurn("embrace-" + choice, room, site.Rooms.First(r => r.Id == room).Wandering);
-            if (!group.Members.Contains(target)) return;
+            if (group.Members.FirstOrDefault(m => m.Id == captive) is not { } stillHeld) return;
+            target = stillHeld;
 
-            if (choice == "rescue-blow" && companion != null)
+            if (choice == "rescue-blow" && companion != null &&
+                group.Members.FirstOrDefault(m => m.Id == companion.Id && m.Health.Mobile) is { } helper)
             {
-                int damage = dice.Roll(QuarryWolfCombat.WeaponDamageDie(companion, town.Progress(companion.Id).Person));
+                int damage = dice.Roll(QuarryWolfCombat.WeaponDamageDie(helper, town.Progress(helper.Id).Person));
                 relief -= damage;
                 brokenReliefs.Add(id);
                 int wounds = TakeDamage(target.Health, damage, false).Wounds;
@@ -143,7 +154,7 @@ internal sealed partial class DungeonDelve
                 return;
             }
             int chance = Math.Max(0, 2 + town.Progress(target.Id).Person.StrengthModifier);
-            if (SkillPass(dice.Roll(6), chance))
+            if (choice == "wrestle" && target.Health.Mobile && SkillPass(dice.Roll(6), chance))
             {
                 Observe("DungeonReport", id, "{actor} slipped out of the stone arm.", target.Id);
                 embraces.Add(new(id, target.Id, null, held, null, relief, target.Health.Wounds, false));

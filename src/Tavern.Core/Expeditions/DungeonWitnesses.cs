@@ -11,7 +11,10 @@ public sealed record DungeonCaptivity(string Room, string Task, int CaptureTick,
 {
     public bool Journal { get; init; } = true;
 }
-public sealed record DungeonRemains(string Id, string Kind, string Room, string PersonId, bool Journal);
+public sealed record DungeonRemains(string Id, string Kind, string Room, string PersonId, bool Journal)
+{
+    public ImmutableArray<string> VisibleGear { get; init; } = [];
+}
 public sealed record DungeonBranchDelve(string PersonId, ImmutableArray<DungeonTurn> Turns, string EndRoom);
 
 internal delegate void ReleaseDungeonCaptive(int departure, TravelGroup returning);
@@ -40,7 +43,9 @@ internal static class DungeonAbsence
 internal sealed partial class DungeonDelve
 {
     private sealed record ReleasedGuest(int Departure, DungeonCaptivity Captivity, string Rescuer);
-    private sealed record Observer(string Room, TravelGroup Group, bool Lit);
+    private sealed record Observer(string Room, TravelGroup Group, bool CanSeeStation, int ActiveTurns,
+        HashSet<string> Mapped, HashSet<string> Traversed, HashSet<string> Blocked,
+        HashSet<string> Witnessed, HashSet<string> ReportedRooms);
 
     private readonly HashSet<string> clearedSkeletons;
     private readonly HashSet<string> identified = new(StringComparer.Ordinal);
@@ -67,21 +72,24 @@ internal sealed partial class DungeonDelve
         return null;
     }
 
-    private void LeaveObserver(string at)
+    private void LeaveObserver(string at, bool canSeeStation)
     {
         if (observer != null || room != at || group.Members.Count(m => m.Health.Mobile) < 2) return;
         var member = group.Members.LastOrDefault(m => m.Health.Mobile && (lightSource == null || !m.Supplies.Contains(lightSource)));
         if (member == null) return;
-        observer = new(at, group with { Members = [member] }, light > 0);
+        observer = new(at, group with { Members = [member] }, canSeeStation || at == site.Supper?.Hatch, activeTurns,
+            Snapshot(mapped), Snapshot(traversed), Snapshot(blocked), Snapshot(witnessed), Snapshot(reportedRooms));
         group = group with { Members = group.Members.Remove(member) };
     }
+
+    private static HashSet<string> Snapshot(HashSet<string> facts) => new(facts, StringComparer.Ordinal);
 
     private void Capture(string task, string? clueId)
     {
         if (site.Supper is not { } supper || room != supper.Hall || trip.DungeonCaptivity != null ||
             group.Members.FirstOrDefault(m => m.Health.Mobile) is not { } captive) return;
         var held = group.Observe(tick, "Captured", room, captive.Id, subject: task)
-            with { Activity = Activity.Stranded, WatchesLeft = 0, Members = [captive] };
+            with { Activity = Activity.Stranded, WatchesLeft = 0, Members = [captive], SurfaceExit = room };
         trip = trip with { DungeonCaptivity = new(room, task, tick, (long)tick + 8, held) { Journal = trip.Journal == null } };
         group = group with { Members = group.Members.Remove(captive) };
 
@@ -92,10 +100,10 @@ internal sealed partial class DungeonDelve
                 captive.Id, value: trip.Entry.DepartureTick);
         }
 
-        if (observer is { Lit: true } watcher && watcher.Room == supper.Hatch)
+        if (light > 0 && observer is { CanSeeStation: true } watcher)
         {
             var log = watcher.Group.Log;
-            if (clueId != null)
+            if (clueId != null && watcher.Witnessed.Add(clueId))
             {
                 var clue = FindCue(clueId);
                 log = log.Add(new(tick, "DungeonCue", watcher.Room, Subject: clue.Id) { DungeonText = clue.Text });
@@ -155,11 +163,14 @@ internal sealed partial class DungeonDelve
         string? primaryLight = lightSource;
         int remaining = light;
         int primaryActive = activeTurns;
+        var primaryKnowledge = (mapped, traversed, blocked, witnessed, reportedRooms);
         group = branch.Group;
         room = branch.Room;
         lightSource = group.FindSupply("lantern");
-        light = lightSource == null ? 0 : lightSource == primaryLight ? remaining : 24;
-        activeTurns = 0;
+        light = lightSource == null ? 0 : 24;
+        activeTurns = branch.ActiveTurns;
+        (mapped, traversed, blocked, witnessed, reportedRooms) =
+            (branch.Mapped, branch.Traversed, branch.Blocked, branch.Witnessed, branch.ReportedRooms);
         goingHome = true;
         while (turns.Count - primaryTurns < 100 && room != site.Approach.To && Pace > 0 &&
             FindRoute(site.Approach.To) is { } home && TryMoveHome(home)) { }
@@ -171,7 +182,7 @@ internal sealed partial class DungeonDelve
             Fugitive = room == site.Approach.To && Pace > 0
                 ? group.Observe(tick, "ReturnedToEntrance", room, value: branches[^1].Turns.Length) with
                     { Activity = Activity.HomewardRoad, WatchesLeft = site.Approach.HomewardWatches, SurfaceExit = room }
-                : group with { Activity = Activity.Stranded, SurfaceExit = site.Approach.To }
+                : group with { Activity = Activity.Stranded, SurfaceExit = room }
         };
         group = primaryGroup;
         released = primaryGuest;
@@ -179,6 +190,7 @@ internal sealed partial class DungeonDelve
         lightSource = primaryLight;
         light = remaining;
         activeTurns = primaryActive;
+        (mapped, traversed, blocked, witnessed, reportedRooms) = primaryKnowledge;
     }
 
     private IEnumerable<(Expedition Original, DungeonRemains Remains)> FindRemains(string location, string? kind = null) =>
@@ -190,7 +202,8 @@ internal sealed partial class DungeonDelve
     {
         journal &= trip.Journal == null;
         var record = new DungeonRemains(DungeonAbsence.RemainsId(trip.Entry.DepartureTick, target.Id),
-            "relief", location, target.Id, journal);
+            "relief", location, target.Id, journal)
+            { VisibleGear = target.Supplies.Where(s => s != lightSource).ToImmutableArray() };
         var bearerLog = group.Log.Add(new(tick, "Captured", location, target.Id, Subject: "relief"));
         trip = trip with
         {
@@ -229,6 +242,12 @@ internal sealed partial class DungeonDelve
                 tryRecover(LostJournal.ItemId(original.Entry.DepartureTick), claim: false))
                 yield return new("journal:" + remains.Id, 8, []);
         }
+    }
+
+    private void SeeReliefGear(DungeonRemains remains)
+    {
+        if (light == 0 || remains.VisibleGear.IsEmpty) return;
+        ObserveOnce("DungeonReport", remains.Id + "-gear", "We saw some expedition equipment outside the stone.");
     }
 
     private void IdentifyRelief(string id)
