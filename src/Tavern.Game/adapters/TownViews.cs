@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using Godot;
 using Tavern.Application;
@@ -93,6 +94,8 @@ public partial class TownScreen
                 CloseInspection();
             }), emphasized: true);
         if (choice.Id == Rathaus.SiteId) DrawRathausPetitions(details, visiting: false);
+        if (MarketSeller(choice) is { } seller) DrawSellerCatalogue(details, seller, visiting: false);
+        else if (choice.Id == "market") DrawMarketCatalogue(details);
     }
 
     private void DrawCityVisit(VBoxContainer menu, CitySite site)
@@ -116,9 +119,21 @@ public partial class TownScreen
         if (site.Id == "smithy")
             ButtonFor(menu, "Talk", () => OpenDialogue(SmithyPreview));
 
-        string? service = SiteArtwork.GetValueOrDefault(site.Id)?.Service;
+        var seller = MarketSeller(site);
+        string? service = SiteArtwork.GetValueOrDefault(site.Id)?.Service ?? (seller == null ? null : "Browse offers");
         if (service != null)
-            ButtonFor(menu, service, () => Change(() => siteBusiness = true), siteBusiness);
+            ButtonFor(menu, service, () => Change(() =>
+            {
+                siteBusiness = true;
+                marketOrdersOpen = false;
+            }), siteBusiness && !marketOrdersOpen);
+        if (seller != null && MarketOrders(seller).Any())
+            ButtonFor(menu, "Outstanding orders", () => Change(() =>
+            {
+                siteBusiness = true;
+                marketOrdersOpen = true;
+                selectedMarketItem = null;
+            }), marketOrdersOpen);
         Gap(menu);
         ButtonFor(menu, "Finish visit", async () =>
             await Submit(new FinishTownVisit(view.Time.Tick), () => Navigate(Place.City)), emphasized: true);
@@ -126,14 +141,38 @@ public partial class TownScreen
 
         var details = Flow(right);
         Heading(details, site.Name);
-        if (site.Id == "market" && !view.MarketSupplies.IsEmpty)
+        if (seller != null)
         {
-            foreach (var offer in view.MarketSupplies)
-                Note(details, $"{offer.Item.Name} · {offer.PriceKreuzer} kr");
-            Gap(details);
-            Note(details, "These supplies can be bought during expedition preparation.");
+            if (marketOrdersOpen) DrawMarketOrders(details, seller);
+            else DrawSellerCatalogue(details, seller, visiting: true);
         }
+        else if (site.Id == "market") DrawMarketCatalogue(details);
         else if (service != null) Note(details, "Orders and bookings are unavailable.");
+    }
+
+    private void DrawMarketCatalogue(Control details)
+    {
+        if (view.MarketSupplies.IsEmpty)
+        {
+            Note(details, "There are no supplies for sale.");
+            return;
+        }
+        Gap(details);
+        Note(details, $"Available funds · {view.TreasuryKreuzer} kr");
+        Note(details, "Buy and pack supplies during expedition preparation.");
+        Gap(details);
+        var stock = view.StockQuantities.ToDictionary(supply => supply.SupplyId, supply => supply.Quantity);
+        DrawSupplySearch(details, marketSearch, text => marketSearch = text, (rows, query) =>
+        {
+            var matching = view.MarketSupplies.Where(offer => MatchesSupply(offer.Item, query)).ToArray();
+            if (matching.Length == 0) Note(rows, "No supplies match your search.");
+            foreach (var offer in matching)
+            {
+                RowTitle(rows, offer.Item.Name);
+                Note(rows, SupplyAvailability(offer, stock.GetValueOrDefault(offer.SupplyId)));
+                Gap(rows, 5);
+            }
+        });
     }
 
     private void DrawRathausVisit(Control menu, CitySite site)
@@ -253,6 +292,8 @@ public partial class TownScreen
         Gap(menu);
         ButtonFor(menu, "Search for applicants · 1 watch", async () =>
             await Submit(new StartRecruitment(view.Time.Tick), CloseInspection));
+        if (!view.StandingApplicants.IsEmpty)
+            ButtonFor(menu, "Hire retainers", () => ChooseRoom(Room.Retainers), room == Room.Retainers);
         ButtonFor(menu, "Prepare expedition · 1 watch", async () => await OpenDraft(), emphasized: true);
         ButtonFor(menu, "Pass watch", async () => await Submit(new Pass(view.Time.Tick)));
         Gap(menu);
@@ -281,35 +322,68 @@ public partial class TownScreen
             case Room.Library:
                 DrawLibrary();
                 break;
+            case Room.Retainers:
+                DrawApplicants(view.StandingApplicants, standing: true);
+                break;
         }
     }
 
     private void DrawRecruitment(VBoxContainer menu)
     {
         ButtonFor(menu, "Finish recruitment", async () =>
-            await Submit(new FinishRecruitment(view.Time.Tick), () => room = Room.Rooms), emphasized: true);
-        var applicants = Flow(right);
-        Heading(applicants, "Applicants");
-        if (view.Applicants.IsEmpty) Note(applicants, "Everyone in this search has been hired.");
+            await Submit(new FinishRecruitment(view.Time.Tick), () =>
+            {
+                examinedPerson = null;
+                room = Room.Rooms;
+            }), emphasized: true);
+        DrawApplicants(view.Applicants);
+    }
 
-        foreach (var applicant in view.Applicants)
+    private void DrawApplicants(ImmutableArray<ApplicantView> listings, bool standing = false)
+    {
+        var applicants = Flow(right);
+        Heading(applicants, standing ? "Mercenary retainers" : "Applicants");
+        if (listings.IsEmpty) Note(applicants, "Everyone in this search has been hired.");
+
+        if (examinedPerson != null)
+        {
+            var selected = listings.FirstOrDefault(applicant => applicant.Person.Id == examinedPerson.Id);
+            if (selected == null) CloseInspection();
+            else DrawCharacter(selected.Person, applicant: selected);
+        }
+
+        foreach (var applicant in listings)
         {
             string name = DisplayName(applicant.Person);
+            bool selected = examinedPerson?.Id == applicant.Person.Id;
             var card = Column(4);
             applicants.AddChild(card);
-            var title = new HBoxContainer();
-            title.AddThemeConstantOverride("separation", 6);
-            card.AddChild(title);
-            if (PortraitHead(applicant.Person) is { } head)
+            var title = ButtonFor(card, $"{name} · {HireRole(applicant.Person)}", () => Change(() =>
             {
-                var icon = DisplayTexture(head);
-                icon.CustomMinimumSize = new Vector2(22, 22);
-                title.AddChild(icon);
-            }
-            var titleText = Text($"{name} · {applicant.Person.Class}", 20, Cream, true);
-            titleText.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            title.AddChild(titleText);
+                if (!selected) offerEmployer = null;
+                examinedPerson = applicant.Person;
+            }), selected);
+            title.CustomMinimumSize = new Vector2(0, 30);
+            title.TooltipText = $"Inspect {name}";
+            SetPortraitIcon(title, applicant.Person);
             Note(card, OfferPay(applicant.StandardOffer));
+            if (standing && !selected) continue;
+
+            if (standing)
+            {
+                var employers = view.Roster.Where(hire => hire.Status == Whereabouts.InTown &&
+                    hire.RetainerAllowance > view.Roster.Count(retainer =>
+                        retainer.EmployerId == hire.Person.Id && retainer.Status != Whereabouts.ConfirmedDead)).ToArray();
+                if (employers.Length == 0) Note(card, "A hire needs an adventurer in town with a free retainer place.");
+                else
+                {
+                    Note(card, "Choose an employer");
+                    foreach (var employer in employers)
+                        ButtonFor(card, DisplayName(employer.Person), () => Change(() => offerEmployer = employer.Person.Id),
+                            offerEmployer == employer.Person.Id);
+                }
+            }
+
             var actions = new HBoxContainer();
             actions.AddThemeConstantOverride("separation", 6);
             card.AddChild(actions);
@@ -319,11 +393,15 @@ public partial class TownScreen
                     (OfferTerms.Improved, ImprovedOfferLabel(applicant), applicant.ImprovedOffer)
                 })
             {
-                var button = ButtonFor(actions, caption, async () =>
-                    await Submit(new Offer(view.Time.Tick, applicant.Person.Id, terms)));
+                var offer = new Offer(view.Time.Tick, applicant.Person.Id, terms)
+                {
+                    EmployerId = standing ? offerEmployer : null
+                };
+                string? blocked = standing ? session.Validate(offer) : null;
+                var button = ButtonFor(actions, caption, async () => await Submit(offer), disabled: blocked != null);
                 button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
                 string refused = applicant.LastRefusedTerms == terms ? " · Refused" : "";
-                button.TooltipText = $"{name} · {OfferPay(quote)}{refused}";
+                button.TooltipText = $"{name} · {OfferPay(quote)}{refused}" + (blocked == null ? "" : $" · {blocked}");
             }
         }
     }
@@ -364,10 +442,20 @@ public partial class TownScreen
     {
         var stock = Flow(right);
         Heading(stock, "Tavern armory");
-        if (view.Stock.IsEmpty && view.CommonProperty.IsEmpty) Note(stock, "The tavern has no supplies in storage.");
+        if (view.Stock.IsEmpty && view.CommonProperty.IsEmpty && view.MarketInventory.IsEmpty)
+            Note(stock, "The tavern has no supplies in storage.");
         foreach (var item in view.Stock)
             StoreButton(stock, new(item.Id, item.Name, "Tavern stores", $"Load · {Words(item.Load)}",
                 item.MeleeWeapon == MeleeWeapon.None ? null : $"Melee weapon · {Words(item.MeleeWeapon)}"));
+        var otherMarketUnits = view.MarketInventory.Where(unit => !unit.CanPack || !unit.AvailableInTown).ToArray();
+        if (otherMarketUnits.Length > 0)
+        {
+            Gap(stock);
+            RowTitle(stock, "Other purchases");
+            foreach (var unit in otherMarketUnits)
+                StoreButton(stock, new(unit.ItemId, unit.Item.Name, "Market inventory",
+                    unit.AvailableInTown ? "Town asset" : "Away with expedition"));
+        }
         if (!view.CommonProperty.IsEmpty)
         {
             Gap(stock);

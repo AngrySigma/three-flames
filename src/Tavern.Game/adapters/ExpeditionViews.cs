@@ -13,6 +13,7 @@ public partial class TownScreen
     private enum SupplySection { Light, Food, Tools, Miscellaneous }
 
     private readonly HashSet<SupplySection> collapsedSupplySections = [];
+    private string draftSupplySearch = "";
 
     private void DrawPreparation(VBoxContainer menu)
     {
@@ -63,10 +64,10 @@ public partial class TownScreen
         var sheet = Sheet("Choose the party", close: false);
         var available = view.Roster.Where(hire => hire.Status == Whereabouts.InTown && hire.Condition is { Mobile: true })
             .ToArray();
-        var leaders = available.Where(hire => hire.Person.Role != FormationRole.Support).ToArray();
+        var leaders = available.Where(hire => !Retainers.IsRetainer(hire.Person)).ToArray();
         if (leaders.Length == 0) Note(sheet, "No adventurers are ready to depart.", true);
         int selectedLeaders = SelectedAdventurers().Count();
-        var retainers = available.Where(hire => hire.Person.Role == FormationRole.Support).ToArray();
+        var retainers = available.Where(hire => Retainers.IsRetainer(hire.Person)).ToArray();
 
         foreach (var leader in leaders)
         {
@@ -95,8 +96,9 @@ public partial class TownScreen
     private void DraftRetainer(Control sheet, Adventurer person, bool canSelect)
     {
         bool selected = draftMembers.Contains(person.Id);
-        ButtonFor(sheet, $"{(selected ? "✓  " : "+  ")}{DisplayName(person)}",
+        var choice = ButtonFor(sheet, $"{(selected ? "✓  " : "+  ")}{DisplayName(person)}",
             () => ToggleMember(person), selected, paper: true, disabled: !selected && !canSelect);
+        SetPortraitIcon(choice, person, forExpedition: true);
     }
 
     private void DrawDraftSupplies()
@@ -109,28 +111,80 @@ public partial class TownScreen
         }
 
         var marketIds = view.MarketSupplies.Select(offer => offer.SupplyId).ToHashSet();
-        var exactStock = view.Stock.Where(item => !marketIds.Contains(item.SupplyId)).ToLookup(item => SectionFor(item.SupplyId));
-        var offers = view.MarketSupplies.ToLookup(offer => SectionFor(offer.SupplyId));
+        var exactStock = view.Stock.Where(item => !marketIds.Contains(item.SupplyId)).ToArray();
         var stock = view.StockQuantities.ToDictionary(supply => supply.SupplyId, supply => supply.Quantity);
         if (!view.MarketSupplies.IsEmpty)
-            Note(sheet, "Pack from storage first. Buy the rest on departure.", true);
-
-        foreach (var section in Enum.GetValues<SupplySection>())
         {
-            if (!offers.Contains(section) && !exactStock.Contains(section)) continue;
-            bool collapsed = collapsedSupplySections.Contains(section);
-            var toggle = ButtonFor(sheet, $"{(collapsed ? "▸" : "▾")}  {Words(section)}", () => Change(() =>
-            {
-                if (!collapsedSupplySections.Remove(section)) collapsedSupplySections.Add(section);
-            }), paper: true);
-            toggle.TooltipText = $"Toggle {Words(section)} supplies";
-            if (collapsed) continue;
-
-            var rows = Indented(sheet);
-            foreach (var offer in offers[section]) SupplyQuantityRow(rows, offer, stock.GetValueOrDefault(offer.SupplyId));
-            foreach (var item in exactStock[section]) SupplyButton(rows, item);
+            Note(sheet, "Pack from storage first. Buy the rest on departure.", true);
+            Note(sheet, $"Available funds · {view.TreasuryKreuzer} kr", true);
         }
+
+        DrawSupplySearch(sheet, draftSupplySearch, text => draftSupplySearch = text, (rows, query) =>
+        {
+            var offers = view.MarketSupplies.Where(offer => MatchesSupply(offer.Item, query))
+                .ToLookup(offer => SectionFor(offer.SupplyId));
+            var items = exactStock.Where(item => MatchesSupply(item, query)).ToLookup(item => SectionFor(item.SupplyId));
+            if (offers.Count == 0 && items.Count == 0) Note(rows, "No supplies match your search.", true);
+
+            foreach (var section in Enum.GetValues<SupplySection>())
+            {
+                if (!offers.Contains(section) && !items.Contains(section)) continue;
+                if (query.Length > 0) RowTitle(rows, Words(section), true);
+                else
+                {
+                    bool collapsed = collapsedSupplySections.Contains(section);
+                    var toggle = ButtonFor(rows, $"{(collapsed ? "▸" : "▾")}  {Words(section)}", () => Change(() =>
+                    {
+                        if (!collapsedSupplySections.Remove(section)) collapsedSupplySections.Add(section);
+                    }), paper: true);
+                    toggle.TooltipText = $"Toggle {Words(section)} supplies";
+                    if (collapsed) continue;
+                }
+
+                var matching = Indented(rows);
+                foreach (var offer in offers[section])
+                    SupplyQuantityRow(matching, offer, stock.GetValueOrDefault(offer.SupplyId));
+                foreach (var item in items[section]) SupplyButton(matching, item);
+            }
+        }, paper: true);
     }
+
+    private void DrawSupplySearch(Control panel, string current, Action<string> remember,
+        Action<VBoxContainer, string> draw, bool paper = false)
+    {
+        var field = new LineEdit
+        {
+            Text = current,
+            PlaceholderText = "Find supplies",
+            ClearButtonEnabled = true,
+            CustomMinimumSize = new Vector2(0, 38)
+        };
+        field.AddThemeFontOverride("font", fonts.Body);
+        field.AddThemeFontSizeOverride("font_size", 18);
+        field.AddThemeColorOverride("font_color", paper ? Ink : Cream);
+        field.AddThemeColorOverride("font_placeholder_color", paper ? SoftInk : Muted);
+        field.AddThemeColorOverride("caret_color", paper ? Ink : Cream);
+        field.AddThemeStyleboxOverride("normal",
+            Frame(paper ? new Color("#e8d0a6") : new Color("#523728"), paper ? new Color("#b89362") : Brass, 1, 3));
+        field.AddThemeStyleboxOverride("focus", Frame(Colors.Transparent, Gold, 2, 3));
+        panel.AddChild(field);
+        var rows = Column(8);
+        panel.AddChild(rows);
+        field.TextChanged += text =>
+        {
+            remember(text);
+            Clear(rows);
+            draw(rows, text.Trim());
+        };
+        draw(rows, current.Trim());
+    }
+
+    private static bool MatchesSupply(Item item, string query) =>
+        item.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+        item.SupplyId.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+    private static string SupplyAvailability(MarketOffer offer, int owned) =>
+        $"{offer.PriceKreuzer} kr each · {owned} in storage · Can buy {offer.AffordableQuantity}";
 
     private static SupplySection SectionFor(string id) => id switch
     {
@@ -159,28 +213,31 @@ public partial class TownScreen
         var details = Column(2);
         row.AddChild(details);
         RowTitle(details, offer.Item.Name, true);
-        Note(details, $"{offer.PriceKreuzer} kr each · {owned} in storage · Can buy {offer.AffordableQuantity}", true);
+        Note(details, SupplyAvailability(offer, owned), true);
 
-        var remove = ButtonFor(row, "−", () => Change(() =>
+        var remove = QuantityButton(row, "−", () => Change(() =>
         {
             if (quantity == 1) draftQuantities.Remove(offer.SupplyId);
             else draftQuantities[offer.SupplyId] = quantity - 1;
-        }), paper: true, disabled: quantity == 0);
+        }), quantity == 0);
         remove.TooltipText = $"Pack one less {offer.Item.Name}";
         var amount = Text(quantity.ToString(), 20, Ink, true, HorizontalAlignment.Center);
         amount.CustomMinimumSize = new Vector2(32, 0);
         row.AddChild(amount);
-        var add = ButtonFor(row, "+", () => Change(() => draftQuantities[offer.SupplyId] = quantity + 1),
-            paper: true, disabled: quantity == int.MaxValue || quantity >= (long)owned + offer.AffordableQuantity);
+        var add = QuantityButton(row, "+", () => Change(() => draftQuantities[offer.SupplyId] = quantity + 1),
+            quantity == int.MaxValue || quantity >= (long)owned + offer.AffordableQuantity);
         add.TooltipText = $"Pack one more {offer.Item.Name}";
-        foreach (var button in new[] { remove, add })
-        {
-            button.Alignment = HorizontalAlignment.Center;
-            button.ClipText = false;
-            button.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
-            button.CustomMinimumSize = new Vector2(42, 39);
-            button.AddThemeFontSizeOverride("font_size", 23);
-        }
+    }
+
+    private Button QuantityButton(Control panel, string caption, Action change, bool disabled)
+    {
+        var button = ButtonFor(panel, caption, change, paper: true, disabled: disabled);
+        button.Alignment = HorizontalAlignment.Center;
+        button.ClipText = false;
+        button.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+        button.CustomMinimumSize = new Vector2(42, 39);
+        button.AddThemeFontSizeOverride("font_size", 23);
+        return button;
     }
 
     private void DrawDraftOrders()
@@ -247,7 +304,7 @@ public partial class TownScreen
                 var carrier = party.Formation.First(candidate => candidate.Member.Id == id);
                 string carried = carrier.Supplies.IsEmpty ? "" :
                     $" · {SupplyList(PlaytestEconomy.CountSupplies(carrier.Supplies.Select(item => item.Id)))}";
-                Note(retainersList, $"{DisplayName(carrier.Member)}{carried}");
+                Note(retainersList, $"{DisplayName(carrier.Member)} · {HireRole(carrier.Member)}{carried}");
             }
         }
     }
@@ -265,8 +322,10 @@ public partial class TownScreen
     private string SupplyList(IEnumerable<SupplyQuantity> supplies) => string.Join(" · ",
         supplies.Select(supply => $"{supply.Quantity} × {SupplyName(supply.SupplyId)}"));
 
-    private string SupplyName(string id) => view.Stock.FirstOrDefault(item => item.Id == id)?.Name ??
-        PlaytestEconomy.FindSupply(id)?.Name ?? Words(id);
+    private string SupplyName(string id) => view.Stock.FirstOrDefault(item => item.SupplyId == id)?.Name ??
+        PlaytestEconomy.FindSupply(id)?.Name ??
+        view.EquipmentSellers.SelectMany(seller => seller.Offers)
+            .FirstOrDefault(quote => quote.Equipment.Id == id)?.Equipment.Name ?? Words(id);
 
     private void DrawSupplyTotals(Control panel, IReadOnlyCollection<SupplyQuantity> packed,
         IReadOnlyCollection<SupplyPurchase> purchases, bool receipt = false)

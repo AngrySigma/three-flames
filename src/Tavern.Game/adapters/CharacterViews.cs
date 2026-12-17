@@ -24,7 +24,7 @@ public partial class TownScreen
             var members = living.Where(hire => hire.Status == status).ToArray();
             if (members.Length == 0) continue;
             RosterSection(roster, title);
-            foreach (var group in members.Where(hire => hire.Person.Role != FormationRole.Support)
+            foreach (var group in members.Where(hire => !Retainers.IsRetainer(hire.Person))
                 .GroupBy(hire => hire.Person.Class).OrderBy(group => group.Key))
             {
                 RowTitle(roster, group.Key == "Magic-User" ? "Magic-users" : group.Key + "s");
@@ -39,7 +39,7 @@ public partial class TownScreen
                 }
             }
 
-            var separateRetainers = members.Where(hire => hire.Person.Role == FormationRole.Support &&
+            var separateRetainers = members.Where(hire => Retainers.IsRetainer(hire.Person) &&
                 !members.Any(member => member.Person.Id == hire.EmployerId)).ToArray();
             if (separateRetainers.Length == 0) continue;
             RowTitle(roster, "Retainers");
@@ -64,9 +64,12 @@ public partial class TownScreen
         roster.AddChild(new HSeparator());
     }
 
-    private void RosterButton(Control roster, HireView hire) =>
-        ButtonFor(roster, DisplayName(hire.Person), () => Change(() => examinedPerson = hire.Person),
+    private void RosterButton(Control roster, HireView hire)
+    {
+        var button = ButtonFor(roster, DisplayName(hire.Person), () => Change(() => examinedPerson = hire.Person),
             examinedPerson == hire.Person);
+        if (Retainers.IsRetainer(hire.Person) || hire.Person.PortraitIndex != null) SetPortraitIcon(button, hire.Person);
+    }
 
     private static VBoxContainer Indented(Control parent)
     {
@@ -78,7 +81,8 @@ public partial class TownScreen
         return column;
     }
 
-    private void DrawCharacter(Adventurer person, HireView? hire = null, LibraryEntry? departure = null, MemorialEntry? memorial = null)
+    private void DrawCharacter(Adventurer person, HireView? hire = null, LibraryEntry? departure = null,
+        MemorialEntry? memorial = null, ApplicantView? applicant = null)
     {
         string name = DisplayName(person);
         Clear(center);
@@ -106,7 +110,7 @@ public partial class TownScreen
         }
         var condition = Column(1);
         overview.AddChild(condition);
-        DrawCharacterCondition(condition, person, hire, memorial);
+        DrawCharacterCondition(condition, person, hire, memorial, applicant);
 
         var equipmentScroll = new ScrollContainer
         {
@@ -120,6 +124,7 @@ public partial class TownScreen
         var equipment = Column(6);
         equipmentScroll.AddChild(equipment);
         DrawCharacterEquipment(equipment, person, memorial);
+        if (applicant != null) Note(equipment, OfferPay(applicant.StandardOffer), true);
         if (hire != null)
         {
             Note(equipment, $"{hire.Experience} XP · {hire.AgreedTerms} terms · {hire.WagesPaid} silver paid in wages", true);
@@ -152,17 +157,21 @@ public partial class TownScreen
         FitPortraitWidth();
     }
 
-    private void DrawCharacterCondition(Control summary, Adventurer person, HireView? hire, MemorialEntry? memorial)
+    private void DrawCharacterCondition(Control summary, Adventurer person, HireView? hire,
+        MemorialEntry? memorial, ApplicantView? applicant)
     {
-        RowTitle(summary, $"{person.Class} · Level {person.Level}", true);
-        if (hire != null)
+        RowTitle(summary, $"{HireRole(person)} · Level {person.Level}", true);
+        if (Retainers.IsMercenary(person))
         {
+            Note(summary, "Fixed level", true);
+            Note(summary, $"Weapon skill {person.WeaponSkill} · Ballistic skill {person.BallisticSkill}", true);
+        }
+        if (hire != null)
             Note(summary, Words(hire.Status), true);
-            if (hire.Condition is { } health)
-            {
-                Note(summary, $"Wounds · {health.Wounds}/{health.MaxWounds}", true);
-                Note(summary, $"Stamina · {health.Stamina}/{health.MaxStamina}", true);
-            }
+        if ((hire?.Condition ?? applicant?.StartingCondition) is { } health)
+        {
+            Note(summary, $"Wounds · {health.Wounds}/{health.MaxWounds}", true);
+            Note(summary, $"Stamina · {health.Stamina}/{health.MaxStamina}", true);
         }
         if (memorial != null)
         {

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -14,7 +16,7 @@ namespace Tavern.Game;
 public partial class TownScreen : Control
 {
     private enum Place { City, Tavern, Memorial }
-    private enum Room { Hall, Rooms, Armory, Journal, Library }
+    private enum Room { Hall, Rooms, Armory, Journal, Library, Retainers }
     private enum DraftPage { Party, Supplies, Orders }
 
     private GameSession session = null!;
@@ -23,8 +25,10 @@ public partial class TownScreen : Control
     private Room room;
     private CitySite? selectedSite;
     private bool siteBusiness;
+    private string marketSearch = "";
     private RathausVisitAction? pendingRathausAction;
     private Adventurer? examinedPerson;
+    private string? offerEmployer;
     private StoreInspection? examinedItem;
     private int? examinedDeparture;
     private MemorialEntry? examinedMemorial;
@@ -56,16 +60,30 @@ public partial class TownScreen : Control
             string? loadPath = LaunchOption(args, "--load");
             string? savePath = LaunchOption(args, "--save");
             string? contentPath = LaunchOption(args, "--content");
+            string? seedChoice = LaunchOption(args, "--seed");
+            string? roadProfile = LaunchOption(args, "--road-profile");
+            ulong seed = seedChoice == null ? 4 : ulong.Parse(seedChoice, CultureInfo.InvariantCulture);
             string? mapReviewPath = LaunchOption(args, "--regional-map-review");
             if (mapReviewPath != null) regionalMapReview = ReadMapReview(mapReviewPath);
-            if (loadPath != null && (savePath != null || contentPath != null))
+            if (loadPath != null && (savePath != null || contentPath != null || seedChoice != null || roadProfile != null))
                 throw new ArgumentException("Use --load on its own to resume a town.");
+            if (roadProfile != null && (contentPath != null || reviewCast))
+                throw new ArgumentException("Use --road-profile with the standard Thuins playtest start.");
             if (savePath != null && System.IO.File.Exists(savePath))
                 throw new ArgumentException("This save already exists. Use --load to resume it or choose a new --save path.");
 
-            session = loadPath != null ? GameSession.Load(loadPath) :
-                contentPath != null ? GameSession.NewWithContent(contentPath, savePath, seed: 4) :
-                GameSession.New(savePath, seed: reviewCast ? 5UL : 164UL, firstPlayable: true);
+            if (loadPath != null) session = GameSession.Load(loadPath);
+            else if (contentPath != null) session = GameSession.NewWithContent(contentPath, savePath, seed);
+            else if (reviewCast) session = GameSession.New(savePath, seed: seedChoice == null ? 5UL : seed, firstPlayable: true);
+            else
+            {
+                string content = ProjectSettings.GlobalizePath("res://../../content");
+                session = GameSession.NewWithContent(Path.Combine(content, "dungeons/thuins-old-quarry.json"),
+                    savePath, seed, wanderingPath: Path.Combine(content, "dungeons/thuins-old-quarry-wandering.json"),
+                    marketCataloguePath: Path.Combine(content, "equipment/vogelfrei.json"),
+                    roadEncountersPath: Path.Combine(content, "region/basin-road-encounters.json"),
+                    roadProfileOverride: roadProfile, generatedRecruitment: true);
+            }
             view = session.GetView();
 
             if (reviewCast && loadPath == null)
@@ -99,7 +117,7 @@ public partial class TownScreen : Control
         int position = Array.IndexOf(args, name);
         if (position < 0) return null;
         if (position == args.Length - 1 || args[position + 1].StartsWith("--", StringComparison.Ordinal))
-            throw new ArgumentException($"Supply a file path after {name}.");
+            throw new ArgumentException($"Supply a value after {name}.");
         return args[position + 1];
     }
 
@@ -123,12 +141,13 @@ public partial class TownScreen : Control
                 TownOutcome.RumoursGathered when result.View.Rumours.LastOrDefault()?.Hearing.Tick == view.Time.Tick => null,
                 TownOutcome.RumoursGathered => "No new rumours this watch.",
                 TownOutcome.VisitFinished when result.RathausVisit is { } visit => RathausVisitNotice(visit),
+                TownOutcome.VisitFinished when result.MarketReceipt is { } receipt => MarketReceiptNotice(receipt),
                 _ => null
             };
             if (!result.Arrivals.IsEmpty)
             {
                 const string arrival = "A new account has reached the journal.";
-                status = result.RathausVisit == null || status == null ? arrival : $"{status} {arrival}";
+                status = status == null ? arrival : $"{status} {arrival}";
             }
             if (result.Committed) after?.Invoke();
         }
@@ -151,6 +170,7 @@ public partial class TownScreen : Control
         room = nextRoom;
         selectedSite = inspectSite;
         siteBusiness = false;
+        ResetMarket();
         pendingRathausAction = null;
         CloseInspection();
         RenderTown();
@@ -163,6 +183,7 @@ public partial class TownScreen : Control
         else if (site.Id == "graveyard") Navigate(Place.Memorial);
         else
         {
+            if (selectedSite?.Id != site.Id) ResetMarket();
             selectedSite = site;
             RenderTown();
         }
@@ -178,6 +199,7 @@ public partial class TownScreen : Control
     private void CloseInspection()
     {
         examinedPerson = null;
+        offerEmployer = null;
         examinedItem = null;
         examinedDeparture = null;
         examinedMemorial = null;
@@ -224,6 +246,7 @@ public partial class TownScreen : Control
         draftSupplies.Clear();
         draftQuantities.Clear();
         collapsedSupplySections.Clear();
+        draftSupplySearch = "";
         draftBriefing = null;
         showReview = false;
         searchTarget = null;
@@ -252,10 +275,10 @@ public partial class TownScreen : Control
             { Briefing = draftBriefing };
 
     private IEnumerable<Adventurer> SelectedAdventurers() => view.Roster.Select(hire => hire.Person)
-        .Where(person => draftMembers.Contains(person.Id) && person.Role != FormationRole.Support);
+        .Where(person => draftMembers.Contains(person.Id) && !Retainers.IsRetainer(person));
 
     private IEnumerable<Adventurer> SelectedRetainers() => view.Roster.Select(hire => hire.Person)
-        .Where(person => draftMembers.Contains(person.Id) && person.Role == FormationRole.Support);
+        .Where(person => draftMembers.Contains(person.Id) && Retainers.IsRetainer(person));
 
     private void ToggleMember(Adventurer person)
     {

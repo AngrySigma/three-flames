@@ -21,7 +21,10 @@ public sealed class SterzingMarketTests : IDisposable
     {
         using var source = JsonDocument.Parse(File.ReadAllText(Catalogue));
         var offers = source.RootElement.GetProperty("items").EnumerateArray().ToArray();
-        Assert.Equal(267, offers.Length);
+        Assert.Equal(225, offers.Length);
+        Assert.DoesNotContain(offers, row => row.GetProperty("category").GetString() == "animal");
+        Assert.DoesNotContain(offers, row => row.GetProperty("id").GetString() is
+            "book-reading" or "map-local" or "gem" or "meal-standard" or "river-galley");
         foreach (var row in offers)
         {
             string itemId = row.GetProperty("id").GetString()!;
@@ -95,29 +98,30 @@ public sealed class SterzingMarketTests : IDisposable
     {
         var game = GameSession.NewWithMarket(Catalogue, Save);
         await Commit(game, new StartTownVisit(0, "market"));
-        await Reject(game, new FinishTownVisit(0) { MarketPurchase = new("river-galley", 1) });
+        await Reject(game, new FinishTownVisit(0) { MarketPurchase = new("handcart", 1) });
         await Reject(game, new FinishTownVisit(0) { MarketPurchase = new("instrument", 1) });
         await Reject(game, new FinishTownVisit(0) { MarketPurchase = new("instrument", 1, 59) });
         await Commit(game, new FinishTownVisit(0) { MarketPurchase = new("instrument", 1, 60) });
         await Commit(game, new StartTownVisit(1, "builders-yard"));
         await Reject(game, new FinishTownVisit(1) { MarketPurchase = new("river-galley", 1) });
+        await Reject(game, new FinishTownVisit(1) { MarketPurchase = new("handcart", 34) });
 
         game = GameSession.NewWithMarket(Catalogue, Save, funded: true);
-        var galley = (await Buy(game, "builders-yard", new("river-galley", 1))).MarketReceipt!;
+        var cart = (await Buy(game, "builders-yard", new("handcart", 1))).MarketReceipt!;
         game = GameSession.Load(Save);
         await Commit(game, new StartTownVisit(1, "builders-yard"));
-        await Reject(game, new FinishTownVisit(1) { MarketCollection = new(galley.PurchaseTick) });
+        await Reject(game, new FinishTownVisit(1) { MarketCollection = new(cart.PurchaseTick) });
         await Commit(game, new FinishTownVisit(1));
-        await PassTo(game, galley.ReadyTick);
+        await PassTo(game, cart.ReadyTick);
         game = GameSession.Load(Save);
         Assert.Empty(game.GetView().MarketInventory);
-        await Commit(game, new StartTownVisit(galley.ReadyTick, "builders-yard"));
-        var collected = await Commit(game, new FinishTownVisit(galley.ReadyTick) { MarketCollection = new(galley.PurchaseTick) });
-        Assert.Equal(galley.ReadyTick + 1, collected.MarketReceipt!.CollectionTick);
-        Assert.Equal(0, collected.View.TreasuryKreuzer);
+        await Commit(game, new StartTownVisit(cart.ReadyTick, "builders-yard"));
+        var collected = await Commit(game, new FinishTownVisit(cart.ReadyTick) { MarketCollection = new(cart.PurchaseTick) });
+        Assert.Equal(cart.ReadyTick + 1, collected.MarketReceipt!.CollectionTick);
+        Assert.Equal(239_100, collected.View.TreasuryKreuzer);
         Assert.False(Assert.Single(collected.View.MarketInventory).CanPack);
-        await Commit(game, new StartTownVisit(galley.ReadyTick + 1, "builders-yard"));
-        await Reject(game, new FinishTownVisit(galley.ReadyTick + 1) { MarketCollection = new(galley.PurchaseTick) });
+        await Commit(game, new StartTownVisit(cart.ReadyTick + 1, "builders-yard"));
+        await Reject(game, new FinishTownVisit(cart.ReadyTick + 1) { MarketCollection = new(cart.PurchaseTick) });
     }
 
     private async Task Reject(GameSession game, TownCommand command)

@@ -33,7 +33,7 @@ public partial class TownScreen
     {
         string key = id.StartsWith("expedition-journal-", StringComparison.Ordinal)
             ? "expedition-journal"
-            : id.Split('@')[0];
+            : SterzingMarketState.IsMarketInstance(id) ? PlaytestEconomy.SupplyKind(id) : id.Split('@')[0];
         return ArtSlot($"equipment/{key}", "Icon", 256, new Vector2(size, size));
     }
 
@@ -54,21 +54,31 @@ public partial class TownScreen
         if (reviewCast && Cast.TryGetValue(person.Id, out var persona))
             return (forExpedition ? persona.ExpeditionPortrait : null) ?? persona.Portrait;
 
-        string? artClass = person.Class switch
+        string? artClass = person.Kind switch
         {
-            "Fighter" => "fighter",
-            "Cleric" => "cleric",
-            "Magic-User" => "magic_user",
-            "Specialist" => "specialist",
+            HireKind.Linkboy => "linkboy",
+            HireKind.Labourer => "labourer",
+            HireKind.Infantry => "mercenary_infantry",
+            HireKind.Marksman => "mercenary_marksman",
+            HireKind.Polearm => "mercenary_polearm",
+            HireKind.Adventurer => person.Class switch
+            {
+                "Fighter" => "fighter",
+                "Cleric" => "cleric",
+                "Magic-User" => "magic_user",
+                "Specialist" => "specialist",
+                _ => null
+            },
             _ => null
         };
-        if (person.PortraitVariant is { } variant)
-            return (artClass, variant) switch
-            {
-                ({ } role, RecruitPortraitVariant.Female) => $"{role}_female",
-                ({ } role, RecruitPortraitVariant.Male) => $"{role}_male",
-                _ => null
-            };
+        bool maleOnly = person.Kind is HireKind.Linkboy or HireKind.Labourer;
+        if (artClass != null && (person.PortraitVariant != null || maleOnly))
+        {
+            if (maleOnly && person.PortraitVariant == RecruitPortraitVariant.Female) return null;
+            string sex = person.PortraitVariant == RecruitPortraitVariant.Female ? "female" : "male";
+            string suffix = person.PortraitIndex == 2 ? "_2" : "";
+            return $"{artClass}_{sex}{suffix}";
+        }
 
         return person.Id.Split('@')[0] switch
         {
@@ -81,6 +91,9 @@ public partial class TownScreen
         };
     }
 
+    private static string HireRole(Adventurer person) =>
+        Retainers.IsMercenary(person) ? $"{Words(person.Kind)} mercenary" : person.Class;
+
     private Texture2D? PortraitHead(Adventurer person, bool forExpedition = false)
     {
         string? art = PortraitFor(person, forExpedition);
@@ -88,16 +101,25 @@ public partial class TownScreen
         string path = $"res://art/town/heads/{art}.png";
         if (ResourceLoader.Exists(path)) return GD.Load<Texture2D>(path);
 
-        // Use the head area of the existing portrait until the small exports are available.
         var portrait = SpriteTexture(art);
         if (portrait == null) return null;
-        float side = portrait.GetWidth() * 0.55f;
+        // The tall bow and polearm props sit beside the face on the commissioned masters.
+        bool commissioned = person.PortraitIndex == 2 || Retainers.IsMercenary(person);
+        float side = portrait.GetWidth() * (commissioned ? 0.43f : 0.55f);
         return new AtlasTexture
         {
             Atlas = portrait,
-            Region = new Rect2((portrait.GetWidth() - side) / 2, portrait.GetHeight() * 0.04f, side, side),
+            Region = new Rect2((portrait.GetWidth() - side) / 2, commissioned ? 0 : portrait.GetHeight() * 0.04f, side, side),
             FilterClip = true
         };
+    }
+
+    private void SetPortraitIcon(Button button, Adventurer person, bool forExpedition = false)
+    {
+        button.Icon = PortraitHead(person, forExpedition);
+        button.ExpandIcon = true;
+        button.AddThemeConstantOverride("icon_max_width", 26);
+        button.AddThemeConstantOverride("h_separation", 6);
     }
 
     // Authored small talk and portrait masters are used as layout fixtures for the campaign cast.

@@ -115,26 +115,6 @@
       }
     },
     {
-      "id": "bandolier-with-twelve-wooden-chargers",
-      "name": "Bandolier with twelve wooden chargers",
-      "category": "firearm-accessory",
-      "purchase_kind": "stock",
-      "unit": "bandolier and 12 empty chargers",
-      "city_price_kreuzer": 300,
-      "rural_price_kreuzer": null,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Weapons/Firearms.md",
-        "row": 11,
-        "label": "Bandolier with twelve wooden chargers",
-        "city": "5sp",
-        "rural": "-",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
       "id": "barrel",
       "name": "Barrel",
       "category": "container",
@@ -325,52 +305,6 @@
       }
     },
     {
-      "id": "blowgun",
-      "name": "Blowgun",
-      "category": "curiosity",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 300,
-      "rural_price_kreuzer": null,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Weapons/Curious Weapons.md",
-        "row": 3,
-        "label": "Blowgun",
-        "city": "5sp",
-        "rural": "-",
-        "encumbrance": "ordinary"
-      },
-      "tabletop": {
-        "damage": "-",
-        "armour": "-",
-        "length-range": "20'—50'—80'",
-        "training": "Training"
-      }
-    },
-    {
-      "id": "blowgun-dart",
-      "name": "Blowgun dart",
-      "category": "ammunition",
-      "purchase_kind": "stock",
-      "unit": "one projectile",
-      "city_price_kreuzer": 10,
-      "rural_price_kreuzer": null,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Weapons/Curious Weapons.md",
-        "row": "ammunition",
-        "label": "Blowgun dart",
-        "city": "2bp",
-        "rural": "-",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
       "id": "boar-spear",
       "name": "Boar spear",
       "category": "melee",
@@ -459,26 +393,6 @@
         "label": "Book, Blank",
         "city": "5sp",
         "rural": "10sp",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
-      "id": "book-reading",
-      "name": "Book, Reading",
-      "category": "gear",
-      "purchase_kind": "stock",
-      "unit": "each",
-      "city_price_kreuzer": 600,
-      "rural_price_kreuzer": 1200,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Miscellaneous.md",
-        "row": 5,
-        "label": "Book, Reading",
-        "city": "10sp",
-        "rural": "20sp",
         "encumbrance": "ordinary"
       }
     },
@@ -699,26 +613,6 @@
       }
     },
     {
-      "id": "bullet-mould",
-      "name": "Bullet mould",
-      "category": "firearm-accessory",
-      "purchase_kind": "stock",
-      "unit": "each",
-      "city_price_kreuzer": 300,
-      "rural_price_kreuzer": null,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Weapons/Firearms.md",
-        "row": 14,
-        "label": "Bullet mould",
-        "city": "5sp",
-        "rural": "-",
-        "encumbrance": "non-encumbering"
-      }
-    },
-    {
       "id": "caltrop",
       "name": "Caltrop",
       "category": "gear",
@@ -759,26 +653,6 @@
       }
     },
     {
-      "id": "canoe-or-dugout",
-      "name": "Canoe or dugout",
-      "category": "vehicle",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 1800,
-      "rural_price_kreuzer": 1500,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Vehicles.md",
-        "row": 7,
-        "label": "Canoe or dugout",
-        "city": "30sp",
-        "rural": "25sp",
-        "encumbrance": "vehicle"
-      }
-    },
-    {
       "id": "carbine-2h",
       "name": "Carbine",
       "category": "firearm",
@@ -806,46 +680,6 @@
         "playtest_lock": "wheellock"
       },
       "adaptation": "1540 lock adaptation. The source model's listed price is retained as a provisional quote."
-    },
-    {
-      "id": "carrier-pigeon",
-      "name": "Carrier pigeon",
-      "category": "animal",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 6000,
-      "rural_price_kreuzer": 6000,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Animals.md",
-        "row": 1,
-        "label": "Carrier Pidgeon",
-        "city": "100sp",
-        "rural": "100sp",
-        "encumbrance": "mount or livestock"
-      }
-    },
-    {
-      "id": "cart",
-      "name": "Cart",
-      "category": "vehicle",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 3000,
-      "rural_price_kreuzer": 1500,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Vehicles.md",
-        "row": 2,
-        "label": "Cart",
-        "city": "50sp",
-        "rural": "25sp",
-        "encumbrance": "vehicle"
-      }
     },
     {
       "id": "cestus",
@@ -960,26 +794,6 @@
       }
     },
     {
-      "id": "cleaning-and-loading-tools",
-      "name": "Cleaning and loading tools",
-      "category": "firearm-accessory",
-      "purchase_kind": "stock",
-      "unit": "each",
-      "city_price_kreuzer": 300,
-      "rural_price_kreuzer": null,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Weapons/Firearms.md",
-        "row": 15,
-        "label": "Cleaning and loading tools",
-        "city": "5sp",
-        "rural": "-",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
       "id": "clothing-extravagant",
       "name": "Clothing, Extravagant",
       "category": "gear",
@@ -1083,26 +897,6 @@
         "armour": "−2",
         "length": "1",
         "training": "—"
-      }
-    },
-    {
-      "id": "coach",
-      "name": "Coach",
-      "category": "vehicle",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 6000,
-      "rural_price_kreuzer": null,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Vehicles.md",
-        "row": 3,
-        "label": "Coach",
-        "city": "100sp",
-        "rural": "-",
-        "encumbrance": "vehicle"
       }
     },
     {
@@ -1316,26 +1110,6 @@
       }
     },
     {
-      "id": "dog",
-      "name": "Dog",
-      "category": "animal",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 60,
-      "rural_price_kreuzer": 120,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Animals.md",
-        "row": 2,
-        "label": "Dog",
-        "city": "1sp",
-        "rural": "2sp",
-        "encumbrance": "mount or livestock"
-      }
-    },
-    {
       "id": "double-barrelled-gun-2h",
       "name": "Double-barrelled gun",
       "category": "curiosity",
@@ -1376,86 +1150,6 @@
         "label": "Drill",
         "city": "5sp",
         "rural": "5sp",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
-      "id": "drink-cheap",
-      "name": "Drink, Cheap",
-      "category": "food",
-      "purchase_kind": "stock",
-      "unit": "serving",
-      "city_price_kreuzer": 5,
-      "rural_price_kreuzer": 5,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Food.md",
-        "row": 4,
-        "label": "Drink, Cheap",
-        "city": "1bp",
-        "rural": "1bp",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
-      "id": "drink-decent",
-      "name": "Drink, Decent",
-      "category": "food",
-      "purchase_kind": "stock",
-      "unit": "serving",
-      "city_price_kreuzer": 15,
-      "rural_price_kreuzer": 10,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Food.md",
-        "row": 5,
-        "label": "Drink, Decent",
-        "city": "3bp",
-        "rural": "2bp",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
-      "id": "drink-good",
-      "name": "Drink, Good",
-      "category": "food",
-      "purchase_kind": "stock",
-      "unit": "serving",
-      "city_price_kreuzer": 30,
-      "rural_price_kreuzer": 20,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Food.md",
-        "row": 6,
-        "label": "Drink, Good",
-        "city": "6bp",
-        "rural": "4bp",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
-      "id": "drink-rich",
-      "name": "Drink, Rich",
-      "category": "food",
-      "purchase_kind": "stock",
-      "unit": "serving",
-      "city_price_kreuzer": 900,
-      "rural_price_kreuzer": 600,
-      "city_price_is_minimum": true,
-      "rural_price_is_minimum": true,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Food.md",
-        "row": 7,
-        "label": "Drink, Rich",
-        "city": "15sp+",
-        "rural": "10sp+",
         "encumbrance": "ordinary"
       }
     },
@@ -1509,26 +1203,6 @@
         "armour": "−1",
         "length": "2",
         "training": "—"
-      }
-    },
-    {
-      "id": "feed-animal-day",
-      "name": "Feed, Animal/Day",
-      "category": "food",
-      "purchase_kind": "stock",
-      "unit": "animal-day",
-      "city_price_kreuzer": 60,
-      "rural_price_kreuzer": 25,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Food.md",
-        "row": 14,
-        "label": "Feed, Animal/Day",
-        "city": "1sp",
-        "rural": "5bp",
-        "encumbrance": "ordinary"
       }
     },
     {
@@ -1702,26 +1376,6 @@
         "armour": "0",
         "length": "0",
         "training": "Training"
-      }
-    },
-    {
-      "id": "gem",
-      "name": "Gem",
-      "category": "gear",
-      "purchase_kind": "stock",
-      "unit": "each",
-      "city_price_kreuzer": 300,
-      "rural_price_kreuzer": 300,
-      "city_price_is_minimum": true,
-      "rural_price_is_minimum": true,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Miscellaneous.md",
-        "row": 22,
-        "label": "Gem",
-        "city": "5sp+",
-        "rural": "5sp+",
-        "encumbrance": "non-encumbering"
       }
     },
     {
@@ -2346,26 +2000,6 @@
       }
     },
     {
-      "id": "jewellery",
-      "name": "Jewellery",
-      "category": "gear",
-      "purchase_kind": "stock",
-      "unit": "each",
-      "city_price_kreuzer": 600,
-      "rural_price_kreuzer": 600,
-      "city_price_is_minimum": true,
-      "rural_price_is_minimum": true,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Miscellaneous.md",
-        "row": 31,
-        "label": "Jewellery",
-        "city": "10sp+",
-        "rural": "10sp+",
-        "encumbrance": "non-encumbering"
-      }
-    },
-    {
       "id": "katzbalger",
       "name": "Katzbalger",
       "category": "melee",
@@ -2524,26 +2158,6 @@
       }
     },
     {
-      "id": "livestock",
-      "name": "Livestock",
-      "category": "animal",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 600,
-      "rural_price_kreuzer": 300,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Animals.md",
-        "row": 6,
-        "label": "Livestock",
-        "city": "10sp",
-        "rural": "5sp",
-        "encumbrance": "mount or livestock"
-      }
-    },
-    {
       "id": "lock",
       "name": "Lock",
       "category": "gear",
@@ -2587,54 +2201,6 @@
         "armour": "−1",
         "length": "2",
         "training": "—"
-      }
-    },
-    {
-      "id": "magazine-gun-2h",
-      "name": "Magazine gun",
-      "category": "curiosity",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 36000,
-      "rural_price_kreuzer": null,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Weapons/Curious Firearms.md",
-        "row": 6,
-        "label": "Magazine gun (2H)",
-        "city": "600sp",
-        "rural": "-",
-        "encumbrance": "oversized"
-      },
-      "tabletop": {
-        "damage": "d8",
-        "range": "30'—60'—300'"
-      }
-    },
-    {
-      "id": "magazine-pistol",
-      "name": "Magazine pistol",
-      "category": "curiosity",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 45000,
-      "rural_price_kreuzer": null,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Weapons/Curious Firearms.md",
-        "row": 5,
-        "label": "Magazine pistol",
-        "city": "750sp",
-        "rural": "-",
-        "encumbrance": "ordinary"
-      },
-      "tabletop": {
-        "damage": "d8",
-        "range": "20'—40'—80'"
       }
     },
     {
@@ -2756,46 +2322,6 @@
       }
     },
     {
-      "id": "map-kingdom",
-      "name": "Map, Kingdom",
-      "category": "gear",
-      "purchase_kind": "stock",
-      "unit": "each",
-      "city_price_kreuzer": 3000,
-      "rural_price_kreuzer": 9000,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Miscellaneous.md",
-        "row": 39,
-        "label": "Map, Kingdom",
-        "city": "1gp",
-        "rural": "3gp",
-        "encumbrance": "non-encumbering"
-      }
-    },
-    {
-      "id": "map-local",
-      "name": "Map, Local",
-      "category": "gear",
-      "purchase_kind": "stock",
-      "unit": "each",
-      "city_price_kreuzer": 300,
-      "rural_price_kreuzer": 1200,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Miscellaneous.md",
-        "row": 38,
-        "label": "Map, Local",
-        "city": "5sp",
-        "rural": "20sp",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
       "id": "maul",
       "name": "Maul",
       "category": "melee",
@@ -2819,86 +2345,6 @@
         "armour": "0",
         "length": "4",
         "training": "—"
-      }
-    },
-    {
-      "id": "meal-fancy",
-      "name": "Meal, Fancy",
-      "category": "food",
-      "purchase_kind": "stock",
-      "unit": "serving",
-      "city_price_kreuzer": 60,
-      "rural_price_kreuzer": 25,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Food.md",
-        "row": 10,
-        "label": "Meal, Fancy",
-        "city": "1sp",
-        "rural": "5bp",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
-      "id": "meal-horrid",
-      "name": "Meal, Horrid",
-      "category": "food",
-      "purchase_kind": "stock",
-      "unit": "serving",
-      "city_price_kreuzer": 10,
-      "rural_price_kreuzer": 5,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Food.md",
-        "row": 8,
-        "label": "Meal, Horrid",
-        "city": "2bp",
-        "rural": "1bp",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
-      "id": "meal-rich",
-      "name": "Meal, Rich",
-      "category": "food",
-      "purchase_kind": "stock",
-      "unit": "serving",
-      "city_price_kreuzer": 900,
-      "rural_price_kreuzer": 600,
-      "city_price_is_minimum": true,
-      "rural_price_is_minimum": true,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Food.md",
-        "row": 11,
-        "label": "Meal, Rich",
-        "city": "15sp+",
-        "rural": "10sp+",
-        "encumbrance": "ordinary"
-      }
-    },
-    {
-      "id": "meal-standard",
-      "name": "Meal, Standard",
-      "category": "food",
-      "purchase_kind": "stock",
-      "unit": "serving",
-      "city_price_kreuzer": 25,
-      "rural_price_kreuzer": 15,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Food.md",
-        "row": 9,
-        "label": "Meal, Standard",
-        "city": "5bp",
-        "rural": "3bp",
-        "encumbrance": "ordinary"
       }
     },
     {
@@ -3063,26 +2509,6 @@
         "armour": "0",
         "length": "2",
         "training": "—"
-      }
-    },
-    {
-      "id": "mule",
-      "name": "Mule",
-      "category": "animal",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 3000,
-      "rural_price_kreuzer": 1500,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Animals.md",
-        "row": 7,
-        "label": "Mule",
-        "city": "50sp",
-        "rural": "25sp",
-        "encumbrance": "mount or livestock"
       }
     },
     {
@@ -3318,26 +2744,6 @@
       "adaptation": "Rural 5cp is printed verbatim. The rules define brass, silver and gold, so the undefined rural rate remains unset."
     },
     {
-      "id": "pirogue",
-      "name": "Pirogue",
-      "category": "vehicle",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 2400,
-      "rural_price_kreuzer": 1800,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Vehicles.md",
-        "row": 8,
-        "label": "Pirogue",
-        "city": "40sp",
-        "rural": "30sp",
-        "encumbrance": "vehicle"
-      }
-    },
-    {
       "id": "pistol",
       "name": "Pistol",
       "category": "firearm",
@@ -3439,27 +2845,6 @@
       }
     },
     {
-      "id": "pony",
-      "name": "Pony",
-      "category": "animal",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 4500,
-      "rural_price_kreuzer": 3000,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Animals.md",
-        "row": 8,
-        "label": "Poly",
-        "city": "75sp",
-        "rural": "50sp",
-        "encumbrance": "mount or livestock"
-      },
-      "adaptation": "Provisional display of the source's Poly as pony. The source row and prices are preserved."
-    },
-    {
       "id": "pouch",
       "name": "Pouch",
       "category": "container",
@@ -3520,26 +2905,6 @@
       }
     },
     {
-      "id": "priming-flask-of-fine-powder",
-      "name": "Priming flask of fine powder",
-      "category": "firearm-accessory",
-      "purchase_kind": "stock",
-      "unit": "flask with 20 uses",
-      "city_price_kreuzer": 120,
-      "rural_price_kreuzer": null,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Weapons/Firearms.md",
-        "row": 12,
-        "label": "Priming flask of fine powder",
-        "city": "2sp",
-        "rural": "-",
-        "encumbrance": "non-encumbering"
-      }
-    },
-    {
       "id": "quiver",
       "name": "Quiver",
       "category": "container",
@@ -3557,26 +2922,6 @@
         "city": "5sp",
         "rural": "10sp",
         "encumbrance": "ordinary"
-      }
-    },
-    {
-      "id": "raft",
-      "name": "Raft",
-      "category": "vehicle",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 300,
-      "rural_price_kreuzer": 300,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Vehicles.md",
-        "row": 6,
-        "label": "Raft",
-        "city": "5sp",
-        "rural": "5sp",
-        "encumbrance": "vehicle"
       }
     },
     {
@@ -3672,68 +3017,6 @@
       }
     },
     {
-      "id": "riding-gear",
-      "name": "Riding Gear",
-      "category": "gear",
-      "purchase_kind": "stock",
-      "unit": "each",
-      "city_price_kreuzer": 1500,
-      "rural_price_kreuzer": 600,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Miscellaneous.md",
-        "row": 48,
-        "label": "Riding Gear",
-        "city": "25sp",
-        "rural": "10sp",
-        "encumbrance": "oversized"
-      }
-    },
-    {
-      "id": "riding-horse",
-      "name": "Riding horse",
-      "category": "animal",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 6000,
-      "rural_price_kreuzer": 6000,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Animals.md",
-        "row": 3,
-        "label": "Horse, Riding",
-        "city": "100sp",
-        "rural": "100sp",
-        "encumbrance": "mount or livestock"
-      },
-      "adaptation": "The source has two same-name riding horse rows. The game label identifies this price tier."
-    },
-    {
-      "id": "riding-horse-fine",
-      "name": "Fine riding horse",
-      "category": "animal",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 12000,
-      "rural_price_kreuzer": 12000,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Animals.md",
-        "row": 4,
-        "label": "Horse, Riding",
-        "city": "200sp",
-        "rural": "200sp",
-        "encumbrance": "mount or livestock"
-      },
-      "adaptation": "The source has two same-name riding horse rows. The game label identifies this price tier."
-    },
-    {
       "id": "rifled-hunting-gun-2h",
       "name": "Rifled hunting gun",
       "category": "firearm",
@@ -3761,46 +3044,6 @@
         "playtest_lock": "matchlock"
       },
       "adaptation": "1540 lock adaptation. The source model's listed price is retained as a provisional quote."
-    },
-    {
-      "id": "river-galley",
-      "name": "River galley",
-      "category": "vehicle",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 240000,
-      "rural_price_kreuzer": 480000,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Vehicles.md",
-        "row": 13,
-        "label": "River galley",
-        "city": "4000sp",
-        "rural": "8000sp",
-        "encumbrance": "vehicle"
-      }
-    },
-    {
-      "id": "riverboat",
-      "name": "Riverboat",
-      "category": "vehicle",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 60000,
-      "rural_price_kreuzer": 120000,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Vehicles.md",
-        "row": 12,
-        "label": "Riverboat",
-        "city": "1000sp",
-        "rural": "2000sp",
-        "encumbrance": "vehicle"
-      }
     },
     {
       "id": "rondel",
@@ -3891,26 +3134,6 @@
         "label": "Sack",
         "city": "5bp",
         "rural": "2bp",
-        "encumbrance": "non-encumbering"
-      }
-    },
-    {
-      "id": "saddlebag",
-      "name": "Saddlebag",
-      "category": "container",
-      "purchase_kind": "stock",
-      "unit": "each",
-      "city_price_kreuzer": 60,
-      "rural_price_kreuzer": 25,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Containers.md",
-        "row": 7,
-        "label": "Saddlebag",
-        "city": "1sp",
-        "rural": "5bp",
         "encumbrance": "non-encumbering"
       }
     },
@@ -6274,26 +5497,6 @@
       }
     },
     {
-      "id": "wagon",
-      "name": "Wagon",
-      "category": "vehicle",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 9600,
-      "rural_price_kreuzer": 4500,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Vehicles.md",
-        "row": 4,
-        "label": "Wagon",
-        "city": "160sp",
-        "rural": "75sp",
-        "encumbrance": "vehicle"
-      }
-    },
-    {
       "id": "war-flail-2h",
       "name": "War flail",
       "category": "melee",
@@ -6346,26 +5549,6 @@
       }
     },
     {
-      "id": "warhorse",
-      "name": "Warhorse",
-      "category": "animal",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 30000,
-      "rural_price_kreuzer": null,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Animals.md",
-        "row": 5,
-        "label": "Horse, War",
-        "city": "500sp",
-        "rural": "-",
-        "encumbrance": "mount or livestock"
-      }
-    },
-    {
       "id": "waterskin",
       "name": "Waterskin",
       "category": "gear",
@@ -6383,52 +5566,6 @@
         "city": "1sp",
         "rural": "1sp",
         "encumbrance": "ordinary"
-      }
-    },
-    {
-      "id": "weighted-net",
-      "name": "Weighted net",
-      "category": "curiosity",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 900,
-      "rural_price_kreuzer": null,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "ordinary",
-      "source": {
-        "page": "Weapons/Curious Weapons.md",
-        "row": 2,
-        "label": "Weighted net",
-        "city": "15sp",
-        "rural": "-",
-        "encumbrance": "ordinary"
-      },
-      "tabletop": {
-        "damage": "-",
-        "armour": "-",
-        "length-range": "0",
-        "training": "Training"
-      }
-    },
-    {
-      "id": "wherry-or-skiff",
-      "name": "Wherry or skiff",
-      "category": "vehicle",
-      "purchase_kind": "commission",
-      "unit": "each",
-      "city_price_kreuzer": 4800,
-      "rural_price_kreuzer": 3600,
-      "city_price_is_minimum": false,
-      "rural_price_is_minimum": false,
-      "load_kind": "oversized",
-      "source": {
-        "page": "Vehicles.md",
-        "row": 9,
-        "label": "Wherry or skiff",
-        "city": "80sp",
-        "rural": "60sp",
-        "encumbrance": "vehicle"
       }
     },
     {
