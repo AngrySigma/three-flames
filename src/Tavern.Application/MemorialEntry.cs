@@ -22,9 +22,13 @@ public sealed record MemorialEntry(string AdventurerId, string Name, ReportRefer
         var witness = (from entry in library.Reverse()
                        from indexedReport in entry.Reports.Select((report, index) => (report, index))
                        from observation in indexedReport.report.Log
-                       where observation.Action == "Died" && observation.Actor == hire.Person.Id
+                       where observation.Action == "Died" && observation.Actor == hire.Person.Id ||
+                           observation.Action == "DungeonDeathIdentified" && observation.Subject == hire.Person.Id
                        select (entry, indexedReport.report, indexedReport.index, observation)).First();
-        var equipment = witness.observation.Equipment ?? Reconstruct(hire.Person.Id, witness.entry, witness.report);
+        var equipment = witness.observation.Equipment ?? (witness.observation is { Action: "DungeonDeathIdentified", Value: int original }
+            ? new WitnessedEquipment(library.First(e => e.DepartureTick == original).DispatchPacking
+                .FirstOrDefault(p => p.MemberId == hire.Person.Id)?.SupplyIds ?? [], false, null)
+            : Reconstruct(hire.Person.Id, witness.entry, witness.report));
         var equipped = hire.Person.Equipped.Where(item => equipment.ReadiedSwordId == null ||
             item.MeleeWeapon == MeleeWeapon.None).Select(item => new MemorialItem(item.Id, item.Name)).ToList();
         if (equipment.ShieldReadied && equipment.CarriedIds.FirstOrDefault(id =>

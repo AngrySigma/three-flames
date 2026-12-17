@@ -1,0 +1,259 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using System.Globalization;
+using Tavern.Core.Simulation;
+
+namespace Tavern.Core.Expeditions;
+
+public sealed record DungeonCaptivity(string Room, string Task, int CaptureTick, long Deadline, TravelGroup Group)
+{
+    public bool Journal { get; init; } = true;
+}
+public sealed record DungeonRemains(string Id, string Kind, string Room, string PersonId, bool Journal);
+public sealed record DungeonBranchDelve(string PersonId, ImmutableArray<DungeonTurn> Turns, string EndRoom);
+
+internal delegate void ReleaseDungeonCaptive(int departure, TravelGroup returning);
+
+internal static class DungeonAbsence
+{
+    internal static Expedition ExpireAt(Expedition trip, int tick)
+    {
+        if (trip.DungeonCaptivity is not { } captivity || tick < captivity.Deadline) return trip;
+        var bearer = captivity.Group.Members[0];
+        var remains = new DungeonRemains(RemainsId(trip.Entry.DepartureTick, bearer.Id), "skeleton",
+            captivity.Room, bearer.Id, captivity.Journal);
+        return trip with
+        {
+            DungeonCaptivity = null,
+            DungeonRemains = (trip.DungeonRemains.IsDefault ? ImmutableArray<DungeonRemains>.Empty : trip.DungeonRemains).Add(remains),
+            Journal = captivity.Journal ? new(true, captivity.Group.Log) : trip.Journal,
+            UsedSupplies = trip.UsedSupplies.AddRange(bearer.Supplies),
+            MissingJournals = trip.MissingJournals.AddRange(bearer.Loot.Where(i => i.Kind == LootKind.Journal).Select(i => i.Id))
+        };
+    }
+
+    internal static string RemainsId(int departure, string person) => "dungeon-remains-" + departure.ToString(CultureInfo.InvariantCulture) + "-" + person;
+}
+
+internal sealed partial class DungeonDelve
+{
+    private sealed record ReleasedGuest(int Departure, DungeonCaptivity Captivity, string Rescuer);
+    private sealed record Observer(string Room, TravelGroup Group, bool Lit);
+
+    private readonly HashSet<string> clearedSkeletons;
+    private readonly HashSet<string> identified = new(StringComparer.Ordinal);
+    private readonly ImmutableArray<DungeonBranchDelve>.Builder branches = ImmutableArray.CreateBuilder<DungeonBranchDelve>();
+    private ReleasedGuest? released;
+    private Observer? observer;
+
+    private Expedition? SearchTarget() => trip.SearchTarget is { } id
+        ? town.Expeditions.FirstOrDefault(e => e.Entry.DepartureTick == id && e.Entry.Destination == site.Id) : null;
+
+    private DungeonCaptivity? SearchCaptive() => SearchTarget()?.DungeonCaptivity;
+
+    private DungeonEdge? RescueRoute()
+    {
+        if (goingHome || released != null || site.Supper == null || SearchTarget() is not { } target) return null;
+        var witnessedMissing = target.Entry.Reports.SelectMany(r => r.Log)
+            .LastOrDefault(o => o.Action == "DungeonMissingWitness");
+        var goal = witnessedMissing != null ? site.Supper.Hall : site.Supper.Sill;
+        if (room == goal) return null;
+        var route = FindRoute(goal);
+        if (route != null) return route;
+        if (room == site.Supper.Sill && goal == site.Supper.Hall)
+            return site.Edges.First(e => e.Id == site.Supper.Threshold);
+        return null;
+    }
+
+    private void LeaveObserver(string at)
+    {
+        if (observer != null || room != at || group.Members.Count(m => m.Health.Mobile) < 2) return;
+        var member = group.Members.LastOrDefault(m => m.Health.Mobile && (lightSource == null || !m.Supplies.Contains(lightSource)));
+        if (member == null) return;
+        observer = new(at, group with { Members = [member] }, light > 0);
+        group = group with { Members = group.Members.Remove(member) };
+    }
+
+    private void Capture(string task, string? clueId)
+    {
+        if (site.Supper is not { } supper || room != supper.Hall || trip.DungeonCaptivity != null ||
+            group.Members.FirstOrDefault(m => m.Health.Mobile) is not { } captive) return;
+        var held = group.Observe(tick, "Captured", room, captive.Id, subject: task)
+            with { Activity = Activity.Stranded, WatchesLeft = 0, Members = [captive] };
+        trip = trip with { DungeonCaptivity = new(room, task, tick, (long)tick + 8, held) { Journal = trip.Journal == null } };
+        group = group with { Members = group.Members.Remove(captive) };
+
+        if (!group.Members.IsEmpty && light > 0)
+        {
+            if (clueId != null) Witness(FindCue(clueId), force: true);
+            Observe("DungeonMissingWitness", captive.Id, "{actor} was held at the station when we left.",
+                captive.Id, value: trip.Entry.DepartureTick);
+        }
+
+        if (observer is { Lit: true } watcher && watcher.Room == supper.Hatch)
+        {
+            var log = watcher.Group.Log;
+            if (clueId != null)
+            {
+                var clue = FindCue(clueId);
+                log = log.Add(new(tick, "DungeonCue", watcher.Room, Subject: clue.Id) { DungeonText = clue.Text });
+            }
+            log = log.Add(new(tick, "DungeonMissingWitness", watcher.Room, captive.Id, Subject: captive.Id,
+                Value: trip.Entry.DepartureTick) { DungeonText = "From the grille we saw {actor} held at the station." });
+            observer = watcher with { Group = watcher.Group with { Log = log } };
+        }
+        goingHome = true;
+    }
+
+    private void Release(string task, string? threshold)
+    {
+        if (site.Supper is not { } supper || room != supper.Hall || released != null ||
+            SearchTarget() is not { } original || original.DungeonCaptivity is not { } captivity ||
+            captivity.Task != task || tick > captivity.Deadline || captivity.Room != room ||
+            group.Members.FirstOrDefault(m => m.Health.Mobile) is not { } rescuer)
+            return;
+        string freed = captivity.Group.Members[0].Id;
+        released = new(original.Entry.DepartureTick, captivity, rescuer.Id);
+        group = group.Observe(tick, "FreedCaptive", room, rescuer.Id, subject: freed, value: original.Entry.DepartureTick);
+        if (threshold == supper.Threshold)
+        {
+            var crossing = site.Edges.First(e => e.Id == threshold);
+            if (Passable(crossing, room) && Pace > 0)
+            {
+                room = supper.Sill;
+                traversed.Add(crossing.Id);
+                if (light > 0 && mapped.Add(crossing.Id))
+                    Observe("DungeonPassageMapped", crossing.Id, crossing.Cue.Text, mapped: true);
+            }
+        }
+        goingHome = true;
+    }
+
+    private void DeliverCaptive(bool reachedSurface)
+    {
+        if (released is not { } guest) return;
+        var held = guest.Captivity.Group;
+        var person = held.Members[0];
+        var freed = held.Observe(tick, "Rescued", guest.Captivity.Room, person.Id, subject: guest.Rescuer);
+        var returning = reachedSurface
+            ? freed.Observe(tick, "ReturnedToEntrance", site.Approach.To) with
+                { Activity = Activity.HomewardRoad, WatchesLeft = site.Approach.HomewardWatches, SurfaceExit = site.Approach.To }
+            : freed with { Activity = Activity.Stranded, SurfaceExit = room };
+        releaseCaptive(guest.Departure, returning);
+    }
+
+    private void EvacuateObserver()
+    {
+        if (observer is not { } branch) return;
+        int primaryTurns = turns.Count;
+        var primaryGroup = group;
+        var primaryGuest = released;
+        released = null;
+        string primaryRoom = room;
+        string? primaryLight = lightSource;
+        int remaining = light;
+        int primaryActive = activeTurns;
+        group = branch.Group;
+        room = branch.Room;
+        lightSource = group.FindSupply("lantern");
+        light = lightSource == null ? 0 : lightSource == primaryLight ? remaining : 24;
+        activeTurns = 0;
+        goingHome = true;
+        while (turns.Count - primaryTurns < 100 && room != site.Approach.To && Pace > 0 &&
+            FindRoute(site.Approach.To) is { } home && TryMoveHome(home)) { }
+        branches.Add(new(branch.Group.Members[0].Id, turns.Skip(primaryTurns)
+            .Select((t, i) => t with { Number = i + 1 }).ToImmutableArray(), room));
+        turns.Count = primaryTurns;
+        trip = trip with
+        {
+            Fugitive = room == site.Approach.To && Pace > 0
+                ? group.Observe(tick, "ReturnedToEntrance", room, value: branches[^1].Turns.Length) with
+                    { Activity = Activity.HomewardRoad, WatchesLeft = site.Approach.HomewardWatches, SurfaceExit = room }
+                : group with { Activity = Activity.Stranded, SurfaceExit = site.Approach.To }
+        };
+        group = primaryGroup;
+        released = primaryGuest;
+        room = primaryRoom;
+        lightSource = primaryLight;
+        light = remaining;
+        activeTurns = primaryActive;
+    }
+
+    private IEnumerable<(Expedition Original, DungeonRemains Remains)> FindRemains(string location, string? kind = null) =>
+        town.Expeditions.Where(e => e.Entry.Destination == site.Id && !e.DungeonRemains.IsDefault)
+            .SelectMany(e => e.DungeonRemains
+                .Where(r => r.Room == location && (kind == null || r.Kind == kind)).Select(r => (e, r)));
+
+    private void LeaveRemains(Traveller target, string location, bool journal)
+    {
+        journal &= trip.Journal == null;
+        var record = new DungeonRemains(DungeonAbsence.RemainsId(trip.Entry.DepartureTick, target.Id),
+            "relief", location, target.Id, journal);
+        var bearerLog = group.Log.Add(new(tick, "Captured", location, target.Id, Subject: "relief"));
+        trip = trip with
+        {
+            DungeonRemains = (trip.DungeonRemains.IsDefault ? ImmutableArray<DungeonRemains>.Empty : trip.DungeonRemains).Add(record),
+            Journal = journal ? trip.Journal ?? new(true, bearerLog) : trip.Journal,
+            UsedSupplies = trip.UsedSupplies.AddRange(target.Supplies),
+            MissingJournals = trip.MissingJournals.AddRange(target.Loot.Where(i => i.Kind == LootKind.Journal).Select(i => i.Id))
+        };
+        group = group with { Members = group.Members.Remove(target) };
+    }
+
+    private void ResolveRemains()
+    {
+        foreach (var (original, remains) in FindRemains(room))
+        {
+            if (remains.Kind == "relief")
+            {
+                if (light > 0) ObserveOnce("DungeonReport", remains.Id, "One figure in the relief was motionless.");
+                continue;
+            }
+
+            if (clearedSkeletons.Contains(remains.Id)) continue;
+            var skeleton = site.Opponents.FirstOrDefault(o => o.Id == "ktt-skeleton") ??
+                new DungeonOpponent("ktt-skeleton", "a skeleton", 1, 0, 4, 0, 0, 6, 12);
+            if (Fight(skeleton, remains.Id)) clearedSkeletons.Add(remains.Id);
+        }
+    }
+
+    private IEnumerable<WeightedAction> EvidenceChoices()
+    {
+        foreach (var (original, remains) in FindRemains(room))
+        {
+            if (light > 0 && remains.Kind == "relief" && !identified.Contains(remains.Id))
+                yield return new("identify:" + remains.Id, 5, []);
+            if (remains.Journal && (remains.Kind == "relief" || clearedSkeletons.Contains(remains.Id)) &&
+                tryRecover(LostJournal.ItemId(original.Entry.DepartureTick), claim: false))
+                yield return new("journal:" + remains.Id, 8, []);
+        }
+    }
+
+    private void IdentifyRelief(string id)
+    {
+        if (light == 0) return;
+        foreach (var (original, remains) in FindRemains(room, "relief").Where(r => r.Remains.Id == id))
+        {
+            if (!identified.Add(id)) return;
+            Observe("DungeonDeathIdentified", remains.PersonId, "We recognized {person} in the finished relief.",
+                value: original.Entry.DepartureTick);
+        }
+    }
+
+    private void RecoverEvidenceJournal(string id)
+    {
+        foreach (var (original, remains) in FindRemains(room).Where(r => r.Remains.Id == id && r.Remains.Journal))
+        {
+            if (remains.Kind != "relief" && !clearedSkeletons.Contains(id)) return;
+            string journal = LostJournal.ItemId(original.Entry.DepartureTick);
+            if (!tryRecover(journal, claim: false)) return;
+            BeforeTurn();
+            int before = group.Members.Sum(m => m.Loot.Length);
+            group = LostJournal.PickUpAt(group, [original], room, tick, tryRecover);
+            if (group.Members.Sum(m => m.Loot.Length) > before)
+                EndTurn("take-journal", room, site.Rooms.First(r => r.Id == room).Wandering);
+        }
+    }
+}

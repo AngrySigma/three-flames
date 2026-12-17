@@ -170,8 +170,13 @@ public sealed record TownState(
         var entry = ReportedEntry(trip);
         if (Tick < entry.ExpectedReturnTick && entry.Reports.IsEmpty) return false;
         return entry.Roster.Any(id => !entry.Reports.Any(r => r.Returned.Any(m => m.Id == id) ||
-            r.Log.Any(o => o is { Action: "Died", Actor: var dead } && dead == id)));
+            r.Log.Any(o => o is { Action: "Died", Actor: var dead } && dead == id)) &&
+            !IdentifiedDungeonDeath(id, entry.DepartureTick));
     }
+
+    private bool IdentifiedDungeonDeath(string id, int departure) =>
+        Dungeon != null && Expeditions.SelectMany(e => e.Entry.Reports).SelectMany(r => r.Log)
+            .Any(o => o.Action == "DungeonDeathIdentified" && o.Value == departure && o.Subject == id);
 
     public Whereabouts Status(string id)
     {
@@ -179,7 +184,8 @@ public sealed record TownState(
         if (trip == null) return Whereabouts.InTown;
         var entry = ReportedEntry(trip);
         if (entry.Reports.Any(r => r.Returned.Any(m => m.Id == id))) return Whereabouts.InTown;
-        if (entry.Reports.Any(r => r.Log.Any(o => o.Action == "Died" && o.Actor == id))) return Whereabouts.ConfirmedDead;
+        if (entry.Reports.Any(r => r.Log.Any(o => o.Action == "Died" && o.Actor == id)) ||
+            IdentifiedDungeonDeath(id, entry.DepartureTick)) return Whereabouts.ConfirmedDead;
         if (entry.Disappeared.Contains(id)) return Whereabouts.Disappeared;
         return entry.Reports.IsEmpty ? Whereabouts.Away : Whereabouts.ReportedMissing;
     }

@@ -14,7 +14,8 @@ public static partial class JournalProse
 
         string? person = labels.Person(observation.Actor);
         string actor = person ?? "One of us";
-        if (observation.DungeonText is { } dungeon) return dungeon.Replace("{actor}", actor);
+        if (observation.DungeonText is { } dungeon) return dungeon.Replace("{actor}", actor)
+            .Replace("{person}", labels.Person(observation.Subject) ?? "one of the missing");
         if (observation.RoadWitness is { } road)
             return road.Report.Replace("{lead}", actor);
         if (observation.Action is { } action && JournalSentences.ByAction.TryGetValue(action, out var variants))

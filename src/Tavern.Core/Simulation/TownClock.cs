@@ -54,14 +54,32 @@ public sealed class CompletedWatch
             return (null, []);
         }
 
+        void Release(int departure, TravelGroup returning)
+        {
+            for (int i = 0; i < opening.Expeditions.Length; i++)
+            {
+                if (opening.Expeditions[i].Entry.DepartureTick != departure) continue;
+                var target = changes.GetValueOrDefault(i) ?? opening.Expeditions[i];
+                if (target.DungeonCaptivity is not { } held || opening.Tick + 1L > held.Deadline) return;
+                changes[i] = target.Main == null
+                    ? target with { DungeonCaptivity = null, Main = returning }
+                    : target with { DungeonCaptivity = null, SecondFugitive = returning };
+                return;
+            }
+        }
+
         // The target always departed first, so its deadlines have resolved
         // by the time the visiting party reaches it at this boundary.
         for (int i = 0; i < opening.Expeditions.Length; i++)
         {
             var trip = opening.Expeditions[i];
             if (trip.HasWatchWork(opening.Tick))
-                changes[i] = ExpeditionTravel.Advance(trip, opening, TryRecover, VisitMissing);
+                changes[i] = ExpeditionTravel.Advance(trip, opening, TryRecover, VisitMissing, Release);
         }
+        // An authored captor lets the search finish on the deadline watch.
+        // Changes already include any release from the same boundary.
+        foreach (int i in changes.Keys.ToArray())
+            changes[i] = DungeonAbsence.ExpireAt(changes[i], checked(openingTick + 1));
         updates = changes.Select(c => (c.Key, c.Value)).ToImmutableArray();
     }
 

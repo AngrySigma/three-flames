@@ -1,0 +1,202 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using Tavern.Core.Simulation;
+using Tavern.Core.Town;
+
+namespace Tavern.Core.Expeditions;
+
+internal sealed partial class DungeonDelve
+{
+    private bool Available(string id, string at)
+    {
+        var item = objects[id];
+        return item.Room == at && item.Exposed && !item.Bound && !item.Claim.HasValue &&
+            (localClaims.Contains(id) || tryRecover(id, claim: false));
+    }
+
+    private bool Meets(DungeonRequirement? requirement)
+    {
+        if (requirement == null) return true;
+        if (!requirement.Set.All(flags.Contains) || requirement.Clear.Any(flags.Contains) ||
+            requirement.KnownCue is { } cue && !priorCues.Contains(cue) && !witnessed.Contains(cue) ||
+            requirement.LocalObject is { } local && !Available(local, room) ||
+            requirement.CaptiveTask is { } task && (SearchCaptive()?.Task != task || released != null) ||
+            requirement.NoCaptive && SearchCaptive() != null)
+            return false;
+        var mobile = group.Members.Where(m => m.Health.Mobile);
+        return (requirement.CharacterClass == null || mobile.Any(m => town.Progress(m.Id).Person.Class == requirement.CharacterClass)) &&
+            (requirement.Item == null || mobile.Any(m => m.Supplies.Any(s => s == requirement.Item ||
+                PlaytestEconomy.SupplyKind(s) == requirement.Item) || m.Loot.Any(i => i.Id == requirement.Item)));
+    }
+
+    private bool CanTrigger(DungeonTrigger trigger) =>
+        (!trigger.RequiresLight || light > 0) && Meets(trigger.Requires) &&
+        (!attempts.TryGetValue(trigger.Id, out int turn) || trigger.Repeatable && turn < turns.Count) &&
+        site.Stages.First(s => s.Id == trigger.Stage).Options.Any(o => Meets(o.Requires));
+
+    private void Trigger(DungeonTrigger trigger)
+    {
+        attempts[trigger.Id] = turns.Count;
+        Witness(trigger.Cue);
+        ResolveStages(trigger.Stage);
+    }
+
+    private bool resolvingWander;
+    private void ResolveStages(string? id)
+    {
+        bool deferredRest = false;
+        while (id != null && Pace > 0)
+        {
+            var stage = site.Stages.First(s => s.Id == id);
+            var options = stage.Options.Where(o => Meets(o.Requires)).ToArray();
+            if (options.Length == 0) return;
+            var choices = options.Select(o => new WeightedAction(o.Id, o.Weight, Preference(o.Purpose))).ToImmutableArray();
+            if (!choices.Any(o => o.AdjustedWeight > 0)) return;
+            string selected = Decide("DungeonStage:" + id, choices);
+            var option = options.First(o => o.Id == selected);
+            string at = room;
+            bool returning = goingHome;
+            string? profile = resolvingWander ? null : site.Rooms.First(r => r.Id == room).Wandering;
+            for (int i = 0; i < option.Turns; i++)
+            {
+                BeforeTurn(deferredRest || option.Emergency);
+                if (room != at || Pace == 0 || !returning && goingHome) return;
+                EndTurn(option.Id, room, profile);
+                if (room != at || Pace == 0 || !returning && goingHome) return;
+            }
+            var outcome = option.Result;
+            if (option.Check is { } check)
+            {
+                var (passed, natural) = ResolveCheck(check, option.Requires);
+                outcome = natural == 6 && option.OnNaturalSix != null ? option.OnNaturalSix :
+                    passed ? option.Result : option.Failure!;
+            }
+            foreach (var effect in outcome.Effects) Apply(effect);
+            if (room != at || !returning && goingHome) return;
+            deferredRest |= option.Emergency;
+            id = outcome.Next;
+        }
+    }
+
+    private (bool Passed, int Roll) ResolveCheck(DungeonCheck check, DungeonRequirement? requirement)
+    {
+        if (check.Kind == "combat")
+        {
+            bool won = Fight(site.Opponents.First(o => o.Id == check.Subject), check.Subject!);
+            return (won, 0);
+        }
+
+        bool passed = false;
+        int roll = 0;
+        foreach (var member in group.Members.Where(m => m.Health.Mobile))
+        {
+            var adventurer = town.Progress(member.Id).Person;
+            if (requirement?.CharacterClass is { } needed && adventurer.Class != needed) continue;
+            if (check.Kind is "device" or "magic")
+            {
+                var saves = adventurer.SavingThrows;
+                roll = dice.Roll(20);
+                passed = roll + check.Modifier >= (check.Kind == "device" ? saves.Device : saves.Magic);
+                break;
+            }
+            int chance = check.Kind switch
+            {
+                "search" => 1 + adventurer.SkillIncreases.GetValueOrDefault(SpecialistSkill.Search),
+                "strength" => check.Chance + adventurer.StrengthModifier,
+                "leadership" => check.Chance + adventurer.LeadershipModifier,
+                _ => check.Chance
+            };
+            roll = dice.Roll(6);
+            passed |= SkillPass(roll, chance + check.Modifier);
+            if (check.Kind != "search") break;
+        }
+        return (passed, roll);
+    }
+
+    private bool SkillPass(int roll, int chance) =>
+        roll <= Math.Min(5, chance) || (chance >= 6 && dice.Roll(6) < 6);
+
+    private void Apply(DungeonEffect effect)
+    {
+        switch (effect.Kind)
+        {
+            case "set-flag": flags.Add(effect.Id); break;
+            case "clear-flag": flags.Remove(effect.Id); break;
+            case "expose":
+                objects[effect.Id] = objects[effect.Id] with { Exposed = true, Bound = false };
+                if (Available(effect.Id, room)) See(site.Pickups.First(p => p.Id == effect.Id));
+                break;
+            case "take": Take(effect.Id, spendTurn: false); break;
+            case "consume": Consume(effect.Id); break;
+            case "restore": Bind(effect.Id, allowLoose: false); break;
+            case "bind": Bind(effect.Id, allowLoose: true); break;
+            case "remove":
+                if (Available(effect.Id, room)) objects[effect.Id] = objects[effect.Id] with { Room = null };
+                break;
+            case "move-item":
+                if (objects[effect.Id] is { Claim: null } parcel && parcel.Room == room)
+                    objects[effect.Id] = parcel with { Room = effect.Value };
+                break;
+            case "witness":
+                var cue = FindCue(effect.Id);
+                Witness(cue, force: true);
+                break;
+            case "report": Observe("DungeonReport", effect.Id, effect.Value!); break;
+            case "withdraw": goingHome = true; break;
+            case "avoid-passage": blocked.Add(effect.Id + ":" + room); break;
+            case "damage":
+                if (group.Members.FirstOrDefault(m => m.Health.Mobile) is { } target && effect.Damage is { } damage)
+                    Damage(target, RollDice(damage.Dice, damage.Faces), damage.DirectWounds, effect.Id, effect.Value!);
+                break;
+            case "embrace": Embrace(effect.Id, effect.Value != "journal-hidden"); break;
+            case "leave-observer": LeaveObserver(effect.Id); break;
+            case "see-remains":
+                foreach (var remains in FindRemains(room, effect.Id)) IdentifyRelief(remains.Remains.Id);
+                break;
+            case "take-found-journal":
+                foreach (var remains in FindRemains(room, effect.Id)) RecoverEvidenceJournal(remains.Remains.Id);
+                break;
+            case "capture": Capture(effect.Id, effect.Value); break;
+            case "release-captive": Release(effect.Id, effect.Value); break;
+        }
+    }
+
+    private void Take(string id, bool spendTurn)
+    {
+        if (!Available(id, room)) return;
+        if (spendTurn) BeforeTurn();
+        if (group.Members.FirstOrDefault(m => m.Health.Mobile) is not { } bearer ||
+            !localClaims.Contains(id) && !tryRecover(id)) return;
+        localClaims.Add(id);
+        var item = site.Pickups.First(p => p.Id == id);
+        var kind = item.Kind switch { "coins" => LootKind.Coins, "valuable" => LootKind.Valuable, _ => LootKind.Equipment };
+        var recovered = new RecoveredLoot(id, kind, item.Silver);
+        group = group with { Members = group.Members.Replace(bearer, bearer with { Loot = bearer.Loot.Add(recovered) }) };
+        objects[id] = objects[id] with { Room = null, Claim = trip.Entry.DepartureTick, Bound = false };
+        Observe("DungeonPickupTaken", id, "{actor} took " + item.Name + ".", bearer.Id, value: item.Silver);
+        if (spendTurn) EndTurn("take", room, site.Rooms.First(r => r.Id == room).Wandering);
+    }
+
+    private void Bind(string id, bool allowLoose)
+    {
+        if (group.Members.FirstOrDefault(m => m.Loot.Any(i => i.Id == id)) is { } bearer)
+            group = group with { Members = group.Members.Replace(bearer, bearer with { Loot = bearer.Loot.RemoveAll(i => i.Id == id) }) };
+        else if (!allowLoose || !Available(id, room))
+            return;
+        objects[id] = objects[id] with { Room = room, Claim = null, Exposed = false, Bound = true };
+    }
+
+    private void Consume(string id)
+    {
+        if (group.Members.FirstOrDefault(m => m.Loot.Any(o => o.Id == id)) is { } bearer)
+            group = group with { Members = group.Members.Replace(bearer, bearer with { Loot = bearer.Loot.RemoveAll(i => i.Id == id) }) };
+        else if (!Available(id, room))
+            return;
+        objects[id] = objects[id] with { Room = null };
+    }
+
+    private DungeonCue FindCue(string id) => site.AllCues().First(c => c.Id == id);
+
+}

@@ -165,32 +165,34 @@ internal static class QuarryDelve
         return group;
     }
 
-    internal static int CarryPace(TravelGroup group, TownState town, out string? rescuer, bool includeCoinPurses = false)
+    internal static int CarryPace(TravelGroup group, TownState town, out string? rescuer, bool includeCoinPurses = false, bool carryDungeonLoot = false)
     {
-        var casualty = group.Members.FirstOrDefault(m => !m.Health.Mobile);
-        int Load(Traveller member) => TravellerLoad(member, town, group.MarketGear, includeCoinPurses);
+        var casualties = group.Members.Where(m => !m.Health.Mobile);
+        if (!carryDungeonLoot) casualties = casualties.Take(1);
+        int Load(Traveller member) => TravellerLoad(member, town, group.MarketGear, includeCoinPurses, carryDungeonLoot);
         var movers = group.Members.Where(m => m.Health.Mobile).OrderBy(Load).ToArray();
-        rescuer = casualty == null || movers.Length == 0 ? null : movers[0].Id;
+        rescuer = !casualties.Any() || movers.Length == 0 ? null : movers[0].Id;
         if (movers.Length == 0) return 0;
         var points = movers.Select(Load).ToArray();
-        if (casualty != null)
+        foreach (var casualty in casualties)
         {
             // One rescuer carries the person. The companions can share the
             // remaining weight, including the casualty's armour (§10.3).
-            points[0]++;
+            points[Array.IndexOf(points, points.Min())]++;
             for (int i = 0; i < Load(casualty); i++)
                 points[Array.IndexOf(points, points.Min())]++;
         }
         return PartyPreparation.FeetPerTurn(points.Max());
     }
 
-    private static int TravellerLoad(Traveller m, TownState town, ImmutableArray<Item> marketGear, bool includeCoinPurses)
+    private static int TravellerLoad(Traveller m, TownState town, ImmutableArray<Item> marketGear, bool includeCoinPurses, bool carryDungeonLoot)
     {
         var person = town.Applicant(m.Id)!;
         var supplies = m.Supplies.Select(id => (marketGear.IsDefault ? null : marketGear.FirstOrDefault(item => item.Id == id))
             ?? PlaytestEconomy.FindSupply(id)
             ?? (id == HolyWaterRitual.FinishedVial.Id ? HolyWaterRitual.FinishedVial : TownFixtures.RecoveredSword(id)));
-        var loot = m.Loot.Where(i => i.Kind == LootKind.MagicSword || (includeCoinPurses && i.Kind == LootKind.Coins))
+        var loot = m.Loot.Where(i => i.Kind == LootKind.MagicSword || (includeCoinPurses && i.Kind == LootKind.Coins) ||
+                (carryDungeonLoot && i.Kind is LootKind.Equipment or LootKind.Valuable))
             .Select(i => new Item(i.Id, i.Id, LoadKind.Ordinary));
         return PartyPreparation.LoadPoints(person, supplies.Concat(loot));
     }

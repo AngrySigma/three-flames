@@ -149,22 +149,24 @@ internal static class QuarryWolfCombat
         person.Equipped.Any(item => item.Load == LoadKind.HeavyArmour) ? 3 :
             Retainers.IsMercenary(person) ? 1 : 0;
 
+    internal static int WeaponDamageDie(Traveller member, Adventurer person)
+    {
+        var weapon = member.ReadiedSwordId != null ? MeleeWeapon.Sword :
+            person.Equipped.Select(i => i.MeleeWeapon).FirstOrDefault(w => w != MeleeWeapon.None);
+        return weapon switch { MeleeWeapon.Polearm => 10, MeleeWeapon.Sword => 8, MeleeWeapon.Mace => 6, _ => 4 };
+    }
+
     internal static int StrikeOpponent(TravelGroup group, TownState town, bool light, int wounds, ref Dice dice,
-        out ImmutableArray<string> attacks)
+        out ImmutableArray<string> attacks, int defence = 0, int armour = 0)
     {
         var allies = group.Members.Where(m => CanFight(m, town)).Select(m =>
         {
             var person = town.Progress(m.Id).Person;
-            var weapon = m.ReadiedSwordId != null ? MeleeWeapon.Sword :
-                person.Equipped.Select(i => i.MeleeWeapon).FirstOrDefault(w => w != MeleeWeapon.None);
-            return (m.Id, Bonus: 1 + person.WeaponSkill, Die: weapon switch
-            {
-                MeleeWeapon.Polearm => 10, MeleeWeapon.Sword => 8, MeleeWeapon.Mace => 6, _ => 4
-            });
+            return (m.Id, Bonus: 1 + person.WeaponSkill, Die: WeaponDamageDie(m, person));
         }).ToList();
         int attack = dice.Roll(20) + allies.Sum(a => a.Bonus) - (light ? 0 : 4);
         var hits = ImmutableArray.CreateBuilder<string>();
-        while (allies.Count > 0 && attack >= 10 && wounds > 0)
+        while (allies.Count > 0 && attack >= 10 + defence && wounds > 0)
         {
             int ticket = allies.Count == 1 ? 1 : dice.Roll(allies.Sum(a => a.Bonus));
             int index = 0;
@@ -172,7 +174,8 @@ internal static class QuarryWolfCombat
             var attacker = allies[index];
             allies.RemoveAt(index);
             attack -= attacker.Bonus;
-            wounds -= dice.Roll(attacker.Die);
+            int damage = dice.Roll(attacker.Die);
+            if (armour == 0 || dice.Roll(6) > armour) wounds -= damage;
             hits.Add(attacker.Id);
         }
         attacks = hits.ToImmutable();

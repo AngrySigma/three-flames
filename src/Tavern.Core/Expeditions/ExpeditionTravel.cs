@@ -8,7 +8,7 @@ namespace Tavern.Core.Expeditions;
 
 internal static class ExpeditionTravel
 {
-    internal static Expedition Advance(Expedition trip, TownState opening, TryRecoverItem tryRecover, VisitMissingExpedition visit)
+    internal static Expedition Advance(Expedition trip, TownState opening, TryRecoverItem tryRecover, VisitMissingExpedition visit, ReleaseDungeonCaptive release)
     {
         int tick = checked(opening.Tick + 1);
         trip = QuarryCapture.ExpireAt(trip, tick);
@@ -19,20 +19,20 @@ internal static class ExpeditionTravel
         var existingSecondFugitive = trip.SecondFugitive;
         if (trip.Main is { } main)
         {
-            var advanced = Step(ref trip, main, false, tick, opening, tryRecover, visit, ref dice);
+            var advanced = Step(ref trip, main, false, tick, opening, tryRecover, visit, release, ref dice);
             trip = trip with { Main = advanced };
         }
         if (existingFugitive != null)
         {
-            var advanced = Step(ref trip, trip.Fugitive!, true, tick, opening, tryRecover, visit, ref dice);
+            var advanced = Step(ref trip, trip.Fugitive!, true, tick, opening, tryRecover, visit, release, ref dice);
             trip = trip with { Fugitive = advanced };
         }
         if (existingSecondFugitive != null)
         {
-            var advanced = Step(ref trip, trip.SecondFugitive!, true, tick, opening, tryRecover, visit, ref dice);
+            var advanced = Step(ref trip, trip.SecondFugitive!, true, tick, opening, tryRecover, visit, release, ref dice);
             trip = trip with { SecondFugitive = advanced };
         }
-        if (trip.Journal == null && LostJournal.AtDeath(trip) is { } journal)
+        if (trip.Journal == null && trip.DungeonCaptivity == null && LostJournal.AtDeath(trip) is { } journal)
             trip = trip with { Journal = journal };
         if (tick - trip.Entry.DepartureTick + 1 >= 28)
         {
@@ -47,7 +47,7 @@ internal static class ExpeditionTravel
     }
 
     private static TravelGroup? Step(ref Expedition trip, TravelGroup group, bool side, int tick, TownState opening,
-        TryRecoverItem tryRecover, VisitMissingExpedition visit, ref Dice dice)
+        TryRecoverItem tryRecover, VisitMissingExpedition visit, ReleaseDungeonCaptive release, ref Dice dice)
     {
         bool smallSite = trip.Entry.Destination == SmallSite.Id;
         var site = opening.AuthoredQuarry?.Id == trip.Entry.Destination ? opening.AuthoredQuarry : null;
@@ -74,7 +74,7 @@ internal static class ExpeditionTravel
                         with { Activity = Activity.Delve, WatchesLeft = 1 };
                 break;
             case Activity.Delve:
-                if (graph != null) return DungeonDelve.Resolve(graph, group, opening, tick, tryRecover, ref trip, ref dice);
+                if (graph != null) return DungeonDelve.Resolve(graph, group, opening, tick, tryRecover, release, ref trip, ref dice);
                 if (site != null) return AuthoredQuarryDelve.Resolve(site, group, opening, tick, tryRecover, ref trip, ref dice);
                 return smallSite ? SmallSite.Delve(group, opening, tick, tryRecover, ref trip, ref dice)
                     : QuarryDelve.Resolve(group, tick, opening, tryRecover, visit, side, ref trip, ref dice);

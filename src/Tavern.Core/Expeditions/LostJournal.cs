@@ -62,7 +62,9 @@ public sealed record LostJournal(bool SideBranch, ImmutableArray<Observation> Lo
         if (delivery == null) return entry;
 
         var dead = Log.Where(o => o.Action == "Died").Select(o => o.Actor!);
-        var account = new ReturnReport(delivery.ReturnTick, SideBranch, [], entry.Roster.Except(dead).ToImmutableArray(), Log)
+        var previouslyReturned = entry.Reports.SelectMany(r => r.Returned).Select(m => m.Id);
+        var account = new ReturnReport(delivery.ReturnTick, SideBranch, [],
+            entry.Roster.Except(dead).Except(previouslyReturned).ToImmutableArray(), Log)
             { JournalDelivery = new(delivery.DepartureTick, delivery.Id, Log[^1].Actor!) };
         return entry with { Reports = entry.Reports.Add(account), Disappeared = entry.Disappeared.Except(dead).ToImmutableArray() };
     }

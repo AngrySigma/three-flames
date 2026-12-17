@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -251,10 +252,12 @@ internal static class BoundaryFile
         if (observation.WanderingCue is { } cue &&
             (!QuarryWanderingTable.IsCueAction(observation.Action) || string.IsNullOrWhiteSpace(cue))) return false;
         bool dungeonAction = observation.Action is "DungeonCue" or "DungeonRoomMapped" or "DungeonPassageMapped" or
-            "DungeonPickupSeen" or "DungeonPickupTaken" or "DungeonReport";
+            "DungeonPickupSeen" or "DungeonPickupTaken" or "DungeonReport" or "DungeonMissingWitness" or "DungeonDeathIdentified";
         if (dungeonAction != (observation.DungeonText != null) ||
             dungeonAction && (string.IsNullOrWhiteSpace(observation.DungeonText) || string.IsNullOrWhiteSpace(observation.Subject) ||
                 observation.Actor != null && !entry.Roster.Contains(observation.Actor))) return false;
+        if (observation.Action is "DungeonDeathIdentified" or "DungeonMissingWitness" && observation.Value is null or <= 0)
+            return false;
         if (observation.Equipment is not { } equipment) return true;
         return observation.Action == "Died" && observation.Actor != null && entry.Roster.Contains(observation.Actor) &&
             !equipment.CarriedIds.IsDefault && equipment.CarriedIds.All(id => !string.IsNullOrWhiteSpace(id)) &&
@@ -363,21 +366,39 @@ internal static class BoundaryFile
         return true;
     }
 
-    private static bool ValidDungeonDelve(DungeonSite site, DungeonDelveRecord delve, int departure)
+    private static bool ValidDungeonDelve(DungeonSite site, DungeonDelveRecord delve, LibraryEntry entry)
     {
         if (delve.World is not { } world || world.Flags.IsDefault || world.Objects.IsDefault || world.SpentWandering.IsDefault ||
             world.Flags.Except(site.Flags).Any() || world.Flags.Distinct().Count() != world.Flags.Length ||
             world.SpentWandering.Except(site.Wandering.SelectMany(w => w.Results).Where(w => w.Once).Select(w => w.Id)).Any() ||
             world.SpentWandering.Distinct().Count() != world.SpentWandering.Length ||
             !world.Objects.Select(o => o?.Id).SequenceEqual(site.Pickups.Select(p => p.Id)) ||
-            world.Objects.Any(o => o.Claim is { } claim && (o.Room != null || claim <= 0 || claim > departure) ||
+            world.Objects.Any(o => o.Bound && (o.Exposed || o.Room == null || o.Claim != null) ||
+                o.Claim is { } claim && (o.Room != null || claim <= 0 || claim > entry.DepartureTick) ||
                 o.Room != null && !site.Rooms.Any(r => r.Id == o.Room)) ||
-            delve.Turns.IsDefault || !site.Rooms.Any(r => r.Id == delve.EndRoom))
+            world.ClearedSkeletons.IsDefault || world.ClearedSkeletons.Distinct().Count() != world.ClearedSkeletons.Length ||
+            world.BrokenReliefs.IsDefault || world.BrokenReliefs.Distinct().Count() != world.BrokenReliefs.Length ||
+            world.BrokenReliefs.Any(id => !site.Stages.SelectMany(s => s.Options).SelectMany(o =>
+                o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? []))
+                .Any(e => e.Kind == "embrace" && e.Id == id)) ||
+            world.ClearedSkeletons.Any(id => !HasText(id) || !id.StartsWith("dungeon-remains-", StringComparison.Ordinal)) ||
+            !site.Rooms.Any(r => r.Id == delve.EndRoom) || !ValidTurns(delve.Turns) || delve.NoiseChecks < 0 ||
+            delve.Fights.IsDefault || delve.Fights.Any(f => f == null || !HasText(f.Id) || f.Rounds is < 1 or > 15 || f.WoundsRemaining < 0) ||
+            delve.Embraces.IsDefault || delve.Embraces.Any(e => e == null || !HasText(e.Id) || !entry.Roster.Contains(e.Captive) ||
+                e.Helper != null && (!entry.Roster.Contains(e.Helper) || e.Helper == e.Captive) || e.HeldTurns is < 1 or > 3 ||
+                (e.SharedDamage != null) != (e.Helper != null) || e.SharedDamage is <= 0 || e.Set && e.HeldTurns != 3) ||
+            delve.Branches.IsDefault || delve.Branches.Any(b => b == null || !entry.Roster.Contains(b.PersonId) ||
+                !site.Rooms.Any(r => r.Id == b.EndRoom) || !ValidTurns(b.Turns)))
             return false;
-        return delve.Turns.Select((turn, index) => turn != null && turn.Number == index + 1 &&
-            !string.IsNullOrWhiteSpace(turn.Action) && turn.LightRemaining is >= 0 and <= 24 &&
-            turn.Pace is 0 or 30 or 60 or 90 or 120 &&
-            (site.Rooms.Any(r => r.Id == turn.Location) || site.Edges.Any(e => e.Id == turn.Location))).All(valid => valid);
+        return true;
+
+        static bool HasText(string? value) => !string.IsNullOrWhiteSpace(value);
+        bool ValidTurns(ImmutableArray<DungeonTurn> turns) => !turns.IsDefault &&
+            turns.Select((turn, index) => turn != null && turn.Number == index + 1 && HasText(turn.Action) &&
+                turn.LightRemaining is >= 0 and <= 24 && turn.Pace is 0 or 30 or 60 or 90 or 120 &&
+                (turn.PassageFeet is { } feet
+                    ? site.Edges.Any(e => e.Id == turn.Location && feet >= 0 && feet <= e.Feet)
+                    : site.Rooms.Any(r => r.Id == turn.Location) || site.Edges.Any(e => e.Id == turn.Location))).All(valid => valid);
     }
 
     private static bool ValidExpeditions(TownState state)
@@ -429,9 +450,23 @@ internal static class BoundaryFile
                         graph.Rumours.Any(r => r.Id == h.Id && r.Grants.Contains(graph.Approach.To))) ||
                     (state.Tick >= delveTick) != (trip.DungeonDelve != null) ||
                     trip.DungeonDelve is { } delve && (delve.Tick != delveTick ||
-                        !ValidDungeonDelve(graph, delve, entry.DepartureTick))) return false;
+                        !ValidDungeonDelve(graph, delve, entry))) return false;
+                if (trip.DungeonCaptivity is { } dungeonHeld &&
+                    (graph.Supper == null || dungeonHeld.Task is not ("cup" or "encore" or "bout") ||
+                        dungeonHeld.Room != graph.Supper.Hall || dungeonHeld.CaptureTick != delveTick ||
+                        dungeonHeld.Deadline != delveTick + 8 || dungeonHeld.Deadline <= state.Tick ||
+                        dungeonHeld.Group is not { Activity: Activity.Stranded } heldGroup ||
+                        heldGroup.Members.IsDefaultOrEmpty || heldGroup.Members.Length != 1 ||
+                        heldGroup.Log.IsDefaultOrEmpty || heldGroup.Log[^1] is not { Action: "Captured" } capture ||
+                        capture.Location != dungeonHeld.Room || capture.Tick != dungeonHeld.CaptureTick ||
+                        capture.Actor != heldGroup.Members[0]?.Id || capture.Subject != dungeonHeld.Task)) return false;
+                if (!trip.DungeonRemains.IsDefault && trip.DungeonRemains.Any(r => r == null ||
+                    r.Kind is not ("relief" or "skeleton") || !entry.Roster.Contains(r.PersonId) ||
+                    !graph.Rooms.Any(room => room.Id == r.Room) ||
+                    r.Id != "dungeon-remains-" + entry.DepartureTick.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-" + r.PersonId ||
+                    r.Journal && trip.Journal?.Log.LastOrDefault()?.Actor != r.PersonId)) return false;
             }
-            else if (trip.DungeonDelve != null) return false;
+            else if (trip.DungeonDelve != null || trip.DungeonCaptivity != null || !trip.DungeonRemains.IsDefaultOrEmpty) return false;
             if (!entry.DispatchPacking.IsEmpty && (entry.DispatchPacking.Any(p => p == null || p.SupplyIds.IsDefault ||
                 p.SupplyIds.Any(string.IsNullOrEmpty)) ||
                 !entry.DispatchPacking.Select(p => p.MemberId).SequenceEqual(entry.Roster))) return false;
@@ -439,14 +474,19 @@ internal static class BoundaryFile
                 entry.SupplyPurchases.Select(p => p.SupplyId).Distinct().Count() != entry.SupplyPurchases.Length ||
                 entry.SupplyPurchases.Any(p => !entry.PackedSupplies.Any(q => q.SupplyId == p.SupplyId && q.Quantity >= p.Quantity))) return false;
             departures.Add(entry.DepartureTick);
+            bool graphTrip = state.Dungeon?.Id == entry.Destination;
             if (trip.MissingJournals.IsDefault || trip.MissingJournals.Any(id => !journals.Contains(id) || !recoveredItems.Add(id)) ||
-                (!trip.MissingJournals.IsEmpty && trip.AwayGroups().Any())) return false;
+                (!graphTrip && !trip.MissingJournals.IsEmpty && trip.AwayGroups().Any())) return false;
             if (trip.Journal is { } journal &&
                 (journal.Log.IsDefaultOrEmpty || journal.Log.Any(o => !ValidObservation(o, entry) || o.Tick < entry.DepartureTick || o.Tick > state.Tick) ||
                  journal.Log[^1] is not { Action: "Died" or "Captured", Actor: { } bearer, Location.Length: > 0 } ||
-                 (journal.IsCapture && (state.QuarrySurrender == null || journal.Log[^1].Location != QuarrySurrender.Site)) ||
-                 !entry.Roster.Contains(bearer) || entry.Reports.Length != 0 ||
-                 trip.AwayGroups().Any(g => !g.Members.IsEmpty))) return false;
+                 (journal.IsCapture && (graphTrip
+                     ? trip.DungeonRemains.IsDefaultOrEmpty || !trip.DungeonRemains.Any(r =>
+                         r.PersonId == bearer && r.Journal && r.Room == journal.Log[^1].Location)
+                     : state.QuarrySurrender == null || journal.Log[^1].Location != QuarrySurrender.Site)) ||
+                 !entry.Roster.Contains(bearer) ||
+                 (!graphTrip || !journal.IsCapture) && (entry.Reports.Length != 0 || trip.AwayGroups().Any(g => !g.Members.IsEmpty))))
+                return false;
             if (trip.Captivity is { } captive &&
                 (state.QuarrySurrender == null || trip.Groups().Any() || trip.Journal != null ||
                  !entry.Reports.IsEmpty || captive.Group is not { Activity: Activity.Stranded } held ||
@@ -515,6 +555,17 @@ internal static class BoundaryFile
                         TownFixtures.Supplies.Any(i => i.Id == sword.Id) || !issuedSwords.TryAdd(sword.Id, report.ReturnTick)) return false;
             }
             if (trip.Journal != null) journals.Add(LostJournal.ItemId(entry.DepartureTick));
+        }
+        if (state.Dungeon != null)
+        {
+            foreach (var seen in state.Expeditions.SelectMany(e => e.AwayGroups().SelectMany(g => g.Log)
+                .Concat(e.Entry.Reports.SelectMany(r => r.Log))).Where(o => o.Action == "DungeonDeathIdentified"))
+            {
+                var original = state.Expeditions.FirstOrDefault(e => e.Entry.DepartureTick == seen.Value);
+                if (original == null || original.DungeonRemains.IsDefaultOrEmpty ||
+                    !original.DungeonRemains.Any(r => r.PersonId == seen.Subject && r.Room == seen.Location && r.Kind == "relief"))
+                    return false;
+            }
         }
         return (active.Count <= 1 || (active.Count == 2 && active[1].SearchTarget == active[0].Entry.DepartureTick)) &&
             state.Expeditions.All(e => e.Entry.Briefing is not { } briefing || (e.SearchTarget == null &&

@@ -138,10 +138,18 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
     public QuarryDelveRecord? AuthoredDelve { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DungeonDelveRecord? DungeonDelve { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonCaptivity? DungeonCaptivity { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<DungeonRemains> DungeonRemains { get; init; }
 
     public IEnumerable<TravelGroup> Groups() => new[] { Main, Fugitive, SecondFugitive }.OfType<TravelGroup>();
-    public IEnumerable<TravelGroup> AwayGroups() => Captivity == null ? Groups() : Groups().Append(Captivity.Group);
-    public bool HasWatchWork(int tick) => Groups().Any() || Captivity != null ||
+    public IEnumerable<TravelGroup> AwayGroups()
+    {
+        if (DungeonCaptivity != null) return Groups().Append(DungeonCaptivity.Group);
+        return Captivity == null ? Groups() : Groups().Append(Captivity.Group);
+    }
+    public bool HasWatchWork(int tick) => Groups().Any() || Captivity != null || DungeonCaptivity != null ||
         (Journal?.IsCapture == true && tick - Entry.DepartureTick + 1 < 28);
 
     internal static WeightedDecision Decide(ref Expedition trip, int tick, string context, string? actor,

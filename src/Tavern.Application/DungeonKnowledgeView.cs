@@ -6,11 +6,14 @@ namespace Tavern.Application;
 
 public sealed record DungeonKnownRoom(string Id, string Name);
 public sealed record DungeonKnownPassage(string Id, string From, string To, int Feet, bool OneWay);
+public sealed record DungeonKnownRescue(int OriginDepartureTick, string PersonId, string WitnessLocation);
 public sealed record DungeonKnownPickup(string Id, string Name, string Room, int Silver);
 public sealed record DungeonKnowledgeView(MapAnchor Anchor, string EntranceId, string ApproachId,
     ImmutableArray<DungeonKnownRoom> Rooms, ImmutableArray<DungeonKnownPassage> Passages,
     ImmutableArray<string> CueIds, ImmutableArray<DungeonKnownPickup> Finds)
 {
+    public ImmutableArray<DungeonKnownRescue> Rescues { get; init; } = [];
+
     internal static DungeonKnowledgeView Project(DungeonSite site, ImmutableArray<LibraryEntry> library)
     {
         var published = library.Where(e => e.Destination == site.Id).SelectMany(e => e.Reports)
@@ -30,6 +33,15 @@ public sealed record DungeonKnowledgeView(MapAnchor Anchor, string EntranceId, s
             {
                 var item = site.Pickups.First(p => p.Id == o.Subject);
                 return new DungeonKnownPickup(item.Id, item.Name, o.Location, item.Silver);
-            }).ToImmutableArray());
+            }).ToImmutableArray())
+        {
+            Rescues = published.Where(o => o is { Action: "DungeonMissingWitness", Subject: not null, Value: not null })
+                .Where(o => !published.Any(later => later.Value == o.Value && later.Subject == o.Subject &&
+                    later.Action is "DungeonDeathIdentified" or "FreedCaptive") &&
+                    !library.Where(e => e.DepartureTick == o.Value).SelectMany(e => e.Reports)
+                        .SelectMany(r => r.Returned).Any(m => m.Id == o.Subject))
+                .DistinctBy(o => (o.Value, o.Subject))
+                .Select(o => new DungeonKnownRescue(o.Value!.Value, o.Subject!, o.Location)).ToImmutableArray()
+        };
     }
 }
