@@ -430,8 +430,7 @@
   ],
   "visit_flags": [
     "ktt-cover",
-    "ktt-diversion",
-    "ktt-cup-brought"
+    "ktt-diversion"
   ],
   "pickups": [
     {
@@ -718,8 +717,7 @@
         "set": [],
         "clear": [
           "ktt-tray-taken"
-        ],
-        "no_captive": true
+        ]
       }
     },
     {
@@ -734,10 +732,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-cup-a-taken",
-          "ktt-cup-brought"
-        ],
-        "captive_task": "cup"
+          "ktt-cup-a-taken"
+        ]
       }
     },
     {
@@ -750,14 +746,10 @@
         "text": "A sound cup still stands on the shelf."
       },
       "requires": {
-        "set": [
-          "ktt-cup-a-taken"
-        ],
+        "set": [],
         "clear": [
-          "ktt-cup-b-taken",
-          "ktt-cup-brought"
-        ],
-        "captive_task": "cup"
+          "ktt-cup-b-taken"
+        ]
       }
     },
     {
@@ -981,7 +973,7 @@
           "failure": {
             "effects": [
               {
-                "kind": "withdraw",
+                "kind": "local-withdraw",
                 "id": "ktt-fox-withdraw"
               }
             ]
@@ -1221,6 +1213,10 @@
           "failure": {
             "effects": [
               {
+                "kind": "place-loose",
+                "id": "ktt-demo-blank"
+              },
+              {
                 "kind": "report",
                 "id": "ktt-demo-fit-failed",
                 "value": "The spare did not fit."
@@ -1279,6 +1275,10 @@
           },
           "failure": {
             "effects": [
+              {
+                "kind": "place-loose",
+                "id": "ktt-demo-blank"
+              },
               {
                 "kind": "report",
                 "id": "ktt-demo-fit-failed",
@@ -1353,7 +1353,7 @@
           "result": {
             "effects": [
               {
-                "kind": "move-item",
+                "kind": "deliver-load",
                 "id": "ktt-porter-sack",
                 "value": "ktt-freight-platform"
               },
@@ -1409,9 +1409,13 @@
           "result": {
             "effects": [
               {
-                "kind": "report",
-                "id": "ktt-embrace-decoy",
-                "value": "The sack occupied the arm while we crossed."
+                "kind": "stage-decoy",
+                "id": "sack",
+                "value": "ktt-e06"
+              },
+              {
+                "kind": "embrace",
+                "id": "ktt-embrace"
               }
             ]
           },
@@ -1429,9 +1433,13 @@
           "result": {
             "effects": [
               {
-                "kind": "report",
-                "id": "ktt-embrace-decoy",
-                "value": "The stuffed coat occupied the arm while we crossed."
+                "kind": "stage-decoy",
+                "id": "stuffed-coat",
+                "value": "ktt-e06"
+              },
+              {
+                "kind": "embrace",
+                "id": "ktt-embrace"
               }
             ]
           },
@@ -1488,7 +1496,8 @@
                 "id": "ktt-tray-taken"
               }
             ]
-          }
+          },
+          "purpose": "rescue"
         },
         {
           "id": "leave-tray",
@@ -1505,7 +1514,7 @@
       "options": [
         {
           "id": "take-cup",
-          "weight": 1,
+          "weight": 2,
           "turns": 1,
           "result": {
             "effects": [
@@ -1520,12 +1529,17 @@
               {
                 "kind": "set-flag",
                 "id": "ktt-cup-a-taken"
-              },
-              {
-                "kind": "set-flag",
-                "id": "ktt-cup-brought"
               }
             ]
+          },
+          "purpose": "rescue"
+        },
+        {
+          "id": "leave-cup",
+          "weight": 6,
+          "turns": 0,
+          "result": {
+            "effects": []
           }
         }
       ]
@@ -1535,7 +1549,7 @@
       "options": [
         {
           "id": "take-cup",
-          "weight": 1,
+          "weight": 2,
           "turns": 1,
           "result": {
             "effects": [
@@ -1550,12 +1564,17 @@
               {
                 "kind": "set-flag",
                 "id": "ktt-cup-b-taken"
-              },
-              {
-                "kind": "set-flag",
-                "id": "ktt-cup-brought"
               }
             ]
+          },
+          "purpose": "rescue"
+        },
+        {
+          "id": "leave-cup",
+          "weight": 6,
+          "turns": 0,
+          "result": {
+            "effects": []
           }
         }
       ]
@@ -1687,7 +1706,7 @@
           "failure": {
             "effects": [
               {
-                "kind": "capture",
+                "kind": "capture-and-stay",
                 "id": "cup",
                 "value": "ktt-cup-leak-cue"
               }
@@ -1866,10 +1885,11 @@
           "result": {
             "effects": [
               {
-                "kind": "release-captive",
+                "kind": "release-and-stay",
                 "id": "cup"
               }
-            ]
+            ],
+            "next": "ktt-fresh-order"
           },
           "requires": {
             "set": [],
@@ -1878,6 +1898,50 @@
             ]
           },
           "emergency": true
+        }
+      ]
+    },
+    {
+      "id": "ktt-fresh-order",
+      "options": [
+        {
+          "id": "answer-fresh-order",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-fresh-order",
+                "value": "Aelia orders another guest to attend the wine station."
+              },
+              {
+                "kind": "withdraw",
+                "id": "ktt-fresh-order-return"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "no_captive": true
+          },
+          "check": {
+            "kind": "magic"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-fresh-order",
+                "value": "Aelia orders another guest to attend the wine station."
+              },
+              {
+                "kind": "capture",
+                "id": "cup"
+              }
+            ]
+          }
         }
       ]
     },
@@ -2005,7 +2069,10 @@
       "defence": 0,
       "armour": 0,
       "damage_die": 4,
-      "morale": 6
+      "morale": 6,
+      "persistent": true,
+      "opening_feet": 20,
+      "stays_at_encounter": true
     },
     {
       "id": "ktt-skeleton",
