@@ -95,6 +95,8 @@ public partial class TownScreen
         var metadata = view.Destinations.FirstOrDefault(destination => destination.Id == selected);
         if (metadata?.DungeonKnowledge is { } dungeon)
         {
+            if (view.RegionalMap.Destinations.Any(site => site.Id == selected))
+                ButtonFor(sheet, "Open regional map", () => Change(() => OpenRegionalMap(selected)), paper: true);
             DrawDungeonNotebook(sheet, catalogue, PublishedNotebook(dungeon));
             return;
         }
