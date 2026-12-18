@@ -377,6 +377,16 @@ internal static class BoundaryFile
             world.Objects.Any(o => o.Bound && (o.Exposed || o.Room == null || o.Claim != null) ||
                 o.Claim is { } claim && (o.Room != null || claim <= 0 || claim > entry.DepartureTick) ||
                 o.Room != null && !site.Rooms.Any(r => r.Id == o.Room)) ||
+            world.StagedGear.IsDefault || world.StagedGear.Any(s => s == null || !HasText(s.Id) || !HasText(s.OwnerId) ||
+                !site.Rooms.Any(r => r.Id == s.Room)) ||
+            world.StagedGear.Select(s => (Owner: s.Personal ? s.OwnerId : "", s.Id)).Distinct().Count() != world.StagedGear.Length ||
+            world.Decoys.IsDefault || world.Decoys.Any(d => d == null || !HasText(d.Id) || !HasText(d.OwnerId) ||
+                d.DepartureTick <= 0 || d.DepartureTick > entry.DepartureTick || !site.Edges.Any(e => e.Id == d.Passage &&
+                    (e.From == d.Room || !e.OneWay && e.To == d.Room))) ||
+            world.Decoys.Select(d => d.Id).Distinct().Count() != world.Decoys.Length ||
+            world.Opponents.IsDefault || world.Opponents.Select(o => o?.Id).Distinct().Count() != world.Opponents.Length ||
+            world.Opponents.Any(o => o == null || !site.Opponents.Any(e => e.Id == o.Id && e.Persistent &&
+                o.Remaining >= 0 && o.Remaining <= e.Stamina + e.Wounds) || o.Displaced && o.Remaining == 0) ||
             world.ClearedSkeletons.IsDefault || world.ClearedSkeletons.Distinct().Count() != world.ClearedSkeletons.Length ||
             world.BrokenReliefs.IsDefault || world.BrokenReliefs.Distinct().Count() != world.BrokenReliefs.Length ||
             world.BrokenReliefs.Any(id => !site.Stages.SelectMany(s => s.Options).SelectMany(o =>
@@ -384,15 +394,24 @@ internal static class BoundaryFile
                 .Any(e => e.Kind == "embrace" && e.Id == id)) ||
             world.ClearedSkeletons.Any(id => !HasText(id) || !id.StartsWith("dungeon-remains-", StringComparison.Ordinal)) ||
             !site.Rooms.Any(r => r.Id == delve.EndRoom) || !ValidTurns(delve.Turns) || delve.NoiseChecks < 0 ||
+            (delve.StrandedPassage == null ? delve.StrandedPassageFeet != null : !site.Edges.Any(e => e.Id == delve.StrandedPassage &&
+                (e.OneWay || e.Access != null) && (e.From == delve.EndRoom || !e.OneWay && e.To == delve.EndRoom) &&
+                delve.StrandedPassageFeet > 0 && delve.StrandedPassageFeet < e.Feet)) ||
             delve.NoiseTrace.IsDefault || !delve.NoiseTrace.IsEmpty && (delve.NoiseChecks != delve.NoiseTrace.Length ||
                 delve.NoiseTrace.Any(n => n == null || n.AfterTurn < 0 ||
                     !site.Rooms.Any(r => r.Id == n.Location) && !site.Edges.Any(e => e.Id == n.Location) ||
                     n.Profile != null && !site.Wandering.Any(w => w.Id == n.Profile))) ||
             delve.Fights.IsDefault || delve.Fights.Any(f => f == null || !HasText(f.Id) || f.Rounds is < 1 or > 15 ||
-                f.WoundsRemaining < 0 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
+                f.WoundsRemaining < 0 || f.OpeningFeet is < 1 or > 120 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
             delve.Embraces.IsDefault || delve.Embraces.Any(e => e == null || !HasText(e.Id) || !entry.Roster.Contains(e.Captive) ||
                 e.Helper != null && (!entry.Roster.Contains(e.Helper) || e.Helper == e.Captive) || e.HeldTurns is < 1 or > 3 ||
                 (e.SharedDamage != null) != (e.Helper != null) || e.SharedDamage is <= 0 || e.Set && e.HeldTurns != 3) ||
+            delve.Transfers.IsDefault || delve.Transfers.Any(t => t == null || !site.Pickups.Any(p => p.Id == t.ItemId) ||
+                t.Turn <= 0 || t.Turn > delve.Turns.Length ||
+                !site.Edges.Any(e => e.From == t.From && e.To == t.To || !e.OneWay && e.To == t.From && e.From == t.To) ||
+                (t.Receiver == null ? t.DeviceRoll != null || t.DeviceTarget != null || t.Damage != null :
+                    !entry.Roster.Contains(t.Receiver) || t.DeviceRoll is null or < 1 or > 20 || t.DeviceTarget is null or < 1 or > 20 ||
+                    (t.DeviceRoll < t.DeviceTarget ? t.Damage is null or < 1 or > 6 : t.Damage != null))) ||
             delve.Branches.IsDefault || delve.Branches.Any(b => b == null || !entry.Roster.Contains(b.PersonId) ||
                 !site.Rooms.Any(r => r.Id == b.EndRoom) || !ValidTurns(b.Turns)))
             return false;
@@ -402,6 +421,9 @@ internal static class BoundaryFile
         bool ValidTurns(ImmutableArray<DungeonTurn> turns) => !turns.IsDefault &&
             turns.Select((turn, index) => turn != null && turn.Number == index + 1 && HasText(turn.Action) &&
                 turn.LightRemaining is >= 0 and <= 24 && turn.Pace is 0 or 30 or 60 or 90 or 120 &&
+                (turn.CrossingOrder.IsDefault || turn.Action is "move" or "backtrack" && !turn.CrossingOrder.IsEmpty &&
+                    turn.CrossingOrder.All(HasText) && turn.CrossingOrder.Distinct().Count() == turn.CrossingOrder.Length &&
+                    site.Edges.Any(e => e.Id == turn.Location && e.Access == "empty-pack")) &&
                 (turn.PassageFeet is { } feet
                     ? site.Edges.Any(e => e.Id == turn.Location && feet >= 0 && feet <= e.Feet)
                     : site.Rooms.Any(r => r.Id == turn.Location) || site.Edges.Any(e => e.Id == turn.Location))).All(valid => valid);
@@ -414,6 +436,7 @@ internal static class BoundaryFile
         var recoveredItems = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
         var journals = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
         var issuedSwords = new System.Collections.Generic.Dictionary<string, int>(StringComparer.Ordinal);
+        var issuedProps = new System.Collections.Generic.Dictionary<string, int>(StringComparer.Ordinal);
         var departures = new HashSet<int>();
         var active = new List<Expedition>();
         QuarryWorld? priorQuarry = null;
@@ -456,7 +479,9 @@ internal static class BoundaryFile
                         graph.Rumours.Any(r => r.Id == h.Id && r.Grants.Contains(graph.Approach.To))) ||
                     (state.Tick >= delveTick) != (trip.DungeonDelve != null) ||
                     trip.DungeonDelve is { } delve && (delve.Tick != delveTick ||
-                        !ValidDungeonDelve(graph, delve, entry))) return false;
+                        !ValidDungeonDelve(graph, delve, entry) || delve.World.StagedGear.Any(s =>
+                            state.Applicant(s.OwnerId) is not { } owner || s.Personal && !owner.Equipped.Any(i => i.Id == s.Id)) ||
+                        delve.World.Decoys.Any(d => state.Applicant(d.OwnerId) == null))) return false;
                 if (trip.DungeonCaptivity is { } dungeonHeld &&
                     (graph.Supper == null || dungeonHeld.Task is not ("cup" or "encore" or "bout") ||
                         dungeonHeld.Room != graph.Supper.Hall || dungeonHeld.CaptureTick != delveTick ||
@@ -515,8 +540,11 @@ internal static class BoundaryFile
                 (d.Context == "LightReturn" ? d.Light == null || !d.Light.IsValidReplay() || d.ExplorationTurn is null or < 0
                     : d.Light != null || d.ExplorationTurn != null &&
                         (state.Dungeon?.Id != entry.Destination || !d.Context.StartsWith("Dungeon", StringComparison.Ordinal) || d.ExplorationTurn < 0)) ||
-                (d.DungeonLight is { } forecast && (state.Dungeon?.Id != entry.Destination || d.Context != "DungeonRoute" ||
+                (d.DungeonLight is { } forecast && (state.Dungeon?.Id != entry.Destination || d.Context is not ("DungeonRoute" or "DungeonPassageLight") ||
                     d.ExplorationTurn == null || !state.Dungeon.Rooms.Any(r => r.Id == forecast.Room) ||
+                    (d.Context == "DungeonPassageLight" ? !state.Dungeon.Edges.Any(e => e.Id == forecast.Passage &&
+                        (e.From == forecast.Room || !e.OneWay && e.To == forecast.Room) && forecast.PassageFeet > 0 && forecast.PassageFeet < e.Feet) :
+                        forecast.Passage != null || forecast.PassageFeet != null) ||
                     forecast.Available < 0 || !ValidBudget(forecast.ReturnNow) || !ValidBudget(forecast.ReturnLoaded) ||
                     !ValidBudget(forecast.ReturnCasualty) || forecast.Band is < 0 or > 3 || forecast.Advance.IsDefaultOrEmpty ||
                     forecast.Advance.Any(p => p == null || string.IsNullOrWhiteSpace(p.Choice) || !ValidBudget(p.Current) ||
@@ -568,6 +596,10 @@ internal static class BoundaryFile
                 foreach (var sword in settlement.CommonProperty.Where(i => i.Kind == LootKind.MagicSword))
                     if (sword.Id == HolyWaterRitual.FinishedVial.Id || !report.Returned.SelectMany(m => m.Loot).Contains(sword) ||
                         TownFixtures.Supplies.Any(i => i.Id == sword.Id) || !issuedSwords.TryAdd(sword.Id, report.ReturnTick)) return false;
+                foreach (var prop in settlement.CommonProperty.Where(i => i.Kind == LootKind.Equipment &&
+                    state.Dungeon?.Pickups.Any(p => p.Id == i.Id && p.Kind == "equipment") == true))
+                    if (prop.SilverValue != 0 || !report.Returned.SelectMany(m => m.Loot).Contains(prop) ||
+                        !issuedProps.TryAdd(prop.Id, report.ReturnTick)) return false;
             }
             if (trip.Journal != null) journals.Add(LostJournal.ItemId(entry.DepartureTick));
         }
@@ -618,6 +650,7 @@ internal static class BoundaryFile
             state.PurchasedSupplies.Contains(id) ||
             marketStock?.ContainsKey(id) == true ||
             (id == HolyWaterRitual.FinishedVial.Id && state.HolyWater?.VialBlessedTick < lastDeparture) ||
+            (issuedProps.TryGetValue(id, out int propReturned) && propReturned < lastDeparture) ||
             (issuedSwords.TryGetValue(id, out int returned) && returned < lastDeparture)) && supplies.Add(id);
         bool ValidSkillIncreases(ParticipantAward award)
         {
@@ -638,6 +671,8 @@ internal static class BoundaryFile
         bool ValidMember(Traveller member) => member?.Health is { } h && state.Applicant(member.Id) is { } person &&
             (Retainers.IsMercenary(person) ? h.MaxStamina == 0 && h.MaxWounds == 7 : h.MaxStamina > 0 && h.MaxWounds > 0) &&
             h.Stamina >= 0 && h.Stamina <= h.MaxStamina && h.Wounds <= h.MaxWounds && !member.Supplies.IsDefault &&
+            (member.PersonalKit.IsDefault || member.PersonalKit.Distinct().Count() == member.PersonalKit.Length &&
+                member.PersonalKit.All(id => person.Equipped.Any(i => i.Id == id))) &&
             (!member.ShieldReadied || member.Supplies.Any(id => id != null && PlaytestEconomy.SupplyKind(id) == TownFixtures.Shield.Id)) &&
             !member.Loot.IsDefault && member.Loot.All(item => ValidLoot(item) && recoveredItems.Add(item.Id)) &&
             (member.ReadiedSwordId == null ||

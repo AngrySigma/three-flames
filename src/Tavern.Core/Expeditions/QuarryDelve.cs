@@ -187,9 +187,10 @@ internal static class QuarryDelve
 
     private static int TravellerLoad(Traveller m, TownState town, ImmutableArray<Item> marketGear, bool includeCoinPurses, bool carryDungeonLoot)
     {
-        var person = town.Applicant(m.Id)!;
+        var person = m.WithCurrentKit(town);
         var supplies = m.Supplies.Select(id => (marketGear.IsDefault ? null : marketGear.FirstOrDefault(item => item.Id == id))
             ?? PlaytestEconomy.FindSupply(id)
+            ?? town.DungeonProp(id)
             ?? (id == HolyWaterRitual.FinishedVial.Id ? HolyWaterRitual.FinishedVial : TownFixtures.RecoveredSword(id)));
         var loot = m.Loot.Where(i => i.Kind == LootKind.MagicSword || (includeCoinPurses && i.Kind == LootKind.Coins) ||
                 (carryDungeonLoot && i.Kind is LootKind.Equipment or LootKind.Valuable))

@@ -40,7 +40,12 @@ public sealed record DungeonWandering(string Id, ImmutableArray<DungeonWander> R
 public sealed record DungeonObjective(string Id, string Name, string Room, string Cue);
 public sealed record DungeonSupper(string Hall, string Sill, string Threshold, string? Hatch = null);
 public sealed record DungeonOpponent(string Id, string Name, int HitDice, int Stamina, int Wounds,
-    int Defence, int Armour, int DamageDie, int Morale);
+    int Defence, int Armour, int DamageDie, int Morale)
+{
+    public bool Persistent { get; init; }
+    public int? OpeningFeet { get; init; }
+    public bool StaysAtEncounter { get; init; }
+}
 
 public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, string Name, MapAnchor Anchor,
     AuthoredApproach Approach, ImmutableArray<DungeonRoom> Rooms, ImmutableArray<DungeonEdge> Edges,
@@ -88,7 +93,9 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                     o.Turns is < 0 or > 6 || !ValidPurpose(o.Purpose) || !ValidRequirement(o.Requires) ||
                     !ValidOutcome(o.Result) || (o.Check == null) != (o.Failure == null) ||
                     o.OnNaturalSix != null && (o.Check?.Kind != "skill" || !ValidOutcome(o.OnNaturalSix)) ||
-                    o.Check != null && (!ValidCheck(o.Check) || !ValidOutcome(o.Failure))) ||
+                    o.Check != null && (!ValidCheck(o.Check) || !ValidOutcome(o.Failure)) ||
+                    o.Turns != 1 && o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? [])
+                        .Any(e => e.Kind is "deliver-load" or "stage-decoy")) ||
                 s.Options.DistinctBy(o => o.Id).Count() != s.Options.Length) ||
             Rumours.Any(r => r == null || !ValidId(r.Subject) || string.IsNullOrWhiteSpace(r.Text) ||
                 r.Weight is < 2 or > 10000 || r.RepeatWeight < 1 || r.RepeatWeight >= r.Weight || r.Grants.IsDefault ||
@@ -97,7 +104,8 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             Objectives.Any(o => o == null || string.IsNullOrWhiteSpace(o.Name)) ||
             Opponents.Any(o => o == null || string.IsNullOrWhiteSpace(o.Name) || o.HitDice is < 1 or > 20 ||
                 o.Stamina is < 0 or > 80 || o.Wounds is < 1 or > 80 || o.Defence is < 0 or > 10 ||
-                o.Armour is < 0 or > 6 || o.DamageDie is not (4 or 6 or 8 or 10 or 12) || o.Morale is < 2 or > 12))
+                o.Armour is < 0 or > 6 || o.DamageDie is not (4 or 6 or 8 or 10 or 12) || o.Morale is < 2 or > 12 ||
+                o.OpeningFeet is < 1 or > 120 || o.StaysAtEncounter && !o.Persistent))
             return false;
 
         var roomIds = Rooms.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
@@ -142,12 +150,13 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
         outcome.Effects.All(e => e != null && (e.Kind == "damage") == (e.Damage != null) && e.Kind switch
         {
             "set-flag" or "clear-flag" => e.Value == null && HasFlag(e.Id),
-            "expose" or "take" or "restore" or "bind" or "remove" or "consume" => e.Value == null && Pickups.Any(p => p.Id == e.Id),
-            "move-item" => Pickups.Any(p => p.Id == e.Id) && Rooms.Any(r => r.Id == e.Value),
+            "expose" or "take" or "restore" or "bind" or "remove" or "consume" or "place-loose" => e.Value == null && Pickups.Any(p => p.Id == e.Id),
+            "move-item" or "deliver-load" => Pickups.Any(p => p.Id == e.Id) && Rooms.Any(r => r.Id == e.Value),
             "witness" => e.Value == null && AllCues().Any(c => c.Id == e.Id),
             "report" => ValidId(e.Id) && !string.IsNullOrWhiteSpace(e.Value),
             "avoid-passage" => e.Value == null && Edges.Any(edge => edge.Id == e.Id),
-            "withdraw" or "noise-check" or "consume-supply" => e.Value == null && ValidId(e.Id),
+            "withdraw" or "local-withdraw" or "noise-check" or "consume-supply" => e.Value == null && ValidId(e.Id),
+            "stage-decoy" => e.Id is "sack" or "stuffed-coat" && Edges.Any(edge => edge.Id == e.Value),
             "damage" => ValidId(e.Id) && !string.IsNullOrWhiteSpace(e.Value) &&
                 e.Damage is { Dice: >= 1 and <= 6, Faces: 4 or 6 or 8 or 10 or 12 },
             "embrace" => e.Value is null or "journal-hidden" && ValidId(e.Id),
@@ -155,8 +164,9 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                 (e.Id == Supper.Hatch || e.Id == Supper.Sill || e.Id == Supper.Hall),
             "see-remains" or "see-relief-gear" => e.Value == null && e.Id == "relief",
             "take-found-journal" => e.Value == null && e.Id == "relief",
-            "capture" => Supper != null && e.Id is "cup" or "encore" or "bout" && (e.Value == null || AllCues().Any(c => c.Id == e.Value)),
+            "capture" or "capture-and-stay" => Supper != null && e.Id is "cup" or "encore" or "bout" && (e.Value == null || AllCues().Any(c => c.Id == e.Value)),
             "release-captive" => Supper != null && e.Id is "cup" or "encore" or "bout" && (e.Value == null || Supper.Threshold == e.Value),
+            "release-and-stay" => Supper != null && e.Id is "cup" or "encore" or "bout" && e.Value == null,
             _ => false
         });
 

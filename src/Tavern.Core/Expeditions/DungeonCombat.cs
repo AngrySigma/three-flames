@@ -9,6 +9,7 @@ namespace Tavern.Core.Expeditions;
 public sealed record DungeonFight(string Id, int Rounds, bool Won, bool Wandering, int WoundsRemaining)
 {
     public string? Approach { get; init; }
+    public int? OpeningFeet { get; init; }
 }
 public sealed record DungeonEmbrace(string Id, string Captive, string? Helper, int HeldTurns, int? SharedDamage,
     int ReliefWounds, int CaptiveWounds, bool Set);
@@ -61,17 +62,22 @@ internal sealed partial class DungeonDelve
     private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true)
     {
         var participants = group.Members.Select(m => m.Id).ToImmutableArray();
-        int remaining = enemy.Wounds + enemy.Stamina;
+        var existing = enemy.Persistent ? opponents.GetValueOrDefault(enemy.Id) : null;
+        if (existing?.Displaced == true) return true;
+        int remaining = existing?.Remaining ?? enemy.Wounds + enemy.Stamina;
+        if (remaining <= 0) return true;
+        int? opening = light > 0 ? enemy.OpeningFeet : null;
         int round = 0;
         bool won = false;
         int fight = ++fightNumber;
         Observe("DungeonReport", enemy.Id, "We faced " + enemy.Name + ".");
+        if (opening is { } feet) Observe("DungeonReport", enemy.Id, "We faced it from about " + feet + " feet away before closing.");
         while (round++ < 15 && group.Members.FirstOrDefault(m => m.Health.Mobile) is { } lead)
         {
             int before = remaining;
             remaining = QuarryWolfCombat.StrikeOpponent(group, town, light > 0, remaining, ref dice, out _,
                 enemy.Defence, enemy.Armour);
-            var person = town.Progress(lead.Id).Person;
+            var person = lead.WithCurrentKit(town);
             if (dice.Roll(20) + enemy.HitDice >= 10 + Defence(lead))
             {
                 int armour = QuarryWolfCombat.ArmourSave(person);
@@ -91,7 +97,8 @@ internal sealed partial class DungeonDelve
 
         won &= Pace > 0;
         fights.Add(new(identity, Math.Min(15, round), won, resolvingWander, Math.Max(0, remaining))
-            { Approach = wanderApproach });
+            { Approach = wanderApproach, OpeningFeet = opening });
+        if (enemy.Persistent) opponents[enemy.Id] = new(enemy.Id, Math.Max(0, remaining), won && remaining > 0);
         if (won)
         {
             Observe("DungeonReport", enemy.Id, "We overcame " + enemy.Name + ".");
@@ -101,8 +108,11 @@ internal sealed partial class DungeonDelve
         else
         {
             Observe("DungeonReport", enemy.Id, "We pulled back from " + enemy.Name + ".");
-            goingHome = true;
-            walkingInterrupted = true;
+            if (!enemy.StaysAtEncounter)
+            {
+                goingHome = true;
+                walkingInterrupted = true;
+            }
         }
 
         if (noisy) NoiseCheck();
@@ -119,6 +129,7 @@ internal sealed partial class DungeonDelve
 
     private void Embrace(string id, bool journalAccessible)
     {
+        if (approaching is { } edge && HasDecoy(edge.Id)) return;
         string reliefLocation = approaching?.From ?? room;
         if (brokenReliefs.Contains(id) || FindRemains(reliefLocation, "relief").Any() ||
             (!trip.DungeonRemains.IsDefault && trip.DungeonRemains.Any(r => r.Kind == "relief" && r.Room == reliefLocation)) ||
@@ -146,7 +157,7 @@ internal sealed partial class DungeonDelve
             if (choice == "rescue-blow" && companion != null &&
                 group.Members.FirstOrDefault(m => m.Id == companion.Id && m.Health.Mobile) is { } helper)
             {
-                int damage = dice.Roll(QuarryWolfCombat.WeaponDamageDie(helper, town.Progress(helper.Id).Person));
+                int damage = dice.Roll(QuarryWolfCombat.WeaponDamageDie(helper, helper.WithCurrentKit(town)));
                 relief -= damage;
                 brokenReliefs.Add(id);
                 int wounds = TakeDamage(target.Health, damage, false).Wounds;

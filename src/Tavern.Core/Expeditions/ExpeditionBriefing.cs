@@ -42,7 +42,9 @@ public sealed record BriefingOptions(ImmutableArray<BriefingGoalOption> Goals, I
             var targets = graph.Objectives.Where(o => known.Contains(o.Cue)).ToArray();
             return new(goals.AddRange(targets.Select(o => new BriefingGoalOption(ExpeditionGoal.RecoverKnownTarget,
                 o.Name, [GoalVariation.Standard, GoalVariation.FocusOnTarget, GoalVariation.TakeOpportunities], o.Id))),
-                caution, targets.Select(o => new BriefingReturnOption(o.Id, "Head home when you see " + o.Name)).ToImmutableArray(), []);
+                caution, targets.Select(o => new BriefingReturnOption(o.Id, "Head home when you see " + o.Name)).ToImmutableArray(),
+                graph.Pickups.Where(p => known.Contains(p.Id)).Select(p => new BriefingInstructionOption(p.Id, p.Name,
+                    [BriefingInstructionChoice.RecoverIfUseful, BriefingInstructionChoice.LeaveInPlace])).ToImmutableArray());
         }
         if (town.AuthoredQuarry is not { } site || site.Id != destination || !site.IsKnown(town)) return Empty;
         var stashReported = town.Expeditions.Where(e => e.Entry.Destination == destination)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
 
@@ -11,16 +12,26 @@ public sealed record DungeonObject(string Id, string? Room, bool Exposed, int? C
 {
     public bool Bound { get; init; }
 }
+public sealed record DungeonStagedGear(string OwnerId, string Id, string Room, bool Personal);
+public sealed record DungeonTransfer(string ItemId, string From, string To, int Turn, string? Receiver, int? DeviceRoll,
+    int? DeviceTarget, int? Damage);
+public sealed record DungeonDecoy(string Id, string OwnerId, string Passage, string Room, int DepartureTick, bool Crossed);
+public sealed record DungeonOpponentState(string Id, int Remaining, bool Displaced);
 public sealed record DungeonWorld(ImmutableArray<string> Flags, ImmutableArray<DungeonObject> Objects,
     ImmutableArray<string> SpentWandering)
 {
     public ImmutableArray<string> ClearedSkeletons { get; init; } = [];
     public ImmutableArray<string> BrokenReliefs { get; init; } = [];
+    public ImmutableArray<DungeonStagedGear> StagedGear { get; init; } = [];
+    public ImmutableArray<DungeonDecoy> Decoys { get; init; } = [];
+    public ImmutableArray<DungeonOpponentState> Opponents { get; init; } = [];
 }
 public sealed record DungeonTurn(int Number, string Action, string Location, int LightRemaining,
     string? LightSource, int Pace, bool EncounterCheck)
 {
     public int? PassageFeet { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<string> CrossingOrder { get; init; }
 }
 public sealed record DungeonDelveRecord(int Tick, DungeonWorld World, ImmutableArray<DungeonTurn> Turns, string EndRoom)
 {
@@ -29,6 +40,11 @@ public sealed record DungeonDelveRecord(int Tick, DungeonWorld World, ImmutableA
     public ImmutableArray<DungeonFight> Fights { get; init; } = [];
     public ImmutableArray<DungeonEmbrace> Embraces { get; init; } = [];
     public ImmutableArray<DungeonBranchDelve> Branches { get; init; } = [];
+    public ImmutableArray<DungeonTransfer> Transfers { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? StrandedPassage { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? StrandedPassageFeet { get; init; }
 }
 
 internal sealed partial class DungeonDelve
@@ -41,6 +57,9 @@ internal sealed partial class DungeonDelve
     private readonly Dictionary<string, DungeonObject> objects;
     private readonly HashSet<string> flags;
     private readonly HashSet<string> priorCues;
+    private readonly List<DungeonStagedGear> stagedGear;
+    private readonly List<DungeonDecoy> decoys;
+    private readonly Dictionary<string, DungeonOpponentState> opponents;
     private readonly HashSet<string> delveWandering = new(StringComparer.Ordinal);
     private readonly HashSet<string> localClaims = new(StringComparer.Ordinal);
     private HashSet<string> blocked = new(StringComparer.Ordinal);
@@ -51,6 +70,7 @@ internal sealed partial class DungeonDelve
     private readonly Dictionary<string, int> attempts = new(StringComparer.Ordinal);
     private HashSet<string> reportedRooms = new(StringComparer.Ordinal);
     private readonly ImmutableArray<DungeonTurn>.Builder turns = ImmutableArray.CreateBuilder<DungeonTurn>();
+    private readonly ImmutableArray<DungeonTransfer>.Builder transfers = ImmutableArray.CreateBuilder<DungeonTransfer>();
     private Expedition trip;
     private TravelGroup group;
     private Dice dice;
@@ -59,12 +79,19 @@ internal sealed partial class DungeonDelve
     private int activeTurns;
     private string? lightSource;
     private bool goingHome;
+    private bool homeWasSelected;
+    private readonly HashSet<string> consideredHomeStops = new(StringComparer.Ordinal);
     private int priorLightBand;
+    private int priorWoundsMissing;
+    private int priorExhausted;
     private string? walking;
     private DungeonEdge? approaching;
+    private DungeonEdge? arrivalEdge;
     private int walkingFeet;
     private string? walkingProfile;
     private bool walkingInterrupted;
+    private string? strandedPassage;
+    private int? strandedPassageFeet;
 
     private DungeonDelve(DungeonSite site, TravelGroup group, TownState town, int tick, TryRecoverItem tryRecover,
         ReleaseDungeonCaptive releaseCaptive, Expedition trip, Dice dice)
@@ -82,7 +109,12 @@ internal sealed partial class DungeonDelve
             .Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick).LastOrDefault()?.World;
         objects = (previousWorld?.Objects ?? site.Pickups.Select(p => new DungeonObject(p.Id, p.Room, !p.Hidden, null) { Bound = p.InitiallyBound })
             .ToImmutableArray()).ToDictionary(p => p.Id, StringComparer.Ordinal);
+        foreach (string id in group.Members.SelectMany(m => m.Supplies).Where(id => town.DungeonProp(id) != null))
+            objects[id] = objects[id] with { Claim = trip.Entry.DepartureTick, Room = null, Bound = false, Exposed = false };
         flags = new(previousWorld?.Flags ?? [], StringComparer.Ordinal);
+        stagedGear = [.. previousWorld?.StagedGear ?? []];
+        decoys = [.. previousWorld?.Decoys ?? []];
+        opponents = (previousWorld?.Opponents ?? []).ToDictionary(o => o.Id, StringComparer.Ordinal);
         clearedSkeletons = new(previousWorld?.ClearedSkeletons ?? [], StringComparer.Ordinal);
         brokenReliefs = new(previousWorld?.BrokenReliefs ?? [], StringComparer.Ordinal);
         var published = town.Expeditions.Where(e => e.Entry.Destination == site.Id).Select(town.ReportedEntry)
@@ -120,13 +152,14 @@ internal sealed partial class DungeonDelve
         EnsureLight();
         group = group.Observe(tick, "Entered", room);
         Arrive();
-        while (Pace > 0 && turns.Count < 150)
+        while (Pace > 0 && strandedPassage == null && turns.Count < 150)
         {
             if (goingHome)
             {
                 if (room == site.Approach.To) break;
                 if (FindRoute(site.Approach.To) is { } home)
                 {
+                    if (TryHomeDetour()) continue;
                     if (!TryMoveHome(home)) break;
                 }
                 else if (!Reconnect()) break;
@@ -137,7 +170,12 @@ internal sealed partial class DungeonDelve
             var choices = Choices();
             if (choices.IsEmpty) break;
             string selected = Decide("DungeonRoute", choices);
-            if (selected == "home") goingHome = true;
+            if (selected == "home")
+            {
+                goingHome = true;
+                homeWasSelected = true;
+                consideredHomeStops.Add(room);
+            }
             else if (selected.StartsWith("journal:", StringComparison.Ordinal)) RecoverEvidenceJournal(selected[8..]);
             else if (selected.StartsWith("identify:", StringComparison.Ordinal)) IdentifyRelief(selected[9..]);
             else if (selected.StartsWith("take:", StringComparison.Ordinal)) Take(selected[5..], spendTurn: true);
@@ -146,13 +184,13 @@ internal sealed partial class DungeonDelve
             else Move(site.Edges.First(e => e.Id == selected));
         }
 
-        if (room != site.Approach.To && Pace > 0)
+        if (strandedPassage == null && room != site.Approach.To && Pace > 0)
         {
             goingHome = true;
-            while (turns.Count < 240 && room != site.Approach.To && Pace > 0 &&
+            while (strandedPassage == null && turns.Count < 240 && room != site.Approach.To && Pace > 0 &&
                 FindRoute(site.Approach.To) is { } home && TryMoveHome(home)) { }
         }
-        DeliverCaptive(room == site.Approach.To && Pace > 0);
+        DeliverCaptive(strandedPassage == null && room == site.Approach.To && Pace > 0);
         EvacuateObserver();
         var world = new DungeonWorld(site.Flags.Where(flags.Contains).ToImmutableArray(),
             site.Pickups.Select(p => objects[p.Id]).ToImmutableArray(),
@@ -160,19 +198,23 @@ internal sealed partial class DungeonDelve
                 .Select(w => w.Id).ToImmutableArray())
             {
                 ClearedSkeletons = clearedSkeletons.Order(StringComparer.Ordinal).ToImmutableArray(),
-                BrokenReliefs = brokenReliefs.Order(StringComparer.Ordinal).ToImmutableArray()
+                BrokenReliefs = brokenReliefs.Order(StringComparer.Ordinal).ToImmutableArray(),
+                StagedGear = stagedGear.ToImmutableArray(), Decoys = decoys.ToImmutableArray(),
+                Opponents = site.Opponents.Where(o => opponents.ContainsKey(o.Id)).Select(o => opponents[o.Id]).ToImmutableArray()
             };
         trip = trip with
         {
             DungeonDelve = new(tick, world, turns.ToImmutable(), room)
                 {
                     NoiseChecks = noiseTrace.Count, NoiseTrace = noiseTrace.ToImmutable(),
-                    Embraces = embraces.ToImmutable(), Fights = fights.ToImmutable(), Branches = branches.ToImmutable()
+                    Embraces = embraces.ToImmutable(), Fights = fights.ToImmutable(), Branches = branches.ToImmutable(),
+                    Transfers = transfers.ToImmutable(),
+                    StrandedPassage = strandedPassage, StrandedPassageFeet = strandedPassageFeet
                 }
         };
         if (group.Members.IsEmpty && trip.DungeonCaptivity != null) return null;
-        if (room != site.Approach.To || Pace == 0)
-            return group with { Activity = Activity.Stranded, SurfaceExit = room };
+        if (strandedPassage != null || room != site.Approach.To || Pace == 0)
+            return group with { Activity = Activity.Stranded, SurfaceExit = strandedPassage ?? room };
         return group.Observe(tick, "ReturnedToEntrance", room, value: turns.Count) with
             { Activity = Activity.HomewardRoad, WatchesLeft = site.Approach.HomewardWatches, SurfaceExit = room };
     }
@@ -185,6 +227,14 @@ internal sealed partial class DungeonDelve
         bool maximum = Briefing?.Variation == GoalVariation.MaximumHaul;
         bool safe = trip.Entry.Order == ExpeditionOrder.BringEveryoneBack || Briefing?.Variation == GoalVariation.ReturnSafely;
         bool escaping = group.Members.Any(m => !m.Health.Mobile);
+        bool conditionalReturn = Briefing?.ReturnWhenSeenId is { } stop &&
+            site.Objectives.Any(o => o.Id == stop && witnessed.Contains(o.Cue));
+        int woundsMissing = group.Members.Sum(m => Math.Max(0, m.Health.MaxWounds - m.Health.Wounds));
+        int exhausted = group.Members.Count(m => m.Health.MaxStamina > 0 && m.Health.Stamina == 0);
+        bool newWounds = woundsMissing > priorWoundsMissing;
+        bool newExhaustion = exhausted > priorExhausted;
+        priorWoundsMissing = woundsMissing;
+        priorExhausted = exhausted;
         var objective = site.Objectives.FirstOrDefault(o => o.Id == Briefing?.TargetId);
         var target = objective == null ? null : FindRoute(objective.Room);
         var rescueRoute = RescueRoute();
@@ -192,46 +242,97 @@ internal sealed partial class DungeonDelve
         var pickups = site.Pickups.Where(p => Available(p.Id, room)).ToArray();
 
         bool wantHaul = carrying && !maximum && (gold || !safe) && trip.SearchTarget == null;
-        if (!wantHaul && !escaping)
+        foreach (var item in pickups.Where(_ => light > 0))
         {
-            foreach (var item in pickups.Where(_ => light > 0))
-            {
-                var instruction = Briefing?.IndividualInstructions.FirstOrDefault(i => i.SubjectId == item.Id);
-                if (instruction?.Choice == BriefingInstructionChoice.LeaveInPlace) continue;
-                choices.Add(new("take:" + item.Id, 8, gold ? [new("GetTheGold", 5)] : []));
-            }
-            foreach (var evidence in EvidenceChoices()) choices.Add(evidence);
-            foreach (var option in options)
-                choices.Add(new("action:" + option.Id, option.Weight, Preference(option.Purpose)));
-            foreach (var edge in site.Edges)
-            {
-                if (edge.FromRoom(room) == null || !CanApproach(edge) ||
-                    (!mapped.Contains(edge.Id) && !traversed.Contains(edge.Id) && !witnessed.Contains(edge.Cue.Id)) ||
-                    (traversedDirections.Contains(Direction(edge)) && edge != target && edge != rescueRoute))
-                    continue;
-                if (traversed.Contains(edge.Id) && edge != target && edge != rescueRoute) continue;
-                int weight = 3;
-                if (edge == target) weight += 20;
-                if (pickups.Length > 0 && gold) continue;
-                var preferences = edge == rescueRoute ? [new ActionContribution("SearchExpedition", 8)] :
-                    Preference(edge.From == room ? edge.Purpose : null);
-                choices.Add(new(edge.Id, weight, preferences));
-            }
+            var instruction = Briefing?.IndividualInstructions.FirstOrDefault(i => i.SubjectId == item.Id);
+            var choice = new WeightedAction("take:" + item.Id, 8, gold ? [new("GetTheGold", 5)] : []);
+            if (instruction?.Choice == BriefingInstructionChoice.LeaveInPlace)
+                choice = Discourage(choice, "LeaveInPlace", (int)choice.AdjustedWeight - 1);
+            if (Briefing?.Variation == GoalVariation.AvoidAddedLoads)
+                choice = Discourage(choice, "AvoidAddedLoads", 5);
+            choices.Add(choice);
+        }
+        foreach (var evidence in EvidenceChoices()) choices.Add(evidence);
+        foreach (var option in options)
+            choices.Add(new("action:" + option.Id, option.Weight, Preference(option.Purpose)));
+        foreach (var edge in site.Edges)
+        {
+            if (edge.FromRoom(room) == null || !CanApproach(edge) ||
+                (!mapped.Contains(edge.Id) && !traversed.Contains(edge.Id) && !witnessed.Contains(edge.Cue.Id)) ||
+                (traversedDirections.Contains(Direction(edge)) && edge != target && edge != rescueRoute))
+                continue;
+            if (traversed.Contains(edge.Id) && edge != target && edge != rescueRoute) continue;
+            int weight = 3;
+            if (edge == target) weight += 20;
+            var preferences = edge == rescueRoute ? [new ActionContribution("SearchExpedition", 8)] :
+                Preference(edge.From == room ? edge.Purpose : null);
+            var choice = new WeightedAction(edge.Id, weight, preferences);
+            if (pickups.Length > 0 && gold) choice = Discourage(choice, "VisibleTreasure", (int)choice.AdjustedWeight - 1);
+            choices.Add(choice);
+        }
+        for (int i = 0; i < choices.Count; i++)
+        {
+            if (wantHaul) choices[i] = Discourage(choices[i], "CarryingTreasure", (int)choices[i].AdjustedWeight - 1);
+            if (escaping) choices[i] = Discourage(choices[i], "Casualty", (int)choices[i].AdjustedWeight - 1);
         }
         int band = LightBand(choices, objective?.Room);
         bool crossedBand = band > priorLightBand;
         priorLightBand = band;
+        if (lightForecast is { } forecast && band < 3)
+        {
+            for (int i = 0; i < choices.Count; i++)
+            {
+                var plan = forecast.Advance.First(p => p.Choice == choices[i].Id);
+                int penalty = plan.Current > forecast.Available ? 4 : plan.Loaded > forecast.Available ? 2 : 0;
+                choices[i] = Discourage(choices[i], "OnwardLightMargin", penalty);
+            }
+        }
         if (choices.Count == 0 || room != site.Approach.To || carrying)
         {
             var contributions = ImmutableArray.CreateBuilder<ActionContribution>();
             if (wantHaul) contributions.Add(new("CarryingTreasure", 12));
             if (escaping) contributions.Add(new("Casualty", 24));
+            if (newWounds) contributions.Add(new("Wounds", Math.Min(8, woundsMissing)));
+            if (newExhaustion) contributions.Add(new("Exhaustion", 3 * exhausted));
+            if (conditionalReturn) contributions.Add(new("ConditionalReturn", 24));
             if (safe || Briefing?.Caution == ExpeditionCaution.Cautious) contributions.Add(new("SafeReturn", 2));
             if (crossedBand && band is 1 or 2) contributions.Add(new("ProjectedLightMargin", 4 * band));
-            if (crossedBand && band == 3) contributions.Add(new("LightForCurrentReturn", 20));
+            if (crossedBand && band == 3)
+                contributions.Add(new("LightForCurrentReturn", Math.Max(20, 4 * (int)choices.Sum(c => c.AdjustedWeight) - 2 - contributions.Sum(c => c.Weight))));
             choices.Add(new("home", choices.Count == 0 ? 1 : 2, contributions.ToImmutable()));
         }
         return choices.ToImmutable();
+    }
+
+    private static WeightedAction Discourage(WeightedAction choice, string source, int penalty)
+    {
+        int applied = Math.Min(penalty, (int)choice.AdjustedWeight - 1);
+        return applied > 0 ? choice with { Contributions = choice.Contributions.Add(new(source, -applied)) } : choice;
+    }
+
+    private bool TryHomeDetour()
+    {
+        // A planned return continues after any opportunistic stop. Authored
+        // emergency evacuation and tactical withdrawal keep their own rules.
+        if (!homeWasSelected || light == 0 || !consideredHomeStops.Add(room)) return false;
+        var choices = ImmutableArray.CreateBuilder<WeightedAction>();
+        foreach (var item in site.Pickups.Where(p => p.Kind is "coins" or "valuable" && Available(p.Id, room)))
+        {
+            var bearer = group.Members.FirstOrDefault(m => m.Health.Mobile);
+            if (bearer == null) break;
+            var projected = bearer with { Loot = bearer.Loot.Add(new(item.Id, LootKind.Valuable, item.Silver)) };
+            var party = MovingGroup;
+            int pace = PaceOf(party with { Members = party.Members.Replace(bearer, projected) });
+            if (pace == 0 || Route(site.Approach.To, room, pace, added: true).Turns >= 1000) continue;
+            var choice = new WeightedAction("take:" + item.Id, 1, []);
+            choices.Add(choice);
+        }
+        if (choices.Count == 0) return false;
+        choices.Add(new("home", 2, [new("AlreadyReturning", 12 * choices.Count)]));
+        string selection = Decide("DungeonHomeDetour", choices.ToImmutable());
+        if (selection == "home") return false;
+        Take(selection[5..], spendTurn: true);
+        return true;
     }
 
     private ImmutableArray<ActionContribution> Preference(string? purpose)
@@ -251,7 +352,7 @@ internal sealed partial class DungeonDelve
         var decision = trip.Decisions[^1] with
         {
             ExplorationTurn = turns.Count,
-            DungeonLight = context == "DungeonRoute" ? lightForecast : null
+            DungeonLight = context is "DungeonRoute" or "DungeonPassageLight" ? lightForecast : null
         };
         trip = trip with { Decisions = trip.Decisions.SetItem(trip.Decisions.Length - 1, decision) };
         return result.Action;

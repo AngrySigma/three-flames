@@ -129,7 +129,7 @@ internal static class QuarryWolfCombat
 
     private static TravelGroup Bite(TravelGroup group, Traveller target, TownState town, int tick, bool surprise, ref Dice dice)
     {
-        var defender = town.Applicant(target.Id)!;
+        var defender = target.WithCurrentKit(town);
         int armourSave = ArmourSave(defender);
         int protection = defender.Role == FormationRole.MagicUser ? 10 : 11;
         if (dice.Roll(20) + WolfHitDice < protection ||
@@ -161,7 +161,7 @@ internal static class QuarryWolfCombat
     {
         var allies = group.Members.Where(m => CanFight(m, town)).Select(m =>
         {
-            var person = town.Progress(m.Id).Person;
+            var person = m.WithCurrentKit(town);
             return (m.Id, Bonus: 1 + person.WeaponSkill, Die: WeaponDamageDie(m, person));
         }).ToList();
         int attack = dice.Roll(20) + allies.Sum(a => a.Bonus) - (light ? 0 : 4);

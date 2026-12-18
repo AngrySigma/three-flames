@@ -52,11 +52,12 @@ internal sealed partial class DungeonDelve
     private readonly ImmutableArray<DungeonBranchDelve>.Builder branches = ImmutableArray.CreateBuilder<DungeonBranchDelve>();
     private ReleasedGuest? released;
     private Observer? observer;
+    private bool localCaptiveTask;
 
     private Expedition? SearchTarget() => trip.SearchTarget is { } id
         ? town.Expeditions.FirstOrDefault(e => e.Entry.DepartureTick == id && e.Entry.Destination == site.Id) : null;
 
-    private DungeonCaptivity? SearchCaptive() => SearchTarget()?.DungeonCaptivity;
+    private DungeonCaptivity? SearchCaptive() => localCaptiveTask ? trip.DungeonCaptivity : released == null ? SearchTarget()?.DungeonCaptivity : null;
 
     private DungeonEdge? RescueRoute()
     {
@@ -84,7 +85,7 @@ internal sealed partial class DungeonDelve
 
     private static HashSet<string> Snapshot(HashSet<string> facts) => new(facts, StringComparer.Ordinal);
 
-    private void Capture(string task, string? clueId)
+    private void Capture(string task, string? clueId, bool mayStay = false)
     {
         if (site.Supper is not { } supper || room != supper.Hall || trip.DungeonCaptivity != null ||
             group.Members.FirstOrDefault(m => m.Health.Mobile) is not { } captive) return;
@@ -96,7 +97,7 @@ internal sealed partial class DungeonDelve
         if (!group.Members.IsEmpty && light > 0)
         {
             if (clueId != null) Witness(FindCue(clueId), force: true);
-            Observe("DungeonMissingWitness", captive.Id, "{actor} was held at the station when we left.",
+            Observe("DungeonMissingWitness", captive.Id, "{actor} was held at the station.",
                 captive.Id, value: trip.Entry.DepartureTick);
         }
 
@@ -112,19 +113,33 @@ internal sealed partial class DungeonDelve
                 Value: trip.Entry.DepartureTick) { DungeonText = "From the grille we saw {actor} held at the station." });
             observer = watcher with { Group = watcher.Group with { Log = log } };
         }
-        goingHome = true;
+        // An explicitly authored local task may be attempted by the remaining
+        // companions if they have the people and objects it requires.
+        localCaptiveTask = mayStay;
+        goingHome = !mayStay || !site.Triggers.Any(t => t.Location == room && t.Activation == "entry" &&
+            t.Requires?.CaptiveTask == task && CanTrigger(t));
+        localCaptiveTask &= !goingHome;
     }
 
-    private void Release(string task, string? threshold)
+    private void Release(string task, string? threshold, bool mayStay = false)
     {
-        if (site.Supper is not { } supper || room != supper.Hall || released != null ||
-            SearchTarget() is not { } original || original.DungeonCaptivity is not { } captivity ||
+        var original = localCaptiveTask ? trip : SearchTarget();
+        if (site.Supper is not { } supper || room != supper.Hall || (!localCaptiveTask && released != null) ||
+            original?.DungeonCaptivity is not { } captivity ||
             captivity.Task != task || tick > captivity.Deadline || captivity.Room != room ||
             group.Members.FirstOrDefault(m => m.Health.Mobile) is not { } rescuer)
             return;
         string freed = captivity.Group.Members[0].Id;
-        released = new(original.Entry.DepartureTick, captivity, rescuer.Id);
         group = group.Observe(tick, "FreedCaptive", room, rescuer.Id, subject: freed, value: original.Entry.DepartureTick);
+        if (original.Entry.DepartureTick == trip.Entry.DepartureTick)
+        {
+            group = group with { Members = group.Members.Add(captivity.Group.Members[0]) };
+            group = group.Observe(tick, "Rescued", room, freed, subject: rescuer.Id);
+            trip = trip with { DungeonCaptivity = null };
+            localCaptiveTask = false;
+        }
+        else
+            released = new(original.Entry.DepartureTick, captivity, rescuer.Id);
         if (threshold == supper.Threshold)
         {
             var crossing = site.Edges.First(e => e.Id == threshold);
@@ -136,7 +151,7 @@ internal sealed partial class DungeonDelve
                     Observe("DungeonPassageMapped", crossing.Id, crossing.Cue.Text, mapped: true);
             }
         }
-        goingHome = true;
+        goingHome = !mayStay;
     }
 
     private void DeliverCaptive(bool reachedSurface)
@@ -148,7 +163,7 @@ internal sealed partial class DungeonDelve
         var returning = reachedSurface
             ? freed.Observe(tick, "ReturnedToEntrance", site.Approach.To) with
                 { Activity = Activity.HomewardRoad, WatchesLeft = site.Approach.HomewardWatches, SurfaceExit = site.Approach.To }
-            : freed with { Activity = Activity.Stranded, SurfaceExit = room };
+            : freed with { Activity = Activity.Stranded, SurfaceExit = strandedPassage ?? room };
         releaseCaptive(guest.Departure, returning);
     }
 
@@ -163,6 +178,9 @@ internal sealed partial class DungeonDelve
         string? primaryLight = lightSource;
         int remaining = light;
         int primaryActive = activeTurns;
+        var primaryStranding = (strandedPassage, strandedPassageFeet);
+        strandedPassage = null;
+        strandedPassageFeet = null;
         var primaryKnowledge = (mapped, traversed, blocked, witnessed, reportedRooms);
         group = branch.Group;
         room = branch.Room;
@@ -172,17 +190,17 @@ internal sealed partial class DungeonDelve
         (mapped, traversed, blocked, witnessed, reportedRooms) =
             (branch.Mapped, branch.Traversed, branch.Blocked, branch.Witnessed, branch.ReportedRooms);
         goingHome = true;
-        while (turns.Count - primaryTurns < 100 && room != site.Approach.To && Pace > 0 &&
+        while (strandedPassage == null && turns.Count - primaryTurns < 100 && room != site.Approach.To && Pace > 0 &&
             FindRoute(site.Approach.To) is { } home && TryMoveHome(home)) { }
         branches.Add(new(branch.Group.Members[0].Id, turns.Skip(primaryTurns)
             .Select((t, i) => t with { Number = i + 1 }).ToImmutableArray(), room));
         turns.Count = primaryTurns;
         trip = trip with
         {
-            Fugitive = room == site.Approach.To && Pace > 0
+            Fugitive = strandedPassage == null && room == site.Approach.To && Pace > 0
                 ? group.Observe(tick, "ReturnedToEntrance", room, value: branches[^1].Turns.Length) with
                     { Activity = Activity.HomewardRoad, WatchesLeft = site.Approach.HomewardWatches, SurfaceExit = room }
-                : group with { Activity = Activity.Stranded, SurfaceExit = room }
+                : group with { Activity = Activity.Stranded, SurfaceExit = strandedPassage ?? room }
         };
         group = primaryGroup;
         released = primaryGuest;
@@ -190,6 +208,7 @@ internal sealed partial class DungeonDelve
         lightSource = primaryLight;
         light = remaining;
         activeTurns = primaryActive;
+        (strandedPassage, strandedPassageFeet) = primaryStranding;
         (mapped, traversed, blocked, witnessed, reportedRooms) = primaryKnowledge;
     }
 
@@ -236,11 +255,13 @@ internal sealed partial class DungeonDelve
     {
         foreach (var (original, remains) in FindRemains(room))
         {
+            var preference = original.Entry.DepartureTick == trip.SearchTarget ?
+                ImmutableArray.Create(new ActionContribution("SearchExpedition", 8)) : [];
             if (light > 0 && remains.Kind == "relief" && !identified.Contains(remains.Id))
-                yield return new("identify:" + remains.Id, 5, []);
+                yield return new("identify:" + remains.Id, 5, preference);
             if (remains.Journal && (remains.Kind == "relief" || clearedSkeletons.Contains(remains.Id)) &&
                 tryRecover(LostJournal.ItemId(original.Entry.DepartureTick), claim: false))
-                yield return new("journal:" + remains.Id, 8, []);
+                yield return new("journal:" + remains.Id, 8, preference);
         }
     }
 

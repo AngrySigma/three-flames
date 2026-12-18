@@ -58,7 +58,7 @@ internal static class EncounterEquipment
     {
         // Compare with the weapon she would wield if the find stayed in her pack.
         var issued = finder.IssuedSword(town);
-        var alternative = issued != null ? MeleeWeapon.Sword : town.Progress(finder.Id).Person.Equipped
+        var alternative = issued != null ? MeleeWeapon.Sword : finder.WithCurrentKit(town).Equipped
             .Select(i => i.MeleeWeapon).FirstOrDefault(w => w != MeleeWeapon.None);
         var weights = FoundSwordWeights.Compare(alternative, town.QuarrySword.Appearance, town.QuarrySword.Risk);
         var selection = Expedition.Decide(ref trip, tick, "FoundSword", finder.Id, weights.Actions(), ref dice);

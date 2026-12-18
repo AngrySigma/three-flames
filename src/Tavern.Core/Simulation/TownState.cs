@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 using Tavern.Core.Expeditions;
@@ -108,6 +109,9 @@ public sealed record TownState(
     public (Adventurer Person, int Experience) Progress(string id)
     {
         var applicant = Applicant(id)!;
+        var kit = Expeditions.SelectMany(e => e.Entry.Reports).SelectMany(r => r.Returned).LastOrDefault(m => m.Id == id)?.PersonalKit;
+        if (kit is { IsDefault: false } retained)
+            applicant = applicant with { Equipped = applicant.Equipped.Where(i => retained.Contains(i.Id)).ToImmutableArray() };
         if (applicant.Class == "Magic-User")
             applicant = applicant with { Spellbook = applicant.Spellbook.AddRange(Research
                 .Where(a => a.Period.WizardId == id && a.Period.Status == ResearchStatus.Learned)
@@ -206,13 +210,36 @@ public sealed record TownState(
     {
         var unavailable = Expeditions.SelectMany(e => e.UsedSupplies.Concat(
             e.AwayGroups().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
+        var dungeonWorld = Expeditions.Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick)
+            .LastOrDefault()?.World;
+        unavailable = unavailable.Concat((dungeonWorld?.StagedGear ?? []).Where(s => !s.Personal).Select(s => s.Id))
+            .Concat((dungeonWorld?.Decoys ?? []).Select(d => d.Id));
         var swords = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
             .Select(i => TownFixtures.RecoveredSword(i.Id));
         var stock = FirstPlayable ? TownFixtures.Supplies.SelectMany(item => PurchasedSupplies
             .Where(id => PlaytestEconomy.SupplyKind(id) == item.Id).Select(id => PlaytestEconomy.FindSupply(id)!)).ToImmutableArray()
             : TownFixtures.Supplies;
         if (HolyWater?.VialBlessedTick != null) stock = stock.Add(HolyWaterRitual.FinishedVial);
-        return stock.Concat(swords).Concat(Market?.PackableStock(Tick) ?? [])
+        return stock.Concat(swords).Concat(RecoveredDungeonProps()).Concat(Market?.PackableStock(Tick) ?? [])
             .Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();
+    }
+
+    internal Item? DungeonProp(string id) => Dungeon?.Pickups.FirstOrDefault(p => p.Id == id && p.Kind == "equipment") is { } prop
+        ? new(prop.Id, prop.Name, LoadKind.Ordinary) : null;
+
+    private IEnumerable<Item> RecoveredDungeonProps()
+    {
+        if (Dungeon == null) yield break;
+        var trips = Expeditions.Where(e => e.Entry.Destination == Dungeon.Id);
+        var world = trips.Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick).LastOrDefault()?.World;
+        if (world == null) yield break;
+        foreach (var item in world.Objects.Where(o => o.Claim.HasValue))
+        {
+            if (DungeonProp(item.Id) is not { } prop) continue;
+            var owner = trips.FirstOrDefault(e => e.Entry.DepartureTick == item.Claim);
+            if (owner?.Entry.Reports.SelectMany(r => r.Returned).Any(m => m.Supplies.Contains(item.Id) ||
+                m.Loot.Any(i => i.Id == item.Id)) == true)
+                yield return prop;
+        }
     }
 }

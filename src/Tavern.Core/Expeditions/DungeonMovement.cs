@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
 
@@ -9,7 +10,13 @@ namespace Tavern.Core.Expeditions;
 
 public sealed record DungeonLightPlan(string Choice, int Current, int Loaded, int Casualty);
 public sealed record DungeonLightForecast(string Room, int Available, int ReturnNow, int ReturnLoaded,
-    int ReturnCasualty, ImmutableArray<DungeonLightPlan> Advance, int Band);
+    int ReturnCasualty, ImmutableArray<DungeonLightPlan> Advance, int Band)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Passage { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PassageFeet { get; init; }
+}
 
 internal sealed partial class DungeonDelve
 {
@@ -21,15 +28,69 @@ internal sealed partial class DungeonDelve
     private bool Fits(DungeonEdge edge) => edge.Access switch
     {
         "no-casualty" => MovingGroup.Members.All(m => m.Health.Mobile),
-        "small-load" => MovingGroup.Members.All(m => m.Health.Mobile && m.Supplies.All(id => !IsOversized(id))) && Pace >= 60,
-        "empty-pack" => MovingGroup.Members.All(m => m.Health.Mobile && m.Loot.IsEmpty &&
-            m.Supplies.All(id => !IsOversized(id))),
+        "small-load" => MovingGroup.Members.All(m => m.Health.Mobile && m.Supplies.All(id => !IsOversized(id)) &&
+            m.WithCurrentKit(town).Equipped.All(i => i.Load != LoadKind.Oversized)) && Pace >= 60,
+        "empty-pack" => MovingGroup.Members.All(m => m.Health.Mobile && m.Loot.IsEmpty) &&
+            (released == null || released.Captivity.Group.Members.All(m => m.Supplies.All(id => id == lightSource) &&
+                m.WithCurrentKit(town).Equipped.All(i => i.Load != LoadKind.Oversized))),
         _ => true
     };
 
     private bool IsOversized(string id) =>
         ((!group.MarketGear.IsDefault ? group.MarketGear.FirstOrDefault(i => i.Id == id) : null) ??
             PlaytestEconomy.FindSupply(id))?.Load == LoadKind.Oversized;
+
+    private void StageGear()
+    {
+        foreach (var member in group.Members)
+        {
+            var packed = member.Supplies.Where(id => id != lightSource).ToImmutableArray();
+            var person = member.WithCurrentKit(town);
+            var longKit = person.Equipped.Where(i => i.Load == LoadKind.Oversized).Select(i => i.Id).ToImmutableArray();
+            foreach (string id in packed) Stage(member.Id, id, personal: false, SupplyName(id));
+            foreach (string id in longKit) Stage(member.Id, id, personal: true, person.Equipped.First(i => i.Id == id).Name);
+            var retained = member with { Supplies = member.Supplies.RemoveRange(packed) };
+            if (!longKit.IsEmpty)
+                retained = retained with { PersonalKit = person.Equipped.Select(i => i.Id).Except(longKit).ToImmutableArray() };
+            if (retained.ReadiedSwordId != null && packed.Contains(retained.ReadiedSwordId)) retained = retained with { ReadiedSwordId = null };
+            if (packed.Any(id => PlaytestEconomy.SupplyKind(id) == "shield")) retained = retained with { ShieldReadied = false };
+            group = group with { Members = group.Members.Replace(member, retained) };
+        }
+
+        void Stage(string owner, string id, bool personal, string name)
+        {
+            stagedGear.Add(new(owner, id, room, personal));
+            Observe("DungeonReport", id, "{actor} left " + name + " beside the squeeze.", owner);
+        }
+    }
+
+    private void RetrieveGear()
+    {
+        foreach (var item in stagedGear.Where(s => s.Room == room).ToArray())
+        {
+            if (group.Members.FirstOrDefault(m => m.Id == item.OwnerId && m.Health.Mobile) is not { } member) continue;
+            if (!item.Personal && SterzingMarketState.IsMarketInstance(item.Id) &&
+                (group.MarketGear.IsDefault || !group.MarketGear.Any(i => i.Id == item.Id)))
+            {
+                var marketItem = town.Market?.PackableStock(trip.Entry.DepartureTick - 1).FirstOrDefault(i => i.Id == item.Id);
+                if (marketItem == null) continue;
+                group = group with { MarketGear = (group.MarketGear.IsDefault ? ImmutableArray<Item>.Empty : group.MarketGear).Add(marketItem) };
+            }
+            var restored = item.Personal
+                ? member with { PersonalKit = member.WithCurrentKit(town).Equipped.Select(i => i.Id).Append(item.Id).Distinct().ToImmutableArray() }
+                : member with { Supplies = member.Supplies.Add(item.Id) };
+            group = group with { Members = group.Members.Replace(member, restored) };
+            if (!item.Personal && town.DungeonProp(item.Id) != null)
+                objects[item.Id] = objects[item.Id] with { Claim = trip.Entry.DepartureTick };
+            stagedGear.Remove(item);
+            string name = item.Personal ? town.Applicant(member.Id)!.Equipped.First(i => i.Id == item.Id).Name : SupplyName(item.Id);
+            Observe("DungeonReport", item.Id, "{actor} collected " + name + " left here.", member.Id);
+        }
+    }
+
+    private string SupplyName(string id) =>
+        (group.MarketGear.IsDefault ? null : group.MarketGear.FirstOrDefault(i => i.Id == id))?.Name ??
+        PlaytestEconomy.FindSupply(id)?.Name ?? town.DungeonProp(id)?.Name ?? id;
 
     private bool Passable(DungeonEdge edge, string from) => Fits(edge) && !blocked.Contains(edge.Id + ":" + from) &&
         (edge.From != from || edge.InwardFlag == null || flags.Contains(edge.InwardFlag));
@@ -53,33 +114,27 @@ internal sealed partial class DungeonDelve
             PaceOf(party with { Members = party.Members.Replace(m, m with { Health = m.Health with { Mobile = false } }) }))
             .DefaultIfEmpty(pace).Min();
 
-        // For an unknown goal use only the next visible act. A known goal uses
-        // the estimated remaining approach and then the full homeward route.
+        // Only the alternative actually following a known goal route uses the
+        // remaining approach to that goal. Other alternatives have their own cost.
         var forecasts = ImmutableArray.CreateBuilder<DungeonLightPlan>();
-        if (goal != null)
+        var planned = goal == null ? (First: (DungeonEdge?)null, Turns: 1000) : Route(goal, room, pace);
+        foreach (var choice in choices)
         {
-            var planned = Route(goal, room, pace);
-            if (planned.Turns < 1000)
-                forecasts.Add(Forecast(goal, Math.Max(1, planned.Turns), goal, null));
-        }
-        if (forecasts.Count == 0)
-        {
-            foreach (var choice in choices)
+            var edge = site.Edges.FirstOrDefault(e => e.Id == choice.Id);
+            if (goal != null && edge != null && edge == planned.First)
+                forecasts.Add(Forecast(choice.Id, Math.Max(1, planned.Turns), goal, null));
+            else if (edge?.FromRoom(room) is not { } next)
+                forecasts.Add(Forecast(choice.Id, 1, room, null));
+            else if (mapped.Contains(edge.Id) || traversed.Contains(edge.Id))
+                forecasts.Add(Forecast(choice.Id, DivideUp(edge.Feet, mapped.Contains(edge.Id) ? pace * 2 : pace), next, edge));
+            else
             {
-                var edge = site.Edges.FirstOrDefault(e => e.Id == choice.Id);
-                if (edge?.FromRoom(room) is not { } next)
-                    forecasts.Add(Forecast(choice.Id, 1, room, null));
-                else if (mapped.Contains(edge.Id) || traversed.Contains(edge.Id))
-                    forecasts.Add(Forecast(choice.Id, DivideUp(edge.Feet, mapped.Contains(edge.Id) ? pace * 2 : pace), next, edge));
-                else
-                {
-                    // This is a visible but uncharted opening. A known estimate or
-                    // one reversible turn gives the forecast its outward horizon.
-                    int feet = edge.EstimatedFeet ?? pace;
-                    int advance = DivideUp(feet, pace);
-                    forecasts.Add(new(choice.Id, Reversible(edge, advance, feet, pace, false, false),
-                        Reversible(edge, advance, feet, loaded, true, false), Reversible(edge, advance, feet, casualty, false, true)));
-                }
+                // This is a visible but uncharted opening. A known estimate or
+                // one turn gives the forecast its outward horizon.
+                int feet = edge.EstimatedFeet ?? pace;
+                int advance = DivideUp(feet, pace);
+                forecasts.Add(new(choice.Id, Uncharted(edge, next, advance, feet, pace, false, false),
+                    Uncharted(edge, next, advance, feet, loaded, true, false), Uncharted(edge, next, advance, feet, casualty, false, true)));
             }
         }
 
@@ -106,9 +161,14 @@ internal sealed partial class DungeonDelve
             return WithRest(advance + back);
         }
 
-        int Reversible(DungeonEdge edge, int advance, int feet, int speed, bool added, bool hurt) =>
-            speed == 0 || !FitsProjected(edge, added, hurt) ? 1000 :
-                WithRest(advance + DivideUp(feet, speed) + Route(site.Approach.To, room, speed, added: added, carried: hurt).Turns);
+        int Uncharted(DungeonEdge edge, string next, int advance, int feet, int speed, bool added, bool hurt)
+        {
+            if (speed == 0) return 1000;
+            int back = Route(site.Approach.To, next, speed, added: added, carried: hurt).Turns;
+            if (!edge.OneWay && FitsProjected(edge, added, hurt))
+                back = Math.Min(back, DivideUp(feet, speed) + Route(site.Approach.To, room, speed, added: added, carried: hurt).Turns);
+            return WithRest(advance + back);
+        }
 
         int WithRest(int active) => active <= 0 ? 0 : active >= 1000 ? 1000 : active + (activeTurns + active - 1) / 5;
     }
@@ -183,6 +243,9 @@ internal sealed partial class DungeonDelve
         }
         approaching = null;
         if (!Passable(edge, from) || Pace == 0 || room != from || (!wasReturning && goingHome)) return;
+        if (edge.Access == "empty-pack") StageGear();
+        int decoy = decoys.FindIndex(d => d.Passage == edge.Id && !d.Crossed && d.DepartureTick == trip.Entry.DepartureTick);
+        if (decoy >= 0) decoys[decoy] = decoys[decoy] with { Crossed = true };
 
         int left = edge.Feet;
         bool lit = true;
@@ -190,25 +253,101 @@ internal sealed partial class DungeonDelve
         walkingFeet = 0;
         walkingProfile = WalkingProfile(from, next);
         walkingInterrupted = false;
+        int previousReturn = Route(site.Approach.To, room, Pace).Turns;
+        if (previousReturn is > 0 and < 1000) previousReturn = Math.Min(1000, previousReturn + (activeTurns + previousReturn - 1) / 5);
+        int previousMargin = LightRemaining - previousReturn;
         while (left > 0 && Pace > 0 && !walkingInterrupted)
         {
             BeforeTurn();
             int pace = Pace;
-            if (pace == 0) break;
+            if (edge.OneWay && pace > 0 && Fits(edge)) walkingInterrupted = false;
+            if (!Fits(edge)) break;
+            if (pace == 0 || walkingInterrupted) break;
             int speed = MovementSpeed(edge, pace, light == 0);
             lit &= light > 0;
             left -= speed;
             walkingFeet = Math.Min(edge.Feet, walkingFeet + speed);
             EndTurn("move", edge.Id, walkingProfile, pace);
+            if (left > 0 && !Fits(edge)) break;
+            if (edge.OneWay && left > 0 && Pace > 0 && Fits(edge)) walkingInterrupted = false;
+            if (left > 0 && Pace > 0 && !goingHome && !walkingInterrupted && !edge.OneWay)
+                ReassessInsidePassage(edge, pace, ref previousMargin, ref previousReturn);
         }
-        if (walkingInterrupted && left > 0) BackOutOfPassage(edge);
+        if (left > 0 && walkingFeet > 0 && (edge.OneWay || !Fits(edge)))
+        {
+            strandedPassage = edge.Id;
+            strandedPassageFeet = walkingFeet;
+        }
+        else if (walkingInterrupted && left > 0)
+        {
+            BackOutOfPassage(edge);
+            RetrieveGear();
+        }
         walking = null;
         if (left > 0 || Pace == 0) return;
         room = next;
+        arrivalEdge = edge;
         traversed.Add(edge.Id);
         if (lit && mapped.Add(edge.Id))
             Observe("DungeonPassageMapped", edge.Id, edge.Cue.Text, mapped: true);
         Arrive(lit);
+    }
+
+    private void ReassessInsidePassage(DungeonEdge edge, int previousPace, ref int previousMargin, ref int previousReturn)
+    {
+        int pace = Pace;
+        int current = RetreatBudget(pace, added: false, hurt: false);
+        if (current >= 1000) return;
+        int margin = LightRemaining - current;
+        // A newly insufficient actual return is different from the earlier
+        // uncertain projection at the opening. Do not redraw on every segment.
+        bool insufficient = margin <= 0 && previousMargin > 0;
+        bool changedPace = margin <= 0 && pace != previousPace && previousReturn != current;
+        previousMargin = margin;
+        previousReturn = current;
+        if (!insufficient && !changedPace) return;
+
+        var party = MovingGroup;
+        var parcel = new RecoveredLoot("projected-load", LootKind.Equipment, 0);
+        int loaded = party.Members.Where(m => m.Health.Mobile).Select(m =>
+            PaceOf(party with { Members = party.Members.Replace(m, m with { Loot = m.Loot.Add(parcel) }) }))
+            .DefaultIfEmpty(pace).Max();
+        int casualty = party.Members.Where(m => m.Health.Mobile).Select(m =>
+            PaceOf(party with { Members = party.Members.Replace(m, m with { Health = m.Health with { Mobile = false } }) }))
+            .DefaultIfEmpty(pace).Min();
+        int estimate = mapped.Contains(edge.Id) || traversed.Contains(edge.Id) ? edge.Feet : edge.EstimatedFeet ?? walkingFeet + pace;
+        int onward = DivideUp(Math.Max(1, estimate - walkingFeet), MovementSpeed(edge, pace, false));
+        lightForecast = new(room, LightRemaining, current, RetreatBudget(loaded, true, false),
+            RetreatBudget(casualty, false, true),
+            [new(edge.Id, ContinueBudget(pace, false, false), ContinueBudget(loaded, true, false), ContinueBudget(casualty, false, true))], 3)
+            { Passage = edge.Id, PassageFeet = walkingFeet };
+        priorLightBand = 3;
+        if (Decide("DungeonPassageLight", [new("home", 2, [new("LightForCurrentReturn", 6)]), new(edge.Id, 2, [])]) == "home")
+        {
+            goingHome = true;
+            homeWasSelected = true;
+            consideredHomeStops.Add(room);
+            walkingInterrupted = true;
+        }
+
+        int RetreatBudget(int speed, bool added, bool hurt)
+        {
+            if (speed == 0 || !FitsProjected(edge, added, hurt)) return 1000;
+            return WithRest(DivideUp(walkingFeet, MovementSpeed(edge, speed, false)) +
+                Route(site.Approach.To, room, speed, added: added, carried: hurt).Turns);
+        }
+
+        int ContinueBudget(int speed, bool added, bool hurt)
+        {
+            if (speed == 0) return 1000;
+            int back = Route(site.Approach.To, edge.FromRoom(room)!, speed, added: added, carried: hurt).Turns;
+            if (FitsProjected(edge, added, hurt))
+                back = Math.Min(back, DivideUp(estimate, MovementSpeed(edge, speed, false)) +
+                    Route(site.Approach.To, room, speed, added: added, carried: hurt).Turns);
+            return WithRest(onward + back);
+        }
+
+        int WithRest(int active) => Math.Min(1000, active + (activeTurns + active - 1) / 5);
     }
 
     private int MovementSpeed(DungeonEdge edge, int pace, bool dark) =>
@@ -229,6 +368,7 @@ internal sealed partial class DungeonDelve
 
     private void Arrive(bool litArrival = false)
     {
+        RetrieveGear();
         var place = site.Rooms.First(r => r.Id == room);
         if ((litArrival || light > 0) && reportedRooms.Add(room))
         {
@@ -248,9 +388,6 @@ internal sealed partial class DungeonDelve
         }
         foreach (var pickup in site.Pickups.Where(p => Available(p.Id, room) && (light > 0 || litArrival)))
             See(pickup);
-        if (Briefing?.ReturnWhenSeenId is { } stop &&
-            site.Objectives.Any(o => o.Id == stop && witnessed.Contains(o.Cue)))
-            goingHome = true;
     }
 
     private string? WalkingProfile(string from, string to)
@@ -287,7 +424,10 @@ internal sealed partial class DungeonDelve
         if (light > 0) light--;
         if (action != "rest") activeTurns++;
         turns.Add(new DungeonTurn(turns.Count + 1, action, location, light, source, pace, true)
-            { PassageFeet = walking == location ? walkingFeet : null });
+            { PassageFeet = walking == location ? walkingFeet : null,
+                CrossingOrder = action is "move" or "backtrack" && walking == location &&
+                    site.Edges.Any(e => e.Id == walking && e.Access == "empty-pack")
+                    ? MovingGroup.Members.Where(m => m.Health.Mobile).Select(m => m.Id).ToImmutableArray() : default });
         Wander(profile);
     }
 

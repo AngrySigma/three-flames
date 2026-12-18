@@ -28,8 +28,17 @@ public sealed record Condition(int Wounds, int MaxWounds, int Stamina, int MaxSt
 public sealed record Traveller(string Id, Condition Health, ImmutableArray<string> Supplies)
 {
     public ImmutableArray<RecoveredLoot> Loot { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<string> PersonalKit { get; init; }
     public bool ShieldReadied { get; init; }
     public string? ReadiedSwordId { get; init; }
+
+    internal Adventurer WithCurrentKit(TownState town)
+    {
+        var person = town.Progress(Id).Person;
+        return PersonalKit.IsDefault ? person : person with
+            { Equipped = town.Applicant(Id)!.Equipped.Where(i => PersonalKit.Contains(i.Id)).ToImmutableArray() };
+    }
 
     internal string? IssuedSword(TownState town) => Supplies.FirstOrDefault(supply =>
         town.Settlements().Any(receipt => receipt.CommonProperty.Any(i => i.Id == supply && i.Kind == LootKind.MagicSword)));
@@ -177,7 +186,9 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
         var members = party.Formation.Select(c => new Traveller(c.Member.Id, state.TownCondition(c.Member.Id),
             c.Supplies.Select(s => s.Id).ToImmutableArray())
             { ShieldReadied = state.QuarryContact is { ShieldStartsReadied: true } &&
-                c.Supplies.Any(s => s.SupplyId == TownFixtures.Shield.Id) }).ToImmutableArray();
+                c.Supplies.Any(s => s.SupplyId == TownFixtures.Shield.Id),
+                PersonalKit = c.Member.Equipped.SequenceEqual(state.Applicant(c.Member.Id)!.Equipped) ? default :
+                    c.Member.Equipped.Select(i => i.Id).ToImmutableArray() }).ToImmutableArray();
         var entry = new LibraryEntry(departure, destination, order, members.Select(m => m.Id).ToImmutableArray(), [], [])
         {
             DispatchPacking = members.Select(m => new DispatchPacking(m.Id, m.Supplies)).ToImmutableArray(),

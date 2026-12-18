@@ -23,6 +23,8 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
     private const string ThuinsQuarry = "thuins-quarry";
     private const string ThuinsDestination = "thuins-old-quarry";
     private const string ThuinsApproach = "thuins-quarry-approach";
+    private const string PointcrawlDestination = "ktt-old-quarry";
+    private const string PointcrawlApproach = "ktt-quarry-approach";
     private const string SterzingToThuinsFork = "sterzing--thuins-fork";
     private const string ThuinsForkToQuarry = "thuins-fork--thuins-quarry";
 
@@ -34,11 +36,16 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
         // The authored Thuins approach is one travel unit spanning these two map connections.
         var quarry = destinations.FirstOrDefault(d => d.Id == ThuinsDestination &&
             d.SiteKnowledge is { Mouth.Map: "sterzing-stage-a", Approach.Id: ThuinsApproach });
-        if (quarry?.SiteKnowledge is not { } site) return PublishRoadLeads(Opening, library);
+        quarry ??= destinations.FirstOrDefault(d => d.Id == PointcrawlDestination &&
+            d.DungeonKnowledge is { Anchor: { Map: "sterzing-stage-a", X: 835, Y: 720, Width: 1769, Height: 1388 },
+                ApproachId: PointcrawlApproach });
+        if (quarry == null) return PublishRoadLeads(Opening, library);
+        string approachId = quarry.SiteKnowledge?.Approach.Id ?? quarry.DungeonKnowledge!.ApproachId;
+        string entranceId = quarry.SiteKnowledge?.Approach.To ?? quarry.DungeonKnowledge!.EntranceId;
 
         bool reached = library.Where(e => e.Destination == quarry.Id).SelectMany(e => e.Reports)
             .SelectMany(r => r.Log).Any(o => o is { Action: "ReachedEntrance", Mapped: true } &&
-                o.Location == site.Approach.To);
+                o.Location == entranceId);
         var knowledge = reached ? RegionalConnectionKnowledge.Witnessed : RegionalConnectionKnowledge.Rumoured;
         var known = Opening with
         {
@@ -49,7 +56,7 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
                 new(ThuinsForkToQuarry, ThuinsFork, ThuinsQuarry, knowledge)
             ],
             Destinations = [new(quarry.Id, quarry.Name, ThuinsQuarry)],
-            Routes = [new(ThuinsApproach, quarry.Id, [SterzingToThuinsFork, ThuinsForkToQuarry])]
+            Routes = [new(approachId, quarry.Id, [SterzingToThuinsFork, ThuinsForkToQuarry])]
         };
         return PublishRoadLeads(known, library);
     }

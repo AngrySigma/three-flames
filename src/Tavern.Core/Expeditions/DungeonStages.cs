@@ -13,7 +13,7 @@ internal sealed partial class DungeonDelve
     {
         var item = objects[id];
         return item.Room == at && item.Exposed && !item.Bound && !item.Claim.HasValue &&
-            (localClaims.Contains(id) || tryRecover(id, claim: false));
+            (town.DungeonProp(id) != null || localClaims.Contains(id) || tryRecover(id, claim: false));
     }
 
     private bool Meets(DungeonRequirement? requirement)
@@ -22,7 +22,7 @@ internal sealed partial class DungeonDelve
         if (!requirement.Set.All(flags.Contains) || requirement.Clear.Any(flags.Contains) ||
             requirement.KnownCue is { } cue && !priorCues.Contains(cue) && !witnessed.Contains(cue) ||
             requirement.LocalObject is { } local && !Available(local, room) ||
-            requirement.CaptiveTask is { } task && (SearchCaptive()?.Task != task || released != null) ||
+            requirement.CaptiveTask is { } task && SearchCaptive()?.Task != task ||
             requirement.NoCaptive && SearchCaptive() != null)
             return false;
         var mobile = group.Members.Where(m => m.Health.Mobile);
@@ -139,6 +139,7 @@ internal sealed partial class DungeonDelve
                 break;
             case "restore": Bind(effect.Id, allowLoose: false); break;
             case "bind": Bind(effect.Id, allowLoose: true); break;
+            case "place-loose": PlaceLoose(effect.Id); break;
             case "remove":
                 if (Available(effect.Id, room)) objects[effect.Id] = objects[effect.Id] with { Room = null };
                 break;
@@ -146,12 +147,15 @@ internal sealed partial class DungeonDelve
                 if (objects[effect.Id] is { Claim: null } parcel && parcel.Room == room)
                     objects[effect.Id] = parcel with { Room = effect.Value };
                 break;
+            case "deliver-load": DeliverLoad(effect.Id, effect.Value!); break;
             case "witness":
                 var cue = FindCue(effect.Id);
                 Witness(cue, force: true);
                 break;
             case "report": Observe("DungeonReport", effect.Id, effect.Value!); break;
             case "withdraw": goingHome = true; break;
+            case "local-withdraw": WithdrawLocally(); break;
+            case "stage-decoy": StageDecoy(effect.Id, effect.Value!); break;
             case "noise-check": NoiseCheck(); break;
             case "avoid-passage": blocked.Add(effect.Id + ":" + room); break;
             case "damage":
@@ -170,7 +174,9 @@ internal sealed partial class DungeonDelve
                 foreach (var remains in FindRemains(room, effect.Id)) RecoverEvidenceJournal(remains.Remains.Id);
                 break;
             case "capture": Capture(effect.Id, effect.Value); break;
+            case "capture-and-stay": Capture(effect.Id, effect.Value, mayStay: true); break;
             case "release-captive": Release(effect.Id, effect.Value); break;
+            case "release-and-stay": Release(effect.Id, null, mayStay: true); break;
         }
     }
 
@@ -178,13 +184,18 @@ internal sealed partial class DungeonDelve
     {
         if (!Available(id, room)) return;
         if (spendTurn) BeforeTurn();
+        bool prop = town.DungeonProp(id) != null;
         if (group.Members.FirstOrDefault(m => m.Health.Mobile) is not { } bearer ||
-            !localClaims.Contains(id) && !tryRecover(id)) return;
+            !prop && !localClaims.Contains(id) && !tryRecover(id)) return;
         localClaims.Add(id);
         var item = site.Pickups.First(p => p.Id == id);
         var kind = item.Kind switch { "coins" => LootKind.Coins, "valuable" => LootKind.Valuable, _ => LootKind.Equipment };
         var recovered = new RecoveredLoot(id, kind, item.Silver);
-        group = group with { Members = group.Members.Replace(bearer, bearer with { Loot = bearer.Loot.Add(recovered) }) };
+        // The first returned prop becomes common property. Later recoveries
+        // return that same property to gear custody without awarding it again.
+        bool alreadyOwned = prop && town.Settlements().Any(s => s.CommonProperty.Any(i => i.Id == id));
+        var carrying = alreadyOwned ? bearer with { Supplies = bearer.Supplies.Add(id) } : bearer with { Loot = bearer.Loot.Add(recovered) };
+        group = group with { Members = group.Members.Replace(bearer, carrying) };
         objects[id] = objects[id] with { Room = null, Claim = trip.Entry.DepartureTick, Bound = false };
         Observe("DungeonPickupTaken", id, "{actor} took " + item.Name + ".", bearer.Id, value: item.Silver);
         if (spendTurn) EndTurn("take", room, site.Rooms.First(r => r.Id == room).Wandering);
@@ -192,9 +203,7 @@ internal sealed partial class DungeonDelve
 
     private void Bind(string id, bool allowLoose)
     {
-        if (group.Members.FirstOrDefault(m => m.Loot.Any(i => i.Id == id)) is { } bearer)
-            group = group with { Members = group.Members.Replace(bearer, bearer with { Loot = bearer.Loot.RemoveAll(i => i.Id == id) }) };
-        else if (!allowLoose || !Available(id, room))
+        if (!RemoveFromCarrier(id) && (!allowLoose || !Available(id, room)))
             return;
         objects[id] = objects[id] with { Room = room, Claim = null, Exposed = false, Bound = true };
         Observe("DungeonPickupPlaced", id, "We fitted " + site.Pickups.First(p => p.Id == id).Name + " in place.");
@@ -202,12 +211,90 @@ internal sealed partial class DungeonDelve
 
     private void Consume(string id)
     {
-        if (group.Members.FirstOrDefault(m => m.Loot.Any(o => o.Id == id)) is { } bearer)
-            group = group with { Members = group.Members.Replace(bearer, bearer with { Loot = bearer.Loot.RemoveAll(i => i.Id == id) }) };
-        else if (!Available(id, room))
+        if (!RemoveFromCarrier(id) && !Available(id, room))
             return;
         objects[id] = objects[id] with { Room = null };
         Observe("DungeonPickupSpent", id, "We used up " + site.Pickups.First(p => p.Id == id).Name + ".");
+    }
+
+    private void PlaceLoose(string id)
+    {
+        if (!RemoveFromCarrier(id) && !Available(id, room))
+            return;
+        objects[id] = objects[id] with { Room = room, Claim = null, Exposed = true, Bound = false };
+        Observe("DungeonPickupPlaced", id, "We left " + site.Pickups.First(p => p.Id == id).Name + " loose.");
+    }
+
+    private bool RemoveFromCarrier(string id)
+    {
+        var bearer = group.Members.FirstOrDefault(m => m.Loot.Any(i => i.Id == id) ||
+            town.DungeonProp(id) != null && m.Supplies.Contains(id));
+        if (bearer == null) return false;
+        group = group with { Members = group.Members.Replace(bearer, bearer with
+            { Loot = bearer.Loot.RemoveAll(i => i.Id == id), Supplies = bearer.Supplies.Remove(id) }) };
+        return true;
+    }
+
+    private void StageDecoy(string kind, string passage)
+    {
+        if (!site.Edges.Any(e => e.Id == passage && e.FromRoom(room) != null) || HasDecoy(passage) ||
+            group.Members.FirstOrDefault(m => m.Health.Mobile && m.Supplies.Any(s => PlaytestEconomy.SupplyKind(s) == kind)) is not { } owner)
+            return;
+        string id = owner.Supplies.First(s => PlaytestEconomy.SupplyKind(s) == kind);
+        group = group with { Members = group.Members.Replace(owner, owner with { Supplies = owner.Supplies.Remove(id) }) };
+        decoys.Add(new(id, owner.Id, passage, room, trip.Entry.DepartureTick, false));
+        Observe("DungeonReport", id, "{actor} set " + SupplyName(id) + " in the reach as a decoy.", owner.Id);
+    }
+
+    private bool HasDecoy(string passage) => decoys.Any(d => d.Passage == passage && !d.Crossed && d.DepartureTick == trip.Entry.DepartureTick);
+
+    private void WithdrawLocally()
+    {
+        if (approaching != null) blocked.Add(Direction(approaching));
+        if (arrivalEdge is not { } retreat || retreat.FromRoom(room) == null || !Passable(retreat, room))
+        {
+            goingHome = true;
+            return;
+        }
+        Move(retreat);
+    }
+
+    private void DeliverLoad(string id, string destination)
+    {
+        if (objects[id] is not { Claim: null, Bound: false } parcel || parcel.Room != room || destination == room) return;
+        string from = room;
+        var link = site.Edges.FirstOrDefault(e => e.FromRoom(from) == destination && Passable(e, from));
+        if (link == null) return;
+        var receiver = group.Members.FirstOrDefault(m => m.Health.Mobile);
+        var choices = ImmutableArray.CreateBuilder<WeightedAction>();
+        choices.Add(new("stand-clear", 8, []));
+        if (receiver != null && MoveCanFinishDuringTransfer(link)) choices.Add(new("receive-in-square", 2, []));
+        bool inSquare = choices.Count > 1 && Decide("DungeonPorterPosition", choices.ToImmutable()) == "receive-in-square";
+        objects[id] = parcel with { Room = destination };
+        int? roll = null, target = null, damage = null;
+        if (inSquare)
+        {
+            // The party accompanies the load during the haul turn. Only the
+            // chosen receiver stands inside the marked delivery square.
+            room = destination;
+            arrivalEdge = link;
+            traversed.Add(link.Id);
+            traversedDirections.Add(link.Id + ":" + from);
+            if (light > 0 && mapped.Add(link.Id)) Observe("DungeonPassageMapped", link.Id, link.Cue.Text, mapped: true);
+            Observe("DungeonReport", id, "{actor} stood inside the receiving square.", receiver!.Id);
+            target = receiver.WithCurrentKit(town).SavingThrows.Device;
+            roll = dice.Roll(20);
+            if (roll < target)
+            {
+                damage = dice.Roll(6);
+                Damage(receiver, damage.Value, false, id, "{actor} was struck by the delivered load.");
+            }
+        }
+        transfers.Add(new(id, from, destination, turns.Count, inSquare ? receiver!.Id : null, roll, target, damage));
+        if (inSquare && Pace > 0) Arrive();
+
+        bool MoveCanFinishDuringTransfer(DungeonEdge edge) =>
+            Pace > 0 && edge.Feet <= MovementSpeed(edge, Pace, turns[^1].LightSource == null) && edge.Access == null;
     }
 
     private DungeonCue FindCue(string id) => site.AllCues().First(c => c.Id == id);

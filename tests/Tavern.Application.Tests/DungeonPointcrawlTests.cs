@@ -19,6 +19,345 @@ public sealed class DungeonPointcrawlTests : IDisposable
     private static readonly string[] Roster = ["fighter", "cleric", "archer", "specialist"];
 
     [Fact]
+    public async Task OldQuarryApproachIsPublishedWithItsRumourAndWitnessedOnlyOnReturn()
+    {
+        string pack = Path.Combine(directory.FullName, "regional.json");
+        File.WriteAllText(pack, File.ReadAllText(Fixture).Replace(Destination, "ktt-old-quarry")
+            .Replace("ktt-approach", "ktt-quarry-approach"));
+        var game = GameSession.NewWithContent(pack, seed: 63);
+        Assert.Empty(game.GetView().RegionalMap.Destinations);
+        await Commit(game, new GatherRumours(0));
+        var map = game.GetView().RegionalMap;
+        var route = Assert.Single(map.Routes);
+        Assert.Equal("ktt-quarry-approach", route.Id);
+        Assert.Equal("ktt-old-quarry", route.DestinationId);
+        Assert.Equal("thuins-quarry", Assert.Single(map.Destinations).WaypointId);
+        Assert.Equal(new[] { "sterzing--thuins-fork", "thuins-fork--thuins-quarry" }, route.ConnectionIds);
+        Assert.All(map.Connections, c => Assert.Equal(RegionalConnectionKnowledge.Rumoured, c.Knowledge));
+        await Hire(game, 1);
+        await Commit(game, new StartExpeditionPreparation(2));
+        await Commit(game, new Dispatch(2, new([.. Roster], ["torch"]), route.DestinationId, ExpeditionOrder.Explore)
+            { Briefing = new(ExpeditionGoal.GetTheGold) });
+        await PassTo(game, 5);
+        Assert.All(game.GetView().RegionalMap.Connections, c => Assert.Equal(RegionalConnectionKnowledge.Rumoured, c.Knowledge));
+        await PassTo(game, 6);
+        Assert.All(game.GetView().RegionalMap.Connections, c => Assert.Equal(RegionalConnectionKnowledge.Witnessed, c.Knowledge));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AuthoredLocalCupTaskCanFreeACompanionBeforeTheOriginPartyReturns(bool freshOrder)
+    {
+        string pack = Path.Combine(directory.FullName, "local-cup.json");
+        string save = Path.Combine(directory.FullName, "local-cup-save.json");
+        var fixture = JsonNode.Parse(File.ReadAllText(FixturePath("supper")).Replace("\"kind\": \"capture\"", "\"kind\": \"capture-and-stay\""))!;
+        if (freshOrder)
+        {
+            var stages = fixture["stages"]!.AsArray();
+            var fill = stages[4]!["options"]![0]!["result"]!;
+            fill["effects"] = JsonNode.Parse("""[{"kind":"release-and-stay","id":"cup"}]""");
+            fill["next"] = "ktt-fresh-order";
+            stages.Add(JsonNode.Parse("""
+                { "id": "ktt-fresh-order", "options": [
+                  { "id": "new-order", "weight": 1, "turns": 0,
+                    "requires": { "set": [], "clear": [], "no_captive": true },
+                    "result": { "effects": [{ "kind": "capture", "id": "encore" }] } }
+                ] }
+                """));
+        }
+        File.WriteAllText(pack, fixture.ToJsonString());
+        var game = GameSession.NewWithContent(pack, save, seed: 15);
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1);
+        await Commit(game, new StartExpeditionPreparation(2));
+        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern"]), Destination, ExpeditionOrder.Explore));
+        await PassTo(game, 5);
+        var delve = game.GetDeveloperDungeonDelve(3)!;
+        Assert.Contains(delve.Turns, t => t.Action == "repair");
+        Assert.Contains(delve.Turns, t => t.Action == "divert");
+        Assert.Contains(delve.Turns, t => t.Action == "fill");
+        game = GameSession.Load(save);
+        await PassTo(game, 6);
+        var report = Assert.Single(Assert.Single(game.GetView().Library).Reports);
+        Assert.Contains(report.Log, o => o.Action == "FreedCaptive" && o.Subject == "fighter");
+        if (freshOrder)
+        {
+            Assert.Equal(Roster.Where(id => id != "cleric").Order(), report.Returned.Select(m => m.Id).Order());
+            Assert.Equal("cleric", Assert.Single(Knowledge(game).Rescues).PersonId);
+        }
+        else
+        {
+            Assert.Equal(Roster.Order(), report.Returned.Select(m => m.Id).Order());
+            Assert.Empty(Knowledge(game).Rescues);
+        }
+    }
+
+    [Fact]
+    public async Task LoosePlacementDropsACarriedFittingWithoutClaimingOrDestroyingIt()
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(FixturePath("bindings")))!;
+        var opening = fixture["stages"]![0]!["options"]!.AsArray();
+        opening.RemoveAt(0);
+        var effects = opening[0]!["result"]!["effects"]!.AsArray();
+        effects.Add(new JsonObject { ["kind"] = "take", ["id"] = "ktt-demo-blank" });
+        effects.Add(new JsonObject { ["kind"] = "place-loose", ["id"] = "ktt-demo-blank" });
+        effects.Add(new JsonObject { ["kind"] = "withdraw", ["id"] = "ktt-blank-loose" });
+        string pack = Path.Combine(directory.FullName, "loose.json");
+        string save = Path.Combine(directory.FullName, "loose-save.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        var game = GameSession.NewWithContent(pack, save, seed: 4);
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1);
+        await Commit(game, new StartExpeditionPreparation(2));
+        await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+        await PassTo(game, 6);
+        game = GameSession.Load(save);
+        var blank = game.GetDeveloperDungeonDelve(3)!.World.Objects.Single(o => o.Id == "ktt-demo-blank");
+        Assert.Equal("ktt-demo-ward", blank.Room);
+        Assert.True(blank.Exposed);
+        Assert.False(blank.Bound);
+        Assert.Null(blank.Claim);
+        var report = Assert.Single(Assert.Single(game.GetView().Library).Reports);
+        Assert.DoesNotContain(report.Returned.SelectMany(m => m.Loot), i => i.Id == blank.Id);
+        Assert.Contains(report.Log, o => o.Action == "DungeonPickupPlaced" && o.Subject == blank.Id);
+        Assert.False(Knowledge(game).Finds.Single(f => f.Id == blank.Id).Collected);
+    }
+
+    [Fact]
+    public async Task ReturnedPropCanBeIssuedInstalledAndRecoveredWithoutDuplicatingCommonProperty()
+    {
+        const string prop = "ktt-demo-blank";
+        var fixture = JsonNode.Parse(File.ReadAllText(FixturePath("bindings")))!;
+        fixture["pickups"]![1]!["silver"] = 0;
+        fixture["pickups"]![1]!["kind"] = "equipment";
+        fixture["triggers"]![0]!.AsObject().Remove("requires");
+        fixture["stages"] = JsonNode.Parse("""
+            [{ "id": "ktt-demo-open-choice", "options": [
+              { "id": "recover-prop", "weight": 1, "turns": 1,
+                "requires": { "set": [], "clear": ["ktt-demo-open"] },
+                "result": { "effects": [{ "kind": "take", "id": "ktt-demo-blank" },
+                  { "kind": "set-flag", "id": "ktt-demo-open" }, { "kind": "withdraw", "id": "ktt-home" }] } },
+              { "id": "mount-prop", "weight": 1, "turns": 1,
+                "requires": { "set": ["ktt-demo-open"], "clear": ["ktt-demo-blank-in-place"], "item": "ktt-demo-blank" },
+                "result": { "effects": [{ "kind": "bind", "id": "ktt-demo-blank" },
+                  { "kind": "set-flag", "id": "ktt-demo-blank-in-place" }, { "kind": "withdraw", "id": "ktt-home" }] } },
+              { "id": "recover-fitted-prop", "weight": 1, "turns": 1,
+                "requires": { "set": ["ktt-demo-blank-in-place"], "clear": [] },
+                "result": { "effects": [{ "kind": "expose", "id": "ktt-demo-blank" },
+                  { "kind": "take", "id": "ktt-demo-blank" }, { "kind": "withdraw", "id": "ktt-home" }] } }
+            ] }]
+            """);
+        string pack = Path.Combine(directory.FullName, "prop.json");
+        string save = Path.Combine(directory.FullName, "prop-save.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        var game = GameSession.NewWithContent(pack, save, seed: 4);
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1);
+        var issued = new PartyDraft([.. Roster], ["lantern", prop]);
+        Assert.NotNull(game.PreviewParty(issued, Destination).Error);
+
+        foreach (int tick in new[] { 2, 6, 10 })
+        {
+            await Commit(game, new StartExpeditionPreparation(tick));
+            await Commit(game, Send(tick, tick == 6 ? issued : new([.. Roster], ["lantern"])));
+            await PassTo(game, tick + 4);
+            game = GameSession.Load(save);
+            var item = game.GetDeveloperDungeonDelve(tick + 1)!.World.Objects.Single(o => o.Id == prop);
+            Assert.Equal(tick == 6, item.Bound);
+            Assert.Equal(tick == 6 ? null : tick + 1, item.Claim);
+            Assert.Equal(tick == 6, game.PreviewParty(issued, Destination).Error != null);
+        }
+        var reports = game.GetView().Library.SelectMany(e => e.Reports).ToArray();
+        Assert.Single(reports.SelectMany(r => r.Settlement.CommonProperty), i => i.Id == prop);
+        Assert.Contains(reports[2].Returned.SelectMany(m => m.Supplies), id => id == prop);
+        Assert.Empty(reports[2].Returned.SelectMany(m => m.Loot));
+    }
+
+    [Fact]
+    public async Task EmptyPackSqueezeStagesLongPersonalGearAndSuppliesAndRetrievesThemOnReturn()
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        fixture["rooms"]!.AsArray().RemoveAt(2);
+        fixture["edges"]!.AsArray().RemoveAt(1);
+        fixture["edges"]![0]!["access"] = "empty-pack";
+        foreach (string field in new[] { "pickups", "flags", "triggers", "stages", "objectives", "wandering" }) fixture[field] = new JsonArray();
+        foreach (var room in fixture["rooms"]!.AsArray()) room!.AsObject().Remove("wandering");
+        string pack = Path.Combine(directory.FullName, "staging.json");
+        string save = Path.Combine(directory.FullName, "staging-save.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        var game = GameSession.NewWithContent(pack, save, seed: 63);
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1);
+        await Commit(game, new StartExpeditionPreparation(2));
+        var draft = new PartyDraft([.. Roster], ["lantern"]) { SupplyQuantities = [new("pole", 2)] };
+        await Commit(game, Send(2, draft));
+        await PassTo(game, 6);
+        game = GameSession.Load(save);
+        var delve = game.GetDeveloperDungeonDelve(3)!;
+        Assert.Empty(delve.World.StagedGear);
+        Assert.All(delve.Turns.Where(t => t.Action == "move"), t => Assert.Equal(Roster.Order(), t.CrossingOrder.Order()));
+        var report = Assert.Single(Assert.Single(game.GetView().Library).Reports);
+        Assert.Contains(report.Log, o => o.Subject == "bow" && o.DungeonText!.Contains("left"));
+        Assert.Contains(report.Log, o => o.Subject == "bow" && o.DungeonText!.Contains("collected"));
+        Assert.Contains(game.GetView().Roster.Single(a => a.Person.Id == "archer").Person.Equipped, i => i.Id == "bow");
+        Assert.Equal(2, report.Returned.SelectMany(m => m.Supplies).Count(id => id.StartsWith("pole")));
+    }
+
+    [Fact]
+    public async Task PorterTransferChecksOnlyAReceiverWhoOccupiesTheDeliverySquare()
+    {
+        string pack = Path.Combine(directory.FullName, "receiving.json");
+        File.WriteAllText(pack, File.ReadAllText(FixturePath("porter")).Replace("\"kind\": \"move-item\"", "\"kind\": \"deliver-load\""));
+        bool sawClear = false, sawInjury = false;
+        foreach (ulong seed in new ulong[] { 4, 15, 32, 63, 68, 136, 143, 444, 836, 1250, 2017, 2161 })
+        {
+            string save = Path.Combine(directory.FullName, "receiving-" + seed + ".json");
+            var game = GameSession.NewWithContent(pack, save, seed);
+            await Commit(game, new GatherRumours(0));
+            await Hire(game, 1);
+            await Commit(game, new StartExpeditionPreparation(2));
+            await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+            await PassTo(game, 6);
+            game = GameSession.Load(save);
+            var delve = game.GetDeveloperDungeonDelve(3)!;
+            var transfer = Assert.Single(delve.Transfers);
+            Assert.Equal("ktt-porter-sack", transfer.ItemId);
+            Assert.Equal("ktt-carriers-arcade", transfer.From);
+            Assert.Equal("ktt-freight-platform", transfer.To);
+            Assert.Equal("haul", delve.Turns[transfer.Turn - 1].Action);
+            var report = Assert.Single(Assert.Single(game.GetView().Library).Reports);
+            if (transfer.Receiver == null)
+            {
+                sawClear = true;
+                Assert.Null(transfer.DeviceRoll);
+                Assert.Null(transfer.Damage);
+                Assert.DoesNotContain(report.Log, o => o.Subject == transfer.ItemId && o.DungeonText!.Contains("was struck"));
+            }
+            else
+            {
+                Assert.Contains(report.Log, o => o.Subject == transfer.ItemId && o.Location == transfer.To && o.Actor == transfer.Receiver);
+                if (transfer.DeviceRoll < transfer.DeviceTarget)
+                {
+                    sawInjury = true;
+                    Assert.InRange(transfer.Damage!.Value, 1, 6);
+                    Assert.Contains(report.Log, o => o.Location == transfer.To && o.Actor == transfer.Receiver && o.Value == transfer.Damage);
+                }
+            }
+            if (sawClear && sawInjury) break;
+        }
+        Assert.True(sawClear);
+        Assert.True(sawInjury);
+    }
+
+    [Fact]
+    public async Task DecoyIsARealMarketSackLeftAtTheReachAndScreensOnlyOneCrossing()
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(FixturePath("embrace")))!;
+        fixture["edges"]!.AsArray().RemoveAt(2);
+        fixture["visit_flags"] = new JsonArray("ktt-decoy-placed");
+        fixture["triggers"]![0]!["repeatable"] = true;
+        fixture["stages"]![0]!["options"] = JsonNode.Parse("""
+            [
+              { "id": "place-decoy", "weight": 1, "turns": 1,
+                "requires": { "set": [], "clear": ["ktt-decoy-placed"], "item": "sack" },
+                "result": { "effects": [{ "kind": "stage-decoy", "id": "sack", "value": "ktt-e06" },
+                  { "kind": "set-flag", "id": "ktt-decoy-placed" }, { "kind": "embrace", "id": "ktt-embrace" }] } },
+              { "id": "cross", "weight": 1, "turns": 0,
+                "requires": { "set": ["ktt-decoy-placed"], "clear": [] },
+                "result": { "effects": [{ "kind": "embrace", "id": "ktt-embrace" }] } }
+            ]
+            """);
+        string pack = Path.Combine(directory.FullName, "decoy.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        foreach (ulong seed in new ulong[] { 4, 15, 32, 47, 63, 68, 136, 143, 444, 453, 836, 859, 1250, 2017, 2161 })
+        {
+            string save = Path.Combine(directory.FullName, "decoy-save-" + seed + ".json");
+            var game = GameSession.NewWithContent(pack, save, seed: seed,
+                marketCataloguePath: Path.Combine(AppContext.BaseDirectory, "vogelfrei.json"));
+            await Commit(game, new GatherRumours(0));
+            await Hire(game, 1);
+            await Commit(game, new StartTownVisit(2, "market"));
+            var purchase = await Commit(game, new FinishTownVisit(2) { MarketPurchase = new("sack", 1) });
+            string sack = Assert.Single(purchase.MarketReceipt!.InstanceIds);
+            await Commit(game, new StartExpeditionPreparation(3));
+            await Commit(game, Send(3, new([.. Roster], ["lantern", sack])));
+            await PassTo(game, 6);
+            var delve = game.GetDeveloperDungeonDelve(4)!;
+            if (delve.World.Decoys.IsEmpty) continue;
+            var decoy = Assert.Single(delve.World.Decoys);
+            Assert.Equal(sack, decoy.Id);
+            Assert.Equal("ktt-e06", decoy.Passage);
+            Assert.True(decoy.Crossed);
+            var encounters = game.GetDeveloperDecisions(4).Where(d => d.Context == "DungeonStage:ktt-embrace-stage").ToArray();
+            Assert.Equal("place-decoy", encounters[0].Selection.Action);
+            Assert.All(encounters.Skip(1), d => Assert.Equal("cross", d.Selection.Action));
+            var firstCross = delve.Turns.First(t => t.Action == "move" && t.Location == "ktt-e06");
+            Assert.DoesNotContain(delve.Turns.Take(firstCross.Number), t => t.Action == "embrace-wrestle");
+            game = GameSession.Load(save);
+            await PassTo(game, 7);
+            Assert.DoesNotContain(game.GetView().Library[0].Reports.SelectMany(r => r.Returned).SelectMany(m => m.Supplies), id => id == sack);
+            Assert.NotNull(game.PreviewParty(new([.. Roster], [sack]), Destination).Error);
+            return;
+        }
+        Assert.Fail("No seeded crossing staged the decoy.");
+    }
+
+    [Fact]
+    public async Task ADisplacedPersistentFoxDoesNotSpawnAnotherFightOnRevisit()
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        fixture["rooms"]!.AsArray().RemoveAt(2);
+        fixture["edges"]!.AsArray().RemoveAt(1);
+        foreach (string field in new[] { "pickups", "flags", "objectives", "wandering" }) fixture[field] = new JsonArray();
+        foreach (var room in fixture["rooms"]!.AsArray()) room!.AsObject().Remove("wandering");
+        fixture["opponents"] = JsonNode.Parse("""
+            [{ "id": "ktt-fox", "name": "the fox", "hit_dice": 1, "stamina": 2, "wounds": 10,
+               "defence": 0, "armour": 0, "damage_die": 4, "morale": 2,
+               "persistent": true, "opening_feet": 20, "stays_at_encounter": true }]
+            """);
+        fixture["triggers"] = JsonNode.Parse("""
+            [{ "id": "ktt-fox-contact", "location": "ktt-dare-stair", "activation": "entry", "stage": "ktt-fox-stage",
+               "cue": { "id": "ktt-fox-contact-cue", "text": "The fox guarded the den." } }]
+            """);
+        fixture["stages"] = JsonNode.Parse("""
+            [{ "id": "ktt-fox-stage", "options": [
+              { "id": "approach-den", "weight": 1, "turns": 0, "check": { "kind": "combat", "subject": "ktt-fox", "noisy": false },
+                "result": { "effects": [{ "kind": "withdraw", "id": "ktt-home" }] },
+                "failure": { "effects": [{ "kind": "local-withdraw", "id": "ktt-home" }] } }
+            ] }]
+            """);
+        string pack = Path.Combine(directory.FullName, "fox.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        bool displaced = false;
+        foreach (ulong seed in new ulong[] { 4, 15, 32, 63, 68, 136, 143, 444, 836, 1250, 2017, 2161 })
+        {
+            var game = GameSession.NewWithContent(pack, seed: seed);
+            await Commit(game, new GatherRumours(0));
+            await Hire(game, 1);
+            await Commit(game, new StartExpeditionPreparation(2));
+            await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+            await PassTo(game, 6);
+            var opening = game.GetDeveloperDungeonDelve(3)!;
+            var fight = Assert.Single(opening.Fights);
+            Assert.Equal(20, fight.OpeningFeet);
+            var fox = Assert.Single(opening.World.Opponents);
+            Assert.Equal(fight.WoundsRemaining, fox.Remaining);
+            if (!fox.Displaced) continue;
+            displaced = true;
+            Assert.True(fox.Remaining > 0);
+            await Commit(game, new StartExpeditionPreparation(6));
+            await Commit(game, Send(6, new([.. Roster], ["lantern"])));
+            await PassTo(game, 10);
+            var second = game.GetDeveloperDungeonDelve(7)!;
+            Assert.Empty(second.Fights);
+            Assert.Equal(fox, Assert.Single(second.World.Opponents));
+            break;
+        }
+        Assert.True(displaced);
+    }
+
+    [Fact]
     public async Task DispatchPublishesOnlyReturnedDiscoveriesAndNeverPaysForTheParcelTwice()
     {
         string pack = Path.Combine(directory.FullName, "content.json");
@@ -159,10 +498,88 @@ public sealed class DungeonPointcrawlTests : IDisposable
     }
 
     [Fact]
+    public async Task FinalLightBandKeepsAllFourForkAlternativesWithHomeAtLeastFourTimesTheirWeight()
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(FixturePath("fork")))!;
+        fixture["edges"]![1]!["purpose"] = "treasure";
+        fixture["triggers"]!.AsArray().Add(JsonNode.Parse("""
+            { "id": "ktt-pause-for-inspection", "location": "ktt-red-dog", "activation": "entry", "stage": "ktt-inspection",
+              "cue": { "id": "ktt-inspection-cue", "text": "The group looked over the stonework." } }
+            """));
+        fixture["stages"]!.AsArray().Add(JsonNode.Parse("""
+            { "id": "ktt-inspection", "options": [{ "id": "inspect", "weight": 1, "turns": 1, "result": { "effects": [] } }] }
+            """));
+        string pack = Path.Combine(directory.FullName, "final-fork.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        foreach (ulong seed in new ulong[] { 4, 15, 32, 47, 63, 68, 136, 143, 444, 453, 836, 859, 1250, 2017, 2161 })
+        {
+            var game = GameSession.NewWithContent(pack, seed: seed);
+            await Commit(game, new GatherRumours(0));
+            await Hire(game, 1);
+            await Commit(game, new StartExpeditionPreparation(2));
+            var draft = new PartyDraft([.. Roster], ["torch"]) { SupplyQuantities = [new("pole", 6)] };
+            await Commit(game, Send(2, draft));
+            await PassTo(game, 6);
+            var fork = game.GetDeveloperDecisions(3).FirstOrDefault(d => d.Context == "DungeonRoute" && d.DungeonLight is { Room: "ktt-red-dog", Band: 3 });
+            if (fork == null) continue;
+            Assert.Equal(2, fork.DungeonLight!.Available);
+            var alternatives = fork.Selection.EligibleActions.Where(a => a.Id != "home").ToArray();
+            Assert.Equal(new[] { "action:ktt-reserve-cache", "ktt-e03", "ktt-e10", "ktt-e16" }.Order(), alternatives.Select(a => a.Id).Order());
+            Assert.All(alternatives, a => Assert.True(a.AdjustedWeight > 0));
+            var home = Assert.Single(fork.Selection.EligibleActions, a => a.Id == "home");
+            Assert.True(home.AdjustedWeight >= 4 * alternatives.Sum(a => a.AdjustedWeight));
+            return;
+        }
+        Assert.Fail("No seeded approach reached the final light band at the red dog fork.");
+    }
+
+    [Fact]
+    public async Task ANewLightMarginInsideTheStairRepricesTheRealDistanceAlreadyWalked()
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        fixture["edges"]![0]!["feet"] = 180;
+        fixture["edges"]![1]!["feet"] = 180;
+        fixture["edges"]![1]!["estimated_feet"] = 180;
+        fixture["edges"]![1]!["purpose"] = "treasure";
+        fixture["pickups"]!.AsArray().Clear();
+        fixture["triggers"]!.AsArray().Clear();
+        fixture["stages"]!.AsArray().Clear();
+        string pack = Path.Combine(directory.FullName, "long-stair.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        var samples = new System.Collections.Generic.List<string>();
+        foreach (ulong seed in new ulong[] { 4, 15, 32, 47, 63, 68, 136, 143, 444, 453, 836, 859, 1250, 2017, 2161 })
+        {
+            var game = GameSession.NewWithContent(pack, seed: seed);
+            await Commit(game, new GatherRumours(0));
+            await Hire(game, 1);
+            await Commit(game, new StartExpeditionPreparation(2));
+            var draft = new PartyDraft([.. Roster], ["torch"]) { SupplyQuantities = [new("pole", 6)] };
+            await Commit(game, Send(2, draft) with { Briefing = new(ExpeditionGoal.GetTheGold, GoalVariation.MaximumHaul, ExpeditionCaution.Bold) });
+            await PassTo(game, 6);
+            var decisions = game.GetDeveloperDecisions(3);
+            var progress = decisions.FirstOrDefault(d => d.Context == "DungeonPassageLight" && d.DungeonLight!.Passage == "ktt-e02");
+            if (progress == null)
+            {
+                samples.Add(seed + ": " + string.Join(";", decisions.Where(d => d.DungeonLight != null).Select(d => $"{d.Context}:{d.DungeonLight}:{d.Selection.Action}")) + " turns " + string.Join(";", game.GetDeveloperDungeonDelve(3)!.Turns.Select(t => $"{t.Location}:{t.Pace}:{t.LightRemaining}")));
+                continue;
+            }
+            var fork = decisions.First(d => d.Context == "DungeonRoute" && d.DungeonLight?.Room == "ktt-dare-stair");
+            Assert.Equal(2, fork.DungeonLight!.Band);
+            Assert.Equal(60, progress.DungeonLight!.PassageFeet);
+            Assert.True(progress.DungeonLight.ReturnNow > fork.DungeonLight.ReturnNow);
+            Assert.True(progress.DungeonLight.Available < fork.DungeonLight.Available);
+            var home = Assert.Single(progress.Selection.EligibleActions, a => a.Id == "home");
+            Assert.Equal(4 * Assert.Single(progress.Selection.EligibleActions, a => a.Id == "ktt-e02").AdjustedWeight, home.AdjustedWeight);
+            return;
+        }
+        Assert.Fail("No seeded approach proceeded far enough to change the light margin. " + string.Join("\n", samples));
+    }
+
+    [Fact]
     public async Task ExposingTheReserveInSevenTurnsMakesAFiveTurnCollectionPossible()
     {
         string save = Path.Combine(directory.FullName, "exposed-reserve.json");
-        var game = GameSession.NewWithContent(Fixture, save, seed: 477);
+        var game = GameSession.NewWithContent(Fixture, save, seed: 2017);
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         var draft = new PartyDraft([.. Roster], ["lantern"]) { SupplyQuantities = [new("pole", 6)] };
@@ -343,7 +760,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         string save = Path.Combine(directory.FullName, "laundry-save.json");
         File.WriteAllText(pack, fixture.ToJsonString());
 
-        var game = GameSession.NewWithContent(pack, save, seed: incident == "ktt-laundry" ? 47ul : 63ul);
+        var game = GameSession.NewWithContent(pack, save, seed: 63);
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
