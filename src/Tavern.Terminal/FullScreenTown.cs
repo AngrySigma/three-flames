@@ -427,6 +427,7 @@ internal sealed class FullScreenTown(GameSession game)
         var choices = view.Destinations.Select(destination => new Choice(destination.Id, destination.Name)).ToList();
         var details = new List<string> { $"Order · {Program.OrderName(selected.DefaultOrder)}",
             $"Known tags · {string.Join(", ", selected.KnownTags.DefaultIfEmpty("none"))}" };
+        details.AddRange(Program.DungeonKnowledgeLines(view, selected));
         return new("Choose destination", choices, details,
             [new(Action.SelectDestination, "Use destination"), new(Action.Back, "Back to draft")]);
     }

@@ -624,7 +624,10 @@ internal static class Program
     internal static void ShowJournal(TextWriter output, TavernView view)
     {
         foreach (var destination in view.Destinations)
+        {
             output.WriteLine($"{destination.Name} · Known destination tags: {string.Join(", ", destination.KnownTags.DefaultIfEmpty("none"))}");
+            foreach (string line in DungeonKnowledgeLines(view, destination)) output.WriteLine($"  {line}");
+        }
         ShowRumours(output, view.Rumours);
 
         foreach (var entry in view.Library)
@@ -642,6 +645,43 @@ internal static class Program
             }
         }
         if (!ShowLibrary(output, view)) output.WriteLine("No expedition reports yet.");
+    }
+
+    internal static IEnumerable<string> DungeonKnowledgeLines(TavernView view, DestinationView destination)
+    {
+        if (destination.DungeonKnowledge is not { } knowledge) yield break;
+
+        string RoomName(string id) => knowledge.Rooms.FirstOrDefault(room => room.Id == id)?.Name ??
+            (id == knowledge.EntranceId ? knowledge.EntranceName : id);
+
+        yield return $"Known entrance — {knowledge.EntranceName}";
+        if (knowledge.Rooms.IsEmpty && knowledge.Passages.IsEmpty && knowledge.CueIds.IsEmpty && knowledge.UnresolvedExits.IsEmpty &&
+            knowledge.Facts.IsEmpty && knowledge.Finds.IsEmpty && knowledge.Rescues.IsEmpty)
+            yield return "No underground discoveries reported.";
+        if (!knowledge.Rooms.IsEmpty)
+            yield return $"Mapped rooms — {string.Join(", ", knowledge.Rooms.Select(room => room.Name))}";
+        foreach (var passage in knowledge.Passages)
+            yield return $"Surveyed passage — {RoomName(passage.From)} {(passage.OneWay ? "→" : "↔")} {RoomName(passage.To)} · {passage.Feet} feet";
+        foreach (var exit in knowledge.UnresolvedExits)
+            yield return $"Unsurveyed exit at {RoomName(exit.OriginRoom)} — {exit.Text}";
+        foreach (var fact in knowledge.Facts)
+        {
+            string kind = fact.Kind switch
+            {
+                DungeonFactKind.Obstacle => "Obstacle at ",
+                DungeonFactKind.TreasureLead => "Treasure lead at ",
+                _ => ""
+            };
+            yield return $"{kind}{RoomName(fact.Location)} — {fact.Text}{(fact.Cleared ? " (cleared)" : "")}";
+        }
+        foreach (var find in knowledge.Finds)
+        {
+            string status = find.Spent ? "spent" : find.Collected ? "collected" : "seen";
+            string value = find.Silver > 0 ? $" · {find.Silver} Sechser" : "";
+            yield return $"Find — {find.Name} at {RoomName(find.Room)} · {status}{value}";
+        }
+        foreach (var rescue in knowledge.Rescues)
+            yield return $"Missing hire witnessed — {MemberLabel(view, rescue.PersonId)} at {RoomName(rescue.WitnessLocation)} · departure {rescue.OriginDepartureTick}";
     }
 
     private static void ShowRumours(TextWriter output, IEnumerable<RumourView> rumours)

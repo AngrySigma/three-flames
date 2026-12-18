@@ -78,6 +78,12 @@ Run `dotnet run --project src/Tavern.Terminal -- --december-playtest --save dece
 
 The default Thuins route is quiet. To exercise authored road encounters, start a fresh December campaign with `--seed 8 --road-profile thuins-terraces`. Use `--funded-market` for the large-commission fixture. Developer traces are available with `dotnet run --project src/Tavern.Cli -- decisions december.json <departure-tick>`. The command prints JSON from the saved expedition and leaves the save untouched.
 
+### Authored pointcrawl test
+
+Run `dotnet run --project src/Tavern.Terminal -- --content tests/Tavern.Application.Tests/Fixtures/pointcrawl-shallow.json --seed 63 --save pointcrawl.json`. Gather rumours, recruit Fighter, Cleric, Archer and Specialist on Improved terms in one search, then prepare them with one torch. Choose **Old Quarry** with the **Explore** order and depart at tick 3.
+
+The Journal shows the rumoured entrance before departure and the mapped rooms, surveyed passages and witnessed finds as accounts arrive. Pass watches until tick 6 to read the stair satchel's recovery and settlement. From the repository root, `dotnet run --project src/Tavern.Cli -- decisions pointcrawl.json 3` includes the private `dungeon_delve` field, with turns, remaining light, checks and physical state after the delve is resolved.
+
 ## Headless expedition
 
 The [application regressions](tests/Tavern.Application.Tests/ExpeditionSessionTests.cs) exercise both courses. Start in an empty town, bargain with two applicants during one search, then dispatch with orders to bring everyone back.

@@ -24,7 +24,8 @@ try
     Console.WriteLine(JsonSerializer.Serialize(new
     {
         DepartureTick = tick,
-        Decisions = session.GetDeveloperDecisions(tick)
+        Decisions = session.GetDeveloperDecisions(tick),
+        DungeonDelve = session.GetDeveloperDungeonDelve(tick)
     }, new JsonSerializerOptions
     {
         WriteIndented = true,
