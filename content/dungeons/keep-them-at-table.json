@@ -45,6 +45,132 @@
         "text": "A red dog points its nose toward the cloakroom. Beneath the bench are a heel scrape and a fine seam."
       },
       "wandering": "shallow"
+    },
+    {
+      "id": "ktt-cloakroom",
+      "name": "Cloakroom",
+      "cue": {
+        "id": "ktt-cloakroom-cue",
+        "text": "Numbered cupboards line the aisle. A den lies under them, with room to pass away from the litter."
+      },
+      "wandering": "shallow"
+    },
+    {
+      "id": "ktt-baths",
+      "name": "Baths",
+      "cue": {
+        "id": "ktt-baths-cue",
+        "text": "A scoring line shows above the lime. From the dry landing a scratched route sketch marks both laundry exits for unassisted walkers. The wide ward stairs bypass the laundry and can carry a casualty."
+      },
+      "wandering": "shallow"
+    },
+    {
+      "id": "ktt-laundry",
+      "name": "Laundry",
+      "cue": {
+        "id": "ktt-laundry-cue",
+        "text": "White grit outlines a shirt on the drying frame. Small bundles could slide down the chute. The only other exit is the same low grille; both require unassisted movement."
+      },
+      "wandering": "shallow"
+    },
+    {
+      "id": "ktt-meal-ward",
+      "name": "Meal Ward",
+      "cue": {
+        "id": "ktt-meal-ward-cue",
+        "text": "Tertia holds a stone pear. A carved man holds out an empty bowl beside a polished crescent. Heavy benches shield the longer aisle."
+      },
+      "wandering": "shallow"
+    },
+    {
+      "id": "ktt-service-landing",
+      "name": "Service Landing",
+      "cue": {
+        "id": "ktt-service-landing-cue",
+        "text": "Kitchen sounds rise up the steps. Old foot marks lead toward freight and a low screen faces the burial lane."
+      },
+      "wandering": "shallow"
+    },
+    {
+      "id": "ktt-freight-platform",
+      "name": "Freight Platform",
+      "cue": {
+        "id": "ktt-freight-platform-cue",
+        "text": "Rubble fills the cart gate. A cut hoist line hangs over the shaft. Crushed staves mark the receiving square, with a white standing line clear of it."
+      },
+      "wandering": "shallow"
+    },
+    {
+      "id": "ktt-counting-room",
+      "name": "Counting Room",
+      "cue": {
+        "id": "ktt-counting-room-cue",
+        "text": "Tallies record small loads arriving from the ramp. A locked strongbox survives beside the open tally tray."
+      },
+      "wandering": "shallow"
+    },
+    {
+      "id": "ktt-demo-ward",
+      "name": "Demonstration ward",
+      "cue": {
+        "id": "ktt-demo-ward-cue",
+        "text": "One little figure tugs at a shoe. Dust marks a five-foot sweep. A stone post shows a safe place from which to reach the neighbouring figure."
+      },
+      "wandering": "deep"
+    },
+    {
+      "id": "ktt-carriers-arcade",
+      "name": "Carriers' arcade",
+      "cue": {
+        "id": "ktt-carriers-arcade-cue",
+        "text": "Scraped paving leads to freight. The bent porter and chalk mark show the line of delivery; standing stripes lie clear of it."
+      },
+      "wandering": "deep"
+    },
+    {
+      "id": "ktt-ossuary-view",
+      "name": "Ossuary View",
+      "cue": {
+        "id": "ktt-ossuary-view-cue",
+        "text": "Beyond the screen, a moving arm brushes the lane and its other hand scoops debris. The dust reverses before the recess."
+      },
+      "wandering": "deep"
+    },
+    {
+      "id": "ktt-scullery",
+      "name": "Scullery",
+      "cue": {
+        "id": "ktt-scullery-cue",
+        "text": "A shelf and service pegs stand beside kitchen steps. A service dish is marked on the door."
+      },
+      "wandering": "deep"
+    },
+    {
+      "id": "ktt-carving-hatch",
+      "name": "Carving Hatch",
+      "cue": {
+        "id": "ktt-carving-hatch-cue",
+        "text": "A fixed grille looks down on the named seats. The nearest wine station is within view in light."
+      },
+      "wandering": "deep"
+    },
+    {
+      "id": "ktt-service-sill",
+      "name": "Service Sill",
+      "cue": {
+        "id": "ktt-service-sill-cue",
+        "text": "A black-stone strip ends the ordinary paving. The wine station is just inside the strip."
+      },
+      "wandering": "deep"
+    },
+    {
+      "id": "ktt-supper-hall",
+      "name": "Supper Hall",
+      "cue": {
+        "id": "ktt-supper-hall-cue",
+        "text": "Aelia sits at her named place beside the nearest wine station. Felix attends. A gutter runs beneath the cup station."
+      },
+      "wandering": "deep"
     }
   ],
   "edges": [
@@ -56,7 +182,8 @@
       "cue": {
         "id": "ktt-e01-cue",
         "text": "Ruts end at the stair. Daylight remains visible back over its first straight flight."
-      }
+      },
+      "purpose": "rescue"
     },
     {
       "id": "ktt-e02",
@@ -66,58 +193,642 @@
       "cue": {
         "id": "ktt-e02-cue",
         "text": "Child-height chalk gives way to a red tail painted round the bend."
+      },
+      "purpose": "rescue"
+    },
+    {
+      "id": "ktt-e03",
+      "from": "ktt-red-dog",
+      "to": "ktt-cloakroom",
+      "feet": 60,
+      "cue": {
+        "id": "ktt-e03-cue",
+        "text": "The dog’s painted nose points down a passage marked with cupboard numbers."
       }
+    },
+    {
+      "id": "ktt-e04",
+      "from": "ktt-cloakroom",
+      "to": "ktt-baths",
+      "feet": 90,
+      "cue": {
+        "id": "ktt-e04-cue",
+        "text": "A clear central aisle runs past the den recess to a tiled arch."
+      }
+    },
+    {
+      "id": "ktt-e05",
+      "from": "ktt-baths",
+      "to": "ktt-meal-ward",
+      "feet": 120,
+      "cue": {
+        "id": "ktt-e05-cue",
+        "text": "Wide steps with a worn handrail climb round the pool to the ward doors."
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "ktt-e06",
+      "from": "ktt-meal-ward",
+      "to": "ktt-service-landing",
+      "feet": 30,
+      "cue": {
+        "id": "ktt-e06-cue",
+        "text": "A polished crescent and crushed meal basket mark the 10 ft danger zone. The bypass is visible from either end.",
+        "kind": "obstacle"
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "ktt-e07",
+      "from": "ktt-meal-ward",
+      "to": "ktt-service-landing",
+      "feet": 60,
+      "cue": {
+        "id": "ktt-e07-cue",
+        "text": "A row of heavy benches shields the longer outer aisle. Its wide, level floor lies beyond the crescent."
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "ktt-e08",
+      "from": "ktt-baths",
+      "to": "ktt-laundry",
+      "feet": 60,
+      "cue": {
+        "id": "ktt-e08-cue",
+        "text": "A bar is missing from the low overflow grille. From dry footing a scratched sketch shows the squeeze back and a one-way chute down to the ward, each marked for an unassisted walker. Both exits require unassisted movement; the wide ward stairs are also visible.",
+        "kind": "obstacle"
+      },
+      "access": "empty-pack"
+    },
+    {
+      "id": "ktt-e09",
+      "from": "ktt-laundry",
+      "to": "ktt-meal-ward",
+      "feet": 90,
+      "cue": {
+        "id": "ktt-e09-cue",
+        "text": "The chute slopes down from a visible lip to a clear landing. Its smooth lower mouth gives no climb back.",
+        "kind": "obstacle"
+      },
+      "one_way": true,
+      "access": "small-load"
+    },
+    {
+      "id": "ktt-e10",
+      "from": "ktt-red-dog",
+      "to": "ktt-freight-platform",
+      "feet": 120,
+      "cue": {
+        "id": "ktt-e10-cue",
+        "text": "Twin wheel scars run to the inside loading platform."
+      }
+    },
+    {
+      "id": "ktt-e11",
+      "from": "ktt-freight-platform",
+      "to": "ktt-counting-room",
+      "feet": 120,
+      "cue": {
+        "id": "ktt-e11-cue",
+        "text": "A wide pedestrian stair beside the shaft links the landings."
+      }
+    },
+    {
+      "id": "ktt-e12",
+      "from": "ktt-counting-room",
+      "to": "ktt-service-landing",
+      "feet": 120,
+      "cue": {
+        "id": "ktt-e12-cue",
+        "text": "Old workers’ boot marks follow a level corridor to the foot of the ward steps."
+      }
+    },
+    {
+      "id": "ktt-e13",
+      "from": "ktt-counting-room",
+      "to": "ktt-demo-ward",
+      "feet": 60,
+      "cue": {
+        "id": "ktt-e13-cue",
+        "text": "Small shoe moulds mark the entrance. A low stone post stands before the elbow’s sweep."
+      }
+    },
+    {
+      "id": "ktt-e14",
+      "from": "ktt-counting-room",
+      "to": "ktt-carriers-arcade",
+      "feet": 60,
+      "cue": {
+        "id": "ktt-e14-cue",
+        "text": "A painted bale shows where to step around the porter and where to stand clear."
+      }
+    },
+    {
+      "id": "ktt-e15",
+      "from": "ktt-carriers-arcade",
+      "to": "ktt-freight-platform",
+      "feet": 60,
+      "cue": {
+        "id": "ktt-e15-cue",
+        "text": "A straight ramp leads to the scarred receiving square."
+      }
+    },
+    {
+      "id": "ktt-e16",
+      "from": "ktt-red-dog",
+      "to": "ktt-scullery",
+      "feet": 180,
+      "cue": {
+        "id": "ktt-e16-cue",
+        "text": "A blackened stair drops behind the red-dog bench. A stone apron outside the scullery and a broad recess 120 ft up from it offer resting places."
+      },
+      "purpose": "rescue"
+    },
+    {
+      "id": "ktt-e17",
+      "from": "ktt-service-landing",
+      "to": "ktt-scullery",
+      "feet": 60,
+      "cue": {
+        "id": "ktt-e17-cue",
+        "text": "A kitchen pipe follows the service stair down."
+      }
+    },
+    {
+      "id": "ktt-e18",
+      "from": "ktt-service-landing",
+      "to": "ktt-ossuary-view",
+      "feet": 90,
+      "cue": {
+        "id": "ktt-e18-cue",
+        "text": "A low stone screen faces the burial lane. Hands stop short of the observation recess."
+      }
+    },
+    {
+      "id": "ktt-e19",
+      "from": "ktt-scullery",
+      "to": "ktt-carving-hatch",
+      "feet": 30,
+      "cue": {
+        "id": "ktt-e19-cue",
+        "text": "A narrow standing gallery ends at a fixed viewing grille. There is room to turn around."
+      }
+    },
+    {
+      "id": "ktt-e20",
+      "from": "ktt-scullery",
+      "to": "ktt-service-sill",
+      "feet": 120,
+      "cue": {
+        "id": "ktt-e20-cue",
+        "text": "Wine gutters and tray scuffs lead to a black-stone strip. The return is visible from the strip."
+      },
+      "purpose": "rescue"
+    },
+    {
+      "id": "ktt-e21",
+      "from": "ktt-service-sill",
+      "to": "ktt-supper-hall",
+      "feet": 20,
+      "cue": {
+        "id": "ktt-e21-cue",
+        "text": "The black strip bounds the hall paving. The cup station is within 20 ft of the sill.",
+        "kind": "obstacle"
+      },
+      "inward_flag": "ktt-cover",
+      "estimated_feet": 20,
+      "purpose": "rescue"
     }
   ],
   "rumours": [
     {
       "id": "ktt-silver-horse-rumour",
-      "text": "“There's a split block down in the old quarry. Have to go round the back of it to see the stairs. We used to go down as far as the red dog. My brother got a little silver horse out of there. Father beat him bloody for it.” “What became of the horse?” “Mother wears it to church.”",
       "subject": "ktt-old-quarry",
+      "weight": 12,
+      "repeat_weight": 2,
+      "text": "“There's a split block down in the old quarry. Have to go round the back of it to see the stairs. We used to go down as far as the red dog. My brother got a little silver horse out of there. Father beat him bloody for it.” “What became of the horse?” “Mother wears it to church.”",
       "grants": [
         "ktt-mouth",
         "ktt-quarry-approach"
-      ],
-      "weight": 12,
-      "repeat_weight": 2
+      ]
     }
+  ],
+  "flags": [
+    "ktt-reserve-exposed",
+    "ktt-fox-room-cleared",
+    "ktt-den-cleared",
+    "ktt-demo-open",
+    "ktt-demo-blank-in-place",
+    "ktt-porter-unbound",
+    "ktt-ossuary-surveyed",
+    "ktt-tray-taken",
+    "ktt-cup-a-taken",
+    "ktt-cup-b-taken",
+    "ktt-cup-sound"
+  ],
+  "visit_flags": [
+    "ktt-cover",
+    "ktt-diversion",
+    "ktt-cup-brought"
   ],
   "pickups": [
     {
       "id": "ktt-horses-stair",
+      "name": "the silver horses",
       "room": "ktt-dare-stair",
-      "silver": 112,
-      "hidden": false,
-      "name": "the silver horses"
+      "silver": 112
     },
     {
       "id": "ktt-reserve-outer",
+      "name": "the reserve parcel",
       "room": "ktt-red-dog",
       "silver": 84,
+      "hidden": true
+    },
+    {
+      "id": "ktt-demo-silver-cuff",
+      "name": "the silver cuff",
+      "room": "ktt-demo-ward",
+      "silver": 84,
       "hidden": true,
-      "name": "the reserve parcel"
+      "initially_bound": true,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-demo-blank",
+      "name": "the spare blank",
+      "room": "ktt-demo-ward",
+      "silver": 7,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-porter-belt",
+      "name": "the gold belt",
+      "room": "ktt-carriers-arcade",
+      "silver": 140,
+      "hidden": true,
+      "initially_bound": true,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-porter-sack",
+      "name": "the sack of fittings",
+      "room": "ktt-carriers-arcade",
+      "silver": 70,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-scullery-service-tray",
+      "name": "the marked tray",
+      "room": "ktt-scullery",
+      "silver": 0,
+      "hidden": true,
+      "kind": "equipment"
+    },
+    {
+      "id": "ktt-supper-faulty-cup",
+      "name": "the leaking cup at the wine station",
+      "room": "ktt-supper-hall",
+      "silver": 0,
+      "hidden": true,
+      "initially_bound": true,
+      "kind": "equipment"
+    },
+    {
+      "id": "ktt-scullery-cup-a",
+      "name": "a sound cup",
+      "room": "ktt-scullery",
+      "silver": 0,
+      "hidden": true,
+      "kind": "equipment"
+    },
+    {
+      "id": "ktt-scullery-cup-b",
+      "name": "a sound cup",
+      "room": "ktt-scullery",
+      "silver": 0,
+      "hidden": true,
+      "kind": "equipment"
     }
   ],
-  "flags": [
-    "ktt-reserve-exposed"
+  "cues": [
+    {
+      "id": "ktt-reserve-open-cue",
+      "text": "The slab has been opened.",
+      "clears": "ktt-reserve-cache-search-cue"
+    },
+    {
+      "id": "ktt-fox-clear-cue",
+      "text": "The fox no longer blocked the passage.",
+      "clears": "ktt-fox-room-cue"
+    },
+    {
+      "id": "ktt-demo-free-cue",
+      "text": "The figure moved when its fitting came away.",
+      "kind": "obstacle"
+    },
+    {
+      "id": "ktt-demo-restrained-cue",
+      "text": "The fitting stopped the figure's motion.",
+      "clears": "ktt-demo-free-cue"
+    },
+    {
+      "id": "ktt-porter-free-cue",
+      "text": "The porter moved when the belt came free.",
+      "clears": "ktt-porter-cue"
+    },
+    {
+      "id": "ktt-porter-delivered-cue",
+      "text": "The sack went down the ramp and came to rest at the receiving square.",
+      "kind": "treasure"
+    },
+    {
+      "id": "ktt-ossuary-sweep-cue",
+      "text": "The arm sweeps the lane and reverses before reaching the screened recess."
+    },
+    {
+      "id": "ktt-service-reply-cue",
+      "text": "Felix repeats the service reply while gesturing toward the wine."
+    },
+    {
+      "id": "ktt-cup-leak-cue",
+      "text": "Wine runs out beneath the cup into the gutter.",
+      "kind": "obstacle"
+    },
+    {
+      "id": "ktt-cup-sound-cue",
+      "text": "The wine vessel is sound.",
+      "clears": "ktt-cup-leak-cue"
+    },
+    {
+      "id": "ktt-marcella-order-cue",
+      "text": "Keep them at table, Felix. See that they have whatever they ask for until I come back."
+    }
   ],
   "triggers": [
     {
       "id": "ktt-reserve-cache",
       "location": "ktt-red-dog",
       "activation": "optional",
-      "repeatable": true,
+      "stage": "ktt-reserve-cache-stage",
       "cue": {
         "id": "ktt-reserve-cache-search-cue",
-        "text": "The scrape marks a small patch beneath the bench."
+        "text": "The scrape marks a small patch beneath the bench.",
+        "kind": "treasure"
       },
-      "stage": "ktt-reserve-cache-stage",
       "purpose": "treasure",
+      "repeatable": true,
       "requires": {
         "set": [],
         "clear": [
           "ktt-reserve-exposed"
         ]
+      }
+    },
+    {
+      "id": "ktt-fox-room",
+      "location": "ktt-e04",
+      "activation": "approach",
+      "stage": "ktt-fox-aisle-stage",
+      "cue": {
+        "id": "ktt-fox-room-cue",
+        "text": "The fox occupied the narrow aisle with her litter.",
+        "kind": "obstacle"
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-fox-room-cleared",
+          "ktt-den-cleared"
+        ]
+      }
+    },
+    {
+      "id": "ktt-den-fox",
+      "location": "ktt-cloakroom",
+      "activation": "optional",
+      "stage": "ktt-den-choice",
+      "cue": {
+        "id": "ktt-den-fox-cue",
+        "text": "A vixen watches from beneath the cupboards."
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-den-cleared"
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "ktt-demo-cuff",
+      "location": "ktt-demo-ward",
+      "activation": "optional",
+      "stage": "ktt-demo-open-choice",
+      "cue": {
+        "id": "ktt-demo-cuff-cue",
+        "text": "A closed fitting holds the neighbouring figure still. From behind the post the clasp is within reach.",
+        "kind": "treasure"
+      },
+      "purpose": "risk",
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-demo-open"
+        ]
+      }
+    },
+    {
+      "id": "ktt-demo-refit",
+      "location": "ktt-demo-ward",
+      "activation": "optional",
+      "stage": "ktt-demo-refit-choice",
+      "cue": {
+        "id": "ktt-demo-refit-cue",
+        "text": "The figure moves freely; its still position and spare hooks are visible.",
+        "kind": "obstacle"
+      },
+      "requires": {
+        "set": [
+          "ktt-demo-open"
+        ],
+        "clear": []
+      }
+    },
+    {
+      "id": "ktt-porter",
+      "location": "ktt-carriers-arcade",
+      "activation": "optional",
+      "stage": "ktt-porter-release-choice",
+      "cue": {
+        "id": "ktt-porter-cue",
+        "text": "The gold belt holds the porter. The receiving square and standing stripe are marked.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-porter-unbound"
+        ]
+      }
+    },
+    {
+      "id": "ktt-embrace-reach",
+      "location": "ktt-e06",
+      "activation": "approach",
+      "stage": "ktt-embrace-stage",
+      "cue": {
+        "id": "ktt-embrace-reach-cue",
+        "text": "The stone arm is beside the short path; the bench aisle lies beyond its reach.",
+        "kind": "obstacle"
+      },
+      "requires_light": false,
+      "repeatable": true
+    },
+    {
+      "id": "ktt-ossuary-sweep",
+      "location": "ktt-ossuary-view",
+      "activation": "optional",
+      "stage": "ktt-ossuary-survey",
+      "cue": {
+        "id": "ktt-ossuary-survey-cue",
+        "text": "From the screened recess we could observe the arm safely."
+      },
+      "purpose": "safe",
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-ossuary-surveyed"
+        ]
+      }
+    },
+    {
+      "id": "ktt-service-tray-shelf",
+      "location": "ktt-scullery",
+      "activation": "entry",
+      "stage": "ktt-take-tray",
+      "cue": {
+        "id": "ktt-service-tray-shelf-cue",
+        "text": "A tray marked with the same dish as the inner door hangs from a peg."
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-tray-taken"
+        ],
+        "no_captive": true
+      }
+    },
+    {
+      "id": "ktt-cup-a-shelf",
+      "location": "ktt-scullery",
+      "activation": "entry",
+      "stage": "ktt-take-cup-a",
+      "cue": {
+        "id": "ktt-cup-a-shelf-cue",
+        "text": "A sound cup still stands on the shelf."
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-cup-a-taken",
+          "ktt-cup-brought"
+        ],
+        "captive_task": "cup"
+      }
+    },
+    {
+      "id": "ktt-cup-b-shelf",
+      "location": "ktt-scullery",
+      "activation": "entry",
+      "stage": "ktt-take-cup-b",
+      "cue": {
+        "id": "ktt-cup-b-shelf-cue",
+        "text": "A sound cup still stands on the shelf."
+      },
+      "requires": {
+        "set": [
+          "ktt-cup-a-taken"
+        ],
+        "clear": [
+          "ktt-cup-b-taken",
+          "ktt-cup-brought"
+        ],
+        "captive_task": "cup"
+      }
+    },
+    {
+      "id": "ktt-carving-observer",
+      "location": "ktt-carving-hatch",
+      "activation": "optional",
+      "stage": "ktt-hatch-watch",
+      "cue": {
+        "id": "ktt-carving-observer-cue",
+        "text": "The fixed grille gives a view of the nearest wine station."
+      }
+    },
+    {
+      "id": "ktt-supper-admission",
+      "location": "ktt-e21",
+      "activation": "approach",
+      "stage": "ktt-ask-cover",
+      "cue": {
+        "id": "ktt-supper-admission-cue",
+        "text": "Felix stops visitors outside the black strip.",
+        "kind": "obstacle"
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-cover"
+        ]
+      }
+    },
+    {
+      "id": "ktt-supper-order",
+      "location": "ktt-supper-hall",
+      "activation": "entry",
+      "stage": "ktt-give-order",
+      "cue": {
+        "id": "ktt-supper-order-cue",
+        "text": "Aelia gives an order from her named place."
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-cup-sound"
+        ],
+        "no_captive": true
+      }
+    },
+    {
+      "id": "ktt-supper-cup",
+      "location": "ktt-supper-hall",
+      "activation": "entry",
+      "stage": "ktt-replace-cup",
+      "cue": {
+        "id": "ktt-supper-cup-cue",
+        "text": "The named guest is held at the wine station.",
+        "kind": "obstacle"
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "captive_task": "cup"
+      },
+      "purpose": "rescue"
+    },
+    {
+      "id": "ktt-felix-order",
+      "location": "ktt-supper-hall",
+      "activation": "optional",
+      "stage": "ktt-hear-marcella",
+      "cue": {
+        "id": "ktt-felix-order-cue",
+        "text": "Felix attends beside the named seats."
       }
     }
   ],
@@ -127,11 +838,8 @@
       "options": [
         {
           "id": "search",
-          "turns": 1,
           "weight": 1,
-          "check": {
-            "kind": "search"
-          },
+          "turns": 1,
           "result": {
             "effects": [
               {
@@ -141,8 +849,15 @@
               {
                 "kind": "expose",
                 "id": "ktt-reserve-outer"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-reserve-open-cue"
               }
             ]
+          },
+          "check": {
+            "kind": "search"
           },
           "failure": {
             "effects": [
@@ -150,6 +865,1060 @@
                 "kind": "report",
                 "id": "ktt-reserve-search-failed",
                 "value": "We found nothing beneath the dog bench."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-fox-aisle-stage",
+      "options": [
+        {
+          "id": "give-room",
+          "weight": 8,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-fox-room-cleared"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-fox-clear-cue"
+              }
+            ]
+          },
+          "purpose": "safe"
+        },
+        {
+          "id": "approach-den",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": [],
+            "next": "ktt-fox-fight-stage"
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "turn-back",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "ktt-e04"
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        }
+      ]
+    },
+    {
+      "id": "ktt-den-choice",
+      "options": [
+        {
+          "id": "give-room",
+          "weight": 8,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-fox-room-cleared"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-fox-clear-cue"
+              }
+            ]
+          },
+          "purpose": "safe"
+        },
+        {
+          "id": "approach-den",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": [],
+            "next": "ktt-fox-fight-stage"
+          },
+          "purpose": "risk"
+        }
+      ]
+    },
+    {
+      "id": "ktt-fox-fight-stage",
+      "options": [
+        {
+          "id": "fight",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-den-cleared"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-fox-room-cleared"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-fox-clear-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-fox"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-fox-withdraw"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-demo-open-choice",
+      "options": [
+        {
+          "id": "leave-bound",
+          "weight": 6,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "purpose": "safe"
+        },
+        {
+          "id": "open-from-post",
+          "weight": 3,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-demo-open"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-demo-silver-cuff"
+              },
+              {
+                "kind": "take",
+                "id": "ktt-demo-silver-cuff"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-demo-free-cue"
+              }
+            ],
+            "next": "ktt-demo-refit-choice"
+          },
+          "purpose": "risk",
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-demo-blank-in-place"
+            ]
+          }
+        },
+        {
+          "id": "open-in-sweep",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-demo-open"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-demo-silver-cuff"
+              },
+              {
+                "kind": "take",
+                "id": "ktt-demo-silver-cuff"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-demo-free-cue"
+              }
+            ],
+            "next": "ktt-demo-refit-choice"
+          },
+          "purpose": "risk",
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-demo-blank-in-place"
+            ]
+          },
+          "check": {
+            "kind": "device"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-demo-open"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-demo-silver-cuff"
+              },
+              {
+                "kind": "take",
+                "id": "ktt-demo-silver-cuff"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-demo-free-cue"
+              },
+              {
+                "kind": "damage",
+                "id": "ktt-demo-sweep",
+                "value": "The elbow struck {actor} and knocked them clear.",
+                "damage": {
+                  "faces": 4,
+                  "dice": 1
+                }
+              },
+              {
+                "kind": "withdraw",
+                "id": "ktt-demo-knocked-clear"
+              }
+            ]
+          }
+        },
+        {
+          "id": "open-fitted-blank",
+          "weight": 3,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-demo-open"
+              },
+              {
+                "kind": "clear-flag",
+                "id": "ktt-demo-blank-in-place"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-demo-blank"
+              },
+              {
+                "kind": "take",
+                "id": "ktt-demo-blank"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-demo-free-cue"
+              }
+            ],
+            "next": "ktt-demo-refit-choice"
+          },
+          "purpose": "risk",
+          "requires": {
+            "set": [
+              "ktt-demo-blank-in-place"
+            ],
+            "clear": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-demo-refit-choice",
+      "options": [
+        {
+          "id": "leave-open",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "purpose": "withdraw"
+        },
+        {
+          "id": "refasten-original",
+          "weight": 5,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "restore",
+                "id": "ktt-demo-silver-cuff"
+              },
+              {
+                "kind": "clear-flag",
+                "id": "ktt-demo-open"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-demo-restrained-cue"
+              }
+            ]
+          },
+          "requires": {
+            "set": [
+              "ktt-demo-open"
+            ],
+            "clear": [],
+            "item": "ktt-demo-silver-cuff"
+          }
+        },
+        {
+          "id": "fit-blank-from-hook",
+          "weight": 3,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "bind",
+                "id": "ktt-demo-blank"
+              },
+              {
+                "kind": "clear-flag",
+                "id": "ktt-demo-open"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-demo-blank-in-place"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-demo-restrained-cue"
+              }
+            ]
+          },
+          "requires": {
+            "set": [
+              "ktt-demo-open"
+            ],
+            "clear": [],
+            "character_class": "Specialist",
+            "local_object": "ktt-demo-blank"
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-demo-fit-failed",
+                "value": "The spare did not fit."
+              }
+            ]
+          },
+          "on_natural_six": {
+            "effects": [
+              {
+                "kind": "consume",
+                "id": "ktt-demo-blank"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-demo-blank-broke",
+                "value": "The spare broke."
+              }
+            ]
+          }
+        },
+        {
+          "id": "fit-carried-blank",
+          "weight": 3,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "bind",
+                "id": "ktt-demo-blank"
+              },
+              {
+                "kind": "clear-flag",
+                "id": "ktt-demo-open"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-demo-blank-in-place"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-demo-restrained-cue"
+              }
+            ]
+          },
+          "requires": {
+            "set": [
+              "ktt-demo-open"
+            ],
+            "clear": [],
+            "character_class": "Specialist",
+            "item": "ktt-demo-blank"
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-demo-fit-failed",
+                "value": "The spare did not fit."
+              }
+            ]
+          },
+          "on_natural_six": {
+            "effects": [
+              {
+                "kind": "consume",
+                "id": "ktt-demo-blank"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-demo-blank-broke",
+                "value": "The spare broke."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-porter-release-choice",
+      "options": [
+        {
+          "id": "leave-bound",
+          "weight": 3,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "purpose": "safe"
+        },
+        {
+          "id": "release",
+          "weight": 6,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-porter-unbound"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-porter-belt"
+              },
+              {
+                "kind": "take",
+                "id": "ktt-porter-belt"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-porter-free-cue"
+              }
+            ],
+            "next": "ktt-porter-delivered"
+          },
+          "purpose": "risk"
+        }
+      ]
+    },
+    {
+      "id": "ktt-porter-delivered",
+      "options": [
+        {
+          "id": "haul",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "move-item",
+                "id": "ktt-porter-sack",
+                "value": "ktt-freight-platform"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-porter-delivered-cue"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "local_object": "ktt-porter-sack"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-embrace-stage",
+      "options": [
+        {
+          "id": "cross",
+          "weight": 3,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "embrace",
+                "id": "ktt-embrace"
+              }
+            ]
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "bypass",
+          "weight": 6,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "ktt-e06"
+              }
+            ]
+          },
+          "purpose": "safe"
+        },
+        {
+          "id": "decoy-sack",
+          "weight": 3,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-embrace-decoy",
+                "value": "The sack occupied the arm while we crossed."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "item": "sack"
+          },
+          "purpose": "safe"
+        },
+        {
+          "id": "decoy-coat",
+          "weight": 3,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-embrace-decoy",
+                "value": "The stuffed coat occupied the arm while we crossed."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "item": "stuffed-coat"
+          },
+          "purpose": "safe"
+        }
+      ]
+    },
+    {
+      "id": "ktt-ossuary-survey",
+      "options": [
+        {
+          "id": "survey",
+          "weight": 8,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-ossuary-surveyed"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-ossuary-sweep-cue"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-take-tray",
+      "options": [
+        {
+          "id": "take-tray",
+          "weight": 8,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "expose",
+                "id": "ktt-scullery-service-tray"
+              },
+              {
+                "kind": "take",
+                "id": "ktt-scullery-service-tray"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-tray-taken"
+              }
+            ]
+          }
+        },
+        {
+          "id": "leave-tray",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-take-cup-a",
+      "options": [
+        {
+          "id": "take-cup",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "expose",
+                "id": "ktt-scullery-cup-a"
+              },
+              {
+                "kind": "take",
+                "id": "ktt-scullery-cup-a"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-cup-a-taken"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-cup-brought"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-take-cup-b",
+      "options": [
+        {
+          "id": "take-cup",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "expose",
+                "id": "ktt-scullery-cup-b"
+              },
+              {
+                "kind": "take",
+                "id": "ktt-scullery-cup-b"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-cup-b-taken"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-cup-brought"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-hatch-watch",
+      "options": [
+        {
+          "id": "watch-station",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "leave-observer",
+                "id": "ktt-carving-hatch",
+                "value": "station-in-view"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-ask-cover",
+      "options": [
+        {
+          "id": "show-cover",
+          "weight": 5,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-cover"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-service-reply-cue"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "item": "ktt-scullery-service-tray"
+          }
+        },
+        {
+          "id": "give-reply",
+          "weight": 5,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-cover"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-service-reply-cue"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "known_cue": "ktt-service-reply-cue"
+          }
+        },
+        {
+          "id": "improvise",
+          "weight": 2,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-cover"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-service-reply-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "leadership",
+            "chance": 2
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "ktt-e21"
+              }
+            ]
+          }
+        },
+        {
+          "id": "back-away",
+          "weight": 5,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "ktt-e21"
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        }
+      ]
+    },
+    {
+      "id": "ktt-give-order",
+      "options": [
+        {
+          "id": "answer-order",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "magic"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "capture",
+                "id": "cup",
+                "value": "ktt-cup-leak-cue"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-replace-cup",
+      "options": [
+        {
+          "id": "repair-wax",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "consume-supply",
+                "id": "wax"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-cup-sound"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-cup-sound-cue"
+              }
+            ],
+            "next": "ktt-divert-order"
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-cup-sound"
+            ],
+            "item": "wax"
+          },
+          "emergency": true
+        },
+        {
+          "id": "replace-a",
+          "weight": 4,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "bind",
+                "id": "ktt-scullery-cup-a"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-cup-sound"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-cup-sound-cue"
+              }
+            ],
+            "next": "ktt-divert-order"
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-cup-sound"
+            ],
+            "item": "ktt-scullery-cup-a"
+          },
+          "emergency": true
+        },
+        {
+          "id": "replace-b",
+          "weight": 4,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "bind",
+                "id": "ktt-scullery-cup-b"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-cup-sound"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-cup-sound-cue"
+              }
+            ],
+            "next": "ktt-divert-order"
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-cup-sound"
+            ],
+            "item": "ktt-scullery-cup-b"
+          },
+          "emergency": true
+        },
+        {
+          "id": "sound-vessel-in-place",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [],
+            "next": "ktt-divert-order"
+          },
+          "requires": {
+            "set": [
+              "ktt-cup-sound"
+            ],
+            "clear": []
+          },
+          "emergency": true
+        }
+      ]
+    },
+    {
+      "id": "ktt-divert-order",
+      "options": [
+        {
+          "id": "divert",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-diversion"
+              }
+            ],
+            "next": "ktt-fill-cup"
+          },
+          "check": {
+            "kind": "leadership",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [],
+            "next": "ktt-fill-cup"
+          },
+          "emergency": true
+        }
+      ]
+    },
+    {
+      "id": "ktt-fill-cup",
+      "options": [
+        {
+          "id": "fill-and-exit",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "release-captive",
+                "id": "cup",
+                "value": "ktt-e21"
+              }
+            ]
+          },
+          "requires": {
+            "set": [
+              "ktt-diversion"
+            ],
+            "clear": []
+          },
+          "emergency": true
+        },
+        {
+          "id": "fill",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "release-captive",
+                "id": "cup"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-diversion"
+            ]
+          },
+          "emergency": true
+        }
+      ]
+    },
+    {
+      "id": "ktt-hear-marcella",
+      "options": [
+        {
+          "id": "listen",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "witness",
+                "id": "ktt-marcella-order-cue"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-wandering-skeleton",
+      "options": [
+        {
+          "id": "fight",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-skeleton",
+            "noisy": false
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-wandering-skeleton-withdraw"
               }
             ]
           }
@@ -166,7 +1935,8 @@
           "weight": 3,
           "cue": {
             "id": "ktt-shallow-small-sign-cue",
-            "text": "A small animal has left signs."
+            "text": "Small animal tracks or bat droppings mark the floor.",
+            "dark_text": "We heard a small rustle."
           }
         },
         {
@@ -182,10 +1952,71 @@
           "weight": 1,
           "cue": {
             "id": "ktt-shallow-fox-crossing-cue",
-            "text": "A fox crosses to safety."
+            "text": "A fox crosses the passage to safety.",
+            "dark_text": "An animal hurried away."
           }
         }
       ]
+    },
+    {
+      "id": "deep",
+      "results": [
+        {
+          "id": "ktt-deep-stone-sign",
+          "weight": 3,
+          "cue": {
+            "id": "ktt-deep-stone-sign-cue",
+            "text": "Grit falls from the stone.",
+            "dark_text": "We heard stone scrape."
+          }
+        },
+        {
+          "id": "ktt-deep-distant-sign",
+          "weight": 2,
+          "cue": {
+            "id": "ktt-deep-distant-sign-cue",
+            "text": "Steps or voices sound far off.",
+            "dark_text": "Steps or voices sound far off."
+          }
+        },
+        {
+          "id": "ktt-deep-skeleton",
+          "weight": 1,
+          "cue": {
+            "id": "ktt-deep-skeleton-cue",
+            "text": "A skeleton approaches.",
+            "dark_text": "Bones clatter nearby."
+          },
+          "stage": "ktt-wandering-skeleton",
+          "once": true,
+          "needs_approach": true,
+          "fallback": "ktt-deep-distant-sign"
+        }
+      ]
+    }
+  ],
+  "opponents": [
+    {
+      "id": "ktt-fox",
+      "name": "the vixen",
+      "hit_dice": 1,
+      "stamina": 2,
+      "wounds": 2,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 4,
+      "morale": 6
+    },
+    {
+      "id": "ktt-skeleton",
+      "name": "a skeleton",
+      "hit_dice": 1,
+      "stamina": 0,
+      "wounds": 4,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 12
     }
   ],
   "objectives": [
@@ -194,6 +2025,24 @@
       "name": "the seam under the red-dog bench",
       "room": "ktt-red-dog",
       "cue": "ktt-reserve-cache-search-cue"
+    },
+    {
+      "id": "ktt-survey-ossuary",
+      "name": "the ossuary screen",
+      "room": "ktt-ossuary-view",
+      "cue": "ktt-ossuary-view-cue"
+    },
+    {
+      "id": "ktt-porter-sack-goal",
+      "name": "the receiving square",
+      "room": "ktt-freight-platform",
+      "cue": "ktt-porter-delivered-cue"
     }
-  ]
+  ],
+  "supper": {
+    "hall": "ktt-supper-hall",
+    "sill": "ktt-service-sill",
+    "threshold": "ktt-e21",
+    "hatch": "ktt-carving-hatch"
+  }
 }
