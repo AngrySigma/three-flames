@@ -25,6 +25,7 @@ public sealed record DungeonTurn(int Number, string Action, string Location, int
 public sealed record DungeonDelveRecord(int Tick, DungeonWorld World, ImmutableArray<DungeonTurn> Turns, string EndRoom)
 {
     public int NoiseChecks { get; init; }
+    public ImmutableArray<DungeonNoiseCheck> NoiseTrace { get; init; } = [];
     public ImmutableArray<DungeonFight> Fights { get; init; } = [];
     public ImmutableArray<DungeonEmbrace> Embraces { get; init; } = [];
     public ImmutableArray<DungeonBranchDelve> Branches { get; init; } = [];
@@ -164,7 +165,10 @@ internal sealed partial class DungeonDelve
         trip = trip with
         {
             DungeonDelve = new(tick, world, turns.ToImmutable(), room)
-                { NoiseChecks = noiseChecks, Embraces = embraces.ToImmutable(), Fights = fights.ToImmutable(), Branches = branches.ToImmutable() }
+                {
+                    NoiseChecks = noiseTrace.Count, NoiseTrace = noiseTrace.ToImmutable(),
+                    Embraces = embraces.ToImmutable(), Fights = fights.ToImmutable(), Branches = branches.ToImmutable()
+                }
         };
         if (group.Members.IsEmpty && trip.DungeonCaptivity != null) return null;
         if (room != site.Approach.To || Pace == 0)
@@ -240,9 +244,18 @@ internal sealed partial class DungeonDelve
         return contributions.ToImmutable();
     }
 
-    private string Decide(string context, ImmutableArray<WeightedAction> choices) =>
-        Expedition.Decide(ref trip, tick, context, group.Members.FirstOrDefault(m => m.Health.Mobile)?.Id,
-            choices, ref dice).Action;
+    private string Decide(string context, ImmutableArray<WeightedAction> choices)
+    {
+        var result = Expedition.Decide(ref trip, tick, context, group.Members.FirstOrDefault(m => m.Health.Mobile)?.Id,
+            choices, ref dice);
+        var decision = trip.Decisions[^1] with
+        {
+            ExplorationTurn = turns.Count,
+            DungeonLight = context == "DungeonRoute" ? lightForecast : null
+        };
+        trip = trip with { Decisions = trip.Decisions.SetItem(trip.Decisions.Length - 1, decision) };
+        return result.Action;
+    }
 
     private void See(DungeonPickup pickup) =>
         ObserveOnce("DungeonPickupSeen", pickup.Id, "We found " + pickup.Name + ".", value: pickup.Silver);

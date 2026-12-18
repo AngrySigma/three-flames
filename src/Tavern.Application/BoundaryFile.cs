@@ -252,7 +252,8 @@ internal static class BoundaryFile
         if (observation.WanderingCue is { } cue &&
             (!QuarryWanderingTable.IsCueAction(observation.Action) || string.IsNullOrWhiteSpace(cue))) return false;
         bool dungeonAction = observation.Action is "DungeonCue" or "DungeonRoomMapped" or "DungeonPassageMapped" or
-            "DungeonPickupSeen" or "DungeonPickupTaken" or "DungeonReport" or "DungeonMissingWitness" or "DungeonDeathIdentified";
+            "DungeonPickupSeen" or "DungeonPickupTaken" or "DungeonPickupPlaced" or "DungeonPickupSpent" or
+            "DungeonReport" or "DungeonMissingWitness" or "DungeonDeathIdentified";
         if (dungeonAction != (observation.DungeonText != null) ||
             dungeonAction && (string.IsNullOrWhiteSpace(observation.DungeonText) || string.IsNullOrWhiteSpace(observation.Subject) ||
                 observation.Actor != null && !entry.Roster.Contains(observation.Actor))) return false;
@@ -383,6 +384,10 @@ internal static class BoundaryFile
                 .Any(e => e.Kind == "embrace" && e.Id == id)) ||
             world.ClearedSkeletons.Any(id => !HasText(id) || !id.StartsWith("dungeon-remains-", StringComparison.Ordinal)) ||
             !site.Rooms.Any(r => r.Id == delve.EndRoom) || !ValidTurns(delve.Turns) || delve.NoiseChecks < 0 ||
+            delve.NoiseTrace.IsDefault || !delve.NoiseTrace.IsEmpty && (delve.NoiseChecks != delve.NoiseTrace.Length ||
+                delve.NoiseTrace.Any(n => n == null || n.AfterTurn < 0 ||
+                    !site.Rooms.Any(r => r.Id == n.Location) && !site.Edges.Any(e => e.Id == n.Location) ||
+                    n.Profile != null && !site.Wandering.Any(w => w.Id == n.Profile))) ||
             delve.Fights.IsDefault || delve.Fights.Any(f => f == null || !HasText(f.Id) || f.Rounds is < 1 or > 15 ||
                 f.WoundsRemaining < 0 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
             delve.Embraces.IsDefault || delve.Embraces.Any(e => e == null || !HasText(e.Id) || !entry.Roster.Contains(e.Captive) ||
@@ -508,7 +513,15 @@ internal static class BoundaryFile
             if (trip.Decisions.IsDefault || trip.Decisions.Any(d => d == null || d.Tick < lastDeparture ||
                 d.Tick > state.Tick || string.IsNullOrWhiteSpace(d.Context) || (d.Actor != null && !entry.Roster.Contains(d.Actor)) ||
                 (d.Context == "LightReturn" ? d.Light == null || !d.Light.IsValidReplay() || d.ExplorationTurn is null or < 0
-                    : d.Light != null || d.ExplorationTurn != null) || d.Selection == null || !d.Selection.IsValidReplay() ||
+                    : d.Light != null || d.ExplorationTurn != null &&
+                        (state.Dungeon?.Id != entry.Destination || !d.Context.StartsWith("Dungeon", StringComparison.Ordinal) || d.ExplorationTurn < 0)) ||
+                (d.DungeonLight is { } forecast && (state.Dungeon?.Id != entry.Destination || d.Context != "DungeonRoute" ||
+                    d.ExplorationTurn == null || !state.Dungeon.Rooms.Any(r => r.Id == forecast.Room) ||
+                    forecast.Available < 0 || !ValidBudget(forecast.ReturnNow) || !ValidBudget(forecast.ReturnLoaded) ||
+                    !ValidBudget(forecast.ReturnCasualty) || forecast.Band is < 0 or > 3 || forecast.Advance.IsDefaultOrEmpty ||
+                    forecast.Advance.Any(p => p == null || string.IsNullOrWhiteSpace(p.Choice) || !ValidBudget(p.Current) ||
+                        !ValidBudget(p.Loaded) || !ValidBudget(p.Casualty)))) ||
+                d.Selection == null || !d.Selection.IsValidReplay() ||
                 (d.Retreat != null && (d.Context != "WolfRetreat" || !d.Retreat.Matches(d.Selection, entry.Roster))) ||
                 (d.Context == "SmallSiteDoor" ? entry.Destination != SmallSite.Id || !ValidDoor(d) : d.Door != null))) return false;
             if (trip.Pursuit.IsDefault || (!trip.Pursuit.IsEmpty && state.QuarryWithdrawal == null) ||
@@ -587,6 +600,8 @@ internal static class BoundaryFile
                 _ => false
             };
         }
+
+        static bool ValidBudget(int turns) => turns is >= 0 and <= 1000;
 
         static bool ValidMarketGear(TravelGroup group, Dictionary<string, Item>? marketStock)
         {

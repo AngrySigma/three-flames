@@ -197,6 +197,7 @@ internal sealed partial class DungeonDelve
         else if (!allowLoose || !Available(id, room))
             return;
         objects[id] = objects[id] with { Room = room, Claim = null, Exposed = false, Bound = true };
+        Observe("DungeonPickupPlaced", id, "We fitted " + site.Pickups.First(p => p.Id == id).Name + " in place.");
     }
 
     private void Consume(string id)
@@ -206,6 +207,7 @@ internal sealed partial class DungeonDelve
         else if (!Available(id, room))
             return;
         objects[id] = objects[id] with { Room = null };
+        Observe("DungeonPickupSpent", id, "We used up " + site.Pickups.First(p => p.Id == id).Name + ".");
     }
 
     private DungeonCue FindCue(string id) => site.AllCues().First(c => c.Id == id);

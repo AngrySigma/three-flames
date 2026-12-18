@@ -12,6 +12,7 @@ public sealed record DungeonFight(string Id, int Rounds, bool Won, bool Wanderin
 }
 public sealed record DungeonEmbrace(string Id, string Captive, string? Helper, int HeldTurns, int? SharedDamage,
     int ReliefWounds, int CaptiveWounds, bool Set);
+public sealed record DungeonNoiseCheck(int AfterTurn, string Location, string? Profile);
 
 internal sealed partial class DungeonDelve
 {
@@ -19,7 +20,7 @@ internal sealed partial class DungeonDelve
     private readonly ImmutableArray<DungeonEmbrace>.Builder embraces = ImmutableArray.CreateBuilder<DungeonEmbrace>();
     private readonly HashSet<string> brokenReliefs;
     private int fightNumber;
-    private int noiseChecks;
+    private readonly ImmutableArray<DungeonNoiseCheck>.Builder noiseTrace = ImmutableArray.CreateBuilder<DungeonNoiseCheck>();
     private string? wanderApproach;
 
     private int RollDice(int count, int faces)
@@ -111,8 +112,9 @@ internal sealed partial class DungeonDelve
     private void NoiseCheck()
     {
         if (resolvingWander || Pace == 0) return;
-        noiseChecks++;
-        Wander(site.Rooms.First(r => r.Id == room).Wandering);
+        string? profile = walking == null ? site.Rooms.First(r => r.Id == room).Wandering : walkingProfile;
+        noiseTrace.Add(new(turns.Count, walking ?? room, profile));
+        Wander(profile);
     }
 
     private void Embrace(string id, bool journalAccessible)

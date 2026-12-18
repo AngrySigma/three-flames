@@ -1,0 +1,45 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "keep-them-at-table",
+  "name": "Old Quarry",
+  "anchor": {"map": "sterzing-stage-a", "x": 835, "y": 720, "width": 1769, "height": 1388},
+  "approach": {"id": "ktt-approach", "from": "sterzing", "to": "ktt-mouth", "outward_watches": 1, "homeward_watches": 1, "encounters_in_six": 0},
+  "rooms": [
+    {"id": "ktt-mouth", "name": "Quarry mouth", "cue": {"id": "ktt-mouth-cue", "text": "The quarry opened behind the rubble."}, "wandering": "shallow"},
+    {"id": "ktt-dare-stair", "name": "Dare stair", "cue": {"id": "ktt-dare-stair-cue", "text": "We found the worn stair."}, "wandering": "shallow"},
+    {"id": "ktt-red-dog", "name": "Red Dog room", "cue": {"id": "ktt-red-dog-cue", "text": "A scrape under the stone bench suggested a seam."}, "wandering": "shallow"},
+    {"id": "ktt-cloakroom", "name": "Cloakroom", "cue": {"id": "ktt-cloakroom-cue", "text": "We reached Cloakroom."}, "wandering": "shallow"},
+    {"id": "ktt-service-landing", "name": "Service landing", "cue": {"id": "ktt-service-landing-cue", "text": "We reached Service landing."}, "wandering": "shallow"},
+    {"id": "ktt-scullery", "name": "Scullery", "cue": {"id": "ktt-scullery-cue", "text": "We reached Scullery."}, "wandering": "shallow"}
+  ],
+  "edges": [
+    {"id": "ktt-e01", "from": "ktt-mouth", "to": "ktt-dare-stair", "feet": 60, "cue": {"id": "ktt-e01-cue", "text": "A passage sloped down toward the stair."}},
+    {"id": "ktt-e02", "from": "ktt-dare-stair", "to": "ktt-red-dog", "feet": 120, "cue": {"id": "ktt-e02-cue", "text": "A second passage went in below the landing."}},
+    {"id": "ktt-e03", "from": "ktt-red-dog", "to": "ktt-cloakroom", "feet": 60, "cue": {"id": "ktt-e03-cue", "text": "Cupboard marks led away."}},
+    {"id": "ktt-e10", "from": "ktt-red-dog", "to": "ktt-service-landing", "feet": 60, "cue": {"id": "ktt-e10-cue", "text": "Wheel scars led away."}},
+    {"id": "ktt-e16", "from": "ktt-red-dog", "to": "ktt-scullery", "feet": 60, "cue": {"id": "ktt-e16-cue", "text": "A warm stair led away."}}
+  ],
+  "rumours": [
+    {"id": "ktt-horse-rumour", "subject": "keep-them-at-table", "weight": 12, "repeat_weight": 2, "text": "A horse and a satchel were seen at the old quarry stair.", "grants": ["ktt-mouth", "ktt-approach"]}
+  ],
+  "flags": [
+    "ktt-cache-open"
+  ],
+  "pickups": [
+    {"id": "ktt-reserve-outer", "name": "the reserve purse", "room": "ktt-red-dog", "silver": 84, "hidden": true}
+  ],
+  "triggers": [
+    {"id": "ktt-reserve-cache", "activation": "optional", "location": "ktt-red-dog", "cue": {"id": "ktt-reserve-cache-cue", "text": "We could search the seam under the bench."}, "stage": "ktt-search-seam", "purpose": "treasure", "weight": 12, "repeatable": true, "requires": {"set": [], "clear": ["ktt-cache-open"]}},
+    {"id": "ktt-cloakroom-arrival", "activation": "entry", "location": "ktt-cloakroom", "cue": {"id": "ktt-cloakroom-arrival-cue", "text": "We decided to turn back."}, "stage": "ktt-turn-back"},
+    {"id": "ktt-service-landing-arrival", "activation": "entry", "location": "ktt-service-landing", "cue": {"id": "ktt-service-landing-arrival-cue", "text": "We decided to turn back."}, "stage": "ktt-turn-back"},
+    {"id": "ktt-scullery-arrival", "activation": "entry", "location": "ktt-scullery", "cue": {"id": "ktt-scullery-arrival-cue", "text": "We decided to turn back."}, "stage": "ktt-turn-back"}
+  ],
+  "stages": [
+    {"id": "ktt-search-seam", "options": [{"id": "search", "weight": 1, "turns": 1, "check": {"kind": "search"}, "result": {"effects": [{"kind": "set-flag", "id": "ktt-cache-open"}, {"kind": "expose", "id": "ktt-reserve-outer"}]}, "failure": {"effects": [{"kind": "report", "id": "ktt-searched-seam", "value": "We searched under the bench without finding a way in."}]}}]},
+    {"id": "ktt-turn-back", "options": [{"id": "withdraw", "weight": 1, "turns": 0, "result": {"effects": [{"kind": "withdraw", "id": "ktt-home"}]}}]}
+  ],
+  "wandering": [
+    {"id": "shallow", "results": [{"id": "ktt-dust", "weight": 1, "cue": {"id": "ktt-dust-cue", "text": "A little dust fell."}}]}
+  ]
+}

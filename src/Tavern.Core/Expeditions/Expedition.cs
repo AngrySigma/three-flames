@@ -62,6 +62,8 @@ public sealed record ExpeditionDecision(int Tick, string Context, string? Actor,
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LightForecast? Light { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonLightForecast? DungeonLight { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? ExplorationTurn { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RetreatAssessment? Retreat { get; init; }

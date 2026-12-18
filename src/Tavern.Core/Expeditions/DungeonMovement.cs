@@ -7,8 +7,13 @@ using Tavern.Core.Town;
 
 namespace Tavern.Core.Expeditions;
 
+public sealed record DungeonLightPlan(string Choice, int Current, int Loaded, int Casualty);
+public sealed record DungeonLightForecast(string Room, int Available, int ReturnNow, int ReturnLoaded,
+    int ReturnCasualty, ImmutableArray<DungeonLightPlan> Advance, int Band);
+
 internal sealed partial class DungeonDelve
 {
+    private DungeonLightForecast? lightForecast;
     private string Direction(DungeonEdge edge) => edge.Id + ":" + room;
 
     private bool CanApproach(DungeonEdge edge) => !blocked.Contains(Direction(edge)) && Fits(edge);
@@ -33,11 +38,11 @@ internal sealed partial class DungeonDelve
 
     private int LightBand(ImmutableArray<WeightedAction>.Builder choices, string? goal)
     {
+        lightForecast = null;
         if (room == site.Approach.To || choices.Count == 0) return 0;
         int pace = Pace;
         int home = Route(site.Approach.To, room, pace).Turns;
         if (home >= 1000) return 0;
-        if (LightRemaining <= WithRest(home)) return 3;
 
         var party = MovingGroup;
         var parcel = new RecoveredLoot("projected-load", LootKind.Equipment, 0);
@@ -50,12 +55,12 @@ internal sealed partial class DungeonDelve
 
         // For an unknown goal use only the next visible act. A known goal uses
         // the estimated remaining approach and then the full homeward route.
-        var forecasts = new List<(int Current, int Loaded, int Casualty)>();
+        var forecasts = ImmutableArray.CreateBuilder<DungeonLightPlan>();
         if (goal != null)
         {
             var planned = Route(goal, room, pace);
             if (planned.Turns < 1000)
-                forecasts.Add(Forecast(Math.Max(1, planned.Turns), goal, null, loaded, casualty));
+                forecasts.Add(Forecast(goal, Math.Max(1, planned.Turns), goal, null));
         }
         if (forecasts.Count == 0)
         {
@@ -63,36 +68,58 @@ internal sealed partial class DungeonDelve
             {
                 var edge = site.Edges.FirstOrDefault(e => e.Id == choice.Id);
                 if (edge?.FromRoom(room) is not { } next)
-                    forecasts.Add(Forecast(1, room, null, loaded, casualty));
+                    forecasts.Add(Forecast(choice.Id, 1, room, null));
+                else if (mapped.Contains(edge.Id) || traversed.Contains(edge.Id))
+                    forecasts.Add(Forecast(choice.Id, DivideUp(edge.Feet, mapped.Contains(edge.Id) ? pace * 2 : pace), next, edge));
                 else
-                    forecasts.Add(Forecast(DivideUp(edge.Feet, mapped.Contains(edge.Id) ? pace * 2 : pace),
-                        next, edge, loaded, casualty));
+                {
+                    // This is a visible but uncharted opening. A known estimate or
+                    // one reversible turn gives the forecast its outward horizon.
+                    int feet = edge.EstimatedFeet ?? pace;
+                    int advance = DivideUp(feet, pace);
+                    forecasts.Add(new(choice.Id, Reversible(edge, advance, feet, pace, false, false),
+                        Reversible(edge, advance, feet, loaded, true, false), Reversible(edge, advance, feet, casualty, false, true)));
+                }
             }
         }
 
-        if (forecasts.All(plan => plan.Current > LightRemaining)) return 2;
-        if (forecasts.All(plan => plan.Loaded > LightRemaining)) return 2;
-        return forecasts.All(plan => plan.Casualty > LightRemaining) ? 1 : 0;
+        int now = WithRest(home);
+        int loadedNow = BudgetFor(0, room, null, loaded, true, false);
+        int casualtyNow = BudgetFor(0, room, null, casualty, false, true);
+        int band = LightRemaining <= now ? 3 :
+            forecasts.All(plan => plan.Current > LightRemaining) || forecasts.All(plan => plan.Loaded > LightRemaining) ? 2 :
+            forecasts.All(plan => plan.Casualty > LightRemaining) ? 1 : 0;
+        lightForecast = new(room, LightRemaining, now, loadedNow, casualtyNow, forecasts.ToImmutable(), band);
+        return band;
 
-        (int Current, int Loaded, int Casualty) Forecast(int advance, string from, DungeonEdge? edge, int added, int hurt) =>
-            (BudgetFor(advance, from, edge, pace), BudgetFor(advance, from, edge, added),
-                BudgetFor(advance, from, edge, hurt));
+        DungeonLightPlan Forecast(string choice, int advance, string from, DungeonEdge? edge) =>
+            new(choice, BudgetFor(advance, from, edge, pace, false, false), BudgetFor(advance, from, edge, loaded, true, false),
+                BudgetFor(advance, from, edge, casualty, false, true));
 
-        int BudgetFor(int advance, string from, DungeonEdge? edge, int speed)
+        int BudgetFor(int advance, string from, DungeonEdge? edge, int speed, bool added, bool hurt)
         {
             if (speed == 0) return 1000;
-            int back = Route(site.Approach.To, from, speed).Turns;
-            if (edge != null && edge.FromRoom(from) == room)
-                back = Math.Min(back, Route(site.Approach.To, room, speed).Turns + DivideUp(edge.Feet, speed * 2));
+            int back = Route(site.Approach.To, from, speed, added: added, carried: hurt).Turns;
+            if (edge != null && edge.FromRoom(from) == room && FitsProjected(edge, added, hurt))
+                back = Math.Min(back, Route(site.Approach.To, room, speed, added: added, carried: hurt).Turns +
+                    DivideUp(edge.Feet, mapped.Contains(edge.Id) ? speed * 2 : speed));
             return WithRest(advance + back);
         }
 
-        int WithRest(int active) => active <= 0 ? 0 : active + (activeTurns + active - 1) / 5;
+        int Reversible(DungeonEdge edge, int advance, int feet, int speed, bool added, bool hurt) =>
+            speed == 0 || !FitsProjected(edge, added, hurt) ? 1000 :
+                WithRest(advance + DivideUp(feet, speed) + Route(site.Approach.To, room, speed, added: added, carried: hurt).Turns);
+
+        int WithRest(int active) => active <= 0 ? 0 : active >= 1000 ? 1000 : active + (activeTurns + active - 1) / 5;
     }
 
     private static int DivideUp(int distance, int pace) => (distance + pace - 1) / pace;
 
-    private (DungeonEdge? First, int Turns) Route(string goal, string start, int pace, bool dark = false)
+    private static bool FitsProjected(DungeonEdge edge, bool added, bool carried) =>
+        (!added || edge.Access != "empty-pack") && (!carried || edge.Access == null);
+
+    private (DungeonEdge? First, int Turns) Route(string goal, string start, int pace, bool dark = false,
+        bool added = false, bool carried = false)
     {
         var queue = new PriorityQueue<(string Room, DungeonEdge? First), (int Turns, int Order)>();
         var distances = new Dictionary<string, int>(StringComparer.Ordinal) { [start] = 0 };
@@ -105,7 +132,7 @@ internal sealed partial class DungeonDelve
             foreach (var edge in site.Edges)
             {
                 if (!(mapped.Contains(edge.Id) || traversed.Contains(edge.Id)) ||
-                    edge.FromRoom(at.Room) is not { } next || !Passable(edge, at.Room)) continue;
+                    edge.FromRoom(at.Room) is not { } next || !Passable(edge, at.Room) || !FitsProjected(edge, added, carried)) continue;
                 int speed = MovementSpeed(edge, pace, dark);
                 int distance = cost.Turns + (edge.Feet + speed - 1) / speed;
                 if (distances.TryGetValue(next, out int known) && known <= distance) continue;
@@ -209,16 +236,17 @@ internal sealed partial class DungeonDelve
             Observe("DungeonRoomMapped", room, place.Cue.Text, mapped: true);
         }
         else Witness(place.Cue);
-        foreach (var edge in site.Edges.Where(e => e.FromRoom(room) != null)) Witness(edge.Cue);
+        foreach (var edge in site.Edges.Where(e => e.FromRoom(room) != null)) Witness(edge.Cue, force: litArrival);
         ResolveRemains();
         string arrived = room;
         foreach (var trigger in site.Triggers.Where(t => t.Location == arrived))
         {
             if (room != arrived || group.Members.IsEmpty) break;
-            if ((!trigger.RequiresLight || light > 0) && Meets(trigger.Requires)) Witness(trigger.Cue);
+            if ((!trigger.RequiresLight || light > 0 || litArrival) && Meets(trigger.Requires))
+                Witness(trigger.Cue, force: litArrival);
             if (trigger.Activation == "entry" && CanTrigger(trigger)) Trigger(trigger);
         }
-        foreach (var pickup in site.Pickups.Where(p => Available(p.Id, room) && light > 0))
+        foreach (var pickup in site.Pickups.Where(p => Available(p.Id, room) && (light > 0 || litArrival)))
             See(pickup);
         if (Briefing?.ReturnWhenSeenId is { } stop &&
             site.Objectives.Any(o => o.Id == stop && witnessed.Contains(o.Cue)))

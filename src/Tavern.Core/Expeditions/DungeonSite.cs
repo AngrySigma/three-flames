@@ -7,10 +7,12 @@ using Tavern.Core.Town;
 
 namespace Tavern.Core.Expeditions;
 
-public sealed record DungeonCue(string Id, string Text, string? DarkText = null);
+public sealed record DungeonCue(string Id, string Text, string? DarkText = null,
+    string Kind = "other", string? Clears = null);
 public sealed record DungeonRoom(string Id, string Name, DungeonCue Cue, string? Wandering = null);
 public sealed record DungeonEdge(string Id, string From, string To, int Feet, DungeonCue Cue,
-    bool OneWay = false, string? Access = null, string? InwardFlag = null, string? Purpose = null)
+    bool OneWay = false, string? Access = null, string? InwardFlag = null, string? Purpose = null,
+    int? EstimatedFeet = null)
 {
     internal string? FromRoom(string room) => room == From ? To : room == To && !OneWay ? From : null;
 }
@@ -70,6 +72,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
 
         if (Rooms.Any(r => r == null || string.IsNullOrWhiteSpace(r.Name) || !PrimaryCue(r.Id, r.Cue)) ||
             Edges.Any(e => e == null || e.Feet is < 1 or > 1000 || e.From == e.To || !PrimaryCue(e.Id, e.Cue) ||
+                e.EstimatedFeet is < 1 or > 1000 ||
                 e.Access is not (null or "no-casualty" or "empty-pack" or "small-load") ||
                 !ValidPurpose(e.Purpose) || e.InwardFlag != null && !HasFlag(e.InwardFlag)) ||
             Cues.Any(cue => !ValidCue(cue)) ||
@@ -107,6 +110,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             .Concat(Rumours.Select(r => r.Id)).Concat([Id, Approach.Id]).ToArray();
         if (roomIds.Count != Rooms.Length || edgeIds.Count != Edges.Length || stageIds.Count != Stages.Length ||
             !ids.All(ValidId) || ids.Distinct(StringComparer.Ordinal).Count() != ids.Length ||
+            AllCues().Any(c => c.Clears != null && (c.Clears == c.Id || !cueIds.Contains(c.Clears))) ||
             !roomIds.Contains(Approach.To) || Edges.Any(e => !roomIds.Contains(e.From) || !roomIds.Contains(e.To)) ||
             Pickups.Any(p => !roomIds.Contains(p.Room)) ||
             Rooms.Any(r => r.Wandering != null && !Wandering.Any(w => w.Id == r.Wandering)) ||
@@ -125,7 +129,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             Connected(Approach.To, backwards: true).Count == Rooms.Length && Acyclic();
     }
 
-    internal IEnumerable<DungeonCue> AllCues() => Rooms.OfType<DungeonRoom>().Select(r => r.Cue)
+    public IEnumerable<DungeonCue> AllCues() => Rooms.OfType<DungeonRoom>().Select(r => r.Cue)
         .Concat(Edges.OfType<DungeonEdge>().Select(e => e.Cue))
         .Concat(Triggers.OfType<DungeonTrigger>().Select(t => t.Cue))
         .Concat(Wandering.OfType<DungeonWandering>().Where(w => !w.Results.IsDefault)
@@ -211,7 +215,8 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
     private static bool ValidWeight(int weight) => weight is > 0 and <= 10000;
     private static bool ValidPurpose(string? purpose) => purpose is null or "treasure" or "safe" or "risk" or "rescue" or "withdraw";
     private static bool ValidCue(DungeonCue? cue) => cue != null && ValidId(cue.Id) && !string.IsNullOrWhiteSpace(cue.Text) &&
-        (cue.DarkText == null || !string.IsNullOrWhiteSpace(cue.DarkText));
+        (cue.DarkText == null || !string.IsNullOrWhiteSpace(cue.DarkText)) &&
+        cue.Kind is "other" or "obstacle" or "treasure";
     private static bool PrimaryCue(string id, DungeonCue? cue) => ValidCue(cue) && cue!.Id == id + "-cue";
     private bool ValidCheck(DungeonCheck check) => check.Kind switch
     {
