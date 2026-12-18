@@ -157,13 +157,14 @@ internal static class QuarryWolfCombat
     }
 
     internal static int StrikeOpponent(TravelGroup group, TownState town, bool light, int wounds, ref Dice dice,
-        out ImmutableArray<string> attacks, int defence = 0, int armour = 0)
+        out ImmutableArray<string> attacks, int defence = 0, int armour = 0, ImmutableArray<string> alreadyActed = default)
     {
-        var allies = group.Members.Where(m => CanFight(m, town)).Select(m =>
+        var allies = group.Members.Where(m => CanFight(m, town) && (alreadyActed.IsDefault || !alreadyActed.Contains(m.Id))).Select(m =>
         {
             var person = m.WithCurrentKit(town);
             return (m.Id, Bonus: 1 + person.WeaponSkill, Die: WeaponDamageDie(m, person));
         }).ToList();
+        if (allies.Count == 0) { attacks = []; return wounds; }
         int attack = dice.Roll(20) + allies.Sum(a => a.Bonus) - (light ? 0 : 4);
         var hits = ImmutableArray.CreateBuilder<string>();
         while (allies.Count > 0 && attack >= 10 + defence && wounds > 0)

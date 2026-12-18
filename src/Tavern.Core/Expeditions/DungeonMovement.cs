@@ -38,7 +38,7 @@ internal sealed partial class DungeonDelve
 
     private bool IsOversized(string id) =>
         ((!group.MarketGear.IsDefault ? group.MarketGear.FirstOrDefault(i => i.Id == id) : null) ??
-            PlaytestEconomy.FindSupply(id))?.Load == LoadKind.Oversized;
+            PlaytestEconomy.FindSupply(id) ?? town.RecoveredPersonalGear(id))?.Load == LoadKind.Oversized;
 
     private void StageGear()
     {
@@ -68,29 +68,38 @@ internal sealed partial class DungeonDelve
     {
         foreach (var item in stagedGear.Where(s => s.Room == room).ToArray())
         {
-            if (group.Members.FirstOrDefault(m => m.Id == item.OwnerId && m.Health.Mobile) is not { } member) continue;
+            var available = group;
             if (!item.Personal && SterzingMarketState.IsMarketInstance(item.Id) &&
-                (group.MarketGear.IsDefault || !group.MarketGear.Any(i => i.Id == item.Id)))
+                (available.MarketGear.IsDefault || !available.MarketGear.Any(i => i.Id == item.Id)))
             {
                 var marketItem = town.Market?.PackableStock(trip.Entry.DepartureTick - 1).FirstOrDefault(i => i.Id == item.Id);
                 if (marketItem == null) continue;
-                group = group with { MarketGear = (group.MarketGear.IsDefault ? ImmutableArray<Item>.Empty : group.MarketGear).Add(marketItem) };
+                available = available with { MarketGear = (available.MarketGear.IsDefault ? ImmutableArray<Item>.Empty : available.MarketGear).Add(marketItem) };
             }
-            var restored = item.Personal
-                ? member with { PersonalKit = member.WithCurrentKit(town).Equipped.Select(i => i.Id).Append(item.Id).Distinct().ToImmutableArray() }
-                : member with { Supplies = member.Supplies.Add(item.Id) };
-            group = group with { Members = group.Members.Replace(member, restored) };
-            if (!item.Personal && town.DungeonProp(item.Id) != null)
-                objects[item.Id] = objects[item.Id] with { Claim = trip.Entry.DepartureTick };
-            stagedGear.Remove(item);
-            string name = item.Personal ? town.Applicant(member.Id)!.Equipped.First(i => i.Id == item.Id).Name : SupplyName(item.Id);
-            Observe("DungeonReport", item.Id, "{actor} collected " + name + " left here.", member.Id);
+            foreach (var member in group.Members.Where(m => m.Health.Mobile).OrderByDescending(m => m.Id == item.OwnerId))
+            {
+                var restored = item.Personal
+                    ? member.Id == item.OwnerId
+                        ? member with { PersonalKit = member.WithCurrentKit(town).Equipped.Select(i => i.Id).Append(item.Id).Distinct().ToImmutableArray() }
+                        : member with { Loot = member.Loot.Add(new(TownState.PersonalGearId(item.OwnerId, item.Id), LootKind.Equipment, 0, false)) }
+                    : member with { Supplies = member.Supplies.Add(item.Id) };
+                var next = available with { Members = available.Members.Replace(member, restored) };
+                var movers = released is { } guest ? next with { Members = next.Members.Add(guest.Captivity.Group.Members[0]) } : next;
+                if (PaceOf(movers) == 0) continue;
+                group = next;
+                if (!item.Personal && town.DungeonProp(item.Id) != null)
+                    objects[item.Id] = objects[item.Id] with { Claim = trip.Entry.DepartureTick };
+                stagedGear.Remove(item);
+                string name = item.Personal ? town.Applicant(item.OwnerId)!.Equipped.First(i => i.Id == item.Id).Name : SupplyName(item.Id);
+                Observe("DungeonReport", item.Id, "{actor} collected " + name + " left here.", member.Id);
+                break;
+            }
         }
     }
 
     private string SupplyName(string id) =>
         (group.MarketGear.IsDefault ? null : group.MarketGear.FirstOrDefault(i => i.Id == id))?.Name ??
-        PlaytestEconomy.FindSupply(id)?.Name ?? town.DungeonProp(id)?.Name ?? id;
+        PlaytestEconomy.FindSupply(id)?.Name ?? town.DungeonProp(id)?.Name ?? town.RecoveredPersonalGear(id)?.Name ?? id;
 
     private bool Passable(DungeonEdge edge, string from) => Fits(edge) && !blocked.Contains(edge.Id + ":" + from) &&
         (edge.From != from || edge.InwardFlag == null || flags.Contains(edge.InwardFlag));
@@ -377,6 +386,7 @@ internal sealed partial class DungeonDelve
         }
         else Witness(place.Cue);
         foreach (var edge in site.Edges.Where(e => e.FromRoom(room) != null)) Witness(edge.Cue, force: litArrival);
+        if (!group.Members.Any(m => m.Health.Mobile)) return;
         ResolveRemains();
         string arrived = room;
         foreach (var trigger in site.Triggers.Where(t => t.Location == arrived))

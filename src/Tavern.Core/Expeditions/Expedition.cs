@@ -15,6 +15,10 @@ public enum Whereabouts { InTown, Away, ReportedMissing, Disappeared, ConfirmedD
 public sealed record Condition(int Wounds, int MaxWounds, int Stamina, int MaxStamina, bool Mobile)
 {
     public bool NeedsTreatment => Wounds < MaxWounds;
+    [JsonIgnore]
+    public bool CanCrawl => Wounds == 0 && !Retired;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Retired { get; init; }
 
     public static Condition Initial(Adventurer person, ulong seed)
     {

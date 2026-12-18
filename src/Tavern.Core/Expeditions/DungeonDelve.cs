@@ -154,6 +154,7 @@ internal sealed partial class DungeonDelve
         Arrive();
         while (Pace > 0 && strandedPassage == null && turns.Count < 150)
         {
+            if (!group.Members.Any(m => m.Health.Mobile)) goingHome = true;
             if (goingHome)
             {
                 if (room == site.Approach.To) break;
@@ -264,7 +265,7 @@ internal sealed partial class DungeonDelve
             if (traversed.Contains(edge.Id) && edge != target && edge != rescueRoute) continue;
             int weight = 3;
             if (edge == target) weight += 20;
-            var preferences = edge == rescueRoute ? [new ActionContribution("SearchExpedition", 8)] :
+            var preferences = edge == rescueRoute ? [new ActionContribution("SearchExpedition", 20)] :
                 Preference(edge.From == room ? edge.Purpose : null);
             var choice = new WeightedAction(edge.Id, weight, preferences);
             if (pickups.Length > 0 && gold) choice = Discourage(choice, "VisibleTreasure", (int)choice.AdjustedWeight - 1);
@@ -283,7 +284,8 @@ internal sealed partial class DungeonDelve
             for (int i = 0; i < choices.Count; i++)
             {
                 var plan = forecast.Advance.First(p => p.Choice == choices[i].Id);
-                int penalty = plan.Current > forecast.Available ? 4 : plan.Loaded > forecast.Available ? 2 : 0;
+                int penalty = plan.Current > forecast.Available ? 4 : plan.Loaded > forecast.Available ? 2 :
+                    plan.Casualty > forecast.Available ? 1 : 0;
                 choices[i] = Discourage(choices[i], "OnwardLightMargin", penalty);
             }
         }
@@ -327,11 +329,24 @@ internal sealed partial class DungeonDelve
             var choice = new WeightedAction("take:" + item.Id, 1, []);
             choices.Add(choice);
         }
+        var home = FindRoute(site.Approach.To);
+        int homeTurns = Route(site.Approach.To, room, Pace).Turns;
+        foreach (var edge in site.Edges.Where(e => e != home && !e.OneWay && e.FromRoom(room) != null && Passable(e, room) &&
+            !traversedDirections.Contains(Direction(e)) && (mapped.Contains(e.Id) || witnessed.Contains(e.Cue.Id))))
+        {
+            int feet = mapped.Contains(edge.Id) ? edge.Feet : edge.EstimatedFeet ?? Pace;
+            int speed = MovementSpeed(edge, Pace, false);
+            if (feet > speed || !Passable(edge, edge.FromRoom(room)!)) continue;
+            int active = homeTurns + 2;
+            if (LightRemaining < active + (activeTurns + active - 1) / 5) continue;
+            choices.Add(new(edge.Id, 1, []));
+        }
         if (choices.Count == 0) return false;
         choices.Add(new("home", 2, [new("AlreadyReturning", 12 * choices.Count)]));
         string selection = Decide("DungeonHomeDetour", choices.ToImmutable());
         if (selection == "home") return false;
-        Take(selection[5..], spendTurn: true);
+        if (selection.StartsWith("take:", StringComparison.Ordinal)) Take(selection[5..], spendTurn: true);
+        else Move(site.Edges.First(e => e.Id == selection));
         return true;
     }
 

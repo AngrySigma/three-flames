@@ -202,6 +202,41 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.Contains(report.Log, o => o.Subject == "bow" && o.DungeonText!.Contains("collected"));
         Assert.Contains(game.GetView().Roster.Single(a => a.Person.Id == "archer").Person.Equipped, i => i.Id == "bow");
         Assert.Equal(2, report.Returned.SelectMany(m => m.Supplies).Count(id => id.StartsWith("pole")));
+
+        // Fork a prior return in which one pole and the bow remained at the
+        // entrance-side cache. Neither original owner joins the second party.
+        var boundary = JsonNode.Parse(File.ReadAllText(save))!;
+        var origin = boundary["state"]!["expeditions"]![0]!;
+        var returned = origin["entry"]!["reports"]![0]!["returned"]!.AsArray();
+        var archer = returned.Single(m => m!["id"]!.GetValue<string>() == "archer")!;
+        archer["personal_kit"] = new JsonArray();
+        var poleOwner = returned.First(m => m!["supplies"]!.AsArray().Any(id => id!.GetValue<string>().StartsWith("pole")))!;
+        var pole = poleOwner["supplies"]!.AsArray().First(id => id!.GetValue<string>().StartsWith("pole"))!;
+        string poleId = pole.GetValue<string>(), ownerId = poleOwner["id"]!.GetValue<string>();
+        poleOwner["supplies"]!.AsArray().Remove(pole);
+        var staged = origin["dungeon_delve"]!["world"]!["staged_gear"]!.AsArray();
+        staged.Add(new JsonObject { ["owner_id"] = ownerId, ["id"] = poleId, ["room"] = "ktt-mouth", ["personal"] = false });
+        staged.Add(new JsonObject { ["owner_id"] = "archer", ["id"] = "bow", ["room"] = "ktt-mouth", ["personal"] = true });
+        File.WriteAllText(save, boundary.ToJsonString());
+        game = GameSession.Load(save);
+        Assert.Equal("A selected supply is unavailable.", game.PreviewParty(new(["cleric"], [poleId]), Destination).Error);
+        string[] visitors = Roster.Where(id => id != "archer" && id != ownerId).ToArray();
+        await Commit(game, new StartExpeditionPreparation(6));
+        await Commit(game, Send(6, new([.. visitors], ["lantern"])));
+        await PassTo(game, 10);
+        game = GameSession.Load(save);
+        Assert.Empty(game.GetDeveloperDungeonDelve(7)!.World.StagedGear);
+        var recovered = Assert.Single(game.GetView().Library[1].Reports);
+        Assert.Contains(recovered.Returned.SelectMany(m => m.Supplies), id => id == poleId);
+        Assert.Contains(recovered.Settlement.CommonProperty, i => i.Id == "kit:archer:bow" && i.TreasureXp == 0);
+        Assert.DoesNotContain(game.GetView().Roster.Single(a => a.Person.Id == "archer").Person.Equipped, i => i.Id == "bow");
+        var issue = new PartyDraft([.. visitors], [poleId, "kit:archer:bow", "lantern"]);
+        Assert.Null(game.PreviewParty(issue, Destination).Error);
+        await Commit(game, new StartExpeditionPreparation(10));
+        await Commit(game, Send(10, issue));
+        await PassTo(game, 14);
+        game = GameSession.Load(save);
+        Assert.Single(game.GetView().CommonProperty, i => i.Id == "kit:archer:bow");
     }
 
     [Fact]
@@ -248,6 +283,43 @@ public sealed class DungeonPointcrawlTests : IDisposable
         }
         Assert.True(sawClear);
         Assert.True(sawInjury);
+    }
+
+    [Fact]
+    public async Task LastLitHaulMapsOnlyTheAccompanyingCrossing()
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(FixturePath("porter")).Replace("\"kind\": \"move-item\"", "\"kind\": \"deliver-load\""))!;
+        // Place the haul on the sixth active turn with exactly one light left.
+        fixture["stages"]![0]!["options"]![0]!["turns"] = 4;
+        fixture["stages"]![1]!["options"]![0]!["emergency"] = true;
+        foreach (var room in fixture["rooms"]!.AsArray()) room!.AsObject().Remove("wandering");
+        fixture["wandering"] = new JsonArray();
+        string pack = Path.Combine(directory.FullName, "last-haul.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        bool accompanied = false, stoodClear = false;
+        foreach (ulong seed in new ulong[] { 4, 15, 32, 63, 68, 136, 143, 444, 836, 1250, 2017, 2161 })
+        {
+            var game = GameSession.NewWithContent(pack, seed: seed);
+            await Commit(game, new GatherRumours(0));
+            await Hire(game, 1);
+            await Commit(game, new StartExpeditionPreparation(2));
+            await Commit(game, Send(2, new([.. Roster], ["torch"])));
+            await PassTo(game, 6);
+            var delve = game.GetDeveloperDungeonDelve(3)!;
+            var transfer = Assert.Single(delve.Transfers);
+            var haul = delve.Turns[transfer.Turn - 1];
+            Assert.Equal(0, haul.LightRemaining);
+            Assert.NotNull(haul.LightSource);
+            bool inSquare = transfer.Receiver != null;
+            var knowledge = Knowledge(game);
+            Assert.Equal(inSquare, knowledge.Passages.Any(p => p.Id == "ktt-e15"));
+            Assert.Equal(inSquare, knowledge.Rooms.Any(r => r.Id == "ktt-freight-platform"));
+            accompanied |= inSquare;
+            stoodClear |= !inSquare;
+            if (accompanied && stoodClear) break;
+        }
+        Assert.True(accompanied);
+        Assert.True(stoodClear);
     }
 
     [Fact]
@@ -355,6 +427,45 @@ public sealed class DungeonPointcrawlTests : IDisposable
             break;
         }
         Assert.True(displaced);
+
+        // A visible one-Wound fox can die to the ranged phase, leaving no bite.
+        fixture["opponents"]![0]!["stamina"] = 0;
+        fixture["opponents"]![0]!["wounds"] = 1;
+        File.WriteAllText(pack, fixture.ToJsonString());
+        bool killedBeforeMelee = false;
+        foreach (ulong seed in new ulong[] { 4, 15, 32, 63, 68, 136, 143, 444, 836, 1250, 2017, 2161 })
+        {
+            var game = GameSession.NewWithContent(pack, seed: seed);
+            await Commit(game, new GatherRumours(0));
+            await Hire(game, 1);
+            await Commit(game, new StartExpeditionPreparation(2));
+            await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+            await PassTo(game, 6);
+            var fight = Assert.Single(game.GetDeveloperDungeonDelve(3)!.Fights);
+            if (fight.RangedDamage == 0 || fight.EnemyAttacks != 0) continue;
+            Assert.True(fight.Won);
+            Assert.Equal(1, fight.Rounds);
+            Assert.Equal(0, fight.WoundsRemaining);
+            Assert.DoesNotContain(game.GetView().Library[0].Reports.SelectMany(r => r.Log),
+                o => o.Subject == "ktt-fox" && o.DungeonText!.Contains("was struck"));
+            killedBeforeMelee = true;
+            break;
+        }
+        Assert.True(killedBeforeMelee);
+
+        fixture["triggers"]![0]!["location"] = "ktt-mouth";
+        fixture["triggers"]![0]!["requires_light"] = false;
+        File.WriteAllText(pack, fixture.ToJsonString());
+        var darkGame = GameSession.NewWithContent(pack, seed: 63);
+        await Commit(darkGame, new GatherRumours(0));
+        await Hire(darkGame, 1);
+        await Commit(darkGame, new StartExpeditionPreparation(2));
+        await Commit(darkGame, Send(2, new([.. Roster], [])));
+        await PassTo(darkGame, 5);
+        var darkFight = Assert.Single(darkGame.GetDeveloperDungeonDelve(3)!.Fights);
+        Assert.Null(darkFight.OpeningFeet);
+        Assert.Equal(0, darkFight.RangedDamage);
+        Assert.True(darkFight.EnemyAttacks > 0);
     }
 
     [Fact]
@@ -495,6 +606,67 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.Equal(new[] { "ktt-e01", "ktt-e02", "ktt-e03" }, Knowledge(game).Passages.Select(p => p.Id));
         Assert.Equal(new[] { "ktt-e10-cue:ktt-red-dog", "ktt-e16-cue:ktt-red-dog" }, Knowledge(game).UnresolvedExits.Select(e => e.Id));
         Assert.DoesNotContain(Knowledge(game).Rooms, r => r.Id is "ktt-scullery" or "ktt-service-landing");
+    }
+
+    [Fact]
+    public async Task AShortHomeDetourKeepsHomeAsTheGoalWhileCarryingACasualtyAndTreasure()
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        fixture["rooms"]!.AsArray().Add(JsonNode.Parse("""
+            {"id":"side-room","name":"Side room","cue":{"id":"side-room-cue","text":"A narrow alcove."}}
+            """));
+        fixture["edges"]!.AsArray().Add(JsonNode.Parse("""
+            {"id":"side-passage","from":"ktt-dare-stair","to":"side-room","feet":30,"estimated_feet":30,
+             "cue":{"id":"side-passage-cue","text":"A short alcove is visible."}}
+            """));
+        foreach (var room in fixture["rooms"]!.AsArray()) room!.AsObject().Remove("wandering");
+        fixture["wandering"] = new JsonArray();
+        fixture["pickups"] = JsonNode.Parse("""
+            [{"id":"haul","name":"a small purse","room":"ktt-red-dog","silver":20}]
+            """);
+        fixture["triggers"] = JsonNode.Parse("""
+            [{"id":"take-haul","activation":"entry","location":"ktt-red-dog","stage":"haul-stage",
+              "cue":{"id":"take-haul-cue","text":"A purse and loose stones."}}]
+            """);
+        fixture["stages"] = JsonNode.Parse("""
+            [{"id":"haul-stage","options":[{"id":"collect-haul","weight":1,"turns":0,"result":{"effects":[
+              {"kind":"take","id":"haul"}, {"kind":"damage","id":"loose-stone","value":"{actor} was struck.",
+               "damage":{"dice":1,"faces":4,"direct_wounds":true}}]}}]}]
+            """);
+        string pack = Path.Combine(directory.FullName, "home-detour.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        string save = Path.Combine(directory.FullName, "home-detour-save.json");
+        var game = GameSession.NewWithContent(pack, save, seed: 63);
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1);
+        await Commit(game, new StartExpeditionPreparation(2));
+        await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+        await PassTo(game, 4);
+        var checkpoint = JsonNode.Parse(File.ReadAllText(save))!;
+        var trip = checkpoint["state"]!["expeditions"]![0]!;
+        var members = trip["main"]!["members"]!.AsArray();
+        members.Single(m => m!["id"]!.GetValue<string>() == "fighter")!["health"]!["wounds"] = 1;
+        bool detoured = false;
+        for (ulong randomState = 0; randomState < 300; randomState++)
+        {
+            trip["random_state"] = randomState;
+            File.WriteAllText(save, checkpoint.ToJsonString());
+            game = GameSession.Load(save);
+            await PassTo(game, 6);
+            var decisions = game.GetDeveloperDecisions(3);
+            var detour = decisions.FirstOrDefault(d => d.Context == "DungeonHomeDetour" && d.Selection.Action == "side-passage");
+            if (detour == null) continue;
+            var report = Assert.Single(game.GetView().Library[0].Reports);
+            if (report.Returned.Single(m => m.Id == "fighter").Health.Wounds >= 0) continue;
+            Assert.Equal(20, report.TreasureSilver);
+            var delve = game.GetDeveloperDungeonDelve(3)!;
+            Assert.Equal("ktt-mouth", delve.EndRoom);
+            Assert.Equal(2, delve.Turns.Skip(detour.ExplorationTurn!.Value).Count(t => t.Location == "side-passage"));
+            Assert.DoesNotContain(decisions.SkipWhile(d => d != detour), d => d.Context == "DungeonRoute");
+            detoured = true;
+            break;
+        }
+        Assert.True(detoured);
     }
 
     [Fact]
@@ -943,6 +1115,124 @@ public sealed class DungeonPointcrawlTests : IDisposable
         {
             for (int i = options.Count - 1; i >= 0; i--)
                 if (options[i]!["id"]!.GetValue<string>() != id) options.RemoveAt(i);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 1, true)]
+    [InlineData(0, 2, false)]
+    [InlineData(-1, 1, false)]
+    public async Task FinalZeroSkillChanceNeedsTwoOnesAndNegativeCannotSucceed(int modifier, int second, bool success)
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        fixture["triggers"] = JsonNode.Parse("""
+            [{"id":"zero-skill","activation":"entry","location":"ktt-mouth","stage":"zero-stage",
+              "cue":{"id":"zero-skill-cue","text":"A narrow latch."}}]
+            """);
+        fixture["stages"] = JsonNode.Parse("""
+            [{"id":"zero-stage","options":[{"id":"try-latch","weight":1,"turns":0,
+              "check":{"kind":"skill","chance":0,"modifier":0},
+              "result":{"effects":[{"kind":"set-flag","id":"ktt-cache-open"},{"kind":"withdraw","id":"home"}]},
+              "failure":{"effects":[{"kind":"withdraw","id":"home"}]}}]}]
+            """);
+        fixture["stages"]![0]!["options"]![0]!["check"]!["modifier"] = modifier;
+        string pack = Path.Combine(directory.FullName, "skill.json");
+        string save = Path.Combine(directory.FullName, "skill-save.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        var game = GameSession.NewWithContent(pack, save, seed: 63);
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1, ["fighter"]);
+        await Commit(game, new StartExpeditionPreparation(2));
+        await Commit(game, Send(2, new(["fighter"], ["lantern"])));
+        await PassTo(game, 4);
+        ulong randomState = 0;
+        while (true)
+        {
+            var dice = new Tavern.Core.Simulation.Dice(randomState);
+            dice.Roll(1); // the single authored option
+            if (dice.Roll(6) == 1 && dice.Roll(6) == second) break;
+            randomState++;
+        }
+        var checkpoint = JsonNode.Parse(File.ReadAllText(save))!;
+        checkpoint["state"]!["expeditions"]![0]!["random_state"] = randomState;
+        File.WriteAllText(save, checkpoint.ToJsonString());
+        game = GameSession.Load(save);
+        await PassTo(game, 5);
+        Assert.Equal(success, game.GetDeveloperDungeonDelve(3)!.World.Flags.Contains("ktt-cache-open"));
+        await PassTo(game, 6);
+        Assert.Equal(success, GameSession.Load(save).GetDeveloperDungeonDelve(3)!.World.Flags.Contains("ktt-cache-open"));
+    }
+
+    [Theory]
+    [InlineData("fighter", 0, false)]
+    [InlineData("fighter", -4, true)]
+    [InlineData("archer", -4, false)]
+    [InlineData("fighter", -5, false)]
+    public async Task PointcrawlDamageDistinguishesCrawlingMortalRescueAndDeath(string victim, int wounds, bool retired)
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        fixture["rooms"]!.AsArray().RemoveAt(2);
+        fixture["edges"]!.AsArray().RemoveAt(1);
+        foreach (string field in new[] { "pickups", "flags", "wandering" }) fixture[field] = new JsonArray();
+        foreach (var room in fixture["rooms"]!.AsArray()) room!.AsObject().Remove("wandering");
+        fixture["triggers"] = JsonNode.Parse("""
+            [{"id":"damage-test","activation":"entry","location":"ktt-dare-stair","stage":"damage-stage",
+              "cue":{"id":"damage-test-cue","text":"A hidden spike."}}]
+            """);
+        fixture["stages"] = JsonNode.Parse("""
+            [{"id":"damage-stage","options":[{"id":"spike","weight":1,"turns":0,"result":{"effects":[
+              {"kind":"damage","id":"spike-hit","value":"{actor} was struck by a spike.","damage":{"dice":1,"faces":6,"direct_wounds":true}},
+              {"kind":"withdraw","id":"home"}]}}]}]
+            """);
+        string pack = Path.Combine(directory.FullName, "damage.json");
+        string save = Path.Combine(directory.FullName, "damage-save.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        var game = GameSession.NewWithContent(pack, save, seed: 63);
+        string[] party = wounds == 0 ? [victim] : [victim, "specialist"];
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1, party);
+        await Commit(game, new StartExpeditionPreparation(2));
+        await Commit(game, Send(2, new([.. party], ["lantern"])));
+        await PassTo(game, 4);
+        ulong randomState = 0;
+        while (true)
+        {
+            var dice = new Tavern.Core.Simulation.Dice(randomState);
+            dice.Roll(3); // the single visible route
+            dice.Roll(1); // the spike option
+            if (dice.Roll(6) == 6) break;
+            randomState++;
+        }
+        var checkpoint = JsonNode.Parse(File.ReadAllText(save))!;
+        var trip = checkpoint["state"]!["expeditions"]![0]!;
+        trip["random_state"] = randomState;
+        var member = trip["main"]!["members"]!.AsArray().Single(m => m!["id"]!.GetValue<string>() == victim)!;
+        member["health"]!["wounds"] = 6 + wounds;
+        File.WriteAllText(save, checkpoint.ToJsonString());
+        game = GameSession.Load(save);
+        await PassTo(game, 6);
+        game = GameSession.Load(save);
+        var report = Assert.Single(game.GetView().Library[0].Reports);
+        Assert.Contains(report.Log, o => o.Subject == "spike-hit" && o.Actor == victim && o.Value == 6);
+        if (wounds == 0 || retired)
+        {
+            var health = Assert.Single(report.Returned, m => m.Id == victim).Health;
+            Assert.Equal(wounds, health.Wounds);
+            Assert.False(health.Mobile);
+            Assert.Equal(retired, health.Retired);
+            Assert.Equal(wounds == 0, health.CanCrawl);
+            Assert.DoesNotContain(report.Log, o => o.Action == "Died" && o.Actor == victim);
+            if (wounds == 0) Assert.Contains(game.GetDeveloperDungeonDelve(3)!.Turns, t => t.Pace == 30);
+            if (retired)
+            {
+                await PassTo(game, 26);
+                Assert.NotNull(game.PreviewParty(new([victim], []), Destination).Error);
+            }
+        }
+        else
+        {
+            Assert.DoesNotContain(report.Returned, m => m.Id == victim);
+            Assert.Contains(report.Log, o => o.Action == "Died" && o.Actor == victim);
         }
     }
 

@@ -23,6 +23,8 @@ public sealed record Adventurer(string Id, string Name, string Class, int Level,
     FormationRole Role, ImmutableArray<Item> Equipped)
 {
     public HireKind Kind { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AuthoredPersona { get; init; }
     public RecruitPortraitVariant? PortraitVariant { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? OriginId { get; init; }
@@ -106,7 +108,8 @@ public static class TownFixtures
             var dice = new Dice(wizardSeed ^ unchecked((ulong)Math.Max(1, number) * 0xBF58476D1CE4E5B9UL));
             template = template with { Spellbook = WizardResearch.StartingBook(ref dice) };
         }
-        if (number <= 1) return template;
+        if (number <= 1) return template with
+            { AuthoredPersona = template.Id is "fighter" or "scholar" or "specialist" or "cleric" };
         string suffix = "@" + number.ToString(CultureInfo.InvariantCulture);
         return template with { Id = template.Id + suffix,
             Equipped = template.Equipped.Select(i => i with { Id = i.Id + suffix }).ToImmutableArray() };

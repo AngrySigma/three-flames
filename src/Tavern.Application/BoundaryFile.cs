@@ -402,7 +402,7 @@ internal static class BoundaryFile
                     !site.Rooms.Any(r => r.Id == n.Location) && !site.Edges.Any(e => e.Id == n.Location) ||
                     n.Profile != null && !site.Wandering.Any(w => w.Id == n.Profile))) ||
             delve.Fights.IsDefault || delve.Fights.Any(f => f == null || !HasText(f.Id) || f.Rounds is < 1 or > 15 ||
-                f.WoundsRemaining < 0 || f.OpeningFeet is < 1 or > 120 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
+                f.WoundsRemaining < 0 || f.RangedDamage < 0 || f.EnemyAttacks < 0 || f.EnemyAttacks > f.Rounds || f.OpeningFeet is < 1 or > 120 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
             delve.Embraces.IsDefault || delve.Embraces.Any(e => e == null || !HasText(e.Id) || !entry.Roster.Contains(e.Captive) ||
                 e.Helper != null && (!entry.Roster.Contains(e.Helper) || e.Helper == e.Captive) || e.HeldTurns is < 1 or > 3 ||
                 (e.SharedDamage != null) != (e.Helper != null) || e.SharedDamage is <= 0 || e.Set && e.HeldTurns != 3) ||
@@ -597,7 +597,7 @@ internal static class BoundaryFile
                     if (sword.Id == HolyWaterRitual.FinishedVial.Id || !report.Returned.SelectMany(m => m.Loot).Contains(sword) ||
                         TownFixtures.Supplies.Any(i => i.Id == sword.Id) || !issuedSwords.TryAdd(sword.Id, report.ReturnTick)) return false;
                 foreach (var prop in settlement.CommonProperty.Where(i => i.Kind == LootKind.Equipment &&
-                    state.Dungeon?.Pickups.Any(p => p.Id == i.Id && p.Kind == "equipment") == true))
+                    (state.Dungeon?.Pickups.Any(p => p.Id == i.Id && p.Kind == "equipment") == true || state.RecoveredPersonalGear(i.Id) != null)))
                     if (prop.SilverValue != 0 || !report.Returned.SelectMany(m => m.Loot).Contains(prop) ||
                         !issuedProps.TryAdd(prop.Id, report.ReturnTick)) return false;
             }
@@ -670,7 +670,7 @@ internal static class BoundaryFile
             (item.Kind != LootKind.Journal || (item.SilverValue == 0 && !item.QualifiesForXp && journals.Contains(item.Id)));
         bool ValidMember(Traveller member) => member?.Health is { } h && state.Applicant(member.Id) is { } person &&
             (Retainers.IsMercenary(person) ? h.MaxStamina == 0 && h.MaxWounds == 7 : h.MaxStamina > 0 && h.MaxWounds > 0) &&
-            h.Stamina >= 0 && h.Stamina <= h.MaxStamina && h.Wounds <= h.MaxWounds && !member.Supplies.IsDefault &&
+            h.Stamina >= 0 && h.Stamina <= h.MaxStamina && h.Wounds <= h.MaxWounds && (!h.Retired || person.AuthoredPersona && !h.Mobile) && !member.Supplies.IsDefault &&
             (member.PersonalKit.IsDefault || member.PersonalKit.Distinct().Count() == member.PersonalKit.Length &&
                 member.PersonalKit.All(id => person.Equipped.Any(i => i.Id == id))) &&
             (!member.ShieldReadied || member.Supplies.Any(id => id != null && PlaytestEconomy.SupplyKind(id) == TownFixtures.Shield.Id)) &&

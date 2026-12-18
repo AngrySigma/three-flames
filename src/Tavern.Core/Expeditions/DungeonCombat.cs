@@ -2,6 +2,7 @@ using System;
 using System.Collections.Immutable;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Tavern.Core.Town;
 
 namespace Tavern.Core.Expeditions;
@@ -10,6 +11,10 @@ public sealed record DungeonFight(string Id, int Rounds, bool Won, bool Wanderin
 {
     public string? Approach { get; init; }
     public int? OpeningFeet { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int RangedDamage { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int EnemyAttacks { get; init; }
 }
 public sealed record DungeonEmbrace(string Id, string Captive, string? Helper, int HeldTurns, int? SharedDamage,
     int ReliefWounds, int CaptiveWounds, bool Set);
@@ -45,10 +50,17 @@ internal sealed partial class DungeonDelve
     private void Damage(Traveller target, int damage, bool direct, string eventId, string prose)
     {
         var health = TakeDamage(target.Health, damage, direct);
+        bool mortalPersona = health.Wounds == -4 && town.Applicant(target.Id)!.AuthoredPersona;
+        if (mortalPersona) health = health with { Retired = true };
         var struck = target with { Health = health };
         group = group with { Members = group.Members.Replace(target, struck) };
         Observe("DungeonReport", eventId, prose, target.Id, value: damage);
-        if (health.Wounds > -4) return;
+        if (health.Wounds == 0)
+            Observe("DungeonReport", eventId, "{actor} was conscious but could only crawl.", target.Id);
+        if (health.Wounds == -4)
+            Observe("DungeonReport", eventId, mortalPersona ? "{actor} was mortally wounded and needed rescue." :
+                "{actor} was mortally wounded beyond help.", target.Id);
+        if (health.Wounds > -4 || mortalPersona) return;
         group = group.ObserveDeath(tick, room, struck);
         trip = trip with { UsedSupplies = trip.UsedSupplies.AddRange(struck.Supplies) };
     }
@@ -67,7 +79,7 @@ internal sealed partial class DungeonDelve
         int remaining = existing?.Remaining ?? enemy.Wounds + enemy.Stamina;
         if (remaining <= 0) return true;
         int? opening = light > 0 ? enemy.OpeningFeet : null;
-        int round = 0;
+        int round = 0, rangedDamage = 0, enemyAttacks = 0;
         bool won = false;
         int fight = ++fightNumber;
         Observe("DungeonReport", enemy.Id, "We faced " + enemy.Name + ".");
@@ -75,9 +87,18 @@ internal sealed partial class DungeonDelve
         while (round++ < 15 && group.Members.FirstOrDefault(m => m.Health.Mobile) is { } lead)
         {
             int before = remaining;
+            int afterRanged = ShootOpponent(enemy, remaining, out var shooters);
+            rangedDamage += remaining - afterRanged;
+            remaining = afterRanged;
+            if (remaining <= 0)
+            {
+                won = true;
+                break;
+            }
             remaining = QuarryWolfCombat.StrikeOpponent(group, town, light > 0, remaining, ref dice, out _,
-                enemy.Defence, enemy.Armour);
+                enemy.Defence, enemy.Armour, shooters);
             var person = lead.WithCurrentKit(town);
+            enemyAttacks++;
             if (dice.Roll(20) + enemy.HitDice >= 10 + Defence(lead))
             {
                 int armour = QuarryWolfCombat.ArmourSave(person);
@@ -97,7 +118,7 @@ internal sealed partial class DungeonDelve
 
         won &= Pace > 0;
         fights.Add(new(identity, Math.Min(15, round), won, resolvingWander, Math.Max(0, remaining))
-            { Approach = wanderApproach, OpeningFeet = opening });
+            { Approach = wanderApproach, OpeningFeet = opening, RangedDamage = rangedDamage, EnemyAttacks = enemyAttacks });
         if (enemy.Persistent) opponents[enemy.Id] = new(enemy.Id, Math.Max(0, remaining), won && remaining > 0);
         if (won)
         {
@@ -117,6 +138,34 @@ internal sealed partial class DungeonDelve
 
         if (noisy) NoiseCheck();
         return won;
+    }
+
+    private int ShootOpponent(DungeonOpponent enemy, int remaining, out ImmutableArray<string> acted)
+    {
+        acted = [];
+        if (light == 0) return remaining;
+        var shooters = group.Members.Where(m => m.Health.Mobile).Select(m => (Member: m, Person: m.WithCurrentKit(town)))
+            .Select(m => (m.Member.Id, m.Person.BallisticSkill, Weapon: m.Person.Equipped.FirstOrDefault(i => i.Name is "Longbow" or "Sling")))
+            .Where(m => m.Weapon != null).Select(m => (m.Id, Bonus: 1 + m.BallisticSkill, Sling: m.Weapon!.Name == "Sling")).ToList();
+        if (shooters.Count == 0) return remaining;
+        acted = shooters.Select(s => s.Id).ToImmutableArray();
+        int attack = dice.Roll(20) + shooters.Sum(s => s.Bonus);
+        while (shooters.Count > 0 && attack >= 12 && remaining > 0)
+        {
+            int ticket = shooters.Count == 1 ? 1 : dice.Roll(shooters.Sum(s => s.Bonus));
+            int index = 0;
+            while ((ticket -= shooters[index].Bonus) > 0) index++;
+            var shooter = shooters[index];
+            shooters.RemoveAt(index);
+            attack -= shooter.Bonus;
+            int armour = enemy.Armour;
+            if (armour > 0 && SkillPass(dice.Roll(6), armour)) continue;
+            int damage = dice.Roll(8);
+            if (shooter.Sling) damage = Math.Min(damage, dice.Roll(8));
+            remaining -= damage;
+            Observe("DungeonReport", enemy.Id, "{actor} struck with a missile.", shooter.Id, value: damage);
+        }
+        return Math.Max(0, remaining);
     }
 
     private void NoiseCheck()

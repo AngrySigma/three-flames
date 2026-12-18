@@ -201,10 +201,11 @@ public sealed record TownState(
         if (report == null) return Condition.Initial(Applicant(id)!, CampaignSeed);
         var health = report.Returned.First(m => m.Id == id).Health;
         int nights = Tick / 4 - report.ReturnTick / 4;
-        return health with { Wounds = Math.Min(health.MaxWounds, health.Wounds + nights) };
+        int wounds = Math.Min(health.MaxWounds, health.Wounds + nights);
+        return health with { Wounds = wounds, Mobile = !health.Retired && (health.Mobile || health.CanCrawl && wounds > 0) };
     }
 
-    public bool CanDepart(string id) => IsHired(id) && Status(id) == Whereabouts.InTown && TownCondition(id).Mobile;
+    public bool CanDepart(string id) => IsHired(id) && Status(id) == Whereabouts.InTown && TownCondition(id) is { Mobile: true, Retired: false };
 
     public ImmutableArray<Item> TownStock()
     {
@@ -220,8 +221,20 @@ public sealed record TownState(
             .Where(id => PlaytestEconomy.SupplyKind(id) == item.Id).Select(id => PlaytestEconomy.FindSupply(id)!)).ToImmutableArray()
             : TownFixtures.Supplies;
         if (HolyWater?.VialBlessedTick != null) stock = stock.Add(HolyWaterRitual.FinishedVial);
-        return stock.Concat(swords).Concat(RecoveredDungeonProps()).Concat(Market?.PackableStock(Tick) ?? [])
+        var recoveredKit = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.Equipment)
+            .Select(i => RecoveredPersonalGear(i.Id)).OfType<Item>();
+        return stock.Concat(swords).Concat(recoveredKit).Concat(RecoveredDungeonProps()).Concat(Market?.PackableStock(Tick) ?? [])
             .Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();
+    }
+
+    public static string PersonalGearId(string owner, string item) => "kit:" + owner + ":" + item;
+
+    public Item? RecoveredPersonalGear(string id)
+    {
+        var parts = id.Split(':');
+        if (parts.Length != 3 || parts[0] != "kit") return null;
+        return Applicant(parts[1])?.Equipped.FirstOrDefault(i => i.Id == parts[2]) is { } item
+            ? item with { Id = id } : null;
     }
 
     internal Item? DungeonProp(string id) => Dungeon?.Pickups.FirstOrDefault(p => p.Id == id && p.Kind == "equipment") is { } prop

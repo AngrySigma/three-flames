@@ -116,7 +116,8 @@ internal sealed partial class DungeonDelve
     }
 
     private bool SkillPass(int roll, int chance) =>
-        roll <= Math.Min(5, chance) || (chance >= 6 && dice.Roll(6) < 6);
+        roll <= Math.Min(5, chance) || (chance == 0 && roll == 1 && dice.Roll(6) == 1) ||
+        (chance >= 6 && dice.Roll(6) < 6);
 
     private void Apply(DungeonEffect effect)
     {
@@ -269,6 +270,7 @@ internal sealed partial class DungeonDelve
         var choices = ImmutableArray.CreateBuilder<WeightedAction>();
         choices.Add(new("stand-clear", 8, []));
         if (receiver != null && MoveCanFinishDuringTransfer(link)) choices.Add(new("receive-in-square", 2, []));
+        bool litHaul = turns[^1].LightSource != null;
         bool inSquare = choices.Count > 1 && Decide("DungeonPorterPosition", choices.ToImmutable()) == "receive-in-square";
         objects[id] = parcel with { Room = destination };
         int? roll = null, target = null, damage = null;
@@ -280,7 +282,7 @@ internal sealed partial class DungeonDelve
             arrivalEdge = link;
             traversed.Add(link.Id);
             traversedDirections.Add(link.Id + ":" + from);
-            if (light > 0 && mapped.Add(link.Id)) Observe("DungeonPassageMapped", link.Id, link.Cue.Text, mapped: true);
+            if (litHaul && mapped.Add(link.Id)) Observe("DungeonPassageMapped", link.Id, link.Cue.Text, mapped: true);
             Observe("DungeonReport", id, "{actor} stood inside the receiving square.", receiver!.Id);
             target = receiver.WithCurrentKit(town).SavingThrows.Device;
             roll = dice.Roll(20);
@@ -291,7 +293,7 @@ internal sealed partial class DungeonDelve
             }
         }
         transfers.Add(new(id, from, destination, turns.Count, inSquare ? receiver!.Id : null, roll, target, damage));
-        if (inSquare && Pace > 0) Arrive();
+        if (inSquare && Pace > 0) Arrive(litHaul);
 
         bool MoveCanFinishDuringTransfer(DungeonEdge edge) =>
             Pace > 0 && edge.Feet <= MovementSpeed(edge, Pace, turns[^1].LightSource == null) && edge.Access == null;

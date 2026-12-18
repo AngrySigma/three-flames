@@ -68,9 +68,11 @@ internal sealed partial class DungeonDelve
         if (room == goal) return null;
         var route = FindRoute(goal);
         if (route != null) return route;
-        if (room == site.Supper.Sill && goal == site.Supper.Hall)
-            return site.Edges.First(e => e.Id == site.Supper.Threshold);
-        return null;
+        if (goal != site.Supper.Hall) return null;
+        if (room == site.Supper.Sill) return site.Edges.First(e => e.Id == site.Supper.Threshold);
+        // Admission can be gained at the sill. Until then the closed threshold
+        // cannot be part of a traversable route to the named station.
+        return FindRoute(site.Supper.Sill);
     }
 
     private void LeaveObserver(string at, bool canSeeStation)
@@ -256,7 +258,7 @@ internal sealed partial class DungeonDelve
         foreach (var (original, remains) in FindRemains(room))
         {
             var preference = original.Entry.DepartureTick == trip.SearchTarget ?
-                ImmutableArray.Create(new ActionContribution("SearchExpedition", 8)) : [];
+                ImmutableArray.Create(new ActionContribution("SearchExpedition", 20)) : [];
             if (light > 0 && remains.Kind == "relief" && !identified.Contains(remains.Id))
                 yield return new("identify:" + remains.Id, 5, preference);
             if (remains.Journal && (remains.Kind == "relief" || clearedSkeletons.Contains(remains.Id)) &&
