@@ -17,8 +17,12 @@ public sealed record Condition(int Wounds, int MaxWounds, int Stamina, int MaxSt
     public bool NeedsTreatment => Wounds < MaxWounds;
     [JsonIgnore]
     public bool CanCrawl => Wounds == 0 && !Retired;
+    [JsonIgnore]
+    public bool CanFight => Mobile && Wounds > 0 && !Retired;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Retired { get; init; }
+
+    internal bool MobileAfterRest => !Retired && (Mobile || Wounds >= -2);
 
     public static Condition Initial(Adventurer person, ulong seed)
     {

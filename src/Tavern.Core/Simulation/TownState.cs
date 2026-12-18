@@ -202,7 +202,8 @@ public sealed record TownState(
         var health = report.Returned.First(m => m.Id == id).Health;
         int nights = Tick / 4 - report.ReturnTick / 4;
         int wounds = Math.Min(health.MaxWounds, health.Wounds + nights);
-        return health with { Wounds = wounds, Mobile = !health.Retired && (health.Mobile || health.CanCrawl && wounds > 0) };
+        bool mobile = Tick > report.ReturnTick ? health.MobileAfterRest : health.Mobile && !health.Retired;
+        return health with { Wounds = wounds, Mobile = mobile };
     }
 
     public bool CanDepart(string id) => IsHired(id) && Status(id) == Whereabouts.InTown && TownCondition(id) is { Mobile: true, Retired: false };

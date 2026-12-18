@@ -669,6 +669,56 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.True(detoured);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData(60)]
+    public async Task HomeDetourRetracesOnlyItsPlannedSegmentOfAnUnchartedLongPassage(int? estimate)
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(FixturePath("fork")))!;
+        fixture["edges"]![4]!["feet"] = 180;
+        if (estimate is int feet) fixture["edges"]![4]!["estimated_feet"] = feet;
+        fixture["edges"]![3]!["feet"] = 120;
+        foreach (var room in fixture["rooms"]!.AsArray()) room!.AsObject().Remove("wandering");
+        foreach (string field in new[] { "wandering", "pickups", "stages", "triggers" }) fixture[field] = new JsonArray();
+        string pack = Path.Combine(directory.FullName, "long-home-detour.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        string save = Path.Combine(directory.FullName, "long-home-detour-save.json");
+        var game = GameSession.NewWithContent(pack, save, seed: 63);
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1);
+        await Commit(game, new StartExpeditionPreparation(2));
+        var draft = new PartyDraft([.. Roster], []) { SupplyQuantities = [new("torch", 2), new("pole", 6), new("rope", 1)] };
+        Assert.Equal(60, game.PreviewParty(draft, Destination).Party!.FeetPerTurn);
+        await Commit(game, Send(2, draft));
+        await PassTo(game, 4);
+        var checkpoint = JsonNode.Parse(File.ReadAllText(save))!;
+        var trip = checkpoint["state"]!["expeditions"]![0]!;
+        trip["random_state"] = 51;
+        File.WriteAllText(save, checkpoint.ToJsonString());
+        game = GameSession.Load(save);
+        await PassTo(game, 6);
+        var decisions = game.GetDeveloperDecisions(3);
+        var detour = Assert.Single(decisions, d => d.Context == "DungeonHomeDetour" && d.Selection.Action == "ktt-e16");
+        Assert.Equal(7, detour.ExplorationTurn);
+        var delve = game.GetDeveloperDungeonDelve(3)!;
+        Assert.Equal(5, delve.Turns[6].LightRemaining);
+        var excursion = delve.Turns.Skip(7).Take(2).ToArray();
+        Assert.Collection(excursion,
+            t => Assert.Equal(("move", "ktt-e16", 60, 4), (t.Action, t.Location, t.PassageFeet, t.LightRemaining)),
+            t => Assert.Equal(("backtrack", "ktt-e16", 0, 3), (t.Action, t.Location, t.PassageFeet, t.LightRemaining)));
+        Assert.Equal(2, delve.Turns.Count(t => t.Location == "ktt-e16"));
+        Assert.All(delve.Turns, t => Assert.NotNull(t.LightSource));
+        Assert.Equal("ktt-mouth", delve.EndRoom);
+        Assert.Equal(1, delve.Turns[^1].LightRemaining);
+        Assert.DoesNotContain(decisions.SkipWhile(d => d != detour), d => d.Context == "DungeonRoute");
+        Assert.DoesNotContain(Knowledge(game).Passages, p => p.Id == "ktt-e16");
+        Assert.Contains(Knowledge(game).UnresolvedExits, e => e.Id == "ktt-e16-cue:ktt-red-dog");
+        string expected = File.ReadAllText(save);
+        File.WriteAllText(save, checkpoint.ToJsonString());
+        await PassTo(GameSession.Load(save), 6);
+        Assert.Equal(expected, File.ReadAllText(save));
+    }
+
     [Fact]
     public async Task FinalLightBandKeepsAllFourForkAlternativesWithHomeAtLeastFourTimesTheirWeight()
     {
@@ -1164,11 +1214,15 @@ public sealed class DungeonPointcrawlTests : IDisposable
     }
 
     [Theory]
-    [InlineData("fighter", 0, false)]
-    [InlineData("fighter", -4, true)]
-    [InlineData("archer", -4, false)]
-    [InlineData("fighter", -5, false)]
-    public async Task PointcrawlDamageDistinguishesCrawlingMortalRescueAndDeath(string victim, int wounds, bool retired)
+    [InlineData("fighter", 0, false, false)]
+    [InlineData("fighter", -4, true, false)]
+    [InlineData("archer", -4, false, false)]
+    [InlineData("fighter", -5, false, false)]
+    [InlineData("fighter", -1, false, false)]
+    [InlineData("fighter", -2, false, false)]
+    [InlineData("fighter", -1, false, true)]
+    [InlineData("fighter", -2, false, true)]
+    public async Task PointcrawlDamageDistinguishesCrawlingMortalRescueAndDeath(string victim, int wounds, bool retired, bool restAtEntrance)
     {
         var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
         fixture["rooms"]!.AsArray().RemoveAt(2);
@@ -1200,7 +1254,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
             var dice = new Tavern.Core.Simulation.Dice(randomState);
             dice.Roll(3); // the single visible route
             dice.Roll(1); // the spike option
-            if (dice.Roll(6) == 6) break;
+            if (dice.Roll(6) == 6 && (wounds is not (-1 or -2) || (dice.Roll(5) == 5) == restAtEntrance)) break;
             randomState++;
         }
         var checkpoint = JsonNode.Parse(File.ReadAllText(save))!;
@@ -1210,11 +1264,34 @@ public sealed class DungeonPointcrawlTests : IDisposable
         member["health"]!["wounds"] = 6 + wounds;
         File.WriteAllText(save, checkpoint.ToJsonString());
         game = GameSession.Load(save);
+        if (restAtEntrance)
+        {
+            await PassTo(game, 5);
+            Assert.Equal("rest", Assert.Single(game.GetDeveloperDecisions(3), d => d.Context == "DungeonEntranceRest").Selection.Action);
+            string copy = Path.Combine(directory.FullName, "entrance-rest-copy.json");
+            await game.SaveCopyAsync(copy);
+            foreach (var branch in new[] { game, GameSession.Load(copy) })
+            {
+                await PassTo(branch, 6);
+                Assert.Empty(branch.GetView().Library[0].Reports);
+                await PassTo(branch, 7);
+                var arrival = Assert.Single(branch.GetView().Library[0].Reports);
+                Assert.Contains(arrival.Log, o => o.Action == "RegainedMobility" && o.Actor == victim && o.Tick == 6);
+                Assert.Contains(arrival.Log, o => o.Action == "Rested" && o.Tick == 6);
+                var health = Assert.Single(arrival.Returned, m => m.Id == victim).Health;
+                Assert.Equal(wounds, health.Wounds);
+                Assert.True(health.Mobile);
+                Assert.False(health.CanFight);
+                Assert.Null(branch.PreviewParty(new([victim], []), Destination).Error);
+            }
+            Assert.Equal(File.ReadAllText(save), File.ReadAllText(copy));
+            return;
+        }
         await PassTo(game, 6);
         game = GameSession.Load(save);
         var report = Assert.Single(game.GetView().Library[0].Reports);
         Assert.Contains(report.Log, o => o.Subject == "spike-hit" && o.Actor == victim && o.Value == 6);
-        if (wounds == 0 || retired)
+        if (wounds >= -2 || retired)
         {
             var health = Assert.Single(report.Returned, m => m.Id == victim).Health;
             Assert.Equal(wounds, health.Wounds);
@@ -1223,6 +1300,27 @@ public sealed class DungeonPointcrawlTests : IDisposable
             Assert.Equal(wounds == 0, health.CanCrawl);
             Assert.DoesNotContain(report.Log, o => o.Action == "Died" && o.Actor == victim);
             if (wounds == 0) Assert.Contains(game.GetDeveloperDungeonDelve(3)!.Turns, t => t.Pace == 30);
+            if (wounds is -1 or -2)
+            {
+                var draft = new PartyDraft([victim], []);
+                Assert.NotNull(game.PreviewParty(draft, Destination).Error);
+                Assert.False(game.GetView().Roster.Single(m => m.Person.Id == victim).Condition!.Mobile);
+                string copy = Path.Combine(directory.FullName, "town-rest-copy.json");
+                await game.SaveCopyAsync(copy);
+                foreach (var branch in new[] { game, GameSession.Load(copy) })
+                {
+                    await PassTo(branch, 7);
+                    var resting = branch.GetView().Roster.Single(m => m.Person.Id == victim).Condition!;
+                    Assert.Equal(wounds, resting.Wounds);
+                    Assert.True(resting.Mobile);
+                    Assert.False(resting.CanFight);
+                    Assert.Null(branch.PreviewParty(draft, Destination).Error);
+                    Assert.False(branch.GetView().Library[0].Reports[0].Returned.Single(m => m.Id == victim).Health.Mobile);
+                    await PassTo(branch, 6 + 4 * (1 - wounds));
+                    Assert.True(branch.GetView().Roster.Single(m => m.Person.Id == victim).Condition!.CanFight);
+                }
+                Assert.Equal(File.ReadAllText(save), File.ReadAllText(copy));
+            }
             if (retired)
             {
                 await PassTo(game, 26);

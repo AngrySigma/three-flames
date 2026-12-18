@@ -237,7 +237,16 @@ internal sealed partial class DungeonDelve
         return room != start || !Passable(home, start);
     }
 
-    private void Move(DungeonEdge edge)
+    private bool CanAffordHomeDetour()
+    {
+        if (Pace == 0) return false;
+        int homeTurns = Route(site.Approach.To, room, Pace).Turns;
+        if (homeTurns >= 1000) return false;
+        int active = homeTurns + 2; // One turn to look and one to retrace.
+        return LightRemaining >= active + (activeTurns + active - 1) / 5;
+    }
+
+    private void Move(DungeonEdge edge, bool homeDetour = false)
     {
         string from = room;
         string? next = edge.FromRoom(from);
@@ -251,7 +260,8 @@ internal sealed partial class DungeonDelve
             if (Pace == 0 || !wasReturning && goingHome) break;
         }
         approaching = null;
-        if (!Passable(edge, from) || Pace == 0 || room != from || (!wasReturning && goingHome)) return;
+        if (!Passable(edge, from) || Pace == 0 || room != from || (!wasReturning && goingHome) ||
+            (homeDetour && !CanAffordHomeDetour())) return;
         if (edge.Access == "empty-pack") StageGear();
         int decoy = decoys.FindIndex(d => d.Passage == edge.Id && !d.Crossed && d.DepartureTick == trip.Entry.DepartureTick);
         if (decoy >= 0) decoys[decoy] = decoys[decoy] with { Crossed = true };
@@ -272,12 +282,20 @@ internal sealed partial class DungeonDelve
             if (edge.OneWay && pace > 0 && Fits(edge)) walkingInterrupted = false;
             if (!Fits(edge)) break;
             if (pace == 0 || walkingInterrupted) break;
+            if (homeDetour && !CanAffordHomeDetour())
+            {
+                walkingInterrupted = true;
+                break;
+            }
             int speed = MovementSpeed(edge, pace, light == 0);
             lit &= light > 0;
             left -= speed;
             walkingFeet = Math.Min(edge.Feet, walkingFeet + speed);
             EndTurn("move", edge.Id, walkingProfile, pace);
             if (left > 0 && !Fits(edge)) break;
+            // An uncharted opening is a reversible one-turn look while heading
+            // home. The actual segment may end before the next room is reached.
+            if (homeDetour && left > 0) walkingInterrupted = true;
             if (edge.OneWay && left > 0 && Pace > 0 && Fits(edge)) walkingInterrupted = false;
             if (left > 0 && Pace > 0 && !goingHome && !walkingInterrupted && !edge.OneWay)
                 ReassessInsidePassage(edge, pace, ref previousMargin, ref previousReturn);

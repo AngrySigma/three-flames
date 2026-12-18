@@ -23,7 +23,7 @@ internal static class CoveredWithdrawal
 {
     internal static TravelGroup? TryResolve(TravelGroup group, QuarryWithdrawal fixture, TownState town, int tick, ref Expedition trip, ref Dice dice)
     {
-        var guardMembers = group.Members.Where(m => m.Health.Mobile &&
+        var guardMembers = group.Members.Where(m => m.Health.CanFight &&
             town.Applicant(m.Id)!.Role == FormationRole.Melee).ToImmutableArray();
         if (guardMembers.IsEmpty) return null;
         var movingMembers = group.Members.RemoveRange(guardMembers);

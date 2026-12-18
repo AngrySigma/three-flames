@@ -92,13 +92,13 @@ internal static class ExpeditionTravel
                     var h = m.Health;
                     var table = ClassTable.For(opening.Applicant(m.Id)!.Class);
                     int stamina = table.StaminaDie == 0 ? 0 : Math.Min(h.MaxStamina, h.Stamina + dice.Roll(table.StaminaDie));
-                    bool mobile = h.Mobile || h.Wounds >= -2;
+                    bool mobile = h.MobileAfterRest;
                     if (mobile && !h.Mobile) group = group.Observe(tick, "RegainedMobility", group.SurfaceExit, m.Id);
                     rested[i] = m with { Health = h with { Mobile = mobile, Stamina = stamina } };
                 }
                 group = group with { Members = rested.ToImmutable(),
                     Activity = group.SurfaceExit == "spillway" ? Activity.KilnTrail : Activity.HomewardRoad,
-                    WatchesLeft = group.SurfaceExit == "spillway" ? 2 : Expedition.RoadWatches };
+                    WatchesLeft = group.SurfaceExit == "spillway" ? 2 : graph?.Approach.HomewardWatches ?? Expedition.RoadWatches };
                 break;
             case Activity.KilnTrail:
                 if (group.WatchesLeft == 2)

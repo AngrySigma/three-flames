@@ -110,8 +110,8 @@ internal sealed partial class DungeonDelve
                 RollDice(2, 6) > enemy.Morale;
             if (won || Pace == 0) break;
 
-            int ourDice = group.Members.Count(m => m.Health.Mobile && town.Applicant(m.Id)?.Role != FormationRole.Support);
-            var assessment = RetreatAssessment.For(round, enemy.HitDice, group.Members.Where(m => m.Health.Mobile).ToImmutableArray(), false);
+            int ourDice = group.Members.Count(m => m.Health.CanFight && town.Applicant(m.Id)?.Role != FormationRole.Support);
+            var assessment = RetreatAssessment.For(round, enemy.HitDice, group.Members.Where(m => m.Health.CanFight).ToImmutableArray(), false);
             var actions = assessment.Actions();
             if (ourDice == 0 || Decide("DungeonFight:" + enemy.Id, actions) == "Retreat") break;
         }
@@ -144,7 +144,7 @@ internal sealed partial class DungeonDelve
     {
         acted = [];
         if (light == 0) return remaining;
-        var shooters = group.Members.Where(m => m.Health.Mobile).Select(m => (Member: m, Person: m.WithCurrentKit(town)))
+        var shooters = group.Members.Where(m => m.Health.CanFight).Select(m => (Member: m, Person: m.WithCurrentKit(town)))
             .Select(m => (m.Member.Id, m.Person.BallisticSkill, Weapon: m.Person.Equipped.FirstOrDefault(i => i.Name is "Longbow" or "Sling")))
             .Where(m => m.Weapon != null).Select(m => (m.Id, Bonus: 1 + m.BallisticSkill, Sling: m.Weapon!.Name == "Sling")).ToList();
         if (shooters.Count == 0) return remaining;

@@ -431,7 +431,7 @@ internal sealed class AuthoredQuarryDelve
                 break;
             }
             if (Pace == 0) break;
-            var fighters = group.Members.Where(m => m.Health.Mobile && town.Progress(m.Id).Person.Role != FormationRole.Support)
+            var fighters = group.Members.Where(m => m.Health.CanFight && town.Progress(m.Id).Person.Role != FormationRole.Support)
                 .ToImmutableArray();
             var assessment = RetreatAssessment.For(round, site.Dog.HitDice, fighters, false);
             var actions = assessment.Actions();

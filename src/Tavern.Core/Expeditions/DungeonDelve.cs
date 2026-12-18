@@ -191,7 +191,10 @@ internal sealed partial class DungeonDelve
             while (strandedPassage == null && turns.Count < 240 && room != site.Approach.To && Pace > 0 &&
                 FindRoute(site.Approach.To) is { } home && TryMoveHome(home)) { }
         }
-        DeliverCaptive(strandedPassage == null && room == site.Approach.To && Pace > 0);
+        bool reachedSurface = strandedPassage == null && room == site.Approach.To && Pace > 0;
+        bool restAtEntrance = reachedSurface && MovingGroup.Members.Any(m => !m.Health.Mobile && m.Health.Wounds is -1 or -2) &&
+            Decide("DungeonEntranceRest", [new("home", 4, []), new("rest", 1, [])]) == "rest";
+        DeliverCaptive(reachedSurface, restAtEntrance);
         EvacuateObserver();
         var world = new DungeonWorld(site.Flags.Where(flags.Contains).ToImmutableArray(),
             site.Pickups.Select(p => objects[p.Id]).ToImmutableArray(),
@@ -217,7 +220,8 @@ internal sealed partial class DungeonDelve
         if (strandedPassage != null || room != site.Approach.To || Pace == 0)
             return group with { Activity = Activity.Stranded, SurfaceExit = strandedPassage ?? room };
         return group.Observe(tick, "ReturnedToEntrance", room, value: turns.Count) with
-            { Activity = Activity.HomewardRoad, WatchesLeft = site.Approach.HomewardWatches, SurfaceExit = room };
+            { Activity = restAtEntrance ? Activity.EntranceRest : Activity.HomewardRoad,
+                WatchesLeft = restAtEntrance ? 1 : site.Approach.HomewardWatches, SurfaceExit = room };
     }
 
     private ImmutableArray<WeightedAction> Choices()
@@ -330,15 +334,13 @@ internal sealed partial class DungeonDelve
             choices.Add(choice);
         }
         var home = FindRoute(site.Approach.To);
-        int homeTurns = Route(site.Approach.To, room, Pace).Turns;
         foreach (var edge in site.Edges.Where(e => e != home && !e.OneWay && e.FromRoom(room) != null && Passable(e, room) &&
             !traversedDirections.Contains(Direction(e)) && (mapped.Contains(e.Id) || witnessed.Contains(e.Cue.Id))))
         {
-            int feet = mapped.Contains(edge.Id) ? edge.Feet : edge.EstimatedFeet ?? Pace;
+            int feet = mapped.Contains(edge.Id) || traversed.Contains(edge.Id) ? edge.Feet : edge.EstimatedFeet ?? Pace;
             int speed = MovementSpeed(edge, Pace, false);
             if (feet > speed || !Passable(edge, edge.FromRoom(room)!)) continue;
-            int active = homeTurns + 2;
-            if (LightRemaining < active + (activeTurns + active - 1) / 5) continue;
+            if (!CanAffordHomeDetour()) continue;
             choices.Add(new(edge.Id, 1, []));
         }
         if (choices.Count == 0) return false;
@@ -346,7 +348,7 @@ internal sealed partial class DungeonDelve
         string selection = Decide("DungeonHomeDetour", choices.ToImmutable());
         if (selection == "home") return false;
         if (selection.StartsWith("take:", StringComparison.Ordinal)) Take(selection[5..], spendTurn: true);
-        else Move(site.Edges.First(e => e.Id == selection));
+        else Move(site.Edges.First(e => e.Id == selection), homeDetour: true);
         return true;
     }
 

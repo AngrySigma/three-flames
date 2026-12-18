@@ -104,7 +104,7 @@ internal static class QuarryWolfCombat
         return earlier with { Members = earlier.Members.AddRange(later.Members) };
     }
 
-    private static bool CanFight(Traveller member, TownState town) => member.Health.Mobile &&
+    private static bool CanFight(Traveller member, TownState town) => member.Health.CanFight &&
         town.Applicant(member.Id)!.Role != FormationRole.Support;
 
     private static int LossChecks(int lost, int starting) => starting == 0 ? 0

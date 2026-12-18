@@ -156,7 +156,7 @@ internal sealed partial class DungeonDelve
         goingHome = !mayStay;
     }
 
-    private void DeliverCaptive(bool reachedSurface)
+    private void DeliverCaptive(bool reachedSurface, bool restAtEntrance)
     {
         if (released is not { } guest) return;
         var held = guest.Captivity.Group;
@@ -164,7 +164,8 @@ internal sealed partial class DungeonDelve
         var freed = held.Observe(tick, "Rescued", guest.Captivity.Room, person.Id, subject: guest.Rescuer);
         var returning = reachedSurface
             ? freed.Observe(tick, "ReturnedToEntrance", site.Approach.To) with
-                { Activity = Activity.HomewardRoad, WatchesLeft = site.Approach.HomewardWatches, SurfaceExit = site.Approach.To }
+                { Activity = restAtEntrance ? Activity.EntranceRest : Activity.HomewardRoad,
+                    WatchesLeft = restAtEntrance ? 1 : site.Approach.HomewardWatches, SurfaceExit = site.Approach.To }
             : freed with { Activity = Activity.Stranded, SurfaceExit = strandedPassage ?? room };
         releaseCaptive(guest.Departure, returning);
     }
