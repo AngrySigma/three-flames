@@ -247,11 +247,20 @@ public partial class TownScreen
         {
             Note(sheet, $"Search for departure {Date(searchTarget.Value)} · {DestinationName(destinationId!)}", true);
             Note(sheet, "Bring everyone back", true);
+            if (view.Destinations.FirstOrDefault(destination => destination.Id == destinationId)?.DungeonKnowledge is { } knowledge)
+            {
+                foreach (var rescue in knowledge.Rescues.Where(rescue => rescue.OriginDepartureTick == searchTarget))
+                {
+                    string location = knowledge.Rooms.FirstOrDefault(room => room.Id == rescue.WitnessLocation)?.Name
+                        ?? "Uncharted location";
+                    Note(sheet, $"{NameOf(rescue.PersonId)} · last seen at {location}", true);
+                }
+            }
             return;
         }
         RowTitle(sheet, "Destination", true);
         foreach (var destination in view.Destinations)
-            ButtonFor(sheet, destination.Name, () => Change(() =>
+            ButtonFor(sheet, DestinationName(destination.Id), () => Change(() =>
             {
                 if (destination.Id != destinationId) SelectDestination(destination.Id, destination.DefaultOrder);
             }), destination.Id == destinationId, paper: true);
@@ -267,7 +276,15 @@ public partial class TownScreen
                 ButtonFor(sheet, "Explore", () => Change(() => order = ExpeditionOrder.Explore),
                     order == ExpeditionOrder.Explore, paper: true);
         }
-        if (!selected.KnownTags.IsEmpty)
+        if (selected.DungeonKnowledge is { } map)
+        {
+            Gap(sheet);
+            RowTitle(sheet, "Reported dungeon knowledge", true);
+            Note(sheet, $"{map.EntranceName} · {map.Passages.Length} surveyed passages · {map.UnresolvedExits.Length} unresolved exits", true);
+            foreach (var find in map.Finds.Where(find => !find.Collected && !find.Spent))
+                Note(sheet, $"{find.Name} · reported present", true);
+        }
+        else if (!selected.KnownTags.IsEmpty)
         {
             Gap(sheet);
             Note(sheet, $"Journal references · {string.Join(", ", selected.KnownTags.Select(tag => Words(tag)))}", true);

@@ -495,8 +495,15 @@ public partial class TownScreen
         DrawReport(departure);
     }
 
-    private string DestinationName(string id) =>
-        view.Destinations.FirstOrDefault(destination => destination.Id == id)?.Name ?? Words(id);
+    private string DestinationName(string id)
+    {
+        var destination = view.Destinations.FirstOrDefault(item => item.Id == id);
+        if (destination == null) return Words(id);
+        if (destination.DungeonKnowledge == null && view.Destinations.Any(item => item.DungeonKnowledge != null &&
+            string.Equals(item.Name, destination.Name, StringComparison.OrdinalIgnoreCase)))
+            return $"{destination.Name} · original route";
+        return destination.Name;
+    }
 
     private void DrawReport(LibraryEntry entry, int? reportIndex = null)
     {
@@ -548,7 +555,7 @@ public partial class TownScreen
             if (discoveries.Length > 0)
             {
                 RowTitle(sheet, "New knowledge", true);
-                Note(sheet, string.Join(" · ", discoveries.Select(tag => Words(tag))), true);
+                Note(sheet, string.Join(" · ", discoveries), true);
             }
             if (account.JournalDelivery != null) continue;
             RowTitle(sheet, "Settlement", true);

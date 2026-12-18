@@ -65,8 +65,6 @@ public partial class TownScreen : Control
             ulong seed = seedChoice == null ? 4 : ulong.Parse(seedChoice, CultureInfo.InvariantCulture);
             string? mapReviewPath = LaunchOption(args, "--regional-map-review");
             if (mapReviewPath != null) regionalMapReview = ReadMapReview(mapReviewPath);
-            string? dungeonReviewPath = LaunchOption(args, "--dungeon-map-review");
-            if (dungeonReviewPath != null) dungeonMapReview = ReadDungeonReview(dungeonReviewPath);
             if (loadPath != null && (savePath != null || contentPath != null || seedChoice != null || roadProfile != null))
                 throw new ArgumentException("Use --load on its own to resume a town.");
             if (roadProfile != null && (contentPath != null || reviewCast))

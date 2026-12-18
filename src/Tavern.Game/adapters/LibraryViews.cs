@@ -27,6 +27,19 @@ public partial class TownScreen
     private IEnumerable<string> NewKnowledge(LibraryEntry entry, int index)
     {
         var current = entry.Reports[index];
+        if (view.Destinations.FirstOrDefault(destination => destination.Id == entry.Destination)?.DungeonKnowledge != null)
+        {
+            var oldObservations = view.Library.Where(departure => departure.Destination == entry.Destination)
+                .SelectMany(departure => departure.Reports.Select((report, i) => (departure, report, i)))
+                .Where(item => (item.report.ReturnTick, item.departure.DepartureTick, item.i)
+                    .CompareTo((current.ReturnTick, entry.DepartureTick, index)) < 0)
+                .SelectMany(item => item.report.Log).Select(WitnessKey).ToHashSet();
+            return current.Log.Where(item => item.DungeonText != null && item.Action is
+                    "DungeonRoomMapped" or "DungeonPassageMapped" or "DungeonCue" or "DungeonPickupSeen" or "DungeonReport")
+                .Where(item => oldObservations.Add(WitnessKey(item)))
+                .Select(item => WitnessText(item.DungeonText!, new(entry.DepartureTick, index), item.Tick, item.Location))
+                .Distinct();
+        }
         var earlier = from departure in view.Library
                       where departure.Destination == entry.Destination
                       from published in departure.Reports.Select((report, i) => (report, i))
@@ -38,7 +51,10 @@ public partial class TownScreen
         var knownAtStart = view.Destinations.FirstOrDefault(destination => destination.Id == entry.Destination)?.SiteKnowledge;
         var briefing = knownAtStart != null ? new[] { knownAtStart.Approach.Id, knownAtStart.Approach.To } :
             entry.Destination == SmallSite.Id ? new[] { SmallSite.Entrance } : [];
-        return current.Log.SelectMany(KnowledgeTags).Except(earlier).Except(briefing);
+        return current.Log.SelectMany(KnowledgeTags).Except(earlier).Except(briefing).Select(Words);
+
+        static (string Action, string? Subject, string Location, string? Text) WitnessKey(Observation item) =>
+            (item.Action, item.Subject, item.Location, item.DungeonText);
     }
 
     private void DrawLibrary()
@@ -46,7 +62,6 @@ public partial class TownScreen
         var catalogue = Flow(right);
         Heading(catalogue, "Library");
         ButtonFor(catalogue, "Regional map", () => Change(() => OpenRegionalMap()));
-        DrawDungeonReviewControls(catalogue);
         var destinations = view.Destinations.Select(destination => destination.Id).ToHashSet();
         foreach (var id in view.Library.Select(entry => entry.Destination)) destinations.Add(id);
         foreach (string id in destinations.OrderBy(DestinationName))
@@ -55,6 +70,9 @@ public partial class TownScreen
         var chartPlaces = view.Destinations.Select(destination => destination.SiteKnowledge).OfType<QuarrySiteKnowledge>()
             .SelectMany(map => map.PublishedTags.Where(tag => tag.Kind == SiteTagKind.Room).Select(tag => tag.Id)
                 .Prepend(map.Approach.To).Prepend(map.Approach.Id)).ToHashSet();
+        foreach (var graph in view.Destinations.Select(destination => destination.DungeonKnowledge).OfType<Tavern.Application.DungeonKnowledgeView>())
+            chartPlaces.UnionWith(graph.Rooms.Select(room => room.Id).Concat(graph.Passages.Select(link => link.Id))
+                .Concat(graph.CueIds).Append(graph.EntranceId).Append(graph.ApproachId));
         var landmarks = view.KnownLocations.Where(id => !destinations.Contains(id) && !chartPlaces.Contains(id))
             .OrderBy(id => id).ToArray();
         if (landmarks.Length > 0)
@@ -72,16 +90,14 @@ public partial class TownScreen
             return;
         }
 
-        if (selected == DungeonReviewLocation && dungeonMapReview is { } review)
-        {
-            var sample = Sheet(review.Site, "Dungeon map · Review fixture");
-            DrawDungeonNotebook(sample, catalogue, review.Frames[dungeonReviewFrame].Notebook);
-            return;
-        }
-
         bool isDestination = destinations.Contains(selected);
         var sheet = Sheet(isDestination ? DestinationName(selected) : Words(selected));
         var metadata = view.Destinations.FirstOrDefault(destination => destination.Id == selected);
+        if (metadata?.DungeonKnowledge is { } dungeon)
+        {
+            DrawDungeonNotebook(sheet, catalogue, PublishedNotebook(dungeon));
+            return;
+        }
         var observations = view.Library.Where(entry => !isDestination || entry.Destination == selected)
             .SelectMany(entry => entry.Reports).SelectMany(report => report.Log)
             .Where(observation => isDestination || observation.Location == selected).ToArray();
