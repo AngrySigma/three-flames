@@ -25,6 +25,7 @@ public sealed record DungeonWorld(ImmutableArray<string> Flags, ImmutableArray<D
     public ImmutableArray<DungeonStagedGear> StagedGear { get; init; } = [];
     public ImmutableArray<DungeonDecoy> Decoys { get; init; } = [];
     public ImmutableArray<DungeonOpponentState> Opponents { get; init; } = [];
+    public ImmutableArray<DungeonFurnishing> Furnishings { get; init; } = [];
 }
 public sealed record DungeonTurn(int Number, string Action, string Location, int LightRemaining,
     string? LightSource, int Pace, bool EncounterCheck)
@@ -114,6 +115,7 @@ internal sealed partial class DungeonDelve
         flags = new(previousWorld?.Flags ?? [], StringComparer.Ordinal);
         stagedGear = [.. previousWorld?.StagedGear ?? []];
         decoys = [.. previousWorld?.Decoys ?? []];
+        furnishings = [.. previousWorld?.Furnishings ?? []];
         opponents = (previousWorld?.Opponents ?? []).ToDictionary(o => o.Id, StringComparer.Ordinal);
         clearedSkeletons = new(previousWorld?.ClearedSkeletons ?? [], StringComparer.Ordinal);
         brokenReliefs = new(previousWorld?.BrokenReliefs ?? [], StringComparer.Ordinal);
@@ -154,6 +156,11 @@ internal sealed partial class DungeonDelve
         Arrive();
         while (Pace > 0 && strandedPassage == null && turns.Count < 150)
         {
+            if (site.FurnishingSlots.Contains(room))
+            {
+                EnsureLight();
+                SeeFurnishing();
+            }
             if (!group.Members.Any(m => m.Health.Mobile)) goingHome = true;
             if (goingHome)
             {
@@ -182,6 +189,7 @@ internal sealed partial class DungeonDelve
             else if (selected.StartsWith("take:", StringComparison.Ordinal)) Take(selected[5..], spendTurn: true);
             else if (selected.StartsWith("action:", StringComparison.Ordinal))
                 Trigger(site.Triggers.First(t => t.Id == selected[7..]));
+            else if (selected.StartsWith("furnishing:", StringComparison.Ordinal)) PerformFurnishing(selected);
             else Move(site.Edges.First(e => e.Id == selected));
         }
 
@@ -203,7 +211,7 @@ internal sealed partial class DungeonDelve
             {
                 ClearedSkeletons = clearedSkeletons.Order(StringComparer.Ordinal).ToImmutableArray(),
                 BrokenReliefs = brokenReliefs.Order(StringComparer.Ordinal).ToImmutableArray(),
-                StagedGear = stagedGear.ToImmutableArray(), Decoys = decoys.ToImmutableArray(),
+                StagedGear = stagedGear.ToImmutableArray(), Decoys = decoys.ToImmutableArray(), Furnishings = furnishings.ToImmutableArray(),
                 Opponents = site.Opponents.Where(o => opponents.ContainsKey(o.Id)).Select(o => opponents[o.Id]).ToImmutableArray()
             };
         trip = trip with
@@ -245,6 +253,7 @@ internal sealed partial class DungeonDelve
         var rescueRoute = RescueRoute();
         var options = site.Triggers.Where(t => t.Location == room && t.Activation == "optional" && CanTrigger(t)).ToArray();
         var pickups = site.Pickups.Where(p => Available(p.Id, room)).ToArray();
+        bool visibleTreasure = pickups.Length > 0 || LocalFurnishing is { } furnishing && AvailableFurnishingFind(furnishing);
 
         bool wantHaul = carrying && !maximum && (gold || !safe) && trip.SearchTarget == null;
         foreach (var item in pickups.Where(_ => light > 0))
@@ -260,6 +269,7 @@ internal sealed partial class DungeonDelve
         foreach (var evidence in EvidenceChoices()) choices.Add(evidence);
         foreach (var option in options)
             choices.Add(new("action:" + option.Id, option.Weight, Preference(option.Purpose)));
+        choices.AddRange(FurnishingChoices());
         foreach (var edge in site.Edges)
         {
             if (edge.FromRoom(room) == null || !CanApproach(edge) ||
@@ -272,7 +282,7 @@ internal sealed partial class DungeonDelve
             var preferences = edge == rescueRoute ? [new ActionContribution("SearchExpedition", 20)] :
                 Preference(edge.From == room ? edge.Purpose : null);
             var choice = new WeightedAction(edge.Id, weight, preferences);
-            if (pickups.Length > 0 && gold) choice = Discourage(choice, "VisibleTreasure", (int)choice.AdjustedWeight - 1);
+            if (visibleTreasure && gold) choice = Discourage(choice, "VisibleTreasure", (int)choice.AdjustedWeight - 1);
             choices.Add(choice);
         }
         for (int i = 0; i < choices.Count; i++)
@@ -333,6 +343,8 @@ internal sealed partial class DungeonDelve
             var choice = new WeightedAction("take:" + item.Id, 1, []);
             choices.Add(choice);
         }
+        if (LocalFurnishing is { } furnishing && AvailableFurnishingFind(furnishing) && FurnishingCarrier(furnishing, mustReachHome: true) != null)
+            choices.Add(new(FurnishingAction(furnishing, "take"), 1, []));
         var home = FindRoute(site.Approach.To);
         foreach (var edge in site.Edges.Where(e => e != home && !e.OneWay && e.FromRoom(room) != null && Passable(e, room) &&
             !traversedDirections.Contains(Direction(e)) && (mapped.Contains(e.Id) || witnessed.Contains(e.Cue.Id))))
@@ -348,6 +360,7 @@ internal sealed partial class DungeonDelve
         string selection = Decide("DungeonHomeDetour", choices.ToImmutable());
         if (selection == "home") return false;
         if (selection.StartsWith("take:", StringComparison.Ordinal)) Take(selection[5..], spendTurn: true);
+        else if (selection.StartsWith("furnishing:", StringComparison.Ordinal)) PerformFurnishing(selection);
         else Move(site.Edges.First(e => e.Id == selection), homeDetour: true);
         return true;
     }

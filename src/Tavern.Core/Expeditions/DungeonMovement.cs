@@ -405,6 +405,7 @@ internal sealed partial class DungeonDelve
         else Witness(place.Cue);
         foreach (var edge in site.Edges.Where(e => e.FromRoom(room) != null)) Witness(edge.Cue, force: litArrival);
         if (!group.Members.Any(m => m.Health.Mobile)) return;
+        SeeFurnishing(litArrival);
         ResolveRemains();
         string arrived = room;
         foreach (var trigger in site.Triggers.Where(t => t.Location == arrived))

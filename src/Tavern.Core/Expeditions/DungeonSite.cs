@@ -61,6 +61,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
     public ImmutableArray<DungeonStage> Stages { get; init; } = [];
     public ImmutableArray<DungeonWandering> Wandering { get; init; } = [];
     public ImmutableArray<DungeonObjective> Objectives { get; init; } = [];
+    public ImmutableArray<string> FurnishingSlots { get; init; } = [];
     public DungeonSupper? Supper { get; init; }
 
     public bool IsValid()
@@ -72,7 +73,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             (long)Approach.OutwardWatches + Approach.HomewardWatches >= PlaytestEconomy.WeekWatches ||
             Rooms.IsDefaultOrEmpty || Rooms.Length > 100 || Edges.IsDefaultOrEmpty || Edges.Length > 300 ||
             Rumours.IsDefaultOrEmpty || Pickups.IsDefault || Flags.IsDefault || Triggers.IsDefault || Stages.IsDefault ||
-            Wandering.IsDefault || Objectives.IsDefault || VisitFlags.IsDefault || Opponents.IsDefault || Cues.IsDefault)
+            Wandering.IsDefault || Objectives.IsDefault || VisitFlags.IsDefault || Opponents.IsDefault || Cues.IsDefault || FurnishingSlots.IsDefault)
             return false;
 
         if (Rooms.Any(r => r == null || string.IsNullOrWhiteSpace(r.Name) || !PrimaryCue(r.Id, r.Cue)) ||
@@ -121,6 +122,10 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             AllCues().Any(c => c.Clears != null && (c.Clears == c.Id || !cueIds.Contains(c.Clears))) ||
             !roomIds.Contains(Approach.To) || Edges.Any(e => !roomIds.Contains(e.From) || !roomIds.Contains(e.To)) ||
             Pickups.Any(p => !roomIds.Contains(p.Room)) ||
+            FurnishingSlots.Distinct().Count() != FurnishingSlots.Length || FurnishingSlots.Any(r =>
+                Id != "ktt-old-quarry" || !roomIds.Contains(r) || !DungeonFurnishing.IsFirstPassRoom(r)) ||
+            ids.Any(id => FurnishingSlots.Any(r => id.StartsWith(DungeonFurnishing.SlotId(r), StringComparison.Ordinal)) ||
+                !FurnishingSlots.IsEmpty && id.StartsWith("ktt-special-", StringComparison.Ordinal)) ||
             Rooms.Any(r => r.Wandering != null && !Wandering.Any(w => w.Id == r.Wandering)) ||
             Wandering.Any(w => w.Results.Any(r => r.Stage != null && !stageIds.Contains(r.Stage) ||
                 r.NeedsApproach && r.Stage == null ||
@@ -142,6 +147,22 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
         .Concat(Triggers.OfType<DungeonTrigger>().Select(t => t.Cue))
         .Concat(Wandering.OfType<DungeonWandering>().Where(w => !w.Results.IsDefault)
             .SelectMany(w => w.Results.OfType<DungeonWander>()).Select(r => r.Cue)).Concat(Cues).OfType<DungeonCue>();
+
+    public bool ValidFurnishings(ImmutableArray<DungeonFurnishing> furnishings, int departureTick)
+    {
+        if (furnishings.IsDefault || furnishings.Select(f => f?.Room).Distinct().Count() != furnishings.Length) return false;
+        var reserved = new HashSet<int>();
+        foreach (var furnishing in furnishings)
+        {
+            if (furnishing == null || !FurnishingSlots.Contains(furnishing.Room) ||
+                !furnishing.IsValid(reserved, departureTick)) return false;
+            if (furnishing.Special is > 0 and < 6) reserved.Add(furnishing.Special);
+        }
+        return true;
+    }
+
+    public DungeonPickup? ReportedFurnishingFind(Observation observation) => FurnishingSlots.Contains(observation.Location)
+        ? DungeonFurnishing.ReportedFind(observation) : null;
 
     private bool HasFlag(string id) => Flags.Contains(id) || VisitFlags.Contains(id);
 

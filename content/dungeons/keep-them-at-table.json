@@ -3,6 +3,7 @@
   "schema_version": 1,
   "id": "ktt-old-quarry",
   "name": "Old Quarry",
+  "furnishing_slots": ["ktt-cloakroom", "ktt-baths", "ktt-laundry"],
   "anchor": {
     "map": "sterzing-stage-a",
     "x": 835,
@@ -416,6 +417,7 @@
     }
   ],
   "flags": [
+    "ktt-silt-exposed",
     "ktt-reserve-exposed",
     "ktt-fox-room-cleared",
     "ktt-den-cleared",
@@ -433,6 +435,13 @@
     "ktt-diversion"
   ],
   "pickups": [
+    {
+      "id": "ktt-horses-basin-silt",
+      "name": "the silver horses from the bath silt",
+      "room": "ktt-baths",
+      "silver": 126,
+      "hidden": true
+    },
     {
       "id": "ktt-horses-stair",
       "name": "the silver horses",
@@ -514,6 +523,16 @@
   ],
   "cues": [
     {
+      "id": "ktt-bath-silt-bearing",
+      "text": "A correction tucked into the frame identifies the high-water mark by the silt deposit.",
+      "kind": "treasure"
+    },
+    {
+      "id": "ktt-silt-open-cue",
+      "text": "The silt beneath the high-water mark has been sifted.",
+      "clears": "ktt-bath-silt-bearing"
+    },
+    {
       "id": "ktt-reserve-open-cue",
       "text": "The slab has been opened.",
       "clears": "ktt-reserve-cache-search-cue"
@@ -567,6 +586,23 @@
     }
   ],
   "triggers": [
+    {
+      "id": "ktt-sift-bath-silt",
+      "location": "ktt-baths",
+      "activation": "optional",
+      "stage": "ktt-sift-bath-silt-stage",
+      "cue": {
+        "id": "ktt-sift-bath-silt-cue",
+        "text": "We sifted the silt beneath the scorer’s mark."
+      },
+      "purpose": "treasure",
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": ["ktt-silt-exposed"],
+        "known_cue": "ktt-bath-silt-bearing"
+      }
+    },
     {
       "id": "ktt-reserve-cache",
       "location": "ktt-red-dog",
@@ -825,6 +861,29 @@
     }
   ],
   "stages": [
+    {
+      "id": "ktt-sift-bath-silt-stage",
+      "options": [
+        {
+          "id": "search",
+          "weight": 1,
+          "turns": 1,
+          "check": { "kind": "search" },
+          "result": {
+            "effects": [
+              { "kind": "set-flag", "id": "ktt-silt-exposed" },
+              { "kind": "expose", "id": "ktt-horses-basin-silt" },
+              { "kind": "witness", "id": "ktt-silt-open-cue" }
+            ]
+          },
+          "failure": {
+            "effects": [
+              { "kind": "report", "id": "ktt-silt-search-failed", "value": "Only lime and grit came up in our hands." }
+            ]
+          }
+        }
+      ]
+    },
     {
       "id": "ktt-reserve-cache-stage",
       "options": [
