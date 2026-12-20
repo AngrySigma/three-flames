@@ -33,7 +33,7 @@ public sealed record BriefingOptions(ImmutableArray<BriefingGoalOption> Goals, I
                 GoalVariation.CollectTreasure, GoalVariation.ReturnSafely]),
             new(ExpeditionGoal.GetTheGold, "Get the Gold", [GoalVariation.Standard, GoalVariation.MaximumHaul]));
         var caution = ImmutableArray.Create(ExpeditionCaution.Cautious, ExpeditionCaution.Usual, ExpeditionCaution.Bold);
-        if (town.Dungeon is { } graph && graph.Id == destination && graph.IsKnown(town))
+        if (town.Dungeon is { } graph && graph.Id == destination && town.KnowsDestination(destination))
         {
             var known = town.Expeditions.Where(e => e.Entry.Destination == destination)
                 .Select(town.ReportedEntry).SelectMany(e => e.Reports)
@@ -46,7 +46,7 @@ public sealed record BriefingOptions(ImmutableArray<BriefingGoalOption> Goals, I
                 graph.Pickups.Where(p => known.Contains(p.Id)).Select(p => new BriefingInstructionOption(p.Id, p.Name,
                     [BriefingInstructionChoice.RecoverIfUseful, BriefingInstructionChoice.LeaveInPlace])).ToImmutableArray());
         }
-        if (town.AuthoredQuarry is not { } site || site.Id != destination || !site.IsKnown(town)) return Empty;
+        if (town.AuthoredQuarry is not { } site || site.Id != destination || !town.KnowsDestination(destination)) return Empty;
         var stashReported = town.Expeditions.Where(e => e.Entry.Destination == destination)
             .Select(town.ReportedEntry).SelectMany(e => e.Reports)
             .Any(r => (beforeTick == null || r.ReturnTick < beforeTick) &&

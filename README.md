@@ -34,22 +34,28 @@ To persist a town, launch with `-- --save /absolute/path/to/town.json` after the
 
 Select **Rathaus** on the city map to review known petitions for free. Open a visit to **Ask about new petitions** or **Claim reward** for an eligible petition, then choose **Finish visit**. The notice reports the result and paid rewards stay on the petition record. A loaded visit starts with its committed petition record and no action selected.
 
-The normal start uses the Thuins playtest content from the repository. In the **Great hall**, gather rumours to learn the approach, then open the destination in the **Library** to see it on the regional relief. The library adds mapped passages and tags as accounts arrive. Choose **Thuins Old Quarry** in **Orders** to set a goal, an approach and a degree of caution. Published discoveries can unlock new goals, instructions and conditions for returning. The **Journal** records the briefing with the departure and shows witnessed encounters when the account arrives. The standard approach stays quiet. To exercise authored road encounters, start a new town with `-- --seed 8 --road-profile thuins-terraces`.
+### Linked quarry campaign
+
+The normal Godot and terminal starts share generated recruits, the Sterzing market and the same two sites. A fresh game offers **Thuins Quarry** immediately. Send a lit expedition to the Cart Fork. When the marker comes back in a witness account, **Old Quarry (Split Block)** becomes available in Orders and the Library. This second entrance leads to *Keep Them at Table*. Both entrances share the regional approach.
+
+A new campaign uses save version 28. Existing saves keep their original sites. Use a fresh save path to play the linked campaign. The `--content` and `--playtest` options still provide isolated test scenarios in the terminal.
+
+The cloakroom, baths and laundry each acquire a picture, statue or special on their first lit visit. Discoveries become public through reports. Returning parties can examine a furnishing or recover an exposed find. The same treasure can enter settlement only once. The shallow and deep wandering checks remain separate.
+
+The standard approach stays quiet. To exercise authored road encounters in Godot, start a new town with `-- --seed 8 --road-profile thuins-terraces`.
 
 ## Play the terminal town
 
-From the repository root, run `dotnet run --project src/Tavern.Terminal` in an interactive terminal. The game opens on Town. Use **Tab** to move between the tabs, list and actions. Use **Left/Right** on the tab bar, **Up/Down** to select, **Enter** to act and **Esc** to go back. Use **Page Up/Page Down** to scroll the details and journal. Choose **Prepare expedition** in Town to open the Party draft. Select members and supplies, then press **Esc** to return from supplies. Choose **Send to quarry** or press **D** on Party to review the dispatch. **Back to draft** keeps the draft intact. **Confirm dispatch** sends the party and advances one watch. **Finish without dispatching** spends the preparation watch and clears the draft without charging its costs.
+From the repository root, run `dotnet run --project src/Tavern.Terminal` in an interactive terminal. The game opens on Town. Use **Tab** to move between the tabs, list and actions. Use **Left/Right** on the tab bar, **Up/Down** to select, **Enter** to act and **Esc** to go back. Use **Page Up/Page Down** to scroll the details and journal. Choose **Prepare expedition** in Town to open the Party draft. Select members and supplies, then press **Esc** to return from supplies. Choose the dispatch action or press **D** on Party to review the dispatch. **Back to draft** keeps the draft intact. **Confirm dispatch** sends the party and advances one watch. **Finish without dispatching** spends the preparation watch and clears the draft without charging its costs.
 
 To enter one menu number per line, run `dotnet run --project src/Tavern.Terminal -- --numbered`. Redirected input also opens the numbered menu. A new town opens on day 1, Morning, at tick 0.
 
-1. Choose **2. Search and bargain**. Enter **1, 1, 1** to bargain with the fighter on standard terms. On the default seed the fighter refuses. Repeat **1, 1, 1** for another refusal.
-2. In the same search, enter **1, 1, 2** to hire the fighter on improved terms. The archer is now first on the applicant list. Enter **1, 1, 2** again to hire the archer. Choose **0. Finish the search**. All four offers took place at tick 0. Finishing advances to Afternoon, tick 1. Choose **1. Inspect town** to see both hires.
-3. Choose **3. Prepare party**. Enter **1, 2, 3, 4, 5** to select the fighter, archer, rope, torch and rations. The fighter leads with rope and torch (load 2), followed by the archer with rations (load 1). The party travels at 90 feet per exploration turn. Choose **0. Back to menu** to return at tick 1.
-4. Choose **5. Save town to file**, enter a fresh filename, and choose **0. Quit**. Relaunch and use **6. Load town from file** with the same path. The file reopens preparation at tick 1 with a blank draft. Choose **Finish without dispatching** to reach Evening, tick 2. Loading that file again opens Town at tick 2.
+1. Choose **2. Search and bargain**, offer terms to applicants, then finish the search. **1. Inspect town** shows the hires and their current condition.
+2. Choose **3. Prepare party**, select members and light, and check the destination shown above the draft. After the second entrance is known, **Choose destination** switches between the two quarries.
+3. Choose **Send to** followed by the destination and review the party. Use **0. Back to draft** to keep editing or **1. Confirm dispatch** to send them.
+4. Pass watches until the party returns. Open **7. Read expedition journals and receipts** for the account.
 
-To depart in numbered mode, choose **Send to quarry** at the bottom of **3. Prepare party**, after the members and supply choices. In review, choose **0. Back to draft** to keep editing or **1. Confirm dispatch (one watch)** to send the party.
-
-When an expedition is overdue, prepare a search party in **Party**. Choose **Search for overdue expedition**, select its departure tick, and review the party. **Confirm search** sends the party and spends one watch. In numbered mode, use **3. Prepare party** and then **8. Search for overdue expedition** when it appears. Read the returning party's account in **Journal** or numbered option **7**.
+When an expedition is overdue, prepare a search party in **Party**. Choose **Search for overdue expedition**, select its departure tick, and review the party. **Confirm search** sends the party and spends one watch. In numbered mode, use **3. Prepare party** and then **Search for overdue expedition** when it appears. Read the returning party's account in **Journal** or numbered option **7**.
 
 When a group returns, the terminal shows its witnessed journal and settlement receipt. Each main or side account carries the day and watch it reached town. Choose **7. Read expedition journals and receipts** to reread the accounts without spending a watch. A recovered journal appears under its original expedition, dated when the finder delivered it. It names the last bearer and the finder. The finder's return roster and awards appear under the finder's own expedition. **1. Inspect town** shows all common property, the books reserved for the library and their credited research capacity.
 
@@ -74,7 +80,7 @@ Run `dotnet run --project src/Tavern.Terminal -- --december-playtest --save dece
 
 1. **Search for applicants**, hire an adventurer, then **Finish search** to advance one watch. Open **Bargain with standing applicants** in town to compare mercenaries. Choose a hired adventurer as employer before making a Standard or Improved offer. Bargaining with standing applicants takes place in the current watch.
 2. Visit **Market** and find **Rope**. In the full-screen terminal, type `rope` to filter, select Rope, and use **Increase quantity** to make it two. In the numbered terminal, choose **Buy or commission equipment** and enter item ID `rope` and quantity `2`. Confirm the 360-Kreuzer purchase to close the visit and advance one watch. Town inspection shows both instances and the receipt. For a commission, come back to the same seller once the receipt says it is ready, then choose **Collect**.
-3. **Gather rumours** until you learn about Thuins Old Quarry. In **Prepare expedition**, include any mercenary’s employer, pack a lantern, and choose Thuins Old Quarry. Confirm the dispatch. Pass watches until the party returns, then read the account in **Journal** or numbered option **7**.
+3. In **Prepare expedition**, include any mercenary’s employer, pack a lantern and confirm the trip to **Thuins Quarry**. Read the returned account to learn about the split block.
 
 The default Thuins route is quiet. To exercise authored road encounters, start a fresh December campaign with `--seed 8 --road-profile thuins-terraces`. Use `--funded-market` for the large-commission fixture. Developer traces are available with `dotnet run --project src/Tavern.Cli -- decisions december.json <departure-tick>`. The command prints JSON from the saved expedition and leaves the save untouched.
 

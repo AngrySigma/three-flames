@@ -138,6 +138,19 @@ public sealed class GameSession
             hiringNames: ReadHiringNames(hiringNamesPath));
     }
 
+    public static GameSession NewCampaign(string contentRoot, string? savePath = null, ulong seed = 4,
+        string? roadProfile = null, bool fundedMarket = false)
+    {
+        string DungeonFile(string name) => Path.Combine(contentRoot, "dungeons", name + ".json");
+        var (quarry, _) = BoundaryFile.ReadContent(DungeonFile("thuins-old-quarry"),
+            DungeonFile("thuins-old-quarry-wandering"), Path.Combine(contentRoot, "region", "basin-road-encounters.json"), roadProfile);
+        var (_, dungeon) = BoundaryFile.ReadContent(DungeonFile("keep-them-at-table"), null, null, null);
+        if (quarry?.Id != "thuins-old-quarry" || dungeon?.Id != "ktt-old-quarry")
+            throw new InvalidDataException("Expected the two linked Sterzing quarries.");
+        return Create(savePath, seed, firstPlayable: true, generatedRecruitment: true, authored: quarry, dungeon: dungeon,
+            market: ReadMarket(Path.Combine(contentRoot, "equipment", "vogelfrei.json"), fundedMarket));
+    }
+
     public static GameSession NewWithMarket(string cataloguePath, string? savePath = null, ulong seed = 1555,
         bool funded = false) => Create(savePath, seed, firstPlayable: true, market: ReadMarket(cataloguePath, funded));
 
@@ -253,6 +266,14 @@ public sealed class GameSession
             .SelectMany(o => o.RoadWitness is { } road ? road.LearnedWaypoints.AddRange(road.LearnedConnections) :
                 o.Mapped ? [o.Location] : ImmutableArray<string>.Empty).Concat(rumours.SelectMany(r => r.Grants))
             .Distinct().ToImmutableArray();
+        if (current.LinkedQuarries)
+        {
+            var approach = current.AuthoredQuarry!.Approach;
+            known = known.Add(approach.Id).Add(approach.To);
+            if (current.HasSplitBlockReport())
+                known = known.Add(current.Dungeon!.Approach.Id).Add(current.Dungeon.Approach.To);
+            known = known.Distinct().ToImmutableArray();
+        }
         var memorial = roster.Where(h => h.Status == Whereabouts.ConfirmedDead)
             .Select(h => MemorialEntry.FromPublishedDeath(h, library, current.TownCondition(h.Person.Id),
                 current.Market?.Catalogue)).ToImmutableArray();
@@ -291,24 +312,28 @@ public sealed class GameSession
         var quarry = new DestinationView(Expedition.Quarry, "Old quarry", ExpeditionOrder.BringEveryoneBack,
             Expedition.EstimateReturn(Expedition.Quarry, (long)current.Tick + 1), []);
         if (!current.FirstPlayable) return [quarry];
-        var smallSiteTags = library.Where(e => e.Destination == SmallSite.Id).SelectMany(e => e.Reports)
-            .SelectMany(r => r.Log).Select(o => o.BriefingTag).OfType<string>().Prepend(SmallSite.Entrance)
-            .Distinct().ToImmutableArray();
-        ImmutableArray<DestinationView> destinations = [new(SmallSite.Id, "Small site", ExpeditionOrder.Explore,
-            Expedition.EstimateReturn(SmallSite.Id, (long)current.Tick + 1), smallSiteTags), quarry];
-        if (current.Dungeon is { } graph && graph.IsKnown(current))
+        ImmutableArray<DestinationView> destinations = [];
+        if (current.KnowsDestination(SmallSite.Id))
+        {
+            var smallSiteTags = library.Where(e => e.Destination == SmallSite.Id).SelectMany(e => e.Reports)
+                .SelectMany(r => r.Log).Select(o => o.BriefingTag).OfType<string>().Prepend(SmallSite.Entrance)
+                .Distinct().ToImmutableArray();
+            destinations = [new(SmallSite.Id, "Small site", ExpeditionOrder.Explore,
+                Expedition.EstimateReturn(SmallSite.Id, (long)current.Tick + 1), smallSiteTags), quarry];
+        }
+        if (current.Dungeon is { } graph && current.KnowsDestination(graph.Id))
         {
             var knowledge = DungeonKnowledgeView.Project(graph, library);
-            return destinations.Add(new(graph.Id, graph.Name, ExpeditionOrder.Explore,
+            destinations = destinations.Add(new(graph.Id, current.LinkedQuarries ? "Old Quarry (Split Block)" : graph.Name, ExpeditionOrder.Explore,
                 current.EstimateReturn(graph.Id, (long)current.Tick + 1), knowledge.CueIds.Prepend(graph.Approach.Id)
                     .Prepend(graph.Approach.To).Distinct().ToImmutableArray())
                 { DungeonKnowledge = knowledge, Briefings = BriefingOptions.For(current, graph.Id) });
         }
-        if (current.AuthoredQuarry is not { } site || !site.IsKnown(current)) return destinations;
+        if (current.AuthoredQuarry is not { } site || !current.KnowsDestination(site.Id)) return destinations;
         var tags = library.Where(e => e.Destination == site.Id).SelectMany(e => e.Reports)
             .SelectMany(r => r.Log).Select(o => o.BriefingTag).OfType<string>()
             .Prepend(site.Approach.Id).Prepend(site.Mouth.Id).Distinct().ToImmutableArray();
-        return destinations.Add(new(site.Id, site.Name, ExpeditionOrder.Explore,
+        return destinations.Add(new(site.Id, current.LinkedQuarries ? "Thuins Quarry" : site.Name, ExpeditionOrder.Explore,
             current.EstimateReturn(site.Id, (long)current.Tick + 1), tags)
             { SiteKnowledge = site.Knowledge(current), Briefings = BriefingOptions.For(current, site.Id) });
     }

@@ -153,10 +153,21 @@ public sealed record TownState(
     public LibraryEntry ReportedEntry(Expedition trip) => trip.Journal?.PublishedEntry(trip, this) ?? trip.Entry;
 
     [JsonIgnore]
-    public ImmutableArray<OpeningRumour> OpeningRumours => Dungeon?.Rumours ?? AuthoredQuarry?.Rumours ?? [];
+    public ImmutableArray<OpeningRumour> OpeningRumours => AuthoredQuarry?.Rumours ?? Dungeon?.Rumours ?? [];
 
-    public bool KnowsDestination(string destination) => destination == Expedition.Quarry ||
-        (FirstPlayable && destination == SmallSiteRuntime.Id) ||
+    [JsonIgnore]
+    public bool LinkedQuarries => AuthoredQuarry != null && Dungeon != null;
+
+    // A sighting in a travelling group's private log cannot teach the tavern a route.
+    public bool HasSplitBlockReport(int? beforeTick = null) =>
+        LinkedQuarries && Expeditions.Where(e => e.Entry.Destination == AuthoredQuarry!.Id)
+            .Select(ReportedEntry).SelectMany(e => e.Reports)
+            .Any(r => (beforeTick == null || r.ReturnTick < beforeTick) &&
+                r.Log.Any(o => o.Action == "ReadSplitBlockMarker" && o.Location == AuthoredQuarry!.Fork.Id &&
+                    o.Subject == Dungeon!.Approach.To));
+
+    public bool KnowsDestination(string destination) =>
+        (!LinkedQuarries && (destination == Expedition.Quarry || (FirstPlayable && destination == SmallSiteRuntime.Id))) ||
         (AuthoredQuarry is { } site && destination == site.Id && site.IsKnown(this)) ||
         (Dungeon is { } graph && destination == graph.Id && graph.IsKnown(this));
 

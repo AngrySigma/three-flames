@@ -114,8 +114,9 @@ internal partial class RegionalMapCanvas(RegionalMapArtwork artwork, RegionalMap
                 DrawCircle(point, 1.4f, Ink, true, antialiased: true);
             }
         }
-        foreach (var site in destinations)
+        foreach (var sites in destinations.GroupBy(d => d.WaypointId))
         {
+            var site = sites.FirstOrDefault(d => d.Id == selected?.DestinationId) ?? sites.First();
             if (!registration.Waypoints.TryGetValue(site.WaypointId, out var coordinates)) continue;
             var point = Project(coordinates);
             if (candidates.Contains(site.WaypointId)) DrawSymbol(point, Candidate, 6, diamond: true);

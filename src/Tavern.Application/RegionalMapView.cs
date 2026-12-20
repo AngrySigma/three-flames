@@ -34,18 +34,16 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
         ImmutableArray<LibraryEntry> library)
     {
         // The authored Thuins approach is one travel unit spanning these two map connections.
-        var quarry = destinations.FirstOrDefault(d => d.Id == ThuinsDestination &&
-            d.SiteKnowledge is { Mouth.Map: "sterzing-stage-a", Approach.Id: ThuinsApproach });
-        quarry ??= destinations.FirstOrDefault(d => d.Id == PointcrawlDestination &&
+        var quarries = destinations.Where(d => d.Id == ThuinsDestination &&
+            d.SiteKnowledge is { Mouth.Map: "sterzing-stage-a", Approach.Id: ThuinsApproach } ||
+            d.Id == PointcrawlDestination &&
             d.DungeonKnowledge is { Anchor: { Map: "sterzing-stage-a", X: 835, Y: 720, Width: 1769, Height: 1388 },
-                ApproachId: PointcrawlApproach });
-        if (quarry == null) return PublishRoadLeads(Opening, library);
-        string approachId = quarry.SiteKnowledge?.Approach.Id ?? quarry.DungeonKnowledge!.ApproachId;
-        string entranceId = quarry.SiteKnowledge?.Approach.To ?? quarry.DungeonKnowledge!.EntranceId;
+                ApproachId: PointcrawlApproach }).ToArray();
+        if (quarries.Length == 0) return PublishRoadLeads(Opening, library);
 
-        bool reached = library.Where(e => e.Destination == quarry.Id).SelectMany(e => e.Reports)
+        bool reached = quarries.Any(quarry => library.Where(e => e.Destination == quarry.Id).SelectMany(e => e.Reports)
             .SelectMany(r => r.Log).Any(o => o is { Action: "ReachedEntrance", Mapped: true } &&
-                o.Location == entranceId);
+                o.Location == (quarry.SiteKnowledge?.Approach.To ?? quarry.DungeonKnowledge!.EntranceId)));
         var knowledge = reached ? RegionalConnectionKnowledge.Witnessed : RegionalConnectionKnowledge.Rumoured;
         var known = Opening with
         {
@@ -55,8 +53,9 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
                 new(SterzingToThuinsFork, Sterzing, ThuinsFork, knowledge),
                 new(ThuinsForkToQuarry, ThuinsFork, ThuinsQuarry, knowledge)
             ],
-            Destinations = [new(quarry.Id, quarry.Name, ThuinsQuarry)],
-            Routes = [new(approachId, quarry.Id, [SterzingToThuinsFork, ThuinsForkToQuarry])]
+            Destinations = [.. quarries.Select(q => new RegionalDestinationView(q.Id, q.Name, ThuinsQuarry))],
+            Routes = [.. quarries.Select(q => new RegionalRouteView(q.SiteKnowledge?.Approach.Id ??
+                q.DungeonKnowledge!.ApproachId, q.Id, [SterzingToThuinsFork, ThuinsForkToQuarry]))]
         };
         return PublishRoadLeads(known, library);
     }

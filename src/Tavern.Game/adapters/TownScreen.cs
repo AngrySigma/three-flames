@@ -68,7 +68,7 @@ public partial class TownScreen : Control
             if (loadPath != null && (savePath != null || contentPath != null || seedChoice != null || roadProfile != null))
                 throw new ArgumentException("Use --load on its own to resume a town.");
             if (roadProfile != null && (contentPath != null || reviewCast))
-                throw new ArgumentException("Use --road-profile with the standard Thuins playtest start.");
+                throw new ArgumentException("Use --road-profile with the standard campaign start.");
             if (savePath != null && System.IO.File.Exists(savePath))
                 throw new ArgumentException("This save already exists. Use --load to resume it or choose a new --save path.");
 
@@ -78,11 +78,7 @@ public partial class TownScreen : Control
             else
             {
                 string content = ProjectSettings.GlobalizePath("res://../../content");
-                session = GameSession.NewWithContent(Path.Combine(content, "dungeons/thuins-old-quarry.json"),
-                    savePath, seed, wanderingPath: Path.Combine(content, "dungeons/thuins-old-quarry-wandering.json"),
-                    marketCataloguePath: Path.Combine(content, "equipment/vogelfrei.json"),
-                    roadEncountersPath: Path.Combine(content, "region/basin-road-encounters.json"),
-                    roadProfileOverride: roadProfile, generatedRecruitment: true);
+                session = GameSession.NewCampaign(content, savePath, seed, roadProfile);
             }
             view = session.GetView();
 

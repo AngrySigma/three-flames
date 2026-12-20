@@ -86,8 +86,8 @@ public sealed record AuthoredQuarry(int SchemaVersion, string Id, string Name, M
         id is not ("quarry-coin-hoard" or "quarry-magic-sword" or "small-site-coins" or "small-site-cup" or "small-site-book") &&
         !id.StartsWith("expedition-journal-", StringComparison.Ordinal);
 
-    public bool IsKnown(TownState town) => Rumours.Any(r => r.Grants.Contains(Mouth.Id) &&
-        town.RumourHistory.Any(h => h.Id == r.Id));
+    public bool IsKnown(TownState town) => town.LinkedQuarries ? town.AuthoredQuarry!.Id == Id :
+        Rumours.Any(r => r.Grants.Contains(Mouth.Id) && town.RumourHistory.Any(h => h.Id == r.Id));
 
     public QuarrySiteKnowledge Knowledge(TownState town)
     {

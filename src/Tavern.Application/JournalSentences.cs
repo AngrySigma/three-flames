@@ -11,6 +11,7 @@ internal static class JournalSentences
         ["RegainedMobility"] = ["[Name] could walk again.", "[Name] got back on their feet."],
         ["TravelHome"] = ["We took the road back to town.", "We followed the road home.", "The road took us back toward town."],
         ["ReachedFork"] = ["We came to a fork.", "At the fork, our way divided."],
+        ["ReadSplitBlockMarker"] = ["At the Cart Fork we found a little horse cut into the wall. Beneath it a hauler had scratched directions to the Old Quarry. Follow the upper cart track and look behind the split block for the stairs."],
         ["TurnedBackInDarkness"] = ["In the dark, we turned back.", "With no light, we turned back."],
         ["TurnedHome"] = ["We turned for home.", "We turned back toward the entrance."],
         ["ContinuedHome"] = ["We kept going toward the entrance.", "Still bound for the entrance, we went on."],

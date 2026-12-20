@@ -70,6 +70,8 @@ internal sealed class AuthoredQuarryDelve
         else TryLightTorch();
 
         if (!Move(site.Fork.Id)) return group;
+        if (light > 0 && town.Dungeon is { } dungeon && !town.HasSplitBlockReport())
+            Observe("ReadSplitBlockMarker", subject: dungeon.Approach.To);
         var knowledge = site.Knowledge(town);
         string branch = ChooseBranch(knowledge);
         bool stashVisit = branch == "Recess" && knowledge.ReportedExposedStash;

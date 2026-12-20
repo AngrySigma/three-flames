@@ -71,24 +71,16 @@ internal static class Program
         try
         {
             if (loadPath != null) game = GameSession.Load(loadPath);
-            else if (december)
-            {
-                string Pack(string name) => Path.Combine(AppContext.BaseDirectory, "DecemberPlaytest", name);
-                game = GameSession.NewWithContent(Pack("thuins-old-quarry.json"), savePath, seed ?? 4,
-                    wanderingPath: Pack("thuins-old-quarry-wandering.json"),
-                    marketCataloguePath: Pack("vogelfrei.json"), fundedMarket: fundedMarket,
-                    roadEncountersPath: Pack("basin-road-encounters.json"), roadProfileOverride: roadProfile,
-                    generatedRecruitment: true);
-            }
             else if (contentPath != null) game = GameSession.NewWithContent(contentPath, savePath, seed ?? 4);
-            else game = GameSession.New(savePath, seed ?? (playtest ? 107UL : 1555UL), firstPlayable: playtest);
+            else if (playtest) game = GameSession.New(savePath, seed ?? 107UL, firstPlayable: true);
+            else game = GameSession.NewCampaign(Path.Combine(AppContext.BaseDirectory, "content"),
+                savePath, seed ?? 4, roadProfile, fundedMarket);
         }
         catch (Exception ex) when (IsFileError(ex))
         {
             Console.Error.WriteLine(loadPath != null ? "Could not load this town. Check the file and save version."
-                : december ? "Could not start this town. Check the content, road profile and save path."
-                : contentPath != null ? "Could not start this town. Check the content file and save path."
-                : "Could not create the town save. Check the file path and permissions.");
+                : playtest ? "Could not create the town save. Check the file path and permissions."
+                : "Could not start this town. Check the content, road profile and save path.");
             return 1;
         }
 

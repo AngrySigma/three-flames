@@ -43,12 +43,13 @@ public sealed record DungeonKnowledgeView(MapAnchor Anchor, string EntranceId, s
         var catalogue = site.AllCues().ToDictionary(c => c.Id);
         var finds = witnesses.Where(w => w.Entry.Action is "DungeonPickupSeen" or "DungeonPickupTaken" or
                 "DungeonPickupPlaced" or "DungeonPickupSpent")
-            .Where(w => site.Pickups.Any(p => p.Id == w.Entry.Subject))
-            .GroupBy(w => w.Entry.Subject).Select(g =>
+            .Select(w => (Witness: w, Item: site.Pickups.FirstOrDefault(p => p.Id == w.Entry.Subject)
+                ?? site.ReportedFurnishingFind(w.Entry)))
+            .Where(pair => pair.Item != null)
+            .GroupBy(pair => pair.Item!.Id).Select(g =>
             {
-                var latest = g.Last();
-                var item = site.Pickups.First(p => p.Id == latest.Entry.Subject);
-                return new DungeonKnownPickup(item.Id, item.Name, latest.Entry.Location, item.Silver)
+                var (latest, pickup) = g.Last();
+                return new DungeonKnownPickup(pickup!.Id, pickup.Name, latest.Entry.Location, pickup.Silver)
                 {
                     Collected = latest.Entry.Action == "DungeonPickupTaken",
                     Spent = latest.Entry.Action == "DungeonPickupSpent",
