@@ -218,7 +218,30 @@ public sealed class DungeonFurnishingTests : IDisposable
         Assert.Equal(0, game.GetView().Library.SelectMany(e => e.Reports).Sum(r => r.TreasureSilver));
     }
 
-    private async Task<GameSession> Begin(string slot, ulong seed)
+    [Fact]
+    public async Task LastHeatBearingUnlocksTheAuthoredSiltSearchAndItsSingleDeposit()
+    {
+        var game = await Begin("baths", 75, includeSilt: true);
+        var checkpoint = await Outward(game, 2);
+        game = await FindCourse(checkpoint, 3, f => f.Special == 2, "furnishing-examine",
+            world => world.Objects.Single().Claim == 3);
+        var delve = game.GetDeveloperDungeonDelve(3)!;
+        Assert.Equal("ktt-horses-basin-silt", Assert.Single(delve.World.Objects).Id);
+        Assert.True(delve.Turns.Single(t => t.Action == "furnishing-examine").Number < delve.Turns.First(t => t.Action == "search").Number);
+        game = GameSession.Load(Save);
+        await PassTo(game, 6);
+        Assert.Contains("ktt-bath-silt-bearing", Knowledge(game).CueIds);
+        Assert.True(Assert.Single(Knowledge(game).Finds).Collected);
+        Assert.Equal(126, game.GetView().Library[0].Reports.Sum(r => r.TreasureSilver));
+
+        checkpoint = await Outward(game, 6);
+        game = await FindCourse(checkpoint, 7, f => f.Special == 2);
+        Assert.Equal(3, Assert.Single(game.GetDeveloperDungeonDelve(7)!.World.Objects).Claim);
+        await PassTo(game, 10);
+        Assert.Equal(126, game.GetView().Library.SelectMany(e => e.Reports).Sum(r => r.TreasureSilver));
+    }
+
+    private async Task<GameSession> Begin(string slot, ulong seed, bool includeSilt = false)
     {
         var fixture = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "pointcrawl-shallow.json"))
             .Replace("keep-them-at-table", Destination).Replace("ktt-approach", "ktt-quarry-approach"))!;
@@ -233,6 +256,15 @@ public sealed class DungeonFurnishingTests : IDisposable
             """);
         fixture["furnishing_slots"] = new JsonArray(JsonValue.Create(room));
         foreach (string field in new[] {"flags", "pickups", "triggers", "stages"}) fixture[field] = new JsonArray();
+        if (includeSilt)
+        {
+            var authored = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "content", "dungeons", "keep-them-at-table.json")))!;
+            fixture["flags"] = new JsonArray(JsonValue.Create("ktt-silt-exposed"));
+            fixture["pickups"] = new JsonArray(authored["pickups"]!.AsArray().Single(o => o!["id"]!.GetValue<string>() == "ktt-horses-basin-silt")!.DeepClone());
+            fixture["cues"] = new JsonArray(authored["cues"]!.AsArray().Where(o => o!["id"]!.GetValue<string>() is "ktt-bath-silt-bearing" or "ktt-silt-open-cue").Select(o => o!.DeepClone()).ToArray());
+            fixture["triggers"] = new JsonArray(authored["triggers"]!.AsArray().Single(o => o!["id"]!.GetValue<string>() == "ktt-sift-bath-silt")!.DeepClone());
+            fixture["stages"] = new JsonArray(authored["stages"]!.AsArray().Single(o => o!["id"]!.GetValue<string>() == "ktt-sift-bath-silt-stage")!.DeepClone());
+        }
         string pack = Path.Combine(directory.FullName, "pack.json");
         File.WriteAllText(pack, fixture.ToJsonString());
         return await HireForPack(pack, seed);
@@ -264,7 +296,8 @@ public sealed class DungeonFurnishingTests : IDisposable
         return JsonNode.Parse(File.ReadAllText(Save))!;
     }
 
-    private async Task<GameSession> FindCourse(JsonNode checkpoint, int departure, Func<DungeonFurnishing, bool> predicate, string? action = null)
+    private async Task<GameSession> FindCourse(JsonNode checkpoint, int departure, Func<DungeonFurnishing, bool> predicate,
+        string? action = null, Func<DungeonWorld, bool>? worldPredicate = null)
     {
         var trip = checkpoint["state"]!["expeditions"]!.AsArray().Last()!;
         for (ulong state = 0; state < 200; state++)
@@ -275,7 +308,7 @@ public sealed class DungeonFurnishingTests : IDisposable
             await PassTo(game, departure + 2);
             var delve = game.GetDeveloperDungeonDelve(departure)!;
             if (delve.World.Furnishings.Any(predicate) && delve.Turns.Any(t => t.Location == "ktt-test-passage") &&
-                (action == null || delve.Turns.Any(t => t.Action == action))) return game;
+                (action == null || delve.Turns.Any(t => t.Action == action)) && (worldPredicate == null || worldPredicate(delve.World))) return game;
         }
         throw new InvalidOperationException("No matching furnishing course.");
     }
