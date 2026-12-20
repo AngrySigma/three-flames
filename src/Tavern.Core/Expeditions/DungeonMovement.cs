@@ -106,7 +106,32 @@ internal sealed partial class DungeonDelve
 
     private DungeonEdge? FindRoute(string goal) => Route(goal, room, Math.Max(30, Pace), LightRemaining == 0).First;
 
-    private int LightBand(ImmutableArray<WeightedAction>.Builder choices, string? goal)
+    // Only consider forks we visited and openings we actually saw. A traversed
+    // corridor can lead to another objective, but is never an objective by itself.
+    private DungeonRoom? NextFork() => site.Rooms
+        .Where(r => r.Id != room && reportedRooms.Contains(r.Id) && site.Edges.Any(e =>
+            e.FromRoom(r.Id) != null && !traversed.Contains(e.Id) && witnessed.Contains(e.Cue.Id) &&
+            !traversedDirections.Contains(e.Id + ":" + r.Id) && Passable(e, r.Id)))
+        .Select(r => (Room: r, Cost: Route(r.Id, room, Pace, LightRemaining == 0).Turns))
+        .Where(r => r.Cost < 1000).OrderBy(r => r.Cost).Select(r => r.Room).FirstOrDefault();
+
+    private void RetraceTo(DungeonRoom fork)
+    {
+        Observe("DungeonReport", "branch-retrace", $"We turned back toward {fork.Name} to try another passage.");
+        // Pay normal movement costs. Reconsider at the fork or after an interruption,
+        // without redrawing the same Home decision in each corridor.
+        while (room != fork.Id && !goingHome && strandedPassage == null && Pace > 0 && turns.Count < 150 &&
+            FindRoute(fork.Id) is { } edge)
+        {
+            string from = room;
+            int pace = Pace;
+            int wounds = group.Members.Sum(m => m.Health.Wounds);
+            Move(edge);
+            if (room == from || Pace != pace || group.Members.Sum(m => m.Health.Wounds) != wounds) break;
+        }
+    }
+
+    private int LightBand(ImmutableArray<WeightedAction>.Builder choices, string? goal, DungeonRoom? fork)
     {
         lightForecast = null;
         if (room == site.Approach.To || choices.Count == 0) return 0;
@@ -130,7 +155,14 @@ internal sealed partial class DungeonDelve
         foreach (var choice in choices)
         {
             var edge = site.Edges.FirstOrDefault(e => e.Id == choice.Id);
-            if (goal != null && edge != null && edge == planned.First)
+            if (fork != null)
+            {
+                // A one-turn advance into an untried opening and one turn back
+                // beyond the mapped approach. No knowledge of the room beyond it.
+                int approach = Route(fork.Id, room, pace).Turns;
+                forecasts.Add(Forecast(choice.Id, approach + 2, fork.Id, null));
+            }
+            else if (goal != null && edge != null && edge == planned.First)
                 forecasts.Add(Forecast(choice.Id, Math.Max(1, planned.Turns), goal, null));
             else if (edge?.FromRoom(room) is not { } next)
                 forecasts.Add(Forecast(choice.Id, 1, room, null));

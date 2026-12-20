@@ -176,15 +176,18 @@ internal sealed partial class DungeonDelve
             }
 
             EnsureLight();
-            var choices = Choices();
+            var choices = Choices(out var fork);
             if (choices.IsEmpty) break;
             string selected = Decide("DungeonRoute", choices);
             if (selected == "home")
             {
+                if (fork != null)
+                    Observe("DungeonReport", "branch-home", "At the end of the passage we decided to head home.");
                 goingHome = true;
                 homeWasSelected = true;
                 consideredHomeStops.Add(room);
             }
+            else if (fork != null) RetraceTo(fork);
             else if (selected.StartsWith("journal:", StringComparison.Ordinal)) RecoverEvidenceJournal(selected[8..]);
             else if (selected.StartsWith("identify:", StringComparison.Ordinal)) IdentifyRelief(selected[9..]);
             else if (selected.StartsWith("take:", StringComparison.Ordinal)) Take(selected[5..], spendTurn: true);
@@ -233,7 +236,7 @@ internal sealed partial class DungeonDelve
                 WatchesLeft = restAtEntrance ? 1 : site.Approach.HomewardWatches, SurfaceExit = room };
     }
 
-    private ImmutableArray<WeightedAction> Choices()
+    private ImmutableArray<WeightedAction> Choices(out DungeonRoom? fork)
     {
         var choices = ImmutableArray.CreateBuilder<WeightedAction>();
         bool gold = Briefing?.Goal == ExpeditionGoal.GetTheGold;
@@ -291,7 +294,12 @@ internal sealed partial class DungeonDelve
         if (escaping)
             for (int i = 0; i < choices.Count; i++)
                 choices[i] = Discourage(choices[i], "Casualty", (int)choices[i].AdjustedWeight - 1);
-        int band = LightBand(choices, objective?.Room);
+        // An exhausted branch is a fresh goal decision. Keep Home in the draw even
+        // when there is no immediate reason to abandon exploration.
+        fork = choices.Count == 0 && room != site.Approach.To && trip.SearchTarget == null &&
+            Briefing?.Goal == ExpeditionGoal.Explore ? NextFork() : null;
+        if (fork != null) choices.Add(new("retrace:" + fork.Id, 3, []));
+        int band = LightBand(choices, objective?.Room, fork);
         bool crossedBand = band > priorLightBand;
         priorLightBand = band;
         if (lightForecast is { } forecast && band < 3)

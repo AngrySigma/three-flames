@@ -469,6 +469,61 @@ public sealed class DungeonPointcrawlTests : IDisposable
     }
 
     [Fact]
+    public async Task ExplorersCanRetraceToAKnownForkOrChooseHomeAtABlindEnd()
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        foreach (var field in new[] { "triggers", "stages", "pickups" }) fixture[field] = new JsonArray();
+        fixture["rooms"]!.AsArray().Add(JsonNode.Parse("""
+            {"id":"ktt-alcove","name":"Alcove","cue":{"id":"ktt-alcove-cue","text":"A blind alcove."},"wandering":"shallow"}
+            """));
+        fixture["edges"]!.AsArray().Add(JsonNode.Parse("""
+            {"id":"ktt-side","from":"ktt-dare-stair","to":"ktt-alcove","feet":120,
+             "cue":{"id":"ktt-side-cue","text":"A second tunnel opens beside the stair."}}
+            """));
+        string pack = Path.Combine(directory.FullName, "fork.json"), save = Path.Combine(directory.FullName, "fork-save.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        var game = GameSession.NewWithContent(pack, save, seed: 63);
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1);
+        await Commit(game, new StartExpeditionPreparation(2));
+        await Commit(game, Send(2, new([.. Roster], ["lantern"])) with { Briefing = new(ExpeditionGoal.Explore) });
+        await PassTo(game, 4);
+        var checkpoint = JsonNode.Parse(File.ReadAllText(save))!;
+        bool continued = false, returned = false;
+        for (ulong state = 0; state < 24 && !(continued && returned); state++)
+        {
+            checkpoint["state"]!["expeditions"]![0]!["random_state"] = state;
+            File.WriteAllText(save, checkpoint.ToJsonString());
+            game = GameSession.Load(save);
+            await PassTo(game, 6);
+            var routes = game.GetDeveloperDecisions(3).Where(d => d.Context == "DungeonRoute").ToArray();
+            var decision = routes[2];
+            Assert.Equal(0, decision.DungeonLight!.Band);
+            Assert.Equal(3, Assert.Single(decision.Selection.EligibleActions, a => a.Id == "retrace:ktt-dare-stair").AdjustedWeight);
+            Assert.Equal(2, Assert.Single(decision.Selection.EligibleActions, a => a.Id == "home").AdjustedWeight);
+            Assert.True(decision.Selection.IsValidReplay());
+            Assert.Equal("ktt-mouth", game.GetDeveloperDungeonDelve(3)!.EndRoom);
+            var log = game.GetView().Library[0].Reports.SelectMany(r => r.Log);
+            if (decision.Selection.Action == "home")
+            {
+                returned = true;
+                Assert.Equal(3, routes.Length);
+                Assert.Contains(log, o => o.Subject == "branch-home");
+            }
+            else
+            {
+                continued = true;
+                Assert.Contains(log, o => o.Subject == "branch-retrace");
+                Assert.Equal("ktt-dare-stair", routes[3].DungeonLight!.Room);
+                Assert.True(routes[3].ExplorationTurn > decision.ExplorationTurn);
+                Assert.NotEqual(routes[1].Selection.Action, routes[3].Selection.Action);
+                Assert.Equal("home", Assert.Single(routes[4].Selection.EligibleActions).Id);
+            }
+        }
+        Assert.True(continued && returned);
+    }
+
+    [Fact]
     public async Task HeavyFindsUseOtherCarriersAndLeaveExcessBehind()
     {
         var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
