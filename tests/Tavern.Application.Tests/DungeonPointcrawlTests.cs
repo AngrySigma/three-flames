@@ -471,14 +471,19 @@ public sealed class DungeonPointcrawlTests : IDisposable
     [Theory]
     [InlineData(1, 1, 0)]
     [InlineData(56, 56, 0)]
-    [InlineData(100, 74, 0)]
-    [InlineData(100, 75, 1)]
-    [InlineData(175, 350, 3)]
-    [InlineData(1400, 1400, 12)]
-    public async Task ExploreWeighsTheCombinedHaulPerCashShareWithoutPenalizingThePassage(
-        int coins, int valuable, int expectedHome)
+    [InlineData(450, 450, 0)]
+    [InlineData(450, 450, 0, ExpeditionCaution.Usual, ExpeditionGoal.GetTheGold)]
+    [InlineData(900, 912, 0)]
+    [InlineData(900, 913, 1)]
+    [InlineData(1800, 1825, 2)]
+    [InlineData(1800, 1824, 0, ExpeditionCaution.Bold)]
+    [InlineData(1800, 1825, 1, ExpeditionCaution.Bold)]
+    [InlineData(11000, 11000, 12)]
+    public async Task HaulUsesThePartyLevelCostOnceWithoutPenalizingThePassage(
+        int coins, int valuable, int expectedHome, ExpeditionCaution caution = ExpeditionCaution.Usual,
+        ExpeditionGoal goal = ExpeditionGoal.Explore)
     {
-        // Isolate the choice after pickup. Four full adventurer shares plus three tavern shares.
+        // Two Fighters, a Cleric and a Specialist need 7,250 XP together. A quarter is 1,812.5.
         var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
         fixture["pickups"] = JsonNode.Parse($$"""
             [{"id":"purse","name":"a purse","room":"ktt-dare-stair","silver":{{coins}}},
@@ -498,10 +503,11 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])) with { Briefing = new(ExpeditionGoal.Explore) });
+        await Commit(game, Send(2, new([.. Roster], ["lantern"])) with { Briefing = new(goal, Caution: caution) });
         await PassTo(game, 6);
-        var decision = game.GetDeveloperDecisions(3).First(d => d.Context == "DungeonRoute" &&
-            d.DungeonLight?.Room == "ktt-dare-stair").Selection;
+        var routes = game.GetDeveloperDecisions(3).Where(d => d.Context == "DungeonRoute")
+            .SkipWhile(d => d.DungeonLight?.Room != "ktt-dare-stair").ToArray();
+        var decision = routes.First().Selection;
         var actions = decision.EligibleActions;
         Assert.Equal(3, Assert.Single(actions, a => a.Id == "ktt-e02").AdjustedWeight);
         var home = actions.SingleOrDefault(a => a.Id == "home");
@@ -509,6 +515,8 @@ public sealed class DungeonPointcrawlTests : IDisposable
         if (expectedHome == 0) Assert.Equal("ktt-e02", decision.Action);
         else Assert.Equal("CarryingTreasure", Assert.Single(home!.Contributions).Source);
         Assert.True(decision.IsValidReplay());
+        Assert.DoesNotContain(routes.Skip(1).SelectMany(d => d.Selection.EligibleActions).SelectMany(a => a.Contributions),
+            c => c.Source == "CarryingTreasure");
     }
 
     [Fact]
@@ -518,7 +526,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         string save = Path.Combine(directory.FullName, "game.json");
         string copy = Path.Combine(directory.FullName, "copy.json");
         File.Copy(Fixture, pack);
-        var game = GameSession.NewWithContent(pack, save, seed: 269);
+        var game = GameSession.NewWithContent(pack, save, seed: 105);
         var draft = new PartyDraft([.. Roster], ["torch"]);
         Assert.False((await game.CommitAsync(Send(0, draft))).Committed);
         File.Delete(pack);
@@ -532,7 +540,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.Empty(Knowledge(game).Facts);
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, draft));
+        await Commit(game, CautiousGold(2, draft));
         await PassTo(game, 4);
         Assert.Null(game.GetDeveloperDungeonDelve(3));
         await game.SaveCopyAsync(copy);
@@ -594,7 +602,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
     [InlineData(120, 7, "ktt-dare-stair")]
     public async Task OneSearchMeetsThePaceAndRestBenchmarks(int pace, int reserveTurns, string rest)
     {
-        var game = GameSession.NewWithContent(Fixture, seed: 269);
+        var game = GameSession.NewWithContent(Fixture, seed: 105);
         var crew = pace == 60 ? Roster : ["scholar", "cleric", "archer", "specialist"];
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1, crew);
@@ -604,7 +612,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
                 { SupplyQuantities = pace == 60 ? [new("pole", 6)] : [] };
             await Commit(game, new StartExpeditionPreparation(tick));
             Assert.Equal(pace, game.PreviewParty(draft, Destination).Party!.FeetPerTurn);
-            await Commit(game, Send(tick, draft));
+            await Commit(game, tick == 2 ? CautiousGold(tick, draft) : Send(tick, draft));
             await PassTo(game, tick + 4);
         }
         var opening = game.GetDeveloperDungeonDelve(3)!;
@@ -736,7 +744,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await PassTo(game, 4);
         var checkpoint = JsonNode.Parse(File.ReadAllText(save))!;
         var trip = checkpoint["state"]!["expeditions"]![0]!;
-        trip["random_state"] = 51;
+        trip["random_state"] = 92;
         File.WriteAllText(save, checkpoint.ToJsonString());
         game = GameSession.Load(save);
         await PassTo(game, 6);
@@ -844,7 +852,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
     public async Task ExposingTheReserveInSevenTurnsMakesAFiveTurnCollectionPossible()
     {
         string save = Path.Combine(directory.FullName, "exposed-reserve.json");
-        var game = GameSession.NewWithContent(Fixture, save, seed: 3939);
+        var game = GameSession.NewWithContent(Fixture, save, seed: 2319);
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         var draft = new PartyDraft([.. Roster], ["lantern"]) { SupplyQuantities = [new("pole", 6)] };
@@ -852,7 +860,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         {
             game = GameSession.Load(save);
             await Commit(game, new StartExpeditionPreparation(tick));
-            await Commit(game, Send(tick, draft));
+            await Commit(game, CautiousGold(tick, draft));
             await PassTo(game, tick + 4);
             if (tick == 6)
             {
@@ -897,7 +905,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.DoesNotContain(Knowledge(game).Passages, p => p.Id == "ktt-e15");
 
         await Commit(game, new StartExpeditionPreparation(6));
-        await Commit(game, Send(6, new([.. Roster], ["lantern"])));
+        await Commit(game, CautiousGold(6, new([.. Roster], ["lantern"])));
         await PassTo(game, 10);
         var repeat = game.GetDeveloperDungeonDelve(7)!;
         var report = Assert.Single(game.GetView().Library[1].Reports);
@@ -1673,6 +1681,10 @@ public sealed class DungeonPointcrawlTests : IDisposable
 
     private static DungeonKnowledgeView Knowledge(GameSession game) =>
         game.GetView().Destinations.Single(d => d.Id == Destination).DungeonKnowledge!;
+
+    // Short, staged collection trips need a party willing to leave with a small find.
+    private static Dispatch CautiousGold(int tick, PartyDraft draft) => Send(tick, draft) with
+        { Briefing = new(ExpeditionGoal.GetTheGold, Caution: ExpeditionCaution.Cautious) };
 
     private static Dispatch Send(int tick, PartyDraft draft) => new(tick, draft, Destination, ExpeditionOrder.Explore)
         { Briefing = new(ExpeditionGoal.GetTheGold) };

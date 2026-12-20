@@ -83,6 +83,7 @@ internal sealed partial class DungeonDelve
     private bool homeWasSelected;
     private readonly HashSet<string> consideredHomeStops = new(StringComparer.Ordinal);
     private int priorLightBand;
+    private int highestHaulWeight;
     private int priorWoundsMissing;
     private int priorExhausted;
     private string? walking;
@@ -255,7 +256,7 @@ internal sealed partial class DungeonDelve
         bool visibleTreasure = pickups.Length > 0 || LocalFurnishing is { } furnishing && AvailableFurnishingFind(furnishing);
 
         bool openEnded = trip.SearchTarget == null && !maximum && !safe && Briefing?.Goal != ExpeditionGoal.RecoverKnownTarget;
-        int haulWeight = openEnded ? HaulWeight() : 0;
+        int haulWeight = openEnded ? NewHaulWeight() : 0;
         foreach (var item in pickups.Where(_ => light > 0))
         {
             var instruction = Briefing?.IndividualInstructions.FirstOrDefault(i => i.SubjectId == item.Id);
@@ -314,9 +315,9 @@ internal sealed partial class DungeonDelve
             if (crossedBand && band is 1 or 2) contributions.Add(new("ProjectedLightMargin", 4 * band));
             if (crossedBand && band == 3)
                 contributions.Add(new("LightForCurrentReturn", Math.Max(20, 4 * (int)choices.Sum(c => c.AdjustedWeight) - 2 - contributions.Sum(c => c.Weight))));
-            // A fit Explore party with a passage ahead needs a reason to turn back.
+            // A fit party with a passage ahead needs a reason to turn back.
             // Keep the ordinary exit option if all that remains is local work.
-            bool exploring = openEnded && !gold && hasPassage && contributions.Count == 0 &&
+            bool exploring = openEnded && hasPassage && contributions.Count == 0 &&
                 woundsMissing == 0 && exhausted == 0 && band == 0;
             int baseWeight = choices.Count == 0 ? 1 : exploring ? 0 : 2;
             if (haulWeight > 0) contributions.Add(new("CarryingTreasure", haulWeight));
@@ -326,14 +327,37 @@ internal sealed partial class DungeonDelve
         return choices.ToImmutable();
     }
 
-    private int HaulWeight()
+    private int NewHaulWeight()
     {
-        // Use the same cash pool and fractional shares as settlement, before rounding.
-        const int silverPerStep = 25;
-        long silver = group.Members.SelectMany(m => m.Loot).Where(i => i.Divisible).Sum(i => (long)i.SilverValue);
-        if (silver <= 0) return 0;
-        decimal shares = ExpeditionSettlement.TavernShares(trip) + group.Members.Sum(m => town.Negotiations[m.Id].Pay.Shares);
-        return (int)Math.Min(12m, silver / (silverPerStep * shares));
+        var loot = group.Members.SelectMany(m => m.Loot);
+        decimal shares = group.Members.Sum(m => town.Negotiations[m.Id].Pay.Shares);
+        if (Briefing?.Caution == ExpeditionCaution.Cautious)
+        {
+            long silver = loot.Where(i => i.Divisible).Sum(i => (long)i.SilverValue);
+            return (int)Math.Min(12m, silver / (25 * (shares + ExpeditionSettlement.TavernShares(trip))));
+        }
+
+        // As in settlement, mercenaries take fractional XP shares and the tavern takes none.
+        // Compare with a whole level's cost, independent of XP banked before departure.
+        long xp = loot.Sum(i => (long)i.TreasureXp);
+        if (xp <= 0 || shares <= 0) return 0;
+        decimal levelCost = 0, advancingShares = 0;
+        foreach (var member in group.Members)
+        {
+            var person = town.Progress(member.Id).Person;
+            var table = ClassTable.For(person.Class);
+            if (table.NextThreshold(person.Level) is not int next) continue;
+            decimal share = town.Negotiations[member.Id].Pay.Shares;
+            advancingShares += share;
+            levelCost += share * (next - (table.NextThreshold(person.Level - 1) ?? 0));
+        }
+        if (advancingShares == 0) return 0;
+        int stepsPerLevel = Briefing?.Caution == ExpeditionCaution.Bold ? 2 : 4;
+        int weight = (int)Math.Min(12m, xp * advancingShares * stepsPerLevel / (shares * levelCost));
+        // Rechecking the same haul at every junction compounds even small odds of leaving.
+        if (weight <= highestHaulWeight) return 0;
+        highestHaulWeight = weight;
+        return weight;
     }
 
     private static WeightedAction Discourage(WeightedAction choice, string source, int penalty)
