@@ -80,17 +80,8 @@ internal sealed partial class DungeonDelve
     private bool AvailableFurnishingFind(DungeonFurnishing furnishing) => furnishing.PocketExposed && furnishing.Claim == null &&
         furnishing.Find is { } find && tryRecover(find.Id, claim: false);
 
-    private Traveller? FurnishingCarrier(DungeonFurnishing furnishing, bool mustReachHome = false)
-    {
-        if (furnishing.Find is not { } find) return null;
-        var loot = new RecoveredLoot(find.Id, LootKind.Valuable, find.Silver);
-        var party = MovingGroup;
-        return group.Members.Where(m => m.Health.Mobile).FirstOrDefault(member =>
-        {
-            int pace = PaceOf(party with { Members = party.Members.Replace(member, member with { Loot = member.Loot.Add(loot) }) });
-            return pace > 0 && (!mustReachHome || Route(site.Approach.To, room, pace, added: true).Turns < 1000);
-        });
-    }
+    private Traveller? FurnishingCarrier(DungeonFurnishing furnishing, bool mustReachHome = false) =>
+        furnishing.Find is { } find ? PickupCarrier(find, mustReachHome) : null;
 
     private void PerformFurnishing(string choice)
     {

@@ -181,17 +181,42 @@ internal sealed partial class DungeonDelve
         }
     }
 
+    private static RecoveredLoot PickupLoot(DungeonPickup item) => new(item.Id, item.Kind switch
+    {
+        "coins" => LootKind.Coins,
+        "valuable" => LootKind.Valuable,
+        _ => LootKind.Equipment
+    }, item.Silver);
+
+    // Use the same best attainable group pace as the light forecast. Break ties in roster order.
+    private Traveller? PickupCarrier(DungeonPickup item, bool mustReachHome = false)
+    {
+        var loot = PickupLoot(item);
+        var party = MovingGroup;
+        Traveller? best = null;
+        int bestPace = 0;
+        foreach (var member in group.Members.Where(m => m.Health.Mobile))
+        {
+            var loaded = member with { Loot = member.Loot.Add(loot) };
+            int pace = PaceOf(party with { Members = party.Members.Replace(member, loaded) });
+            if (pace <= bestPace || (mustReachHome && Route(site.Approach.To, room, pace, added: true).Turns >= 1000))
+                continue;
+            best = member;
+            bestPace = pace;
+        }
+        return best;
+    }
+
     private void Take(string id, bool spendTurn)
     {
         if (!Available(id, room)) return;
         if (spendTurn) BeforeTurn();
         bool prop = town.DungeonProp(id) != null;
-        if (group.Members.FirstOrDefault(m => m.Health.Mobile) is not { } bearer ||
+        var item = site.Pickups.First(p => p.Id == id);
+        if (PickupCarrier(item, mustReachHome: goingHome) is not { } bearer ||
             !prop && !localClaims.Contains(id) && !tryRecover(id)) return;
         localClaims.Add(id);
-        var item = site.Pickups.First(p => p.Id == id);
-        var kind = item.Kind switch { "coins" => LootKind.Coins, "valuable" => LootKind.Valuable, _ => LootKind.Equipment };
-        var recovered = new RecoveredLoot(id, kind, item.Silver);
+        var recovered = PickupLoot(item);
         // The first returned prop becomes common property. Later recoveries
         // return that same property to gear custody without awarding it again.
         bool alreadyOwned = prop && town.Settlements().Any(s => s.CommonProperty.Any(i => i.Id == id));

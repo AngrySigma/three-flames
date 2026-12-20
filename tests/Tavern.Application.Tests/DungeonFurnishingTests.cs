@@ -22,9 +22,10 @@ public sealed class DungeonFurnishingTests : IDisposable
     {
         string pack = Path.Combine(AppContext.BaseDirectory, "content", "dungeons", "keep-them-at-table.json");
         var game = await HireForPack(pack, 9);
-        var checkpoint = await Outward(game, 2, maximum: true);
+        // The overflow grille into the laundry admits only parties carrying no loot.
+        var checkpoint = await Outward(game, 2, avoidLoads: true);
         var trip = checkpoint["state"]!["expeditions"]!.AsArray().Last()!;
-        trip["random_state"] = 772;
+        trip["random_state"] = 1160;
         File.WriteAllText(Save, checkpoint.ToJsonString());
         game = GameSession.Load(Save);
         await PassTo(game, 5);
@@ -287,11 +288,13 @@ public sealed class DungeonFurnishingTests : IDisposable
         return game;
     }
 
-    private async Task<JsonNode> Outward(GameSession game, int tick, bool maximum = false, bool lit = true)
+    private async Task<JsonNode> Outward(GameSession game, int tick, bool avoidLoads = false, bool lit = true)
     {
         await Commit(game, new StartExpeditionPreparation(tick));
-        await Commit(game, new Dispatch(tick, new PartyDraft([.. Roster], lit ? ["lantern"] : []) { SupplyQuantities = maximum ? [new("torch", 3)] : [] }, Destination, ExpeditionOrder.Explore)
-            { Briefing = new(ExpeditionGoal.GetTheGold, maximum ? GoalVariation.MaximumHaul : GoalVariation.Standard) });
+        await Commit(game, new Dispatch(tick, new PartyDraft([.. Roster], lit ? ["lantern"] : []) { SupplyQuantities = avoidLoads ? [new("torch", 3)] : [] }, Destination, ExpeditionOrder.Explore)
+            { Briefing = avoidLoads
+                ? new(ExpeditionGoal.Explore, GoalVariation.AvoidAddedLoads, ExpeditionCaution.Bold)
+                : new(ExpeditionGoal.GetTheGold) });
         await PassTo(game, tick + 2);
         return JsonNode.Parse(File.ReadAllText(Save))!;
     }

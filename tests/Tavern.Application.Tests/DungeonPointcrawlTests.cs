@@ -468,11 +468,51 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.True(darkFight.EnemyAttacks > 0);
     }
 
+    [Fact]
+    public async Task HeavyFindsUseOtherCarriersAndLeaveExcessBehind()
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        var pickups = new JsonArray();
+        var effects = new JsonArray();
+        for (int i = 0; i < 80; i++)
+        {
+            string id = $"parcel-{i}";
+            pickups.Add(new JsonObject { ["id"] = id, ["name"] = "a silver cup", ["kind"] = "valuable",
+                ["room"] = "ktt-dare-stair", ["silver"] = 10 });
+            effects.Add(new JsonObject { ["kind"] = "take", ["id"] = id });
+        }
+        fixture["pickups"] = pickups;
+        fixture["triggers"] = JsonNode.Parse("""
+            [{"id":"collect","activation":"entry","location":"ktt-dare-stair","stage":"gather",
+              "cue":{"id":"found","text":"Silver cups fill the shelves."}}]
+            """);
+        fixture["stages"] = JsonNode.Parse("""
+            [{"id":"gather","options":[{"id":"pack","weight":1,"turns":1,"result":{}}]}]
+            """);
+        fixture["stages"]![0]!["options"]![0]!["result"]!["effects"] = effects;
+        string pack = Path.Combine(directory.FullName, "cups.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        var game = GameSession.NewWithContent(pack, seed: 63);
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1);
+        await Commit(game, new StartExpeditionPreparation(2));
+        await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+        await PassTo(game, 6);
+        var delve = game.GetDeveloperDungeonDelve(3)!;
+        Assert.Equal("ktt-mouth", delve.EndRoom);
+        Assert.Contains(delve.World.Objects, o => o.Claim == null && o.Room == "ktt-dare-stair");
+        var report = Assert.Single(game.GetView().Library[0].Reports);
+        Assert.True(report.Returned.Count(m => !m.Loot.IsEmpty) > 1);
+        Assert.Equal(10 * delve.World.Objects.Count(o => o.Claim == 3), report.TreasureSilver);
+    }
+
     [Theory]
     [InlineData(1, 1, 0)]
     [InlineData(56, 56, 0)]
     [InlineData(450, 450, 0)]
     [InlineData(450, 450, 0, ExpeditionCaution.Usual, ExpeditionGoal.GetTheGold)]
+    [InlineData(604, 604, 0, ExpeditionCaution.Cautious)]
+    [InlineData(604, 605, 1, ExpeditionCaution.Cautious)]
     [InlineData(900, 912, 0)]
     [InlineData(900, 913, 1)]
     [InlineData(1800, 1825, 2)]

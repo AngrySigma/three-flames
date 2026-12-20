@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Tavern.Application;
 using Tavern.Core.Expeditions;
@@ -47,9 +48,22 @@ public sealed class LinkedCampaignTests : IDisposable
     }
 
     [Fact]
+    public void FreshCampaignHasTenThousandInFiniteQuarryParcels()
+    {
+        _ = Start();
+        var dungeon = JsonNode.Parse(File.ReadAllText(Save))!["state"]!["dungeon"]!;
+        Assert.Equal(Large, dungeon["id"]!.GetValue<string>());
+        var parcels = dungeon["pickups"]!.AsArray().Where(p => p!["silver"]!.GetValue<int>() > 0)
+            .ToDictionary(p => p!["id"]!.GetValue<string>(), p => p!["silver"]!.GetValue<int>());
+        Assert.Equal(54, parcels.Count);
+        Assert.Equal(10_000, parcels.Values.Sum());
+        Assert.All(parcels.Values, silver => Assert.InRange(silver, 1, 490));
+    }
+
+    [Fact]
     public async Task BathScoreboardLeadsToOneSearchableDepositInAnExistingRoom()
     {
-        var game = await Recruit(902);
+        var game = await Recruit(318);
         for (int visit = 0; visit < 4; visit++)
         {
             var view = game.GetView();
@@ -70,6 +84,12 @@ public sealed class LinkedCampaignTests : IDisposable
         var find = Assert.Single(reports, o => o.Action == "DungeonPickupTaken" && o.Subject == "ktt-horses-basin-silt");
         Assert.Equal("ktt-baths", find.Location);
         Assert.Equal(126, find.Value);
+
+        var visits = game.GetView().Library.Skip(1).Select(e => e.Reports.SelectMany(r => r.Returned)
+            .SelectMany(m => m.Loot).Where(i => i.SilverValue > 0).Select(i => i.Id).ToArray()).ToArray();
+        Assert.True(visits.Count(v => v.Length > 0) >= 2);
+        var recovered = visits.SelectMany(v => v).ToArray();
+        Assert.Equal(recovered.Length, recovered.Distinct().Count());
     }
 
     [Fact]

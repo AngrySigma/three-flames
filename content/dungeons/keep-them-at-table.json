@@ -428,7 +428,25 @@
     "ktt-tray-taken",
     "ktt-cup-a-taken",
     "ktt-cup-b-taken",
-    "ktt-cup-sound"
+    "ktt-cup-sound",
+    "ktt-stair-riser-opened",
+    "ktt-dog-collar-opened",
+    "ktt-numbered-cupboard-opened",
+    "ktt-dry-niche-opened",
+    "ktt-basin-hook-opened",
+    "ktt-pool-lime-opened",
+    "ktt-bench-flue-opened",
+    "ktt-drying-frame-opened",
+    "ktt-split-cask-opened",
+    "ktt-ledger-drawer-opened",
+    "ktt-strongbox-opened",
+    "ktt-fitters-tools-opened",
+    "ktt-spare-harness-opened",
+    "ktt-salt-bin-opened",
+    "ktt-guest-chair-opened",
+    "ktt-sing-verse-opened",
+    "ktt-crystal-cabinet-opened",
+    "ktt-staged-bout-opened"
   ],
   "visit_flags": [
     "ktt-cover",
@@ -519,6 +537,364 @@
       "silver": 0,
       "hidden": true,
       "kind": "equipment"
+    },
+    {
+      "id": "ktt-horses-gutter",
+      "name": "the little silver horses caught in the stair gutter",
+      "room": "ktt-dare-stair",
+      "silver": 216,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-chalk-stakes",
+      "name": "a twist of cloth full of tiny silver mares",
+      "room": "ktt-dare-stair",
+      "silver": 138,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-chalk-pennies",
+      "name": "a horn cup of old pennies",
+      "room": "ktt-dare-stair",
+      "silver": 142,
+      "kind": "coins",
+      "hidden": true
+    },
+    {
+      "id": "ktt-dog-bells",
+      "name": "a string of silver harness bells",
+      "room": "ktt-red-dog",
+      "silver": 148,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-dog-tags",
+      "name": "a handful of stamped bronze claim tags",
+      "room": "ktt-red-dog",
+      "silver": 160,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-guest-purse",
+      "name": "a guest’s purse still tied to a peg",
+      "room": "ktt-cloakroom",
+      "silver": 268,
+      "kind": "coins"
+    },
+    {
+      "id": "ktt-bronze-mirrors",
+      "name": "a pair of bronze mirrors in a leather sleeve",
+      "room": "ktt-cloakroom",
+      "silver": 320,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-cloakroom-fittings",
+      "name": "silver fittings from a ruined travelling case",
+      "room": "ktt-cloakroom",
+      "silver": 56,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-ivory-combs",
+      "name": "three ivory combs in a linen roll",
+      "room": "ktt-cloakroom",
+      "silver": 184,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-travellers-buckles",
+      "name": "a set of gilt belt buckles",
+      "room": "ktt-cloakroom",
+      "silver": 172,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-chest-money",
+      "name": "the coins under the painted chest’s false bottom",
+      "room": "ktt-cloakroom",
+      "silver": 200,
+      "kind": "coins",
+      "hidden": true
+    },
+    {
+      "id": "ktt-horses-score",
+      "name": "the row of silver foals along the scoring line",
+      "room": "ktt-baths",
+      "silver": 186,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-bath-bracelets",
+      "name": "two twisted bracelets on a bath peg",
+      "room": "ktt-baths",
+      "silver": 220,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-horses-basin-near",
+      "name": "the net of silver horses from the pool edge",
+      "room": "ktt-baths",
+      "silver": 70,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-pool-grey-team",
+      "name": "a team of grey silver horses",
+      "room": "ktt-baths",
+      "silver": 202,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-pool-wager",
+      "name": "a stack of worn silver wagers",
+      "room": "ktt-baths",
+      "silver": 156,
+      "kind": "coins",
+      "hidden": true
+    },
+    {
+      "id": "ktt-scent-box",
+      "name": "a pierced silver scent box",
+      "room": "ktt-baths",
+      "silver": 240,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-laundry-pins",
+      "name": "a shallow basket of silvered dress pins",
+      "room": "ktt-laundry",
+      "silver": 180,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-laundry-clasps",
+      "name": "a second basket of bronze mantle clasps",
+      "room": "ktt-laundry",
+      "silver": 134,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-laundry-edging",
+      "name": "a roll of embroidered silk edging",
+      "room": "ktt-laundry",
+      "silver": 136,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-laundry-brooches",
+      "name": "a bundle of brooches pinned to a child’s coat",
+      "room": "ktt-laundry",
+      "silver": 150,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-freight-scales",
+      "name": "a nested set of brass trade weights",
+      "room": "ktt-freight-platform",
+      "silver": 232,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-freight-toll",
+      "name": "the gatekeeper’s toll purse",
+      "room": "ktt-freight-platform",
+      "silver": 168,
+      "kind": "coins"
+    },
+    {
+      "id": "ktt-freight-cups",
+      "name": "six nested drinking cups",
+      "room": "ktt-freight-platform",
+      "silver": 240,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-freight-lamps",
+      "name": "a pair of cast bronze lamps",
+      "room": "ktt-freight-platform",
+      "silver": 260,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-counting-pouch",
+      "name": "a pay pouch under the tally tray",
+      "room": "ktt-counting-room",
+      "silver": 98,
+      "kind": "coins"
+    },
+    {
+      "id": "ktt-counting-stamps",
+      "name": "the pay clerk’s box of seal stamps",
+      "room": "ktt-counting-room",
+      "silver": 202,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-cutters-pay",
+      "name": "the stonecutters’ pay packet",
+      "room": "ktt-counting-room",
+      "silver": 278,
+      "kind": "coins",
+      "hidden": true
+    },
+    {
+      "id": "ktt-carters-pay",
+      "name": "the carters’ pay packet",
+      "room": "ktt-counting-room",
+      "silver": 186,
+      "kind": "coins",
+      "hidden": true
+    },
+    {
+      "id": "ktt-counting-rings",
+      "name": "a handful of gold signet rings",
+      "room": "ktt-counting-room",
+      "silver": 236,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-counting-fees",
+      "name": "the fees for the last three deliveries",
+      "room": "ktt-counting-room",
+      "silver": 200,
+      "kind": "coins",
+      "hidden": true
+    },
+    {
+      "id": "ktt-workshop-chain",
+      "name": "a coil of fine silver chain beside the stone post",
+      "room": "ktt-demo-ward",
+      "silver": 185,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-workshop-tools",
+      "name": "a set of chased bronze calipers",
+      "room": "ktt-demo-ward",
+      "silver": 224,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-workshop-inlays",
+      "name": "a box of silver eyes for unfinished figures",
+      "room": "ktt-demo-ward",
+      "silver": 200,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-porter-badge",
+      "name": "an enamelled badge on the resting bench",
+      "room": "ktt-carriers-arcade",
+      "silver": 182,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-harness-links",
+      "name": "a short length of gilt harness links",
+      "room": "ktt-carriers-arcade",
+      "silver": 148,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-harness-discs",
+      "name": "a set of bronze harness discs",
+      "room": "ktt-carriers-arcade",
+      "silver": 160,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-meal-plates",
+      "name": "two silver-rimmed plates at the kitchen end",
+      "room": "ktt-meal-ward",
+      "silver": 192,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-bell-pulls",
+      "name": "a plaited length of silver bell cord",
+      "room": "ktt-service-landing",
+      "silver": 132,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-sauce-boats",
+      "name": "a pair of dented sauce boats",
+      "room": "ktt-scullery",
+      "silver": 186,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-salt-cellar",
+      "name": "a silver salt cellar with a bent foot",
+      "room": "ktt-scullery",
+      "silver": 150,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-carving-knives",
+      "name": "a carving set with ivory handles",
+      "room": "ktt-carving-hatch",
+      "silver": 140,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-hall-strainer",
+      "name": "a silver strainer clogged with grape skins",
+      "room": "ktt-supper-hall",
+      "silver": 160,
+      "kind": "valuable"
+    },
+    {
+      "id": "ktt-hall-gifts",
+      "name": "Gaius’s silver guest gifts",
+      "room": "ktt-supper-hall",
+      "silver": 280,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-hall-pins",
+      "name": "Aelia’s jewelled song pins",
+      "room": "ktt-supper-hall",
+      "silver": 350,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-hall-crystal",
+      "name": "Paulla’s carved crystal figures",
+      "room": "ktt-supper-hall",
+      "silver": 420,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "ktt-hall-wager",
+      "name": "the stakes from Lucan’s fixed bout",
+      "room": "ktt-supper-hall",
+      "silver": 490,
+      "kind": "coins",
+      "hidden": true
     }
   ],
   "cues": [
@@ -583,6 +959,96 @@
     {
       "id": "ktt-marcella-order-cue",
       "text": "Keep them at table, Felix. See that they have whatever they ask for until I come back."
+    },
+    {
+      "id": "ktt-stair-riser-open-cue",
+      "text": "Under the tread we found a child’s hiding place, lined with apple leaves.",
+      "clears": "ktt-stair-riser-cue"
+    },
+    {
+      "id": "ktt-dog-collar-open-cue",
+      "text": "We drew the pegs and eased a strip of painted wood off the wall.",
+      "clears": "ktt-dog-collar-cue"
+    },
+    {
+      "id": "ktt-numbered-cupboard-open-cue",
+      "text": "The door of cupboard VII swung clear of its hinges.",
+      "clears": "ktt-numbered-cupboard-cue"
+    },
+    {
+      "id": "ktt-dry-niche-open-cue",
+      "text": "The long foot unscrewed. A false bottom dropped into our hands.",
+      "clears": "ktt-dry-niche-cue"
+    },
+    {
+      "id": "ktt-basin-hook-open-cue",
+      "text": "Our hook caught the net before it slipped down the drain.",
+      "clears": "ktt-basin-hook-cue"
+    },
+    {
+      "id": "ktt-pool-lime-open-cue",
+      "text": "The scale came away in sheets. Two separate wagers lay beneath it.",
+      "clears": "ktt-pool-lime-cue"
+    },
+    {
+      "id": "ktt-bench-flue-open-cue",
+      "text": "The ribbon led to a silver box black with soot.",
+      "clears": "ktt-bench-flue-cue"
+    },
+    {
+      "id": "ktt-drying-frame-open-cue",
+      "text": "We wound the cord round a spindle and brought the frame within reach.",
+      "clears": "ktt-drying-frame-cue"
+    },
+    {
+      "id": "ktt-split-cask-open-cue",
+      "text": "We pulled the last hoop loose. The cask held two consignments packed in straw.",
+      "clears": "ktt-split-cask-cue"
+    },
+    {
+      "id": "ktt-ledger-drawer-open-cue",
+      "text": "A drawer slid out towards the wall. The wages were still divided by trade.",
+      "clears": "ktt-ledger-drawer-cue"
+    },
+    {
+      "id": "ktt-strongbox-open-cue",
+      "text": "The hinge pins gave way. Two linen bags sat in the strongbox.",
+      "clears": "ktt-strongbox-cue"
+    },
+    {
+      "id": "ktt-fitters-tools-open-cue",
+      "text": "A tool roll and a little box hung from the loops.",
+      "clears": "ktt-fitters-tools-cue"
+    },
+    {
+      "id": "ktt-spare-harness-open-cue",
+      "text": "We unpicked the hard leather without disturbing the porter.",
+      "clears": "ktt-spare-harness-cue"
+    },
+    {
+      "id": "ktt-salt-bin-open-cue",
+      "text": "Below the salt someone had packed a spare cellar in wool.",
+      "clears": "ktt-salt-bin-cue"
+    },
+    {
+      "id": "ktt-guest-chair-open-cue",
+      "text": "We gathered the gifts while Gaius counted the loaves.",
+      "clears": "ktt-guest-chair-cue"
+    },
+    {
+      "id": "ktt-sing-verse-open-cue",
+      "text": "Aelia laughed at the last verse and offered us her pins.",
+      "clears": "ktt-sing-verse-cue"
+    },
+    {
+      "id": "ktt-crystal-cabinet-open-cue",
+      "text": "A catch beneath the fish released the cabinet door.",
+      "clears": "ktt-crystal-cabinet-cue"
+    },
+    {
+      "id": "ktt-staged-bout-open-cue",
+      "text": "We staged a fall for Lucan’s champion. He called the verdict and pushed the stakes across the table.",
+      "clears": "ktt-staged-bout-cue"
     }
   ],
   "triggers": [
@@ -857,6 +1323,349 @@
       "cue": {
         "id": "ktt-felix-order-cue",
         "text": "Felix attends beside the named seats."
+      }
+    },
+    {
+      "id": "ktt-stair-riser",
+      "location": "ktt-dare-stair",
+      "activation": "optional",
+      "stage": "ktt-stair-riser-stage",
+      "cue": {
+        "id": "ktt-stair-riser-cue",
+        "text": "The stone below the last chalk name rocks underfoot.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 2,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-stair-riser-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-dog-collar",
+      "location": "ktt-red-dog",
+      "activation": "optional",
+      "stage": "ktt-dog-collar-stage",
+      "cue": {
+        "id": "ktt-dog-collar-cue",
+        "text": "The dog’s painted collar runs across two iron pegs.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-dog-collar-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-numbered-cupboard",
+      "location": "ktt-cloakroom",
+      "activation": "optional",
+      "stage": "ktt-numbered-cupboard-stage",
+      "cue": {
+        "id": "ktt-numbered-cupboard-cue",
+        "text": "Cupboard VII has a brass catch. A matching token sticks out of the bedding.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-numbered-cupboard-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-dry-niche",
+      "location": "ktt-cloakroom",
+      "activation": "optional",
+      "stage": "ktt-dry-niche-stage",
+      "cue": {
+        "id": "ktt-dry-niche-cue",
+        "text": "A painted chest lies on its side in a dry niche. One foot is longer than the others.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-dry-niche-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-basin-hook",
+      "location": "ktt-baths",
+      "activation": "optional",
+      "stage": "ktt-basin-hook-stage",
+      "cue": {
+        "id": "ktt-basin-hook-cue",
+        "text": "A little net of horses glints below the coping, beyond the reach of a hand.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-basin-hook-opened"
+        ],
+        "item": "grappling-hook"
+      }
+    },
+    {
+      "id": "ktt-pool-lime",
+      "location": "ktt-baths",
+      "activation": "optional",
+      "stage": "ktt-pool-lime-stage",
+      "cue": {
+        "id": "ktt-pool-lime-cue",
+        "text": "An iron scraper lies beside a white crust studded with hooves.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-pool-lime-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-bench-flue",
+      "location": "ktt-baths",
+      "activation": "optional",
+      "stage": "ktt-bench-flue-stage",
+      "cue": {
+        "id": "ktt-bench-flue-cue",
+        "text": "Warm air stirs a ribbon in the hollow beneath the marble bench.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-bench-flue-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-drying-frame",
+      "location": "ktt-laundry",
+      "activation": "optional",
+      "stage": "ktt-drying-frame-stage",
+      "cue": {
+        "id": "ktt-drying-frame-cue",
+        "text": "A laden frame hangs just beyond the broken floor. Its cord is still taut.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-drying-frame-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-split-cask",
+      "location": "ktt-freight-platform",
+      "activation": "optional",
+      "stage": "ktt-split-cask-stage",
+      "cue": {
+        "id": "ktt-split-cask-cue",
+        "text": "The end of a little cask has split along the grain. Something rattles inside.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-split-cask-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-ledger-drawer",
+      "location": "ktt-counting-room",
+      "activation": "optional",
+      "stage": "ktt-ledger-drawer-stage",
+      "cue": {
+        "id": "ktt-ledger-drawer-cue",
+        "text": "The pay desk has two rows of handles and only one row of drawers.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-ledger-drawer-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-strongbox",
+      "location": "ktt-counting-room",
+      "activation": "optional",
+      "stage": "ktt-strongbox-stage",
+      "cue": {
+        "id": "ktt-strongbox-cue",
+        "text": "The strongbox is locked. Green powder falls from its hinge pins.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-strongbox-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-fitters-tools",
+      "location": "ktt-demo-ward",
+      "activation": "optional",
+      "stage": "ktt-fitters-tools-stage",
+      "cue": {
+        "id": "ktt-fitters-tools-cue",
+        "text": "Leather loops run beneath the fitter’s bench, well clear of the moving shoe.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-fitters-tools-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-spare-harness",
+      "location": "ktt-carriers-arcade",
+      "activation": "optional",
+      "stage": "ktt-spare-harness-stage",
+      "cue": {
+        "id": "ktt-spare-harness-cue",
+        "text": "A broken harness hangs from a nail outside the chalk line.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-spare-harness-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-salt-bin",
+      "location": "ktt-scullery",
+      "activation": "optional",
+      "stage": "ktt-salt-bin-stage",
+      "cue": {
+        "id": "ktt-salt-bin-cue",
+        "text": "The salt bin rings like metal when we tap its wooden bottom.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-salt-bin-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-guest-chair",
+      "location": "ktt-supper-hall",
+      "activation": "optional",
+      "stage": "ktt-guest-chair-stage",
+      "cue": {
+        "id": "ktt-guest-chair-cue",
+        "text": "Gaius watches the bread. Small parcels hang behind his chair.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-guest-chair-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-sing-verse",
+      "location": "ktt-supper-hall",
+      "activation": "optional",
+      "stage": "ktt-sing-verse-stage",
+      "cue": {
+        "id": "ktt-sing-verse-cue",
+        "text": "Aelia taps out a tune with a jewelled pin.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-sing-verse-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-crystal-cabinet",
+      "location": "ktt-supper-hall",
+      "activation": "optional",
+      "stage": "ktt-crystal-cabinet-stage",
+      "cue": {
+        "id": "ktt-crystal-cabinet-cue",
+        "text": "Paulla’s cabinet has a keyhole in the mouth of a carved fish.",
+        "kind": "treasure"
+      },
+      "purpose": "treasure",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-crystal-cabinet-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-staged-bout",
+      "location": "ktt-supper-hall",
+      "activation": "optional",
+      "stage": "ktt-staged-bout-stage",
+      "cue": {
+        "id": "ktt-staged-bout-cue",
+        "text": "Lucan sets down his purse and calls for a bout. He has already picked his winner.",
+        "kind": "treasure"
+      },
+      "purpose": "risk",
+      "weight": 3,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-staged-bout-opened"
+        ]
       }
     }
   ],
@@ -2042,6 +2851,655 @@
               {
                 "kind": "withdraw",
                 "id": "ktt-wandering-skeleton-withdraw"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-stair-riser-stage",
+      "options": [
+        {
+          "id": "search",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-stair-riser-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-stair-riser-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-chalk-stakes"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-chalk-pennies"
+              }
+            ]
+          },
+          "check": {
+            "kind": "search"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-stair-riser-failed",
+                "value": "The tread shifted a finger’s width and stuck fast."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-dog-collar-stage",
+      "options": [
+        {
+          "id": "lift-panel",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-dog-collar-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-dog-collar-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-dog-bells"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-dog-tags"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-numbered-cupboard-stage",
+      "options": [
+        {
+          "id": "match-token",
+          "weight": 5,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-numbered-cupboard-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-numbered-cupboard-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-cloakroom-fittings"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-ivory-combs"
+              }
+            ]
+          }
+        },
+        {
+          "id": "force-catch",
+          "weight": 2,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-numbered-cupboard-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-numbered-cupboard-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-cloakroom-fittings"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-ivory-combs"
+              }
+            ]
+          },
+          "check": {
+            "kind": "strength",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-numbered-cupboard-failed",
+                "value": "The catch held. The hinges groaned in the dark."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-dry-niche-stage",
+      "options": [
+        {
+          "id": "search",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-dry-niche-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-dry-niche-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-travellers-buckles"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-chest-money"
+              }
+            ]
+          },
+          "check": {
+            "kind": "search"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-dry-niche-failed",
+                "value": "The chest held only perished gloves and a smell of cloves."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-basin-hook-stage",
+      "options": [
+        {
+          "id": "hook-net",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-basin-hook-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-basin-hook-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-horses-basin-near"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-pool-lime-stage",
+      "options": [
+        {
+          "id": "scrape-lime",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-pool-lime-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-pool-lime-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-pool-grey-team"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-pool-wager"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-bench-flue-stage",
+      "options": [
+        {
+          "id": "search",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-bench-flue-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-bench-flue-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-scent-box"
+              }
+            ]
+          },
+          "check": {
+            "kind": "search"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-bench-flue-failed",
+                "value": "We came away with soot to the elbow."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-drying-frame-stage",
+      "options": [
+        {
+          "id": "wind-frame",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-split-cask-stage",
+      "options": [
+        {
+          "id": "loosen-hoop",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-split-cask-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-split-cask-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-freight-cups"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-freight-lamps"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-ledger-drawer-stage",
+      "options": [
+        {
+          "id": "search",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-ledger-drawer-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-ledger-drawer-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-cutters-pay"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-carters-pay"
+              }
+            ]
+          },
+          "check": {
+            "kind": "search"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-ledger-drawer-failed",
+                "value": "The desk scraped across the floor. No drawer opened."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-strongbox-stage",
+      "options": [
+        {
+          "id": "pry-hinges",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-strongbox-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-strongbox-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-rings"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-fees"
+              }
+            ]
+          },
+          "check": {
+            "kind": "strength",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-failed",
+                "value": "The lid flexed, but the hinge pins held."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-fitters-tools-stage",
+      "options": [
+        {
+          "id": "unfasten-roll",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-fitters-tools-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-fitters-tools-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-workshop-tools"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-workshop-inlays"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-spare-harness-stage",
+      "options": [
+        {
+          "id": "unpick-harness",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-spare-harness-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-spare-harness-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-harness-links"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-harness-discs"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-salt-bin-stage",
+      "options": [
+        {
+          "id": "empty-bin",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-salt-bin-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-salt-bin-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-salt-cellar"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-guest-chair-stage",
+      "options": [
+        {
+          "id": "clear-gifts",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-guest-chair-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-guest-chair-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-hall-gifts"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-sing-verse-stage",
+      "options": [
+        {
+          "id": "sing",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-sing-verse-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-sing-verse-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-hall-pins"
+              }
+            ]
+          },
+          "check": {
+            "kind": "leadership",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-sing-verse-failed",
+                "value": "Aelia stopped tapping. We let the song die."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-crystal-cabinet-stage",
+      "options": [
+        {
+          "id": "search",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-crystal-cabinet-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-crystal-cabinet-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-hall-crystal"
+              }
+            ]
+          },
+          "check": {
+            "kind": "search"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-crystal-cabinet-failed",
+                "value": "We tried the scales and the fins. The cabinet stayed shut."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-staged-bout-stage",
+      "options": [
+        {
+          "id": "stage-fall",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-staged-bout-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-staged-bout-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-hall-wager"
+              }
+            ]
+          },
+          "check": {
+            "kind": "leadership",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-staged-bout-failed",
+                "value": "Lucan spotted the feint and snatched his purse back."
               }
             ]
           }

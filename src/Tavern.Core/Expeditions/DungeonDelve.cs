@@ -252,7 +252,7 @@ internal sealed partial class DungeonDelve
         var target = objective == null ? null : FindRoute(objective.Room);
         var rescueRoute = RescueRoute();
         var options = site.Triggers.Where(t => t.Location == room && t.Activation == "optional" && CanTrigger(t)).ToArray();
-        var pickups = site.Pickups.Where(p => Available(p.Id, room)).ToArray();
+        var pickups = site.Pickups.Where(p => Available(p.Id, room) && PickupCarrier(p) != null).ToArray();
         bool visibleTreasure = pickups.Length > 0 || LocalFurnishing is { } furnishing && AvailableFurnishingFind(furnishing);
 
         bool openEnded = trip.SearchTarget == null && !maximum && !safe && Briefing?.Goal != ExpeditionGoal.RecoverKnownTarget;
@@ -311,7 +311,11 @@ internal sealed partial class DungeonDelve
             if (newWounds) contributions.Add(new("Wounds", Math.Min(8, woundsMissing)));
             if (newExhaustion) contributions.Add(new("Exhaustion", 3 * exhausted));
             if (conditionalReturn) contributions.Add(new("ConditionalReturn", 24));
-            if (safe || Briefing?.Caution == ExpeditionCaution.Cautious) contributions.Add(new("SafeReturn", 2));
+            // Cautious explorers respond to danger instead of rolling to leave after every small find.
+            bool safeToExplore = openEnded && Briefing?.Goal == ExpeditionGoal.Explore &&
+                woundsMissing == 0 && exhausted == 0 && band == 0 && !escaping && !conditionalReturn;
+            if (safe || (Briefing?.Caution == ExpeditionCaution.Cautious && !safeToExplore))
+                contributions.Add(new("SafeReturn", 2));
             if (crossedBand && band is 1 or 2) contributions.Add(new("ProjectedLightMargin", 4 * band));
             if (crossedBand && band == 3)
                 contributions.Add(new("LightForCurrentReturn", Math.Max(20, 4 * (int)choices.Sum(c => c.AdjustedWeight) - 2 - contributions.Sum(c => c.Weight))));
@@ -331,7 +335,7 @@ internal sealed partial class DungeonDelve
     {
         var loot = group.Members.SelectMany(m => m.Loot);
         decimal shares = group.Members.Sum(m => town.Negotiations[m.Id].Pay.Shares);
-        if (Briefing?.Caution == ExpeditionCaution.Cautious)
+        if (Briefing?.Caution == ExpeditionCaution.Cautious && Briefing.Goal != ExpeditionGoal.Explore)
         {
             long silver = loot.Where(i => i.Divisible).Sum(i => (long)i.SilverValue);
             return (int)Math.Min(12m, silver / (25 * (shares + ExpeditionSettlement.TavernShares(trip))));
@@ -352,7 +356,12 @@ internal sealed partial class DungeonDelve
             levelCost += share * (next - (table.NextThreshold(person.Level - 1) ?? 0));
         }
         if (advancingShares == 0) return 0;
-        int stepsPerLevel = Briefing?.Caution == ExpeditionCaution.Bold ? 2 : 4;
+        int stepsPerLevel = Briefing?.Caution switch
+        {
+            ExpeditionCaution.Cautious => 6,
+            ExpeditionCaution.Bold => 2,
+            _ => 4
+        };
         int weight = (int)Math.Min(12m, xp * advancingShares * stepsPerLevel / (shares * levelCost));
         // Rechecking the same haul at every junction compounds even small odds of leaving.
         if (weight <= highestHaulWeight) return 0;
@@ -374,12 +383,7 @@ internal sealed partial class DungeonDelve
         var choices = ImmutableArray.CreateBuilder<WeightedAction>();
         foreach (var item in site.Pickups.Where(p => p.Kind is "coins" or "valuable" && Available(p.Id, room)))
         {
-            var bearer = group.Members.FirstOrDefault(m => m.Health.Mobile);
-            if (bearer == null) break;
-            var projected = bearer with { Loot = bearer.Loot.Add(new(item.Id, LootKind.Valuable, item.Silver)) };
-            var party = MovingGroup;
-            int pace = PaceOf(party with { Members = party.Members.Replace(bearer, projected) });
-            if (pace == 0 || Route(site.Approach.To, room, pace, added: true).Turns >= 1000) continue;
+            if (PickupCarrier(item, mustReachHome: true) == null) continue;
             var choice = new WeightedAction("take:" + item.Id, 1, []);
             choices.Add(choice);
         }
