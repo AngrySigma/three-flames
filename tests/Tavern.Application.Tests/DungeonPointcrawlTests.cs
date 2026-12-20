@@ -468,6 +468,49 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.True(darkFight.EnemyAttacks > 0);
     }
 
+    [Theory]
+    [InlineData(1, 1, 0)]
+    [InlineData(56, 56, 0)]
+    [InlineData(100, 74, 0)]
+    [InlineData(100, 75, 1)]
+    [InlineData(175, 350, 3)]
+    [InlineData(1400, 1400, 12)]
+    public async Task ExploreWeighsTheCombinedHaulPerCashShareWithoutPenalizingThePassage(
+        int coins, int valuable, int expectedHome)
+    {
+        // Isolate the choice after pickup. Four full adventurer shares plus three tavern shares.
+        var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        fixture["pickups"] = JsonNode.Parse($$"""
+            [{"id":"purse","name":"a purse","room":"ktt-dare-stair","silver":{{coins}}},
+             {"id":"brooch","name":"a brooch","room":"ktt-dare-stair","kind":"valuable","silver":{{valuable}}}]
+            """);
+        fixture["triggers"] = JsonNode.Parse("""
+            [{"id":"collect","activation":"entry","location":"ktt-dare-stair","stage":"gather",
+              "cue":{"id":"found","text":"A purse and a brooch lie here."}}]
+            """);
+        fixture["stages"] = JsonNode.Parse("""
+            [{"id":"gather","options":[{"id":"pack","weight":1,"turns":1,"result":{"effects":[
+              {"kind":"take","id":"purse"},{"kind":"take","id":"brooch"}]}}]}]
+            """);
+        string pack = Path.Combine(directory.FullName, "haul.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        var game = GameSession.NewWithContent(pack, seed: 63);
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1);
+        await Commit(game, new StartExpeditionPreparation(2));
+        await Commit(game, Send(2, new([.. Roster], ["lantern"])) with { Briefing = new(ExpeditionGoal.Explore) });
+        await PassTo(game, 6);
+        var decision = game.GetDeveloperDecisions(3).First(d => d.Context == "DungeonRoute" &&
+            d.DungeonLight?.Room == "ktt-dare-stair").Selection;
+        var actions = decision.EligibleActions;
+        Assert.Equal(3, Assert.Single(actions, a => a.Id == "ktt-e02").AdjustedWeight);
+        var home = actions.SingleOrDefault(a => a.Id == "home");
+        Assert.Equal(expectedHome, home?.AdjustedWeight ?? 0);
+        if (expectedHome == 0) Assert.Equal("ktt-e02", decision.Action);
+        else Assert.Equal("CarryingTreasure", Assert.Single(home!.Contributions).Source);
+        Assert.True(decision.IsValidReplay());
+    }
+
     [Fact]
     public async Task DispatchPublishesOnlyReturnedDiscoveriesAndNeverPaysForTheParcelTwice()
     {
@@ -475,7 +518,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         string save = Path.Combine(directory.FullName, "game.json");
         string copy = Path.Combine(directory.FullName, "copy.json");
         File.Copy(Fixture, pack);
-        var game = GameSession.NewWithContent(pack, save, seed: 63);
+        var game = GameSession.NewWithContent(pack, save, seed: 269);
         var draft = new PartyDraft([.. Roster], ["torch"]);
         Assert.False((await game.CommitAsync(Send(0, draft))).Committed);
         File.Delete(pack);
@@ -551,7 +594,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
     [InlineData(120, 7, "ktt-dare-stair")]
     public async Task OneSearchMeetsThePaceAndRestBenchmarks(int pace, int reserveTurns, string rest)
     {
-        var game = GameSession.NewWithContent(Fixture, seed: 63);
+        var game = GameSession.NewWithContent(Fixture, seed: 269);
         var crew = pace == 60 ? Roster : ["scholar", "cleric", "archer", "specialist"];
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1, crew);
@@ -583,7 +626,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
     [Fact]
     public async Task UnknownForkOffersItsVisibleDirectionsAndPublishesOnlyTheSurveyedBranch()
     {
-        var game = GameSession.NewWithContent(FixturePath("fork"), seed: 4);
+        var game = GameSession.NewWithContent(FixturePath("fork"), seed: 32);
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
@@ -801,7 +844,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
     public async Task ExposingTheReserveInSevenTurnsMakesAFiveTurnCollectionPossible()
     {
         string save = Path.Combine(directory.FullName, "exposed-reserve.json");
-        var game = GameSession.NewWithContent(Fixture, save, seed: 2017);
+        var game = GameSession.NewWithContent(Fixture, save, seed: 3939);
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         var draft = new PartyDraft([.. Roster], ["lantern"]) { SupplyQuantities = [new("pole", 6)] };

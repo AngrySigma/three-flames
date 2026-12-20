@@ -235,7 +235,6 @@ internal sealed partial class DungeonDelve
     private ImmutableArray<WeightedAction> Choices()
     {
         var choices = ImmutableArray.CreateBuilder<WeightedAction>();
-        bool carrying = group.Members.Any(m => m.Loot.Any(i => i.Kind is LootKind.Coins or LootKind.Valuable));
         bool gold = Briefing?.Goal == ExpeditionGoal.GetTheGold;
         bool maximum = Briefing?.Variation == GoalVariation.MaximumHaul;
         bool safe = trip.Entry.Order == ExpeditionOrder.BringEveryoneBack || Briefing?.Variation == GoalVariation.ReturnSafely;
@@ -255,7 +254,8 @@ internal sealed partial class DungeonDelve
         var pickups = site.Pickups.Where(p => Available(p.Id, room)).ToArray();
         bool visibleTreasure = pickups.Length > 0 || LocalFurnishing is { } furnishing && AvailableFurnishingFind(furnishing);
 
-        bool wantHaul = carrying && !maximum && (gold || !safe) && trip.SearchTarget == null;
+        bool openEnded = trip.SearchTarget == null && !maximum && !safe && Briefing?.Goal != ExpeditionGoal.RecoverKnownTarget;
+        int haulWeight = openEnded ? HaulWeight() : 0;
         foreach (var item in pickups.Where(_ => light > 0))
         {
             var instruction = Briefing?.IndividualInstructions.FirstOrDefault(i => i.SubjectId == item.Id);
@@ -270,6 +270,7 @@ internal sealed partial class DungeonDelve
         foreach (var option in options)
             choices.Add(new("action:" + option.Id, option.Weight, Preference(option.Purpose)));
         choices.AddRange(FurnishingChoices());
+        int localChoices = choices.Count;
         foreach (var edge in site.Edges)
         {
             if (edge.FromRoom(room) == null || !CanApproach(edge) ||
@@ -285,11 +286,10 @@ internal sealed partial class DungeonDelve
             if (visibleTreasure && gold) choice = Discourage(choice, "VisibleTreasure", (int)choice.AdjustedWeight - 1);
             choices.Add(choice);
         }
-        for (int i = 0; i < choices.Count; i++)
-        {
-            if (wantHaul) choices[i] = Discourage(choices[i], "CarryingTreasure", (int)choices[i].AdjustedWeight - 1);
-            if (escaping) choices[i] = Discourage(choices[i], "Casualty", (int)choices[i].AdjustedWeight - 1);
-        }
+        bool hasPassage = choices.Count > localChoices;
+        if (escaping)
+            for (int i = 0; i < choices.Count; i++)
+                choices[i] = Discourage(choices[i], "Casualty", (int)choices[i].AdjustedWeight - 1);
         int band = LightBand(choices, objective?.Room);
         bool crossedBand = band > priorLightBand;
         priorLightBand = band;
@@ -303,10 +303,9 @@ internal sealed partial class DungeonDelve
                 choices[i] = Discourage(choices[i], "OnwardLightMargin", penalty);
             }
         }
-        if (choices.Count == 0 || room != site.Approach.To || carrying)
+        if (choices.Count == 0 || room != site.Approach.To || haulWeight > 0)
         {
             var contributions = ImmutableArray.CreateBuilder<ActionContribution>();
-            if (wantHaul) contributions.Add(new("CarryingTreasure", 12));
             if (escaping) contributions.Add(new("Casualty", 24));
             if (newWounds) contributions.Add(new("Wounds", Math.Min(8, woundsMissing)));
             if (newExhaustion) contributions.Add(new("Exhaustion", 3 * exhausted));
@@ -315,9 +314,26 @@ internal sealed partial class DungeonDelve
             if (crossedBand && band is 1 or 2) contributions.Add(new("ProjectedLightMargin", 4 * band));
             if (crossedBand && band == 3)
                 contributions.Add(new("LightForCurrentReturn", Math.Max(20, 4 * (int)choices.Sum(c => c.AdjustedWeight) - 2 - contributions.Sum(c => c.Weight))));
-            choices.Add(new("home", choices.Count == 0 ? 1 : 2, contributions.ToImmutable()));
+            // A fit Explore party with a passage ahead needs a reason to turn back.
+            // Keep the ordinary exit option if all that remains is local work.
+            bool exploring = openEnded && !gold && hasPassage && contributions.Count == 0 &&
+                woundsMissing == 0 && exhausted == 0 && band == 0;
+            int baseWeight = choices.Count == 0 ? 1 : exploring ? 0 : 2;
+            if (haulWeight > 0) contributions.Add(new("CarryingTreasure", haulWeight));
+            if (baseWeight > 0 || contributions.Count > 0)
+                choices.Add(new("home", baseWeight, contributions.ToImmutable()));
         }
         return choices.ToImmutable();
+    }
+
+    private int HaulWeight()
+    {
+        // Use the same cash pool and fractional shares as settlement, before rounding.
+        const int silverPerStep = 25;
+        long silver = group.Members.SelectMany(m => m.Loot).Where(i => i.Divisible).Sum(i => (long)i.SilverValue);
+        if (silver <= 0) return 0;
+        decimal shares = ExpeditionSettlement.TavernShares(trip) + group.Members.Sum(m => town.Negotiations[m.Id].Pay.Shares);
+        return (int)Math.Min(12m, silver / (silverPerStep * shares));
     }
 
     private static WeightedAction Discourage(WeightedAction choice, string source, int penalty)
