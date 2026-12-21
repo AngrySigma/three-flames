@@ -58,6 +58,7 @@ public partial class TownScreen
         "market" => (MerchantAppearance == MerchantPortraitState.Rich ? "merchant_rich" : "merchant", "Merchant"),
         "doctor" => ("doctor", "Physician"),
         "smithy" => ("smith", "Smith"),
+        "armory" => ("armorer", "Armorer"),
         "rathaus" => ("governor", "Governor"),
         "builders-yard" => ("builder", "Builder"),
         "book-dealer" => ("librarian", "Book dealer"),
