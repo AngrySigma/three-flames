@@ -101,14 +101,7 @@ public partial class TownScreen
     private void DrawCityVisit(VBoxContainer menu, CitySite site)
     {
         Full(center, SceneBackdrop(site.Id));
-        if (site.Id == "smithy" && dialogue == null)
-        {
-            const float scale = 0.75f;
-            center.ClipContents = false;
-            var smith = PlaceSprite(center, "smith", "Smith", 1f - 0.89f * scale, 1f - 0.90f * scale, 1f, 1f,
-                alignRight: true);
-            smith.ZIndex = CharacterPortraitLayer;
-        }
+        DrawTownContactPortrait(site.Id);
         Plaque(center, site.Name);
         Heading(menu, site.Name, WithWatchCost("Visit in progress", site));
         if (site.Id == Rathaus.SiteId)
@@ -257,7 +250,11 @@ public partial class TownScreen
                 readingMemorialAccount = false;
             }), examinedMemorial == entry);
 
-        if (examinedMemorial is not { } selected) return;
+        if (examinedMemorial is not { } selected)
+        {
+            DrawTownContactPortrait("graveyard");
+            return;
+        }
         var departure = view.Library.First(entry => entry.DepartureTick == selected.Report.DepartureTick);
         if (readingMemorialAccount) DrawReport(departure, selected.Report.ReportIndex);
         else DrawCharacter(selected.Person, departure: departure, memorial: selected);
@@ -429,6 +426,7 @@ public partial class TownScreen
     private VBoxContainer Sheet(string title, string? subtitle = null, bool close = true, Control? icon = null)
     {
         Clear(center);
+        center.ClipContents = true;
         Surface(center, Paper, false);
         var sheet = Flow(center, 31);
         if (close) ButtonFor(sheet, "‹  Close", () => Change(CloseSheet), paper: true);

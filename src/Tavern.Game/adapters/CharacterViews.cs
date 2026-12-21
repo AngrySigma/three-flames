@@ -208,7 +208,7 @@ public partial class TownScreen
                 paper: true, emphasized: true);
             accountButton.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
-        else if (hire?.Status == Whereabouts.InTown && reviewCast && Cast.TryGetValue(person.Id, out var persona))
+        else if (hire?.Status == Whereabouts.InTown && FixturePersona(person) is { } persona)
         {
             var talk = ButtonFor(actions, $"Talk to {persona.Name.Split(' ')[0]}", () => OpenDialogue(persona),
                 paper: true, emphasized: true);

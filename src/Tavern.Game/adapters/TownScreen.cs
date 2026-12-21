@@ -339,5 +339,5 @@ public partial class TownScreen : Control
         view.Roster.FirstOrDefault(hire => hire.Person.Id == id) is { } hire ? DisplayName(hire.Person) : Words(id);
 
     private string DisplayName(Adventurer person) =>
-        reviewCast && Cast.TryGetValue(person.Id, out var persona) ? persona.Name : person.Name;
+        FixturePersona(person)?.Name ?? person.Name;
 }

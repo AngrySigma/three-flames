@@ -5,6 +5,8 @@ using Tavern.Core.Town;
 
 namespace Tavern.Game;
 
+internal enum MerchantPortraitState { Default, Rich }
+
 public partial class TownScreen
 {
     private sealed record SiteArt(string Description, Vector2 Anchor, string? Service = null);
@@ -49,9 +51,36 @@ public partial class TownScreen
         new("Smith", "I’ll be here.")
     ]);
 
+    internal MerchantPortraitState MerchantAppearance { get; set; } = MerchantPortraitState.Default;
+
+    private (string Art, string Name)? TownContactPortrait(string siteId) => siteId switch
+    {
+        "market" => (MerchantAppearance == MerchantPortraitState.Rich ? "merchant_rich" : "merchant", "Merchant"),
+        "doctor" => ("doctor", "Physician"),
+        "smithy" => ("smith", "Smith"),
+        "rathaus" => ("governor", "Governor"),
+        "builders-yard" => ("builder", "Builder"),
+        "book-dealer" => ("librarian", "Book dealer"),
+        "graveyard" => ("gravedigger", "Gravedigger"),
+        _ => null
+    };
+
+    private void DrawTownContactPortrait(string siteId)
+    {
+        if (dialogue != null || TownContactPortrait(siteId) is not { } contact) return;
+        const float scale = 0.75f;
+        center.ClipContents = false;
+        var sprite = PlaceSprite(center, contact.Art, contact.Name, 1f - 0.89f * scale, 1f - 0.90f * scale, 1f, 1f,
+            alignRight: true);
+        sprite.ZIndex = CharacterPortraitLayer;
+    }
+
+    private Dialogue? FixturePersona(Adventurer person) =>
+        reviewCast && person.AuthoredPersona && person.PortraitIndex == null ? Cast.GetValueOrDefault(person.Id) : null;
+
     private string? PortraitFor(Adventurer person, bool forExpedition = false)
     {
-        if (reviewCast && Cast.TryGetValue(person.Id, out var persona))
+        if (FixturePersona(person) is { } persona)
             return (forExpedition ? persona.ExpeditionPortrait : null) ?? persona.Portrait;
 
         string? artClass = person.Kind switch

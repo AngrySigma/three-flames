@@ -285,6 +285,18 @@ public partial class TownScreen
         return ResourceLoader.Exists($"res://art/town/{art}.webp") ? Picture(art) : null;
     }
 
+    private ShaderMaterial? librarianMatte;
+    private ShaderMaterial LibrarianMatte => librarianMatte ??= new ShaderMaterial
+    {
+        Shader = new Shader { Code = """
+            shader_type canvas_item;
+            void fragment() {
+                float brightness = max(max(COLOR.r, COLOR.g), COLOR.b);
+                COLOR.a *= smoothstep(3.0 / 255.0, 8.0 / 255.0, brightness);
+            }
+            """ }
+    };
+
     private Control PlaceSprite(Control parent, string? art, string name, float l, float t, float r, float b,
         bool alignRight = false)
     {
@@ -293,7 +305,13 @@ public partial class TownScreen
         AnchorBetween(parent, slot, l, t, r, b);
         var sprite = new Control { MouseFilter = MouseFilterEnum.Ignore };
         slot.AddChild(sprite);
-        if (texture != null) Full(sprite, DisplayTexture(texture));
+        if (texture != null)
+        {
+            var image = DisplayTexture(texture);
+            // This portrait has a black matte instead of an alpha channel.
+            if (art == "librarian") image.Material = LibrarianMatte;
+            Full(sprite, image);
+        }
         else
         {
             Full(sprite, Solid(new Color("#eee4d3")));
