@@ -25,13 +25,15 @@ internal static class DungeonAbsence
     {
         if (trip.DungeonCaptivity is not { } captivity || tick < captivity.Deadline) return trip;
         var bearer = captivity.Group.Members[0];
+        // An older mid-captivity save may have already left the journal on another body.
+        bool journal = captivity.Journal && trip.Journal == null;
         var remains = new DungeonRemains(RemainsId(trip.Entry.DepartureTick, bearer.Id), "skeleton",
-            captivity.Room, bearer.Id, captivity.Journal);
+            captivity.Room, bearer.Id, journal);
         return trip with
         {
             DungeonCaptivity = null,
             DungeonRemains = (trip.DungeonRemains.IsDefault ? ImmutableArray<DungeonRemains>.Empty : trip.DungeonRemains).Add(remains),
-            Journal = captivity.Journal ? new(true, captivity.Group.Log) : trip.Journal,
+            Journal = journal ? new(true, captivity.Group.Log) : trip.Journal,
             UsedSupplies = trip.UsedSupplies.AddRange(bearer.Supplies),
             MissingJournals = trip.MissingJournals.AddRange(bearer.Loot.Where(i => i.Kind == LootKind.Journal).Select(i => i.Id))
         };
@@ -222,7 +224,8 @@ internal sealed partial class DungeonDelve
 
     private void LeaveRemains(Traveller target, string location, bool journal)
     {
-        journal &= trip.Journal == null;
+        // A guest taken at supper can already be carrying this expedition’s only journal.
+        journal &= trip.Journal == null && trip.DungeonCaptivity?.Journal != true;
         var record = new DungeonRemains(DungeonAbsence.RemainsId(trip.Entry.DepartureTick, target.Id),
             "relief", location, target.Id, journal)
             { VisibleGear = target.Supplies.Where(s => s != lightSource).ToImmutableArray() };

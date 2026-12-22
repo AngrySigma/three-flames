@@ -61,6 +61,60 @@ public sealed class LinkedCampaignTests : IDisposable
     }
 
     [Fact]
+    public async Task CaptiveAndReliefInOneDelveLeaveOnlyOneRecoverableJournalAfterDeadline()
+    {
+        var game = Start(5);
+        async Task Commit(TownCommand command)
+        {
+            var result = await game.CommitAsync(command);
+            Assert.True(result.Committed, result.Error);
+        }
+        async Task Buy(int tick, string item, int price)
+        {
+            await Commit(new StartTownVisit(tick, "market"));
+            await Commit(new FinishTownVisit(tick) { MarketPurchase = new(item, 1, price) });
+        }
+        async Task Travel(int tick, string destination, params string[] tools)
+        {
+            var party = new PartyDraft(["recruit-2", "recruit-4", "recruit-3", "recruit-1"], [.. tools])
+            {
+                SupplyQuantities = destination == Small
+                    ? [new("lantern", 1), new("torch", 2), new("rations", 4), new("rope", 1)]
+                    : [new("lantern", 1), new("torch", 4), new("rations", 4), new("rope", 1), new("pole", 1)]
+            };
+            await Commit(new StartExpeditionPreparation(tick));
+            await Commit(new Dispatch(tick, party, destination, ExpeditionOrder.Explore)
+                { Briefing = new(ExpeditionGoal.Explore, Caution: ExpeditionCaution.Usual) });
+            for (int i = 1; i <= 3; i++) await Commit(new Pass(tick + i));
+            game = GameSession.Load(Save);
+        }
+        await Commit(new StartRecruitment(0));
+        foreach (int i in new[] { 2, 3, 4, 1 }) await Commit(new Offer(0, $"recruit-{i}", OfferTerms.Standard));
+        await Commit(new FinishRecruitment(0));
+        await Buy(1, "lantern", 180);
+        await Buy(2, "rope", 180);
+        await Travel(3, Small);
+        await Buy(7, "crowbar", 120);
+        await Buy(8, "pole", 57);
+        await Travel(9, Large, "market-crowbar@1");
+        await Buy(13, "mirror-steel", 57);
+        await Buy(14, "spike-iron", 15);
+        await Travel(15, Large, "market-crowbar@1", "market-mirror-steel@1", "market-spike-iron@1");
+        for (int t = 19; t < 26; t++) await Commit(new Pass(t));
+        game = GameSession.Load(Save);
+        var save = JsonNode.Parse(File.ReadAllText(Save))!;
+        var trip = save["state"]!["expeditions"]![2]!;
+        var remains = trip["dungeon_remains"]!.AsArray();
+        Assert.Equal(2, remains.Count);
+        var bearer = Assert.Single(remains, x => x!["journal"]!.GetValue<bool>())!;
+        Assert.Equal("skeleton", bearer["kind"]!.GetValue<string>());
+        Assert.Equal(bearer["person_id"]!.GetValue<string>(), trip["journal"]!["log"]!.AsArray().Last()!["actor"]!.GetValue<string>());
+        remains.Single(x => x != bearer)!["journal"] = true;
+        File.WriteAllText(Save, save.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+    }
+
+    [Fact]
     public async Task StartingKnowledgeAndTownRumoursCannotBypassTheMarker()
     {
         var game = Start();
