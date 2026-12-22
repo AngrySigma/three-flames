@@ -58,6 +58,9 @@ public sealed record DungeonOpponent(string Id, string Name, int HitDice, int St
     public bool StaysAtEncounter { get; init; }
 }
 
+// Omitted in earlier packs and saved campaigns, which retain their original route policy.
+public sealed record DungeonRouteWeights(int CautiousSilverPerShare, bool RetraceForGold, int SlowerPacePenalty);
+
 public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, string Name, MapAnchor Anchor,
     AuthoredApproach Approach, ImmutableArray<DungeonRoom> Rooms, ImmutableArray<DungeonEdge> Edges,
     ImmutableArray<OpeningRumour> Rumours)
@@ -73,11 +76,14 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
     public ImmutableArray<DungeonWandering> Wandering { get; init; } = [];
     public ImmutableArray<DungeonObjective> Objectives { get; init; } = [];
     public ImmutableArray<string> FurnishingSlots { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonRouteWeights? RouteWeights { get; init; }
     public DungeonSupper? Supper { get; init; }
 
     public bool IsValid()
     {
-        if (Kind != Format || SchemaVersion != 1 || !ValidId(Id) || Id is Expedition.Quarry or SmallSite.Id or "thuins-old-quarry" ||
+        if (RouteWeights is { CautiousSilverPerShare: < 1 or > 10000 } or { SlowerPacePenalty: < 0 or > 20 } ||
+            Kind != Format || SchemaVersion != 1 || !ValidId(Id) || Id is Expedition.Quarry or SmallSite.Id or "thuins-old-quarry" ||
             string.IsNullOrWhiteSpace(Name) ||
             Anchor is not { Width: > 0, Height: > 0, X: >= 0, Y: >= 0 } || Anchor.X >= Anchor.Width || Anchor.Y >= Anchor.Height ||
             !ValidId(Anchor.Map) || Approach is not { From: "sterzing", OutwardWatches: > 0, HomewardWatches: > 0, EncountersInSix: 0 } ||

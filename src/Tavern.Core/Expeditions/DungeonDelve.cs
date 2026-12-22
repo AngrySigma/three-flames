@@ -291,7 +291,7 @@ internal sealed partial class DungeonDelve
         // An exhausted branch is a fresh goal decision. Keep Home in the draw even
         // when there is no immediate reason to abandon exploration.
         fork = choices.Count == 0 && room != site.Approach.To && trip.SearchTarget == null &&
-            (Briefing?.Goal == ExpeditionGoal.Explore || (gold && !safe)) ? NextFork() : null;
+            (Briefing?.Goal == ExpeditionGoal.Explore || (gold && !safe && site.RouteWeights?.RetraceForGold == true)) ? NextFork() : null;
         if (fork != null) choices.Add(new("retrace:" + fork.Id, 3, []));
         int band = LightBand(choices, objective?.Room, fork);
         bool crossedBand = band > priorLightBand;
@@ -316,7 +316,11 @@ internal sealed partial class DungeonDelve
             // On an open-ended search, caution responds to a fresh danger. An
             // unchanged purse or another clear doorway is not a new warning.
             bool freshRisk = newWounds || newExhaustion || crossedBand || escaping || conditionalReturn;
-            if (safe || (Briefing?.Caution == ExpeditionCaution.Cautious && (!openEnded || freshRisk)))
+            bool cautionApplies = site.RouteWeights != null
+                ? !openEnded || freshRisk
+                : !openEnded || Briefing?.Goal != ExpeditionGoal.Explore || woundsMissing != 0 ||
+                    exhausted != 0 || band != 0 || escaping || conditionalReturn;
+            if (safe || (Briefing?.Caution == ExpeditionCaution.Cautious && cautionApplies))
                 contributions.Add(new("SafeReturn", 2));
             if (crossedBand && band is 1 or 2) contributions.Add(new("ProjectedLightMargin", 4 * band));
             if (crossedBand && band == 3)
@@ -341,7 +345,10 @@ internal sealed partial class DungeonDelve
         {
             long silver = loot.Where(i => i.Divisible).Sum(i => (long)i.SilverValue);
             decimal cashShares = shares + ExpeditionSettlement.TavernShares(trip);
-            return cashShares <= 0 ? 0 : NewHaulStep((int)Math.Min(12m, silver / (50 * cashShares)));
+            if (cashShares <= 0) return 0;
+            int threshold = site.RouteWeights?.CautiousSilverPerShare ?? 25;
+            int cashWeight = (int)Math.Min(12m, silver / (threshold * cashShares));
+            return site.RouteWeights == null ? cashWeight : NewHaulStep(cashWeight);
         }
 
         // As in settlement, mercenaries take fractional XP shares and the tavern takes none.
@@ -381,17 +388,21 @@ internal sealed partial class DungeonDelve
     {
         var bonuses = ImmutableArray.CreateBuilder<ActionContribution>();
         if (Briefing?.Goal == ExpeditionGoal.GetTheGold) bonuses.Add(new("GetTheGold", 5));
-        if (Briefing?.Variation is GoalVariation.CollectTreasure or GoalVariation.MaximumHaul && item.Silver > 0)
+        if (site.RouteWeights != null && Briefing?.Variation is GoalVariation.CollectTreasure or GoalVariation.MaximumHaul && item.Silver > 0)
             bonuses.Add(new(Briefing.Variation.ToString(), 2));
         var instruction = Briefing?.IndividualInstructions.FirstOrDefault(i => i.SubjectId == item.Id);
-        if (instruction?.Choice == BriefingInstructionChoice.RecoverIfUseful) bonuses.Add(new("RecoverIfUseful", 6));
+        if (site.RouteWeights != null && instruction?.Choice == BriefingInstructionChoice.RecoverIfUseful) bonuses.Add(new("RecoverIfUseful", 6));
 
-        // Compare the actual best carrier to the current moving group, including any rescued traveller.
-        var loaded = carrier with { Loot = carrier.Loot.Add(PickupLoot(item)) };
-        var party = MovingGroup;
-        int loadedPace = PaceOf(party with { Members = party.Members.Replace(carrier, loaded) });
         var choice = new WeightedAction(id, 8, bonuses.ToImmutable());
-        if (loadedPace < Pace) choice = Discourage(choice, "SlowerReturn", 2 * ((Pace - loadedPace) / 30));
+        if (site.RouteWeights is { SlowerPacePenalty: > 0 } weights)
+        {
+            // Compare the actual best carrier to the current moving group, including any rescued traveller.
+            var loaded = carrier with { Loot = carrier.Loot.Add(PickupLoot(item)) };
+            var party = MovingGroup;
+            int loadedPace = PaceOf(party with { Members = party.Members.Replace(carrier, loaded) });
+            if (loadedPace < Pace)
+                choice = Discourage(choice, "SlowerReturn", weights.SlowerPacePenalty * ((Pace - loadedPace) / 30));
+        }
         if (Briefing?.Variation == GoalVariation.AvoidAddedLoads) choice = Discourage(choice, "AvoidAddedLoads", 5);
         if (instruction?.Choice == BriefingInstructionChoice.LeaveInPlace)
             choice = Discourage(choice, "LeaveInPlace", (int)choice.AdjustedWeight - 1);

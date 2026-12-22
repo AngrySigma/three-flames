@@ -25,7 +25,7 @@ public sealed class DungeonFurnishingTests : IDisposable
         // The overflow grille into the laundry admits only parties carrying no loot.
         var checkpoint = await Outward(game, 2, avoidLoads: true);
         var trip = checkpoint["state"]!["expeditions"]!.AsArray().Last()!;
-        trip["random_state"] = 1160;
+        trip["random_state"] = 1219; // Seeded path through all three slots with the revised pickup weights.
         File.WriteAllText(Save, checkpoint.ToJsonString());
         game = GameSession.Load(Save);
         await PassTo(game, 5);

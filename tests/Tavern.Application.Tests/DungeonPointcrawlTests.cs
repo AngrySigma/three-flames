@@ -474,6 +474,9 @@ public sealed class DungeonPointcrawlTests : IDisposable
     public async Task ExplorersCanRetraceToAKnownForkOrChooseHomeAtABlindEnd(ExpeditionGoal goal)
     {
         var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        fixture["route_weights"] = JsonNode.Parse("""
+            {"cautious_silver_per_share":50,"retrace_for_gold":true,"slower_pace_penalty":2}
+            """);
         foreach (var field in new[] { "triggers", "stages", "pickups" }) fixture[field] = new JsonArray();
         fixture["rooms"]!.AsArray().Add(JsonNode.Parse("""
             {"id":"ktt-alcove","name":"Alcove","cue":{"id":"ktt-alcove-cue","text":"A blind alcove."},"wandering":"shallow"}
@@ -585,6 +588,9 @@ public sealed class DungeonPointcrawlTests : IDisposable
     {
         // Two Fighters, a Cleric and a Specialist need 7,250 XP together. A quarter is 1,812.5.
         var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        fixture["route_weights"] = JsonNode.Parse("""
+            {"cautious_silver_per_share":50,"retrace_for_gold":true,"slower_pace_penalty":2}
+            """);
         fixture["pickups"] = JsonNode.Parse($$"""
             [{"id":"purse","name":"a purse","room":"ktt-dare-stair","silver":{{coins}}},
              {"id":"brooch","name":"a brooch","room":"ktt-dare-stair","kind":"valuable","silver":{{valuable}}}]
