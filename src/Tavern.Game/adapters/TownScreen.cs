@@ -52,6 +52,8 @@ public partial class TownScreen : Control
 
     public override async void _Ready()
     {
+        GetWindow().SizeChanged += ResizeViewport;
+        ResizeViewport();
         BuildShell();
         string[] args = OS.GetCmdlineUserArgs();
         reviewCast = args.Contains("--layout-fixture");
@@ -107,6 +109,18 @@ public partial class TownScreen : Control
             notice.Show();
         }
     }
+
+    private void ResizeViewport()
+    {
+        var window = GetWindow();
+        var pixels = window.Size;
+        if (pixels.X <= 0 || pixels.Y <= 0) return;
+        float scale = Mathf.Min(1f, Mathf.Min(pixels.X / 1600f, pixels.Y / 900f));
+        var logical = new Vector2I(Mathf.RoundToInt(pixels.X / scale), Mathf.RoundToInt(pixels.Y / scale));
+        if (window.ContentScaleSize != logical) window.ContentScaleSize = logical;
+    }
+
+    public override void _ExitTree() => GetWindow().SizeChanged -= ResizeViewport;
 
     private static string? LaunchOption(string[] args, string name)
     {
@@ -311,6 +325,14 @@ public partial class TownScreen : Control
 
     public override void _UnhandledKeyInput(InputEvent @event)
     {
+        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F11 })
+        {
+            var window = GetWindow();
+            window.Mode = window.Mode is Window.ModeEnum.Fullscreen or Window.ModeEnum.ExclusiveFullscreen
+                ? Window.ModeEnum.Windowed : Window.ModeEnum.Fullscreen;
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (@event is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } || busy || view == null) return;
         if (dialogue != null) Change(() => dialogue = null);
         else if (showReview) Change(() => showReview = false);
