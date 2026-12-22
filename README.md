@@ -1,5 +1,7 @@
 # The Three Flames
 
+> **Experimental review only · 22 December.** Start a fresh save on this branch. See [the playtest guide](EXPERIMENT.md) for what changed, the campaign player and review limits.
+
 A desktop tavern-management game set in Sterzing in 1540. The headless session covers town recruitment, party preparation and a first expedition to the old quarry.
 
 ## Open the projects
