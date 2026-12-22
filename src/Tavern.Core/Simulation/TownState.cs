@@ -44,6 +44,7 @@ public sealed record TownState(
     public string? ActiveTownVisit { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RathausFixture { get; init; }
+    public ImmutableArray<TownReceipt> TownReceipts { get; init; } = [];
     public ImmutableArray<RathausPetitionProgress> RathausPetitions { get; init; } = [];
     public ImmutableArray<RetainerAssignment> RetainerAssignments { get; init; } = [];
     public bool FirstPlayable { get; init; }
@@ -125,10 +126,11 @@ public sealed record TownState(
         Settlements().SelectMany(s => s.CommonProperty).Where(item => item.Kind == LootKind.Book);
 
     public long ResearchLibrarySilver() => (ResearchConditions?.StartingLibrarySilver ?? 0L) +
-        LibraryBooks().Sum(book => (long)book.SilverValue);
+        LibraryBooks().Sum(book => (long)book.SilverValue) + TownServices.ResearchValue(this);
 
     public long TreasuryKreuzer() =>
-        ((FirstPlayable ? PlaytestEconomy.StartingSechser : 0L) + Settlements().Sum(s => (long)s.TavernSilver) + Rathaus.RewardSilver(this) -
+        ((FirstPlayable ? PlaytestEconomy.StartingSechser : 0L) + Settlements().Sum(s => (long)s.TavernSilver) +
+        Rathaus.RewardSilver(this) + TownServices.BalanceSilver(this) -
         WagesPaid.Values.Sum()) * PlaytestEconomy.KreuzerPerSechser - TownCostsKreuzer +
         (Market is { Funded: true }
             ? SterzingMarketState.FundedStartingKreuzer - PlaytestEconomy.StartingSechser * PlaytestEconomy.KreuzerPerSechser
@@ -212,9 +214,23 @@ public sealed record TownState(
         if (report == null) return Condition.Initial(Applicant(id)!, CampaignSeed);
         var health = report.Returned.First(m => m.Id == id).Health;
         int nights = Tick / 4 - report.ReturnTick / 4;
-        int wounds = Math.Min(health.MaxWounds, health.Wounds + nights);
+        int wounds = Math.Min(health.MaxWounds, health.Wounds + nights + TownServices.Healing(this, id, report.ReturnTick));
         bool mobile = Tick > report.ReturnTick ? health.MobileAfterRest : health.Mobile && !health.Retired;
-        return health with { Wounds = wounds, Mobile = mobile };
+        int stamina = health.Stamina;
+        if (FirstPlayable && stamina < health.MaxStamina && Tick > report.ReturnTick)
+        {
+            // A private stream per returned character keeps recovery stable across reloads
+            // and independent of roster order and other uses of the campaign dice.
+            ulong seed = CampaignSeed ^ (ulong)report.ReturnTick ^ 0xD6E8FEB86659FD93UL;
+            foreach (char ch in id) seed = unchecked((seed ^ ch) * 1099511628211UL);
+            var dice = new Dice(seed);
+            var person = Applicant(id)!;
+            int die = ClassTable.For(person.Class).StaminaDie;
+            int bonus = AbilityScores.Modifier(person.Abilities.Toughness);
+            for (int tick = report.ReturnTick; die > 0 && tick < Tick && stamina < health.MaxStamina; tick++)
+                stamina = Math.Min(health.MaxStamina, stamina + Math.Max(1, dice.Roll(die) + bonus));
+        }
+        return health with { Wounds = wounds, Mobile = mobile, Stamina = stamina };
     }
 
     public bool CanDepart(string id) => IsHired(id) && Status(id) == Whereabouts.InTown && TownCondition(id) is { Mobile: true, Retired: false };

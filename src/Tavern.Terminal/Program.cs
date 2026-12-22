@@ -156,6 +156,10 @@ internal static class Program
             int firstClaimChoice = lastChoice + 1;
             foreach (var claim in claims)
                 Console.WriteLine($"{++lastChoice}. {RathausClaimLabel(claim.Petition)} (one watch)");
+            var services = ServiceMenu.Choices(view).ToArray();
+            int firstServiceChoice = lastChoice + 1;
+            foreach (var service in services)
+                Console.WriteLine($"{++lastChoice}. {service.Label}");
             Console.WriteLine("0. Quit");
             var choice = ReadChoice(lastChoice);
             try
@@ -227,6 +231,9 @@ internal static class Program
                     case var _ when choice == sellersChoice:
                         if (SelectOption(view.EquipmentSellers, s => MarketMenu.SellerName(view, s.SiteId)) is { } selected)
                             await Commit(game, new StartTownVisit(view.Time.Tick, selected.SiteId));
+                        break;
+                    case var _ when choice >= firstServiceChoice:
+                        await Commit(game, services[choice - firstServiceChoice].Command);
                         break;
                     case var _ when choice >= firstClaimChoice:
                         await Commit(game, new FinishTownVisit(view.Time.Tick)
@@ -817,6 +824,7 @@ internal static class Program
         {
             TownOutcome.SearchStarted => "The applicants are ready to bargain.",
             TownOutcome.SearchFinished => "Search finished. One watch passed.",
+            TownOutcome.InnWorked => $"Inn work · {TownServices.WorkSilver} Sechser at dawn.",
             TownOutcome.Passed => "Watch passed.",
             TownOutcome.VisitStarted => $"{result.View.ActiveTownVisit!.Name} visit opened. The watch has not advanced.",
             TownOutcome.VisitFinished when result.RathausVisit is { } rathaus => RathausOutcome(rathaus),

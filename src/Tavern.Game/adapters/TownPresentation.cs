@@ -39,17 +39,9 @@ public partial class TownScreen
         return ArtSlot($"equipment/{key}", "Icon", 256, new Vector2(size, size));
     }
 
-    private sealed record Reply(string Text, int NextLine);
+    private sealed record Reply(string Text, int NextLine, Action? Choose = null);
     private sealed record Line(string Speaker, string Text, Reply[]? Replies = null);
     private sealed record Dialogue(string Name, string? Portrait, Line[] Lines, string? ExpeditionPortrait = null);
-
-    private static readonly Dialogue SmithyPreview = new("Smith", null,
-    [
-        new("Smith", "What brings you to the forge?",
-        [new("I’m looking to commission a blade.", 1), new("I’ll come back another time.", 2)]),
-        new("Smith", "Then tell me who’s to carry it.", [new("End conversation", 3)]),
-        new("Smith", "I’ll be here.")
-    ]);
 
     internal MerchantPortraitState MerchantAppearance { get; set; } = MerchantPortraitState.Default;
 

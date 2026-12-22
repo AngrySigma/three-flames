@@ -73,10 +73,17 @@ public sealed record SterzingMarketState(EquipmentCatalogue Catalogue, bool Fund
     public const int CommissionWatches = 4;
     private const string InstancePrefix = "market-";
 
+    public static MarketEquipment Quote(TownState state, MarketEquipment item, int beforeTick = int.MaxValue)
+    {
+        int discount = TownServices.Discount(state, item.SellerId, beforeTick);
+        return discount == 0 ? item : item with { CityPriceKreuzer = TownServices.Quote(item.CityPriceKreuzer, discount) };
+    }
+
     public string? Check(TownState state, MarketPurchaseRequest order)
     {
         var item = Catalogue.Items.FirstOrDefault(entry => entry.Id == order.ItemId);
         if (item == null || item.SellerId != state.ActiveTownVisit) return "This seller does not offer that item.";
+        item = Quote(state, item);
         if (order.Quantity <= 0) return "Enter a positive purchase quantity.";
         if ((item.CityPriceIsMinimum || order.ConfirmedUnitPriceKreuzer != null) &&
             order.ConfirmedUnitPriceKreuzer != item.CityPriceKreuzer)
@@ -95,7 +102,7 @@ public sealed record SterzingMarketState(EquipmentCatalogue Catalogue, bool Fund
 
     public TownState Buy(TownState state, MarketPurchaseRequest order)
     {
-        var item = Catalogue.Items.Single(entry => entry.Id == order.ItemId);
+        var item = Quote(state, Catalogue.Items.Single(entry => entry.Id == order.ItemId));
         var routine = PlaytestEconomy.Available(state).FirstOrDefault(offer => offer.SupplyId == item.Id);
         ImmutableArray<string> ids;
         if (routine != null)
@@ -172,7 +179,7 @@ public sealed record SterzingMarketState(EquipmentCatalogue Catalogue, bool Fund
         {
             if (receipt == null || string.IsNullOrEmpty(receipt.ItemId) ||
                 !items.TryGetValue(receipt.ItemId, out var item) || receipt.SellerId != item.SellerId ||
-                receipt.UnitPriceKreuzer != item.CityPriceKreuzer || receipt.PurchaseTick <= previous ||
+                receipt.UnitPriceKreuzer != Quote(state, item, receipt.PurchaseTick).CityPriceKreuzer || receipt.PurchaseTick <= previous ||
                 receipt.PurchaseTick > state.Tick || receipt.InstanceIds.IsDefaultOrEmpty ||
                 !ValidDelivery(state, item, receipt) ||
                 receipt.CostKreuzer > state.TownCostsKreuzer - cost) return false;

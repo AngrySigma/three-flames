@@ -137,13 +137,15 @@ internal static class BoundaryFile
             (save.State.QuarryContact is { } contact && !Enum.IsDefined(contact.Opponents)) || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.SmallSite == null || !ValidAuthoredContent(save.State, save.ContentVersion) ||
             save.State.TownCostsKreuzer < 0 || !PlaytestEconomy.ValidPurchasedSupplies(save.State.PurchasedSupplies) ||
+            !TownServices.ValidLedger(save.State) ||
+            (!current && save.State.TownReceipts.Any(r => r.Order != null || r.SiteId == "tavern")) ||
             (save.State.Market != null && (!current || !save.State.Market.IsValid(save.State))) ||
             (save.State.PreparingExpedition && save.State.Search == RecruitmentPhase.Bargaining) ||
             (save.State.ActiveTownVisit != null && (!(current || preparationV23 || townVisitsV22) ||
                 CitySite.Find(save.State.ActiveTownVisit) is not { WatchCost: 1 } ||
                 save.State.PreparingExpedition || save.State.Search == RecruitmentPhase.Bargaining)) ||
             (save.State.RathausFixture && !current) || save.State.RathausPetitions.IsDefault ||
-            (!save.State.RathausFixture && !save.State.RathausPetitions.IsEmpty) ||
+            (!save.State.RathausFixture && !save.State.LinkedQuarries && !save.State.RathausPetitions.IsEmpty) ||
             (!pointcrawl && (save.State.HiringNames != null) != hiringNames) ||
             (pointcrawl && save.State.HiringNames is { IsValid: false }) ||
             (hiringNames && (!save.State.GeneratedRecruitmentEnabled || save.State.HiringNames is not { IsValid: true })) ||
@@ -176,6 +178,8 @@ internal static class BoundaryFile
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
         if (save.State.HolyWater == null || !save.State.HolyWater.ValidAt(save.State))
             throw new InvalidDataException("Invalid holy-water ritual.");
+        if (TownServices.Treatment(save.State).GroupBy(day => (day.PatientId, day.StartTick)).Any(days => days.Count() > 1))
+            throw new InvalidDataException("Overlapping treatment.");
         if (!Rathaus.ValidProgress(save.State)) throw new InvalidDataException("Invalid Rathaus petition progress.");
         return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal),
             ApplicantProfiles = save.State.ApplicantProfiles.WithComparers(StringComparer.Ordinal) };

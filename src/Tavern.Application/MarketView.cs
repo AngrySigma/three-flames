@@ -18,7 +18,7 @@ internal static class MarketView
         if (state.Market is not { } market) return [];
         long balance = Math.Max(0, state.TreasuryKreuzer());
         return [.. market.Catalogue.Items.GroupBy(item => item.SellerId).Select(group =>
-            new EquipmentSellerView(group.Key, [.. group.Select(item =>
+            new EquipmentSellerView(group.Key, [.. group.Select(item => SterzingMarketState.Quote(state, item)).Select(item =>
                 new EquipmentQuote(item, (int)Math.Min(int.MaxValue, balance / item.CityPriceKreuzer)))]))];
     }
 

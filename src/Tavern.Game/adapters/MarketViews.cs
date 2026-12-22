@@ -107,6 +107,7 @@ public partial class TownScreen
 
         var purchase = new FinishTownVisit(view.Time.Tick)
         {
+            Conversation = conversationHeld,
             MarketPurchase = new(item.Id, marketQuantity, item.CityPriceKreuzer, marketWearer)
         };
         string? error = session.Validate(purchase);
@@ -132,7 +133,7 @@ public partial class TownScreen
             }
             var site = view.ActiveTownVisit;
             ButtonFor(details, "Collect and finish visit", async () =>
-                await Submit(new FinishTownVisit(view.Time.Tick) { MarketCollection = new(receipt.PurchaseTick) },
+                await Submit(new FinishTownVisit(view.Time.Tick) { MarketCollection = new(receipt.PurchaseTick), Conversation = conversationHeld },
                     () => Navigate(Place.City, inspectSite: site)), emphasized: true);
         }
     }

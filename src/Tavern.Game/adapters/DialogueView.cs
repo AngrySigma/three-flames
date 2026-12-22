@@ -13,7 +13,7 @@ public partial class TownScreen
         townChrome.Hide();
         dialogueOverlay = new Control { MouseFilter = MouseFilterEnum.Stop, ClipContents = true };
         Full(this, dialogueOverlay);
-        string background = view.ActiveTownVisit?.Id ?? "tavern";
+        string background = view.ActiveTownVisit?.Id ?? (place == Place.Memorial ? "graveyard" : "tavern");
         Full(dialogueOverlay, SceneBackdrop(background, wide: true));
         Full(dialogueOverlay, Solid(new Color("#21160e25")));
         const float portraitTop = 0.19f;
@@ -28,6 +28,7 @@ public partial class TownScreen
         var margin = new MarginContainer();
         Insets(margin, 17, 7, 17, 7);
         card.AddChild(margin);
+        card.GrowVertical = GrowDirection.Begin;
         dialogueText = Column(7);
         margin.AddChild(dialogueText);
 
@@ -48,6 +49,7 @@ public partial class TownScreen
             foreach (var reply in replies)
                 ButtonFor(lines, reply.Text, () => Change(() =>
                 {
+                    reply.Choose?.Invoke();
                     dialogueLine = reply.NextLine;
                     if (dialogueLine >= conversation.Lines.Length) dialogue = null;
                 }));
