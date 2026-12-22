@@ -92,7 +92,9 @@ public partial class TownScreen
         var days = new HBoxContainer();
         panel.AddChild(days);
         QuantityButton(days, "−", () => Change(() => treatmentDays--), treatmentDays <= 1);
-        days.AddChild(Text($"Days · {treatmentDays}", 19, Cream));
+        var count = Text($"Days · {treatmentDays}", 19, Cream, align: HorizontalAlignment.Center);
+        count.AutowrapMode = TextServer.AutowrapMode.Off;
+        days.AddChild(count);
         QuantityButton(days, "+", () => Change(() => treatmentDays++), treatmentDays >= TownServices.MaxTreatmentDays);
         Note(panel, $"Total · {price * treatmentDays * patients.Count} Sechser");
         Note(panel, "Leaving cancels future care. Today’s payment is kept once treatment starts.");
