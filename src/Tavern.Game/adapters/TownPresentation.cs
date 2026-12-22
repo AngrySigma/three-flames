@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Godot;
 using Tavern.Core.Town;
 
@@ -33,10 +34,21 @@ public partial class TownScreen
 
     private Control ItemIcon(string id, int size)
     {
-        string key = id.StartsWith("expedition-journal-", StringComparison.Ordinal)
-            ? "expedition-journal"
-            : SterzingMarketState.IsMarketInstance(id) ? PlaytestEconomy.SupplyKind(id) : id.Split('@')[0];
-        return ArtSlot($"equipment/{key}", "Icon", 256, new Vector2(size, size));
+        string key = ItemArtKey(id);
+        var slot = ArtSlot($"equipment/{key}", "Icon", 256, new Vector2(size, size));
+        slot.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        return slot;
+    }
+
+    private static string ItemArtKey(string id)
+    {
+        // Gear returned from a body wraps the original item ID in kit:<owner>:<item>.
+        if (id.StartsWith("kit:", StringComparison.Ordinal)) id = id[(id.LastIndexOf(':') + 1)..];
+        if (id.StartsWith("expedition-journal-", StringComparison.Ordinal)) return "expedition-journal";
+        if (SterzingMarketState.IsMarketInstance(id)) return PlaytestEconomy.SupplyKind(id);
+
+        // GeneratedRecruitment.Kit prefixes the item with its owner, including the cohort number.
+        return Regex.Replace(id, @"^(?:recruit-[0-9]+|infantry|marksman|polearm)(?:@[0-9]+)?-", "").Split('@')[0];
     }
 
     private sealed record Reply(string Text, int NextLine);
