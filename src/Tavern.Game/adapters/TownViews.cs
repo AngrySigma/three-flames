@@ -29,16 +29,15 @@ public partial class TownScreen
             RemoveChild(dialogueOverlay);
             dialogueOverlay.QueueFree();
             dialogueOverlay = null;
+            dialogueCard = null;
             townChrome.Show();
         }
         foreach (var pane in panes) Clear(pane);
+        tavernBackdrop = null;
         center.ClipContents = true;
         bool departureReview = view.Activity == TownActivity.ExpeditionPreparation && showReview;
         left.Visible = !departureReview;
         right.Visible = !RegionalMapVisible;
-        center.SizeFlagsStretchRatio = departureReview || RegionalMapVisible ? 7f : 4f;
-        RefreshTownFrame(departureReview);
-
         Surface(center, Wood.Darkened(0.28f), true);
         var menu = Flow(left);
 
@@ -47,6 +46,11 @@ public partial class TownScreen
         else if (place == Place.City) DrawCity(menu);
         else if (place == Place.Memorial) DrawMemorial(menu);
         else DrawTavern(menu);
+
+        bool roomOverview = tavernBackdrop?.IsInsideTree() == true;
+        left.SizeFlagsStretchRatio = right.SizeFlagsStretchRatio = roomOverview ? 2.5f : 3f;
+        center.SizeFlagsStretchRatio = departureReview || RegionalMapVisible ? 7f : roomOverview ? 5f : 4f;
+        RefreshTownFrame(departureReview);
 
         for (int i = 0; i < panes.Length; i++)
         {
@@ -262,7 +266,8 @@ public partial class TownScreen
 
     private void TavernArt()
     {
-        Full(center, SceneBackdrop("tavern"));
+        tavernBackdrop = SceneBackdrop("tavern");
+        Full(center, tavernBackdrop);
     }
 
     private void DrawTavern(VBoxContainer menu)

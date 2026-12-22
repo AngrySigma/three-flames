@@ -24,6 +24,7 @@ public partial class TownScreen
     private MarginContainer townMargin = null!;
     private Label notice = null!;
     private Control? dialogueOverlay;
+    private TextureRect? tavernBackdrop;
 
     private void BuildShell()
     {
@@ -43,6 +44,7 @@ public partial class TownScreen
         left.ZIndex = right.ZIndex = PanelContentLayer;
 
         BuildTownFrame();
+        Resized += ResizeTownFrame;
     }
 
     private static Control Pane(HBoxContainer panels, float stretch)
@@ -250,7 +252,7 @@ public partial class TownScreen
     {
         string path = $"res://art/town/scenes/{name}.png";
         if (ResourceLoader.Exists(path)) return DisplayTexture(GD.Load<Texture2D>(path), cover: true);
-        return name == "tavern" ? Illustration("tavern", cover: true) : Illustration("sterzing", cover: wide);
+        return name == "tavern" ? Illustration("tavern", cover: wide) : Illustration("sterzing", cover: wide);
     }
 
     private static TextureRect DisplayTexture(Texture2D texture, bool cover = false) =>
@@ -365,19 +367,23 @@ public partial class TownScreen
 
         void PlacePins()
         {
-            Vector2 texture = map.Texture.GetSize();
-            float scale = Mathf.Min(map.Size.X / texture.X, map.Size.Y / texture.Y);
-            Vector2 drawn = texture * scale;
-            Vector2 origin = (map.Size - drawn) / 2;
+            var drawn = ContainedImageRect(map.Size, map.Texture.GetSize());
             foreach (var (anchor, pin) in markers)
             {
                 pin.Size = new Vector2(19, 19);
-                pin.Position = origin + drawn * anchor - pin.Size / 2;
+                pin.Position = map.Position + drawn.Position + drawn.Size * anchor - pin.Size / 2;
             }
         }
 
         map.Resized += PlacePins;
         PlacePins();
+    }
+
+    private static Rect2 ContainedImageRect(Vector2 available, Vector2 texture)
+    {
+        float scale = Mathf.Min(available.X / texture.X, available.Y / texture.Y);
+        Vector2 drawn = texture * scale;
+        return new Rect2((available - drawn) / 2, drawn);
     }
 
     private static StyleBoxFlat PinStyle(Color fill)
