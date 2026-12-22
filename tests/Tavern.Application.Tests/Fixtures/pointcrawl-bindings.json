@@ -1,0 +1,56 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "keep-them-at-table",
+  "name": "Old Quarry",
+  "anchor": { "map": "sterzing-stage-a", "x": 835, "y": 720, "width": 1769, "height": 1388 },
+  "approach": { "id": "ktt-approach", "from": "sterzing", "to": "ktt-mouth", "outward_watches": 1, "homeward_watches": 1, "encounters_in_six": 0 },
+  "rooms": [
+    { "id": "ktt-mouth", "name": "Quarry mouth", "cue": { "id": "ktt-mouth-cue", "text": "The quarry opened behind the rubble." } },
+    { "id": "ktt-demo-ward", "name": "Demonstration ward", "cue": { "id": "ktt-demo-ward-cue", "text": "A stone figure pulled against its cuff." } }
+  ],
+  "edges": [
+    { "id": "ktt-e13", "from": "ktt-mouth", "to": "ktt-demo-ward", "feet": 60, "cue": { "id": "ktt-e13-cue", "text": "We passed a low stone post." } }
+  ],
+  "rumours": [
+    { "id": "ktt-horse-rumour", "subject": "keep-them-at-table", "weight": 12, "repeat_weight": 2, "text": "A horse was seen at the old quarry stair.", "grants": ["ktt-mouth", "ktt-approach"] }
+  ],
+  "flags": ["ktt-demo-open", "ktt-demo-salvaged", "ktt-demo-blank-in-place"],
+  "pickups": [
+    { "id": "ktt-demo-silver-cuff", "name": "the silver cuff", "room": "ktt-demo-ward", "silver": 84, "kind": "valuable", "hidden": true, "initially_bound": true },
+    { "id": "ktt-demo-blank", "name": "the spare blank", "room": "ktt-demo-ward", "silver": 7, "kind": "valuable" }
+  ],
+  "triggers": [
+    {
+      "id": "ktt-demo-cuff", "activation": "entry", "location": "ktt-demo-ward",
+      "cue": { "id": "ktt-demo-cuff-cue", "text": "The cuff was within reach from behind the post." },
+      "stage": "ktt-demo-open-choice", "requires": { "set": [], "clear": ["ktt-demo-open", "ktt-demo-salvaged"] }
+    }
+  ],
+  "stages": [
+    { "id": "ktt-demo-open-choice", "options": [
+      { "id": "leave-bound", "weight": 6, "turns": 0,
+        "result": { "effects": [{ "kind": "withdraw", "id": "ktt-left-cuff" }] } },
+      { "id": "open-from-post", "weight": 3, "turns": 1,
+        "result": { "effects": [{ "kind": "set-flag", "id": "ktt-demo-open" }, { "kind": "expose", "id": "ktt-demo-silver-cuff" },
+          { "kind": "take", "id": "ktt-demo-silver-cuff" }], "next": "ktt-demo-refit-choice" } }
+    ] },
+    { "id": "ktt-demo-refit-choice", "options": [
+      { "id": "retreat-with-cuff", "weight": 2, "turns": 0,
+        "result": { "effects": [{ "kind": "set-flag", "id": "ktt-demo-salvaged" }, { "kind": "withdraw", "id": "ktt-kept-cuff" }] } },
+      { "id": "refasten-original", "weight": 5, "turns": 1,
+        "requires": { "set": ["ktt-demo-open"], "clear": [], "item": "ktt-demo-silver-cuff" },
+        "result": { "effects": [{ "kind": "restore", "id": "ktt-demo-silver-cuff" },
+          { "kind": "clear-flag", "id": "ktt-demo-open" }, { "kind": "withdraw", "id": "ktt-refastened" }] } },
+      { "id": "fit-blank", "weight": 3, "turns": 1,
+        "requires": { "set": ["ktt-demo-open"], "clear": [], "character_class": "Specialist", "local_object": "ktt-demo-blank" },
+        "check": { "kind": "skill", "chance": 3 },
+        "result": { "effects": [{ "kind": "bind", "id": "ktt-demo-blank" }, { "kind": "clear-flag", "id": "ktt-demo-open" },
+          { "kind": "set-flag", "id": "ktt-demo-blank-in-place" }, { "kind": "set-flag", "id": "ktt-demo-salvaged" },
+          { "kind": "withdraw", "id": "ktt-kept-cuff" }] },
+        "failure": { "effects": [{ "kind": "set-flag", "id": "ktt-demo-salvaged" }, { "kind": "withdraw", "id": "ktt-blank-loose" }] },
+        "on_natural_six": { "effects": [{ "kind": "consume", "id": "ktt-demo-blank" }, { "kind": "set-flag", "id": "ktt-demo-salvaged" },
+          { "kind": "withdraw", "id": "ktt-blank-broke" }] } }
+    ] }
+  ]
+}

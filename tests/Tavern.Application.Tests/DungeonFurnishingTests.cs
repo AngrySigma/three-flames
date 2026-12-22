@@ -1,0 +1,333 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Tavern.Application;
+using Tavern.Core.Expeditions;
+using Tavern.Core.Town;
+using Xunit;
+
+namespace Tavern.Application.Tests;
+
+public sealed class DungeonFurnishingTests : IDisposable
+{
+    private const string Destination = "ktt-old-quarry";
+    private static readonly string[] Roster = ["fighter", "cleric", "archer", "specialist"];
+    private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("furnishing-");
+    private string Save => Path.Combine(directory.FullName, "save.json");
+
+    [Fact]
+    public async Task LiveQuarryCanRevealAllThreeKindsInTheExistingRooms()
+    {
+        string pack = Path.Combine(AppContext.BaseDirectory, "content", "dungeons", "keep-them-at-table.json");
+        var game = await HireForPack(pack, 9);
+        // The overflow grille into the laundry admits only parties carrying no loot.
+        var checkpoint = await Outward(game, 2, avoidLoads: true);
+        var trip = checkpoint["state"]!["expeditions"]!.AsArray().Last()!;
+        trip["random_state"] = 1160;
+        File.WriteAllText(Save, checkpoint.ToJsonString());
+        game = GameSession.Load(Save);
+        await PassTo(game, 5);
+        var delve = game.GetDeveloperDungeonDelve(3)!;
+        Assert.Equal(17, checkpoint["state"]!["dungeon"]!["rooms"]!.AsArray().Count);
+        Assert.Equal(3, delve.World.Furnishings.Length);
+        Assert.Equal("ktt-mouth", delve.EndRoom);
+        Assert.True(delve.World.Furnishings.Single(f => f.Room == "ktt-cloakroom").Picture);
+        Assert.True(delve.World.Furnishings.Single(f => f.Room == "ktt-baths").Statue);
+        Assert.Equal(1, delve.World.Furnishings.Single(f => f.Room == "ktt-laundry").Special);
+        game = GameSession.Load(Save);
+        await PassTo(game, 6);
+        Assert.All(delve.World.Furnishings, f => Assert.Contains(f.DisplayId + "-cue", Knowledge(game).CueIds));
+    }
+
+    [Theory]
+    [InlineData("cloakroom", 1, 1, 0, 2, 1)]
+    [InlineData("cloakroom", 89, 5, 0, 2, 1)]
+    [InlineData("laundry", 182, 4, 0, 6, 1)]
+    [InlineData("baths", 75, 6, 2, 0, 0)]
+    [InlineData("cloakroom", 34, 6, 3, 0, 0)]
+    [InlineData("laundry", 18, 6, 5, 0, 0)]
+    [InlineData("baths", 6, 6, 6, 0, 0)]
+    public async Task RowsRespectCompatibilityAndArePrivateUntilWitnessesReturn(string slot, ulong seed,
+        int category, int special, int activity, int magic)
+    {
+        var game = await Begin(slot, seed);
+        var checkpoint = await Outward(game, 2);
+        game = await FindCourse(checkpoint, 3, f => true);
+        var first = game.GetDeveloperDungeonDelve(3)!;
+        var furnishing = Assert.Single(first.World.Furnishings);
+        Assert.Equal(("ktt-" + slot, category, special, activity, magic),
+            (furnishing.Room, furnishing.CategoryRoll, furnishing.Special, furnishing.C, furnishing.D));
+        Assert.DoesNotContain(furnishing.DisplayId + "-cue", Knowledge(game).CueIds);
+        Assert.All(first.Turns, t => Assert.True(t.EncounterCheck));
+        Assert.Empty(first.NoiseTrace);
+        game = GameSession.Load(Save);
+        await PassTo(game, 6);
+        Assert.Contains(furnishing.DisplayId + "-cue", Knowledge(game).CueIds);
+        Assert.Equal(furnishing, Assert.Single(game.GetDeveloperDungeonDelve(3)!.World.Furnishings));
+
+        checkpoint = await Outward(game, 6);
+        game = await FindCourse(checkpoint, 7, f => true);
+        var revisited = Assert.Single(game.GetDeveloperDungeonDelve(7)!.World.Furnishings);
+        Assert.Equal((furnishing.CategoryRoll, furnishing.A, furnishing.B, furnishing.RawC, furnishing.C,
+            furnishing.RawD, furnishing.D, furnishing.E, furnishing.F, furnishing.SpecialRoll, furnishing.Special),
+            (revisited.CategoryRoll, revisited.A, revisited.B, revisited.RawC, revisited.C,
+                revisited.RawD, revisited.D, revisited.E, revisited.F, revisited.SpecialRoll, revisited.Special));
+        game = GameSession.Load(Save);
+        await PassTo(game, 10);
+        Assert.Contains(furnishing.DisplayId + "-cue", game.GetView().Library[1].Reports.SelectMany(r => r.Log).Select(o => o.Subject));
+    }
+
+    [Theory]
+    [InlineData(1UL, "ktt-table-cloakroom-find", 14, "furnishing-search")]
+    [InlineData(34UL, "ktt-special-spare-number-find", 7, "furnishing-examine")]
+    public async Task ExposedFindPersistsAcrossTripsAndIsRecoveredAndSettledOnlyOnce(ulong seed, string findId,
+        int value, string accessAction)
+    {
+        var game = await Begin("cloakroom", seed);
+        var checkpoint = await Outward(game, 2);
+        game = await FindCourse(checkpoint, 3, f => f.PocketExposed && f.Claim == null);
+        var first = game.GetDeveloperDungeonDelve(3)!;
+        Assert.Contains(first.Turns, t => t.Action == accessAction);
+        Assert.DoesNotContain(first.Turns, t => t.Action == "furnishing-take");
+        Assert.Empty(Knowledge(game).Finds);
+        game = GameSession.Load(Save);
+        await PassTo(game, 6);
+        var exposed = Assert.Single(Knowledge(game).Finds);
+        Assert.Equal((findId, value, false), (exposed.Id, exposed.Silver, exposed.Collected));
+        Assert.Equal(0, game.GetView().Library[0].Reports.Sum(r => r.TreasureSilver));
+
+        checkpoint = await Outward(game, 6);
+        game = await FindCourse(checkpoint, 7, f => f.Claim == 7);
+        var second = game.GetDeveloperDungeonDelve(7)!;
+        var recovered = Assert.Single(second.World.Furnishings);
+        Assert.Contains(recovered.Claimant, Roster);
+        Assert.Contains(second.Turns, t => t.Action == "furnishing-take");
+        Assert.DoesNotContain(second.Turns, t => t.Action == accessAction && seed == 34);
+        Assert.False(Assert.Single(Knowledge(game).Finds).Collected);
+        var copy = Path.Combine(directory.FullName, "copy.json");
+        await game.SaveCopyAsync(copy);
+        game = GameSession.Load(Save);
+        var replay = GameSession.Load(copy);
+        await PassTo(game, 10);
+        await PassTo(replay, 10);
+        Assert.Equal(File.ReadAllText(Save), File.ReadAllText(copy));
+        Assert.True(Assert.Single(Knowledge(game).Finds).Collected);
+        Assert.Equal(value, game.GetView().Library[1].Reports.Sum(r => r.TreasureSilver));
+
+        checkpoint = await Outward(game, 10);
+        game = await FindCourse(checkpoint, 11, f => f.Claim == 7 && f.Claimant == recovered.Claimant);
+        await PassTo(game, 14);
+        Assert.Equal(recovered, Assert.Single(game.GetDeveloperDungeonDelve(11)!.World.Furnishings));
+        Assert.Equal(value, game.GetView().Library.SelectMany(e => e.Reports).Sum(r => r.TreasureSilver));
+        Assert.Single(game.GetView().Library.SelectMany(e => e.Reports).SelectMany(r => r.Log),
+            o => o.Action == "DungeonPickupTaken" && o.Subject == findId);
+    }
+
+    [Fact]
+    public async Task BellChecksNoiseOnceEvenWhenLaterPartiesCloseAndReopenItsLoop()
+    {
+        var game = await Begin("laundry", 9);
+        var checkpoint = await Outward(game, 2);
+        game = await FindCourse(checkpoint, 3, f => f.Open && f.Rang);
+        var delve = game.GetDeveloperDungeonDelve(3)!;
+        Assert.Equal(1, delve.NoiseChecks);
+        var noise = Assert.Single(delve.NoiseTrace);
+        Assert.Equal("furnishing-open", delve.Turns.Single(t => t.Number == noise.AfterTurn).Action);
+        game = GameSession.Load(Save);
+        await PassTo(game, 6);
+        Assert.Single(game.GetView().Library[0].Reports.SelectMany(r => r.Log), o => o.Subject == "ktt-special-bell-tester-ring");
+
+        checkpoint = await Outward(game, 6);
+        game = await FindCourse(checkpoint, 7, f => !f.Open && f.Rang);
+        delve = game.GetDeveloperDungeonDelve(7)!;
+        Assert.Contains(delve.Turns, t => t.Action == "furnishing-close");
+        Assert.Empty(delve.NoiseTrace);
+        game = GameSession.Load(Save);
+        await PassTo(game, 10);
+
+        checkpoint = await Outward(game, 10);
+        game = await FindCourse(checkpoint, 11, f => f.Open && f.Rang);
+        delve = game.GetDeveloperDungeonDelve(11)!;
+        Assert.Contains(delve.Turns, t => t.Action == "furnishing-open");
+        Assert.Empty(delve.NoiseTrace);
+        game = GameSession.Load(Save);
+        await PassTo(game, 14);
+        Assert.Single(game.GetView().Library.SelectMany(e => e.Reports).SelectMany(r => r.Log),
+            o => o.Subject == "ktt-special-bell-tester-ring");
+    }
+
+    [Fact]
+    public async Task APassageCrossedInDarknessLeavesTheSlotUnassignedUntilALitVisit()
+    {
+        var game = await Begin("cloakroom", 1);
+        var checkpoint = await Outward(game, 2, lit: false);
+        var trip = checkpoint["state"]!["expeditions"]!.AsArray().Last()!;
+        trip["random_state"] = 0;
+        File.WriteAllText(Save, checkpoint.ToJsonString());
+        game = GameSession.Load(Save);
+        await PassTo(game, 5);
+        var dark = game.GetDeveloperDungeonDelve(3)!;
+        Assert.Empty(dark.World.Furnishings);
+        Assert.Contains(dark.Turns, t => t.Location == "ktt-test-passage");
+        await PassTo(game, 6);
+        Assert.Contains(game.GetView().Library[0].Reports.SelectMany(r => r.Log), o => o.Subject == "ktt-cloakroom-cue");
+        Assert.DoesNotContain("ktt-table-cloakroom-cue", Knowledge(game).CueIds);
+        checkpoint = await Outward(game, 6);
+        game = await FindCourse(checkpoint, 7, f => f.Picture);
+        Assert.Equal(1, Assert.Single(game.GetDeveloperDungeonDelve(7)!.World.Furnishings).CategoryRoll);
+        game = GameSession.Load(Save);
+        await PassTo(game, 10);
+        Assert.Contains("ktt-table-cloakroom-cue", Knowledge(game).CueIds);
+    }
+
+    [Theory]
+    [InlineData(10UL, 1, "furnishing-search", "ktt-table-cloakroom-empty")]
+    [InlineData(15UL, 2, "furnishing-examine", "ktt-table-cloakroom-label")]
+    [InlineData(8UL, 3, "furnishing-search", "ktt-table-cloakroom-tally")]
+    public async Task OrdinaryInformationAndEmptyPocketsHaveNoResaleValue(ulong seed, int row, string action, string cue)
+    {
+        var game = await Begin("cloakroom", seed);
+        var checkpoint = await Outward(game, 2);
+        game = await FindCourse(checkpoint, 3, f => f.F == row && (row == 2 || f.PocketExposed), action);
+        game = GameSession.Load(Save);
+        await PassTo(game, 6);
+        Assert.Contains(game.GetView().Library[0].Reports.SelectMany(r => r.Log), o => o.Subject == cue);
+        Assert.Empty(Knowledge(game).Finds);
+        Assert.Equal(0, game.GetView().Library[0].Reports.Sum(r => r.TreasureSilver));
+        if (row == 2) Assert.Contains("ktt-table-cloakroom-examination", Knowledge(game).CueIds);
+    }
+
+    [Fact]
+    public async Task MissingStitchReceiptRemainsExposedAsLocalInformation()
+    {
+        var game = await Begin("laundry", 18);
+        var checkpoint = await Outward(game, 2);
+        game = await FindCourse(checkpoint, 3, f => f.ReceiptExposed);
+        game = GameSession.Load(Save);
+        await PassTo(game, 6);
+        Assert.Contains("ktt-special-missing-stitch-receipt", Knowledge(game).CueIds);
+        Assert.Empty(Knowledge(game).Finds);
+
+        checkpoint = await Outward(game, 6);
+        game = await FindCourse(checkpoint, 7, f => f.ReceiptExposed);
+        Assert.DoesNotContain(game.GetDeveloperDungeonDelve(7)!.Turns, t => t.Action == "furnishing-examine");
+        game = GameSession.Load(Save);
+        await PassTo(game, 10);
+        Assert.Contains(game.GetView().Library[1].Reports.SelectMany(r => r.Log), o => o.Subject == "ktt-special-missing-stitch-receipt");
+        Assert.Equal(0, game.GetView().Library.SelectMany(e => e.Reports).Sum(r => r.TreasureSilver));
+    }
+
+    [Fact]
+    public async Task LastHeatBearingUnlocksTheAuthoredSiltSearchAndItsSingleDeposit()
+    {
+        var game = await Begin("baths", 75, includeSilt: true);
+        var checkpoint = await Outward(game, 2);
+        game = await FindCourse(checkpoint, 3, f => f.Special == 2, "furnishing-examine",
+            world => world.Objects.Single().Claim == 3);
+        var delve = game.GetDeveloperDungeonDelve(3)!;
+        Assert.Equal("ktt-horses-basin-silt", Assert.Single(delve.World.Objects).Id);
+        Assert.True(delve.Turns.Single(t => t.Action == "furnishing-examine").Number < delve.Turns.First(t => t.Action == "search").Number);
+        game = GameSession.Load(Save);
+        await PassTo(game, 6);
+        Assert.Contains("ktt-bath-silt-bearing", Knowledge(game).CueIds);
+        Assert.True(Assert.Single(Knowledge(game).Finds).Collected);
+        Assert.Equal(126, game.GetView().Library[0].Reports.Sum(r => r.TreasureSilver));
+
+        checkpoint = await Outward(game, 6);
+        game = await FindCourse(checkpoint, 7, f => f.Special == 2);
+        Assert.Equal(3, Assert.Single(game.GetDeveloperDungeonDelve(7)!.World.Objects).Claim);
+        await PassTo(game, 10);
+        Assert.Equal(126, game.GetView().Library.SelectMany(e => e.Reports).Sum(r => r.TreasureSilver));
+    }
+
+    private async Task<GameSession> Begin(string slot, ulong seed, bool includeSilt = false)
+    {
+        var fixture = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "pointcrawl-shallow.json"))
+            .Replace("keep-them-at-table", Destination).Replace("ktt-approach", "ktt-quarry-approach"))!;
+        string room = "ktt-" + slot;
+        fixture["rooms"] = JsonNode.Parse($$$"""
+            [{"id":"ktt-mouth","name":"Mouth","cue":{"id":"ktt-mouth-cue","text":"The mouth is open."},"wandering":"shallow"},
+             {"id":"{{{room}}}","name":"{{{slot}}}","cue":{"id":"{{{room}}}-cue","text":"A recess is visible.","dark_text":"We felt the wall of the recess."},"wandering":"shallow"}]
+            """);
+        fixture["edges"] = JsonNode.Parse($$$"""
+            [{"id":"ktt-test-passage","from":"ktt-mouth","to":"{{{room}}}","feet":30,"estimated_feet":30,
+              "cue":{"id":"ktt-test-passage-cue","text":"A short passage leads inward.","dark_text":"A short passage leads inward."}}]
+            """);
+        fixture["furnishing_slots"] = new JsonArray(JsonValue.Create(room));
+        foreach (string field in new[] {"flags", "pickups", "triggers", "stages"}) fixture[field] = new JsonArray();
+        if (includeSilt)
+        {
+            var authored = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "content", "dungeons", "keep-them-at-table.json")))!;
+            fixture["flags"] = new JsonArray(JsonValue.Create("ktt-silt-exposed"));
+            fixture["pickups"] = new JsonArray(authored["pickups"]!.AsArray().Single(o => o!["id"]!.GetValue<string>() == "ktt-horses-basin-silt")!.DeepClone());
+            fixture["cues"] = new JsonArray(authored["cues"]!.AsArray().Where(o => o!["id"]!.GetValue<string>() is "ktt-bath-silt-bearing" or "ktt-silt-open-cue").Select(o => o!.DeepClone()).ToArray());
+            fixture["triggers"] = new JsonArray(authored["triggers"]!.AsArray().Single(o => o!["id"]!.GetValue<string>() == "ktt-sift-bath-silt")!.DeepClone());
+            fixture["stages"] = new JsonArray(authored["stages"]!.AsArray().Single(o => o!["id"]!.GetValue<string>() == "ktt-sift-bath-silt-stage")!.DeepClone());
+        }
+        string pack = Path.Combine(directory.FullName, "pack.json");
+        File.WriteAllText(pack, fixture.ToJsonString());
+        return await HireForPack(pack, seed);
+    }
+
+    private async Task<GameSession> HireForPack(string pack, ulong seed)
+    {
+        var game = GameSession.NewWithContent(pack, Save, seed: 63);
+        await Commit(game, new GatherRumours(0));
+        // Keep the initial rumour and hiring course fixed independently of the furnishing seed.
+        var hiring = JsonNode.Parse(File.ReadAllText(Save))!;
+        hiring["state"]!["campaign_seed"] = seed;
+        hiring["state"]!["town_random"] = 4;
+        File.WriteAllText(Save, hiring.ToJsonString());
+        game = GameSession.Load(Save);
+        await Commit(game, new StartRecruitment(1));
+        foreach (string id in Roster)
+            Assert.Equal(TownOutcome.Hired, (await Commit(game, new Offer(1, id, OfferTerms.Improved))).Outcome);
+        await Commit(game, new FinishRecruitment(1));
+        return game;
+    }
+
+    private async Task<JsonNode> Outward(GameSession game, int tick, bool avoidLoads = false, bool lit = true)
+    {
+        await Commit(game, new StartExpeditionPreparation(tick));
+        await Commit(game, new Dispatch(tick, new PartyDraft([.. Roster], lit ? ["lantern"] : []) { SupplyQuantities = avoidLoads ? [new("torch", 3)] : [] }, Destination, ExpeditionOrder.Explore)
+            { Briefing = avoidLoads
+                ? new(ExpeditionGoal.Explore, GoalVariation.AvoidAddedLoads, ExpeditionCaution.Bold)
+                : new(ExpeditionGoal.GetTheGold) });
+        await PassTo(game, tick + 2);
+        return JsonNode.Parse(File.ReadAllText(Save))!;
+    }
+
+    private async Task<GameSession> FindCourse(JsonNode checkpoint, int departure, Func<DungeonFurnishing, bool> predicate,
+        string? action = null, Func<DungeonWorld, bool>? worldPredicate = null)
+    {
+        var trip = checkpoint["state"]!["expeditions"]!.AsArray().Last()!;
+        for (ulong state = 0; state < 200; state++)
+        {
+            trip["random_state"] = state;
+            File.WriteAllText(Save, checkpoint.ToJsonString());
+            var game = GameSession.Load(Save);
+            await PassTo(game, departure + 2);
+            var delve = game.GetDeveloperDungeonDelve(departure)!;
+            if (delve.World.Furnishings.Any(predicate) && delve.Turns.Any(t => t.Location == "ktt-test-passage") &&
+                (action == null || delve.Turns.Any(t => t.Action == action)) && (worldPredicate == null || worldPredicate(delve.World))) return game;
+        }
+        throw new InvalidOperationException("No matching furnishing course.");
+    }
+
+    private static DungeonKnowledgeView Knowledge(GameSession game) => game.GetView().Destinations.Single(d => d.Id == Destination).DungeonKnowledge!;
+    private static async Task PassTo(GameSession game, int tick)
+    {
+        while (game.GetView().Time.Tick < tick) await Commit(game, new Pass(game.GetView().Time.Tick));
+    }
+
+    private static async Task<CommandResult> Commit(GameSession game, TownCommand command)
+    {
+        var result = await game.CommitAsync(command);
+        Assert.True(result.Committed, result.Error);
+        return result;
+    }
+
+    public void Dispose() => directory.Delete(true);
+}

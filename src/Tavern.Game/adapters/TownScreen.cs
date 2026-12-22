@@ -1,0 +1,343 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Tavern.Application;
+using Tavern.Core.Expeditions;
+using Tavern.Core.Simulation;
+using Tavern.Core.Town;
+
+namespace Tavern.Game;
+
+public partial class TownScreen : Control
+{
+    private enum Place { City, Tavern, Memorial }
+    private enum Room { Hall, Rooms, Armory, Journal, Library, Retainers }
+    private enum DraftPage { Party, Supplies, Orders }
+
+    private GameSession session = null!;
+    private TavernView view = null!;
+    private Place place;
+    private Room room;
+    private CitySite? selectedSite;
+    private bool siteBusiness;
+    private string marketSearch = "";
+    private RathausVisitAction? pendingRathausAction;
+    private Adventurer? examinedPerson;
+    private string? offerEmployer;
+    private StoreInspection? examinedItem;
+    private int? examinedDeparture;
+    private MemorialEntry? examinedMemorial;
+    private bool readingMemorialAccount;
+    private string? examinedLocation;
+    private Dialogue? dialogue;
+    private int dialogueLine;
+    private bool showReview;
+    private DraftPage draftPage;
+    private int? searchTarget;
+    private string? destinationId;
+    private ExpeditionOrder order;
+    private ExpeditionBriefing? draftBriefing;
+    private string? status;
+    private bool busy;
+    private bool reviewCast;
+
+    private readonly HashSet<string> draftMembers = [];
+    private readonly HashSet<string> draftSupplies = [];
+    private readonly Dictionary<string, int> draftQuantities = [];
+
+    public override async void _Ready()
+    {
+        BuildShell();
+        string[] args = OS.GetCmdlineUserArgs();
+        reviewCast = args.Contains("--layout-fixture");
+        try
+        {
+            string? loadPath = LaunchOption(args, "--load");
+            string? savePath = LaunchOption(args, "--save");
+            string? contentPath = LaunchOption(args, "--content");
+            string? seedChoice = LaunchOption(args, "--seed");
+            string? roadProfile = LaunchOption(args, "--road-profile");
+            ulong seed = seedChoice == null ? 4 : ulong.Parse(seedChoice, CultureInfo.InvariantCulture);
+            string? mapReviewPath = LaunchOption(args, "--regional-map-review");
+            if (mapReviewPath != null) regionalMapReview = ReadMapReview(mapReviewPath);
+            if (loadPath != null && (savePath != null || contentPath != null || seedChoice != null || roadProfile != null))
+                throw new ArgumentException("Use --load on its own to resume a town.");
+            if (roadProfile != null && (contentPath != null || reviewCast))
+                throw new ArgumentException("Use --road-profile with the standard campaign start.");
+            if (savePath != null && System.IO.File.Exists(savePath))
+                throw new ArgumentException("This save already exists. Use --load to resume it or choose a new --save path.");
+
+            if (loadPath != null) session = GameSession.Load(loadPath);
+            else if (contentPath != null) session = GameSession.NewWithContent(contentPath, savePath, seed);
+            else if (reviewCast) session = GameSession.New(savePath, seed: seedChoice == null ? 5UL : seed, firstPlayable: true);
+            else
+            {
+                string content = ProjectSettings.GlobalizePath("res://../../content");
+                session = GameSession.NewCampaign(content, savePath, seed, roadProfile);
+            }
+            view = session.GetView();
+
+            if (reviewCast && loadPath == null)
+            {
+                await session.CommitAsync(new StartRecruitment(view.Time.Tick));
+                foreach (string id in new[] { "fighter", "scholar", "specialist", "cleric", "linkboy" })
+                    await session.CommitAsync(new Offer(view.Time.Tick, id, OfferTerms.Improved)
+                    {
+                        EmployerId = id == "linkboy" ? "cleric" : null
+                    });
+                view = (await session.CommitAsync(new FinishRecruitment(view.Time.Tick))).View;
+            }
+
+            if (view.Activity is TownActivity.Recruitment or TownActivity.ExpeditionPreparation)
+                place = Place.Tavern;
+            if (view.Activity == TownActivity.ExpeditionPreparation)
+                SetDraftDestination(null);
+            StartMusic();
+            RenderTown();
+        }
+        catch (Exception exception)
+        {
+            GD.PushError(exception.Message);
+            notice.Text = exception.Message;
+            notice.Show();
+        }
+    }
+
+    private static string? LaunchOption(string[] args, string name)
+    {
+        int position = Array.IndexOf(args, name);
+        if (position < 0) return null;
+        if (position == args.Length - 1 || args[position + 1].StartsWith("--", StringComparison.Ordinal))
+            throw new ArgumentException($"Supply a value after {name}.");
+        return args[position + 1];
+    }
+
+    private bool InTown => view.Activity == TownActivity.Town;
+
+    private async Task Submit(TownCommand command, Action? after = null)
+    {
+        if (busy) return;
+
+        busy = true;
+        try
+        {
+            var result = await session.CommitAsync(command);
+            view = result.View;
+            status = result.Error ?? result.Outcome switch
+            {
+                TownOutcome.Hired => "Offer accepted.",
+                TownOutcome.Refused => "Offer refused.",
+                TownOutcome.RetainerAssigned => "Retainer assigned.",
+                TownOutcome.Dispatched => "The expedition has departed.",
+                TownOutcome.RumoursGathered when result.View.Rumours.LastOrDefault()?.Hearing.Tick == view.Time.Tick => null,
+                TownOutcome.RumoursGathered => "No new rumours this watch.",
+                TownOutcome.VisitFinished when result.RathausVisit is { } visit => RathausVisitNotice(visit),
+                TownOutcome.VisitFinished when result.MarketReceipt is { } receipt => MarketReceiptNotice(receipt),
+                _ => null
+            };
+            if (!result.Arrivals.IsEmpty)
+            {
+                const string arrival = "A new account has reached the journal.";
+                status = status == null ? arrival : $"{status} {arrival}";
+            }
+            if (result.Committed) after?.Invoke();
+        }
+        catch (Exception exception)
+        {
+            GD.PushError(exception.ToString());
+            status = "The action could not be completed.";
+        }
+        finally
+        {
+            busy = false;
+            RenderTown();
+        }
+    }
+
+    private void Navigate(Place next, Room nextRoom = Room.Hall, CitySite? inspectSite = null)
+    {
+        if (!InTown) return;
+        place = next;
+        room = nextRoom;
+        selectedSite = inspectSite;
+        siteBusiness = false;
+        ResetMarket();
+        pendingRathausAction = null;
+        CloseInspection();
+        RenderTown();
+    }
+
+    private void ChooseSite(CitySite site)
+    {
+        if (!InTown) return;
+        if (site.Id == "tavern") Navigate(Place.Tavern);
+        else if (site.Id == "graveyard") Navigate(Place.Memorial);
+        else
+        {
+            if (selectedSite?.Id != site.Id) ResetMarket();
+            selectedSite = site;
+            RenderTown();
+        }
+    }
+
+    private void ChooseRoom(Room nextRoom)
+    {
+        room = nextRoom;
+        CloseInspection();
+        RenderTown();
+    }
+
+    private void CloseInspection()
+    {
+        examinedPerson = null;
+        offerEmployer = null;
+        examinedItem = null;
+        examinedDeparture = null;
+        examinedMemorial = null;
+        readingMemorialAccount = false;
+        examinedLocation = null;
+        examinedDungeonRoom = null;
+        regionalMapOpen = false;
+        dialogue = null;
+    }
+
+    private void Change(Action change)
+    {
+        if (busy) return;
+        change();
+        RenderTown();
+    }
+
+    private Task OpenDraft(int? target = null) =>
+        Submit(new StartExpeditionPreparation(view.Time.Tick), () =>
+        {
+            ResetDraft();
+            CloseInspection();
+            SetDraftDestination(target);
+        });
+
+    private void SetDraftDestination(int? target)
+    {
+        searchTarget = target;
+        var search = view.Library.FirstOrDefault(entry => entry.DepartureTick == target);
+        var defaultDestination = view.Destinations.First();
+        SelectDestination(search?.Destination ?? defaultDestination.Id,
+            search == null ? defaultDestination.DefaultOrder : ExpeditionOrder.BringEveryoneBack);
+    }
+
+    private void SelectDestination(string id, ExpeditionOrder defaultOrder)
+    {
+        destinationId = id;
+        order = defaultOrder;
+        draftBriefing = null;
+    }
+
+    private void ResetDraft()
+    {
+        draftMembers.Clear();
+        draftSupplies.Clear();
+        draftQuantities.Clear();
+        collapsedSupplySections.Clear();
+        draftSupplySearch = "";
+        draftBriefing = null;
+        showReview = false;
+        searchTarget = null;
+        draftPage = DraftPage.Party;
+    }
+
+    private void FinishDraft()
+    {
+        bool wasReview = showReview;
+        ResetDraft();
+        room = wasReview ? Room.Journal : Room.Hall;
+        if (wasReview) examinedDeparture = view.Library.LastOrDefault()?.DepartureTick;
+    }
+
+    private PartyDraft Draft() => new(
+        view.Roster.Select(hire => hire.Person.Id).Where(draftMembers.Contains).ToImmutableArray(),
+        draftSupplies.ToImmutableArray())
+    {
+        SupplyQuantities = view.MarketSupplies.Where(offer => draftQuantities.ContainsKey(offer.SupplyId))
+            .Select(offer => new SupplyQuantity(offer.SupplyId, draftQuantities[offer.SupplyId])).ToImmutableArray()
+    };
+
+    private TownCommand DepartureCommand() => searchTarget is int departure
+        ? new SearchExpedition(view.Time.Tick, departure, Draft())
+        : new Dispatch(view.Time.Tick, Draft(), destinationId!, draftBriefing == null ? order : ExpeditionOrder.Explore)
+            { Briefing = draftBriefing };
+
+    private IEnumerable<Adventurer> SelectedAdventurers() => view.Roster.Select(hire => hire.Person)
+        .Where(person => draftMembers.Contains(person.Id) && !Retainers.IsRetainer(person));
+
+    private IEnumerable<Adventurer> SelectedRetainers() => view.Roster.Select(hire => hire.Person)
+        .Where(person => draftMembers.Contains(person.Id) && Retainers.IsRetainer(person));
+
+    private void ToggleMember(Adventurer person)
+    {
+        Change(() =>
+        {
+            if (draftMembers.Remove(person.Id))
+            {
+                foreach (var retainer in view.Roster.Where(hire => hire.EmployerId == person.Id))
+                    draftMembers.Remove(retainer.Person.Id);
+            }
+            else draftMembers.Add(person.Id);
+        });
+    }
+
+    private void OpenDialogue(Dialogue conversation)
+    {
+        dialogue = conversation;
+        dialogueLine = 0;
+        RenderTown();
+    }
+
+    private void CloseSheet()
+    {
+        if (readingMemorialAccount) readingMemorialAccount = false;
+        else CloseInspection();
+    }
+
+    private void NextDialogueLine() => Change(() =>
+    {
+        dialogueLine++;
+        if (dialogueLine >= dialogue!.Lines.Length) dialogue = null;
+    });
+
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (@event is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } || busy || view == null) return;
+        if (dialogue != null) Change(() => dialogue = null);
+        else if (showReview) Change(() => showReview = false);
+        else if (RegionalMapVisible) Change(() => regionalMapOpen = false);
+        else if (examinedPerson != null || examinedItem != null || examinedDeparture != null ||
+            examinedMemorial != null || examinedLocation != null) Change(CloseSheet);
+        else if (place != Place.City && InTown) Navigate(Place.City);
+        else if (selectedSite != null && place == Place.City && InTown) Change(() => selectedSite = null);
+        else return;
+        GetViewport().SetInputAsHandled();
+    }
+
+    private static string Date(int tick)
+    {
+        var clock = new TownClock(tick);
+        return $"Day {clock.DayIndex + 1} · {clock.Watch}";
+    }
+
+    private static string Words(Enum value) => Words(value.ToString());
+
+    private static string Words(string value) =>
+        string.Concat(value.Replace('-', ' ').Select((character, index) =>
+            char.IsUpper(character) && index > 0 && char.IsLower(value[index - 1]) ? $" {character}" : character.ToString()));
+
+    private string NameOf(string id) =>
+        view.Roster.FirstOrDefault(hire => hire.Person.Id == id) is { } hire ? DisplayName(hire.Person) : Words(id);
+
+    private string DisplayName(Adventurer person) =>
+        FixturePersona(person)?.Name ?? person.Name;
+}

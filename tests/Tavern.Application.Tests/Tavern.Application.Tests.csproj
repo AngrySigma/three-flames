@@ -8,6 +8,12 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Tavern.Application/Tavern.Application.csproj" />
+    <None Update="Fixtures/pointcrawl-*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../content/dungeons/thuins-old-quarry.json" Link="thuins-old-quarry.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../content/equipment/vogelfrei.json" Link="vogelfrei.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../content/dungeons/thuins-old-quarry-wandering.json" Link="thuins-old-quarry-wandering.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../content/region/basin-road-encounters.json" Link="basin-road-encounters.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../content/town/sterzing_hiring_names.json" Link="sterzing_hiring_names.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
@@ -15,4 +21,5 @@
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
   </ItemGroup>
+  <Import Project="../../content/CampaignContent.props" />
 </Project>

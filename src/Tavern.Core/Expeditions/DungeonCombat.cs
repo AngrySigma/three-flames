@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Immutable;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Serialization;
+using Tavern.Core.Town;
+
+namespace Tavern.Core.Expeditions;
+
+public sealed record DungeonFight(string Id, int Rounds, bool Won, bool Wandering, int WoundsRemaining)
+{
+    public string? Approach { get; init; }
+    public int? OpeningFeet { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int RangedDamage { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int EnemyAttacks { get; init; }
+}
+public sealed record DungeonEmbrace(string Id, string Captive, string? Helper, int HeldTurns, int? SharedDamage,
+    int ReliefWounds, int CaptiveWounds, bool Set);
+public sealed record DungeonNoiseCheck(int AfterTurn, string Location, string? Profile);
+
+internal sealed partial class DungeonDelve
+{
+    private readonly ImmutableArray<DungeonFight>.Builder fights = ImmutableArray.CreateBuilder<DungeonFight>();
+    private readonly ImmutableArray<DungeonEmbrace>.Builder embraces = ImmutableArray.CreateBuilder<DungeonEmbrace>();
+    private readonly HashSet<string> brokenReliefs;
+    private int fightNumber;
+    private readonly ImmutableArray<DungeonNoiseCheck>.Builder noiseTrace = ImmutableArray.CreateBuilder<DungeonNoiseCheck>();
+    private string? wanderApproach;
+
+    private int RollDice(int count, int faces)
+    {
+        int total = 0;
+        for (int i = 0; i < count; i++) total += dice.Roll(faces);
+        return total;
+    }
+
+    private static Condition TakeDamage(Condition condition, int damage, bool direct)
+    {
+        int wounds = condition.Wounds - (direct ? damage : Math.Max(0, damage - condition.Stamina));
+        return condition with
+        {
+            Stamina = direct ? condition.Stamina : Math.Max(0, condition.Stamina - damage),
+            Wounds = wounds,
+            Mobile = condition.Mobile && wounds > 0
+        };
+    }
+
+    private void Damage(Traveller target, int damage, bool direct, string eventId, string prose)
+    {
+        var health = TakeDamage(target.Health, damage, direct);
+        bool mortalPersona = health.Wounds == -4 && town.Applicant(target.Id)!.AuthoredPersona;
+        if (mortalPersona) health = health with { Retired = true };
+        var struck = target with { Health = health };
+        group = group with { Members = group.Members.Replace(target, struck) };
+        Observe("DungeonReport", eventId, prose, target.Id, value: damage);
+        if (health.Wounds == 0)
+            Observe("DungeonReport", eventId, "{actor} was conscious but could only crawl.", target.Id);
+        if (health.Wounds == -4)
+            Observe("DungeonReport", eventId, mortalPersona ? "{actor} was mortally wounded and needed rescue." :
+                "{actor} was mortally wounded beyond help.", target.Id);
+        if (health.Wounds > -4 || mortalPersona) return;
+        group = group.ObserveDeath(tick, room, struck);
+        trip = trip with { UsedSupplies = trip.UsedSupplies.AddRange(struck.Supplies) };
+    }
+
+    private int Defence(Traveller target)
+    {
+        var person = town.Progress(target.Id).Person;
+        return target.ShieldReadied || person.Role != FormationRole.MagicUser ? 1 : 0;
+    }
+
+    private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true)
+    {
+        var participants = group.Members.Select(m => m.Id).ToImmutableArray();
+        var existing = enemy.Persistent ? opponents.GetValueOrDefault(enemy.Id) : null;
+        if (existing?.Displaced == true) return true;
+        int remaining = existing?.Remaining ?? enemy.Wounds + enemy.Stamina;
+        if (remaining <= 0) return true;
+        int? opening = light > 0 ? enemy.OpeningFeet : null;
+        int round = 0, rangedDamage = 0, enemyAttacks = 0;
+        bool won = false;
+        int fight = ++fightNumber;
+        Observe("DungeonReport", enemy.Id, "We faced " + enemy.Name + ".");
+        if (opening is { } feet) Observe("DungeonReport", enemy.Id, "We faced it from about " + feet + " feet away before closing.");
+        while (round++ < 15 && group.Members.FirstOrDefault(m => m.Health.Mobile) is { } lead)
+        {
+            int before = remaining;
+            int afterRanged = ShootOpponent(enemy, remaining, out var shooters);
+            rangedDamage += remaining - afterRanged;
+            remaining = afterRanged;
+            if (remaining <= 0)
+            {
+                won = true;
+                break;
+            }
+            remaining = QuarryWolfCombat.StrikeOpponent(group, town, light > 0, remaining, ref dice, out _,
+                enemy.Defence, enemy.Armour, shooters);
+            var person = lead.WithCurrentKit(town);
+            enemyAttacks++;
+            if (dice.Roll(20) + enemy.HitDice >= 10 + Defence(lead))
+            {
+                int armour = QuarryWolfCombat.ArmourSave(person);
+                if (armour == 0 || dice.Roll(6) > armour)
+                    Damage(lead, dice.Roll(enemy.DamageDie), false, enemy.Id, "{actor} was struck.");
+            }
+
+            won = remaining <= 0 || before > enemy.Wounds / 2 && remaining <= enemy.Wounds / 2 &&
+                RollDice(2, 6) > enemy.Morale;
+            if (won || Pace == 0) break;
+
+            int ourDice = group.Members.Count(m => m.Health.CanFight && town.Applicant(m.Id)?.Role != FormationRole.Support);
+            var assessment = RetreatAssessment.For(round, enemy.HitDice, group.Members.Where(m => m.Health.CanFight).ToImmutableArray(), false);
+            var actions = assessment.Actions();
+            if (ourDice == 0 || Decide("DungeonFight:" + enemy.Id, actions) == "Retreat") break;
+        }
+
+        won &= Pace > 0;
+        fights.Add(new(identity, Math.Min(15, round), won, resolvingWander, Math.Max(0, remaining))
+            { Approach = wanderApproach, OpeningFeet = opening, RangedDamage = rangedDamage, EnemyAttacks = enemyAttacks });
+        if (enemy.Persistent) opponents[enemy.Id] = new(enemy.Id, Math.Max(0, remaining), won && remaining > 0);
+        if (won)
+        {
+            Observe("DungeonReport", enemy.Id, "We overcame " + enemy.Name + ".");
+            group = group with { Victories = group.Victories.Add(new(site.Id + ":" + identity + ":" +
+                trip.Entry.DepartureTick + ":" + fight, participants, [enemy.HitDice])) };
+        }
+        else
+        {
+            Observe("DungeonReport", enemy.Id, "We pulled back from " + enemy.Name + ".");
+            if (!enemy.StaysAtEncounter)
+            {
+                goingHome = true;
+                walkingInterrupted = true;
+            }
+        }
+
+        if (noisy) NoiseCheck();
+        return won;
+    }
+
+    private int ShootOpponent(DungeonOpponent enemy, int remaining, out ImmutableArray<string> acted)
+    {
+        acted = [];
+        if (light == 0) return remaining;
+        var shooters = group.Members.Where(m => m.Health.CanFight).Select(m => (Member: m, Person: m.WithCurrentKit(town)))
+            .Select(m => (m.Member.Id, m.Person.BallisticSkill, Weapon: m.Person.Equipped.FirstOrDefault(i => i.Name is "Longbow" or "Sling")))
+            .Where(m => m.Weapon != null).Select(m => (m.Id, Bonus: 1 + m.BallisticSkill, Sling: m.Weapon!.Name == "Sling")).ToList();
+        if (shooters.Count == 0) return remaining;
+        acted = shooters.Select(s => s.Id).ToImmutableArray();
+        int attack = dice.Roll(20) + shooters.Sum(s => s.Bonus);
+        while (shooters.Count > 0 && attack >= 12 && remaining > 0)
+        {
+            int ticket = shooters.Count == 1 ? 1 : dice.Roll(shooters.Sum(s => s.Bonus));
+            int index = 0;
+            while ((ticket -= shooters[index].Bonus) > 0) index++;
+            var shooter = shooters[index];
+            shooters.RemoveAt(index);
+            attack -= shooter.Bonus;
+            int armour = enemy.Armour;
+            if (armour > 0 && SkillPass(dice.Roll(6), armour)) continue;
+            int damage = dice.Roll(8);
+            if (shooter.Sling) damage = Math.Min(damage, dice.Roll(8));
+            remaining -= damage;
+            Observe("DungeonReport", enemy.Id, "{actor} struck with a missile.", shooter.Id, value: damage);
+        }
+        return Math.Max(0, remaining);
+    }
+
+    private void NoiseCheck()
+    {
+        if (resolvingWander || Pace == 0) return;
+        string? profile = walking == null ? site.Rooms.First(r => r.Id == room).Wandering : walkingProfile;
+        noiseTrace.Add(new(turns.Count, walking ?? room, profile));
+        Wander(profile);
+    }
+
+    private void Embrace(string id, bool journalAccessible)
+    {
+        if (approaching is { } edge && HasDecoy(edge.Id)) return;
+        string reliefLocation = approaching?.From ?? room;
+        if (brokenReliefs.Contains(id) || FindRemains(reliefLocation, "relief").Any() ||
+            (!trip.DungeonRemains.IsDefault && trip.DungeonRemains.Any(r => r.Kind == "relief" && r.Room == reliefLocation)) ||
+            group.Members.FirstOrDefault(m => m.Health.Mobile) is not { } target ||
+            dice.Roll(20) + 2 < 10 + Defence(target)) return;
+        string captive = target.Id;
+        int relief = 6;
+        Observe("DungeonReport", id, "The stone arm caught {actor}.", target.Id);
+        for (int held = 1; held <= 3; held++)
+        {
+            if (group.Members.FirstOrDefault(m => m.Id == captive) is not { } current) return;
+            target = current;
+            var companion = group.Members.FirstOrDefault(m => m.Id != captive && m.Health.Mobile &&
+                town.Progress(m.Id).Person.Role != FormationRole.Support);
+            var options = ImmutableArray.CreateBuilder<Tavern.Core.Simulation.WeightedAction>();
+            options.Add(target.Health.Mobile ? new("wrestle", 6, []) : new("held", 1, []));
+            if (companion != null)
+                options.Add(new("rescue-blow", 3, held == 3 ? [new("LastHeldTurn", 4)] : []));
+            string choice = Decide("DungeonEmbrace:" + id, options.ToImmutable());
+            BeforeTurn(emergency: true);
+            EndTurn("embrace-" + choice, room, site.Rooms.First(r => r.Id == room).Wandering);
+            if (group.Members.FirstOrDefault(m => m.Id == captive) is not { } stillHeld) return;
+            target = stillHeld;
+
+            if (choice == "rescue-blow" && companion != null &&
+                group.Members.FirstOrDefault(m => m.Id == companion.Id && m.Health.Mobile) is { } helper)
+            {
+                int damage = dice.Roll(QuarryWolfCombat.WeaponDamageDie(helper, helper.WithCurrentKit(town)));
+                relief -= damage;
+                brokenReliefs.Add(id);
+                int wounds = TakeDamage(target.Health, damage, false).Wounds;
+                Damage(target, damage, false, id, "The blow that broke the stone arms also struck {actor}.");
+                embraces.Add(new(id, target.Id, companion.Id, held, damage, relief, wounds, false));
+                if (wounds <= 0) goingHome = true;
+                return;
+            }
+            int chance = Math.Max(0, 2 + town.Progress(target.Id).Person.StrengthModifier);
+            if (choice == "wrestle" && target.Health.Mobile && SkillPass(dice.Roll(6), chance))
+            {
+                Observe("DungeonReport", id, "{actor} slipped out of the stone arm.", target.Id);
+                embraces.Add(new(id, target.Id, null, held, null, relief, target.Health.Wounds, false));
+                return;
+            }
+        }
+
+        Observe("DungeonReport", id, "The stone set around {actor}.", target.Id);
+        embraces.Add(new(id, target.Id, null, 3, null, relief, target.Health.Wounds, true));
+        LeaveRemains(target, reliefLocation, journalAccessible);
+        goingHome = true;
+    }
+}

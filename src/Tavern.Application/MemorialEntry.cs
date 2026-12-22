@@ -1,0 +1,122 @@
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using Tavern.Core.Expeditions;
+using Tavern.Core.Town;
+
+namespace Tavern.Application;
+
+public sealed record MemorialItem(string Id, string Name);
+public sealed record MemorialEquipment(ImmutableArray<MemorialItem> Equipped, ImmutableArray<MemorialItem> Carried,
+    bool RecordedAtDeath);
+
+public sealed record MemorialEntry(string AdventurerId, string Name, ReportReference Report, Adventurer Person,
+    MemorialEquipment Equipment)
+{
+    public int MaxWounds { get; init; }
+    public int MaxStamina { get; init; }
+
+    internal static MemorialEntry FromPublishedDeath(HireView hire, ImmutableArray<LibraryEntry> library,
+        Condition lastTownCondition, EquipmentCatalogue? catalogue)
+    {
+        var witness = (from entry in library.Reverse()
+                       from indexedReport in entry.Reports.Select((report, index) => (report, index))
+                       from observation in indexedReport.report.Log
+                       where observation.Action == "Died" && observation.Actor == hire.Person.Id ||
+                           observation.Action == "DungeonDeathIdentified" && observation.Subject == hire.Person.Id
+                       select (entry, indexedReport.report, indexedReport.index, observation)).First();
+        var equipment = witness.observation.Equipment ?? (witness.observation is { Action: "DungeonDeathIdentified", Value: int original }
+            ? new WitnessedEquipment(library.First(e => e.DepartureTick == original).DispatchPacking
+                .FirstOrDefault(p => p.MemberId == hire.Person.Id)?.SupplyIds ?? [], false, null)
+            : Reconstruct(hire.Person.Id, witness.entry, witness.report));
+        var equipped = hire.Person.Equipped.Where(item => equipment.ReadiedSwordId == null ||
+            item.MeleeWeapon == MeleeWeapon.None).Select(item => new MemorialItem(item.Id, item.Name)).ToList();
+        if (equipment.ShieldReadied && equipment.CarriedIds.FirstOrDefault(id =>
+                PlaytestEconomy.SupplyKind(id) == TownFixtures.Shield.Id) is { } shield)
+            equipped.Add(Label(shield, hire.Person, catalogue));
+        if (equipment.ReadiedSwordId != null) equipped.Add(Label(equipment.ReadiedSwordId, hire.Person, catalogue));
+
+        var ids = equipment.CarriedIds.Concat(hire.Person.Equipped.Select(i => i.Id));
+        var carried = ids.Distinct().Where(id => !equipped.Any(i => i.Id == id)).Select(id => Label(id, hire.Person, catalogue));
+        return new(hire.Person.Id, hire.Person.Name, new(witness.entry.DepartureTick, witness.index), hire.Person,
+            new([.. equipped], [.. carried], RecordedAtDeath: witness.observation.Equipment != null))
+        {
+            MaxWounds = lastTownCondition.MaxWounds,
+            MaxStamina = lastTownCondition.MaxStamina
+        };
+    }
+
+    private static WitnessedEquipment Reconstruct(string actor, LibraryEntry entry, ReturnReport report)
+    {
+        var packing = entry.DispatchPacking.FirstOrDefault(p => p.MemberId == actor);
+        var carried = new HashSet<string>(packing?.SupplyIds ?? []);
+        bool shieldReadied = false;
+        string? activeSword = null, issuedSword = null;
+        foreach (var observation in report.Log.Where(o => o.Actor == actor))
+        {
+            if (observation.Action == "Died") break;
+            if (observation is { Action: "RecoveredJournal", Value: int departure })
+            {
+                carried.Add(LostJournal.ItemId(departure));
+                continue;
+            }
+            if (observation.Action == "RecoveredHoard")
+            {
+                carried.Add("quarry-coin-hoard");
+                continue;
+            }
+            if (observation.Subject is not { } item) continue;
+            switch (observation.Action)
+            {
+                case "ReadiedShield":
+                    shieldReadied = true;
+                    carried.Add(item);
+                    break;
+                case "PackedShield":
+                    shieldReadied = false;
+                    carried.Add(item);
+                    break;
+                case "LitTorch":
+                case "Used":
+                case "Dropped":
+                    carried.Remove(item);
+                    if (item == activeSword) activeSword = null;
+                    if (item == issuedSword) issuedSword = null;
+                    if (PlaytestEconomy.SupplyKind(item) == TownFixtures.Shield.Id) shieldReadied = false;
+                    break;
+                case "EquippedIssuedSword":
+                    issuedSword = activeSword = item;
+                    carried.Add(item);
+                    break;
+                case "EquippedFoundSword":
+                    activeSword = item;
+                    carried.Add(item);
+                    break;
+                case "RepackedSword":
+                    activeSword = issuedSword == item ? null : issuedSword;
+                    carried.Add(item);
+                    break;
+                case "PackedFoundSword":
+                case "RecoveredSmallSiteTreasure":
+                case "PackedCoins":
+                    carried.Add(item);
+                    break;
+            }
+        }
+        return new([.. carried.Order()], shieldReadied, activeSword);
+    }
+
+    private static MemorialItem Label(string id, Adventurer person, EquipmentCatalogue? catalogue)
+    {
+        var item = person.Equipped.FirstOrDefault(i => i.Id == id) ?? PlaytestEconomy.FindSupply(id);
+        string? marketName = id.StartsWith("market-", System.StringComparison.Ordinal)
+            ? catalogue?.Items.FirstOrDefault(offer => offer.Id == PlaytestEconomy.SupplyKind(id))?.Name : null;
+        return new(id, item?.Name ?? marketName ?? (id switch
+        {
+            "quarry-magic-sword" => "Recovered magic sword",
+            "holy-water" => "Holy water",
+            _ when id.StartsWith("expedition-journal-", System.StringComparison.Ordinal) => "Expedition journal",
+            _ => id
+        }));
+    }
+}

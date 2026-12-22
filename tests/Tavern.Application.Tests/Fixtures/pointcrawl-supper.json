@@ -1,0 +1,72 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "keep-them-at-table",
+  "name": "Old Quarry",
+  "anchor": { "map": "sterzing-stage-a", "x": 835, "y": 720, "width": 1769, "height": 1388 },
+  "approach": { "id": "ktt-approach", "from": "sterzing", "to": "ktt-mouth", "outward_watches": 1, "homeward_watches": 1, "encounters_in_six": 0 },
+  "rooms": [
+    { "id": "ktt-mouth", "name": "Quarry mouth", "cue": { "id": "ktt-mouth-cue", "text": "The passage from the mouth runs down to the strip." } },
+    { "id": "ktt-service-sill", "name": "Service sill", "cue": { "id": "ktt-service-sill-cue", "text": "The black strip cuts across the hall doorway." } },
+    { "id": "ktt-supper-hall", "name": "Supper hall", "cue": { "id": "ktt-supper-hall-cue", "text": "Aelia waits at the wine station." } }
+  ],
+  "edges": [
+    { "id": "ktt-e01", "from": "ktt-mouth", "to": "ktt-service-sill", "feet": 60, "cue": { "id": "ktt-e01-cue", "text": "We followed the service steps." } },
+    { "id": "ktt-e21", "from": "ktt-service-sill", "to": "ktt-supper-hall", "feet": 20, "inward_flag": "ktt-cover", "cue": { "id": "ktt-e21-cue", "text": "A strip bounds the hall." } }
+  ],
+  "rumours": [
+    { "id": "ktt-horse-rumour", "subject": "keep-them-at-table", "weight": 12, "repeat_weight": 2, "text": "A horse and a satchel were seen at the old quarry stair.", "grants": ["ktt-mouth", "ktt-approach"] }
+  ],
+  "supper": { "hall": "ktt-supper-hall", "sill": "ktt-service-sill", "threshold": "ktt-e21" },
+  "cues": [
+    { "id": "ktt-service-reply-cue", "text": "Felix gave us the reply." },
+    { "id": "ktt-cup-leak-cue", "text": "The cup leaked into the wine gutter." }
+  ],
+  "flags": ["ktt-task-given"],
+  "visit_flags": ["ktt-cover", "ktt-diversion"],
+  "pickups": [
+    { "id": "ktt-scullery-cup-a", "name": "a sound cup", "room": "ktt-service-sill", "silver": 0, "kind": "equipment", "hidden": true }
+  ],
+  "triggers": [
+    {
+      "id": "ktt-supper-admission", "activation": "approach", "location": "ktt-e21",
+      "cue": { "id": "ktt-supper-admission-cue", "text": "Felix stops us on the service strip." },
+      "stage": "ktt-ask-cover", "requires": { "set": [], "clear": ["ktt-cover"] }
+    },
+    {
+      "id": "ktt-supper-order", "activation": "entry", "location": "ktt-supper-hall",
+      "cue": { "id": "ktt-supper-order-cue", "text": "Aelia gave an order from her seat." },
+      "stage": "ktt-give-order", "requires": { "set": [], "clear": ["ktt-task-given"], "no_captive": true }
+    },
+    {
+      "id": "ktt-supper-cup", "activation": "entry", "location": "ktt-supper-hall",
+      "cue": { "id": "ktt-cup-station-cue", "text": "We reached the wine station." },
+      "stage": "ktt-replace-cup", "requires": { "set": [], "clear": [], "captive_task": "cup" }
+    }
+  ],
+  "stages": [
+    { "id": "ktt-ask-cover", "options": [
+      { "id": "show-cover", "weight": 1, "turns": 1,
+        "result": { "effects": [{ "kind": "set-flag", "id": "ktt-cover" }, { "kind": "witness", "id": "ktt-service-reply-cue" },
+          { "kind": "expose", "id": "ktt-scullery-cup-a" }, { "kind": "take", "id": "ktt-scullery-cup-a" }] } }
+    ] },
+    { "id": "ktt-give-order", "options": [
+      { "id": "answer", "weight": 1, "turns": 0, "check": { "kind": "magic" },
+        "result": { "effects": [{ "kind": "set-flag", "id": "ktt-task-given" }, { "kind": "withdraw", "id": "ktt-saved" }] },
+        "failure": { "effects": [{ "kind": "set-flag", "id": "ktt-task-given" },
+          { "kind": "capture", "id": "cup", "value": "ktt-cup-leak-cue" }] } }
+    ] },
+    { "id": "ktt-replace-cup", "options": [
+      { "id": "repair", "weight": 1, "turns": 1, "emergency": true,
+        "result": { "effects": [], "next": "ktt-divert-order" } }
+    ] },
+    { "id": "ktt-divert-order", "options": [
+      { "id": "divert", "weight": 1, "turns": 1, "emergency": true,
+        "result": { "effects": [{ "kind": "set-flag", "id": "ktt-diversion" }], "next": "ktt-fill-cup" } }
+    ] },
+    { "id": "ktt-fill-cup", "options": [
+      { "id": "fill", "weight": 1, "turns": 1, "emergency": true,
+        "result": { "effects": [{ "kind": "release-captive", "id": "cup", "value": "ktt-e21" }] } }
+    ] }
+  ]
+}

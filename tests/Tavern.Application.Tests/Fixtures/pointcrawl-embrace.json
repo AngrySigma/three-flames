@@ -1,0 +1,32 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "keep-them-at-table",
+  "name": "Old Quarry",
+  "anchor": { "map": "sterzing-stage-a", "x": 835, "y": 720, "width": 1769, "height": 1388 },
+  "approach": { "id": "ktt-approach", "from": "sterzing", "to": "ktt-mouth", "outward_watches": 1, "homeward_watches": 1, "encounters_in_six": 0 },
+  "rooms": [
+    { "id": "ktt-mouth", "name": "Quarry mouth", "cue": { "id": "ktt-mouth-cue", "text": "The quarry opened behind the rubble." } },
+    { "id": "ktt-meal-ward", "name": "Meal ward", "cue": { "id": "ktt-meal-ward-cue", "text": "We saw the low bench and the stone arm above it." } },
+    { "id": "ktt-service-landing", "name": "Service landing", "cue": { "id": "ktt-service-landing-cue", "text": "We reached the landing beyond the arm." } }
+  ],
+  "edges": [
+    { "id": "ktt-e01", "from": "ktt-mouth", "to": "ktt-meal-ward", "feet": 60, "cue": { "id": "ktt-e01-cue", "text": "The stair took us to the ward." } },
+    { "id": "ktt-e06", "from": "ktt-meal-ward", "to": "ktt-service-landing", "feet": 30, "cue": { "id": "ktt-e06-cue", "text": "The shortest way passed near the arms." } },
+    { "id": "ktt-e07", "from": "ktt-meal-ward", "to": "ktt-service-landing", "feet": 60, "cue": { "id": "ktt-e07-cue", "text": "We could go around the bench outside the reach." } }
+  ],
+  "rumours": [
+    { "id": "ktt-horse-rumour", "subject": "keep-them-at-table", "weight": 12, "repeat_weight": 2, "text": "A horse was seen at the old quarry stair.", "grants": ["ktt-mouth", "ktt-approach"] }
+  ],
+  "triggers": [
+    { "id": "ktt-embrace-reach", "activation": "approach", "location": "ktt-e06", "requires_light": false,
+      "cue": { "id": "ktt-embrace-reach-cue", "text": "The arm crossed this part of the floor." },
+      "stage": "ktt-embrace-stage" }
+  ],
+  "stages": [
+    { "id": "ktt-embrace-stage", "options": [
+      { "id": "cross", "weight": 1, "turns": 0,
+        "result": { "effects": [{ "kind": "embrace", "id": "ktt-embrace" }] } }
+    ] }
+  ]
+}

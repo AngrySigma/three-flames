@@ -1,0 +1,270 @@
+using System;
+using System.Collections.Immutable;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Serialization;
+using Tavern.Core.Expeditions;
+using Tavern.Core.Town;
+using SmallSiteRuntime = Tavern.Core.Expeditions.SmallSite;
+
+namespace Tavern.Core.Simulation;
+
+public sealed record TownState(
+    [property: JsonRequired] int Tick,
+    [property: JsonRequired] ulong CampaignSeed,
+    [property: JsonRequired] ulong TownRandom,
+    [property: JsonRequired] ImmutableSortedDictionary<string, Negotiation> Negotiations)
+{
+    public QuarrySwordConditions QuarrySword { get; init; } = new();
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public QuarryLightRoute? QuarryLightRoute { get; init; }
+    public QuarryContact? QuarryContact { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public QuarryWithdrawal? QuarryWithdrawal { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public QuarrySurrender? QuarrySurrender { get; init; }
+    public HolyWaterRitual? HolyWater { get; init; }
+
+    public ulong? ResearchPlanRandom { get; init; }
+    public ulong? ResearchRandom { get; init; }
+    public ResearchConditions? ResearchConditions { get; init; }
+    public ImmutableArray<ResearchAttempt> Research { get; init; } = [];
+    public ImmutableSortedDictionary<string, ResearchPlan> PendingResearch { get; init; } =
+        ImmutableSortedDictionary.Create<string, ResearchPlan>(StringComparer.Ordinal);
+    public int SearchNumber { get; init; }
+    public RecruitmentPhase Search { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool GeneratedRecruitmentEnabled { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public HiringNamePack? HiringNames { get; init; }
+    public ImmutableSortedDictionary<string, Adventurer> ApplicantProfiles { get; init; } =
+        ImmutableSortedDictionary.Create<string, Adventurer>(StringComparer.Ordinal);
+    public bool PreparingExpedition { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ActiveTownVisit { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RathausFixture { get; init; }
+    public ImmutableArray<RathausPetitionProgress> RathausPetitions { get; init; } = [];
+    public ImmutableArray<RetainerAssignment> RetainerAssignments { get; init; } = [];
+    public bool FirstPlayable { get; init; }
+    public SmallSiteConditions SmallSite { get; init; } = new();
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AuthoredQuarry? AuthoredQuarry { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonSite? Dungeon { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<RumourHearing> RumourHistory { get; init; }
+    public long TownCostsKreuzer { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SterzingMarketState? Market { get; init; }
+    public ImmutableArray<string> PurchasedSupplies { get; init; } = [];
+    public ImmutableArray<Expedition> Expeditions { get; init; } = [];
+    public ImmutableSortedDictionary<string, long> WagesPaid { get; init; } =
+        ImmutableSortedDictionary.Create<string, long>(StringComparer.Ordinal);
+
+    public System.Collections.Generic.IEnumerable<Settlement> Settlements() =>
+        Expeditions.SelectMany(e => e.Entry.Reports).Select(r => r.Settlement);
+
+    public ParticipantAward? LastAward(string id) =>
+        Settlements().SelectMany(s => s.Awards).LastOrDefault(a => a.Id == id);
+
+    public Adventurer? Applicant(string? id) => id == null ? null : GeneratedRecruitmentEnabled
+        ? ApplicantProfiles.GetValueOrDefault(id)
+        : TownFixtures.FindApplicant(id, CampaignSeed, QuarrySword.FighterStartsWithDagger);
+
+    public ImmutableArray<Adventurer> SearchApplicants()
+    {
+        if (Search != RecruitmentPhase.Bargaining) return [];
+        if (!GeneratedRecruitmentEnabled)
+            return TownFixtures.ForSearch(SearchNumber, CampaignSeed, QuarrySword.FighterStartsWithDagger);
+        return [.. SearchApplicantIds().Select(id => ApplicantProfiles[id])];
+    }
+
+    public System.Collections.Generic.IEnumerable<string> SearchApplicantIds() =>
+        Enumerable.Range(1, GeneratedRecruitment.ClassedApplicants).Select(slot => $"recruit-{slot}")
+            .Concat(["linkboy", "labourer"]).Select(id => GeneratedRecruitment.CohortId(id, SearchNumber));
+
+    public ImmutableArray<Adventurer> StandingApplicants()
+    {
+        if (!GeneratedRecruitmentEnabled) return [];
+        return [.. GeneratedRecruitment.StandingKinds.Select(kind =>
+        {
+            string role = kind.ToString().ToLowerInvariant();
+            int serial = 1;
+            while (IsHired(GeneratedRecruitment.CohortId(role, serial))) serial++;
+            return Applicant(GeneratedRecruitment.CohortId(role, serial)) ??
+                GeneratedRecruitment.Standing(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, kind, serial);
+        })];
+    }
+
+    public TownState OpenRecruitment()
+    {
+        int next = checked(SearchNumber + 1);
+        var profiles = GeneratedRecruitmentEnabled ? ApplicantProfiles.AddRange(
+            GeneratedRecruitment.Cohort(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, next).Select(person =>
+                new System.Collections.Generic.KeyValuePair<string, Adventurer>(person.Id, person))) : ApplicantProfiles;
+        return this with { Search = RecruitmentPhase.Bargaining, SearchNumber = next, ApplicantProfiles = profiles };
+    }
+
+    public (Adventurer Person, int Experience) Progress(string id)
+    {
+        var applicant = Applicant(id)!;
+        var kit = Expeditions.SelectMany(e => e.Entry.Reports).SelectMany(r => r.Returned).LastOrDefault(m => m.Id == id)?.PersonalKit;
+        if (kit is { IsDefault: false } retained)
+            applicant = applicant with { Equipped = applicant.Equipped.Where(i => retained.Contains(i.Id)).ToImmutableArray() };
+        if (applicant.Class == "Magic-User")
+            applicant = applicant with { Spellbook = applicant.Spellbook.AddRange(Research
+                .Where(a => a.Period.WizardId == id && a.Period.Status == ResearchStatus.Learned)
+                .Select(a => a.Period.Subject)) };
+        var award = LastAward(id);
+        if (award == null) return (applicant, 0);
+        return (applicant with { Level = award.LevelAfter, SkillIncreases = award.SkillIncreases }, award.ExperienceAfter);
+    }
+
+    public System.Collections.Generic.IEnumerable<RecoveredLoot> LibraryBooks() =>
+        Settlements().SelectMany(s => s.CommonProperty).Where(item => item.Kind == LootKind.Book);
+
+    public long ResearchLibrarySilver() => (ResearchConditions?.StartingLibrarySilver ?? 0L) +
+        LibraryBooks().Sum(book => (long)book.SilverValue);
+
+    public long TreasuryKreuzer() =>
+        ((FirstPlayable ? PlaytestEconomy.StartingSechser : 0L) + Settlements().Sum(s => (long)s.TavernSilver) + Rathaus.RewardSilver(this) -
+        WagesPaid.Values.Sum()) * PlaytestEconomy.KreuzerPerSechser - TownCostsKreuzer +
+        (Market is { Funded: true }
+            ? SterzingMarketState.FundedStartingKreuzer - PlaytestEconomy.StartingSechser * PlaytestEconomy.KreuzerPerSechser
+            : 0);
+
+    public long TreasurySilver() => TreasuryKreuzer() / PlaytestEconomy.KreuzerPerSechser;
+
+    public long? PersonalSilver(Adventurer person)
+    {
+        if (person.Class is not ("Magic-User" or "Cleric")) return null;
+        WagesPaid.TryGetValue(person.Id, out long wages);
+        var awards = Settlements().SelectMany(s => s.Awards).Where(a => a.Id == person.Id);
+        long costs = Research.Where(a => a.Period.WizardId == person.Id).Sum(a => (long)a.Period.CostSilver);
+        return checked(wages + awards.Sum(a => (long)a.Silver) - costs);
+    }
+
+    public static TownState New(ulong seed) => new(0, seed, seed,
+        ImmutableSortedDictionary.Create<string, Negotiation>(StringComparer.Ordinal)) { HolyWater = new(new()) };
+
+    public bool IsHired(string id) => Negotiations.TryGetValue(id, out var offer) && offer.Hired;
+
+    public LibraryEntry ReportedEntry(Expedition trip) => trip.Journal?.PublishedEntry(trip, this) ?? trip.Entry;
+
+    [JsonIgnore]
+    public ImmutableArray<OpeningRumour> OpeningRumours => AuthoredQuarry?.Rumours ?? Dungeon?.Rumours ?? [];
+
+    [JsonIgnore]
+    public bool LinkedQuarries => AuthoredQuarry != null && Dungeon != null;
+
+    // A sighting in a travelling group's private log cannot teach the tavern a route.
+    public bool HasSplitBlockReport(int? beforeTick = null) =>
+        LinkedQuarries && Expeditions.Where(e => e.Entry.Destination == AuthoredQuarry!.Id)
+            .Select(ReportedEntry).SelectMany(e => e.Reports)
+            .Any(r => (beforeTick == null || r.ReturnTick < beforeTick) &&
+                r.Log.Any(o => o.Action == "ReadSplitBlockMarker" && o.Location == AuthoredQuarry!.Fork.Id &&
+                    o.Subject == Dungeon!.Approach.To));
+
+    public bool KnowsDestination(string destination) =>
+        (!LinkedQuarries && (destination == Expedition.Quarry || (FirstPlayable && destination == SmallSiteRuntime.Id))) ||
+        (AuthoredQuarry is { } site && destination == site.Id && site.IsKnown(this)) ||
+        (Dungeon is { } graph && destination == graph.Id && graph.IsKnown(this));
+
+    public bool SupportsOrder(string destination, ExpeditionOrder order) =>
+        order == ExpeditionOrder.BringEveryoneBack ||
+        (order == ExpeditionOrder.Explore && (destination == SmallSiteRuntime.Id || destination == AuthoredQuarry?.Id || destination == Dungeon?.Id));
+
+    public long EstimateReturn(string destination, long departure) =>
+        Dungeon is { } graph && destination == graph.Id ? graph.ReturnTick(departure) :
+        AuthoredQuarry is { } site && destination == site.Id ? site.ReturnTick(departure) :
+            Expedition.EstimateReturn(destination, departure);
+
+    public bool CanSearchFor(Expedition trip)
+    {
+        var entry = ReportedEntry(trip);
+        if (Tick < entry.ExpectedReturnTick && entry.Reports.IsEmpty) return false;
+        return entry.Roster.Any(id => !entry.Reports.Any(r => r.Returned.Any(m => m.Id == id) ||
+            r.Log.Any(o => o is { Action: "Died", Actor: var dead } && dead == id)) &&
+            !IdentifiedDungeonDeath(id, entry.DepartureTick));
+    }
+
+    private bool IdentifiedDungeonDeath(string id, int departure) =>
+        Dungeon != null && Expeditions.SelectMany(e => e.Entry.Reports).SelectMany(r => r.Log)
+            .Any(o => o.Action == "DungeonDeathIdentified" && o.Value == departure && o.Subject == id);
+
+    public Whereabouts Status(string id)
+    {
+        var trip = Expeditions.LastOrDefault(e => e.Entry.Roster.Contains(id));
+        if (trip == null) return Whereabouts.InTown;
+        var entry = ReportedEntry(trip);
+        if (entry.Reports.Any(r => r.Returned.Any(m => m.Id == id))) return Whereabouts.InTown;
+        if (entry.Reports.Any(r => r.Log.Any(o => o.Action == "Died" && o.Actor == id)) ||
+            IdentifiedDungeonDeath(id, entry.DepartureTick)) return Whereabouts.ConfirmedDead;
+        if (entry.Disappeared.Contains(id)) return Whereabouts.Disappeared;
+        return entry.Reports.IsEmpty ? Whereabouts.Away : Whereabouts.ReportedMissing;
+    }
+
+    public Condition TownCondition(string id)
+    {
+        var report = Expeditions.SelectMany(e => e.Entry.Reports)
+            .LastOrDefault(r => r.Returned.Any(m => m.Id == id));
+        if (report == null) return Condition.Initial(Applicant(id)!, CampaignSeed);
+        var health = report.Returned.First(m => m.Id == id).Health;
+        int nights = Tick / 4 - report.ReturnTick / 4;
+        int wounds = Math.Min(health.MaxWounds, health.Wounds + nights);
+        bool mobile = Tick > report.ReturnTick ? health.MobileAfterRest : health.Mobile && !health.Retired;
+        return health with { Wounds = wounds, Mobile = mobile };
+    }
+
+    public bool CanDepart(string id) => IsHired(id) && Status(id) == Whereabouts.InTown && TownCondition(id) is { Mobile: true, Retired: false };
+
+    public ImmutableArray<Item> TownStock()
+    {
+        var unavailable = Expeditions.SelectMany(e => e.UsedSupplies.Concat(
+            e.AwayGroups().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
+        var dungeonWorld = Expeditions.Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick)
+            .LastOrDefault()?.World;
+        unavailable = unavailable.Concat((dungeonWorld?.StagedGear ?? []).Where(s => !s.Personal).Select(s => s.Id))
+            .Concat((dungeonWorld?.Decoys ?? []).Select(d => d.Id));
+        var swords = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
+            .Select(i => TownFixtures.RecoveredSword(i.Id));
+        var stock = FirstPlayable ? TownFixtures.Supplies.SelectMany(item => PurchasedSupplies
+            .Where(id => PlaytestEconomy.SupplyKind(id) == item.Id).Select(id => PlaytestEconomy.FindSupply(id)!)).ToImmutableArray()
+            : TownFixtures.Supplies;
+        if (HolyWater?.VialBlessedTick != null) stock = stock.Add(HolyWaterRitual.FinishedVial);
+        var recoveredKit = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.Equipment)
+            .Select(i => RecoveredPersonalGear(i.Id)).OfType<Item>();
+        return stock.Concat(swords).Concat(recoveredKit).Concat(RecoveredDungeonProps()).Concat(Market?.PackableStock(Tick) ?? [])
+            .Where(s => !unavailable.Contains(s.Id)).ToImmutableArray();
+    }
+
+    public static string PersonalGearId(string owner, string item) => "kit:" + owner + ":" + item;
+
+    public Item? RecoveredPersonalGear(string id)
+    {
+        var parts = id.Split(':');
+        if (parts.Length != 3 || parts[0] != "kit") return null;
+        return Applicant(parts[1])?.Equipped.FirstOrDefault(i => i.Id == parts[2]) is { } item
+            ? item with { Id = id } : null;
+    }
+
+    internal Item? DungeonProp(string id) => Dungeon?.Pickups.FirstOrDefault(p => p.Id == id && p.Kind == "equipment") is { } prop
+        ? new(prop.Id, prop.Name, LoadKind.Ordinary) : null;
+
+    private IEnumerable<Item> RecoveredDungeonProps()
+    {
+        if (Dungeon == null) yield break;
+        var trips = Expeditions.Where(e => e.Entry.Destination == Dungeon.Id);
+        var world = trips.Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick).LastOrDefault()?.World;
+        if (world == null) yield break;
+        foreach (var item in world.Objects.Where(o => o.Claim.HasValue))
+        {
+            if (DungeonProp(item.Id) is not { } prop) continue;
+            var owner = trips.FirstOrDefault(e => e.Entry.DepartureTick == item.Claim);
+            if (owner?.Entry.Reports.SelectMany(r => r.Returned).Any(m => m.Supplies.Contains(item.Id) ||
+                m.Loot.Any(i => i.Id == item.Id)) == true)
+                yield return prop;
+        }
+    }
+}

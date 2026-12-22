@@ -1,0 +1,83 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Tavern.Core.Expeditions;
+
+namespace Tavern.Terminal;
+
+internal static class BriefingMenu
+{
+    internal sealed record Choice(string Label, ExpeditionBriefing? Value);
+    internal sealed record Field(string Label, IReadOnlyList<Choice> Choices);
+
+    internal static IReadOnlyList<Field> Fields(BriefingOptions options, ExpeditionBriefing? selected)
+    {
+        var firstGoal = options.Goals[0];
+        var current = selected ?? new ExpeditionBriefing(firstGoal.Goal, firstGoal.Variations[0],
+            options.Caution.Contains(ExpeditionCaution.Usual) ? ExpeditionCaution.Usual : options.Caution[0], firstGoal.TargetId);
+        var goal = options.Goals.First(g => g.Goal == current.Goal && g.TargetId == current.TargetId);
+        List<Field> fields =
+        [
+            new($"Goal · {goal.Name}", options.Goals.Select(g => new Choice(g.Name, g == goal ? current : current with
+                { Goal = g.Goal, TargetId = g.TargetId, Variation = g.Variations[0] })).ToArray()),
+            new($"Approach · {Variation(current.Variation)}", goal.Variations
+                .Select(v => new Choice(Variation(v), current with { Variation = v })).ToArray()),
+            new($"Caution · {current.Caution}", options.Caution
+                .Select(c => new Choice(c.ToString(), current with { Caution = c })).ToArray())
+        ];
+        foreach (var instruction in options.IndividualInstructions)
+        {
+            var existing = current.IndividualInstructions.FirstOrDefault(i => i.SubjectId == instruction.SubjectId);
+            var other = current.IndividualInstructions.RemoveAll(i => i.SubjectId == instruction.SubjectId);
+            fields.Add(new($"{instruction.Name} · {Instruction(existing?.Choice)}",
+                [new("No individual instruction", current with { IndividualInstructions = other }), .. instruction.Choices
+                    .Select(c => new Choice(Instruction(c), current with
+                    { IndividualInstructions = other.Add(new(instruction.SubjectId, c)) }))]));
+        }
+        if (!options.ConditionalReturns.IsEmpty)
+            fields.Add(new($"Conditional return · {ReturnLabel(options, current.ReturnWhenSeenId)}",
+                [new("No condition", current with { ReturnWhenSeenId = null }), .. options.ConditionalReturns
+                    .Select(r => new Choice(r.Name, current with { ReturnWhenSeenId = r.TargetId }))]));
+        if (selected != null)
+            fields.Add(new("Clear briefing", [new("Use destination orders", null)]));
+        return fields;
+    }
+
+    internal static IEnumerable<string> Summary(BriefingOptions options, ExpeditionBriefing? briefing)
+    {
+        if (briefing == null) yield break;
+        string goal = options.Goals.FirstOrDefault(g => g.Goal == briefing.Goal && g.TargetId == briefing.TargetId)?.Name ??
+            (briefing.TargetId is { } target ? $"Recover {target}" :
+                briefing.Goal == ExpeditionGoal.GetTheGold ? "Get the Gold" : "Explore");
+        yield return $"Briefing · {goal} · {Variation(briefing.Variation)} · {briefing.Caution}";
+        foreach (var instruction in briefing.IndividualInstructions)
+        {
+            string subject = options.IndividualInstructions.FirstOrDefault(i => i.SubjectId == instruction.SubjectId)?.Name ??
+                instruction.SubjectId;
+            yield return $"  {subject} · {Instruction(instruction.Choice)}";
+        }
+        if (briefing.ReturnWhenSeenId != null)
+            yield return $"  {ReturnLabel(options, briefing.ReturnWhenSeenId)}";
+    }
+
+    private static string ReturnLabel(BriefingOptions options, string? id) => id == null ? "No condition" :
+        options.ConditionalReturns.FirstOrDefault(r => r.TargetId == id)?.Name ?? $"Head home when you see {id}";
+
+    private static string Instruction(BriefingInstructionChoice? choice) => choice switch
+    {
+        BriefingInstructionChoice.RecoverIfUseful => "Recover if useful",
+        BriefingInstructionChoice.LeaveInPlace => "Leave in place",
+        _ => "No individual instruction"
+    };
+
+    private static string Variation(GoalVariation variation) => variation switch
+    {
+        GoalVariation.AvoidAddedLoads => "Avoid added loads",
+        GoalVariation.CollectTreasure => "Collect treasure",
+        GoalVariation.ReturnSafely => "Return safely",
+        GoalVariation.MaximumHaul => "Maximum haul",
+        GoalVariation.FocusOnTarget => "Focus on target",
+        GoalVariation.TakeOpportunities => "Take opportunities",
+        _ => variation.ToString()
+    };
+}

@@ -1,1 +1,1019 @@
-System.Console.WriteLine("Tavern.Terminal project scaffold.");
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Tavern.Application;
+using Tavern.Core.Expeditions;
+using Tavern.Core.Simulation;
+using Tavern.Core.Town;
+
+namespace Tavern.Terminal;
+
+internal static class Program
+{
+    internal const string SendToQuarry = "Send to quarry";
+
+    private static async Task<int> Main(string[] args)
+    {
+        bool numbered = false, playtest = false, december = false, fundedMarket = false;
+        string? loadPath = null, savePath = null, contentPath = null;
+        string? roadProfile = null;
+        ulong? seed = null;
+        for (int i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--numbered":
+                    numbered = true;
+                    break;
+                case "--playtest":
+                    playtest = true;
+                    break;
+                case "--december-playtest":
+                    december = true;
+                    break;
+                case "--funded-market":
+                    fundedMarket = true;
+                    break;
+                case "--road-profile" when i + 1 < args.Length:
+                    roadProfile = args[++i];
+                    break;
+                case "--seed" when i + 1 < args.Length && ulong.TryParse(args[i + 1], out ulong parsed):
+                    seed = parsed;
+                    i++;
+                    break;
+                case "--content" when i + 1 < args.Length:
+                    contentPath = args[++i];
+                    break;
+                case "--load" when i + 1 < args.Length:
+                    loadPath = args[++i];
+                    break;
+                case "--save" when i + 1 < args.Length:
+                    savePath = args[++i];
+                    break;
+                default:
+                    return Usage();
+            }
+        }
+        if (loadPath != null && (playtest || december || savePath != null || contentPath != null || seed.HasValue) ||
+            playtest && (december || contentPath != null) || december && contentPath != null ||
+            !december && (fundedMarket || roadProfile != null)) return Usage();
+        if (savePath != null && File.Exists(savePath))
+        {
+            Console.Error.WriteLine("This save already exists. Use --load to resume it or choose a new --save path.");
+            return 1;
+        }
+
+        GameSession game;
+        try
+        {
+            if (loadPath != null) game = GameSession.Load(loadPath);
+            else if (contentPath != null) game = GameSession.NewWithContent(contentPath, savePath, seed ?? 4);
+            else if (playtest) game = GameSession.New(savePath, seed ?? 107UL, firstPlayable: true);
+            else game = GameSession.NewCampaign(Path.Combine(AppContext.BaseDirectory, "content"),
+                savePath, seed ?? 4, roadProfile, fundedMarket);
+        }
+        catch (Exception ex) when (IsFileError(ex))
+        {
+            Console.Error.WriteLine(loadPath != null ? "Could not load this town. Check the file and save version."
+                : playtest ? "Could not create the town save. Check the file path and permissions."
+                : "Could not start this town. Check the content, road profile and save path.");
+            return 1;
+        }
+
+        if (numbered || Console.IsInputRedirected || Console.IsOutputRedirected ||
+            Environment.GetEnvironmentVariable("TERM") == "dumb")
+            await RunNumbered(game);
+        else
+            await new FullScreenTown(game).Run();
+        return 0;
+    }
+
+    private static int Usage()
+    {
+        Console.Error.WriteLine("Usage: Tavern.Terminal [--numbered] [--load <town save> | [--playtest | --content <quarry file> | --december-playtest [--road-profile <id>] [--funded-market]] [--seed <number>] [--save <new path>]]");
+        return 2;
+    }
+
+    internal static bool IsFileError(Exception ex) =>
+        ex is IOException or UnauthorizedAccessException or InvalidDataException
+            or JsonException or ArgumentException or NotSupportedException;
+
+    private static async Task RunNumbered(GameSession game)
+    {
+        var draft = new PartyDraft([], []);
+        string? destinationId = null;
+        ExpeditionBriefing? briefing = null;
+        bool resumePreparation = game.GetView().Activity == TownActivity.ExpeditionPreparation;
+        Console.WriteLine("THE THREE FLAMES — STERZING");
+        while (true)
+        {
+            var view = game.GetView();
+            var seller = MarketMenu.ActiveSeller(view);
+            if (resumePreparation)
+            {
+                resumePreparation = false;
+                try { (draft, destinationId, briefing) = await Prepare(game, view, draft, destinationId, briefing); }
+                catch (Exception ex) when (IsFileError(ex)) { Console.WriteLine("Could not write the town save. Check the file path and permissions."); }
+                continue;
+            }
+            Console.WriteLine($"\nDay {view.Time.DayIndex + 1} / {view.Time.Watch} (tick {view.Time.Tick})");
+            var visit = view.ActiveTownVisit;
+            if (visit != null) Console.WriteLine($"Active town visit — {visit.Name}");
+            if (view.Rathaus.CanInquire)
+                foreach (string line in RathausDetails(view.Rathaus)) Console.WriteLine(line);
+            Console.WriteLine("1. Inspect town");
+            if (visit != null) Console.WriteLine("2. Finish visit (one watch)");
+            else
+            {
+                string preparation = view.Activity == TownActivity.ExpeditionPreparation ? "Resume expedition preparation" : "Prepare party";
+                Console.WriteLine($"2. Search and bargain (one watch)\n3. {preparation}\n4. Pass one watch");
+            }
+            if (view.Rathaus.CanInquire) Console.WriteLine("3. Inquire about petitions (one watch)");
+            if (seller != null)
+            {
+                Console.WriteLine("3. Buy or commission equipment");
+                if (MarketMenu.Ready(view, seller).Any()) Console.WriteLine("4. Collect an equipment order");
+            }
+            Console.WriteLine("5. Save town to file\n6. Load town from file\n7. Read expedition journals and receipts");
+            bool canSearch = visit == null && !view.SearchableDepartures.IsEmpty;
+            int lastChoice = canSearch ? 8 : 7;
+            if (canSearch) Console.WriteLine("8. Search for overdue expedition");
+            int gatherChoice = game.Validate(new GatherRumours(view.Time.Tick)) == null ? ++lastChoice : -1;
+            if (gatherChoice >= 0) Console.WriteLine($"{gatherChoice}. Gather rumours (one watch)");
+            var openRathaus = new StartTownVisit(view.Time.Tick, Rathaus.SiteId);
+            int rathausChoice = game.Validate(openRathaus) == null ? ++lastChoice : -1;
+            if (rathausChoice >= 0) Console.WriteLine($"{rathausChoice}. Visit the Rathaus (one watch)");
+            bool inTown = view.Activity == TownActivity.Town;
+            int standingChoice = inTown && !view.StandingApplicants.IsEmpty ? ++lastChoice : -1;
+            if (standingChoice >= 0) Console.WriteLine($"{standingChoice}. Bargain with standing applicants");
+            int sellersChoice = inTown && !view.EquipmentSellers.IsEmpty ? ++lastChoice : -1;
+            if (sellersChoice >= 0) Console.WriteLine($"{sellersChoice}. Visit an equipment seller (one watch)");
+            var claims = view.Rathaus.CanInquire ? view.Rathaus.Petitions.Where(p => p.CanClaim).ToArray() : [];
+            int firstClaimChoice = lastChoice + 1;
+            foreach (var claim in claims)
+                Console.WriteLine($"{++lastChoice}. {RathausClaimLabel(claim.Petition)} (one watch)");
+            Console.WriteLine("0. Quit");
+            var choice = ReadChoice(lastChoice);
+            try
+            {
+                switch (choice)
+                {
+                    case 1:
+                        Inspect(view);
+                        break;
+                    case 2 when visit != null:
+                        await Commit(game, new FinishTownVisit(view.Time.Tick));
+                        break;
+                    case 2:
+                        await Recruit(game);
+                        break;
+                    case 3 when view.Rathaus.CanInquire:
+                        await Commit(game, new FinishTownVisit(view.Time.Tick) { RathausAction = new RathausInquiry() });
+                        break;
+                    case 3 when seller != null:
+                        if (ChoosePurchase(view, seller) is { } purchase) await Commit(game, purchase);
+                        break;
+                    case 3:
+                        if (await OpenPreparation(game, view))
+                            (draft, destinationId, briefing) = await Prepare(game, game.GetView(), draft, destinationId, briefing);
+                        break;
+                    case 4:
+                        if (seller == null) await Commit(game, new Pass(view.Time.Tick));
+                        else if (ChooseCollection(view, seller) is { } collection) await Commit(game, collection);
+                        break;
+                    case 5:
+                        if (ReadPath() is string savePath)
+                        {
+                            if (File.Exists(savePath))
+                            {
+                                Console.WriteLine("1. Replace this save\n0. Cancel");
+                                if (ReadChoice(1) == 0) break;
+                            }
+                            await game.SaveCopyAsync(savePath);
+                            Console.WriteLine("Saved a copy of the current town.");
+                        }
+                        break;
+                    case 6:
+                        if (ReadPath() is string loadPath)
+                        {
+                            game = GameSession.Load(loadPath);
+                            draft = new([], []);
+                            destinationId = null;
+                            briefing = null;
+                            resumePreparation = game.GetView().Activity == TownActivity.ExpeditionPreparation;
+                            Console.WriteLine("Town loaded. Committed watches will autosave to this file.");
+                        }
+                        break;
+                    case 7:
+                        ShowJournal(Console.Out, view);
+                        break;
+                    case 8 when canSearch:
+                        if (await OpenPreparation(game, view) && await SearchForExpedition(game, game.GetView(), draft))
+                            (draft, destinationId, briefing) = (new([], []), null, null);
+                        break;
+                    case var _ when choice == gatherChoice:
+                        await Commit(game, new GatherRumours(view.Time.Tick));
+                        break;
+                    case var _ when choice == rathausChoice:
+                        await Commit(game, openRathaus);
+                        break;
+                    case var _ when choice == standingChoice:
+                        if (ChooseOffer(game, view, view.StandingApplicants) is { } offer) await Commit(game, offer);
+                        break;
+                    case var _ when choice == sellersChoice:
+                        if (SelectOption(view.EquipmentSellers, s => MarketMenu.SellerName(view, s.SiteId)) is { } selected)
+                            await Commit(game, new StartTownVisit(view.Time.Tick, selected.SiteId));
+                        break;
+                    case var _ when choice >= firstClaimChoice:
+                        await Commit(game, new FinishTownVisit(view.Time.Tick)
+                        {
+                            RathausAction = new ClaimRathausReward(claims[choice - firstClaimChoice].Petition.Id)
+                        });
+                        break;
+                    default:
+                        return;
+                }
+            }
+            catch (Exception ex) when (IsFileError(ex))
+            {
+                Console.WriteLine(choice == 6 ? "Could not load this town. Check the file and save version."
+                    : "Could not write the town save. Check the file path and permissions.");
+            }
+        }
+    }
+
+    private static int ReadChoice(int last)
+    {
+        while (true)
+        {
+            Console.Write("> ");
+            string? line = Console.ReadLine();
+            if (line == null) return 0;
+            if (int.TryParse(line, out int choice) && choice >= 0 && choice <= last)
+                return choice;
+            Console.WriteLine($"Choose a number from 0 to {last}.");
+        }
+    }
+
+    private static string? ReadPath()
+    {
+        Console.Write("Town save path (blank to cancel)> ");
+        string? path = Console.ReadLine()?.Trim();
+        return string.IsNullOrEmpty(path) ? null : path;
+    }
+
+    private static T? SelectOption<T>(ImmutableArray<T> options, Func<T, string> label) where T : class
+    {
+        for (int i = 0; i < options.Length; i++) Console.WriteLine($"{i + 1}. {label(options[i])}");
+        Console.WriteLine("0. Back");
+        int choice = ReadChoice(options.Length);
+        return choice == 0 ? null : options[choice - 1];
+    }
+
+    private static FinishTownVisit? ChoosePurchase(TavernView view, EquipmentSellerView seller)
+    {
+        foreach (var offer in seller.Offers)
+            Console.WriteLine($"  {offer.Equipment.Id} · {MarketMenu.Quote(offer)}");
+        Console.Write("Enter an item ID (blank to cancel)> ");
+        string? id = Console.ReadLine()?.Trim();
+        if (string.IsNullOrEmpty(id)) return null;
+        var quote = seller.Offers.FirstOrDefault(q => q.Equipment.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+        if (quote == null)
+        {
+            Console.WriteLine("This seller does not offer that item.");
+            return null;
+        }
+        Console.WriteLine($"Quantity · {quote.AffordableQuantity} affordable, 0 to cancel");
+        int quantity = ReadChoice(quote.AffordableQuantity);
+        if (quantity == 0) return null;
+        string? wearer = null;
+        if (MarketMenu.RequiresWearer(quote.Equipment))
+        {
+            Console.WriteLine("Choose an available wearer.");
+            wearer = SelectOption(MarketMenu.Wearers(view).ToImmutableArray(), h => h.Person.Name)?.Person.Id;
+            if (wearer == null) return null;
+        }
+        long cost = (long)quote.Equipment.CityPriceKreuzer * quantity;
+        Console.WriteLine($"1. Confirm {quote.Equipment.Name} ×{quantity} · {cost} Kreuzer (one watch)\n0. Cancel");
+        return ReadChoice(1) == 1 ? MarketMenu.Buy(view, quote, quantity, wearer) : null;
+    }
+
+    private static FinishTownVisit? ChooseCollection(TavernView view, EquipmentSellerView seller)
+    {
+        var receipt = SelectOption(MarketMenu.Ready(view, seller).ToImmutableArray(),
+            r => $"{MarketMenu.CollectionLabel(view, r)} (one watch)");
+        return receipt == null ? null : MarketMenu.Collect(view, receipt.PurchaseTick);
+    }
+
+    internal static string Items(IEnumerable<Item> items) =>
+        string.Join(", ", items.Select(item => item.Name).DefaultIfEmpty("none"));
+
+    internal static string Money(long kreuzer)
+    {
+        string sign = kreuzer < 0 ? "−" : "";
+        long sechser = Math.Abs(kreuzer / PlaytestEconomy.KreuzerPerSechser);
+        long remainder = Math.Abs(kreuzer % PlaytestEconomy.KreuzerPerSechser);
+        if (remainder == 0) return $"{sign}{sechser} Sechser";
+        return sechser == 0 ? $"{sign}{remainder} Kreuzer" : $"{sign}{sechser} Sechser, {remainder} Kreuzer";
+    }
+
+    internal static string RathausClaimLabel(RathausPetition petition) => $"Claim {petition.RewardSilver} Sechser · {petition.Title}";
+
+    internal static IEnumerable<string> RathausDetails(RathausView rathaus)
+    {
+        if (rathaus.Petitions.IsEmpty && !rathaus.HasNewPetitions) yield break;
+        yield return "Rathaus petitions";
+        if (rathaus.HasNewPetitions) yield return "  New petitions may be available. Ask at the Rathaus.";
+        foreach (var entry in rathaus.Petitions)
+        {
+            string progress = entry.Reward is { } receipt ? $"{receipt.Silver} Sechser paid at tick {entry.ClaimedTick}"
+                : entry.CanClaim ? $"{entry.Petition.RewardSilver} Sechser ready to claim"
+                : $"Requirement pending · {entry.Petition.RewardSilver} Sechser reward";
+            yield return $"  {entry.Petition.Title} · {entry.Status} · {progress}";
+            yield return $"    Learned at tick {entry.LearnedTick}";
+            yield return $"    {entry.Petition.Requirement}";
+        }
+    }
+
+    internal static string RathausOutcome(RathausVisitResult outcome) =>
+        outcome.Claimed is { } claimed ? $"Claimed {claimed.RewardSilver} Sechser for {claimed.Title}. One watch passed."
+            : outcome.NoNewPetitions ? "No new Rathaus petitions. One watch passed."
+            : outcome.Learned.Length == 1 ? "Learned a new Rathaus petition. One watch passed."
+            : $"Learned {outcome.Learned.Length} new Rathaus petitions. One watch passed.";
+
+    internal static DestinationView Destination(TavernView view, string? id) =>
+        view.Destinations.FirstOrDefault(destination => destination.Id == id) ?? view.Destinations[0];
+
+    internal static DestinationView SearchDestination(TavernView view, int departureTick) =>
+        Destination(view, view.Library.First(entry => entry.DepartureTick == departureTick).Destination);
+
+    internal static string OrderName(ExpeditionOrder order) => order switch
+    {
+        ExpeditionOrder.BringEveryoneBack => "Bring everyone back",
+        _ => order.ToString()
+    };
+
+    internal static string SendLabel(DestinationView destination) => destination.Id == Expedition.Quarry
+        ? SendToQuarry : $"Send to {destination.Name}";
+
+    internal sealed record DraftSupply(Item Item, string Label, MarketOffer? Market = null)
+    {
+        internal int Quantity(PartyDraft draft) => draft.SupplyQuantities.FirstOrDefault(q => q.SupplyId == Item.SupplyId)?.Quantity ?? 0;
+        internal string DraftLabel(PartyDraft draft)
+        {
+            int quantity = Quantity(draft);
+            return Market != null && quantity > 0 ? $"{Item.Name} ×{quantity} to pack (market · {Money(Market.PriceKreuzer)} each)" : Label;
+        }
+        internal bool Selected(PartyDraft draft) => draft.SupplyIds.Contains(Item.Id) || Market != null && Quantity(draft) > 0;
+    }
+
+    internal static IEnumerable<DraftSupply> DraftSupplies(TavernView view)
+    {
+        foreach (var item in view.Stock)
+        {
+            bool recoveredSword = view.CommonProperty.Any(loot => loot.Id == item.Id && loot.Kind == LootKind.MagicSword);
+            yield return new(item, recoveredSword || item.Id != item.SupplyId ? $"{item.Name} ({item.Id})" : item.Name);
+        }
+        foreach (var offer in view.MarketSupplies)
+            yield return new(offer.Item, $"{offer.Item.Name} (market · {Money(offer.PriceKreuzer)})", offer);
+    }
+
+    internal static PartyDraft ToggleDraftSupply(PartyDraft draft, DraftSupply supply) =>
+        draft with
+        {
+            SupplyIds = supply.Market != null && supply.Quantity(draft) > 0 ? draft.SupplyIds : Toggle(draft.SupplyIds, supply.Item.Id),
+            SupplyQuantities = draft.SupplyQuantities.RemoveAll(q => q.SupplyId == supply.Item.SupplyId)
+        };
+
+    internal static PartyDraft SetSupplyQuantity(PartyDraft draft, string supplyId, int quantity)
+    {
+        var quantities = draft.SupplyQuantities;
+        var current = quantities.FirstOrDefault(q => q.SupplyId == supplyId);
+        if (quantity == 0)
+            quantities = quantities.RemoveAll(q => q.SupplyId == supplyId);
+        else
+            quantities = current == null ? quantities.Add(new(supplyId, quantity)) : quantities.Replace(current, new(supplyId, quantity));
+        return draft with
+        {
+            SupplyIds = draft.SupplyIds.RemoveAll(id => PlaytestEconomy.SupplyKind(id) == supplyId),
+            SupplyQuantities = quantities
+        };
+    }
+
+    private static string SupplyName(TavernView view, string id) =>
+        view.MarketSupplies.FirstOrDefault(o => o.SupplyId == id)?.Item.Name ??
+        view.Stock.FirstOrDefault(i => i.SupplyId == id)?.Name ?? PlaytestEconomy.FindSupply(id)?.Name ?? id;
+
+    internal static string PackedItems(IEnumerable<Item> items) => string.Join(", ", items
+        .Select(item => item.Id == item.SupplyId ? item.Name : $"{item.Name} ({item.Id})").DefaultIfEmpty("none"));
+
+    internal static string PackedSummary(TavernView view, IEnumerable<SupplyQuantity> packed) =>
+        string.Join(", ", packed.Select(q => $"{SupplyName(view, q.SupplyId)} ×{q.Quantity}").DefaultIfEmpty("none"));
+
+    private static IEnumerable<string> PurchaseLines(TavernView view, IEnumerable<SupplyPurchase> purchases)
+    {
+        foreach (var purchase in purchases)
+        {
+            string count = purchase.Quantity > 1 ? $" ×{purchase.Quantity}" : "";
+            yield return $"Buy {SupplyName(view, purchase.SupplyId)}{count} · {Money(purchase.CostKreuzer)}";
+        }
+    }
+
+    internal static IEnumerable<string> PreparationCosts(TavernView view, PartyPreview preview)
+    {
+        foreach (string purchase in PurchaseLines(view, preview.SupplyPurchases)) yield return purchase;
+        foreach (var extension in preview.ContractExtensions)
+            yield return $"Extend {MemberLabel(view, extension.MemberId)} for one week · {extension.PriceSechser} Sechser";
+        yield return $"Total preparation cost · {Money(preview.CostKreuzer)}";
+    }
+
+    internal static IEnumerable<string> SupplySummary(TavernView view)
+    {
+        yield return $"Town supplies — {Items(view.Stock)}";
+        if (!view.MarketSupplies.IsEmpty)
+            yield return $"Market supplies — {string.Join(", ", view.MarketSupplies.Select(offer => $"{offer.Item.Name} ({Money(offer.PriceKreuzer)})"))}";
+    }
+
+    internal static IEnumerable<string> MemorialSummary(TavernView view)
+    {
+        yield return "Graveyard memorial";
+        if (view.Memorial.IsEmpty) yield return "  No confirmed deaths.";
+        foreach (var entry in view.Memorial)
+        {
+            var report = view.Library.First(expedition => expedition.DepartureTick == entry.Report.DepartureTick)
+                .Reports[entry.Report.ReportIndex];
+            yield return $"  {entry.Name} · Journal departure {entry.Report.DepartureTick}, report at tick {report.ReturnTick}";
+            var equipment = entry.Equipment;
+            yield return equipment.RecordedAtDeath ? "    Equipment witnessed at death" : "    Equipment from the published account";
+            yield return $"    Equipped — {string.Join(", ", equipment.Equipped.Select(item => item.Name).DefaultIfEmpty("none"))}";
+            yield return $"    Carried — {string.Join(", ", equipment.Carried.Select(item => item.Name).DefaultIfEmpty("none"))}";
+        }
+    }
+
+    private static string SkillName(SpecialistSkill skill) => skill switch
+    {
+        SpecialistSkill.SneakAttack => "Sneak Attack",
+        SpecialistSkill.SleightOfHand => "Sleight of Hand",
+        _ => skill.ToString()
+    };
+
+    internal static string Describe(Adventurer person)
+    {
+        if (Retainers.IsRetainer(person)) return $"{person.Name} — {person.Kind}, equipped with {Items(person.Equipped)}";
+        string description = $"{person.Name} — level {person.Level} {person.Class}, {person.Role}, equipped with {Items(person.Equipped)}";
+        if (person.SkillIncreases.IsEmpty) return description;
+
+        return $"{description}. {DescribeIncreases(person.SkillIncreases)}";
+    }
+
+    private static string DescribeIncreases(ImmutableSortedDictionary<SpecialistSkill, int> increases) =>
+        "Skill increases — " + string.Join(", ", increases.Select(pair => $"{SkillName(pair.Key)} +{pair.Value}"));
+
+    internal static string Describe(ApplicantView applicant)
+    {
+        string description = Describe(applicant.Person);
+        if (applicant.StartingCondition is { } health) description += $" · {Health(health)}";
+        if (applicant.LastRefusedTerms is { } terms) description += $" (refused {terms})";
+        return description;
+    }
+
+    internal static string TreasureShare(HirePay pay) => pay.Shares switch
+    {
+        0 => "no treasure share",
+        1 => "1 full treasure share",
+        _ => $"{pay.Shares} treasure shares"
+    };
+
+    private static string? OfferPayment(HiringQuote quote, Adventurer person)
+    {
+        if (quote.PrepaidWeekSechser is int cost)
+            return !Retainers.IsRetainer(person) ? $"{cost} Sechser prepaid lodging for one week"
+                : $"{cost} Sechser in prepaid wages for one week";
+        return quote.Pay.DailyWageSilver > 0 ? $"{quote.Pay.DailyWageSilver} silver per day" : null;
+    }
+
+    internal static string DescribeOffer(OfferTerms terms, HiringQuote quote, Adventurer person) =>
+        OfferPayment(quote, person) is string payment
+        ? $"Offer {terms} · {payment} · {TreasureShare(quote.Pay)}"
+        : $"Offer {terms} · {TreasureShare(quote.Pay)}";
+
+    private static void Inspect(TavernView view)
+    {
+        foreach (string line in RathausDetails(view.Rathaus)) Console.WriteLine(line);
+        Console.WriteLine($"Applicants ({view.Applicants.Length})");
+        foreach (var applicant in view.Applicants) Console.WriteLine($"  {Describe(applicant)}");
+        if (!view.StandingApplicants.IsEmpty)
+        {
+            Console.WriteLine($"Standing applicants ({view.StandingApplicants.Length})");
+            foreach (var applicant in view.StandingApplicants)
+            {
+                Console.WriteLine($"  {Describe(applicant)}");
+                Console.WriteLine($"    {DescribeOffer(OfferTerms.Standard, applicant.StandardOffer, applicant.Person)}");
+                Console.WriteLine($"    {DescribeOffer(OfferTerms.Improved, applicant.ImprovedOffer, applicant.Person)}");
+            }
+        }
+        Console.WriteLine($"Hired roster ({view.Roster.Length})");
+        var grants = view.Library.SelectMany(entry => entry.Reports)
+            .SelectMany(report => report.Settlement.Awards)
+            .Where(award => award.ResearchSubject != null)
+            .ToLookup(award => award.Id, award => award.ResearchSubject);
+        foreach (var hire in view.Roster)
+        {
+            Console.WriteLine($"  {Describe(hire.Person)} ({hire.AgreedTerms} terms, {hire.Status})");
+            if (hire.Condition is { } health)
+                Console.WriteLine($"    {Health(health)} · {TreasureShare(hire.Pay)}");
+            if (hire.EmployerId is string employer)
+                Console.WriteLine($"    Employer — {MemberLabel(view, employer)}");
+            if (hire.PaidThroughTick is int paidThrough)
+                Console.WriteLine($"    Paid through tick {paidThrough}");
+            if (hire.PersonalSilver is long balance)
+                Console.WriteLine($"    Personal purse — {balance} silver");
+            if (hire.Pay.DailyWageSilver > 0)
+                Console.WriteLine($"    Daily wage — {hire.Pay.DailyWageSilver} silver. Wages paid — {hire.WagesPaid} silver.");
+            if (hire.HolyWater is { } ritual)
+            {
+                string last = ritual.LastBasinTick is int tick ? $", last at tick {tick}" : "";
+                Console.WriteLine($"    Holy water — {ritual.Conditions.CastingWatch} watch. Basin castings — {ritual.BasinCastings}{last}.");
+                if (ritual.VialBlessedTick is int blessed)
+                    Console.WriteLine($"    Vial blessed at tick {blessed}.");
+            }
+            if (!hire.Person.Spellbook.IsEmpty)
+                Console.WriteLine($"    Spells in book — {string.Join(", ", hire.Person.Spellbook)}");
+            foreach (var subject in grants[hire.Person.Id])
+                Console.WriteLine($"    Research subject granted — {subject}");
+            if (hire.PendingResearch is { } plan)
+                Console.WriteLine($"    {plan.Subject} — waiting for funds, {StudyDays(plan.CommittedDays)} planned, total cost {plan.CostSilver} silver");
+            foreach (var period in hire.Research)
+            {
+                string status = period.Status switch
+                {
+                    ResearchStatus.InProgress => "in progress",
+                    ResearchStatus.TooShort => "period too short",
+                    ResearchStatus.Interrupted => "interrupted",
+                    ResearchStatus.Learned => "learned",
+                    _ => period.Status.ToString()
+                };
+                string end = period.EndTick is int tick ? $", ended at tick {tick}" : "";
+                string fee = period.CostSilver == 0 ? "free research" : $"{period.CostSilver} silver paid at start";
+                Console.WriteLine($"    {period.Subject} — {status}, {StudyDays(period.CommittedDays)} starting at tick {period.StartTick}{end}, {fee}");
+            }
+        }
+        foreach (string line in SupplySummary(view)) Console.WriteLine(line);
+        foreach (string line in MarketMenu.TownDetails(view)) Console.WriteLine(line);
+        Console.WriteLine($"Treasury after payroll — {Money(view.TreasuryKreuzer)}");
+        ShowProperty(Console.Out, "Common property", view.CommonProperty);
+        ShowProperty(Console.Out, "Library catalogue", view.LibraryBooks);
+        Console.WriteLine($"Research library value — {view.ResearchLibrarySilver} silver");
+        foreach (string line in MemorialSummary(view)) Console.WriteLine(line);
+    }
+
+    private static string StudyDays(int days) => days == 1 ? "1 day" : $"{days} days";
+
+    private static void ShowProperty(TextWriter output, string heading, ImmutableArray<RecoveredLoot> items)
+    {
+        output.WriteLine($"{heading} ({items.Length})");
+        foreach (var item in items)
+        {
+            string detail = item.Kind switch
+            {
+                LootKind.Book => item.LibraryCreditSilver is int credit ? $", library credit {credit} Sechser" : "",
+                LootKind.MagicSword => $", {item.TreasureXp} treasure XP on recovery",
+                _ => ""
+            };
+            output.WriteLine($"  {item.Id} ({item.Kind}) — treasure value {item.SilverValue} Sechser{detail}");
+        }
+    }
+
+    internal static string MemberLabel(TavernView view, string id) =>
+        view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ?? id;
+
+    internal static string SearchTargetLabel(TavernView view, int departureTick)
+    {
+        var entry = view.Library.FirstOrDefault(e => e.DepartureTick == departureTick);
+        return entry == null ? $"Departure tick {departureTick}" :
+            $"Departure tick {departureTick} · {string.Join(", ", entry.Roster.Select(id => MemberLabel(view, id)))}";
+    }
+
+    internal static string DepartureNotice(TownCommand command, TavernView view) => command switch
+    {
+        SearchExpedition search => $"Search party departed at tick {view.Time.Tick} to look for departure tick {search.DepartureTick}.",
+        Dispatch { Destination: Expedition.Quarry } => $"Party departed for the quarry at tick {view.Time.Tick}.",
+        Dispatch dispatch => $"Party departed for {Destination(view, dispatch.Destination).Name} at tick {view.Time.Tick}.",
+        _ => ""
+    };
+
+    internal static string Health(Condition health)
+    {
+        string mobility = health.Mobile ? "" : ", unable to walk";
+        string treatment = health.NeedsTreatment ? ", needs treatment" : "";
+        return $"{health.Wounds}/{health.MaxWounds} Wounds, {health.Stamina}/{health.MaxStamina} Stamina{mobility}{treatment}";
+    }
+
+    internal static void ShowJournal(TextWriter output, TavernView view)
+    {
+        foreach (var destination in view.Destinations)
+        {
+            output.WriteLine($"{destination.Name} · Known destination tags: {string.Join(", ", destination.KnownTags.DefaultIfEmpty("none"))}");
+            foreach (string line in DungeonKnowledgeLines(view, destination)) output.WriteLine($"  {line}");
+        }
+        ShowRumours(output, view.Rumours);
+
+        foreach (var entry in view.Library)
+        {
+            var destination = Destination(view, entry.Destination);
+            output.WriteLine($"Departure tick {entry.DepartureTick} — {destination.Name} · {OrderName(entry.Order)} · estimated return tick {entry.ExpectedReturnTick}");
+            foreach (string line in BriefingMenu.Summary(destination.Briefings, entry.Briefing)) output.WriteLine($"  {line}");
+            foreach (string purchase in PurchaseLines(view, entry.SupplyPurchases)) output.WriteLine($"  {purchase}");
+            if (!entry.PackedSupplies.IsEmpty) output.WriteLine($"  Packed · {PackedSummary(view, entry.PackedSupplies)}");
+            foreach (string id in entry.Roster)
+            {
+                var packing = entry.DispatchPacking.FirstOrDefault(item => item.MemberId == id);
+                string supplies = packing == null ? "" : $" · supplies: {string.Join(", ", packing.SupplyIds.DefaultIfEmpty("none"))}";
+                output.WriteLine($"  {MemberLabel(view, id)}{supplies}");
+            }
+        }
+        if (!ShowLibrary(output, view)) output.WriteLine("No expedition reports yet.");
+    }
+
+    internal static IEnumerable<string> DungeonKnowledgeLines(TavernView view, DestinationView destination)
+    {
+        if (destination.DungeonKnowledge is not { } knowledge) yield break;
+
+        string RoomName(string id) => knowledge.Rooms.FirstOrDefault(room => room.Id == id)?.Name ??
+            (id == knowledge.EntranceId ? knowledge.EntranceName : id);
+
+        yield return $"Known entrance — {knowledge.EntranceName}";
+        if (knowledge.Rooms.IsEmpty && knowledge.Passages.IsEmpty && knowledge.CueIds.IsEmpty && knowledge.UnresolvedExits.IsEmpty &&
+            knowledge.Facts.IsEmpty && knowledge.Finds.IsEmpty && knowledge.Rescues.IsEmpty)
+            yield return "No underground discoveries reported.";
+        if (!knowledge.Rooms.IsEmpty)
+            yield return $"Mapped rooms — {string.Join(", ", knowledge.Rooms.Select(room => room.Name))}";
+        foreach (var passage in knowledge.Passages)
+            yield return $"Surveyed passage — {RoomName(passage.From)} {(passage.OneWay ? "→" : "↔")} {RoomName(passage.To)} · {passage.Feet} feet";
+        foreach (var exit in knowledge.UnresolvedExits)
+            yield return $"Unsurveyed exit at {RoomName(exit.OriginRoom)} — {exit.Text}";
+        foreach (var fact in knowledge.Facts)
+        {
+            string kind = fact.Kind switch
+            {
+                DungeonFactKind.Obstacle => "Obstacle at ",
+                DungeonFactKind.TreasureLead => "Treasure lead at ",
+                _ => ""
+            };
+            yield return $"{kind}{RoomName(fact.Location)} — {fact.Text}{(fact.Cleared ? " (cleared)" : "")}";
+        }
+        foreach (var find in knowledge.Finds)
+        {
+            string status = find.Spent ? "spent" : find.Collected ? "collected" : "seen";
+            string value = find.Silver > 0 ? $" · {find.Silver} Sechser" : "";
+            yield return $"Find — {find.Name} at {RoomName(find.Room)} · {status}{value}";
+        }
+        foreach (var rescue in knowledge.Rescues)
+            yield return $"Missing hire witnessed — {MemberLabel(view, rescue.PersonId)} at {RoomName(rescue.WitnessLocation)} · departure {rescue.OriginDepartureTick}";
+    }
+
+    private static void ShowRumours(TextWriter output, IEnumerable<RumourView> rumours)
+    {
+        foreach (var rumour in rumours)
+        {
+            string repeat = rumour.Hearing.Repeat ? " (heard before)" : "";
+            output.WriteLine($"Rumour heard at {ReportDate(rumour.Hearing.Tick)}{repeat} — {rumour.Text}");
+        }
+    }
+
+    internal static string RumourNotice(TavernView view) =>
+        view.Rumours.Any(rumour => rumour.Hearing.Tick == view.Time.Tick)
+            ? "Spent one watch gathering rumours. Read the leads in Journal."
+            : "Spent one watch gathering rumours. Nothing new was heard.";
+
+    private static string ReportDate(int tick)
+    {
+        var when = new TownClock(tick);
+        return $"tick {when.Tick} (day {when.DayIndex + 1}, {when.Watch})";
+    }
+
+    internal static bool ShowLibrary(TextWriter output, TavernView view, int? deliveryTick = null)
+    {
+        bool shown = false;
+        foreach (var entry in view.Library)
+        {
+            for (int i = 0; i < entry.Reports.Length; i++)
+            {
+                var report = entry.Reports[i];
+                if (deliveryTick.HasValue && report.ReturnTick != deliveryTick.Value) continue;
+                var account = JournalProse.Render(view, new ReportReference(entry.DepartureTick, i));
+                if (account == null) continue;
+                shown = true;
+                string arrival = account.Recovery == null ? "Returned" : "Delivered";
+                output.WriteLine($"{account.Heading} · {account.Destination} · departure tick {entry.DepartureTick}");
+                output.WriteLine($"{arrival} {JournalProse.Date(account.Arrival)} (tick {account.Arrival.Tick})");
+                if (account.Recovery is { } recovery)
+                {
+                    output.WriteLine($"  Last bearer — {recovery.LastBearerName ?? "Unknown"}");
+                    output.WriteLine($"  Finder — {recovery.FinderName ?? "Unknown"}, departed {JournalProse.Date(recovery.FinderDeparture)} (tick {recovery.FinderDeparture.Tick})");
+                }
+                foreach (var day in account.Days)
+                {
+                    output.WriteLine($"Day {day.Number}");
+                    foreach (var watch in day.Watches)
+                    {
+                        output.WriteLine($"  {watch.Time.Watch}");
+                        foreach (string line in watch.Lines) output.WriteLine($"    {line}");
+                    }
+                }
+                var reportedTags = report.Log.Select(o => o.BriefingTag).OfType<string>();
+                if (reportedTags.Any()) output.WriteLine($"Reported tags · {string.Join(", ", reportedTags)}");
+                if (account.Recovery != null) continue;
+                var receipt = report.Settlement;
+                output.WriteLine("Settlement");
+                foreach (var member in report.Returned)
+                    output.WriteLine($"  Returned — {MemberLabel(view, member.Id)} — {Health(member.Health)}");
+                if (!report.Missing.IsEmpty)
+                    output.WriteLine($"  Missing at return — {string.Join(", ", report.Missing.Select(id => MemberLabel(view, id)))}");
+                if (report.TreasureSilver > 0) output.WriteLine($"Cash to divide — {report.TreasureSilver} Sechser");
+                foreach (var award in receipt.Awards)
+                {
+                    var name = MemberLabel(view, award.Id);
+                    output.WriteLine($"  {name} — {award.TreasureXp} treasure XP, {award.CombatXp} combat XP, {award.Silver} Sechser paid");
+                    if (!award.SkillIncreases.IsEmpty)
+                        output.WriteLine($"    {DescribeIncreases(award.SkillIncreases)}");
+                    if (award.ResearchSubject is string subject)
+                        output.WriteLine($"    Research subject granted — {subject}");
+                }
+                output.WriteLine($"Tavern cash share — {receipt.TavernSilver} Sechser");
+                ShowProperty(output, "Returned common property", receipt.CommonProperty);
+            }
+        }
+        return shown;
+    }
+
+    private static async Task Recruit(GameSession game)
+    {
+        int tick = game.GetView().Time.Tick;
+        if (game.GetView().Recruitment != RecruitmentPhase.Bargaining)
+            await Commit(game, new StartRecruitment(tick));
+        while (game.GetView().Recruitment == RecruitmentPhase.Bargaining)
+        {
+            Console.WriteLine("1. Bargain with an applicant\n0. Finish the search");
+            if (ReadChoice(1) == 0)
+            {
+                await Commit(game, new FinishRecruitment(tick));
+                return;
+            }
+            var view = game.GetView();
+            if (ChooseOffer(game, view, view.Applicants) is Offer offer) await Commit(game, offer);
+        }
+    }
+
+    internal static IEnumerable<HireView> Employers(TavernView view) =>
+        view.Roster.Where(hire => hire.Status == Whereabouts.InTown && !Retainers.IsRetainer(hire.Person));
+
+    private static Offer? ChooseOffer(GameSession game, TavernView view, ImmutableArray<ApplicantView> applicants)
+    {
+        if (applicants.IsEmpty)
+        {
+            Console.WriteLine("There are no applicants in town.");
+            return null;
+        }
+        Console.WriteLine("Choose an applicant");
+        var selected = SelectOption(applicants, Describe);
+        if (selected == null) return null;
+        Console.WriteLine($"1. {DescribeOffer(OfferTerms.Standard, selected.StandardOffer, selected.Person)}");
+        Console.WriteLine($"2. {DescribeOffer(OfferTerms.Improved, selected.ImprovedOffer, selected.Person)}");
+        Console.WriteLine("0. Back");
+        var id = selected.Person.Id;
+        var offer = ReadChoice(2) switch
+        {
+            1 => new Offer(view.Time.Tick, id, OfferTerms.Standard),
+            2 => new Offer(view.Time.Tick, id, OfferTerms.Improved),
+            _ => null
+        };
+        if (offer == null || !Retainers.IsMercenary(selected.Person)) return offer;
+        var employers = Employers(view).ToImmutableArray();
+        if (employers.IsEmpty)
+        {
+            Console.WriteLine(game.Validate(offer));
+            return null;
+        }
+        Console.WriteLine("Choose the applicant's employer in the hired roster.");
+        var employer = SelectOption(employers, hire => hire.Person.Name);
+        return employer == null ? null : offer with { EmployerId = employer.Person.Id };
+    }
+
+    private static async Task<bool> Commit(GameSession game, TownCommand command)
+    {
+        CommandResult result;
+        try { result = await game.CommitAsync(command); }
+        catch (Exception ex) when (IsFileError(ex))
+        {
+            Console.WriteLine("Could not write the town save. Check the file path and permissions.");
+            return false;
+        }
+        Console.WriteLine(result.Outcome switch
+        {
+            TownOutcome.SearchStarted => "The applicants are ready to bargain.",
+            TownOutcome.SearchFinished => "Search finished. One watch passed.",
+            TownOutcome.Passed => "Watch passed.",
+            TownOutcome.VisitStarted => $"{result.View.ActiveTownVisit!.Name} visit opened. The watch has not advanced.",
+            TownOutcome.VisitFinished when result.RathausVisit is { } rathaus => RathausOutcome(rathaus),
+            TownOutcome.VisitFinished when result.MarketReceipt is { } receipt => MarketMenu.Receipt(result.View, receipt),
+            TownOutcome.VisitFinished => "Town visit finished. One watch passed.",
+            TownOutcome.RumoursGathered => RumourNotice(result.View),
+            TownOutcome.Refused => "Offer refused.",
+            TownOutcome.Hired => "Applicant hired.",
+            TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
+            TownOutcome.PreparationFinished => "Finished without dispatching. One watch passed.",
+            TownOutcome.Dispatched => DepartureNotice(command, result.View),
+            _ => result.Error
+        });
+        if (result.RathausVisit is { } visit)
+            foreach (var petition in visit.Learned)
+                Console.WriteLine($"  {petition.Title} · {petition.Requirement}");
+        if (result.Outcome == TownOutcome.RumoursGathered)
+            ShowRumours(Console.Out, result.View.Rumours.Where(rumour => rumour.Hearing.Tick == result.View.Time.Tick));
+        if (!result.Arrivals.IsEmpty) ShowLibrary(Console.Out, result.View, result.View.Time.Tick);
+        return result.Committed;
+    }
+
+    private static async Task<bool> OpenPreparation(GameSession game, TavernView view) =>
+        view.Activity == TownActivity.ExpeditionPreparation || await Commit(game, new StartExpeditionPreparation(view.Time.Tick));
+
+    private static async Task<bool> SearchForExpedition(GameSession game, TavernView view, PartyDraft draft)
+    {
+        Console.WriteLine("Choose which expedition to look for.");
+        for (int i = 0; i < view.SearchableDepartures.Length; i++)
+            Console.WriteLine($"{i + 1}. {SearchTargetLabel(view, view.SearchableDepartures[i])}");
+        Console.WriteLine("0. Back to town");
+        int choice = ReadChoice(view.SearchableDepartures.Length);
+        if (choice == 0) return false;
+
+        int target = view.SearchableDepartures[choice - 1];
+        return await ReviewDeparture(game, view, draft, new SearchExpedition(view.Time.Tick, target, draft), SearchDestination(view, target));
+    }
+
+    private static async Task<bool> ReviewDeparture(GameSession game, TavernView view, PartyDraft draft, TownCommand command, DestinationView destination)
+    {
+        if (game.Validate(command) is { } error)
+        {
+            Console.WriteLine(error);
+            return false;
+        }
+
+        string review = command is SearchExpedition search
+            ? $"Review search — {destination.Name} · {SearchTargetLabel(view, search.DepartureTick)}"
+            : $"Review dispatch — {destination.Name} · {OrderName(destination.DefaultOrder)} (tick {view.Time.Tick})";
+        Console.WriteLine(review);
+        ShowPartyPreview(game.PreviewParty(draft, destination.Id, (command as Dispatch)?.Briefing), view, destination);
+        Console.WriteLine(command is SearchExpedition
+            ? "1. Confirm search (one watch)\n0. Back to town"
+            : "1. Confirm dispatch (one watch)\n0. Back to draft");
+        return ReadChoice(1) == 1 && await Commit(game, command);
+    }
+
+    private static async Task<(PartyDraft Draft, string? DestinationId, ExpeditionBriefing? Briefing)> Prepare(
+        GameSession game, TavernView view, PartyDraft draft, string? destinationId, ExpeditionBriefing? briefing)
+    {
+        var available = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition is { Mobile: true }).ToImmutableArray();
+        var supplies = DraftSupplies(view).ToArray();
+        var destination = Destination(view, destinationId);
+        int sendChoice = available.Length + supplies.Length + 1;
+        int finishChoice = sendChoice + 1;
+        int destinationChoice = view.Destinations.Length > 1 ? finishChoice + 1 : 0;
+        int lastFixedChoice = Math.Max(finishChoice, destinationChoice);
+        int quantityChoice = view.MarketSupplies.IsEmpty ? 0 : lastFixedChoice + 1;
+        while (true)
+        {
+            int lastChoice = Math.Max(lastFixedChoice, quantityChoice);
+            int briefingChoice = destination.Briefings.Goals.IsEmpty ? 0 : ++lastChoice;
+            Console.WriteLine($"\nExpedition preparation · tick {view.Time.Tick}");
+            Console.WriteLine($"Treasury — {Money(view.TreasuryKreuzer)}");
+            Console.WriteLine($"Destination — {destination.Name} · {OrderName(destination.DefaultOrder)}");
+            if (available.IsEmpty) Console.WriteLine("No mobile hire is available in town.");
+            for (int i = 0; i < available.Length; i++)
+            {
+                var member = available[i].Person;
+                ShowOption(i + 1, member.Name, draft.MemberIds.Contains(member.Id));
+            }
+            for (int i = 0; i < supplies.Length; i++)
+            {
+                var supply = supplies[i];
+                ShowOption(available.Length + i + 1, supply.DraftLabel(draft), supply.Selected(draft));
+            }
+            string send = SendLabel(destination);
+            Console.WriteLine($"{sendChoice}. {send}\n{finishChoice}. Finish without dispatching (one watch)");
+            if (destinationChoice != 0) Console.WriteLine($"{destinationChoice}. Choose destination");
+            if (quantityChoice != 0) Console.WriteLine($"{quantityChoice}. Set supply quantity");
+            if (briefingChoice != 0) Console.WriteLine($"{briefingChoice}. Set expedition briefing");
+            Console.WriteLine("0. Back to menu");
+            ShowPartyPreview(game.PreviewParty(draft, destination.Id, briefing), view, destination);
+
+            int choice = ReadChoice(lastChoice);
+            if (choice == 0) return (draft, destination.Id, briefing);
+            if (choice == sendChoice)
+            {
+                var dispatch = new Dispatch(view.Time.Tick, draft, destination.Id, destination.DefaultOrder) { Briefing = briefing };
+                if (await ReviewDeparture(game, view, draft, dispatch, destination)) return (new([], []), null, null);
+            }
+            else if (choice == finishChoice)
+            {
+                if (await Commit(game, new FinishExpeditionPreparation(view.Time.Tick))) return (new([], []), null, null);
+            }
+            else if (choice == destinationChoice)
+            {
+                for (int i = 0; i < view.Destinations.Length; i++)
+                    Console.WriteLine($"{i + 1}. {view.Destinations[i].Name} · {OrderName(view.Destinations[i].DefaultOrder)}");
+                Console.WriteLine("0. Back to draft");
+                int selected = ReadChoice(view.Destinations.Length);
+                if (selected > 0 && view.Destinations[selected - 1].Id != destination.Id)
+                {
+                    destination = view.Destinations[selected - 1];
+                    briefing = null;
+                }
+            }
+            else if (choice == quantityChoice)
+                draft = ReadSupplyQuantity(view, draft);
+            else if (choice == briefingChoice)
+                briefing = ReadBriefing(destination.Briefings, briefing);
+            else if (choice <= available.Length)
+                draft = draft with { MemberIds = Toggle(draft.MemberIds, available[choice - 1].Person.Id) };
+            else
+                draft = ToggleDraftSupply(draft, supplies[choice - available.Length - 1]);
+        }
+    }
+
+    internal static string QuantityAvailability(TavernView view, MarketOffer offer)
+    {
+        int owned = view.StockQuantities.FirstOrDefault(q => q.SupplyId == offer.SupplyId)?.Quantity ?? 0;
+        return $"{owned} in stock · {offer.AffordableQuantity} affordable before other costs";
+    }
+
+    private static PartyDraft ReadSupplyQuantity(TavernView view, PartyDraft draft)
+    {
+        for (int i = 0; i < view.MarketSupplies.Length; i++)
+        {
+            var offer = view.MarketSupplies[i];
+            Console.WriteLine($"{i + 1}. {offer.Item.Name} · {QuantityAvailability(view, offer)}");
+        }
+        Console.WriteLine("0. Back to draft");
+        int choice = ReadChoice(view.MarketSupplies.Length);
+        if (choice == 0) return draft;
+
+        var supply = view.MarketSupplies[choice - 1];
+        Console.WriteLine($"Total {supply.Item.Name} to pack, using stock first (0 to clear, blank to cancel)");
+        while (true)
+        {
+            Console.Write("> ");
+            string? line = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(line)) return draft;
+            if (int.TryParse(line, out int quantity) && quantity >= 0) return SetSupplyQuantity(draft, supply.SupplyId, quantity);
+            Console.WriteLine("Enter a nonnegative whole number.");
+        }
+    }
+
+    private static ExpeditionBriefing? ReadBriefing(BriefingOptions options, ExpeditionBriefing? briefing)
+    {
+        var fields = BriefingMenu.Fields(options, briefing);
+        for (int i = 0; i < fields.Count; i++) Console.WriteLine($"{i + 1}. {fields[i].Label}");
+        Console.WriteLine("0. Back to draft");
+        int field = ReadChoice(fields.Count);
+        if (field == 0) return briefing;
+
+        var choices = fields[field - 1].Choices;
+        for (int i = 0; i < choices.Count; i++) Console.WriteLine($"{i + 1}. {choices[i].Label}");
+        Console.WriteLine("0. Cancel change");
+        int choice = ReadChoice(choices.Count);
+        return choice == 0 ? briefing : choices[choice - 1].Value;
+    }
+
+    private static void ShowPartyPreview(PartyPreview preview, TavernView view, DestinationView destination)
+    {
+        foreach (string line in BriefingMenu.Summary(destination.Briefings, preview.Briefing)) Console.WriteLine(line);
+        if (preview.Party is not { } party)
+        {
+            Console.WriteLine(preview.Error);
+            return;
+        }
+
+        Console.WriteLine($"Party pace — {party.FeetPerTurn} feet per exploration turn");
+        for (int i = 0; i < party.Formation.Length; i++)
+        {
+            var carrier = party.Formation[i];
+            Console.WriteLine($"{i + 1} in formation — {carrier.Member.Name}, equipped with {Items(carrier.Member.Equipped)}");
+            Console.WriteLine($"  Supplies — {PackedItems(carrier.Supplies)}. Load {carrier.LoadPoints}, pace {carrier.FeetPerTurn} feet per turn.");
+        }
+        if (!party.PackedSupplies.IsEmpty) Console.WriteLine($"Packed · {PackedSummary(view, party.PackedSupplies)}");
+        Console.WriteLine($"Estimated return tick {preview.ExpectedReturnTick}");
+        foreach (string cost in PreparationCosts(view, preview)) Console.WriteLine(cost);
+        if (preview.Error is { } error) Console.WriteLine(error);
+    }
+
+    private static void ShowOption(int number, string name, bool selected) =>
+        Console.WriteLine($"{number}. [{(selected ? "x" : " ")}] {name}");
+
+    internal static ImmutableArray<string> Toggle(ImmutableArray<string> selected, string id) =>
+        selected.Contains(id) ? selected.Remove(id) : selected.Add(id);
+}

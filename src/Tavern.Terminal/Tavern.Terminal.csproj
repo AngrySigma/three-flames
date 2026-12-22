@@ -8,4 +8,5 @@
   <ItemGroup>
     <ProjectReference Include="../Tavern.Application/Tavern.Application.csproj" />
   </ItemGroup>
+  <Import Project="../../content/CampaignContent.props" />
 </Project>

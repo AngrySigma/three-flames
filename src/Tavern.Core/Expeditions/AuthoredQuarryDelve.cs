@@ -1,0 +1,487 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using Tavern.Core.Simulation;
+using Tavern.Core.Town;
+
+namespace Tavern.Core.Expeditions;
+
+internal sealed class AuthoredQuarryDelve
+{
+    private readonly AuthoredQuarry site;
+    private readonly TownState town;
+    private readonly int tick;
+    private readonly TryRecoverItem tryRecover;
+    private readonly List<string> mapped;
+    private readonly HashSet<string> resolvedWandering = new(StringComparer.Ordinal);
+    private readonly bool bayClearedAtStart;
+    private TravelGroup group;
+    private Expedition trip;
+    private Dice dice;
+    private QuarryWorld world;
+    private string location;
+    private string? lightSource;
+    private int light;
+    private int turns;
+    private int checks;
+    private bool sawMouse;
+    private bool warned;
+    private bool fleeingDog;
+
+    private AuthoredQuarryDelve(AuthoredQuarry site, TravelGroup group, TownState town, int tick,
+        TryRecoverItem tryRecover, Expedition trip, Dice dice)
+    {
+        this.site = site;
+        this.group = group;
+        this.town = town;
+        this.tick = tick;
+        this.tryRecover = tryRecover;
+        this.trip = trip;
+        this.dice = dice;
+        var prior = town.Expeditions.LastOrDefault(e => e.Entry.Destination == site.Id && e.AuthoredDelve != null);
+        world = prior?.AuthoredDelve?.World ?? QuarryWorld.Initial(site);
+        bayClearedAtStart = world.BayCleared;
+        mapped = site.Knowledge(town).MappedPassages.ToList();
+        location = site.Mouth.Id;
+    }
+
+    internal static TravelGroup Resolve(AuthoredQuarry site, TravelGroup group, TownState town, int tick,
+        TryRecoverItem tryRecover, ref Expedition trip, ref Dice dice)
+    {
+        var delve = new AuthoredQuarryDelve(site, group, town, tick, tryRecover, trip, dice);
+        var resolved = delve.Run();
+        trip = delve.trip with
+        {
+            AuthoredDelve = new(delve.world, delve.turns, delve.light, delve.checks, [.. delve.mapped])
+        };
+        dice = delve.dice;
+        return resolved;
+    }
+
+    private TravelGroup Run()
+    {
+        if (group.FindSupply("lantern") is { } lantern)
+        {
+            light = 24;
+            lightSource = lantern;
+            Observe("LitLantern", subject: lantern);
+        }
+        else TryLightTorch();
+
+        if (!Move(site.Fork.Id)) return group;
+        if (light > 0 && town.Dungeon is { } dungeon && !town.HasSplitBlockReport())
+            Observe("ReadSplitBlockMarker", subject: dungeon.Approach.To);
+        var knowledge = site.Knowledge(town);
+        string branch = ChooseBranch(knowledge);
+        bool stashVisit = branch == "Recess" && knowledge.ReportedExposedStash;
+        if (branch == "Bay" && Move(site.Bay.Id))
+        {
+            if (world.BayCleared)
+                Observe("FoundBayClear", subject: site.Dog.Id);
+            else
+                FightDog();
+            if (Pace == 0) return Stranded();
+            if (world.BayCleared && light > 0) InspectPay();
+            if (!Move(site.Fork.Id, fleeingDog)) return group;
+            if (fleeingDog) Observe("DogPursuitEnded", subject: site.Dog.Id);
+            if (!fleeingDog && light > ReturnTurnsFromRecess() + 2 &&
+                (!knowledge.ReportedExposedStash || Briefing?.Variation == GoalVariation.MaximumHaul ||
+                    Briefing?.TargetId == site.Stash.Id) && ContinueAfterFight())
+                branch = "Recess";
+        }
+
+        if (branch == "Recess" && Move(site.Recess.Id))
+        {
+            InspectRecess(stashVisit);
+            if (!Move(site.Fork.Id)) return group;
+        }
+        if (location == site.Fork.Id && !Move(site.Mouth.Id)) return group;
+        Observe("CrossedEntrance");
+        return group with { Activity = Activity.HomewardRoad, WatchesLeft = site.Approach.HomewardWatches,
+            SurfaceExit = site.Mouth.Id };
+    }
+
+    private int Pace => QuarryDelve.CarryPace(group, town, out _, includeCoinPurses: true);
+    private ExpeditionBriefing? Briefing => trip.Entry.Briefing;
+
+    private int ReturnTurnsFromRecess() => Pace == 0 ? int.MaxValue : TurnsAtPace(site.Recess.Id, site.Fork.Id) +
+        TurnsAtPace(site.Fork.Id, site.Mouth.Id);
+
+    private int TurnsAtPace(string from, string to)
+    {
+        var passage = site.Passages.Single(p => p.Links(from, to));
+        int feet = mapped.Contains(passage.Id) ? passage.MappedFeet : passage.UnmappedFeet;
+        return (feet + Pace - 1) / Pace;
+    }
+
+    private string ChooseBranch(QuarrySiteKnowledge knowledge)
+    {
+        if (!world.BayCleared)
+        {
+            warned = true;
+            Observe("HeardDogWarning", subject: site.Dog.WarningId);
+            if (light > 0) Observe("SawBaySigns", subject: site.Dog.WarningId);
+            group = EncounterEquipment.Reconsider(group, town, knownBows: false, tick, location, ref trip, ref dice);
+        }
+
+        bool uncollectedLead = knowledge.ReportedExposedStash && !knowledge.ReportedCoinPickups.Contains(site.Stash.Id);
+        var bay = new WeightedAction("Bay", 2, [new("HaulersLead", 12)]);
+        if (uncollectedLead && trip.SearchTarget == null && Briefing == null) return "Recess";
+        var recess = new WeightedAction("Recess", 2, []);
+        var home = new WeightedAction("Home", 1, []);
+        if (trip.Entry.Order == ExpeditionOrder.BringEveryoneBack && warned)
+            home = home with { Contributions = [new("BringEveryoneBack", 3)] };
+        if (light == 0) home = home with { Contributions = home.Contributions.Add(new("Darkness", 8)) };
+        if (Briefing is { } briefing)
+        {
+            if (uncollectedLead) recess = AddWeight(recess, "KnownStash", 12);
+            if (briefing.Goal == ExpeditionGoal.Explore && light > 0) recess = AddWeight(recess, "Explore", 2);
+            if (briefing.Goal == ExpeditionGoal.GetTheGold && !world.ClaimedPickups.Contains(site.Pay.Id))
+                bay = AddWeight(bay, "GetTheGold", 5);
+            if (briefing.Goal == ExpeditionGoal.RecoverKnownTarget)
+                recess = AddWeight(recess, "RecoverKnownTarget", briefing.Variation == GoalVariation.FocusOnTarget ? 18 : 10);
+            if (warned && briefing.Caution == ExpeditionCaution.Cautious) home = AddWeight(home, "Cautious", 4);
+            if (warned && briefing.Caution == ExpeditionCaution.Bold) bay = AddWeight(bay, "Bold", 4);
+        }
+        var chosen = Decide("AuthoredQuarryFork", [bay, recess, home]);
+        Observe(chosen switch { "Bay" => "ChoseBay", "Recess" => "ChoseRecess", _ => "TurnedBack" });
+        return chosen;
+    }
+
+    private bool ContinueAfterFight()
+    {
+        if (Briefing is not { Variation: GoalVariation.ReturnSafely } ||
+            !group.Members.Any(m => m.Health.Wounds < m.Health.MaxWounds)) return true;
+        if (Decide("AuthoredQuarryAfterFight", [new("Continue", 4, []),
+            new("Home", 2, [new("ReturnSafely", 6)])]) == "Continue") return true;
+        Observe("TurnedBack");
+        return false;
+    }
+
+    private static WeightedAction AddWeight(WeightedAction action, string source, int weight) =>
+        action with { Contributions = action.Contributions.Add(new(source, weight)) };
+
+    private bool Move(string destination, bool chased = false)
+    {
+        if (Pace == 0)
+        {
+            Stranded();
+            return false;
+        }
+        var passage = site.Passages.Single(p => p.Links(location, destination));
+        bool charted = mapped.Contains(passage.Id);
+        bool visibleThroughout = true;
+        int feet = charted ? passage.MappedFeet : passage.UnmappedFeet;
+        bool inPassage = false;
+        while (feet > 0)
+        {
+            BeforeAction(inPassage ? passage.Id : null, chased);
+            bool visible = light > 0;
+            visibleThroughout &= visible;
+            feet -= visible ? Pace : Pace / 2;
+            inPassage = feet > 0;
+            if (!inPassage) location = destination;
+            EndTurn(inPassage ? passage.Id : null, !inPassage && destination == site.Mouth.Id, chased);
+        }
+        Observe("ReachedRoom");
+        if (!charted && visibleThroughout && !chased)
+        {
+            mapped.Add(passage.Id);
+            Observe("MappedPassage", mappedRoom: true, subject: passage.Id);
+        }
+        group = LostJournal.PickUpAt(group, town.Expeditions.Where(e => e.Entry.Destination == site.Id), location, tick, tryRecover);
+        return true;
+    }
+
+    private void BeforeAction(string? passage = null, bool chased = false)
+    {
+        if (light == 0) TryLightTorch();
+        if (turns % 6 != 5) return;
+        Observe("RestedInDungeon");
+        EndTurn(passage, chased: chased);
+        if (light == 0) TryLightTorch();
+    }
+
+    private void TryLightTorch()
+    {
+        if (group.FindSupply("torch") is not { } torch) return;
+        group = ExpeditionTravel.UseSupply(group, torch, tick, location, "LitTorch");
+        trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
+        light = 6;
+        lightSource = torch;
+    }
+
+    private void EndTurn(string? passage = null, bool finalMouth = false, bool chased = false)
+    {
+        CheckWandering(passage, finalMouth, chased);
+        turns++;
+        light = Math.Max(0, light - 1);
+    }
+
+    private void CheckWandering(string? passage = null, bool finalMouth = false, bool chased = false)
+    {
+        checks++;
+        if (site.WanderingTable is { } table)
+        {
+            CheckWanderingTable(table, passage, finalMouth, chased);
+            return;
+        }
+        if (dice.Roll(site.Wandering.Faces) != site.Wandering.Trigger || sawMouse ||
+            !group.Members.Any(m => m.Health.Mobile)) return;
+        sawMouse = true;
+        Observe(light > 0 ? "SawQuarryMouse" : "HeardQuarryMouse", subject: site.Wandering.Id);
+    }
+
+    private void CheckWanderingTable(QuarryWanderingTable table, string? passage, bool finalMouth, bool chased)
+    {
+        if (dice.Roll(table.Gate.Faces) != table.Gate.Trigger || !group.Members.Any(m => m.Health.Mobile)) return;
+        string selected = Decide("ThuinsWanderingTicket", [.. table.Results.Select(row => new WeightedAction(row.Id, row.Weight, []))]);
+        var result = table.Results.Single(row => row.Id == selected);
+        if (result.Outcome == "silence" || resolvedWandering.Contains(result.Id) ||
+            !WanderingEligible(result, passage, finalMouth, chased)) return;
+        resolvedWandering.Add(result.Id);
+
+        var response = ChooseWanderingResponse(result);
+        bool seen = light > 0 && result.Sight != null;
+        var action = result.Outcome switch
+        {
+            "mouse" => seen ? "SawQuarryMouse" : "HeardQuarryMouse",
+            "bats" when response?.Id == "WatchFlight" => "WatchedQuarryBats",
+            "bats" => seen ? "SawQuarryBats" : "HeardQuarryBats",
+            "grit" => seen ? "SawFallingGrit" : "HeardFallingGrit",
+            "picker" => response?.Id == "ExchangeWords" ? "SpokeToSpoilPicker" : "PassedSpoilPicker",
+            "marten" => seen ? "SawBayMarten" : "HeardBayMarten",
+            _ => throw new InvalidOperationException("Unknown quarry wandering outcome.")
+        };
+        string cue = seen ? result.Sight! : result.Sound!;
+        var suffix = seen ? response?.SightSuffix : response?.SoundSuffix;
+        if (suffix != null) cue += " " + suffix;
+        var witness = new Observation(tick, action, passage ?? location, Subject: result.Id) { WanderingCue = cue };
+        group = group with { Log = group.Log.Add(witness) };
+    }
+
+    private bool WanderingEligible(QuarryWanderingResult result, string? passage, bool finalMouth, bool chased) =>
+        result.Selector switch
+        {
+            "any-position" => true,
+            "fork-or-recess" => !chased && passage == null && (location == site.Fork.Id || location == site.Recess.Id),
+            "interior-or-passage" => passage != null || location != site.Mouth.Id,
+            "final-arrival-mouth" => finalMouth && !chased,
+            "bay-cleared-at-start" => !chased && passage == null && location == site.Bay.Id && bayClearedAtStart,
+            _ => false
+        };
+
+    private QuarryWanderingResponse? ChooseWanderingResponse(QuarryWanderingResult result)
+    {
+        if (result.Responses.IsDefaultOrEmpty) return null;
+        var eligible = result.Responses.Where(response => !response.RequiresLight || light > 0).ToArray();
+        if (eligible.Length == 1) return eligible[0];
+        string chosen = Decide(result.Id, [.. eligible.Select(response => new WeightedAction(response.Id, response.Weight, []))]);
+        return eligible.Single(response => response.Id == chosen);
+    }
+
+    private void InspectPay()
+    {
+        if (!tryRecover(site.Pay.Id, false))
+        {
+            Observe("FoundTrayEmpty", subject: site.Pay.Id);
+            return;
+        }
+        Observe("FoundPayPouch", subject: site.Pay.Id);
+        Take(site.Pay);
+    }
+
+    private void InspectRecess(bool recover)
+    {
+        if (light == 0) return;
+        if (world.StashExposed)
+        {
+            Observe("FoundExposedStash", subject: site.Stash.Id, briefingTag: site.Stash.Id);
+            bool available = tryRecover(site.Stash.Id, false);
+            if (!available)
+            {
+                Observe("FoundStashEmpty", subject: site.Stash.Id);
+                if (Briefing?.TargetId == site.Stash.Id) Observe("ExpeditionGoalBlocked", subject: site.Stash.Id);
+            }
+            if (ReturnOnSeeingStash()) return;
+            if (available && (recover || !CarryingPay() || Briefing?.Variation == GoalVariation.MaximumHaul ||
+                Briefing?.TargetId == site.Stash.Id))
+                Take(site.Stash);
+            return;
+        }
+
+        Observe("SawTallyScrape", subject: site.Stash.Id);
+        while (light > ReturnTurnsFromRecess() + 1)
+        {
+            BeforeAction();
+            if (light <= ReturnTurnsFromRecess()) return;
+            if (site.WanderingTable != null)
+                Observe("RakedTallyScrape", subject: lightSource);
+            bool found = false;
+            foreach (var member in group.Members.Where(m => m.Health.Mobile))
+            {
+                var person = town.Progress(member.Id).Person;
+                person.SkillIncreases.TryGetValue(SpecialistSkill.Search, out int increase);
+                int roll = dice.Roll(6);
+                found |= roll <= Math.Min(5, 1 + increase) || (increase >= 5 && dice.Roll(6) < 6);
+            }
+            if (found)
+            {
+                world = world with { StashExposed = true };
+                Observe("ExposedStash", subject: site.Stash.Id, value: site.Stash.Silver, briefingTag: site.Stash.Id);
+            }
+            else Observe("SearchedTallyRecess", subject: site.Stash.Id);
+            EndTurn();
+            if (found)
+            {
+                if (!ReturnOnSeeingStash() && (!CarryingPay() || Briefing?.Variation == GoalVariation.MaximumHaul))
+                    Take(site.Stash);
+                return;
+            }
+            var search = new WeightedAction("SearchAgain", 3, []);
+            if (Briefing?.Variation == GoalVariation.MaximumHaul) search = AddWeight(search, "MaximumHaul", 5);
+            if (Decide("AuthoredQuarrySearch", [search, new("Home", 2, [])]) == "Home") return;
+        }
+    }
+
+    private bool ReturnOnSeeingStash()
+    {
+        if (Briefing?.ReturnWhenSeenId != site.Stash.Id ||
+            Decide("AuthoredQuarryConditionalReturn", [new("Continue", 4, []),
+                new("Home", 1, [new("ConditionalReturn", 12)])]) != "Home") return false;
+        Observe("TurnedBack", subject: site.Stash.Id);
+        return true;
+    }
+
+    private bool CarryingPay() => group.Members.Any(m => m.Loot.Any(i => i.Id == site.Pay.Id));
+
+    private void Take(QuarryPickup pickup)
+    {
+        BeforeAction();
+        if (light == 0) return;
+        var loot = new RecoveredLoot(pickup.Id, LootKind.Coins, pickup.Silver);
+        int pace = Pace;
+        var candidates = group.Members.Where(m => m.Health.Mobile).Select(m =>
+        {
+            var next = group.Members.Replace(m, m with { Loot = m.Loot.Add(loot) });
+            return (m.Id, Members: next, Pace: QuarryDelve.CarryPace(group with { Members = next }, town, out _, includeCoinPurses: true));
+        }).OrderByDescending(c => c.Pace).ToArray();
+        if (candidates.Length == 0 || candidates[0].Pace == 0) return;
+        var carrier = candidates[0];
+        var take = new WeightedAction("Take", 10, [new("ExpeditionObjective", 10)]);
+        var leave = new WeightedAction("Leave", 1, []);
+        if (carrier.Pace < pace) take = take with { Contributions = take.Contributions.Add(new("SlowerReturn", -6)) };
+        if (Briefing is { } briefing)
+        {
+            if (briefing.TargetId == pickup.Id) take = AddWeight(take, "RecoverKnownTarget", 12);
+            else if (briefing.Variation == GoalVariation.FocusOnTarget) take = AddWeight(take, "FocusOnTarget", -12);
+            else if (briefing.Variation == GoalVariation.AvoidAddedLoads) take = AddWeight(take, "AvoidAddedLoads", -8);
+            else if (briefing.Variation is GoalVariation.CollectTreasure or GoalVariation.TakeOpportunities)
+                take = AddWeight(take, briefing.Variation.ToString(), 4);
+            if (briefing.Goal == ExpeditionGoal.GetTheGold) take = AddWeight(take, "GetTheGold", 6);
+            var instruction = briefing.IndividualInstructions.FirstOrDefault(i => i.SubjectId == pickup.Id);
+            if (instruction?.Choice == BriefingInstructionChoice.RecoverIfUseful)
+                take = AddWeight(take, "RecoverIfUseful", 10);
+            else if (instruction?.Choice == BriefingInstructionChoice.LeaveInPlace)
+                leave = AddWeight(leave, "LeaveInPlace", 10);
+        }
+        if (Decide("AuthoredQuarryPickup", [take, leave]) == "Leave" || !tryRecover(pickup.Id)) return;
+        group = group with { Members = carrier.Members };
+        world = world with { ClaimedPickups = world.ClaimedPickups.Add(pickup.Id) };
+        Observe("PackedCoins", carrier.Id, subject: pickup.Id, value: pickup.Silver);
+        if (Briefing?.TargetId == pickup.Id) Observe("ExpeditionGoalCompleted", subject: pickup.Id);
+        EndTurn();
+    }
+
+    private void FightDog()
+    {
+        int stamina = world.DogLastFightTick < tick ? site.Dog.Stamina : world.DogStamina;
+        int wounds = world.DogWounds;
+        if (world.DogLastFightTick is int past) wounds = Math.Min(site.Dog.Wounds, wounds + (tick - past) / 4);
+        var witnesses = group.Members.Select(m => m.Id).ToImmutableArray();
+        bool surprise = light == 0 || (!warned && dice.Roll(6) == 1);
+        Observe(surprise ? "DogSurprisedParty" : "MetBayDog", subject: site.Dog.Id,
+            value: warned && light > 0 ? site.Dog.WarnedDistance : null);
+        for (int round = 1; Pace > 0; round++)
+        {
+            int before = wounds;
+            var target = group.Members.First(m => m.Health.Mobile);
+            bool openingSurprise = surprise && round == 1;
+            if (!openingSurprise)
+            {
+                int pool = stamina + wounds;
+                int left = QuarryWolfCombat.StrikeOpponent(group, town, light > 0, pool, ref dice, out var attacks);
+                wounds -= Math.Max(0, pool - left - stamina);
+                stamina = Math.Max(0, stamina - (pool - left));
+                foreach (string attacker in attacks)
+                    Observe("StruckBayDog", attacker, subject: site.Dog.Id);
+            }
+            DogBite(target, openingSurprise);
+
+            bool broke = wounds > 0 && before * 2 > site.Dog.Wounds && wounds * 2 <= site.Dog.Wounds &&
+                dice.Roll(6) + dice.Roll(6) > site.Dog.Morale;
+            if (wounds <= 0 || broke)
+            {
+                world = world with { BayCleared = true };
+                if (group.Members.Any(m => m.Health.Mobile))
+                {
+                    Observe(broke ? "DogBroke" : "DogSlain", subject: site.Dog.Id, briefingTag: site.Dog.Id);
+                    group = group with { Victories = group.Victories.Add(new(site.Dog.Id, witnesses, [site.Dog.HitDice])) };
+                    group = EncounterEquipment.Reconsider(group, town, knownBows: false, tick, location, ref trip, ref dice);
+                }
+                break;
+            }
+            if (Pace == 0) break;
+            var fighters = group.Members.Where(m => m.Health.CanFight && town.Progress(m.Id).Person.Role != FormationRole.Support)
+                .ToImmutableArray();
+            var assessment = RetreatAssessment.For(round, site.Dog.HitDice, fighters, false);
+            var actions = assessment.Actions();
+            if (Briefing?.Caution == ExpeditionCaution.Cautious)
+                actions = [.. actions.Select(a => a.Id == "Retreat" ? AddWeight(a, "Cautious", 4) : a)];
+            if (Briefing?.Caution == ExpeditionCaution.Bold)
+                actions = [.. actions.Select(a => a.Id == "Fight" ? AddWeight(a, "Bold", 4) : a)];
+            if (Decide("AuthoredQuarryDog", actions) == "Retreat")
+            {
+                Observe("WithdrewFromBayDog", subject: site.Dog.Id);
+                fleeingDog = true;
+                break;
+            }
+        }
+        world = world with { DogStamina = stamina, DogWounds = Math.Max(0, wounds), DogLastFightTick = tick };
+        CheckWandering(chased: fleeingDog);
+    }
+
+    private void DogBite(Traveller target, bool surprise)
+    {
+        var person = town.Progress(target.Id).Person;
+        int protection = surprise || person.Role != FormationRole.Melee ? 10 : 11;
+        int armourSave = QuarryWolfCombat.ArmourSave(person);
+        if (dice.Roll(20) + site.Dog.HitDice < protection ||
+            ((target.ShieldReadied || person.Kind == HireKind.Infantry) && dice.Roll(6) == 1) ||
+            (armourSave > 0 && dice.Roll(6) <= armourSave)) return;
+        var health = target.Health;
+        int damage = dice.Roll(site.Dog.BiteDie);
+        int wounds = health.Wounds - (surprise ? damage : Math.Max(0, damage - health.Stamina));
+        Observe("DogBite", target.Id, subject: site.Dog.Id, value: wounds);
+        if (wounds <= -4)
+        {
+            group = group.ObserveDeath(tick, location, target);
+            trip = trip with { UsedSupplies = trip.UsedSupplies.AddRange(target.Supplies) };
+            return;
+        }
+        group = group with { Members = group.Members.Replace(target, target with
+        {
+            Health = health with { Wounds = wounds, Stamina = Math.Max(0, health.Stamina - damage), Mobile = wounds > 0 }
+        }) };
+    }
+
+    private TravelGroup Stranded() => group = group with { Activity = Activity.Stranded };
+
+    private string Decide(string context, ImmutableArray<WeightedAction> actions) =>
+        Expedition.Decide(ref trip, tick, context, null, actions, ref dice).Action;
+
+    private void Observe(string action, string? actor = null, bool mappedRoom = false, string? subject = null, int? value = null,
+        string? briefingTag = null) =>
+        group = group.Observe(tick, action, location, actor, mappedRoom, subject, value, briefingTag);
+}

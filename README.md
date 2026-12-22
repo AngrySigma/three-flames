@@ -1,10 +1,10 @@
 # The Three Flames
 
-A desktop tavern-management game set in Sterzing in 1540. This checkout is the preparation scaffold.
+A desktop tavern-management game set in Sterzing in 1540. The headless session covers town recruitment, party preparation and a first expedition to the old quarry.
 
 ## Open the projects
 
-Use Godot 4.5.1 .NET and a .NET 8 SDK in the 8.0.4xx feature band. The [solution](src/Tavern.Game/Tavern.Game.sln) lives next to the [Godot project](src/Tavern.Game/project.godot) so the editor and terminal use the same projects. Import project.godot to open the editor. A playable scene is future work.
+Use Godot 4.5.1 .NET and a .NET 8 SDK in the 8.0.4xx feature band. The [solution](src/Tavern.Game/Tavern.Game.sln) lives next to the [Godot project](src/Tavern.Game/project.godot) so the editor and terminal use the same projects. Import `project.godot` and run the main scene to open Sterzing.
 
 From the repository root, with NuGet access for the initial restore, run:
 
@@ -16,4 +16,114 @@ dotnet run --project src/Tavern.Terminal
 dotnet run --project src/Tavern.Cli
 ```
 
-The test projects are empty. Each console entry point prints its project name. The content directories reserve space for authored data. Design documents, original art and disposable experiments live in the parent orchestration workspace.
+The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exercise the public API from a new morning through a provisioned party. Tavern.Cli is the batch project and currently has a placeholder entry point.
+
+## Play the Godot town
+
+After the editor imports the project, run `godot --path src/Tavern.Game` from the repository root. Open **The Three Flames** from the city, recruit adventurers, then choose **Prepare expedition**. Fill the three draft pages, review the departure lineup, and confirm from the left pane. Use **Pass watch** and open the **Journal** to read accounts as they arrive. The **Library** catalogues published discoveries by location. In the **Graveyard**, select a name to open the memorial profile, then choose **Read expedition account** to read its source. The tavern rooms and graveyard are free to browse.
+
+Open **Hire retainers** at the tavern to see the standing Infantry, Marksman and Polearm contracts. Select a candidate to inspect their level, kit and terms. Choose an employer with an open retainer place before offering terms. These offers leave the current watch open. Classed recruitment still uses **Search for applicants** and **Finish recruitment**.
+
+In **Supplies**, use **−** and **+** to set how many of each regular supply to pack. The manifest shows the total packed, each carrier's load and the cost of buying any shortfall. Purchases happen when you confirm departure. Open the departure in the **Journal** to see what the party bought and carried.
+
+Run `godot --path src/Tavern.Game -- --layout-fixture` to begin with the four named adventurers and Mogens's linkboy already hired. In **Rooms**, select a character and use **Talk** on their sheet to open small talk. A retainer's sheet lets you assign them to an available adventurer in town. Their assignment appears in the roster, departure manifest, and journal receipt, and the expedition travels as one party.
+
+Select Market, Smithy, Armory or Builders’ yard to search that seller’s catalogue before committing a visit. Choose **Visit · 1 watch**, open the seller’s offers, and select an item and quantity. **Buy and finish visit** pays and closes the watch. **Order and finish visit** prepays a commission. Once it is ready, return to that seller, open **Outstanding orders**, and collect it. The tavern Armory shows your storage and other purchases. **Finish visit** advances the watch without placing an order.
+
+To persist a town, launch with `-- --save /absolute/path/to/town.json` after the Godot options. Resume with `-- --load /absolute/path/to/town.json`. A saved visit reopens at the same watch with its dialogue and service panel reset. Without a save path, the town stays in memory.
+
+Select **Rathaus** on the city map to review known petitions for free. Open a visit to **Ask about new petitions** or **Claim reward** for an eligible petition, then choose **Finish visit**. The notice reports the result and paid rewards stay on the petition record. A loaded visit starts with its committed petition record and no action selected.
+
+### Linked quarry campaign
+
+The normal Godot and terminal starts share generated recruits, the Sterzing market and the same two sites. A fresh game offers **Thuins Quarry** immediately. Send a lit expedition to the Cart Fork. When the marker comes back in a witness account, **Old Quarry (Split Block)** becomes available in Orders and the Library. This second entrance leads to *Keep Them at Table*. Both entrances share the regional approach.
+
+A new campaign uses save version 28. Existing saves keep their original sites. Use a fresh save path to play the linked campaign. The `--content` and `--playtest` options still provide isolated test scenarios in the terminal.
+
+The cloakroom, baths and laundry each acquire a picture, statue or special on their first lit visit. Discoveries become public through reports. Returning parties can examine a furnishing or recover an exposed find. The same treasure can enter settlement only once. The shallow and deep wandering checks remain separate.
+
+The standard approach stays quiet. To exercise authored road encounters in Godot, start a new town with `-- --seed 8 --road-profile thuins-terraces`.
+
+## Play the terminal town
+
+From the repository root, run `dotnet run --project src/Tavern.Terminal` in an interactive terminal. The game opens on Town. Use **Tab** to move between the tabs, list and actions. Use **Left/Right** on the tab bar, **Up/Down** to select, **Enter** to act and **Esc** to go back. Use **Page Up/Page Down** to scroll the details and journal. Choose **Prepare expedition** in Town to open the Party draft. Select members and supplies, then press **Esc** to return from supplies. Choose the dispatch action or press **D** on Party to review the dispatch. **Back to draft** keeps the draft intact. **Confirm dispatch** sends the party and advances one watch. **Finish without dispatching** spends the preparation watch and clears the draft without charging its costs.
+
+To enter one menu number per line, run `dotnet run --project src/Tavern.Terminal -- --numbered`. Redirected input also opens the numbered menu. A new town opens on day 1, Morning, at tick 0.
+
+1. Choose **2. Search and bargain**, offer terms to applicants, then finish the search. **1. Inspect town** shows the hires and their current condition.
+2. Choose **3. Prepare party**, select members and light, and check the destination shown above the draft. After the second entrance is known, **Choose destination** switches between the two quarries.
+3. Choose **Send to** followed by the destination and review the party. Use **0. Back to draft** to keep editing or **1. Confirm dispatch** to send them.
+4. Pass watches until the party returns. Open **7. Read expedition journals and receipts** for the account.
+
+When an expedition is overdue, prepare a search party in **Party**. Choose **Search for overdue expedition**, select its departure tick, and review the party. **Confirm search** sends the party and spends one watch. In numbered mode, use **3. Prepare party** and then **Search for overdue expedition** when it appears. Read the returning party's account in **Journal** or numbered option **7**.
+
+When a group returns, the terminal shows its witnessed journal and settlement receipt. Each main or side account carries the day and watch it reached town. Choose **7. Read expedition journals and receipts** to reread the accounts without spending a watch. A recovered journal appears under its original expedition, dated when the finder delivered it. It names the last bearer and the finder. The finder's return roster and awards appear under the finder's own expedition. **1. Inspect town** shows all common property, the books reserved for the library and their credited research capacity.
+
+For a recovered magic sword, the receipt shows the witnessed packing or equipping decisions and the blade's contribution to treasure XP. Choose **3. Prepare party** and select the returned blade by its item ID to include it in a later party draft.
+
+Select **Shield** in the same packing menu to assign it to a carrier. On return from the quarry patrol encounter, the receipt shows any advance warning, gear changes, the withdrawal and the party's gear choices after breaking contact, in the order the party witnessed them.
+
+Choose **1. Inspect town** to see a Wizard's personal purse and research. A project waiting for funds shows its planned duration and total price. Once the Wizard pays, its entry shows the start tick and the fee paid for that period.
+
+### First playable mechanics test
+
+Run `dotnet run --project src/Tavern.Terminal -- --playtest --save playtest.json` in an interactive terminal, or add `--numbered` for line input. Use a fresh save filename. Relaunch with `dotnet run --project src/Tavern.Terminal -- --load playtest.json` to continue. Loading an open preparation starts at the same watch with a blank party draft.
+
+1. Hire the Fighter and Cleric on Improved terms in one search. Before each offer, compare the full treasure share and one week of prepaid lodging at 25 Sechser on Standard or 50 on Improved. Finish the search at tick 1 with 400 Sechser in the treasury.
+2. Open preparation, select the Fighter first and the Cleric second, and select Rope and Torch from the market. Review **Send to Small site** to see **Explore**, the market total of 3 Sechser and 5 Kreuzer, and the estimated return at tick 5. **Back to draft** leaves the watch and packing intact.
+3. Confirm dispatch. At tick 2, **Journal** or numbered option **7** shows the committed formation, packing and estimated return.
+4. Pass three watches. The party returns at tick 5. Read the bash through the stuck door, the settlement, and the newly reported chamber tag in **Journal**.
+
+### December campaign
+
+Run `dotnet run --project src/Tavern.Terminal -- --december-playtest --save december.json` from the repository root. Add `--numbered` for line input. Resume with `dotnet run --project src/Tavern.Terminal -- --load december.json`. Use a fresh filename when starting a campaign.
+
+1. **Search for applicants**, hire an adventurer, then **Finish search** to advance one watch. Open **Bargain with standing applicants** in town to compare mercenaries. Choose a hired adventurer as employer before making a Standard or Improved offer. Bargaining with standing applicants takes place in the current watch.
+2. Visit **Market** and find **Rope**. In the full-screen terminal, type `rope` to filter, select Rope, and use **Increase quantity** to make it two. In the numbered terminal, choose **Buy or commission equipment** and enter item ID `rope` and quantity `2`. Confirm the 360-Kreuzer purchase to close the visit and advance one watch. Town inspection shows both instances and the receipt. For a commission, come back to the same seller once the receipt says it is ready, then choose **Collect**.
+3. In **Prepare expedition**, include any mercenary’s employer, pack a lantern and confirm the trip to **Thuins Quarry**. Read the returned account to learn about the split block.
+
+The default Thuins route is quiet. To exercise authored road encounters, start a fresh December campaign with `--seed 8 --road-profile thuins-terraces`. Use `--funded-market` for the large-commission fixture. Developer traces are available with `dotnet run --project src/Tavern.Cli -- decisions december.json <departure-tick>`. The command prints JSON from the saved expedition and leaves the save untouched.
+
+### Authored pointcrawl test
+
+Run `dotnet run --project src/Tavern.Terminal -- --content tests/Tavern.Application.Tests/Fixtures/pointcrawl-shallow.json --seed 63 --save pointcrawl.json`. Gather rumours, recruit Fighter, Cleric, Archer and Specialist on Improved terms in one search, then prepare them with one torch. Choose **Old Quarry** with the **Explore** order and depart at tick 3.
+
+The Journal shows the rumoured entrance before departure and the mapped rooms, surveyed passages and witnessed finds as accounts arrive. Pass watches until tick 6 to read the stair satchel's recovery and settlement. From the repository root, `dotnet run --project src/Tavern.Cli -- decisions pointcrawl.json 3` includes the private `dungeon_delve` field, with turns, remaining light, checks and physical state after the delve is resolved.
+
+## Headless expedition
+
+The [application regressions](tests/Tavern.Application.Tests/ExpeditionSessionTests.cs) exercise both courses. Start in an empty town, bargain with two applicants during one search, then dispatch with orders to bring everyone back.
+
+```csharp
+using Tavern.Application;
+using Tavern.Core.Town;
+
+var game = GameSession.New(seed: 121);
+await game.CommitAsync(new StartRecruitment(0));
+await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Improved));
+await game.CommitAsync(new Offer(0, "archer", OfferTerms.Improved));
+await game.CommitAsync(new FinishRecruitment(0)); // tick 1
+var draft = new PartyDraft(["fighter", "archer"], ["rope", "torch", "rations"]);
+await game.CommitAsync(new Dispatch(1, draft));   // tick 2, departure entry
+for (int tick = 2; tick < 8; tick++)
+    await game.CommitAsync(new Pass(tick));
+var report = game.GetView().Library[0].Reports[0];
+```
+
+At tick 5 the party has escaped the wolf and reached the surface. To replay from there, call `SaveCopyAsync(path)` before passing again and resume with `GameSession.Load(path)`. At tick 8 both hires return. The archer brings back the fighter, who can walk after resting and still needs treatment. Use `CommandResult.Arrivals` for newly published reports and `GetView().Library` to reread past accounts.
+
+With seed `164` and the same inputs, the archer's main report arrives at tick 7. The fighter's side report arrives at tick 9 and reveals the old kiln. Town inspection during travel exposes the departure roster and orders. Discoveries and conditions reach town with their witnesses.
+
+These courses use fixture applicants, a two-watch safe road, a small quarry and one wolf guarding its den. Supply use, encounter values and decision weights are fixture parameters. The tavern divides recovered coins and jewels and keeps all other loot as common property. Returned books appear in `GetView().LibraryBooks`. Each returned book adds its full silver value to library strength. A qualifying book also earns treasure XP at that value. Version 9 reads versions 1–8 and values all settled books under this rule.
+
+For the sword course, hire the fighter on Improved in the first search and dispatch at tick 1 with a lantern. In a lit, cleared quarry den she can find a 100-silver magic sword. At seed 35 she keeps it packed and earns its treasure XP on return. At seed 6 she equips it, then repacks it for the road and forfeits its treasure XP. Both runs return at tick 7. Select `quarry-magic-sword` in the next party draft’s supply IDs to issue the tavern’s blade. The later use preserves the original settlement.
+
+To compare the fighter’s weapon choices on the same quarry course, use seed 36 and `GameSession.New(path, 36, quarrySword: new QuarrySwordConditions(FighterStartsWithDagger: true))` for the dagger branch. The default fighter has a serviceable sword. For the same good-looking, unfamiliar blade, the provisional equip and pack weights are 1 and 3 with the sword, or 9 and 3 with the dagger. The roll of 2 packs the find in the first case and equips it in the second. The private expedition record stores the weights, roll and sampled reason in `SwordChoice`. The return journal records the witnessed action.
+
+### Settlement on return
+
+Each arriving group's `ReturnReport.Settlement` lists individual treasure XP, combat XP and silver, the tavern's cash share, and recovered common property. The tavern currently takes three cash shares. Coins and jewels fund the cash split. A qualifying book earns XP and joins the tavern collection. The first group home to report its own victory claims that fight once.
+
+`GetView().TreasurySilver` shows the tavern balance after payroll. A linkboy takes zero shares and receives a fixture wage of 4 silver a day on standard terms or 6 on improved terms. Payroll runs at dawn while the hire is employed, including days in town. Whole silver and XP use largest remainders with stable ID order for ties.
+
+The [settlement regressions](tests/Tavern.Application.Tests/SettlementTests.cs) cover the four-adventurer party with a wage-only linkboy. For a live quarry recovery, start seed 6, hire only the fighter on Improved at tick 0, finish the search, and dispatch at tick 1 with an empty supply list. She returns at tick 7 with the quarry's single 140-silver fixture hoard and a victory over the 2 HD wolf.

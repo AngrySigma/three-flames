@@ -6,3 +6,4 @@ obj/
 *.user
 *.suo
 export_credentials.cfg
+/.review-fonts/

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "site_id": "thuins-old-quarry",
+  "gate": { "faces": 6, "trigger": 1 },
+  "results": [
+    {
+      "id": "thuins-quiet",
+      "weight": 4,
+      "selector": "always",
+      "outcome": "silence"
+    },
+    {
+      "id": "thuins-quarry-mouse",
+      "weight": 3,
+      "selector": "any-position",
+      "limit_per_delve": 1,
+      "outcome": "mouse",
+      "sight": "A mouse scurried under the stones.",
+      "sound": "We heard a squeak and a scamper."
+    },
+    {
+      "id": "thuins-roost-bats",
+      "weight": 2,
+      "selector": "fork-or-recess",
+      "limit_per_delve": 1,
+      "outcome": "bats",
+      "sight": "Small bats passed overhead.",
+      "sound": "We heard wingbeats overhead.",
+      "responses": [
+        { "id": "LetPass", "weight": 8 },
+        { "id": "WatchFlight", "weight": 2, "requires_light": true,
+          "sight_suffix": "They came out of a seam in the ceiling." }
+      ]
+    },
+    {
+      "id": "thuins-falling-grit",
+      "weight": 1,
+      "selector": "interior-or-passage",
+      "limit_per_delve": 1,
+      "outcome": "grit",
+      "sight": "We heard loose stone tick down the wall and saw the dust fall.",
+      "sound": "We heard loose stone tick down the wall."
+    },
+    {
+      "id": "thuins-spoil-picker",
+      "weight": 1,
+      "selector": "final-arrival-mouth",
+      "limit_per_delve": 1,
+      "outcome": "picker",
+      "sound": "Someone called out from beside the spoil.",
+      "responses": [
+        { "id": "Pass", "weight": 7 },
+        { "id": "ExchangeWords", "weight": 3,
+          "sound_suffix": "They were looking for wedges and hand-sized stone and spoke of the cart ruts." }
+      ]
+    },
+    {
+      "id": "thuins-bay-marten",
+      "weight": 1,
+      "selector": "bay-cleared-at-start",
+      "limit_per_delve": 1,
+      "outcome": "marten",
+      "sight": "A marten slipped into a crack behind the bench.",
+      "sound": "Something scraped across the floor."
+    }
+  ]
+}
