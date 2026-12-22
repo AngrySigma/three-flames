@@ -60,7 +60,7 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
             await Shop();
             if (!TimeLeft) break;
             await Commit(new StartExpeditionPreparation(Tick));
-            var choices = Strategy.Expeditions(game, View, options.PolicySeed, staleTrips, searched);
+            var choices = Strategy.Expeditions(game, View, options.PolicySeed, staleTrips, searched, trips < options.StarterTrips);
             if (choices.Count == 0)
             {
                 // A failed draft or an organised expedition still away costs at most one preparation watch.

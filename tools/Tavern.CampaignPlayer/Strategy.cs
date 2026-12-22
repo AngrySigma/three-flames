@@ -47,7 +47,7 @@ internal static class Strategy
     }
 
     internal static IReadOnlyList<TripChoice> Expeditions(GameSession game, TavernView view, ulong seed,
-        IReadOnlyDictionary<string, int> stale, IReadOnlySet<int> searched)
+        IReadOnlyDictionary<string, int> stale, IReadOnlySet<int> searched, bool starterOnly)
     {
         var roster = CampaignPlayer.Ready(view).ToArray();
         var full = BalancedParty(roster, CampaignPlayer.DesiredParty);
@@ -56,6 +56,7 @@ internal static class Strategy
         var candidates = new List<TripChoice>();
         foreach (var destination in view.Destinations.OrderBy(d => d.Id, StringComparer.Ordinal))
         {
+            if (starterOnly && destination.SiteKnowledge == null) continue;
             int visits = view.Library.Count(entry => entry.Destination == destination.Id);
             int stalled = stale.GetValueOrDefault(destination.Id);
             var prior = view.Library.LastOrDefault(entry => entry.Destination == destination.Id);
@@ -68,7 +69,7 @@ internal static class Strategy
                 string gear = utility ? "utility" : "light";
                 var preview = game.PreviewParty(draft, destination.Id);
                 if (preview.Error != null || preview.Party == null) continue;
-                int provision = preview.Party.FeetPerTurn / 10 + team.Ids.Length * 8 + (utility ? 4 : 0)
+                int provision = preview.Party.FeetPerTurn / 10 + team.Ids.Length * 8 + (utility ? 10 : 0)
                     - (int)Math.Min(20, preview.CostKreuzer / 120);
                 if (team.Ids.Length < 3) provision -= 15;
                 foreach (int missing in view.SearchableDepartures.Where(t => !searched.Contains(t) &&
@@ -79,7 +80,7 @@ internal static class Strategy
                     if (game.Validate(search) == null)
                         Add($"search:{missing}:{team.Name}:{gear}", search, null, 200 + provision, "search for a public missing expedition");
                 }
-                if (stalled >= 3) continue;
+                if (stalled >= 3 && !starterOnly) continue;
                 // The linked campaign exposes its second site only after a returning account. Prefer the larger,
                 // newly known graph over farming Thuins. Revisit after zero-yield trips only within the stall limit.
                 int target = destination.DungeonKnowledge != null ? 85 : 35;
@@ -125,8 +126,9 @@ internal static class Strategy
             view.MarketSupplies.Any(item => item.SupplyId == id && item.AffordableQuantity > 0);
         var quantities = new List<SupplyQuantity>();
         if (Available("lantern")) quantities.Add(new("lantern", 1));
-        if (Available("torch")) quantities.Add(new("torch", Available("lantern") ? 1 : 2));
+        if (Available("torch")) quantities.Add(new("torch", dungeon && utility ? 4 : 2));
         if (quantities.Count == 0) return new(team, []);
+        if (utility && Available("rations")) quantities.Add(new("rations", team.Length));
         if (utility && Available("rope")) quantities.Add(new("rope", 1));
         if (utility && dungeon && Available("pole")) quantities.Add(new("pole", 1));
         string[] wanted = utility && dungeon ? ["crowbar", "mirror-steel", "spike-iron"] : [];
