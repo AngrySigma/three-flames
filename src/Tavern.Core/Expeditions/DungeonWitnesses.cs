@@ -263,7 +263,8 @@ internal sealed partial class DungeonDelve
         {
             var preference = original.Entry.DepartureTick == trip.SearchTarget ?
                 ImmutableArray.Create(new ActionContribution("SearchExpedition", 20)) : [];
-            if (light > 0 && remains.Kind == "relief" && !identified.Contains(remains.Id))
+            if (light > 0 && remains.Kind == "relief" && !identified.Contains(remains.Id) &&
+                !town.IdentifiedDungeonDeath(remains.PersonId, original.Entry.DepartureTick))
                 yield return new("identify:" + remains.Id, 5, preference);
             if (remains.Journal && (remains.Kind == "relief" || clearedSkeletons.Contains(remains.Id)) &&
                 tryRecover(LostJournal.ItemId(original.Entry.DepartureTick), claim: false))
@@ -282,7 +283,7 @@ internal sealed partial class DungeonDelve
         if (light == 0) return;
         foreach (var (original, remains) in FindRemains(room, "relief").Where(r => r.Remains.Id == id))
         {
-            if (!identified.Add(id)) return;
+            if (town.IdentifiedDungeonDeath(remains.PersonId, original.Entry.DepartureTick) || !identified.Add(id)) return;
             Observe("DungeonDeathIdentified", remains.PersonId, "We recognized {person} in the finished relief.",
                 value: original.Entry.DepartureTick);
         }

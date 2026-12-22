@@ -191,7 +191,7 @@ public sealed record TownState(
             !IdentifiedDungeonDeath(id, entry.DepartureTick));
     }
 
-    private bool IdentifiedDungeonDeath(string id, int departure) =>
+    internal bool IdentifiedDungeonDeath(string id, int departure) =>
         Dungeon != null && Expeditions.SelectMany(e => e.Entry.Reports).SelectMany(r => r.Log)
             .Any(o => o.Action == "DungeonDeathIdentified" && o.Value == departure && o.Subject == id);
 

@@ -1562,6 +1562,16 @@ public sealed class DungeonPointcrawlTests : IDisposable
         var finder = Assert.Single(game.GetView().Library[1].Reports);
         Assert.Contains(finder.Log, o => o.Action == "DungeonDeathIdentified" && o.Subject == "fighter");
         Assert.Equal("expedition-journal-3", Assert.Single(finder.Returned.SelectMany(m => m.Loot)).Id);
+
+        await Commit(game, new StartExpeditionPreparation(10));
+        await Commit(game, new Dispatch(10, searchDraft, Destination, ExpeditionOrder.Explore));
+        await PassTo(game, 14);
+        game = GameSession.Load(save);
+        var revisit = Assert.Single(game.GetView().Library[2].Reports);
+        Assert.Contains(revisit.Log, o => o.Subject == "dungeon-remains-3-fighter");
+        Assert.DoesNotContain(revisit.Log, o => o.Action == "DungeonDeathIdentified" && o.Subject == "fighter");
+        Assert.DoesNotContain(game.GetDeveloperDecisions(11).SelectMany(d => d.Selection.EligibleActions),
+            option => option.Id == "identify:dungeon-remains-3-fighter");
     }
 
     [Fact]
