@@ -12,17 +12,21 @@ public partial class TownScreen
 {
     private sealed record SiteArt(string Description, Vector2 Anchor, string? Service = null);
 
+    // Doorways on the expanded Sterzing painting. Keep landmarks in source pixels
+    // so the narrow town view and the full map use the same registration.
+    private static Vector2 Landmark(int x, int y) => new(x / 1672f, y / 941f);
+
     private static readonly Dictionary<string, SiteArt> SiteArtwork = new()
     {
-        ["tavern"] = new("The tavern and its rooms.", new(0.636f, 0.587f)),
-        ["market"] = new("Provisions and ordinary expedition supplies at Stadtplatz.", new(0.564f, 0.234f), "Browse provisions"),
-        ["doctor"] = new("The physician sees patients at the Holy Spirit Hospital.", new(0.682f, 0.190f), "Arrange treatment"),
-        ["smithy"] = new("The forge takes orders for weapons and metalwork.", new(0.139f, 0.128f), "View commissions"),
-        ["armory"] = new("The town armory deals in armour, helmets and shields.", new(0.276f, 0.460f), "View equipment"),
-        ["rathaus"] = new("The town hall stands opposite the armory.", new(0.528f, 0.451f)),
-        ["builders-yard"] = new("A timber yard just beyond the lower gate.", new(0.697f, 0.711f)),
-        ["book-dealer"] = new("A book stall on the west side of Stadtplatz.", new(0.238f, 0.216f)),
-        ["graveyard"] = new("The memorial at the parish churchyard.", new(0.291f, 0.953f))
+        ["tavern"] = new("The tavern and its rooms.", Landmark(950, 608)),
+        ["market"] = new("Provisions and ordinary expedition supplies at Stadtplatz.", Landmark(886, 228), "Browse provisions"),
+        ["doctor"] = new("The physician sees patients at the Holy Spirit Hospital.", Landmark(1013, 190), "Arrange treatment"),
+        ["smithy"] = new("The forge takes orders for weapons and metalwork.", Landmark(610, 124), "View commissions"),
+        ["armory"] = new("The town armory deals in armour, helmets and shields.", Landmark(705, 476), "View equipment"),
+        ["rathaus"] = new("The town hall stands opposite the armory.", Landmark(878, 459)),
+        ["builders-yard"] = new("A timber yard just beyond the lower gate.", Landmark(1065, 718)),
+        ["book-dealer"] = new("A book stall on the west side of Stadtplatz.", Landmark(672, 221)),
+        ["graveyard"] = new("The memorial at the parish churchyard.", Landmark(703, 884))
     };
 
     private static string WithWatchCost(string label, CitySite site) => site.WatchCost switch
@@ -37,6 +41,13 @@ public partial class TownScreen
         string key = ItemArtKey(id);
         var slot = ArtSlot($"equipment/{key}", "Icon", 256, new Vector2(size, size));
         slot.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        if (key.StartsWith("silver-", StringComparison.Ordinal))
+        {
+            // A visible material cue even when ordinary and silver gear share an illustration.
+            var rim = new Panel { MouseFilter = MouseFilterEnum.Ignore };
+            rim.AddThemeStyleboxOverride("panel", Frame(Colors.Transparent, new Color("#cfdae1"), size >= 100 ? 3 : 2));
+            Full(slot, rim);
+        }
         return slot;
     }
 

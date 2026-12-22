@@ -24,7 +24,7 @@ public partial class TownScreen
     private MarginContainer townMargin = null!;
     private Label notice = null!;
     private Control? dialogueOverlay;
-    private TextureRect? tavernBackdrop;
+    private Control? townMapOverlay;
 
     private void BuildShell()
     {
@@ -250,9 +250,10 @@ public partial class TownScreen
 
     private TextureRect SceneBackdrop(string name, bool wide = false)
     {
+        if (name == "tavern" && !wide) return Illustration("tavern-panel", cover: true);
         string path = $"res://art/town/scenes/{name}.png";
         if (ResourceLoader.Exists(path)) return DisplayTexture(GD.Load<Texture2D>(path), cover: true);
-        return name == "tavern" ? Illustration("tavern", cover: wide) : Illustration("sterzing", cover: wide);
+        return name == "tavern" ? Illustration("tavern", cover: wide) : Illustration("sterzing", cover: true);
     }
 
     private static TextureRect DisplayTexture(Texture2D texture, bool cover = false) =>
@@ -287,18 +288,6 @@ public partial class TownScreen
         return ResourceLoader.Exists($"res://art/town/{art}.webp") ? Picture(art) : null;
     }
 
-    private ShaderMaterial? librarianMatte;
-    private ShaderMaterial LibrarianMatte => librarianMatte ??= new ShaderMaterial
-    {
-        Shader = new Shader { Code = """
-            shader_type canvas_item;
-            void fragment() {
-                float brightness = max(max(COLOR.r, COLOR.g), COLOR.b);
-                COLOR.a *= smoothstep(3.0 / 255.0, 8.0 / 255.0, brightness);
-            }
-            """ }
-    };
-
     private Control PlaceSprite(Control parent, string? art, string name, float l, float t, float r, float b,
         bool alignRight = false)
     {
@@ -310,8 +299,6 @@ public partial class TownScreen
         if (texture != null)
         {
             var image = DisplayTexture(texture);
-            // This portrait has a black matte instead of an alpha channel.
-            if (art == "librarian") image.Material = LibrarianMatte;
             Full(sprite, image);
         }
         else
@@ -345,10 +332,43 @@ public partial class TownScreen
         AnchorBetween(pane, panel, 0.09f, 0.035f, 0.91f, 0.104f);
     }
 
-    private void Map(bool interactive)
+    private void OpenTownMap()
     {
-        var map = Illustration("sterzing");
-        Full(center, map);
+        if (townMapOverlay != null) return;
+        townChrome.Hide();
+        townMapOverlay = new Control { ZIndex = ReadoutLayer + 1, ClipContents = true };
+        Full(this, townMapOverlay);
+        // Keep the entire town accessible even on unusually wide or tall monitors.
+        var scroll = new ScrollContainer();
+        Full(townMapOverlay, scroll);
+        var canvas = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        scroll.AddChild(canvas);
+        Map(canvas, true);
+        void SizeCanvas()
+        {
+            canvas.CustomMinimumSize = new Vector2(scroll.Size.Y * 0.62f, scroll.Size.X / 1.89f);
+        }
+        scroll.Resized += SizeCanvas;
+        SizeCanvas();
+        var close = ButtonFor(townMapOverlay, "Back to town · M", CloseTownMap);
+        close.Position = new Vector2(18, 18);
+        close.Size = new Vector2(185, 42);
+        close.GrabFocus();
+    }
+
+    private void CloseTownMap()
+    {
+        if (townMapOverlay == null) return;
+        RemoveChild(townMapOverlay);
+        townMapOverlay.QueueFree();
+        townMapOverlay = null;
+        townChrome.Show();
+    }
+
+    private void Map(Control parent, bool interactive)
+    {
+        var map = Illustration("sterzing", cover: true);
+        Full(parent, map);
         if (!interactive) return;
 
         var markers = new List<(Vector2 Anchor, Button Pin)>();
@@ -360,14 +380,18 @@ public partial class TownScreen
             pin.AddThemeStyleboxOverride("normal", PinStyle(fill));
             pin.AddThemeStyleboxOverride("hover", PinStyle(new("#b07135")));
             pin.AddThemeStyleboxOverride("pressed", PinStyle(new("#744626")));
-            pin.Pressed += () => ChooseSite(site);
-            center.AddChild(pin);
+            pin.Pressed += () =>
+            {
+                CloseTownMap();
+                ChooseSite(site);
+            };
+            parent.AddChild(pin);
             markers.Add((art.Anchor, pin));
         }
 
         void PlacePins()
         {
-            var drawn = ContainedImageRect(map.Size, map.Texture.GetSize());
+            var drawn = CoveredImageRect(map.Size, map.Texture.GetSize());
             foreach (var (anchor, pin) in markers)
             {
                 pin.Size = new Vector2(19, 19);
@@ -379,9 +403,9 @@ public partial class TownScreen
         PlacePins();
     }
 
-    private static Rect2 ContainedImageRect(Vector2 available, Vector2 texture)
+    private static Rect2 CoveredImageRect(Vector2 available, Vector2 texture)
     {
-        float scale = Mathf.Min(available.X / texture.X, available.Y / texture.Y);
+        float scale = Mathf.Max(available.X / texture.X, available.Y / texture.Y);
         Vector2 drawn = texture * scale;
         return new Rect2((available - drawn) / 2, drawn);
     }

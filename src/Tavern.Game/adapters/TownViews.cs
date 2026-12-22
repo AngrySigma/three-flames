@@ -33,7 +33,6 @@ public partial class TownScreen
             townChrome.Show();
         }
         foreach (var pane in panes) Clear(pane);
-        tavernBackdrop = null;
         center.ClipContents = true;
         bool departureReview = view.Activity == TownActivity.ExpeditionPreparation && showReview;
         left.Visible = !departureReview;
@@ -47,9 +46,7 @@ public partial class TownScreen
         else if (place == Place.Memorial) DrawMemorial(menu);
         else DrawTavern(menu);
 
-        bool roomOverview = tavernBackdrop?.IsInsideTree() == true;
-        left.SizeFlagsStretchRatio = right.SizeFlagsStretchRatio = roomOverview ? 2.5f : 3f;
-        center.SizeFlagsStretchRatio = departureReview || RegionalMapVisible ? 7f : roomOverview ? 5f : 4f;
+        center.SizeFlagsStretchRatio = departureReview || RegionalMapVisible ? 7f : 4f;
         RefreshTownFrame(departureReview);
 
         for (int i = 0; i < panes.Length; i++)
@@ -81,10 +78,13 @@ public partial class TownScreen
 
     private void DrawCity(VBoxContainer menu)
     {
-        Map(true);
+        Map(center, true);
         Heading(menu, "Sterzing");
         foreach (var site in view.CitySites)
             ButtonFor(menu, WithWatchCost(site.Name, site), () => ChooseSite(site), selectedSite == site);
+
+        Gap(menu);
+        ButtonFor(menu, "Full town map · M", OpenTownMap);
 
         if (selectedSite is not { } choice) return;
 
@@ -254,7 +254,7 @@ public partial class TownScreen
         Heading(menu, "Graveyard");
         ButtonFor(menu, "Talk to the gravedigger", () => OpenDialogue(ContactDialogue("graveyard")));
         ButtonFor(menu, "Back to Sterzing", () => Navigate(Place.City));
-        Map(false);
+        Map(center, false);
         Plaque(center, "Parish graveyard");
         var memorial = Flow(right);
         Heading(memorial, "Memorial");
@@ -276,12 +276,6 @@ public partial class TownScreen
         else DrawCharacter(selected.Person, departure: departure, memorial: selected);
     }
 
-    private void TavernArt()
-    {
-        tavernBackdrop = SceneBackdrop("tavern");
-        Full(center, tavernBackdrop);
-    }
-
     private void DrawTavern(VBoxContainer menu)
     {
         if (RegionalMapVisible)
@@ -289,7 +283,7 @@ public partial class TownScreen
             DrawRegionalMap(menu);
             return;
         }
-        TavernArt();
+        Full(center, SceneBackdrop("tavern"));
         Heading(menu, "The Tavern");
 
         if (view.Activity == TownActivity.Recruitment)

@@ -334,6 +334,15 @@ public partial class TownScreen : Control
             GetViewport().SetInputAsHandled();
             return;
         }
+        if (@event is InputEventKey { Pressed: true, Echo: false } key && !busy && view != null &&
+            InTown && place == Place.City && dialogue == null && view.ActiveTownVisit == null &&
+            (key.Keycode == Key.M || key.Keycode == Key.Escape && townMapOverlay != null))
+        {
+            if (townMapOverlay == null) OpenTownMap();
+            else CloseTownMap();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (@event is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } || busy || view == null) return;
         if (dialogue != null) Change(() => dialogue = null);
         else if (showReview) Change(() => showReview = false);
