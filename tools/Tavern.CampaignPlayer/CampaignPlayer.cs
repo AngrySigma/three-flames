@@ -160,7 +160,7 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
         for (int count = 0; count < MaxShopsPerTrip && TimeLeft; count++)
         {
             var view = View;
-            var desire = Strategy.Shop(view);
+            var desire = Strategy.Shop(view, options.PolicySeed);
             if (desire == null) break;
             var (seller, quote) = desire.Value;
             var open = new StartTownVisit(Tick, seller.SiteId);

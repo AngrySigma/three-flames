@@ -26,11 +26,26 @@ internal static class Strategy
         return score + Jitter(seed, tick, applicant.Person.Id, 4);
     }
 
-    internal static (EquipmentSellerView Seller, EquipmentQuote Quote)? Shop(TavernView view)
+    // Give repeat visitors a small, reproducible change of kit using only public history.
+    private static string[] ExtraTools(TavernView view, ulong seed)
+    {
+        int visits = view.Library.Count(entry => view.Destinations.Any(d =>
+            d.Id == entry.Destination && d.DungeonKnowledge != null));
+        if (visits < 2) return [];
+        return (seed % 4) switch
+        {
+            0 => ["specialists-tools", "soap"],
+            1 => ["whistle", "instrument"],
+            2 => ["holy-water", "sack"],
+            _ => ["hatchet", "fishing-gear"]
+        };
+    }
+
+    internal static (EquipmentSellerView Seller, EquipmentQuote Quote)? Shop(TavernView view, ulong seed)
     {
         // Public catalogue identifiers refer to ordinary equipment. No site internals are consulted.
         string[] wanted = view.Destinations.Any(d => d.DungeonKnowledge != null)
-            ? ["lantern", "rope", "crowbar", "pole", "mirror-steel", "spike-iron"] : ["lantern", "rope"];
+            ? ["lantern", "rope", "crowbar", "pole", "mirror-steel", "spike-iron", .. ExtraTools(view, seed)] : ["lantern", "rope"];
         foreach (string id in wanted)
         {
             if (view.Stock.Any(item => item.SupplyId == id) || view.MarketInventory.Any(item => item.ItemId == id && item.AvailableInTown))
@@ -64,7 +79,7 @@ internal static class Strategy
             foreach (var team in teams)
             foreach (bool utility in new[] { false, true })
             {
-                var draft = Draft(view, team.Ids, utility, destination.DungeonKnowledge != null);
+                var draft = Draft(view, team.Ids, utility, destination.DungeonKnowledge != null, seed);
                 if (draft.SupplyIds.IsEmpty && draft.SupplyQuantities.IsEmpty) continue;
                 string gear = utility ? "utility" : "light";
                 var preview = game.PreviewParty(draft, destination.Id);
@@ -120,7 +135,7 @@ internal static class Strategy
         return selected.Select(h => h.Person.Id).ToImmutableArray();
     }
 
-    private static PartyDraft Draft(TavernView view, ImmutableArray<string> team, bool utility, bool dungeon)
+    private static PartyDraft Draft(TavernView view, ImmutableArray<string> team, bool utility, bool dungeon, ulong seed)
     {
         bool Available(string id) => view.Stock.Any(item => item.SupplyId == id) ||
             view.MarketSupplies.Any(item => item.SupplyId == id && item.AffordableQuantity > 0);
@@ -131,7 +146,7 @@ internal static class Strategy
         if (utility && Available("rations")) quantities.Add(new("rations", team.Length));
         if (utility && Available("rope")) quantities.Add(new("rope", 1));
         if (utility && dungeon && Available("pole")) quantities.Add(new("pole", 1));
-        string[] wanted = utility && dungeon ? ["crowbar", "mirror-steel", "spike-iron"] : [];
+        string[] wanted = utility && dungeon ? ["crowbar", "mirror-steel", "spike-iron", .. ExtraTools(view, seed)] : [];
         var extras = wanted.Select(kind => view.Stock.FirstOrDefault(item => item.SupplyId == kind)?.Id)
             .OfType<string>().ToImmutableArray();
         return new(team, extras) { SupplyQuantities = [.. quantities] };
@@ -145,6 +160,9 @@ internal static class Strategy
         {
             var variation = goal.Goal == ExpeditionGoal.RecoverKnownTarget && goal.Variations.Contains(GoalVariation.FocusOnTarget)
                 ? GoalVariation.FocusOnTarget : GoalVariation.Standard;
+            bool survey = destination.DungeonKnowledge != null && visits % 4 == 3 &&
+                goal.Goal == ExpeditionGoal.Explore && goal.Variations.Contains(GoalVariation.AvoidAddedLoads);
+            if (survey) variation = GoalVariation.AvoidAddedLoads;
             foreach (var caution in destination.Briefings.Caution)
             {
                 int score = goal.Goal switch
@@ -154,6 +172,7 @@ internal static class Strategy
                     ExpeditionGoal.RecoverKnownTarget => visits >= 2 ? 15 : 6,
                     _ => 0
                 };
+                if (survey) score += 16;
                 score += caution switch
                 {
                     ExpeditionCaution.Cautious => recovering ? 15 : 3,
