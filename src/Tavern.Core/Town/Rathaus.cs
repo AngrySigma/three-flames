@@ -21,10 +21,25 @@ public static class Rathaus
         SmallSite.Id, SmallSite.Chamber, 12);
 
     public static ImmutableArray<RathausPetition> Catalogue(TownState town) =>
-        town.RathausFixture ? [ChamberPetition] : [];
+        town.RathausFixture ? [ChamberPetition] : !town.LinkedQuarries ? [] :
+        [
+            new("carters-fork", "The carters’ dispute",
+                "Two carters claim the same road. Bring back a map of the Cart Fork at Thuins Old Quarry.",
+                town.AuthoredQuarry!.Id, town.AuthoredQuarry.Fork.Id, 25),
+            new("cutters-bay", "A place to turn the wagons",
+                "The stonecutters want their wagons back underground. Map the Loading Bay at Thuins Old Quarry.",
+                town.AuthoredQuarry.Id, town.AuthoredQuarry.Bay.Id, 40),
+            new("old-quarry-stair", "Children on the stair",
+                "The watch wants to know where the children go. Map the Dare stair inside the Old Quarry.",
+                town.Dungeon!.Id, "ktt-dare-stair", 45),
+            new("old-quarry-baths", "Water for the hospital",
+                "The hospital wants a survey of the old water supply. Map the Baths inside the Old Quarry.",
+                town.Dungeon.Id, "ktt-baths", 70)
+        ];
 
     public static IEnumerable<RathausPetition> UnseenAvailable(TownState town) =>
-        Catalogue(town).Where(petition => town.RathausPetitions.All(progress => progress.PetitionId != petition.Id));
+        Catalogue(town).Where(petition => (town.RathausFixture || town.KnowsDestination(petition.RequiredDestinationId)) &&
+            town.RathausPetitions.All(progress => progress.PetitionId != petition.Id));
 
     public static bool RequirementMet(TownState town, RathausPetition petition, int? beforeTick = null) =>
         town.Expeditions.Where(trip => trip.Entry.Destination == petition.RequiredDestinationId).Select(town.ReportedEntry)
@@ -67,6 +82,8 @@ public static class Rathaus
             town.RathausPetitions.Select(p => p.PetitionId).Distinct().Count() == town.RathausPetitions.Length &&
             town.RathausPetitions.All(progress => catalogue.FirstOrDefault(p => p.Id == progress.PetitionId) is { } petition &&
                 progress.LearnedTick > 0 && progress.LearnedTick <= town.Tick &&
+                (!town.LinkedQuarries || petition.RequiredDestinationId != town.Dungeon!.Id ||
+                    town.HasSplitBlockReport(beforeTick: progress.LearnedTick)) &&
                 (progress.Reward is not { } reward ||
                     (reward.Tick > progress.LearnedTick && reward.Tick <= town.Tick && reward.Silver == petition.RewardSilver &&
                     RequirementMet(town, petition, beforeTick: reward.Tick))));

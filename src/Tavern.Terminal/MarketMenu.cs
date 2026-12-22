@@ -60,6 +60,7 @@ internal static class MarketMenu
 
     internal static IEnumerable<string> TownDetails(TavernView view)
     {
+        foreach (var line in ServiceMenu.Details(view)) yield return line;
         if (!view.MarketInventory.IsEmpty)
         {
             yield return "Equipment inventory";

@@ -130,6 +130,9 @@ public partial class TownScreen : Control
             view = result.View;
             status = result.Error ?? result.Outcome switch
             {
+                TownOutcome.InnWorked => $"Inn work · {TownServices.WorkSilver} Sechser at dawn.",
+                TownOutcome.VisitFinished when command is FinishTownVisit { Service: { } order } =>
+                    $"{view.Services!.Offers.Single(q => q.Offer.Service == order.Service).Offer.Name} · Confirmed.",
                 TownOutcome.Hired => "Offer accepted.",
                 TownOutcome.Refused => "Offer refused.",
                 TownOutcome.RetainerAssigned => "Retainer assigned.",
@@ -165,9 +168,7 @@ public partial class TownScreen : Control
         place = next;
         room = nextRoom;
         selectedSite = inspectSite;
-        siteBusiness = false;
-        ResetMarket();
-        pendingRathausAction = null;
+        ResetVisit();
         CloseInspection();
         RenderTown();
     }

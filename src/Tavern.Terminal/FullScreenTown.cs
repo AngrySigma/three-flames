@@ -23,7 +23,7 @@ internal sealed class FullScreenTown(GameSession game)
         Search, FinishSearch, OfferStandard, OfferImproved, Pass, GatherRumours, Quit,
         ToggleMember, MoveLater, ChooseSupplies, ReviewDispatch, ToggleSupply, Back,
         ChooseSearchTarget, ReviewSearch, ConfirmDeparture, PrepareExpedition, FinishPreparation,
-        ChooseDestination, SelectDestination, VisitRathaus, FinishTownVisit, ChooseBriefing,
+        ChooseDestination, SelectDestination, VisitRathaus, FinishTownVisit, UseService, ChooseBriefing,
         StandingApplicants, ChooseEmployer, SelectEmployer, OpenMarket, ReviewPurchase, AdjustOrder, MarketOrderBack
     }
 
@@ -119,6 +119,8 @@ internal sealed class FullScreenTown(GameSession game)
     private Screen Town(TavernView view)
     {
         var details = new List<string>();
+        var serviceControls = ServiceMenu.Choices(view, includeSellers: false).Select(option =>
+            new Control(Action.UseService, option.Label, game.Validate(option.Command), MarketCommand: option.Command));
         if (view.ActiveTownVisit == null || view.Rathaus.CanInquire)
             details.AddRange(Program.RathausDetails(view.Rathaus));
         if (details.Count > 0) details.Add("");
@@ -170,6 +172,7 @@ internal sealed class FullScreenTown(GameSession game)
             }
             if (MarketMenu.ActiveSeller(view) != null)
                 visitControls.Insert(0, new(Action.OpenMarket, "Browse equipment"));
+            visitControls.AddRange(serviceControls);
             visitControls.Add(new(Action.Quit, "Quit"));
             return new($"Active visit · {visit.Name}", [], details, visitControls);
         }
@@ -193,10 +196,11 @@ internal sealed class FullScreenTown(GameSession game)
             foreach (var seller in view.EquipmentSellers)
             {
                 var command = new StartTownVisit(view.Time.Tick, seller.SiteId);
-                controls.Add(new(Action.OpenMarket, $"Visit {MarketMenu.SellerName(view, seller.SiteId)} · 1 watch",
+                controls.Add(new(Action.UseService, $"Visit {MarketMenu.SellerName(view, seller.SiteId)} · 1 watch",
                     game.Validate(command), MarketCommand: command));
             }
         }
+        controls.AddRange(serviceControls);
         controls.Add(new(Action.Quit, "Quit"));
         return new("Town", [], details, controls);
     }
@@ -675,6 +679,9 @@ internal sealed class FullScreenTown(GameSession game)
             case Action.Pass:
                 await Commit(new Pass(tick));
                 break;
+            case Action.UseService:
+                if (await Commit(control.MarketCommand!)) Open(Page.Town, Focus.Actions);
+                break;
             case Action.VisitRathaus:
                 if (await Commit(new StartTownVisit(tick, Rathaus.SiteId))) Open(Page.Town, Focus.Actions);
                 break;
@@ -767,6 +774,7 @@ internal sealed class FullScreenTown(GameSession game)
                 TownOutcome.SearchFinished => "Search finished. One watch passed.",
                 TownOutcome.Hired when command is Offer hire => $"{MemberName(result.View, hire.ApplicantId)} hired on {hire.Terms} terms.",
                 TownOutcome.Refused when command is Offer offer => $"{MemberName(result.View, offer.ApplicantId)} refused {offer.Terms} terms.",
+                TownOutcome.InnWorked => $"Inn work · {TownServices.WorkSilver} Sechser at dawn.",
                 TownOutcome.Passed => "One watch passed.",
                 TownOutcome.VisitStarted => $"{result.View.ActiveTownVisit!.Name} visit opened. The watch has not advanced.",
                 TownOutcome.VisitFinished when result.RathausVisit is { } rathaus => Program.RathausOutcome(rathaus),
