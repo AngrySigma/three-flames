@@ -451,12 +451,15 @@
     "ktt-sing-verse-opened",
     "ktt-crystal-cabinet-opened",
     "ktt-staged-bout-opened",
-    "ktt-demo-water-tried"
+    "ktt-demo-water-tried",
+    "ktt-frame-dropped"
   ],
   "visit_flags": [
     "ktt-cover",
     "ktt-diversion",
-    "ktt-den-inspected"
+    "ktt-den-inspected",
+    "ktt-fox-feeding",
+    "ktt-lock-lubricated"
   ],
   "pickups": [
     {
@@ -1110,7 +1113,8 @@
         "set": [],
         "clear": [
           "ktt-fox-room-cleared",
-          "ktt-den-cleared"
+          "ktt-den-cleared",
+          "ktt-fox-feeding"
         ]
       },
       "repeatable": true
@@ -1509,7 +1513,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-drying-frame-opened"
+          "ktt-drying-frame-opened",
+          "ktt-frame-dropped"
         ]
       }
     },
@@ -1700,6 +1705,36 @@
         "set": [],
         "clear": [
           "ktt-staged-bout-opened"
+        ]
+      }
+    },
+    {
+      "id": "ktt-ease-lock",
+      "location": "ktt-counting-room",
+      "activation": "optional",
+      "stage": "ktt-ease-lock-stage",
+      "cue": {
+        "id": "ktt-ease-lock-cue",
+        "text": "The lock plate is rough with scale."
+      },
+      "weight": 3
+    },
+    {
+      "id": "ktt-fallen-laundry",
+      "location": "ktt-laundry",
+      "activation": "optional",
+      "stage": "ktt-retrieve-laundry",
+      "cue": {
+        "id": "ktt-fallen-laundry-cue",
+        "text": "A cut cord dangles over the rim. The laundry lies on the rubble below."
+      },
+      "weight": 3,
+      "requires": {
+        "set": [
+          "ktt-frame-dropped"
+        ],
+        "clear": [
+          "ktt-drying-frame-opened"
         ]
       }
     }
@@ -1932,7 +1967,7 @@
         },
         {
           "id": "toss-bait",
-          "weight": 2,
+          "weight": 4,
           "turns": 0,
           "requires_light": true,
           "result": {
@@ -1941,23 +1976,10 @@
                 "kind": "report",
                 "id": "ktt-fox-bait",
                 "value": "We tossed food away from the aisle and passed while the vixen turned towards it. She still guarded the litter."
-              }
-            ]
-          },
-          "check": {
-            "kind": "skill",
-            "chance": 2
-          },
-          "failure": {
-            "effects": [
-              {
-                "kind": "report",
-                "id": "ktt-fox-bait-ignored",
-                "value": "The vixen kept herself between us and her cub."
               },
               {
-                "kind": "avoid-passage",
-                "id": "ktt-e04"
+                "kind": "set-flag",
+                "id": "ktt-fox-feeding"
               }
             ]
           },
@@ -2555,14 +2577,14 @@
           "purpose": "safe"
         },
         {
-          "id": "decoy-sack",
+          "id": "offer-decoy",
           "weight": 3,
           "turns": 1,
           "result": {
             "effects": [
               {
                 "kind": "stage-decoy",
-                "id": "sack",
+                "id": "soft-decoy",
                 "value": "ktt-e06"
               },
               {
@@ -2574,31 +2596,18 @@
           "requires": {
             "set": [],
             "clear": [],
-            "item": "sack"
-          },
-          "purpose": "safe"
-        },
-        {
-          "id": "decoy-coat",
-          "weight": 3,
-          "turns": 1,
-          "result": {
-            "effects": [
+            "equipment": [
               {
-                "kind": "stage-decoy",
-                "id": "stuffed-coat",
-                "value": "ktt-e06"
-              },
-              {
-                "kind": "embrace",
-                "id": "ktt-embrace"
+                "all_of": [
+                  {
+                    "any_of": [
+                      "sack",
+                      "stuffed-coat"
+                    ]
+                  }
+                ]
               }
             ]
-          },
-          "requires": {
-            "set": [],
-            "clear": [],
-            "item": "stuffed-coat"
           },
           "purpose": "safe"
         }
@@ -3841,6 +3850,12 @@
                 "id": "ktt-laundry-brooches"
               }
             ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-frame-dropped"
+            ]
           }
         },
         {
@@ -3895,7 +3910,9 @@
           },
           "requires": {
             "set": [],
-            "clear": [],
+            "clear": [
+              "ktt-frame-dropped"
+            ],
             "character_class": "Specialist"
           }
         },
@@ -3909,7 +3926,7 @@
               {
                 "kind": "report",
                 "id": "ktt-drying-frame-stage-method",
-                "value": "We descended on the rough near face, brought the clothes up and climbed back."
+                "value": "We climbed into the gap, freed the laundry and brought it up."
               },
               {
                 "kind": "set-flag",
@@ -3944,6 +3961,209 @@
           "requires": {
             "set": [],
             "clear": []
+          }
+        },
+        {
+          "id": "lower-on-rope",
+          "weight": 4,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We made the rope fast at the rim. One of us descended and passed up the laundry."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "rope"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "catch-rack",
+          "weight": 3,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We caught the raised end of the rack and drew it towards the rim."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-frame-dropped"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "pole",
+                      "fishing-gear",
+                      "halberd",
+                      "grappling-hook"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "rig-hoist",
+          "weight": 3,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We rigged a lift from the rim and drew up the weighted frame."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-frame-dropped"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "block-and-tackle"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "grappling-hook"
+                    ]
+                  },
+                  {
+                    "any_of": [
+                      "grappling-hook"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "cut-tensioned-cord",
+          "weight": 1,
+          "turns": 0,
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-frame-dropped"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "dagger",
+                      "silver-dagger",
+                      "hunting-knife",
+                      "sword",
+                      "hatchet"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-frame-dropped"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-frame-fall",
+                "value": "The cut cord whipped through the pulley. The laundry crashed down onto the rubble."
+              },
+              {
+                "kind": "noise-check",
+                "id": "ktt-frame-drop-noise"
+              }
+            ]
           }
         }
       ]
@@ -4278,7 +4498,9 @@
           },
           "requires": {
             "set": [],
-            "clear": [],
+            "clear": [
+              "ktt-lock-lubricated"
+            ],
             "equipment": [
               {
                 "all_of": [
@@ -4347,6 +4569,68 @@
                 ]
               }
             ]
+          }
+        },
+        {
+          "id": "pick-loosened-lock",
+          "weight": 3,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-stage-method",
+                "value": "The pins moved under the pick. The bolt slipped free."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-strongbox-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-strongbox-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-rings"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-fees"
+              }
+            ]
+          },
+          "check": {
+            "kind": "tinkering",
+            "modifier": 2
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-stage-pick-front-lock-failed",
+                "value": "The pins moved, but the bolt stayed fast."
+              }
+            ]
+          },
+          "requires": {
+            "set": [
+              "ktt-lock-lubricated"
+            ],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "specialists-tools"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "character_class": "Specialist"
           }
         }
       ]
@@ -4903,6 +5187,155 @@
                     "any_of": [
                       "whistle",
                       "instrument"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-ease-lock-stage",
+      "options": [
+        {
+          "id": "ease-lock",
+          "weight": 1,
+          "turns": 0,
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-strongbox-opened",
+              "ktt-lock-lubricated"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "soap",
+                      "lard",
+                      "lamp-oil"
+                    ],
+                    "consume": true
+                  },
+                  {
+                    "any_of": [
+                      "specialists-tools"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "character_class": "Specialist"
+          },
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-lock-lubricated"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-lubricant",
+                "value": "We worked a little grease into the stiff lock. The bolt still needed picking."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-retrieve-laundry",
+      "options": [
+        {
+          "id": "climb-to-rack",
+          "weight": 1,
+          "turns": 2,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We climbed into the gap, freed the laundry and brought it up."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "check": {
+            "kind": "climb"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-climb-to-rack-failed",
+                "value": "We could not gain a secure hold and returned to the rim."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": []
+          }
+        },
+        {
+          "id": "lower-on-rope",
+          "weight": 4,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We made the rope fast at the rim. One of us descended and passed up the laundry."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "rope"
                     ]
                   }
                 ]

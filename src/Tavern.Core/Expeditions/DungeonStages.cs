@@ -330,6 +330,9 @@ internal sealed partial class DungeonDelve
 
     private void StageDecoy(string kind, string passage)
     {
+        if (kind == "soft-decoy")
+            kind = group.Members.Any(m => m.Health.Mobile && !m.Health.Retired &&
+                m.Supplies.Any(s => PlaytestEconomy.SupplyKind(s) == "sack")) ? "sack" : "stuffed-coat";
         if (!site.Edges.Any(e => e.Id == passage && e.FromRoom(room) != null) || HasDecoy(passage) ||
             group.Members.FirstOrDefault(m => m.Health.Mobile && m.Supplies.Any(s => PlaytestEconomy.SupplyKind(s) == kind)) is not { } owner)
             return;

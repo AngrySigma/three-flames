@@ -190,7 +190,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             "report" => ValidId(e.Id) && !string.IsNullOrWhiteSpace(e.Value),
             "avoid-passage" => e.Value == null && Edges.Any(edge => edge.Id == e.Id),
             "withdraw" or "local-withdraw" or "noise-check" or "consume-supply" => e.Value == null && ValidId(e.Id),
-            "stage-decoy" => e.Id is "sack" or "stuffed-coat" && Edges.Any(edge => edge.Id == e.Value),
+            "stage-decoy" => e.Id is "sack" or "stuffed-coat" or "soft-decoy" && Edges.Any(edge => edge.Id == e.Value),
             "damage" => ValidId(e.Id) && !string.IsNullOrWhiteSpace(e.Value) &&
                 e.Damage is { Dice: >= 1 and <= 6, Faces: 4 or 6 or 8 or 10 or 12 },
             "embrace" => e.Value is null or "journal-hidden" && ValidId(e.Id),
