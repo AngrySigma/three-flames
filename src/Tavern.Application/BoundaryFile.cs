@@ -475,7 +475,7 @@ internal static class BoundaryFile
                 if (hasDelved != (trip.AuthoredDelve != null)) return false;
                 if (trip.AuthoredDelve is { } record)
                 {
-                    if (!ValidQuarryDelve(site, record, priorQuarry, state.Tick)) return false;
+                    if (!ValidQuarryDelve(site, record, priorQuarry, state.Tick, trip)) return false;
                     priorQuarry = record.World;
                 }
             }
@@ -690,13 +690,23 @@ internal static class BoundaryFile
                 member.Loot.Any(i => i.Id == member.ReadiedSwordId && i.Kind == LootKind.MagicSword && i.UsedDuringRecovery));
     }
 
-    private static bool ValidQuarryDelve(AuthoredQuarry site, QuarryDelveRecord record, QuarryWorld? prior, int tick)
+    private static bool ValidQuarryDelve(AuthoredQuarry site, QuarryDelveRecord record, QuarryWorld? prior, int tick, Expedition trip)
     {
         if (record.World is not { } world || world.ClaimedPickups.IsDefault ||
             world.ClaimedPickups.Any(id => id != site.Pay.Id && id != site.Stash.Id) ||
             world.ClaimedPickups.Distinct().Count() != world.ClaimedPickups.Length ||
             (world.ClaimedPickups.Contains(site.Stash.Id) && !world.StashExposed) ||
-            (world.ClaimedPickups.Contains(site.Pay.Id) && !world.BayCleared) ||
+            // The bay may still be guarded after a successful diversion. Only
+            // the first claim needs proof. Subsequent trips inherit its custody.
+            (world.ClaimedPickups.Contains(site.Pay.Id) && !world.BayCleared &&
+                prior?.ClaimedPickups.Contains(site.Pay.Id) != true &&
+                (trip.Decisions.IsDefault || !trip.Decisions.Any(d => d is
+                    { Context: "AuthoredQuarryDogOpening", Selection.Action: "OfferFood" }) ||
+                 !trip.UsedSupplies.Any(id => id != null && PlaytestEconomy.SupplyKind(id) is
+                    "lard" or "rations" or "rations-iron-day") ||
+                 !trip.AwayGroups().SelectMany(g => g.Log).Concat(trip.Entry.Reports.SelectMany(r => r.Log))
+                    .Concat(trip.Journal?.Log ?? []).Any(o => o is { Action: "BayDogDistracted" } &&
+                        o.Subject == site.Dog.Id && o.Location == site.Bay.Id))) ||
             world.DogStamina < 0 || world.DogStamina > site.Dog.Stamina ||
             world.DogWounds < 0 || world.DogWounds > site.Dog.Wounds ||
             (!world.BayCleared && world.DogWounds == 0) || world.DogLastFightTick is <= 0 || world.DogLastFightTick > tick ||

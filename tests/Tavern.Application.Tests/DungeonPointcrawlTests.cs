@@ -468,8 +468,10 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.True(darkFight.EnemyAttacks > 0);
     }
 
-    [Fact]
-    public async Task ExplorersCanRetraceToAKnownForkOrChooseHomeAtABlindEnd()
+    [Theory]
+    [InlineData(ExpeditionGoal.Explore)]
+    [InlineData(ExpeditionGoal.GetTheGold)]
+    public async Task ExplorersCanRetraceToAKnownForkOrChooseHomeAtABlindEnd(ExpeditionGoal goal)
     {
         var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
         foreach (var field in new[] { "triggers", "stages", "pickups" }) fixture[field] = new JsonArray();
@@ -486,7 +488,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])) with { Briefing = new(ExpeditionGoal.Explore) });
+        await Commit(game, Send(2, new([.. Roster], ["lantern"])) with { Briefing = new(goal) });
         await PassTo(game, 4);
         var checkpoint = JsonNode.Parse(File.ReadAllText(save))!;
         bool continued = false, returned = false;
@@ -566,6 +568,9 @@ public sealed class DungeonPointcrawlTests : IDisposable
     [InlineData(56, 56, 0)]
     [InlineData(450, 450, 0)]
     [InlineData(450, 450, 0, ExpeditionCaution.Usual, ExpeditionGoal.GetTheGold)]
+    [InlineData(348, 1, 0, ExpeditionCaution.Cautious, ExpeditionGoal.GetTheGold)]
+    [InlineData(349, 1, 1, ExpeditionCaution.Cautious, ExpeditionGoal.GetTheGold)]
+    [InlineData(699, 1, 2, ExpeditionCaution.Cautious, ExpeditionGoal.GetTheGold)]
     [InlineData(604, 604, 0, ExpeditionCaution.Cautious)]
     [InlineData(604, 605, 1, ExpeditionCaution.Cautious)]
     [InlineData(900, 912, 0)]

@@ -19,6 +19,48 @@ public sealed class LinkedCampaignTests : IDisposable
     public void Dispose() => directory.Delete(true);
 
     [Fact]
+    public async Task FoodUsesOneSupplyForOneOpeningAndLeavesTheDogAtHome()
+    {
+        var game = await Recruit(2);
+        async Task Commit(TownCommand command)
+        {
+            var result = await game.CommitAsync(command);
+            Assert.True(result.Committed, result.Error);
+            game = GameSession.Load(Save);
+        }
+        async Task Visit(bool bait)
+        {
+            var view = game.GetView();
+            int tick = view.Time.Tick;
+            var party = new PartyDraft([.. view.Roster.Where(h => h.Status == Whereabouts.InTown &&
+                h.Condition?.Mobile == true).Select(h => h.Person.Id)], bait ? ["lantern", "rations"] : ["lantern"]);
+            await Commit(new StartExpeditionPreparation(tick));
+            await Commit(new Dispatch(tick, party, Small, ExpeditionOrder.Explore)
+                { Briefing = new(ExpeditionGoal.GetTheGold, Caution: ExpeditionCaution.Cautious) });
+            for (int i = 0; i < 3; i++) await Commit(new Pass(game.GetView().Time.Tick));
+        }
+        await Visit(true);
+        var view = game.GetView();
+        var report = Assert.Single(view.Library[0].Reports);
+        Assert.Contains(report.Log, o => o.Action == "BayDogDistracted");
+        Assert.Contains(report.Log, o => o.Subject == "thuins-haulers-pay" && o.Action == "PackedCoins");
+        var offered = Assert.Single(report.Log.Where(o => o.Action == "OfferedBayDogFood"));
+        Assert.DoesNotContain(offered.Subject, report.Returned.SelectMany(m => m.Supplies));
+        Assert.DoesNotContain(report.Log, o => o.Action is "DogSlain" or "DogBroke" or "DogBite");
+        Assert.False(view.Destinations.Single(d => d.Id == Small).SiteKnowledge!.ReportedClearBay);
+        await Visit(false);
+        var next = Assert.Single(game.GetView().Library[1].Reports);
+        Assert.Contains(next.Log, o => o.Action == "HeardDogWarning");
+        Assert.DoesNotContain(next.Log, o => o.Action is "OfferedBayDogFood" or "BayDogDistracted" ||
+            o.Subject == "thuins-haulers-pay" && o.Action == "PackedCoins");
+        var save = JsonNode.Parse(File.ReadAllText(Save))!;
+        var log = save["state"]!["expeditions"]![0]!["entry"]!["reports"]![0]!["log"]!.AsArray();
+        log.Single(o => o!["action"]!.GetValue<string>() == "BayDogDistracted")!["action"] = "BayDogRefused";
+        File.WriteAllText(Save, save.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+    }
+
+    [Fact]
     public async Task StartingKnowledgeAndTownRumoursCannotBypassTheMarker()
     {
         var game = Start();
