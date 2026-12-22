@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
 
@@ -21,7 +22,13 @@ public sealed record DungeonPickup(string Id, string Name, string Room, int Silv
     string Kind = "coins", bool InitiallyBound = false);
 public sealed record DungeonRequirement(ImmutableArray<string> Set, ImmutableArray<string> Clear, string? Item = null,
     string? KnownCue = null, string? CharacterClass = null, string? LocalObject = null, string? CaptiveTask = null,
-    bool NoCaptive = false);
+    bool NoCaptive = false)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<DungeonEquipmentKit> Equipment { get; init; }
+}
+public sealed record DungeonEquipmentKit(ImmutableArray<DungeonEquipmentNeed> AllOf);
+public sealed record DungeonEquipmentNeed(ImmutableArray<string> AnyOf, int Count = 1, bool Consume = false);
 public sealed record DungeonTrigger(string Id, string Location, string Activation, DungeonCue Cue, string Stage,
     int Weight = 4, bool RequiresLight = true, bool Repeatable = false, string? Purpose = null,
     DungeonRequirement? Requires = null);
@@ -32,7 +39,11 @@ public sealed record DungeonCheck(string Kind, int Chance = 0, int Modifier = 0,
     bool Noisy = true);
 public sealed record DungeonOption(string Id, int Weight, int Turns, DungeonOutcome Result, DungeonCheck? Check = null,
     DungeonOutcome? Failure = null, DungeonRequirement? Requires = null, string? Purpose = null, bool Emergency = false,
-    DungeonOutcome? OnNaturalSix = null);
+    DungeonOutcome? OnNaturalSix = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RequiresLight { get; init; }
+}
 public sealed record DungeonStage(string Id, ImmutableArray<DungeonOption> Options);
 public sealed record DungeonWander(string Id, int Weight, DungeonCue Cue, string? Stage = null, bool Once = false,
     bool NeedsApproach = false, string? Fallback = null);
@@ -88,13 +99,15 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                 p.Kind is not ("coins" or "valuable" or "equipment") ||
                 (p.Kind == "equipment" && p.Silver != 0) || p.InitiallyBound && !p.Hidden || !ValidPickupId(p.Id)) ||
             Triggers.Any(t => t == null || !ValidCue(t.Cue) || t.Activation is not ("entry" or "approach" or "optional") ||
-                !ValidWeight(t.Weight) || !ValidPurpose(t.Purpose) || !ValidRequirement(t.Requires)) ||
+                !ValidWeight(t.Weight) || !ValidPurpose(t.Purpose) || !ValidRequirement(t.Requires, allowConsumption: false)) ||
             Stages.Length > 100 || Stages.Any(s => s == null || s.Options.IsDefaultOrEmpty ||
                 s.Options.Any(o => o == null || !ValidWeight(o.Weight) || !ValidId(o.Id) ||
-                    o.Turns is < 0 or > 6 || !ValidPurpose(o.Purpose) || !ValidRequirement(o.Requires) ||
+                    o.Turns is < 0 or > 6 || !ValidPurpose(o.Purpose) || !ValidRequirement(o.Requires, allowConsumption: true) ||
                     !ValidOutcome(o.Result) || (o.Check == null) != (o.Failure == null) ||
-                    o.OnNaturalSix != null && (o.Check?.Kind != "skill" || !ValidOutcome(o.OnNaturalSix)) ||
+                    o.OnNaturalSix != null && (o.Check?.Kind is not ("skill" or "tinkering" or "climb" or "architecture") || !ValidOutcome(o.OnNaturalSix)) ||
                     o.Check != null && (!ValidCheck(o.Check) || !ValidOutcome(o.Failure)) ||
+                    HasEquipmentConsumption(o.Requires) && o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? [])
+                        .Any(e => e.Kind is "consume-supply" or "stage-decoy") ||
                     o.Turns != 1 && o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? [])
                         .Any(e => e.Kind is "deliver-load" or "stage-decoy")) ||
                 s.Options.DistinctBy(o => o.Id).Count() != s.Options.Length) ||
@@ -191,15 +204,28 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             _ => false
         });
 
-    private bool ValidRequirement(DungeonRequirement? requires) =>
+    private bool ValidRequirement(DungeonRequirement? requires, bool allowConsumption) =>
         requires == null || !requires.Set.IsDefault && !requires.Clear.IsDefault &&
         requires.Set.Concat(requires.Clear).All(HasFlag) &&
         !requires.Set.Intersect(requires.Clear).Any() &&
-        (requires.Item == null || ValidId(requires.Item)) &&
+        (requires.Item == null || ValidId(requires.Item) && requires.Equipment.IsDefault) &&
+        ValidEquipment(requires.Equipment, allowConsumption) &&
         (requires.KnownCue == null || AllCues().Any(c => c.Id == requires.KnownCue)) &&
         (requires.LocalObject == null || Pickups.Any(p => p.Id == requires.LocalObject)) &&
         (requires.CaptiveTask == null || !requires.NoCaptive && requires.CaptiveTask is "cup" or "encore" or "bout") &&
         requires.CharacterClass is null or "Fighter" or "Cleric" or "Magic-User" or "Specialist";
+
+    private static bool ValidEquipment(ImmutableArray<DungeonEquipmentKit> kits, bool allowConsumption) =>
+        kits.IsDefault || kits.Length is > 0 and <= 16 && kits.All(kit =>
+            kit != null && !kit.AllOf.IsDefault && kit.AllOf.Length is > 0 and <= 32 && kit.AllOf.All(need =>
+                need != null && need.Count is > 0 and <= 32 && (!need.Consume || allowConsumption) &&
+                !need.AnyOf.IsDefaultOrEmpty && need.AnyOf.Length <= 32 &&
+                need.AnyOf.All(ValidId) && need.AnyOf.Distinct().Count() == need.AnyOf.Length) &&
+            kit.AllOf.Sum(need => need.Count) <= 32);
+
+    private static bool HasEquipmentConsumption(DungeonRequirement? requirement) =>
+        requirement != null && !requirement.Equipment.IsDefault &&
+        requirement.Equipment.Any(kit => kit.AllOf.Any(need => need.Consume));
 
     private bool Acyclic()
     {
@@ -252,6 +278,8 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
     private bool ValidCheck(DungeonCheck check) => check.Kind switch
     {
         "search" => check.Chance == 0 && check.Modifier == 0 && check.Subject == null,
+        "tinkering" or "climb" or "architecture" =>
+            check.Chance == 0 && check.Modifier is >= -6 and <= 6 && check.Subject == null,
         "device" or "magic" => check.Chance == 0 && check.Modifier is >= -10 and <= 10 && check.Subject == null,
         "skill" or "strength" or "leadership" => check.Chance is >= 0 and <= 6 &&
             check.Modifier is >= -6 and <= 6 && check.Subject == null,
