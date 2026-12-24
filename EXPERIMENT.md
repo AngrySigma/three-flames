@@ -1,6 +1,6 @@
-# Two quarries · 22 December review build
+# Two quarries · December playtest
 
-Keep this branch and its saves separate from main. All numbers, new dialogue, art, gameplay and interface changes require owner review. The playable sites remain Thuins Quarry and Old Quarry (Split Block), the entrance to Keep Them at Table. The four new site pitches are separate designs.
+Start a fresh save to try the current campaign. The playable sites are Thuins Quarry and Old Quarry (Split Block), the entrance to Keep Them at Table. Town prices, treasure distribution and exploration weights remain provisional.
 
 ## Try it
 
