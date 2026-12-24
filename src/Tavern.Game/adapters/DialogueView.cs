@@ -13,9 +13,6 @@ public partial class TownScreen
         townChrome.Hide();
         dialogueOverlay = new Control { MouseFilter = MouseFilterEnum.Stop, ClipContents = true };
         Full(this, dialogueOverlay);
-        string background = view.ActiveTownVisit?.Id ?? (place == Place.Memorial ? "graveyard" : "tavern");
-        Full(dialogueOverlay, SceneBackdrop(background, wide: true));
-        Full(dialogueOverlay, Solid(new Color("#21160e25")));
         const float portraitTop = 0.19f;
         PlaceSprite(dialogueOverlay, "tavern_keeper", "Elsbeth", 0.02f, portraitTop, 0.40f, 1f);
         PlaceSprite(dialogueOverlay, conversation.Portrait ?? "smith", conversation.Name, 0.60f, portraitTop, 0.98f, 1f);

@@ -37,7 +37,10 @@ public partial class TownScreen
         bool departureReview = view.Activity == TownActivity.ExpeditionPreparation && showReview;
         left.Visible = !departureReview;
         right.Visible = !RegionalMapVisible;
-        Surface(center, Wood.Darkened(0.28f), true);
+        panorama.Texture = Picture(place == Place.Tavern ? "tavern" : "sterzing");
+        // Apply the panorama bounds before projecting the city pins.
+        center.SizeFlagsStretchRatio = departureReview || RegionalMapVisible ? 7f : 4f;
+        RefreshTownFrame(departureReview);
         var menu = Flow(left);
 
         if (view.Activity == TownActivity.ExpeditionPreparation) DrawPreparation(menu);
@@ -45,9 +48,6 @@ public partial class TownScreen
         else if (place == Place.City) DrawCity(menu);
         else if (place == Place.Memorial) DrawMemorial(menu);
         else DrawTavern(menu);
-
-        center.SizeFlagsStretchRatio = departureReview || RegionalMapVisible ? 7f : 4f;
-        RefreshTownFrame(departureReview);
 
         for (int i = 0; i < panes.Length; i++)
         {
@@ -78,7 +78,7 @@ public partial class TownScreen
 
     private void DrawCity(VBoxContainer menu)
     {
-        Map(center, true);
+        MapPins(center, panorama);
         Heading(menu, "Sterzing");
         foreach (var site in view.CitySites)
             ButtonFor(menu, WithWatchCost(site.Name, site), () => ChooseSite(site), selectedSite == site);
@@ -105,7 +105,6 @@ public partial class TownScreen
 
     private void DrawCityVisit(VBoxContainer menu, CitySite site)
     {
-        Full(center, SceneBackdrop(site.Id));
         DrawTownContactPortrait(site.Id);
         Plaque(center, site.Name);
         Heading(menu, site.Name, WithWatchCost("Visit in progress", site));
@@ -254,7 +253,6 @@ public partial class TownScreen
         Heading(menu, "Graveyard");
         ButtonFor(menu, "Talk to the gravedigger", () => OpenDialogue(ContactDialogue("graveyard")));
         ButtonFor(menu, "Back to Sterzing", () => Navigate(Place.City));
-        Map(center, false);
         Plaque(center, "Parish graveyard");
         var memorial = Flow(right);
         Heading(memorial, "Memorial");
@@ -283,7 +281,6 @@ public partial class TownScreen
             DrawRegionalMap(menu);
             return;
         }
-        Full(center, SceneBackdrop("tavern"));
         Heading(menu, "The Tavern");
 
         if (view.Activity == TownActivity.Recruitment)

@@ -90,6 +90,8 @@ public partial class TownScreen
     private void ResizeTownFrame()
     {
         float scale = FrameScale;
+        // Preserve the chandelier below the lintel even when the lower beam is hidden.
+        panorama.OffsetTop = place == Place.Tavern ? (TopBeamHeight - BeamOverlap) * scale : 0;
         topTimber.OffsetBottom = TopBeamHeight * scale;
         bottomTimber.OffsetTop = -BottomBeamHeight * scale;
         townMargin.AddThemeConstantOverride("margin_top", Mathf.RoundToInt((TopBeamHeight - BeamOverlap) * scale));
