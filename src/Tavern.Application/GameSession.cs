@@ -10,6 +10,7 @@ using Tavern.Core.Town;
 namespace Tavern.Application;
 
 public abstract record TownCommand(int ExpectedTick);
+public sealed record RunInn(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record Pass(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record GatherRumours(int ExpectedTick) : TownCommand(ExpectedTick);
 // Older clients may still submit this command. The Wizard now owns this decision.
@@ -21,6 +22,8 @@ public sealed record FinishExpeditionPreparation(int ExpectedTick) : TownCommand
 public sealed record StartTownVisit(int ExpectedTick, string SiteId) : TownCommand(ExpectedTick);
 public sealed record FinishTownVisit(int ExpectedTick) : TownCommand(ExpectedTick)
 {
+    public ServiceOrder? Service { get; init; }
+    public bool Conversation { get; init; }
     public RathausVisitAction? RathausAction { get; init; }
     public MarketPurchaseRequest? MarketPurchase { get; init; }
     public CollectMarketOrder? MarketCollection { get; init; }
@@ -90,10 +93,11 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public string? TownName { get; init; }
     public ImmutableArray<CitySite> CitySites { get; init; } = [];
     public CitySite? ActiveTownVisit { get; init; }
+    public TownServiceView? Services { get; init; }
     public RathausView Rathaus { get; init; } = new(false, []);
 }
 public enum TownOutcome { Rejected, Passed, Refused, Hired, SearchStarted, SearchFinished, Dispatched, ResearchStarted,
-    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned }
+    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned, InnWorked }
 public sealed record ArrivalNotice(int DepartureTick, TownClock ReturnedAt, bool SideReport, ImmutableArray<string> MemberIds);
 public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernView View)
 {
@@ -303,6 +307,7 @@ public sealed class GameSession
             TownName = "Sterzing",
             CitySites = CitySite.Sterzing,
             ActiveTownVisit = CitySite.Find(current.ActiveTownVisit),
+            Services = TownServiceView.Project(current),
             Rathaus = RathausView.Project(current)
         };
     }
@@ -374,6 +379,7 @@ public sealed class GameSession
         return command switch
         {
             Pass => null,
+            RunInn => current.FirstPlayable ? null : "The inn is not open for business.",
             GatherRumours => !current.OpeningRumours.IsEmpty ? null : "No town rumour pool is loaded.",
             CommitResearchPeriod => "The Wizard chooses her own research commitment.",
             StartRecruitment => null,
@@ -387,9 +393,10 @@ public sealed class GameSession
                 _ => "Unknown town site."
             },
             FinishTownVisit when current.ActiveTownVisit == null => "No town visit is open.",
-            FinishTownVisit { MarketPurchase: { }, MarketCollection: { } } or
-                FinishTownVisit { MarketPurchase: { }, RathausAction: { } } or
-                FinishTownVisit { MarketCollection: { }, RathausAction: { } } => "Choose one action for this visit.",
+            FinishTownVisit finish when new object?[] { finish.Service, finish.MarketPurchase,
+                finish.MarketCollection, finish.RathausAction }.Count(action => action != null) > 1 =>
+                    "Choose one action for this visit.",
+            FinishTownVisit { Service: { } order } => TownServices.Check(current, order),
             FinishTownVisit { MarketPurchase: { } purchase } => current.Market is { } market
                 ? market.Check(current, purchase) : "No town equipment catalogue is loaded.",
             FinishTownVisit { MarketCollection: { } collection } => current.Market is { } market
@@ -464,6 +471,10 @@ public sealed class GameSession
             bool closeWatch = true;
             switch (command)
             {
+                case RunInn:
+                    staged = TownServices.Record(current, false, null);
+                    outcome = TownOutcome.InnWorked;
+                    break;
                 case GatherRumours:
                     staged = AuthoredQuarry.GatherRumours(current);
                     outcome = TownOutcome.RumoursGathered;
@@ -499,7 +510,7 @@ public sealed class GameSession
                         { RathausAction: ClaimRathausReward claim } => Rathaus.Claim(current, claim.PetitionId),
                         _ => current
                     };
-                    staged = visited with { ActiveTownVisit = null };
+                    staged = TownServices.Record(visited, finish.Conversation, finish.Service) with { ActiveTownVisit = null };
                     outcome = TownOutcome.VisitFinished;
                     break;
                 case FinishRecruitment:

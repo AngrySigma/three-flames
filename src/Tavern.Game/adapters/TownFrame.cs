@@ -19,10 +19,12 @@ public partial class TownScreen
     private const int BeamLayer = 4;
     private const int ReadoutLayer = 5;
 
-    private TextureRect leftTimber = null!;
-    private TextureRect rightTimber = null!;
+    private Control leftTimber = null!;
+    private Control rightTimber = null!;
+    private TextureRect topTimber = null!;
     private TextureRect bottomTimber = null!;
     private Label dateLabel = null!;
+    private HBoxContainer money = null!;
     private Label treasurySign = null!;
     private Label gulden = null!;
     private Label sechser = null!;
@@ -30,27 +32,18 @@ public partial class TownScreen
 
     private void BuildTownFrame()
     {
-        leftTimber = Timber(townChrome, "left", ShutterLayer, 0f, 0f, 0.30f, 1f);
-        leftTimber.OffsetTop = ShutterTop;
-        leftTimber.OffsetRight = UprightOverlap;
-        rightTimber = Timber(townChrome, "right", ShutterLayer, 0.70f, 0f, 1f, 1f);
-        rightTimber.OffsetTop = ShutterTop;
-        rightTimber.OffsetLeft = -UprightOverlap;
+        leftTimber = SideTimber("left", leftSide: true);
+        rightTimber = SideTimber("right", leftSide: false);
 
         // Both horizontal beams sit above either the town panes or the dialogue scene.
-        var top = Timber(this, "top", BeamLayer, 0f, 0f, 1f, 0f);
-        top.OffsetBottom = TopBeamHeight;
-        top.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        topTimber = Timber(this, "top", BeamLayer, 0f, 0f, 1f, 0f);
+        topTimber.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         bottomTimber = Timber(this, "bottom", BeamLayer, 0f, 1f, 1f, 1f);
-        bottomTimber.OffsetTop = -BottomBeamHeight;
 
         dateLabel = FrameText("", 18, true, fonts.Readout);
         dateLabel.ZIndex = ReadoutLayer;
         AnchorBetween(this, dateLabel, 0.126f, 0f, 0.264f, 0f);
-        dateLabel.OffsetTop = 17;
-        dateLabel.OffsetBottom = 70;
-
-        var money = new HBoxContainer
+        money = new HBoxContainer
         {
             Alignment = BoxContainer.AlignmentMode.Center,
             MouseFilter = MouseFilterEnum.Ignore,
@@ -58,8 +51,6 @@ public partial class TownScreen
         };
         money.AddThemeConstantOverride("separation", 16);
         AnchorBetween(this, money, 0.724f, 0f, 0.884f, 0f);
-        money.OffsetTop = 13;
-        money.OffsetBottom = 56;
         treasurySign = FrameText("−", 19, true, fonts.Readout);
         treasurySign.Hide();
         money.AddChild(treasurySign);
@@ -71,8 +62,8 @@ public partial class TownScreen
         notice.ZIndex = ReadoutLayer;
         notice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         AnchorBetween(townChrome, notice, 0.12f, 1f, 0.88f, 1f);
-        notice.OffsetTop = -BottomBeamHeight;
         notice.Hide();
+        ResizeTownFrame();
     }
 
     private void RefreshTownFrame(bool departureReview)
@@ -80,7 +71,7 @@ public partial class TownScreen
         leftTimber.Visible = !departureReview;
         rightTimber.Visible = !RegionalMapVisible;
         bottomTimber.Visible = !departureReview;
-        townMargin.AddThemeConstantOverride("margin_bottom", departureReview ? 0 : BottomBeamHeight - BeamOverlap);
+        ResizeTownFrame();
         dateLabel.Text = Date(view.Time.Tick).Replace(" · ", "\n");
 
         long total = view.TreasuryKreuzer;
@@ -92,6 +83,55 @@ public partial class TownScreen
 
         notice.Text = status ?? "";
         notice.Visible = status != null;
+    }
+
+    private float FrameScale => Mathf.Max(Size.X, 1) / 1600f;
+
+    private void ResizeTownFrame()
+    {
+        float scale = FrameScale;
+        // Preserve the chandelier below the lintel even when the lower beam is hidden.
+        panorama.OffsetTop = place == Place.Tavern ? (TopBeamHeight - BeamOverlap) * scale : 0;
+        topTimber.OffsetBottom = TopBeamHeight * scale;
+        bottomTimber.OffsetTop = -BottomBeamHeight * scale;
+        townMargin.AddThemeConstantOverride("margin_top", Mathf.RoundToInt((TopBeamHeight - BeamOverlap) * scale));
+        townMargin.AddThemeConstantOverride("margin_bottom", bottomTimber.Visible ?
+            Mathf.RoundToInt((BottomBeamHeight - BeamOverlap) * scale) : 0);
+
+        float shares = center.SizeFlagsStretchRatio + (left.Visible ? left.SizeFlagsStretchRatio : 0) +
+            (right.Visible ? right.SizeFlagsStretchRatio : 0);
+        leftTimber.AnchorRight = left.SizeFlagsStretchRatio / shares;
+        rightTimber.AnchorLeft = 1f - right.SizeFlagsStretchRatio / shares;
+        leftTimber.OffsetRight = UprightOverlap * scale;
+        rightTimber.OffsetLeft = -UprightOverlap * scale;
+        leftTimber.OffsetTop = rightTimber.OffsetTop = ShutterTop * scale;
+
+        dateLabel.OffsetTop = 17 * scale;
+        dateLabel.OffsetBottom = 70 * scale;
+        money.OffsetTop = 13 * scale;
+        money.OffsetBottom = 56 * scale;
+        notice.OffsetTop = -BottomBeamHeight * scale;
+        if (dialogueCard?.IsInsideTree() == true) dialogueCard.OffsetBottom = -BottomBeamHeight * scale - 7;
+    }
+
+    private Control SideTimber(string art, bool leftSide)
+    {
+        var slot = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, ZIndex = ShutterLayer };
+        AnchorBetween(townChrome, slot, leftSide ? 0f : 0.70f, 0f, leftSide ? 0.30f : 1f, 1f);
+        var image = Illustration($"chrome/joinery/{art}");
+        slot.AddChild(image);
+
+        void FitTimber()
+        {
+            Vector2 original = image.Texture.GetSize();
+            float scale = Mathf.Max(slot.Size.X / original.X, slot.Size.Y / original.Y);
+            image.Size = original * scale;
+            image.Position = new Vector2(leftSide ? slot.Size.X - image.Size.X : 0, (slot.Size.Y - image.Size.Y) / 2);
+        }
+
+        slot.Resized += FitTimber;
+        FitTimber();
+        return slot;
     }
 
     private TextureRect Timber(Control parent, string art, int layer, float l, float t, float r, float b)

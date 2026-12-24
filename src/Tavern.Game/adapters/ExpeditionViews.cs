@@ -26,8 +26,11 @@ public partial class TownScreen
         if (showReview)
         {
             DrawLineup();
+            var card = new PanelContainer();
+            card.AddThemeStyleboxOverride("panel", Frame(new Color("#211811eb"), Brass, 1, 4));
+            AnchorBetween(center, card, 0.035f, 0.035f, 0.39f, 0.035f);
             var controls = Column(8);
-            AnchorBetween(center, controls, 0.035f, 0.035f, 0.39f, 0.035f);
+            card.AddChild(controls);
             Heading(controls, "Departure");
             ButtonFor(controls, "Back to preparation", () => Change(() => showReview = false));
             ButtonFor(controls, "Confirm departure", async () => await Submit(DepartureCommand(), FinishDraft),
@@ -355,8 +358,6 @@ public partial class TownScreen
 
     private void DrawLineup()
     {
-        Full(center, SceneBackdrop("tavern", wide: true));
-        Full(center, Solid(new Color("#21160e91")));
         var adventurers = SelectedAdventurers().ToArray();
         const float width = 0.375f;
         const float step = 0.205f;

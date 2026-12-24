@@ -28,43 +28,91 @@ internal sealed partial class DungeonDelve
         var mobile = group.Members.Where(m => m.Health.Mobile);
         return (requirement.CharacterClass == null || mobile.Any(m => town.Progress(m.Id).Person.Class == requirement.CharacterClass)) &&
             (requirement.Item == null || mobile.Any(m => m.Supplies.Any(s => s == requirement.Item ||
-                PlaytestEconomy.SupplyKind(s) == requirement.Item) || m.Loot.Any(i => i.Id == requirement.Item)));
+                PlaytestEconomy.SupplyKind(s) == requirement.Item) || m.Loot.Any(i => i.Id == requirement.Item))) &&
+            !MatchEquipment(requirement).IsDefault;
     }
 
     private bool CanTrigger(DungeonTrigger trigger) =>
-        (!trigger.RequiresLight || light > 0) && Meets(trigger.Requires) &&
+        (!trigger.RequiresLight || light > 0 || UsesGuardedActions(trigger) && group.FindSupply("torch") != null) &&
+        Meets(trigger.Requires) &&
         (!attempts.TryGetValue(trigger.Id, out int turn) || trigger.Repeatable && turn < turns.Count) &&
-        site.Stages.First(s => s.Id == trigger.Stage).Options.Any(o => Meets(o.Requires));
+        site.Stages.First(s => s.Id == trigger.Stage).Options.Any(CanChoose);
 
-    private void Trigger(DungeonTrigger trigger)
+    private bool CanChoose(DungeonOption option) => Meets(option.Requires) &&
+        (!option.RequiresLight || light > 0 || group.FindSupply("torch") != null);
+
+    private static bool Guarded(DungeonOption option) =>
+        option.RequiresLight || option.Requires is { Equipment.IsDefault: false } ||
+        option.Check?.Kind is "tinkering" or "climb" or "architecture";
+
+    private bool UsesGuardedActions(DungeonTrigger trigger) =>
+        trigger.Requires is { Equipment.IsDefault: false } ||
+        site.Stages.First(s => s.Id == trigger.Stage).Options.Any(Guarded);
+
+    private int StageForecastTurns(string triggerId)
+    {
+        var trigger = site.Triggers.First(t => t.Id == triggerId);
+        if (!UsesGuardedActions(trigger)) return 1;
+        var options = site.Stages.First(s => s.Id == trigger.Stage).Options;
+        return options.Where(CanChoose).Select(option => option.Turns).DefaultIfEmpty(1).Max();
+    }
+
+    private bool Trigger(DungeonTrigger trigger)
     {
         attempts[trigger.Id] = turns.Count;
+        if (trigger.RequiresLight && UsesGuardedActions(trigger))
+        {
+            EnsureLight();
+            if (!Meets(trigger.Requires))
+            {
+                attempts.Remove(trigger.Id);
+                return false;
+            }
+        }
         Witness(trigger.Cue);
-        ResolveStages(trigger.Stage);
+        bool completed = ResolveStages(trigger.Stage);
+        if (!completed) attempts.Remove(trigger.Id);
+        return completed;
     }
 
     private bool resolvingWander;
-    private void ResolveStages(string? id)
+    private bool ResolveStages(string? id)
     {
         bool deferredRest = false;
         while (id != null && Pace > 0)
         {
             var stage = site.Stages.First(s => s.Id == id);
-            var options = stage.Options.Where(o => Meets(o.Requires)).ToArray();
-            if (options.Length == 0) return;
+            var options = stage.Options.Where(CanChoose).ToArray();
+            if (options.Length == 0) return true;
             var choices = options.Select(o => new WeightedAction(o.Id, o.Weight, Preference(o.Purpose))).ToImmutableArray();
-            if (!choices.Any(o => o.AdjustedWeight > 0)) return;
+            if (!choices.Any(o => o.AdjustedWeight > 0)) return true;
             string selected = Decide("DungeonStage:" + id, choices);
             var option = options.First(o => o.Id == selected);
             string at = room;
             bool returning = goingHome;
             string? profile = resolvingWander ? null : site.Rooms.First(r => r.Id == room).Wandering;
+            bool guarded = Guarded(option);
+            if (option.Turns == 0 && option.RequiresLight) EnsureLight();
             for (int i = 0; i < option.Turns; i++)
             {
                 BeforeTurn(deferredRest || option.Emergency);
-                if (room != at || Pace == 0 || !returning && goingHome) return;
+                if (room != at || Pace == 0 || !returning && goingHome) return !guarded;
+                if (guarded && (!Meets(option.Requires) || option.RequiresLight && light == 0)) return false;
                 EndTurn(option.Id, room, profile);
-                if (room != at || Pace == 0 || !returning && goingHome) return;
+                if (room != at || Pace == 0 || !returning && goingHome) return !guarded;
+            }
+            var consumption = MatchEquipment(option.Requires);
+            if (guarded && (!Meets(option.Requires) || consumption.IsDefault ||
+                option.RequiresLight && option.Turns == 0 && light == 0)) return false;
+            foreach (string supply in consumption)
+            {
+                group = ExpeditionTravel.UseSupply(group, supply, tick, room);
+                trip = trip with { UsedSupplies = trip.UsedSupplies.Add(supply) };
+                if (supply == lightSource)
+                {
+                    light = 0;
+                    lightSource = null;
+                }
             }
             var outcome = option.Result;
             if (option.Check is { } check)
@@ -74,10 +122,11 @@ internal sealed partial class DungeonDelve
                     passed ? option.Result : option.Failure!;
             }
             foreach (var effect in outcome.Effects) Apply(effect);
-            if (room != at || !returning && goingHome) return;
+            if (room != at || !returning && goingHome) return true;
             deferredRest |= option.Emergency;
             id = outcome.Next;
         }
+        return true;
     }
 
     private (bool Passed, int Roll) ResolveCheck(DungeonCheck check, DungeonRequirement? requirement)
@@ -86,6 +135,24 @@ internal sealed partial class DungeonDelve
         {
             bool won = Fight(site.Opponents.First(o => o.Id == check.Subject), check.Subject!, check.Noisy);
             return (won, 0);
+        }
+
+        SpecialistSkill? specialistSkill = check.Kind switch
+        {
+            "tinkering" => SpecialistSkill.Tinkering,
+            "climb" => SpecialistSkill.Climb,
+            "architecture" => SpecialistSkill.Architecture,
+            _ => null
+        };
+        if (specialistSkill is { } skill)
+        {
+            var actor = group.Members.Where(m => m.Health.Mobile && !m.Health.Retired)
+                .Select(m => town.Progress(m.Id).Person)
+                .Where(p => requirement?.CharacterClass == null || p.Class == requirement.CharacterClass)
+                .OrderByDescending(p => p.SkillIncreases.GetValueOrDefault(skill)).FirstOrDefault();
+            if (actor == null) return (false, 0);
+            int natural = dice.Roll(6);
+            return (SkillPass(natural, 1 + actor.SkillIncreases.GetValueOrDefault(skill) + check.Modifier), natural);
         }
 
         bool passed = false;
@@ -263,6 +330,9 @@ internal sealed partial class DungeonDelve
 
     private void StageDecoy(string kind, string passage)
     {
+        if (kind == "soft-decoy")
+            kind = group.Members.Any(m => m.Health.Mobile && !m.Health.Retired &&
+                m.Supplies.Any(s => PlaytestEconomy.SupplyKind(s) == "sack")) ? "sack" : "stuffed-coat";
         if (!site.Edges.Any(e => e.Id == passage && e.FromRoom(room) != null) || HasDecoy(passage) ||
             group.Members.FirstOrDefault(m => m.Health.Mobile && m.Supplies.Any(s => PlaytestEconomy.SupplyKind(s) == kind)) is not { } owner)
             return;

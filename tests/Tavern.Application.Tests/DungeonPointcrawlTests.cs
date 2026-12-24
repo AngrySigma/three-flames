@@ -468,10 +468,15 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.True(darkFight.EnemyAttacks > 0);
     }
 
-    [Fact]
-    public async Task ExplorersCanRetraceToAKnownForkOrChooseHomeAtABlindEnd()
+    [Theory]
+    [InlineData(ExpeditionGoal.Explore)]
+    [InlineData(ExpeditionGoal.GetTheGold)]
+    public async Task ExplorersCanRetraceToAKnownForkOrChooseHomeAtABlindEnd(ExpeditionGoal goal)
     {
         var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        fixture["route_weights"] = JsonNode.Parse("""
+            {"cautious_silver_per_share":50,"retrace_for_gold":true,"slower_pace_penalty":2}
+            """);
         foreach (var field in new[] { "triggers", "stages", "pickups" }) fixture[field] = new JsonArray();
         fixture["rooms"]!.AsArray().Add(JsonNode.Parse("""
             {"id":"ktt-alcove","name":"Alcove","cue":{"id":"ktt-alcove-cue","text":"A blind alcove."},"wandering":"shallow"}
@@ -486,7 +491,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])) with { Briefing = new(ExpeditionGoal.Explore) });
+        await Commit(game, Send(2, new([.. Roster], ["lantern"])) with { Briefing = new(goal) });
         await PassTo(game, 4);
         var checkpoint = JsonNode.Parse(File.ReadAllText(save))!;
         bool continued = false, returned = false;
@@ -566,6 +571,9 @@ public sealed class DungeonPointcrawlTests : IDisposable
     [InlineData(56, 56, 0)]
     [InlineData(450, 450, 0)]
     [InlineData(450, 450, 0, ExpeditionCaution.Usual, ExpeditionGoal.GetTheGold)]
+    [InlineData(348, 1, 0, ExpeditionCaution.Cautious, ExpeditionGoal.GetTheGold)]
+    [InlineData(349, 1, 1, ExpeditionCaution.Cautious, ExpeditionGoal.GetTheGold)]
+    [InlineData(699, 1, 2, ExpeditionCaution.Cautious, ExpeditionGoal.GetTheGold)]
     [InlineData(604, 604, 0, ExpeditionCaution.Cautious)]
     [InlineData(604, 605, 1, ExpeditionCaution.Cautious)]
     [InlineData(900, 912, 0)]
@@ -580,6 +588,9 @@ public sealed class DungeonPointcrawlTests : IDisposable
     {
         // Two Fighters, a Cleric and a Specialist need 7,250 XP together. A quarter is 1,812.5.
         var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        fixture["route_weights"] = JsonNode.Parse("""
+            {"cautious_silver_per_share":50,"retrace_for_gold":true,"slower_pace_penalty":2}
+            """);
         fixture["pickups"] = JsonNode.Parse($$"""
             [{"id":"purse","name":"a purse","room":"ktt-dare-stair","silver":{{coins}}},
              {"id":"brooch","name":"a brooch","room":"ktt-dare-stair","kind":"valuable","silver":{{valuable}}}]
@@ -1551,6 +1562,16 @@ public sealed class DungeonPointcrawlTests : IDisposable
         var finder = Assert.Single(game.GetView().Library[1].Reports);
         Assert.Contains(finder.Log, o => o.Action == "DungeonDeathIdentified" && o.Subject == "fighter");
         Assert.Equal("expedition-journal-3", Assert.Single(finder.Returned.SelectMany(m => m.Loot)).Id);
+
+        await Commit(game, new StartExpeditionPreparation(10));
+        await Commit(game, new Dispatch(10, searchDraft, Destination, ExpeditionOrder.Explore));
+        await PassTo(game, 14);
+        game = GameSession.Load(save);
+        var revisit = Assert.Single(game.GetView().Library[2].Reports);
+        Assert.Contains(revisit.Log, o => o.Subject == "dungeon-remains-3-fighter");
+        Assert.DoesNotContain(revisit.Log, o => o.Action == "DungeonDeathIdentified" && o.Subject == "fighter");
+        Assert.DoesNotContain(game.GetDeveloperDecisions(11).SelectMany(d => d.Selection.EligibleActions),
+            option => option.Id == "identify:dungeon-remains-3-fighter");
     }
 
     [Fact]

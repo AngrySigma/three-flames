@@ -137,13 +137,15 @@ internal static class BoundaryFile
             (save.State.QuarryContact is { } contact && !Enum.IsDefined(contact.Opponents)) || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.SmallSite == null || !ValidAuthoredContent(save.State, save.ContentVersion) ||
             save.State.TownCostsKreuzer < 0 || !PlaytestEconomy.ValidPurchasedSupplies(save.State.PurchasedSupplies) ||
+            !TownServices.ValidLedger(save.State) ||
+            (!current && save.State.TownReceipts.Any(r => r.Order != null || r.SiteId == "tavern")) ||
             (save.State.Market != null && (!current || !save.State.Market.IsValid(save.State))) ||
             (save.State.PreparingExpedition && save.State.Search == RecruitmentPhase.Bargaining) ||
             (save.State.ActiveTownVisit != null && (!(current || preparationV23 || townVisitsV22) ||
                 CitySite.Find(save.State.ActiveTownVisit) is not { WatchCost: 1 } ||
                 save.State.PreparingExpedition || save.State.Search == RecruitmentPhase.Bargaining)) ||
             (save.State.RathausFixture && !current) || save.State.RathausPetitions.IsDefault ||
-            (!save.State.RathausFixture && !save.State.RathausPetitions.IsEmpty) ||
+            (!save.State.RathausFixture && !save.State.LinkedQuarries && !save.State.RathausPetitions.IsEmpty) ||
             (!pointcrawl && (save.State.HiringNames != null) != hiringNames) ||
             (pointcrawl && save.State.HiringNames is { IsValid: false }) ||
             (hiringNames && (!save.State.GeneratedRecruitmentEnabled || save.State.HiringNames is not { IsValid: true })) ||
@@ -176,6 +178,8 @@ internal static class BoundaryFile
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
         if (save.State.HolyWater == null || !save.State.HolyWater.ValidAt(save.State))
             throw new InvalidDataException("Invalid holy-water ritual.");
+        if (TownServices.Treatment(save.State).GroupBy(day => (day.PatientId, day.StartTick)).Any(days => days.Count() > 1))
+            throw new InvalidDataException("Overlapping treatment.");
         if (!Rathaus.ValidProgress(save.State)) throw new InvalidDataException("Invalid Rathaus petition progress.");
         return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal),
             ApplicantProfiles = save.State.ApplicantProfiles.WithComparers(StringComparer.Ordinal) };
@@ -475,7 +479,7 @@ internal static class BoundaryFile
                 if (hasDelved != (trip.AuthoredDelve != null)) return false;
                 if (trip.AuthoredDelve is { } record)
                 {
-                    if (!ValidQuarryDelve(site, record, priorQuarry, state.Tick)) return false;
+                    if (!ValidQuarryDelve(site, record, priorQuarry, state.Tick, trip)) return false;
                     priorQuarry = record.World;
                 }
             }
@@ -690,13 +694,23 @@ internal static class BoundaryFile
                 member.Loot.Any(i => i.Id == member.ReadiedSwordId && i.Kind == LootKind.MagicSword && i.UsedDuringRecovery));
     }
 
-    private static bool ValidQuarryDelve(AuthoredQuarry site, QuarryDelveRecord record, QuarryWorld? prior, int tick)
+    private static bool ValidQuarryDelve(AuthoredQuarry site, QuarryDelveRecord record, QuarryWorld? prior, int tick, Expedition trip)
     {
         if (record.World is not { } world || world.ClaimedPickups.IsDefault ||
             world.ClaimedPickups.Any(id => id != site.Pay.Id && id != site.Stash.Id) ||
             world.ClaimedPickups.Distinct().Count() != world.ClaimedPickups.Length ||
             (world.ClaimedPickups.Contains(site.Stash.Id) && !world.StashExposed) ||
-            (world.ClaimedPickups.Contains(site.Pay.Id) && !world.BayCleared) ||
+            // The bay may still be guarded after a successful diversion. Only
+            // the first claim needs proof. Subsequent trips inherit its custody.
+            (world.ClaimedPickups.Contains(site.Pay.Id) && !world.BayCleared &&
+                prior?.ClaimedPickups.Contains(site.Pay.Id) != true &&
+                (trip.Decisions.IsDefault || !trip.Decisions.Any(d => d is
+                    { Context: "AuthoredQuarryDogOpening", Selection.Action: "OfferFood" }) ||
+                 !trip.UsedSupplies.Any(id => id != null && PlaytestEconomy.SupplyKind(id) is
+                    "lard" or "rations" or "rations-iron-day") ||
+                 !trip.AwayGroups().SelectMany(g => g.Log).Concat(trip.Entry.Reports.SelectMany(r => r.Log))
+                    .Concat(trip.Journal?.Log ?? []).Any(o => o is { Action: "BayDogDistracted" } &&
+                        o.Subject == site.Dog.Id && o.Location == site.Bay.Id))) ||
             world.DogStamina < 0 || world.DogStamina > site.Dog.Stamina ||
             world.DogWounds < 0 || world.DogWounds > site.Dog.Wounds ||
             (!world.BayCleared && world.DogWounds == 0) || world.DogLastFightTick is <= 0 || world.DogLastFightTick > tick ||

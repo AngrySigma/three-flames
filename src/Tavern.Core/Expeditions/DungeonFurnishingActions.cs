@@ -67,14 +67,8 @@ internal sealed partial class DungeonDelve
             string loop = FurnishingAction(furnishing, furnishing.Open ? "close" : "open");
             if (!furnishingActions.Contains(loop)) yield return new(loop, 1, []);
         }
-        if (AvailableFurnishingFind(furnishing) && FurnishingCarrier(furnishing) != null)
-        {
-            var choice = new WeightedAction(FurnishingAction(furnishing, "take"), 8,
-                Briefing?.Goal == ExpeditionGoal.GetTheGold ? [new("GetTheGold", 5)] : []);
-            if (Briefing?.Variation == GoalVariation.AvoidAddedLoads)
-                choice = Discourage(choice, "AvoidAddedLoads", 5);
-            yield return choice;
-        }
+        if (AvailableFurnishingFind(furnishing) && FurnishingCarrier(furnishing) is { } carrier)
+            yield return TakeChoice(FurnishingAction(furnishing, "take"), furnishing.Find!, carrier);
     }
 
     private bool AvailableFurnishingFind(DungeonFurnishing furnishing) => furnishing.PocketExposed && furnishing.Claim == null &&

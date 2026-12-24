@@ -3,7 +3,16 @@
   "schema_version": 1,
   "id": "ktt-old-quarry",
   "name": "Old Quarry",
-  "furnishing_slots": ["ktt-cloakroom", "ktt-baths", "ktt-laundry"],
+  "route_weights": {
+    "cautious_silver_per_share": 50,
+    "retrace_for_gold": true,
+    "slower_pace_penalty": 2
+  },
+  "furnishing_slots": [
+    "ktt-cloakroom",
+    "ktt-baths",
+    "ktt-laundry"
+  ],
   "anchor": {
     "map": "sterzing-stage-a",
     "x": 835,
@@ -446,11 +455,16 @@
     "ktt-guest-chair-opened",
     "ktt-sing-verse-opened",
     "ktt-crystal-cabinet-opened",
-    "ktt-staged-bout-opened"
+    "ktt-staged-bout-opened",
+    "ktt-demo-water-tried",
+    "ktt-frame-dropped"
   ],
   "visit_flags": [
     "ktt-cover",
-    "ktt-diversion"
+    "ktt-diversion",
+    "ktt-den-inspected",
+    "ktt-fox-feeding",
+    "ktt-lock-lubricated"
   ],
   "pickups": [
     {
@@ -967,7 +981,7 @@
     },
     {
       "id": "ktt-dog-collar-open-cue",
-      "text": "We drew the pegs and eased a strip of painted wood off the wall.",
+      "text": "The painted wood facing now lay free of the wall.",
       "clears": "ktt-dog-collar-cue"
     },
     {
@@ -992,12 +1006,12 @@
     },
     {
       "id": "ktt-bench-flue-open-cue",
-      "text": "The ribbon led to a silver box black with soot.",
+      "text": "A small service recess held a pierced silver box, black with soot.",
       "clears": "ktt-bench-flue-cue"
     },
     {
       "id": "ktt-drying-frame-open-cue",
-      "text": "We wound the cord round a spindle and brought the frame within reach.",
+      "text": "The laundry and its concealed contents were brought within reach.",
       "clears": "ktt-drying-frame-cue"
     },
     {
@@ -1012,17 +1026,17 @@
     },
     {
       "id": "ktt-strongbox-open-cue",
-      "text": "The hinge pins gave way. Two linen bags sat in the strongbox.",
+      "text": "The strongbox stood open. Two linen bags sat inside.",
       "clears": "ktt-strongbox-cue"
     },
     {
       "id": "ktt-fitters-tools-open-cue",
-      "text": "A tool roll and a little box hung from the loops.",
+      "text": "The tool roll and its little box came free of the loops.",
       "clears": "ktt-fitters-tools-cue"
     },
     {
       "id": "ktt-spare-harness-open-cue",
-      "text": "We unpicked the hard leather without disturbing the porter.",
+      "text": "We freed the fittings from the leather without disturbing the porter.",
       "clears": "ktt-spare-harness-cue"
     },
     {
@@ -1032,7 +1046,7 @@
     },
     {
       "id": "ktt-guest-chair-open-cue",
-      "text": "We gathered the gifts while Gaius counted the loaves.",
+      "text": "We gathered the gifts behind Gaius’s chair.",
       "clears": "ktt-guest-chair-cue"
     },
     {
@@ -1042,7 +1056,7 @@
     },
     {
       "id": "ktt-crystal-cabinet-open-cue",
-      "text": "A catch beneath the fish released the cabinet door.",
+      "text": "The fish-carved cabinet stood open.",
       "clears": "ktt-crystal-cabinet-cue"
     },
     {
@@ -1065,7 +1079,9 @@
       "repeatable": true,
       "requires": {
         "set": [],
-        "clear": ["ktt-silt-exposed"],
+        "clear": [
+          "ktt-silt-exposed"
+        ],
         "known_cue": "ktt-bath-silt-bearing"
       }
     },
@@ -1102,9 +1118,11 @@
         "set": [],
         "clear": [
           "ktt-fox-room-cleared",
-          "ktt-den-cleared"
+          "ktt-den-cleared",
+          "ktt-fox-feeding"
         ]
-      }
+      },
+      "repeatable": true
     },
     {
       "id": "ktt-den-fox",
@@ -1418,7 +1436,35 @@
         "clear": [
           "ktt-basin-hook-opened"
         ],
-        "item": "grappling-hook"
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "grappling-hook",
+                  "bill",
+                  "silver-bill",
+                  "halberd",
+                  "silver-halberd"
+                ]
+              }
+            ]
+          },
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "pole"
+                ]
+              },
+              {
+                "any_of": [
+                  "fishing-gear"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -1447,10 +1493,9 @@
       "stage": "ktt-bench-flue-stage",
       "cue": {
         "id": "ktt-bench-flue-cue",
-        "text": "Warm air stirs a ribbon in the hollow beneath the marble bench.",
-        "kind": "treasure"
+        "text": "A loose ribbon sits by a soot-dark hollow. A patch of mismatched mortar runs under the marble bench.",
+        "kind": "other"
       },
-      "purpose": "treasure",
       "weight": 3,
       "requires": {
         "set": [],
@@ -1466,15 +1511,15 @@
       "stage": "ktt-drying-frame-stage",
       "cue": {
         "id": "ktt-drying-frame-cue",
-        "text": "A laden frame hangs just beyond the broken floor. Its cord is still taut.",
-        "kind": "treasure"
+        "text": "A drying frame hangs six feet below the broken floor. White grit outlines a figure on a shirt. A taut cord runs over a rust-dark pulley to the handwheel by the rim.",
+        "kind": "other"
       },
-      "purpose": "treasure",
       "weight": 3,
       "requires": {
         "set": [],
         "clear": [
-          "ktt-drying-frame-opened"
+          "ktt-drying-frame-opened",
+          "ktt-frame-dropped"
         ]
       }
     },
@@ -1667,6 +1712,36 @@
           "ktt-staged-bout-opened"
         ]
       }
+    },
+    {
+      "id": "ktt-ease-lock",
+      "location": "ktt-counting-room",
+      "activation": "optional",
+      "stage": "ktt-ease-lock-stage",
+      "cue": {
+        "id": "ktt-ease-lock-cue",
+        "text": "The lock plate is rough with scale."
+      },
+      "weight": 3
+    },
+    {
+      "id": "ktt-fallen-laundry",
+      "location": "ktt-laundry",
+      "activation": "optional",
+      "stage": "ktt-retrieve-laundry",
+      "cue": {
+        "id": "ktt-fallen-laundry-cue",
+        "text": "A cut cord dangles over the rim. The laundry lies on the rubble below."
+      },
+      "weight": 3,
+      "requires": {
+        "set": [
+          "ktt-frame-dropped"
+        ],
+        "clear": [
+          "ktt-drying-frame-opened"
+        ]
+      }
     }
   ],
   "stages": [
@@ -1677,17 +1752,79 @@
           "id": "search",
           "weight": 1,
           "turns": 1,
-          "check": { "kind": "search" },
+          "check": {
+            "kind": "search"
+          },
           "result": {
             "effects": [
-              { "kind": "set-flag", "id": "ktt-silt-exposed" },
-              { "kind": "expose", "id": "ktt-horses-basin-silt" },
-              { "kind": "witness", "id": "ktt-silt-open-cue" }
+              {
+                "kind": "set-flag",
+                "id": "ktt-silt-exposed"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-horses-basin-silt"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-silt-open-cue"
+              }
             ]
           },
           "failure": {
             "effects": [
-              { "kind": "report", "id": "ktt-silt-search-failed", "value": "Only lime and grit came up in our hands." }
+              {
+                "kind": "report",
+                "id": "ktt-silt-search-failed",
+                "value": "Only lime and grit came up in our hands."
+              }
+            ]
+          }
+        },
+        {
+          "id": "wash-through-sack",
+          "weight": 3,
+          "turns": 2,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-sift-bath-silt-stage-method",
+                "value": "We washed the silt from the marked patch through a sack over a pot."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-silt-exposed"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-horses-basin-silt"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-silt-open-cue"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "cooking-pots"
+                    ]
+                  },
+                  {
+                    "any_of": [
+                      "sack"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         }
@@ -1725,6 +1862,63 @@
                 "kind": "report",
                 "id": "ktt-reserve-search-failed",
                 "value": "We found nothing beneath the dog bench."
+              }
+            ]
+          }
+        },
+        {
+          "id": "lever-slab",
+          "weight": 4,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-reserve-cache-stage-method",
+                "value": "We set a stout lever under the rubbed edge and raised the slab."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-reserve-exposed"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-reserve-outer"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-reserve-open-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "strength",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-reserve-cache-stage-lever-slab-failed",
+                "value": "The slab resisted the lever; it settled back into the rebate."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "crowbar",
+                      "horsemans-pick",
+                      "pick"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -1775,6 +1969,44 @@
             ]
           },
           "purpose": "withdraw"
+        },
+        {
+          "id": "toss-bait",
+          "weight": 4,
+          "turns": 0,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-fox-bait",
+                "value": "We tossed food away from the aisle and passed while the vixen turned towards it. She still guarded the litter."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-fox-feeding"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "rations",
+                      "rations-iron-day",
+                      "lard"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
+          },
+          "purpose": "safe"
         }
       ]
     },
@@ -1808,6 +2040,45 @@
             "next": "ktt-fox-fight-stage"
           },
           "purpose": "risk"
+        },
+        {
+          "id": "inspect-den-from-cover",
+          "weight": 2,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-den-inspected"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-den-reflection",
+                "value": "In the mirror we saw VII on the brass disc and two cubs in the bedding behind the vixen."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-den-inspected"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "mirror-glass",
+                      "mirror-steel",
+                      "mirror-silver"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "purpose": "safe"
         }
       ]
     },
@@ -2167,6 +2438,46 @@
               }
             ]
           }
+        },
+        {
+          "id": "test-holy-water",
+          "weight": 1,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-demo-water-tried"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-demo-water-observation",
+                "value": "We sprinkled holy water on the moving stone. The shoe and wrist continued their work."
+              }
+            ]
+          },
+          "requires": {
+            "set": [
+              "ktt-demo-open"
+            ],
+            "clear": [
+              "ktt-demo-water-tried"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "holy-water"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
+          },
+          "purpose": "safe"
         }
       ]
     },
@@ -2271,14 +2582,14 @@
           "purpose": "safe"
         },
         {
-          "id": "decoy-sack",
+          "id": "offer-decoy",
           "weight": 3,
           "turns": 1,
           "result": {
             "effects": [
               {
                 "kind": "stage-decoy",
-                "id": "sack",
+                "id": "soft-decoy",
                 "value": "ktt-e06"
               },
               {
@@ -2290,31 +2601,18 @@
           "requires": {
             "set": [],
             "clear": [],
-            "item": "sack"
-          },
-          "purpose": "safe"
-        },
-        {
-          "id": "decoy-coat",
-          "weight": 3,
-          "turns": 1,
-          "result": {
-            "effects": [
+            "equipment": [
               {
-                "kind": "stage-decoy",
-                "id": "stuffed-coat",
-                "value": "ktt-e06"
-              },
-              {
-                "kind": "embrace",
-                "id": "ktt-embrace"
+                "all_of": [
+                  {
+                    "any_of": [
+                      "sack",
+                      "stuffed-coat"
+                    ]
+                  }
+                ]
               }
             ]
-          },
-          "requires": {
-            "set": [],
-            "clear": [],
-            "item": "stuffed-coat"
           },
           "purpose": "safe"
         }
@@ -2555,6 +2853,62 @@
             ]
           },
           "purpose": "withdraw"
+        },
+        {
+          "id": "offer-musician-service",
+          "weight": 3,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-ask-cover-method",
+                "value": "We offered to play for the household and Felix admitted us as musicians."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-cover"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-service-reply-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "leadership",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-musician-refused",
+                "value": "Felix refused our proposed service."
+              },
+              {
+                "kind": "avoid-passage",
+                "id": "ktt-e21"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "instrument"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "purpose": "safe"
         }
       ]
     },
@@ -2691,6 +3045,50 @@
             "clear": []
           },
           "emergency": true
+        },
+        {
+          "id": "seal-with-candle-wax",
+          "weight": 2,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-candle-seal",
+                "value": "We pressed softened candle wax into the leaking join."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-cup-sound"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-cup-sound-cue"
+              }
+            ],
+            "next": "ktt-divert-order"
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-cup-sound"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "candle"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
+          },
+          "purpose": "rescue",
+          "emergency": true
         }
       ]
     },
@@ -2718,6 +3116,57 @@
             "effects": [],
             "next": "ktt-fill-cup"
           },
+          "emergency": true
+        },
+        {
+          "id": "play-diversion",
+          "weight": 2,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-divert-order-method",
+                "value": "We caught Aelia’s attention with a brief musical flourish."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-diversion"
+              }
+            ],
+            "next": "ktt-fill-cup"
+          },
+          "check": {
+            "kind": "leadership",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-musical-diversion-failed",
+                "value": "Aelia ignored the flourish."
+              }
+            ],
+            "next": "ktt-fill-cup"
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "instrument"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "purpose": "rescue",
           "emergency": true
         }
       ]
@@ -2896,6 +3345,60 @@
               }
             ]
           }
+        },
+        {
+          "id": "lever-and-prop-tread",
+          "weight": 4,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-stair-riser-stage-method",
+                "value": "We levered the rocking stone up and supported its lip with a wedge."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-stair-riser-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-stair-riser-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-chalk-stakes"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-chalk-pennies"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "crowbar",
+                      "pick"
+                    ]
+                  },
+                  {
+                    "any_of": [
+                      "spike-wooden",
+                      "spike-iron",
+                      "belaying-pin"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },
@@ -2923,6 +3426,53 @@
               {
                 "kind": "expose",
                 "id": "ktt-dog-tags"
+              }
+            ]
+          }
+        },
+        {
+          "id": "prise-panel-edge",
+          "weight": 2,
+          "turns": 0,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-dog-collar-stage-method",
+                "value": "We prised the edge and drew the painted wood facing out of its rebate."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-dog-collar-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-dog-collar-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-dog-bells"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-dog-tags"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "crowbar",
+                      "pick"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -3036,6 +3586,65 @@
               }
             ]
           }
+        },
+        {
+          "id": "work-foot-catch",
+          "weight": 2,
+          "turns": 0,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-dry-niche-stage-method",
+                "value": "We worked the projecting foot along its slot and released the false bottom."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-dry-niche-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-dry-niche-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-travellers-buckles"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-chest-money"
+              }
+            ]
+          },
+          "check": {
+            "kind": "tinkering"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-dry-niche-stage-work-foot-catch-failed",
+                "value": "The foot slid a little but the false bottom stayed shut."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "specialists-tools"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "character_class": "Specialist"
+          }
         }
       ]
     },
@@ -3049,6 +3658,11 @@
           "result": {
             "effects": [
               {
+                "kind": "report",
+                "id": "ktt-net-retrieval",
+                "value": "We caught the net’s cord with a hook or a line and drew it up to the coping."
+              },
+              {
                 "kind": "set-flag",
                 "id": "ktt-basin-hook-opened"
               },
@@ -3061,7 +3675,41 @@
                 "id": "ktt-horses-basin-near"
               }
             ]
-          }
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "grappling-hook",
+                      "bill",
+                      "silver-bill",
+                      "halberd",
+                      "silver-halberd"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "pole"
+                    ]
+                  },
+                  {
+                    "any_of": [
+                      "fishing-gear"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "requires_light": true
         }
       ]
     },
@@ -3130,6 +3778,50 @@
               }
             ]
           }
+        },
+        {
+          "id": "read-service-masonry",
+          "weight": 2,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-bench-flue-stage-method",
+                "value": "We identified the small service cavity in the patched masonry and shifted its loose facing."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-bench-flue-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-bench-flue-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-scent-box"
+              }
+            ]
+          },
+          "check": {
+            "kind": "architecture"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-bench-flue-stage-read-service-masonry-failed",
+                "value": "We could not distinguish a removable face in the soot-dark masonry."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "character_class": "Specialist"
+          }
         }
       ]
     },
@@ -3142,6 +3834,10 @@
           "turns": 1,
           "result": {
             "effects": [
+              {
+                "kind": "noise-check",
+                "id": "ktt-drying-frame-wheel-noise"
+              },
               {
                 "kind": "set-flag",
                 "id": "ktt-drying-frame-opened"
@@ -3157,6 +3853,320 @@
               {
                 "kind": "expose",
                 "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-frame-dropped"
+            ]
+          }
+        },
+        {
+          "id": "quick-wind-frame",
+          "weight": 3,
+          "turns": 0,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We held the drum, slipped out the peg and wound the rack up in one motion."
+              },
+              {
+                "kind": "noise-check",
+                "id": "ktt-drying-frame-wheel-noise"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "check": {
+            "kind": "tinkering"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-quick-wind-frame-failed",
+                "value": "The peg stuck under the load; we left the rack hanging."
+              },
+              {
+                "kind": "noise-check",
+                "id": "ktt-drying-frame-wheel-noise"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-frame-dropped"
+            ],
+            "character_class": "Specialist"
+          }
+        },
+        {
+          "id": "climb-to-rack",
+          "weight": 1,
+          "turns": 2,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We climbed into the gap, freed the laundry and brought it up."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "check": {
+            "kind": "climb"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-climb-to-rack-failed",
+                "value": "We could not gain a secure hold and returned to the rim."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": []
+          }
+        },
+        {
+          "id": "lower-on-rope",
+          "weight": 4,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We made the rope fast at the rim. One of us descended and passed up the laundry."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "rope"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "catch-rack",
+          "weight": 3,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We caught the raised end of the rack and drew it towards the rim."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-frame-dropped"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "pole",
+                      "fishing-gear",
+                      "halberd",
+                      "grappling-hook"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "rig-hoist",
+          "weight": 3,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We rigged a lift from the rim and drew up the weighted frame."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-frame-dropped"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "block-and-tackle"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "grappling-hook"
+                    ]
+                  },
+                  {
+                    "any_of": [
+                      "grappling-hook"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "cut-tensioned-cord",
+          "weight": 1,
+          "turns": 0,
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-frame-dropped"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "dagger",
+                      "silver-dagger",
+                      "hunting-knife",
+                      "sword",
+                      "hatchet"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-frame-dropped"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-frame-fall",
+                "value": "The cut cord whipped through the pulley. The laundry crashed down onto the rubble."
+              },
+              {
+                "kind": "noise-check",
+                "id": "ktt-frame-drop-noise"
               }
             ]
           }
@@ -3187,6 +4197,53 @@
               {
                 "kind": "expose",
                 "id": "ktt-freight-lamps"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lever-loose-hoop",
+          "weight": 2,
+          "turns": 0,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-split-cask-stage-method",
+                "value": "With a stout lever we eased the loose hoop off the split end."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-split-cask-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-split-cask-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-freight-cups"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-freight-lamps"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "crowbar",
+                      "pick"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -3232,6 +4289,65 @@
               }
             ]
           }
+        },
+        {
+          "id": "work-handle-stop",
+          "weight": 3,
+          "turns": 0,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-ledger-drawer-stage-method",
+                "value": "We slid the wooden stop while turning the lower handle; the drawer came out."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-ledger-drawer-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-ledger-drawer-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-cutters-pay"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-carters-pay"
+              }
+            ]
+          },
+          "check": {
+            "kind": "tinkering"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-ledger-drawer-stage-work-handle-stop-failed",
+                "value": "The lower handle turned, but the wooden stop would not release."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "specialists-tools"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "character_class": "Specialist"
+          }
         }
       ]
     },
@@ -3275,6 +4391,252 @@
               }
             ]
           }
+        },
+        {
+          "id": "drive-hinge-pins",
+          "weight": 4,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-stage-method",
+                "value": "We tapped the exposed corroded pins out with an iron spike and lifted the loose hinge edge."
+              },
+              {
+                "kind": "noise-check",
+                "id": "ktt-strongbox-hammering"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-strongbox-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-strongbox-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-rings"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-fees"
+              }
+            ]
+          },
+          "check": {
+            "kind": "strength",
+            "chance": 5
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-stage-drive-hinge-pins-failed",
+                "value": "The pin mushroomed without moving; the lid still held."
+              },
+              {
+                "kind": "noise-check",
+                "id": "ktt-strongbox-hammering"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "spike-iron"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "pick-front-lock",
+          "weight": 3,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-stage-method",
+                "value": "We worked the bolt from the front using lock tools."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-strongbox-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-strongbox-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-rings"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-fees"
+              }
+            ]
+          },
+          "check": {
+            "kind": "tinkering"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-stage-pick-front-lock-failed",
+                "value": "The stiff lock held against the tools."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-lock-lubricated"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "specialists-tools"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "character_class": "Specialist"
+          }
+        },
+        {
+          "id": "split-oak-side",
+          "weight": 2,
+          "turns": 3,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-stage-method",
+                "value": "We split the oak beside the iron strap and opened the side clear of the contents."
+              },
+              {
+                "kind": "noise-check",
+                "id": "ktt-strongbox-splitting"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-strongbox-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-strongbox-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-rings"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-fees"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "hatchet",
+                      "great-axe",
+                      "horsemans-axe",
+                      "sailors-axe",
+                      "silver-hatchet",
+                      "silver-great-axe",
+                      "silver-horsemans-axe"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "pick-loosened-lock",
+          "weight": 3,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-stage-method",
+                "value": "The pins moved under the pick. The bolt slipped free."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-strongbox-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-strongbox-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-rings"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-counting-fees"
+              }
+            ]
+          },
+          "check": {
+            "kind": "tinkering",
+            "modifier": 2
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-stage-pick-front-lock-failed",
+                "value": "The pins moved, but the bolt stayed fast."
+              }
+            ]
+          },
+          "requires": {
+            "set": [
+              "ktt-lock-lubricated"
+            ],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "specialists-tools"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "character_class": "Specialist"
+          }
         }
       ]
     },
@@ -3305,6 +4667,61 @@
               }
             ]
           }
+        },
+        {
+          "id": "cut-roll-straps",
+          "weight": 2,
+          "turns": 0,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-fitters-tools-stage-method",
+                "value": "We cut the worn leather loops and lowered the tool roll."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-fitters-tools-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-fitters-tools-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-workshop-tools"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-workshop-inlays"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "dagger",
+                      "silver-dagger",
+                      "hunting-knife",
+                      "silver-hunting-knife",
+                      "bollock-dagger",
+                      "silver-bollock-dagger",
+                      "stiletto",
+                      "silver-stiletto",
+                      "poniard",
+                      "silver-poniard"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },
@@ -3332,6 +4749,61 @@
               {
                 "kind": "expose",
                 "id": "ktt-harness-discs"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cut-harness-stitches",
+          "weight": 2,
+          "turns": 0,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-spare-harness-stage-method",
+                "value": "We cut the stitching around the metal fittings and freed them."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-spare-harness-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-spare-harness-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-harness-links"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-harness-discs"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "dagger",
+                      "silver-dagger",
+                      "hunting-knife",
+                      "silver-hunting-knife",
+                      "bollock-dagger",
+                      "silver-bollock-dagger",
+                      "stiletto",
+                      "silver-stiletto",
+                      "poniard",
+                      "silver-poniard"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -3386,6 +4858,63 @@
                 "id": "ktt-hall-gifts"
               }
             ]
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-gifts-noticed",
+                "value": "Gaius turned towards the chair and we left the ribbons tied."
+              }
+            ]
+          }
+        },
+        {
+          "id": "serve-bread-and-unloop",
+          "weight": 3,
+          "turns": 2,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-guest-chair-stage-method",
+                "value": "We laid out bread beside Gaius and unlooped the parcels while he watched it."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-guest-chair-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-guest-chair-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-hall-gifts"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "rations",
+                      "rations-iron-day"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
           }
         }
       ]
@@ -3423,6 +4952,61 @@
                 "kind": "report",
                 "id": "ktt-sing-verse-failed",
                 "value": "Aelia stopped tapping. We let the song die."
+              }
+            ]
+          }
+        },
+        {
+          "id": "accompany-verse",
+          "weight": 3,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-sing-verse-stage-method",
+                "value": "We kept Aelia’s rhythm on an instrument and sang the verse."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-sing-verse-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-sing-verse-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-hall-pins"
+              }
+            ]
+          },
+          "check": {
+            "kind": "leadership",
+            "chance": 5
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-sing-verse-stage-accompany-verse-failed",
+                "value": "Aelia stopped tapping before the verse was finished."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "instrument"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -3464,6 +5048,61 @@
               }
             ]
           }
+        },
+        {
+          "id": "pick-fish-lock",
+          "weight": 3,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-crystal-cabinet-stage-method",
+                "value": "We worked at the fish-mouth keyhole with fine lock tools."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-crystal-cabinet-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-crystal-cabinet-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-hall-crystal"
+              }
+            ]
+          },
+          "check": {
+            "kind": "tinkering"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-crystal-cabinet-stage-pick-fish-lock-failed",
+                "value": "The fine tools failed to move the lock."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "specialists-tools"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "character_class": "Specialist"
+          }
         }
       ]
     },
@@ -3500,6 +5139,211 @@
                 "kind": "report",
                 "id": "ktt-staged-bout-failed",
                 "value": "Lucan spotted the feint and snatched his purse back."
+              }
+            ]
+          }
+        },
+        {
+          "id": "rehearse-and-signal-fall",
+          "weight": 2,
+          "turns": 2,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-staged-bout-stage-method",
+                "value": "We quietly agreed on the signal, then made the staged fall at the right moment."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-staged-bout-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-staged-bout-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-hall-wager"
+              }
+            ]
+          },
+          "check": {
+            "kind": "leadership",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-staged-bout-stage-rehearse-and-signal-fall-failed",
+                "value": "Lucan recognized the signal and snatched back the purse."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "whistle",
+                      "instrument"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-ease-lock-stage",
+      "options": [
+        {
+          "id": "ease-lock",
+          "weight": 1,
+          "turns": 0,
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-strongbox-opened",
+              "ktt-lock-lubricated"
+            ],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "soap",
+                      "lard",
+                      "lamp-oil"
+                    ],
+                    "consume": true
+                  },
+                  {
+                    "any_of": [
+                      "specialists-tools"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "character_class": "Specialist"
+          },
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-lock-lubricated"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-lubricant",
+                "value": "We worked a little grease into the stiff lock. The bolt still needed picking."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-retrieve-laundry",
+      "options": [
+        {
+          "id": "climb-to-rack",
+          "weight": 1,
+          "turns": 2,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We climbed into the gap, freed the laundry and brought it up."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "check": {
+            "kind": "climb"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-climb-to-rack-failed",
+                "value": "We could not gain a secure hold and returned to the rim."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": []
+          }
+        },
+        {
+          "id": "lower-on-rope",
+          "weight": 4,
+          "turns": 1,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-drying-frame-stage-method",
+                "value": "We made the rope fast at the rim. One of us descended and passed up the laundry."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "rope"
+                    ]
+                  }
+                ]
               }
             ]
           }

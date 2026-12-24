@@ -29,6 +29,7 @@ public partial class TownScreen
             RemoveChild(dialogueOverlay);
             dialogueOverlay.QueueFree();
             dialogueOverlay = null;
+            dialogueCard = null;
             townChrome.Show();
         }
         foreach (var pane in panes) Clear(pane);
@@ -36,10 +37,10 @@ public partial class TownScreen
         bool departureReview = view.Activity == TownActivity.ExpeditionPreparation && showReview;
         left.Visible = !departureReview;
         right.Visible = !RegionalMapVisible;
+        panorama.Texture = Picture(place == Place.Tavern ? "tavern" : "sterzing");
+        // Apply the panorama bounds before projecting the city pins.
         center.SizeFlagsStretchRatio = departureReview || RegionalMapVisible ? 7f : 4f;
         RefreshTownFrame(departureReview);
-
-        Surface(center, Wood.Darkened(0.28f), true);
         var menu = Flow(left);
 
         if (view.Activity == TownActivity.ExpeditionPreparation) DrawPreparation(menu);
@@ -77,10 +78,13 @@ public partial class TownScreen
 
     private void DrawCity(VBoxContainer menu)
     {
-        Map(true);
+        MapPins(center, panorama);
         Heading(menu, "Sterzing");
         foreach (var site in view.CitySites)
             ButtonFor(menu, WithWatchCost(site.Name, site), () => ChooseSite(site), selectedSite == site);
+
+        Gap(menu);
+        ButtonFor(menu, "Full town map · M", OpenTownMap);
 
         if (selectedSite is not { } choice) return;
 
@@ -89,10 +93,11 @@ public partial class TownScreen
         ButtonFor(details, WithWatchCost("Visit", choice), async () =>
             await Submit(new StartTownVisit(view.Time.Tick, choice.Id), () =>
             {
-                siteBusiness = false;
-                pendingRathausAction = null;
+                ResetVisit();
                 CloseInspection();
             }), emphasized: true);
+        ContactGrade(details, choice.Id);
+        DrawServices(details, choice, visiting: false);
         if (choice.Id == Rathaus.SiteId) DrawRathausPetitions(details, visiting: false);
         if (MarketSeller(choice) is { } seller) DrawSellerCatalogue(details, seller, visiting: false);
         else if (choice.Id == "market") DrawMarketCatalogue(details);
@@ -100,21 +105,27 @@ public partial class TownScreen
 
     private void DrawCityVisit(VBoxContainer menu, CitySite site)
     {
-        Full(center, SceneBackdrop(site.Id));
         DrawTownContactPortrait(site.Id);
         Plaque(center, site.Name);
         Heading(menu, site.Name, WithWatchCost("Visit in progress", site));
+        ContactGrade(menu, site.Id);
+        ButtonFor(menu, "Talk", () => OpenDialogue(ContactDialogue(site.Id)), conversationHeld);
         if (site.Id == Rathaus.SiteId)
         {
             DrawRathausVisit(menu, site);
             return;
         }
-        if (site.Id == "smithy")
-            ButtonFor(menu, "Talk", () => OpenDialogue(SmithyPreview));
-
         var seller = MarketSeller(site);
+        bool hasServices = view.Services?.Offers.Any(q => q.Offer.SiteId == site.Id) == true;
+        if (hasServices && (seller != null || site.Id == "market"))
+            ButtonFor(menu, site.Id == "market" ? "Better ale" : "Tavern improvements", () => Change(() =>
+            {
+                siteBusiness = false;
+                marketOrdersOpen = false;
+                selectedMarketItem = null;
+            }), !siteBusiness);
         string? service = SiteArtwork.GetValueOrDefault(site.Id)?.Service ?? (seller == null ? null : "Browse offers");
-        if (service != null)
+        if (service != null && (seller != null || site.Id == "market"))
             ButtonFor(menu, service, () => Change(() =>
             {
                 siteBusiness = true;
@@ -129,8 +140,12 @@ public partial class TownScreen
             }), marketOrdersOpen);
         Gap(menu);
         ButtonFor(menu, "Finish visit", async () =>
-            await Submit(new FinishTownVisit(view.Time.Tick), () => Navigate(Place.City)), emphasized: true);
-        if (!siteBusiness) return;
+            await Submit(new FinishTownVisit(view.Time.Tick) { Conversation = conversationHeld }, () => Navigate(Place.City)), emphasized: true);
+        if (!siteBusiness)
+        {
+            if (hasServices) DrawServices(Flow(right), site, visiting: true);
+            return;
+        }
 
         var details = Flow(right);
         Heading(details, site.Name);
@@ -140,7 +155,6 @@ public partial class TownScreen
             else DrawSellerCatalogue(details, seller, visiting: true);
         }
         else if (site.Id == "market") DrawMarketCatalogue(details);
-        else if (service != null) Note(details, "Orders and bookings are unavailable.");
     }
 
     private void DrawMarketCatalogue(Control details)
@@ -183,7 +197,7 @@ public partial class TownScreen
         }
         Gap(menu);
         ButtonFor(menu, "Finish visit", async () =>
-            await Submit(new FinishTownVisit(view.Time.Tick) { RathausAction = pendingRathausAction },
+            await Submit(new FinishTownVisit(view.Time.Tick) { RathausAction = pendingRathausAction, Conversation = conversationHeld },
                 () => Navigate(Place.City, inspectSite: site)), emphasized: true);
 
         DrawRathausPetitions(Flow(right), visiting: true);
@@ -237,8 +251,8 @@ public partial class TownScreen
     private void DrawMemorial(VBoxContainer menu)
     {
         Heading(menu, "Graveyard");
+        ButtonFor(menu, "Talk to the gravedigger", () => OpenDialogue(ContactDialogue("graveyard")));
         ButtonFor(menu, "Back to Sterzing", () => Navigate(Place.City));
-        Map(false);
         Plaque(center, "Parish graveyard");
         var memorial = Flow(right);
         Heading(memorial, "Memorial");
@@ -260,11 +274,6 @@ public partial class TownScreen
         else DrawCharacter(selected.Person, departure: departure, memorial: selected);
     }
 
-    private void TavernArt()
-    {
-        Full(center, SceneBackdrop("tavern"));
-    }
-
     private void DrawTavern(VBoxContainer menu)
     {
         if (RegionalMapVisible)
@@ -272,7 +281,6 @@ public partial class TownScreen
             DrawRegionalMap(menu);
             return;
         }
-        TavernArt();
         Heading(menu, "The Tavern");
 
         if (view.Activity == TownActivity.Recruitment)
@@ -292,6 +300,8 @@ public partial class TownScreen
         if (!view.StandingApplicants.IsEmpty)
             ButtonFor(menu, "Hire retainers", () => ChooseRoom(Room.Retainers), room == Room.Retainers);
         ButtonFor(menu, "Prepare expedition · 1 watch", async () => await OpenDraft(), emphasized: true);
+        if (view.Services != null)
+            ButtonFor(menu, "Run the inn · 1 watch", async () => await Submit(new RunInn(view.Time.Tick)));
         ButtonFor(menu, "Pass watch", async () => await Submit(new Pass(view.Time.Tick)));
         Gap(menu);
         ButtonFor(menu, "Back to Sterzing", () => Navigate(Place.City));
@@ -299,10 +309,19 @@ public partial class TownScreen
         switch (room)
         {
             case Room.Hall:
+                var hall = Flow(right);
+                Heading(hall, "Great hall");
+                if (view.Services is { } inn)
+                {
+                    Note(hall, $"{inn.Beds} beds · {inn.WatchesWorkedToday} watches worked today");
+                    Note(hall, $"Each watch worked pays {TownServices.WorkSilver} Sechser at dawn.");
+                    foreach (var order in inn.Offers.Where(q => q.OrderedTick != null && q.Offer.DailyIncome > 0))
+                        Note(hall, order.CompletionTick > view.Time.Tick
+                            ? $"{order.Offer.Name} · Due {Date(order.CompletionTick.Value)}"
+                            : $"{order.Offer.Name} · +{order.Offer.DailyIncome - order.Offer.DailyCost} Sechser per day");
+                }
                 if (session.Validate(new GatherRumours(view.Time.Tick)) == null)
                 {
-                    var hall = Flow(right);
-                    Heading(hall, "Great hall");
                     ButtonFor(hall, "Gather rumours · 1 watch", async () => await Submit(new GatherRumours(view.Time.Tick)));
                     if (view.Rumours.LastOrDefault() is { } rumour) Note(hall, rumour.Text);
                 }

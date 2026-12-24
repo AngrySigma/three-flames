@@ -1,6 +1,6 @@
 # The Three Flames
 
-A desktop tavern-management game set in Sterzing in 1540. The headless session covers town recruitment, party preparation and a first expedition to the old quarry.
+A desktop tavern-management game set in Sterzing in 1540. Recruit adventurers, manage the inn and send parties to explore two linked quarries. See [the playtest guide](EXPERIMENT.md) for the town services, exploration rules and automated campaign player.
 
 ## Open the projects
 

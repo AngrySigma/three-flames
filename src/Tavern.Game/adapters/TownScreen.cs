@@ -52,6 +52,8 @@ public partial class TownScreen : Control
 
     public override async void _Ready()
     {
+        GetWindow().SizeChanged += ResizeViewport;
+        ResizeViewport();
         BuildShell();
         string[] args = OS.GetCmdlineUserArgs();
         reviewCast = args.Contains("--layout-fixture");
@@ -108,6 +110,18 @@ public partial class TownScreen : Control
         }
     }
 
+    private void ResizeViewport()
+    {
+        var window = GetWindow();
+        var pixels = window.Size;
+        if (pixels.X <= 0 || pixels.Y <= 0) return;
+        float scale = Mathf.Min(1f, Mathf.Min(pixels.X / 1600f, pixels.Y / 900f));
+        var logical = new Vector2I(Mathf.RoundToInt(pixels.X / scale), Mathf.RoundToInt(pixels.Y / scale));
+        if (window.ContentScaleSize != logical) window.ContentScaleSize = logical;
+    }
+
+    public override void _ExitTree() => GetWindow().SizeChanged -= ResizeViewport;
+
     private static string? LaunchOption(string[] args, string name)
     {
         int position = Array.IndexOf(args, name);
@@ -130,6 +144,9 @@ public partial class TownScreen : Control
             view = result.View;
             status = result.Error ?? result.Outcome switch
             {
+                TownOutcome.InnWorked => $"Inn work · {TownServices.WorkSilver} Sechser at dawn.",
+                TownOutcome.VisitFinished when command is FinishTownVisit { Service: { } order } =>
+                    $"{view.Services!.Offers.Single(q => q.Offer.Service == order.Service).Offer.Name} · Confirmed.",
                 TownOutcome.Hired => "Offer accepted.",
                 TownOutcome.Refused => "Offer refused.",
                 TownOutcome.RetainerAssigned => "Retainer assigned.",
@@ -165,9 +182,7 @@ public partial class TownScreen : Control
         place = next;
         room = nextRoom;
         selectedSite = inspectSite;
-        siteBusiness = false;
-        ResetMarket();
-        pendingRathausAction = null;
+        ResetVisit();
         CloseInspection();
         RenderTown();
     }
@@ -311,6 +326,23 @@ public partial class TownScreen : Control
 
     public override void _UnhandledKeyInput(InputEvent @event)
     {
+        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F11 })
+        {
+            var window = GetWindow();
+            window.Mode = window.Mode is Window.ModeEnum.Fullscreen or Window.ModeEnum.ExclusiveFullscreen
+                ? Window.ModeEnum.Windowed : Window.ModeEnum.Fullscreen;
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (@event is InputEventKey { Pressed: true, Echo: false } key && !busy && view != null &&
+            InTown && place == Place.City && dialogue == null && view.ActiveTownVisit == null &&
+            (key.Keycode == Key.M || key.Keycode == Key.Escape && townMapOverlay != null))
+        {
+            if (townMapOverlay == null) OpenTownMap();
+            else CloseTownMap();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (@event is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } || busy || view == null) return;
         if (dialogue != null) Change(() => dialogue = null);
         else if (showReview) Change(() => showReview = false);

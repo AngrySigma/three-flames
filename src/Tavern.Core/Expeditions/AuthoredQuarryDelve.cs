@@ -28,6 +28,7 @@ internal sealed class AuthoredQuarryDelve
     private bool sawMouse;
     private bool warned;
     private bool fleeingDog;
+    private bool dogDistracted;
 
     private AuthoredQuarryDelve(AuthoredQuarry site, TravelGroup group, TownState town, int tick,
         TryRecoverItem tryRecover, Expedition trip, Dice dice)
@@ -82,7 +83,7 @@ internal sealed class AuthoredQuarryDelve
             else
                 FightDog();
             if (Pace == 0) return Stranded();
-            if (world.BayCleared && light > 0) InspectPay();
+            if ((world.BayCleared || dogDistracted) && light > 0) InspectPay();
             if (!Move(site.Fork.Id, fleeingDog)) return group;
             if (fleeingDog) Observe("DogPursuitEnded", subject: site.Dog.Id);
             if (!fleeingDog && light > ReturnTurnsFromRecess() + 2 &&
@@ -126,7 +127,10 @@ internal sealed class AuthoredQuarryDelve
         }
 
         bool uncollectedLead = knowledge.ReportedExposedStash && !knowledge.ReportedCoinPickups.Contains(site.Stash.Id);
-        var bay = new WeightedAction("Bay", 2, [new("HaulersLead", 12)]);
+        // A witnessed recovery retires the hauler's lead. Private pickup state is not a rumour.
+        // Keep the isolated four-room replay fixture on its original itinerary.
+        bool payReported = town.LinkedQuarries && knowledge.ReportedCoinPickups.Contains(site.Pay.Id);
+        var bay = new WeightedAction("Bay", 2, payReported ? [] : [new("HaulersLead", 12)]);
         if (uncollectedLead && trip.SearchTarget == null && Briefing == null) return "Recess";
         var recess = new WeightedAction("Recess", 2, []);
         var home = new WeightedAction("Home", 1, []);
@@ -135,9 +139,11 @@ internal sealed class AuthoredQuarryDelve
         if (light == 0) home = home with { Contributions = home.Contributions.Add(new("Darkness", 8)) };
         if (Briefing is { } briefing)
         {
+            if (payReported && !knowledge.ReportedCoinPickups.Contains(site.Stash.Id))
+                recess = AddWeight(recess, "ExploreOtherBranch", 6);
             if (uncollectedLead) recess = AddWeight(recess, "KnownStash", 12);
             if (briefing.Goal == ExpeditionGoal.Explore && light > 0) recess = AddWeight(recess, "Explore", 2);
-            if (briefing.Goal == ExpeditionGoal.GetTheGold && !world.ClaimedPickups.Contains(site.Pay.Id))
+            if (briefing.Goal == ExpeditionGoal.GetTheGold && !knowledge.ReportedCoinPickups.Contains(site.Pay.Id))
                 bay = AddWeight(bay, "GetTheGold", 5);
             if (briefing.Goal == ExpeditionGoal.RecoverKnownTarget)
                 recess = AddWeight(recess, "RecoverKnownTarget", briefing.Variation == GoalVariation.FocusOnTarget ? 18 : 10);
@@ -394,6 +400,28 @@ internal sealed class AuthoredQuarryDelve
         EndTurn();
     }
 
+    private bool DistractDog()
+    {
+        // One opening, regardless of the number of edible items in the pack.
+        var bait = group.Members.Where(m => m.Health.Mobile).SelectMany(m => m.Supplies)
+            .FirstOrDefault(id => PlaytestEconomy.SupplyKind(id) is "lard" or "rations" or "rations-iron-day");
+        if (bait == null) return false;
+        int weight = Briefing?.Caution switch
+        {
+            ExpeditionCaution.Cautious => 8,
+            ExpeditionCaution.Bold => 2,
+            _ => 5
+        };
+        if (Decide("AuthoredQuarryDogOpening", [new("OfferFood", weight, []), new("StandGround", 3, [])]) != "OfferFood")
+            return false;
+
+        group = ExpeditionTravel.UseSupply(group, bait, tick, location, "OfferedBayDogFood");
+        trip = trip with { UsedSupplies = trip.UsedSupplies.Add(bait) };
+        bool follows = dice.Roll(6) <= 4;
+        Observe(follows ? "BayDogDistracted" : "BayDogRefused", subject: site.Dog.Id);
+        return follows;
+    }
+
     private void FightDog()
     {
         int stamina = world.DogLastFightTick < tick ? site.Dog.Stamina : world.DogStamina;
@@ -403,6 +431,13 @@ internal sealed class AuthoredQuarryDelve
         bool surprise = light == 0 || (!warned && dice.Roll(6) == 1);
         Observe(surprise ? "DogSurprisedParty" : "MetBayDog", subject: site.Dog.Id,
             value: warned && light > 0 ? site.Dog.WarnedDistance : null);
+        if (!surprise && DistractDog())
+        {
+            // Tossing food takes a round. Retrieving the pay still takes a turn.
+            // Neither victory nor clearance persists to a later expedition.
+            dogDistracted = true;
+            return;
+        }
         for (int round = 1; Pace > 0; round++)
         {
             int before = wounds;

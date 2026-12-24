@@ -164,6 +164,8 @@ internal sealed partial class DungeonDelve
             }
             else if (goal != null && edge != null && edge == planned.First)
                 forecasts.Add(Forecast(choice.Id, Math.Max(1, planned.Turns), goal, null));
+            else if (choice.Id.StartsWith("action:", StringComparison.Ordinal))
+                forecasts.Add(Forecast(choice.Id, StageForecastTurns(choice.Id[7..]), room, null));
             else if (edge?.FromRoom(room) is not { } next)
                 forecasts.Add(Forecast(choice.Id, 1, room, null));
             else if (mapped.Contains(edge.Id) || traversed.Contains(edge.Id))
@@ -288,7 +290,11 @@ internal sealed partial class DungeonDelve
         approaching = edge;
         foreach (var trigger in site.Triggers.Where(t => t.Location == edge.Id && t.Activation == "approach" && CanTrigger(t)))
         {
-            Trigger(trigger);
+            if (!Trigger(trigger))
+            {
+                approaching = null;
+                return;
+            }
             if (Pace == 0 || !wasReturning && goingHome) break;
         }
         approaching = null;
