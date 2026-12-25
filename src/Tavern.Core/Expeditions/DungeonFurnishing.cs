@@ -17,6 +17,15 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
     public bool ReceiptExposed { get; init; }
     public int? Claim { get; init; }
     public string? Claimant { get; init; }
+    // Absent for unclaimed finds, old claims and thefts with the wrist bound.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? StatueWounds { get; init; }
+
+    private const int StatueMaxWounds = 6;
+    internal bool GuardsFind => Statue && (!Occupied || Open) && Claim == null;
+    internal DungeonOpponent StatueOpponent() => new(Id, "the statue of the " + Jobs[A - 1],
+        HitDice: 1, Stamina: 0, Wounds: StatueMaxWounds, Defence: 0, Armour: 1, DamageDie: 6, Morale: 12)
+        { Persistent = true };
 
     [JsonIgnore] public string Id => SlotId(Room);
     [JsonIgnore] public bool Picture => CategoryRoll is >= 1 and <= 3;
@@ -83,7 +92,8 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
         }
         else if (new[] { A, B, RawC, RawD, E, F }.Any(r => r is < 1 or > 6) || Special != 0 || SpecialRoll != 0 ||
             C != ResolveC(Room, Statue, B, RawC) || D != ResolveD(B, RawD)) return false;
-        if (!MovingLoop && Open != (Statue && B == 6) || Rang && Special != 1 || Special == 1 && Open && !Rang ||
+        if (StatueWounds is { } wounds && (!Statue || Claim == null || wounds is < 0 or > StatueMaxWounds) ||
+            !MovingLoop && Open != (Statue && B == 6) || Rang && Special != 1 || Special == 1 && Open && !Rang ||
             PocketExposed && !HasPocket || ReceiptExposed && Special != 5 || (Claim == null) != (Claimant == null) ||
             Claim is { } claim && (claim <= 0 || claim > departureTick || Find == null || !PocketExposed || string.IsNullOrWhiteSpace(Claimant))) return false;
         return true;
@@ -109,6 +119,8 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
 
     internal string ArrivalText(bool first)
     {
+        if (StatueWounds == 0) return "The statue of the " + Jobs[A - 1] + " lies broken in its recess.";
+        if (StatueWounds > 0) return "The statue of the " + Jobs[A - 1] + " still stands over the empty pocket.";
         if (Special != 0)
             return Special switch
             {
@@ -125,7 +137,8 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
             };
 
         string activity = Picture ? PictureActivity[C - 1] : Occupied ?
-            (Open ? "It repeats the short work movement within the recess." : "The occupied figure's distal hand is held still by a closed loop.") : StatueActivity[C - 1];
+            (Open ? "It repeats the short work movement within the recess." : "The occupied figure's distal hand is held still by a closed loop.") :
+            (F >= 4 ? "The figure " : "The empty practice figure ") + StatueActivity[C - 1];
         string material = (Picture ? PictureMaterial : StatueMaterial)[B - 1];
         if (Statue && B == 6) material += Open ? " The fitted silver loop stands open on the cradle." : " The fitted silver loop crosses the working wrist.";
         if (Occupied) activity += " A hand-width polished sweep line and the side release catch are clear. The stroke reaches only the workpiece on the base.";
@@ -198,6 +211,6 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
         "The figure sets the workpiece square.", "The task is interrupted by a glance toward an unseen doorway.",
         "Two flat outlines show the reach and intended stop.", "Flat guide marks show the hand's path."];
     private static readonly string[] StatueActivity = [
-        "The empty practice figure is posed at the end of the task.", "The empty practice figure is poised above its mark.",
-        "The empty practice figure is posed at the start of its stroke.", "The empty practice figure holds tool and wrist still halfway through the stroke."];
+        "is posed at the end of the task.", "is poised above its mark.",
+        "is posed at the start of its stroke.", "holds tool and wrist still halfway through the stroke."];
 }

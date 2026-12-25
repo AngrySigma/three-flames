@@ -50,13 +50,21 @@ internal sealed partial class DungeonDelve
     {
         var item = furnishing.Find!;
         ObserveOnce("DungeonPickupSeen", item.Id, "We found " + item.Name + ".", value: item.Silver);
+        if (furnishing.GuardsFind)
+            ObserveOnce("DungeonReport", furnishing.Id + "-guard",
+                "The statue's fingers curled as we reached for the silver. We'd have to fight it or leave the silver where it lay.");
+        else if (furnishing.Statue)
+            ObserveOnce("DungeonReport", furnishing.Id + "-bound", "The silver loop pinned the statue's wrist. We could take the silver safely.");
     }
 
     private static string FurnishingAction(DungeonFurnishing furnishing, string action) => "furnishing:" + furnishing.Id + ":" + action;
+    private static string FurnishingTakeAction(DungeonFurnishing furnishing) =>
+        FurnishingAction(furnishing, furnishing.GuardsFind ? "steal-and-fight" : "take");
 
     private IEnumerable<WeightedAction> FurnishingChoices()
     {
-        if (light == 0 || LocalFurnishing is not { } furnishing || !group.Members.Any(m => m.Health.Mobile)) yield break;
+        if (light == 0 || LocalFurnishing is not { } furnishing || furnishing.StatueWounds == 0 ||
+            !group.Members.Any(m => m.Health.Mobile)) yield break;
         string examine = FurnishingAction(furnishing, "examine"), search = FurnishingAction(furnishing, "search");
         if (furnishing.Special != 1 && !(furnishing.Special == 3 && furnishing.PocketExposed) && !furnishing.ReceiptExposed &&
             !furnishingActions.Contains(examine)) yield return new(examine, 2, []);
@@ -67,9 +75,18 @@ internal sealed partial class DungeonDelve
             string loop = FurnishingAction(furnishing, furnishing.Open ? "close" : "open");
             if (!furnishingActions.Contains(loop)) yield return new(loop, 1, []);
         }
-        if (AvailableFurnishingFind(furnishing) && FurnishingCarrier(furnishing) is { } carrier)
-            yield return TakeChoice(FurnishingAction(furnishing, "take"), furnishing.Find!, carrier);
+        if (!ConsideringFurnishingFind(furnishing) || FurnishingCarrier(furnishing) is not { } carrier) yield break;
+        var take = TakeChoice(FurnishingTakeAction(furnishing), furnishing.Find!, carrier);
+        if (!furnishing.GuardsFind) yield return take;
+        else
+        {
+            yield return Discourage(take, "StatueFight", 4);
+            yield return new(FurnishingAction(furnishing, "leave"), 4, Preference("safe"));
+        }
     }
+
+    private bool ConsideringFurnishingFind(DungeonFurnishing furnishing) =>
+        AvailableFurnishingFind(furnishing) && !furnishingActions.Contains(FurnishingAction(furnishing, "leave"));
 
     private bool AvailableFurnishingFind(DungeonFurnishing furnishing) => furnishing.PocketExposed && furnishing.Claim == null &&
         furnishing.Find is { } find && tryRecover(find.Id, claim: false);
@@ -81,6 +98,13 @@ internal sealed partial class DungeonDelve
     {
         if (LocalFurnishing is not { } furnishing) return;
         string action = choice[(choice.LastIndexOf(':') + 1)..];
+        if (action == "leave")
+        {
+            furnishingActions.Add(choice);
+            Observe("DungeonReport", furnishing.Id + "-left", "We left the silver under the statue's hand.");
+            return;
+        }
+        if (action == "steal-and-fight") action = "take";
         string at = room;
         bool returning = goingHome;
         BeforeTurn();
@@ -152,8 +176,15 @@ internal sealed partial class DungeonDelve
             furnishing.Find is not { } find || !tryRecover(find.Id)) return;
         group = group with { Members = group.Members.Replace(bearer, bearer with
             { Loot = bearer.Loot.Add(new(find.Id, LootKind.Valuable, find.Silver)) }) };
-        UpdateFurnishing(furnishing with { Claim = trip.Entry.DepartureTick, Claimant = bearer.Id });
+        var claimed = furnishing with { Claim = trip.Entry.DepartureTick, Claimant = bearer.Id };
+        UpdateFurnishing(claimed);
         Observe("DungeonPickupTaken", find.Id, "{actor} took " + find.Name + ".", bearer.Id, value: find.Silver);
+        if (!furnishing.GuardsFind) return;
+
+        Observe("DungeonReport", furnishing.Id + "-attack", "The statue attacked as soon as the silver left its pocket.");
+        Fight(furnishing.StatueOpponent(), furnishing.Id);
+        // Generated opponents belong to their slots, outside the authored opponent list.
+        UpdateFurnishing(claimed with { StatueWounds = opponents[furnishing.Id].Remaining });
     }
 
     private void UpdateFurnishing(DungeonFurnishing furnishing) =>

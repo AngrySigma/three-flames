@@ -157,6 +157,42 @@ public sealed class LinkedCampaignTests : IDisposable
     }
 
     [Fact]
+    public async Task Seed41CloakroomTheftImmediatelyStartsOneStatueFight()
+    {
+        var game = await Recruit(41);
+        foreach (string destination in new[] { Small, Large, Large })
+        {
+            var view = game.GetView();
+            int tick = view.Time.Tick;
+            var party = new PartyDraft([.. view.Roster.Where(h => h.Status == Whereabouts.InTown &&
+                h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]);
+            Assert.True((await game.CommitAsync(new StartExpeditionPreparation(tick))).Committed);
+            Assert.True((await game.CommitAsync(new Dispatch(tick, party, destination, ExpeditionOrder.Explore)
+                { Briefing = new(ExpeditionGoal.Explore) })).Committed);
+            for (int i = 1; i <= 3; i++)
+                Assert.True((await game.CommitAsync(new Pass(tick + i))).Committed);
+            game = GameSession.Load(Save);
+        }
+
+        var delve = game.GetDeveloperDungeonDelve(10)!;
+        var statue = Assert.Single(delve.World.Furnishings, f => f.Room == "ktt-cloakroom");
+        Assert.True(statue.Statue);
+        Assert.Equal(10, statue.Claim);
+        var fight = Assert.Single(delve.Fights, f => f.Id == statue.Id);
+        Assert.False(fight.Wandering);
+        var log = game.GetView().Library[2].Reports.SelectMany(r => r.Log).ToList();
+        int taken = log.FindIndex(o => o.Action == "DungeonPickupTaken" && o.Subject == statue.Find!.Id);
+        int warning = log.FindIndex(o => o.Subject == statue.Id + "-guard");
+        Assert.True(warning >= 0 && warning < taken);
+        Assert.Equal((statue.Claimant, 14), (log[taken].Actor, log[taken].Value));
+        Assert.Equal(statue.Id + "-attack", log[taken + 1].Subject);
+        var journal = JournalProse.Render(game.GetView(), new(10, 0))!;
+        var lines = journal.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines).ToList();
+        int clasp = lines.FindIndex(l => l.Contains("took a silver crescent clasp"));
+        Assert.True(clasp >= 0 && clasp < lines.FindIndex(l => l.Contains("The statue attacked")));
+    }
+
+    [Fact]
     public async Task BathScoreboardLeadsToOneSearchableDepositInAnExistingRoom()
     {
         var game = await Recruit(318);

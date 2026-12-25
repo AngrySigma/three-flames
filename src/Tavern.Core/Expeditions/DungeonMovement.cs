@@ -166,6 +166,8 @@ internal sealed partial class DungeonDelve
                 forecasts.Add(Forecast(choice.Id, Math.Max(1, planned.Turns), goal, null));
             else if (choice.Id.StartsWith("action:", StringComparison.Ordinal))
                 forecasts.Add(Forecast(choice.Id, StageForecastTurns(choice.Id[7..]), room, null));
+            else if (choice.Id.EndsWith(":leave", StringComparison.Ordinal))
+                forecasts.Add(Forecast(choice.Id, 0, room, null));
             else if (edge?.FromRoom(room) is not { } next)
                 forecasts.Add(Forecast(choice.Id, 1, room, null));
             else if (mapped.Contains(edge.Id) || traversed.Contains(edge.Id))
