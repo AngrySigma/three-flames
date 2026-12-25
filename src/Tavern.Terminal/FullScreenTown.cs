@@ -875,7 +875,7 @@ internal sealed class FullScreenTown(GameSession game)
     }
 
     private static string MemberName(TavernView view, string id) =>
-        view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ??
+        view.HireName(id) ??
         view.Applicants.Concat(view.StandingApplicants).FirstOrDefault(a => a.Person.Id == id)?.Person.Name ?? id;
 
     private static bool ControlsFit((int Width, int Height) size) =>

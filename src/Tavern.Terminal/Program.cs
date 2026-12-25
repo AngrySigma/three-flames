@@ -671,7 +671,7 @@ internal static class Program
     }
 
     internal static string MemberLabel(TavernView view, string id) =>
-        view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ?? id;
+        view.HireName(id) ?? id;
 
     internal static string SearchTargetLabel(TavernView view, int departureTick)
     {

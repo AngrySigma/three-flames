@@ -78,6 +78,13 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     ImmutableArray<HireView> Roster, ImmutableArray<Item> Stock, RecruitmentPhase Recruitment,
     ImmutableArray<LibraryEntry> Library, ImmutableArray<string> KnownLocations)
 {
+    // A name in a published account outlives the contract. Keep past hires out of Roster.
+    internal ImmutableDictionary<string, string> FormerHireNames { get; init; } = ImmutableDictionary<string, string>.Empty;
+
+    public string? HireName(string? id) => id == null ? null :
+        Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ??
+        (FormerHireNames.TryGetValue(id, out var name) ? name : null);
+
     public ImmutableArray<SupplyQuantity> StockQuantities => PlaytestEconomy.CountSupplies(Stock.Select(item => item.Id));
     public ImmutableArray<RecoveredLoot> LibraryBooks { get; init; } = [];
     public long ResearchLibrarySilver { get; init; }
@@ -297,6 +304,8 @@ public sealed class GameSession
         var view = new TavernView(new TownClock(current.Tick), applicants.ToImmutableArray(), roster,
             stock, current.Search, library, known)
         {
+            FormerHireNames = current.Negotiations.Where(n => n.Value.EndedTick != null)
+                .ToImmutableDictionary(n => n.Key, n => current.Applicant(n.Key)!.Name),
             GameOverReason = current.Bankruptcy,
             RecruitmentFeeSilver = Hiring.CallFee(current),
             ContractsDue = current.Bankruptcy != null ? [] : [.. roster.Where(h => KeeperDecisions.Due(current, h.Person.Id))

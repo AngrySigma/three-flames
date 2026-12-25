@@ -387,8 +387,11 @@ public partial class TownScreen : Control
         string.Concat(value.Replace('-', ' ').Select((character, index) =>
             char.IsUpper(character) && index > 0 && char.IsLower(value[index - 1]) ? $" {character}" : character.ToString()));
 
-    private string NameOf(string id) =>
-        view.Roster.FirstOrDefault(hire => hire.Person.Id == id) is { } hire ? DisplayName(hire.Person) : Words(id);
+    private string? KnownName(string? id) =>
+        reviewCast && view.Roster.FirstOrDefault(hire => hire.Person.Id == id) is { } hire
+            ? DisplayName(hire.Person) : view.HireName(id);
+
+    private string NameOf(string id) => KnownName(id) ?? Words(id);
 
     private string DisplayName(Adventurer person) =>
         FixturePersona(person)?.Name ?? person.Name;
