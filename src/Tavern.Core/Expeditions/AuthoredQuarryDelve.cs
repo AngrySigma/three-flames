@@ -19,6 +19,7 @@ internal sealed class AuthoredQuarryDelve
     private TravelGroup group;
     private Expedition trip;
     private Dice dice;
+    private Dice contactDice;
     private QuarryWorld world;
     private string location;
     private string? lightSource;
@@ -40,6 +41,7 @@ internal sealed class AuthoredQuarryDelve
         this.tryRecover = tryRecover;
         this.trip = trip;
         this.dice = dice;
+        contactDice = DungeonContact.Stream(dice);
         var prior = town.Expeditions.LastOrDefault(e => e.Entry.Destination == site.Id && e.AuthoredDelve != null);
         world = prior?.AuthoredDelve?.World ?? QuarryWorld.Initial(site);
         bayClearedAtStart = world.BayCleared;
@@ -80,7 +82,7 @@ internal sealed class AuthoredQuarryDelve
         {
             if (world.BayCleared)
                 Observe("FoundBayClear", subject: site.Dog.Id);
-            else
+            else if (DungeonContact.Creature.Meets(light > 0, ref contactDice))
                 FightDog();
             if (Pace == 0) return Stranded();
             if ((world.BayCleared || dogDistracted) && light > 0) InspectPay();
@@ -126,7 +128,7 @@ internal sealed class AuthoredQuarryDelve
             group = EncounterEquipment.Reconsider(group, town, knownBows: false, tick, location, ref trip, ref dice);
         }
 
-        bool uncollectedLead = knowledge.ReportedExposedStash && !knowledge.ReportedCoinPickups.Contains(site.Stash.Id);
+        bool uncollectedLead = knowledge.ReportedExposedStash && !knowledge.ReportedStashDepleted;
         // A witnessed recovery retires the hauler's lead. Private pickup state is not a rumour.
         // Keep the isolated four-room replay fixture on its original itinerary.
         bool payReported = town.LinkedQuarries && knowledge.ReportedCoinPickups.Contains(site.Pay.Id);
@@ -139,7 +141,7 @@ internal sealed class AuthoredQuarryDelve
         if (light == 0) home = home with { Contributions = home.Contributions.Add(new("Darkness", 8)) };
         if (Briefing is { } briefing)
         {
-            if (payReported && !knowledge.ReportedCoinPickups.Contains(site.Stash.Id))
+            if (payReported && !knowledge.ReportedStashDepleted)
                 recess = AddWeight(recess, "ExploreOtherBranch", 6);
             if (uncollectedLead) recess = AddWeight(recess, "KnownStash", 12);
             if (briefing.Goal == ExpeditionGoal.Explore && light > 0) recess = AddWeight(recess, "Explore", 2);
@@ -235,6 +237,7 @@ internal sealed class AuthoredQuarryDelve
         }
         if (dice.Roll(site.Wandering.Faces) != site.Wandering.Trigger || sawMouse ||
             !group.Members.Any(m => m.Health.Mobile)) return;
+        if (!DungeonContact.Creature.Meets(light > 0, ref contactDice)) return;
         sawMouse = true;
         Observe(light > 0 ? "SawQuarryMouse" : "HeardQuarryMouse", subject: site.Wandering.Id);
     }
@@ -246,6 +249,8 @@ internal sealed class AuthoredQuarryDelve
         var result = table.Results.Single(row => row.Id == selected);
         if (result.Outcome == "silence" || resolvedWandering.Contains(result.Id) ||
             !WanderingEligible(result, passage, finalMouth, chased)) return;
+        var contact = result.Outcome == "grit" ? DungeonContact.Regular : DungeonContact.Creature;
+        if (!contact.Meets(light > 0, ref contactDice)) return;
         resolvedWandering.Add(result.Id);
 
         var response = ChooseWanderingResponse(result);
@@ -283,7 +288,23 @@ internal sealed class AuthoredQuarryDelve
         if (result.Responses.IsDefaultOrEmpty) return null;
         var eligible = result.Responses.Where(response => !response.RequiresLight || light > 0).ToArray();
         if (eligible.Length == 1) return eligible[0];
-        string chosen = Decide(result.Id, [.. eligible.Select(response => new WeightedAction(response.Id, response.Weight, []))]);
+        var actions = eligible.Select(response => new WeightedAction(response.Id, response.Weight, [])).ToArray();
+        if (result.Outcome == "picker")
+        {
+            // The picker can decline conversation. The party can always walk past.
+            var attitude = DungeonContact.RollReaction(light > 0, 0, ref contactDice);
+            int adjustment = attitude switch
+            {
+                EncounterReaction.Hostile => -3, EncounterReaction.Unfriendly => -2,
+                EncounterReaction.Talkative => 4, EncounterReaction.Helpful => 6, _ => 0
+            };
+            // Transfer weight between the two responses, keeping ten tickets.
+            if (adjustment != 0)
+                for (int i = 0; i < actions.Length; i++)
+                    actions[i] = AddWeight(actions[i], "Reaction" + attitude,
+                        actions[i].Id == "ExchangeWords" ? adjustment : -adjustment);
+        }
+        string chosen = Decide(result.Id, [.. actions]);
         return eligible.Single(response => response.Id == chosen);
     }
 
@@ -491,10 +512,9 @@ internal sealed class AuthoredQuarryDelve
     {
         var person = town.Progress(target.Id).Person;
         int protection = surprise || person.Role != FormationRole.Melee ? 10 : 11;
-        int armourSave = QuarryWolfCombat.ArmourSave(person);
         if (dice.Roll(20) + site.Dog.HitDice < protection ||
             ((target.ShieldReadied || person.Kind == HireKind.Infantry) && dice.Roll(6) == 1) ||
-            (armourSave > 0 && dice.Roll(6) <= armourSave)) return;
+            target.Armour(town).StopsHit(ref dice)) return;
         var health = target.Health;
         int damage = dice.Roll(site.Dog.BiteDie);
         int wounds = health.Wounds - (surprise ? damage : Math.Max(0, damage - health.Stamina));

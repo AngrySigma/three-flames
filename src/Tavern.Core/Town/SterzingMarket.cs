@@ -14,6 +14,10 @@ public sealed record MarketEquipment(string Id, string Name, string Category, Ma
     string Unit, int CityPriceKreuzer, int? RuralPriceKreuzer, bool CityPriceIsMinimum, bool RuralPriceIsMinimum,
     LoadKind Load)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int MeleeSave { get; init; }
+    [JsonIgnore]
+    public bool IsFitted => Category == "armour" && PurchaseKind == MarketPurchaseKind.Commission;
     [JsonIgnore]
     public string SellerId => Category switch
     {
@@ -38,7 +42,7 @@ public sealed record EquipmentCatalogue(int SchemaVersion, ImmutableArray<Market
             Items.Any(item => item == null || !ValidId(item.Id) || string.IsNullOrWhiteSpace(item.Name) ||
                 string.IsNullOrWhiteSpace(item.Unit) || item.Category is not ("gear" or "container" or "food" or "armour" or
                     "melee" or "ranged" or "ammunition" or "firearm" or "firearm-accessory" or "animal" or "vehicle" or "curiosity") ||
-                item.CityPriceKreuzer <= 0 || item.RuralPriceKreuzer is <= 0 ||
+                item.MeleeSave is < 0 or > 6 || item.CityPriceKreuzer <= 0 || item.RuralPriceKreuzer is <= 0 ||
                 (item.RuralPriceKreuzer == null && item.RuralPriceIsMinimum) ||
                 !Enum.IsDefined(item.PurchaseKind) || !Enum.IsDefined(item.Load)) ||
             Items.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != Items.Length)
@@ -65,12 +69,20 @@ public sealed record MarketPurchaseReceipt(string SellerId, string ItemId, int U
     public long CostKreuzer => (long)UnitPriceKreuzer * Quantity;
 }
 
-public sealed record OwnedMarketUnit(string ItemId, Item Item, bool AvailableInTown, bool CanPack);
+public sealed record OwnedMarketUnit(string ItemId, Item Item, bool AvailableInTown, bool CanPack)
+{
+    public string? FittedFor { get; init; }
+}
 public sealed record SterzingMarketState(EquipmentCatalogue Catalogue, bool Funded,
     ImmutableArray<MarketPurchaseReceipt> Receipts)
 {
     public const int FundedStartingKreuzer = 240_000;
     public const int CommissionWatches = 4;
+
+    public string? FittedFor(string instanceId) =>
+        IsMarketInstance(instanceId) ? Receipts.FirstOrDefault(r => r.AdventurerId != null &&
+            r.CollectionTick != null && r.InstanceIds.Contains(instanceId))?.AdventurerId : null;
+
     private const string InstancePrefix = "market-";
 
     public static MarketEquipment Quote(TownState state, MarketEquipment item, int beforeTick = int.MaxValue)
@@ -88,7 +100,7 @@ public sealed record SterzingMarketState(EquipmentCatalogue Catalogue, bool Fund
         if ((item.CityPriceIsMinimum || order.ConfirmedUnitPriceKreuzer != null) &&
             order.ConfirmedUnitPriceKreuzer != item.CityPriceKreuzer)
             return "Confirm the current unit price.";
-        if (item is { Category: "armour", PurchaseKind: MarketPurchaseKind.Commission })
+        if (item.IsFitted)
         {
             if (order.AdventurerId is not { } wearer || !state.CanDepart(wearer))
                 return "Choose an available adventurer for the armour.";
@@ -155,7 +167,7 @@ public sealed record SterzingMarketState(EquipmentCatalogue Catalogue, bool Fund
             var definition = items[receipt.ItemId];
             return receipt.InstanceIds.Where(id => !unavailable.Contains(id)).Select(id =>
                 new OwnedMarketUnit(definition.Id, definition.ToItem(id), !definition.CanPack || availableIds.Contains(id),
-                    definition.CanPack));
+                    definition.CanPack) { FittedFor = receipt.AdventurerId });
         })];
     }
 

@@ -331,6 +331,7 @@ public partial class TownScreen
     {
         if (townMapOverlay != null) return;
         townChrome.Hide();
+        noticesButton.Hide();
         townMapOverlay = new Control { ZIndex = ReadoutLayer + 1, ClipContents = true };
         Full(this, townMapOverlay);
         // Keep the entire town accessible even on unusually wide or tall monitors.
@@ -350,6 +351,9 @@ public partial class TownScreen
         var close = ButtonFor(townMapOverlay, "Back to town · M", CloseTownMap);
         close.Position = new Vector2(18, 18);
         close.Size = new Vector2(185, 42);
+        var notices = ButtonFor(townMapOverlay, "Notices · N", ToggleNotices);
+        notices.Position = new Vector2(218, 18);
+        notices.Size = new Vector2(150, 42);
         close.GrabFocus();
     }
 
@@ -359,6 +363,7 @@ public partial class TownScreen
         RemoveChild(townMapOverlay);
         townMapOverlay.QueueFree();
         townMapOverlay = null;
+        noticesButton.Show();
         townChrome.Show();
     }
 

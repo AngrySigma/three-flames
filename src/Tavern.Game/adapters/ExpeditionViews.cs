@@ -200,7 +200,7 @@ public partial class TownScreen
     private void SupplyButton(Control sheet, Item item)
     {
         bool selected = draftSupplies.Contains(item.Id);
-        ButtonFor(sheet, $"{(selected ? "✓  " : "+  ")}{item.Name}", () => Change(() =>
+        ButtonFor(sheet, $"{(selected ? "✓  " : "+  ")}{GearLabel(item)}", () => Change(() =>
         {
             if (!draftSupplies.Remove(item.Id)) draftSupplies.Add(item.Id);
         }), selected, paper: true);
@@ -246,10 +246,16 @@ public partial class TownScreen
     private void DrawDraftOrders()
     {
         var sheet = Sheet("Orders", close: false);
+        foreach (int departure in view.SearchableDepartures.Where(t => t != searchTarget))
+            ButtonFor(sheet, $"Search for departure {Date(departure)}", async () =>
+                await Submit(new SetSearchTarget(view.Time.Tick, departure), () => SetDraftDestination(view.PreparingSearchFor)),
+                paper: true);
         if (searchTarget != null)
         {
             Note(sheet, $"Search for departure {Date(searchTarget.Value)} · {DestinationName(destinationId!)}", true);
             Note(sheet, "Bring everyone back", true);
+            ButtonFor(sheet, "Switch to ordinary expedition", async () =>
+                await Submit(new SetSearchTarget(view.Time.Tick, null), () => SetDraftDestination(null)), paper: true);
             if (view.Destinations.FirstOrDefault(destination => destination.Id == destinationId)?.DungeonKnowledge is { } knowledge)
             {
                 foreach (var rescue in knowledge.Rescues.Where(rescue => rescue.OriginDepartureTick == searchTarget))
@@ -301,6 +307,17 @@ public partial class TownScreen
         string adventurers = leaders.Length == 1 ? "adventurer" : "adventurers";
         string retainers = support.Length == 1 ? "retainer" : "retainers";
         Heading(details, "Manifest", $"{leaders.Length + support.Length} travelling · {leaders.Length} {adventurers} · {support.Length} {retainers}");
+        if (!preview.ResearchInterruptions.IsEmpty)
+        {
+            details.AddChild(Text("Dispatch will interrupt research", 20, Gold, true));
+            foreach (var loss in preview.ResearchInterruptions)
+            {
+                string duration = loss.WatchesLost == 1 ? "1 watch" : $"{loss.WatchesLost} watches";
+                string cost = loss.SilverAlreadySpent == 0 ? "" : $" · {loss.SilverAlreadySpent} Sechser already spent";
+                details.AddChild(Text($"{NameOf(loss.WizardId)} will lose {duration} of work on {loss.Subject}{cost}.", 18, Cream));
+            }
+            details.AddChild(new HSeparator());
+        }
         RowTitle(details, DestinationName(destinationId!));
         if (preview.Briefing is { } briefing) DrawBriefingSummary(details, destinationId!, briefing);
         else Note(details, Words(order));
@@ -310,8 +327,6 @@ public partial class TownScreen
         DrawSupplyTotals(details, party.PackedSupplies, preview.SupplyPurchases);
         foreach (var extension in preview.ContractExtensions)
             Note(details, $"{NameOf(extension.MemberId)} · extra week {extension.PriceSechser} Sechser");
-        foreach (var interruption in preview.ResearchInterruptions)
-            Note(details, $"{NameOf(interruption.WizardId)} · {interruption.Subject} loses {interruption.WatchesLost} watches of work");
 
         foreach (var group in party.EmployerGroups)
         {
@@ -322,9 +337,8 @@ public partial class TownScreen
             foreach (string id in group.RetainerIds)
             {
                 var carrier = party.Formation.First(candidate => candidate.Member.Id == id);
-                string carried = carrier.Supplies.IsEmpty ? "" :
-                    $" · {SupplyList(PlaytestEconomy.CountSupplies(carrier.Supplies.Select(item => item.Id)))}";
-                Note(retainersList, $"{DisplayName(carrier.Member)} · {HireRole(carrier.Member)}{carried}");
+                Note(retainersList, $"{DisplayName(carrier.Member)} · {HireRole(carrier.Member)}");
+                DrawPackedGear(retainersList, carrier);
             }
         }
     }
@@ -332,11 +346,18 @@ public partial class TownScreen
     private void DrawCarrier(Control panel, Carrier carrier)
     {
         RowTitle(panel, DisplayName(carrier.Member));
-        string equipment = string.Join(", ", carrier.Member.Equipped.Select(item => item.Name));
+        string equipment = string.Join(", ", carrier.EquippedKit.Select(item => item.Name));
         Note(panel, $"{carrier.Member.Class} · Load {carrier.LoadPoints}");
         if (equipment.Length > 0) Note(panel, equipment);
-        if (!carrier.Supplies.IsEmpty)
-            Note(panel, $"Carries · {SupplyList(PlaytestEconomy.CountSupplies(carrier.Supplies.Select(item => item.Id)))}");
+        DrawPackedGear(panel, carrier);
+    }
+
+    private void DrawPackedGear(Control panel, Carrier carrier)
+    {
+        if (carrier.Armour.Worn is { } worn) Note(panel, $"Wears · {worn.Name}");
+        if (carrier.Armour.Target is { } target) Note(panel, $"Readied · {target.Name}");
+        var packed = PlaytestEconomy.CountSupplies(carrier.PackedOnly.Select(item => item.Id));
+        if (!packed.IsEmpty) Note(panel, $"Carries · {SupplyList(packed)}");
     }
 
     private string SupplyList(IEnumerable<SupplyQuantity> supplies) => string.Join(" · ",

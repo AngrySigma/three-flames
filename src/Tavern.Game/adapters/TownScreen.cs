@@ -77,11 +77,7 @@ public partial class TownScreen : Control
             if (loadPath != null) session = GameSession.Load(loadPath);
             else if (contentPath != null) session = GameSession.NewWithContent(contentPath, savePath, seed);
             else if (reviewCast) session = GameSession.New(savePath, seed: seedChoice == null ? 5UL : seed, firstPlayable: true);
-            else
-            {
-                string content = ProjectSettings.GlobalizePath("res://../../content");
-                session = GameSession.NewCampaign(content, savePath, seed, roadProfile);
-            }
+            else session = GameSession.NewBundledCampaign(savePath, seed, roadProfile);
             view = session.GetView();
 
             if (reviewCast && loadPath == null)
@@ -98,7 +94,8 @@ public partial class TownScreen : Control
             if (view.Activity is TownActivity.Recruitment or TownActivity.ExpeditionPreparation)
                 place = Place.Tavern;
             if (view.Activity == TownActivity.ExpeditionPreparation)
-                SetDraftDestination(null);
+                SetDraftDestination(view.PreparingSearchFor);
+            MarkNoticesRead();
             StartMusic();
             RenderTown();
         }
@@ -142,6 +139,11 @@ public partial class TownScreen : Control
         {
             var result = await session.CommitAsync(command);
             view = result.View;
+            if (!result.Committed && result.Confirmation is { } warning)
+            {
+                AskForConfirmation(command, warning, after);
+                return;
+            }
             status = result.Error ?? result.Outcome switch
             {
                 TownOutcome.InnWorked => $"Inn work · {TownServices.WorkSilver} Sechser at dawn.",
@@ -149,6 +151,8 @@ public partial class TownScreen : Control
                     $"{view.Services!.Offers.Single(q => q.Offer.Service == order.Service).Offer.Name} · Confirmed.",
                 TownOutcome.Hired => "Offer accepted.",
                 TownOutcome.Refused => "Offer refused.",
+                TownOutcome.ContractRenewed => "Contract renewed.",
+                TownOutcome.ContractEnded => "Contract ended.",
                 TownOutcome.RetainerAssigned => "Retainer assigned.",
                 TownOutcome.Dispatched => "The expedition has departed.",
                 TownOutcome.RumoursGathered when result.View.Rumours.LastOrDefault()?.Hearing.Tick == view.Time.Tick => null,
@@ -157,11 +161,6 @@ public partial class TownScreen : Control
                 TownOutcome.VisitFinished when result.MarketReceipt is { } receipt => MarketReceiptNotice(receipt),
                 _ => null
             };
-            if (!result.Arrivals.IsEmpty)
-            {
-                const string arrival = "A new account has reached the journal.";
-                status = status == null ? arrival : $"{status} {arrival}";
-            }
             if (result.Committed) after?.Invoke();
         }
         catch (Exception exception)
@@ -172,7 +171,7 @@ public partial class TownScreen : Control
         finally
         {
             busy = false;
-            RenderTown();
+            if (confirmationOverlay == null) RenderTown();
         }
     }
 
@@ -229,11 +228,11 @@ public partial class TownScreen : Control
     }
 
     private Task OpenDraft(int? target = null) =>
-        Submit(new StartExpeditionPreparation(view.Time.Tick), () =>
+        Submit(new StartExpeditionPreparation(view.Time.Tick, target), () =>
         {
             ResetDraft();
             CloseInspection();
-            SetDraftDestination(target);
+            SetDraftDestination(view.PreparingSearchFor);
         });
 
     private void SetDraftDestination(int? target)
@@ -334,8 +333,25 @@ public partial class TownScreen : Control
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (@event is InputEventKey { Pressed: true, Echo: false } key && !busy && view != null &&
-            InTown && place == Place.City && dialogue == null && view.ActiveTownVisit == null &&
+        if (@event is not InputEventKey { Pressed: true, Echo: false } key || busy || view == null) return;
+        if (key.Keycode == Key.N || key.Keycode == Key.Escape && noticesOverlay != null)
+        {
+            ToggleNotices();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (noticesOverlay != null) return;
+        if (confirmationOverlay != null)
+        {
+            if (key.Keycode == Key.Escape)
+            {
+                CloseConfirmation();
+                GetViewport().SetInputAsHandled();
+            }
+            return;
+        }
+        if (view.GameOverReason != null || !view.ContractsDue.IsEmpty) return;
+        if (InTown && place == Place.City && dialogue == null && view.ActiveTownVisit == null &&
             (key.Keycode == Key.M || key.Keycode == Key.Escape && townMapOverlay != null))
         {
             if (townMapOverlay == null) OpenTownMap();
@@ -343,7 +359,7 @@ public partial class TownScreen : Control
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (@event is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } || busy || view == null) return;
+        if (key.Keycode != Key.Escape) return;
         if (dialogue != null) Change(() => dialogue = null);
         else if (showReview) Change(() => showReview = false);
         else if (RegionalMapVisible) Change(() => regionalMapOpen = false);
@@ -367,8 +383,11 @@ public partial class TownScreen : Control
         string.Concat(value.Replace('-', ' ').Select((character, index) =>
             char.IsUpper(character) && index > 0 && char.IsLower(value[index - 1]) ? $" {character}" : character.ToString()));
 
-    private string NameOf(string id) =>
-        view.Roster.FirstOrDefault(hire => hire.Person.Id == id) is { } hire ? DisplayName(hire.Person) : Words(id);
+    private string? KnownName(string? id) =>
+        reviewCast && view.Roster.FirstOrDefault(hire => hire.Person.Id == id) is { } hire
+            ? DisplayName(hire.Person) : view.HireName(id);
+
+    private string NameOf(string id) => KnownName(id) ?? Words(id);
 
     private string DisplayName(Adventurer person) =>
         FixturePersona(person)?.Name ?? person.Name;

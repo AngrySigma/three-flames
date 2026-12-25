@@ -44,7 +44,8 @@ internal sealed partial class DungeonDelve
     {
         foreach (var member in group.Members)
         {
-            var packed = member.Supplies.Where(id => id != lightSource).ToImmutableArray();
+            var armour = member.Armour(town);
+            var packed = member.Supplies.Where(id => id != lightSource && id != armour.Worn?.Id).ToImmutableArray();
             var person = member.WithCurrentKit(town);
             var longKit = person.Equipped.Where(i => i.Load == LoadKind.Oversized).Select(i => i.Id).ToImmutableArray();
             foreach (string id in packed) Stage(member.Id, id, personal: false, SupplyName(id));
@@ -166,6 +167,8 @@ internal sealed partial class DungeonDelve
                 forecasts.Add(Forecast(choice.Id, Math.Max(1, planned.Turns), goal, null));
             else if (choice.Id.StartsWith("action:", StringComparison.Ordinal))
                 forecasts.Add(Forecast(choice.Id, StageForecastTurns(choice.Id[7..]), room, null));
+            else if (choice.Id.EndsWith(":leave", StringComparison.Ordinal))
+                forecasts.Add(Forecast(choice.Id, 0, room, null));
             else if (edge?.FromRoom(room) is not { } next)
                 forecasts.Add(Forecast(choice.Id, 1, room, null));
             else if (mapped.Contains(edge.Id) || traversed.Contains(edge.Id))
@@ -288,7 +291,7 @@ internal sealed partial class DungeonDelve
         traversedDirections.Add(Direction(edge));
         bool wasReturning = goingHome;
         approaching = edge;
-        foreach (var trigger in site.Triggers.Where(t => t.Location == edge.Id && t.Activation == "approach" && CanTrigger(t)))
+        foreach (var trigger in site.Triggers.Where(t => t.Location == edge.Id && t.Activation == "approach" && MakesContact(t, light > 0)))
         {
             if (!Trigger(trigger))
             {
@@ -443,15 +446,41 @@ internal sealed partial class DungeonDelve
         else Witness(place.Cue);
         foreach (var edge in site.Edges.Where(e => e.FromRoom(room) != null)) Witness(edge.Cue, force: litArrival);
         if (!group.Members.Any(m => m.Health.Mobile)) return;
-        SeeFurnishing(litArrival);
-        ResolveRemains();
+        EncounterFurnishing(litArrival || light > 0);
+        darkDiscoveries.Clear();
+        ResolveRemains(litArrival || light > 0);
+        // Follow-up actions on the same object share a single contact per arrival.
+        Dictionary<string, bool>? contacts = null;
         string arrived = room;
         foreach (var trigger in site.Triggers.Where(t => t.Location == arrived))
         {
             if (room != arrived || group.Members.IsEmpty) break;
-            if ((!trigger.RequiresLight || light > 0 || litArrival) && Meets(trigger.Requires))
+            bool lit = litArrival || light > 0;
+            if (trigger.DarkOnly && lit) continue;
+            if (!lit && trigger.Contact is { } encounter)
+            {
+                if (!Meets(trigger.Requires)) continue;
+                if (encounter.Group is { } key)
+                {
+                    contacts ??= new(StringComparer.Ordinal);
+                    if (!contacts.TryGetValue(key, out bool met))
+                        contacts[key] = met = encounter.Meets(false, ref contactDice);
+                    if (!met) continue;
+                }
+                else if (!encounter.Meets(false, ref contactDice)) continue;
+
+                darkDiscoveries.Add(trigger.Id);
+                Witness(trigger.Cue);
+                // Feeling a cup on a shelf does not grant sight for identifying it.
+                if (trigger.Activation == "entry" && !trigger.RequiresLight && CanTrigger(trigger))
+                    Trigger(trigger);
+                continue;
+            }
+            bool contact = trigger.Activation == "entry" && MakesContact(trigger, lit);
+            if (!lit && trigger.DarkContactInSix > 0 && !contact) continue;
+            if ((!trigger.RequiresLight || lit) && Meets(trigger.Requires))
                 Witness(trigger.Cue, force: litArrival);
-            if (trigger.Activation == "entry" && CanTrigger(trigger)) Trigger(trigger);
+            if (contact) Trigger(trigger, litArrival);
         }
         foreach (var pickup in site.Pickups.Where(p => Available(p.Id, room) && (light > 0 || litArrival)))
             See(pickup);
@@ -506,17 +535,19 @@ internal sealed partial class DungeonDelve
             entries.Select(w => new WeightedAction(w.Id, w.Weight, [])).ToImmutableArray());
         var encounter = entries.First(w => w.Id == result);
         var approach = encounter.NeedsApproach ? WanderApproach() : null;
-        if (encounter.NeedsApproach && approach == null || encounter.Once && !delveWandering.Add(encounter.Id))
+        if (encounter.NeedsApproach && approach == null || encounter.Once && delveWandering.Contains(encounter.Id))
         {
             if (encounter.Fallback != null)
                 Witness(entries.First(w => w.Id == encounter.Fallback).Cue, repeat: true);
             return;
         }
+        if (encounter.Contact != null && !encounter.Contact.Meets(light > 0, ref contactDice)) return;
+        if (encounter.Once) delveWandering.Add(encounter.Id);
         Witness(encounter.Cue, repeat: !encounter.Once);
         if (encounter.Stage == null || resolvingWander) return;
         resolvingWander = true;
         wanderApproach = approach?.Id;
-        ResolveStages(encounter.Stage);
+        ResolveStages(encounter.Contact?.Opening(encounter.Stage, light > 0, ref contactDice) ?? encounter.Stage);
         wanderApproach = null;
         resolvingWander = false;
     }

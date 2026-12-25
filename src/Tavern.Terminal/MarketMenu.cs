@@ -66,7 +66,7 @@ internal static class MarketMenu
             yield return "Equipment inventory";
             foreach (var unit in view.MarketInventory)
             {
-                string status = !unit.AvailableInTown ? "away" : unit.CanPack ? "in town stock" : "town asset";
+                string status = !unit.AvailableInTown ? "unavailable" : unit.CanPack ? "in town stock" : "town asset";
                 yield return $"  {unit.Item.Name} ({unit.Item.Id}) · {status}";
             }
         }

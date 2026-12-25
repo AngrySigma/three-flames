@@ -130,11 +130,10 @@ internal static class QuarryWolfCombat
     private static TravelGroup Bite(TravelGroup group, Traveller target, TownState town, int tick, bool surprise, ref Dice dice)
     {
         var defender = target.WithCurrentKit(town);
-        int armourSave = ArmourSave(defender);
         int protection = defender.Role == FormationRole.MagicUser ? 10 : 11;
         if (dice.Roll(20) + WolfHitDice < protection ||
             (defender.Kind == HireKind.Infantry && dice.Roll(6) == 1) ||
-            (armourSave > 0 && dice.Roll(6) <= armourSave))
+            target.Armour(town).StopsHit(ref dice))
             return surprise ? group.Observe(tick, "BiteAvoided", Fork, target.Id) : group;
         int damage = dice.Roll(8);
         var health = target.Health;
@@ -145,10 +144,6 @@ internal static class QuarryWolfCombat
             { Members = group.Members.Replace(target, bitten) };
     }
 
-    internal static int ArmourSave(Adventurer person) =>
-        person.Equipped.Any(item => item.Load == LoadKind.HeavyArmour) ? 3 :
-            Retainers.IsMercenary(person) ? 1 : 0;
-
     internal static int WeaponDamageDie(Traveller member, Adventurer person)
     {
         var weapon = member.ReadiedSwordId != null ? MeleeWeapon.Sword :
@@ -157,12 +152,16 @@ internal static class QuarryWolfCombat
     }
 
     internal static int StrikeOpponent(TravelGroup group, TownState town, bool light, int wounds, ref Dice dice,
-        out ImmutableArray<string> attacks, int defence = 0, int armour = 0, ImmutableArray<string> alreadyActed = default)
+        out ImmutableArray<string> attacks, int defence = 0, int armour = 0, ImmutableArray<string> alreadyActed = default,
+        LivingStatue? statue = null)
     {
-        var allies = group.Members.Where(m => CanFight(m, town) && (alreadyActed.IsDefault || !alreadyActed.Contains(m.Id))).Select(m =>
+        var allies = group.Members.Where(m => CanFight(m, town) &&
+            (statue?.MagicOnly != true || m.ReadiedSwordId != null) &&
+            (alreadyActed.IsDefault || !alreadyActed.Contains(m.Id))).Select(m =>
         {
             var person = m.WithCurrentKit(town);
-            return (m.Id, Bonus: 1 + person.WeaponSkill, Die: WeaponDamageDie(m, person));
+            return (m.Id, Bonus: 1 + person.WeaponSkill, Die: WeaponDamageDie(m, person),
+                Blunt: m.ReadiedSwordId == null && person.Equipped.FirstOrDefault(i => i.MeleeWeapon != MeleeWeapon.None)?.MeleeWeapon == MeleeWeapon.Mace);
         }).ToList();
         if (allies.Count == 0) { attacks = []; return wounds; }
         int attack = dice.Roll(20) + allies.Sum(a => a.Bonus) - (light ? 0 : 4);
@@ -176,6 +175,7 @@ internal static class QuarryWolfCombat
             allies.RemoveAt(index);
             attack -= attacker.Bonus;
             int damage = dice.Roll(attacker.Die);
+            if (statue?.MaterialRoll is 5 or 6 && attacker.Blunt) damage *= 2;
             if (armour == 0 || dice.Roll(6) > armour) wounds -= damage;
             hits.Add(attacker.Id);
         }

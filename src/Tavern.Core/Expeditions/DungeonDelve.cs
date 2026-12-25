@@ -75,6 +75,7 @@ internal sealed partial class DungeonDelve
     private Expedition trip;
     private TravelGroup group;
     private Dice dice;
+    private Dice contactDice;
     private string room;
     private int light;
     private int activeTurns;
@@ -106,6 +107,7 @@ internal sealed partial class DungeonDelve
         this.releaseCaptive = releaseCaptive;
         this.trip = trip;
         this.dice = dice;
+        contactDice = DungeonContact.Stream(dice);
         room = site.Approach.To;
         var previousWorld = town.Expeditions.Where(e => e.Entry.Destination == site.Id)
             .Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick).LastOrDefault()?.World;
@@ -257,7 +259,7 @@ internal sealed partial class DungeonDelve
         var options = site.Triggers.Where(t => t.Location == room && t.Activation == "optional" && CanTrigger(t)).ToArray();
         var pickups = site.Pickups.Where(p => Available(p.Id, room))
             .Select(item => (item, carrier: PickupCarrier(item))).Where(p => p.carrier != null).ToArray();
-        bool visibleTreasure = pickups.Length > 0 || LocalFurnishing is { } furnishing && AvailableFurnishingFind(furnishing);
+        bool visibleTreasure = pickups.Length > 0 || LocalFurnishing is { } furnishing && ConsideringFurnishingFind(furnishing);
 
         bool openEnded = trip.SearchTarget == null && !maximum && !safe && Briefing?.Goal != ExpeditionGoal.RecoverKnownTarget;
         int haulWeight = openEnded ? NewHaulWeight() : 0;
@@ -427,8 +429,8 @@ internal sealed partial class DungeonDelve
             var choice = new WeightedAction("take:" + item.Id, 1, []);
             choices.Add(choice);
         }
-        if (LocalFurnishing is { } furnishing && AvailableFurnishingFind(furnishing) && FurnishingCarrier(furnishing, mustReachHome: true) != null)
-            choices.Add(new(FurnishingAction(furnishing, "take"), 1, []));
+        if (LocalFurnishing is { } furnishing && ConsideringFurnishingFind(furnishing) && FurnishingCarrier(furnishing, mustReachHome: true) != null)
+            choices.Add(new(FurnishingTakeAction(furnishing), 1, []));
         var home = FindRoute(site.Approach.To);
         foreach (var edge in site.Edges.Where(e => e != home && !e.OneWay && e.FromRoom(room) != null && Passable(e, room) &&
             !traversedDirections.Contains(Direction(e)) && (mapped.Contains(e.Id) || witnessed.Contains(e.Cue.Id))))

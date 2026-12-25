@@ -23,7 +23,7 @@ public sealed record HolyWaterRitual(HolyWaterConditions Conditions, int BasinCa
         if (VialBlessedTick.HasValue || new TownClock(town.Tick).Watch != Conditions.CastingWatch)
             return this;
 
-        if (!Conditions.CanBlessBasin || !town.IsHired(Conditions.ClericId) ||
+        if (!Conditions.CanBlessBasin || !town.ActiveHire(Conditions.ClericId) ||
             town.Status(Conditions.ClericId) != Whereabouts.InTown)
             return BasinCastings == 0 ? this : new(Conditions);
 

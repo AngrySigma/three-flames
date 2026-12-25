@@ -22,12 +22,16 @@ public static class Retainers
         if ((town.Applicant(retainer) ?? town.StandingApplicants().FirstOrDefault(candidate => candidate.Id == retainer))
             is not { } candidate || !IsRetainer(candidate))
             return "Select a retainer.";
-        if (string.IsNullOrEmpty(employer) || !town.IsHired(employer) || town.Status(employer) != Whereabouts.InTown ||
+        if (string.IsNullOrEmpty(employer) || !town.ActiveHire(employer) || town.Status(employer) != Whereabouts.InTown ||
             IsRetainer(town.Progress(employer).Person))
             return "Select an adventurer in town as employer.";
         return Occupied(town, employer, retainer) < Allowance(town.Progress(employer).Person) ?
             null : "The employer has no retainer places left.";
     }
+
+    // Keep the last assignment on file until a replacement is chosen.
+    public static RetainerAssignment? CurrentAssignment(TownState town, string id) =>
+        town.RetainerAssignments.FirstOrDefault(a => a.RetainerId == id && town.ActiveHire(a.EmployerId));
 
     public static TownState Assign(TownState town, RetainerAssignment assignment)
     {
@@ -50,7 +54,7 @@ public static class Retainers
         // Reserve explicitly attached places first. A flat draft from an
         // older client can put an unattached hire into a remaining place.
         var support = members.Where(IsRetainer).Select(m =>
-            (m.Id, Mercenary: IsMercenary(m), Assignment: town.RetainerAssignments.FirstOrDefault(a => a.RetainerId == m.Id)))
+            (m.Id, Mercenary: IsMercenary(m), Assignment: CurrentAssignment(town, m.Id)))
             .OrderBy(m => m.Assignment == null);
         foreach (var member in support)
         {

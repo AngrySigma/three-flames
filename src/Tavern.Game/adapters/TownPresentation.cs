@@ -121,7 +121,7 @@ public partial class TownScreen
         {
             if (maleOnly && person.PortraitVariant == RecruitPortraitVariant.Female) return null;
             string sex = person.PortraitVariant == RecruitPortraitVariant.Female ? "female" : "male";
-            string suffix = person.PortraitIndex == 2 ? "_2" : "";
+            string suffix = person.PortraitIndex is > 1 ? $"_{person.PortraitIndex}" : "";
             return $"{artClass}_{sex}{suffix}";
         }
 
@@ -149,7 +149,7 @@ public partial class TownScreen
         var portrait = SpriteTexture(art);
         if (portrait == null) return null;
         // The tall bow and polearm props sit beside the face on the commissioned masters.
-        bool commissioned = person.PortraitIndex == 2 || Retainers.IsMercenary(person);
+        bool commissioned = person.PortraitIndex is > 1 || Retainers.IsMercenary(person);
         float side = portrait.GetWidth() * (commissioned ? 0.43f : 0.55f);
         return new AtlasTexture
         {

@@ -17,15 +17,30 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
     public bool ReceiptExposed { get; init; }
     public int? Claim { get; init; }
     public string? Claimant { get; init; }
+    // Absent for unclaimed finds, old claims and thefts with the wrist bound.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? StatueWounds { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LivingStatue? Living { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? BrokenAt { get; init; }
+
+    private const int LegacyWounds = 6;
+    internal bool GuardsFind => Statue && (!Occupied || Open) && Claim == null;
+    internal DungeonOpponent StatueOpponent() => Living?.Opponent(Id) ?? new DungeonOpponent(Id, "the statue of the " + Jobs[A - 1],
+        HitDice: 1, Stamina: 0, Wounds: LegacyWounds, Defence: 0, Armour: 1, DamageDie: 6, Morale: 12)
+        { Persistent = true };
 
     [JsonIgnore] public string Id => SlotId(Room);
-    [JsonIgnore] public bool Picture => CategoryRoll is >= 1 and <= 3;
-    [JsonIgnore] public bool Statue => CategoryRoll is 4 or 5;
+    [JsonIgnore] public bool Picture => Living == null && CategoryRoll is >= 1 and <= 3;
+    [JsonIgnore] public bool Statue => Living != null || CategoryRoll is 4 or 5;
     [JsonIgnore] public bool Occupied => Statue && C is 5 or 6;
     [JsonIgnore] public bool MovingLoop => Occupied || Special == 1;
     [JsonIgnore] public bool HasPocket => Special == 3 || Special == 0 && (F != 2 || D == 5);
     [JsonIgnore] public string DisplayId => Special is > 0 and < 6 ? SpecialId(Special) : Id;
-    [JsonIgnore] public DungeonPickup? Find => Special == 3 ? MakeFind(SpecialId(3) + "-find", Room, 7) :
+    [JsonIgnore] public DungeonPickup? Find => Living != null ? LivingStatue.Offering(Room, Living.Silver) :
+        Special == 3 ? MakeFind(SpecialId(3) + "-find", Room, 7) :
         Special == 0 && F >= 4 ? MakeFind(Id + "-find", Room, 7 * (F - 3)) : null;
 
     internal static bool IsFirstPassRoom(string room) => room is "ktt-cloakroom" or "ktt-baths" or "ktt-laundry";
@@ -58,8 +73,17 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
             _ => 6
         };
 
-    internal static DungeonFurnishing Roll(string room, ref Dice dice, IEnumerable<DungeonFurnishing> assigned)
+    private static Dice RoomDice(string room, ulong campaignSeed) => new(campaignSeed ^ (room switch
     {
+        "ktt-cloakroom" => 0xA0761D6478BD642FUL,
+        "ktt-baths" => 0xE7037ED1A0B428DBUL,
+        "ktt-laundry" => 0x8EBC6AF09C88C6E3UL,
+        _ => throw new InvalidOperationException("Unknown quarry furnishing slot.")
+    }));
+
+    internal static DungeonFurnishing Roll(string room, ulong campaignSeed, IEnumerable<DungeonFurnishing> assigned, bool living)
+    {
+        var dice = RoomDice(room, campaignSeed);
         int category = dice.Roll(6);
         if (category == 6)
         {
@@ -67,23 +91,39 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
             int special = ResolveSpecial(room, roll, assigned.Select(f => f.Special));
             return new(room, category, 0, 0, 0, 0, 0, 0, 0, 0, roll, special);
         }
+        if (living && category >= 3)
+            return new(room, category, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) { Living = LivingStatue.Roll(ref dice) };
         int a = dice.Roll(6), b = dice.Roll(6), rawC = dice.Roll(6), rawD = dice.Roll(6), e = dice.Roll(6), f = dice.Roll(6);
         int c = ResolveC(room, category >= 4, b, rawC), d = ResolveD(b, rawD);
         return new(room, category, a, b, rawC, c, rawD, d, e, f, 0, 0)
             { Open = category >= 4 && b == 6 && c != 5 };
     }
 
-    internal bool IsValid(IEnumerable<int> reserved, int departureTick)
+    internal bool IsValid(IEnumerable<int> reserved, int departureTick, bool living, ulong campaignSeed)
     {
         if (CategoryRoll is < 1 or > 6) return false;
-        if (CategoryRoll == 6)
+        // A saved slot must match the room roll used for contact before first illumination.
+        var dice = RoomDice(Room, campaignSeed);
+        if (living && dice.Roll(6) != CategoryRoll) return false;
+        if (living && CategoryRoll is >= 3 and <= 5)
+        {
+            if (Living == null || Living != LivingStatue.Roll(ref dice) ||
+                A != 0 || B != 0 || RawC != 0 || C != 0 || RawD != 0 || D != 0 || E != 0 || F != 0 ||
+                SpecialRoll != 0 || Special != 0 || (StatueWounds == null) != (Claim == null) ||
+                BrokenAt != null && (Living.Enchantment != StatueEnchantment.Reassembly || Claim == null) ||
+                Living.Enchantment == StatueEnchantment.Reassembly && StatueWounds == 0 && BrokenAt == null ||
+                BrokenAt < Claim) return false;
+        }
+        else if (Living != null || BrokenAt != null) return false;
+        else if (CategoryRoll == 6)
         {
             if (A != 0 || B != 0 || RawC != 0 || C != 0 || RawD != 0 || D != 0 || E != 0 || F != 0 ||
                 SpecialRoll is < 1 or > 6 || Special != ResolveSpecial(Room, SpecialRoll, reserved)) return false;
         }
         else if (new[] { A, B, RawC, RawD, E, F }.Any(r => r is < 1 or > 6) || Special != 0 || SpecialRoll != 0 ||
             C != ResolveC(Room, Statue, B, RawC) || D != ResolveD(B, RawD)) return false;
-        if (!MovingLoop && Open != (Statue && B == 6) || Rang && Special != 1 || Special == 1 && Open && !Rang ||
+        if (StatueWounds is { } wounds && (!Statue || Claim == null || wounds < 0 || wounds > (Living?.Wounds ?? LegacyWounds)) ||
+            !MovingLoop && Open != (Statue && B == 6) || Rang && Special != 1 || Special == 1 && Open && !Rang ||
             PocketExposed && !HasPocket || ReceiptExposed && Special != 5 || (Claim == null) != (Claimant == null) ||
             Claim is { } claim && (claim <= 0 || claim > departureTick || Find == null || !PocketExposed || string.IsNullOrWhiteSpace(Claimant))) return false;
         return true;
@@ -91,6 +131,8 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
 
     internal static DungeonPickup? ReportedFind(Observation observation)
     {
+        if (observation.Subject == SlotId(observation.Location) + "-offering" && observation.Value is int value)
+            return LivingStatue.Offering(observation.Location, value);
         if (observation.Value is not (7 or 14 or 21) || observation.Subject == null) return null;
         string expected = SlotId(observation.Location) + "-find";
         if (observation.Subject == expected || observation.Location == "ktt-cloakroom" &&
@@ -109,6 +151,14 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
 
     internal string ArrivalText(bool first)
     {
+        if (Living != null) return StatueWounds switch
+        {
+            0 => $"The {Living.Subject.Name} lay in pieces.",
+            > 0 => $"The {Living.Material.Name} {Living.Subject.Name} was still moving.",
+            _ => Living.Description
+        };
+        if (StatueWounds == 0) return "The statue of the " + Jobs[A - 1] + " lies broken in its recess.";
+        if (StatueWounds > 0) return "The statue of the " + Jobs[A - 1] + " still stands over the empty pocket.";
         if (Special != 0)
             return Special switch
             {
@@ -125,7 +175,8 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
             };
 
         string activity = Picture ? PictureActivity[C - 1] : Occupied ?
-            (Open ? "It repeats the short work movement within the recess." : "The occupied figure's distal hand is held still by a closed loop.") : StatueActivity[C - 1];
+            (Open ? "It repeats the short work movement within the recess." : "The occupied figure's distal hand is held still by a closed loop.") :
+            (F >= 4 ? "The figure " : "The empty practice figure ") + StatueActivity[C - 1];
         string material = (Picture ? PictureMaterial : StatueMaterial)[B - 1];
         if (Statue && B == 6) material += Open ? " The fitted silver loop stands open on the cradle." : " The fitted silver loop crosses the working wrist.";
         if (Occupied) activity += " A hand-width polished sweep line and the side release catch are clear. The stroke reaches only the workpiece on the base.";
@@ -156,7 +207,7 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
         _ => Open ? "A scrape at the stop gives the cadence." : "Paired wear marks show where workpiece and stop meet."
     };
 
-    internal string ExaminationText() => D switch
+    internal string ExaminationText() => Living?.Inspection ?? D switch
     {
         2 => "Under steady light one maker's stroke glows red while the rest keeps its colour.",
         3 => "Side light gives a white outline of the working hand's intended next position.",
@@ -198,6 +249,6 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
         "The figure sets the workpiece square.", "The task is interrupted by a glance toward an unseen doorway.",
         "Two flat outlines show the reach and intended stop.", "Flat guide marks show the hand's path."];
     private static readonly string[] StatueActivity = [
-        "The empty practice figure is posed at the end of the task.", "The empty practice figure is poised above its mark.",
-        "The empty practice figure is posed at the start of its stroke.", "The empty practice figure holds tool and wrist still halfway through the stroke."];
+        "is posed at the end of the task.", "is poised above its mark.",
+        "is posed at the start of its stroke.", "holds tool and wrist still halfway through the stroke."];
 }

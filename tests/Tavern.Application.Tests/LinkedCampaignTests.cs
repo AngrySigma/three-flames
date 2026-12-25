@@ -19,6 +19,21 @@ public sealed class LinkedCampaignTests : IDisposable
     public void Dispose() => directory.Delete(true);
 
     [Fact]
+    public async Task BundledCampaignMatchesDiskAndPreservesBothRumoursFromOneWatch()
+    {
+        var disk = Start(36);
+        var embedded = GameSession.NewBundledCampaign(seed: 36);
+        var path = Path.Combine(directory.FullName, "embedded.json");
+        await embedded.SaveCopyAsync(path);
+        Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(path));
+        var result = await disk.CommitAsync(new GatherRumours(0));
+        Assert.True(result.Committed);
+        var heard = GameSession.Load(Save).GetView().Rumours;
+        Assert.Equal(new[] { "thuins-haulers-rumour", "sterzing-market-gossip" }, heard.Select(r => r.Hearing.Id));
+        Assert.All(heard, r => Assert.Equal(1, r.Hearing.Tick));
+    }
+
+    [Fact]
     public async Task FoodUsesOneSupplyForOneOpeningAndLeavesTheDogAtHome()
     {
         var game = await Recruit(2);
@@ -157,9 +172,46 @@ public sealed class LinkedCampaignTests : IDisposable
     }
 
     [Fact]
+    public async Task Seed41CloakroomTheftImmediatelyStartsOneStatueFight()
+    {
+        var game = await Recruit(41);
+        foreach (string destination in new[] { Small, Large, Large })
+        {
+            var view = game.GetView();
+            int tick = view.Time.Tick;
+            var party = new PartyDraft([.. view.Roster.Where(h => h.Status == Whereabouts.InTown &&
+                h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]);
+            Assert.True((await game.CommitAsync(new StartExpeditionPreparation(tick))).Committed);
+            Assert.True((await game.CommitAsync(new Dispatch(tick, party, destination, ExpeditionOrder.Explore)
+                { Briefing = new(ExpeditionGoal.Explore) })).Committed);
+            for (int i = 1; i <= 3; i++)
+                Assert.True((await game.CommitAsync(new Pass(tick + i))).Committed);
+            game = GameSession.Load(Save);
+        }
+
+        var delve = game.GetDeveloperDungeonDelve(10)!;
+        var statue = Assert.Single(delve.World.Furnishings, f => f.Room == "ktt-cloakroom");
+        Assert.True(statue.Statue);
+        Assert.Equal(10, statue.Claim);
+        var fight = Assert.Single(delve.Fights, f => f.Id == statue.Id);
+        Assert.False(fight.Wandering);
+        var log = game.GetView().Library[2].Reports.SelectMany(r => r.Log).ToList();
+        int taken = log.FindIndex(o => o.Action == "DungeonPickupTaken" && o.Subject == statue.Find!.Id);
+        int warning = log.FindIndex(o => o.Subject == statue.Id + "-guard");
+        Assert.True(warning >= 0 && warning < taken);
+        Assert.Equal((18, 3, 13, 11), (statue.Living!.SubjectRoll, statue.Living.DetailRoll, statue.Living.MaterialRoll, statue.Living.Wounds));
+        Assert.Equal((statue.Claimant, 20), (log[taken].Actor, log[taken].Value));
+        Assert.Equal(statue.Id + "-attack", log[taken + 1].Subject);
+        var journal = JournalProse.Render(game.GetView(), new(10, 0))!;
+        var lines = journal.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines).ToList();
+        int clasp = lines.FindIndex(l => l.Contains("took a silver crescent clasp"));
+        Assert.True(clasp >= 0 && clasp < lines.FindIndex(l => l.Contains("The statue attacked")));
+    }
+
+    [Fact]
     public async Task BathScoreboardLeadsToOneSearchableDepositInAnExistingRoom()
     {
-        var game = await Recruit(318);
+        var game = await Recruit(269);
         for (int visit = 0; visit < 4; visit++)
         {
             var view = game.GetView();
@@ -180,6 +232,11 @@ public sealed class LinkedCampaignTests : IDisposable
         var find = Assert.Single(reports, o => o.Action == "DungeonPickupTaken" && o.Subject == "ktt-horses-basin-silt");
         Assert.Equal("ktt-baths", find.Location);
         Assert.Equal(126, find.Value);
+        var destination = game.GetView().Destinations.Single(d => d.Id == Large);
+        Assert.DoesNotContain(destination.Briefings.IndividualInstructions, o => o.SubjectId == find.Subject);
+        Assert.Contains(destination.RecordedBriefings.IndividualInstructions, o => o.SubjectId == find.Subject);
+        Assert.Empty(game.GetView().OtherRecoveredProperty.Select(i => i.Id)
+            .Intersect(game.GetView().Stock.Select(i => i.Id)));
 
         var visits = game.GetView().Library.Skip(1).Select(e => e.Reports.SelectMany(r => r.Returned)
             .SelectMany(m => m.Loot).Where(i => i.SilverValue > 0).Select(i => i.Id).ToArray()).ToArray();

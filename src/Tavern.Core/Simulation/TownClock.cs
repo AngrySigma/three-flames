@@ -102,16 +102,7 @@ public sealed class CompletedWatch
             }
             next = next with { WagesPaid = payroll.ToImmutable() };
         }
-        if (next.GeneratedRecruitmentEnabled)
-        {
-            foreach (var (id, agreement) in next.Negotiations)
-            {
-                if (!agreement.Hired || agreement.PaidThroughTick is not int paid || next.Tick <= paid ||
-                    next.Status(id) != Whereabouts.InTown) continue;
-                next = PlaytestEconomy.PayWeek(next, id, paid);
-            }
-        }
         if (next.HolyWater is { } ritual) next = next with { HolyWater = ritual.AtBoundary(next) };
-        return WizardResearch.CloseWatch(next);
+        return KeeperDecisions.Settle(WizardResearch.CloseWatch(next));
     }
 }

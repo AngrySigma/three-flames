@@ -32,7 +32,7 @@ public static partial class JournalProse
     /// <summary>Render a published account in its saved witness order. An unknown or unpublished report returns null.</summary>
     /// <param name="view">The public tavern snapshot.</param>
     /// <param name="reference">The departure and zero-based report index in the snapshot's library.</param>
-    /// <param name="actorLabel">Optional player-facing label override for a known roster member.</param>
+    /// <param name="actorLabel">Optional player-facing label override for a current or former hire.</param>
     public static JournalAccount? Render(TavernView view, ReportReference reference, Func<string, string?>? actorLabel = null)
     {
         var entry = view.Library.FirstOrDefault(e => e.DepartureTick == reference.DepartureTick);
@@ -42,8 +42,8 @@ public static partial class JournalProse
         var site = AccountMap(destination?.SiteKnowledge, report);
         string? Person(string? id)
         {
-            var known = view.Roster.FirstOrDefault(h => h.Person.Id == id);
-            return known == null ? null : Nonblank(actorLabel?.Invoke(known.Person.Id)) ?? known.Person.Name;
+            if (id == null || view.HireName(id) is not { } name) return null;
+            return Nonblank(actorLabel?.Invoke(id)) ?? name;
         }
 
         string? Departure(int? tick) =>

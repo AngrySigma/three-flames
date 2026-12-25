@@ -24,6 +24,12 @@ After the editor imports the project, run `godot --path src/Tavern.Game` from th
 
 Open **Hire retainers** at the tavern to see the standing Infantry, Marksman and Polearm contracts. Select a candidate to inspect their level, kit and terms. Choose an employer with an open retainer place before offering terms. These offers leave the current watch open. Classed recruitment still uses **Search for applicants** and **Finish recruitment**.
 
+In the campaign, opening a recruitment call costs 5 Sechser even if nobody is hired. Make one offer per applicant. A refused standing candidate gets a replacement next watch. Inspecting standing contracts is free.
+
+Open **Notices** with **N** in Godot, the **Notices** tab in the terminal or **Read keeper notices** in numbered mode. Active decisions and the last 100 events survive saves. Reading them takes no time. A normal departure or rescue that interrupts research asks for confirmation. Cancel to revise the party without losing progress.
+
+Contracts show advance warning, then require a renewal or release decision at home after the last covered watch. A late return earns a week even on release. Ordinary renewal is optional. The inn closes if a watch ends below −500 Sechser or a negative balance persists to its deadline 12 watches later. A closing balance of zero clears the deadline. The older fixture scenarios have their own rules.
+
 In **Supplies**, use **−** and **+** to set how many of each regular supply to pack. The manifest shows the total packed, each carrier's load and the cost of buying any shortfall. Purchases happen when you confirm departure. Open the departure in the **Journal** to see what the party bought and carried.
 
 Run `godot --path src/Tavern.Game -- --layout-fixture` to begin with the four named adventurers and Mogens's linkboy already hired. In **Rooms**, select a character and use **Talk** on their sheet to open small talk. A retainer's sheet lets you assign them to an available adventurer in town. Their assignment appears in the roster, departure manifest, and journal receipt, and the expedition travels as one party.
@@ -32,15 +38,23 @@ Select Market, Smithy, Armory or Builders’ yard to search that seller’s cata
 
 To persist a town, launch with `-- --save /absolute/path/to/town.json` after the Godot options. Resume with `-- --load /absolute/path/to/town.json`. A saved visit reopens at the same watch with its dialogue and service panel reset. Without a save path, the town stays in memory.
 
+A saved search keeps its target when you reopen preparation. Select the party and supplies again. Use **Orders** to change the target or reselect it in a save made before targets were stored. The departure manifest warns about research that a departing wizard will lose.
+
+Select collected fitted armour in supplies to send it on an expedition. The named wearer automatically uses the strongest available body protection. Other party members can transport the piece when the wearer stays home. The manifest distinguishes worn gear from cargo.
+
 Select **Rathaus** on the city map to review known petitions for free. Open a visit to **Ask about new petitions** or **Claim reward** for an eligible petition, then choose **Finish visit**. The notice reports the result and paid rewards stay on the petition record. A loaded visit starts with its committed petition record and no action selected.
 
 ### Linked quarry campaign
+
+The Godot build embeds the five standard campaign files listed in [CampaignContent.props](content/CampaignContent.props) in `Tavern.Application.dll`. Rebuild after editing their JSON. The built game can start the standard campaign without a separate checkout of `content/`.
 
 The normal Godot and terminal starts share generated recruits, the Sterzing market and the same two sites. A fresh game offers **Thuins Quarry** immediately. Send a lit expedition to the Cart Fork. When the marker comes back in a witness account, **Old Quarry (Split Block)** becomes available in Orders and the Library. This second entrance leads to *Keep Them at Table*. Both entrances share the regional approach.
 
 A new campaign uses save version 28. Existing saves keep their original sites. Use a fresh save path to play the linked campaign. The `--content` and `--playtest` options still provide isolated test scenarios in the terminal.
 
-The cloakroom, baths and laundry each acquire a picture, statue or special on their first lit visit. Discoveries become public through reports. Returning parties can examine a furnishing or recover an exposed find. The same treasure can enter settlement only once. The shallow and deep wandering checks remain separate.
+In new Old Quarry campaigns the cloakroom, baths and laundry each roll once on their first lit visit. A d6 gives a picture on 1–2, a living statue on 3–5 or a special on 6. Only a returning account reveals the find to the keeper. A statue stays dormant until someone takes its treasure. A surviving statue can attack on a later expedition, with its wounds preserved. Older saves keep their original tables and silver loop rules.
+
+See [Living statues](LIVING_STATUES.md) for generation, combat and treasure rolls.
 
 The standard approach stays quiet. To exercise authored road encounters in Godot, start a new town with `-- --seed 8 --road-profile thuins-terraces`.
 

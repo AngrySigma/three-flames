@@ -27,6 +27,7 @@ public sealed record SurveyedPassage(string Id, string From, string To);
 public sealed record QuarrySiteKnowledge(MapAnchor Mouth, AuthoredApproach Approach, ImmutableArray<string> MappedPassages,
     bool ReportedClearBay, bool ReportedExposedStash, ImmutableArray<string> ReportedCoinPickups)
 {
+    public bool ReportedStashDepleted { get; init; }
     public ImmutableArray<PublishedSiteTag> PublishedTags { get; init; } = [];
     public ImmutableArray<SurveyedPassage> SurveyedPassages { get; init; } = [];
 }
@@ -103,10 +104,14 @@ public sealed record AuthoredQuarry(int SchemaVersion, string Id, string Name, M
             observations.Where(o => o is { Action: "PackedCoins", Subject: { } id } && (id == Pay.Id || id == Stash.Id))
                 .Select(o => o.Subject!).Distinct(StringComparer.Ordinal).ToImmutableArray())
         {
+            ReportedStashDepleted = observations.Any(ReportsStashDepleted),
             PublishedTags = PublishedTags(observations, surveyed),
             SurveyedPassages = surveyed
         };
     }
+
+    internal bool ReportsStashDepleted(Observation observation) => observation.Subject == Stash.Id &&
+        observation.Action is "PackedCoins" or "FoundStashEmpty" or "ExpeditionGoalCompleted";
 
     private ImmutableArray<PublishedSiteTag> PublishedTags(Observation[] observations, ImmutableArray<SurveyedPassage> surveyed)
     {

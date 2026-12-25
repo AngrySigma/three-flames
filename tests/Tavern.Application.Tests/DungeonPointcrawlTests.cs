@@ -122,6 +122,8 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.DoesNotContain(report.Returned.SelectMany(m => m.Loot), i => i.Id == blank.Id);
         Assert.Contains(report.Log, o => o.Action == "DungeonPickupPlaced" && o.Subject == blank.Id);
         Assert.False(Knowledge(game).Finds.Single(f => f.Id == blank.Id).Collected);
+        Assert.Contains(game.GetView().Destinations.Single(d => d.Id == Destination).Briefings.IndividualInstructions,
+            option => option.SubjectId == blank.Id);
     }
 
     [Fact]
@@ -1544,10 +1546,19 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.Equal(Whereabouts.ReportedMissing, game.GetView().Roster.Single(a => a.Person.Id == embrace.Captive).Status);
         Assert.Empty(game.GetView().Memorial);
 
-        await Commit(game, new StartExpeditionPreparation(6));
+        Assert.NotNull(game.Validate(new StartExpeditionPreparation(6, 99)));
+        await Commit(game, new StartExpeditionPreparation(6, 3));
+        game = GameSession.Load(save);
         var searchDraft = new PartyDraft(["cleric", "archer", "specialist"], [])
             { SupplyQuantities = [new("lantern", 1)] };
+        Assert.Equal(3, game.GetView().PreparingSearchFor);
+        Assert.NotNull(game.Validate(new Dispatch(6, searchDraft, Destination, ExpeditionOrder.Explore)));
+        Assert.NotNull(game.Validate(new SetSearchTarget(6, 99)));
+        await Commit(game, new SetSearchTarget(6, null));
+        Assert.Null(GameSession.Load(save).GetView().PreparingSearchFor);
+        await Commit(game, new SetSearchTarget(6, 3));
         await Commit(game, new SearchExpedition(6, 3, searchDraft));
+        Assert.Null(GameSession.Load(save).GetView().PreparingSearchFor);
         await PassTo(game, 9);
         game = GameSession.Load(save);
         Assert.Empty(game.GetView().Memorial);
@@ -1560,7 +1571,11 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.Equal("fighter", recovered.JournalDelivery!.BearerId);
         Assert.Equal(7, recovered.JournalDelivery.FinderDepartureTick);
         var finder = Assert.Single(game.GetView().Library[1].Reports);
-        Assert.Contains(finder.Log, o => o.Action == "DungeonDeathIdentified" && o.Subject == "fighter");
+        var observation = Assert.Single(finder.Log, o => o.Action == "DungeonDeathIdentified" && o.Subject == "fighter");
+        var memorial = Assert.Single(game.GetView().Memorial);
+        Assert.True(memorial.IdentifiedLater);
+        Assert.Equal((observation.Tick, observation.Location, 7),
+            (memorial.EvidenceTick, memorial.EvidenceLocation, memorial.Report.DepartureTick));
         Assert.Equal("expedition-journal-3", Assert.Single(finder.Returned.SelectMany(m => m.Loot)).Id);
 
         await Commit(game, new StartExpeditionPreparation(10));

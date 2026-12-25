@@ -11,6 +11,9 @@ public enum HireKind { Adventurer, Linkboy, Labourer, Infantry, Marksman, Polear
 
 public static class GeneratedRecruitment
 {
+    public static int PortraitCount(HireKind kind, RecruitPortraitVariant variant) =>
+        variant == RecruitPortraitVariant.Female && kind is HireKind.Adventurer or HireKind.Marksman or HireKind.Polearm ? 3 : 2;
+
     public const int ClassedApplicants = 4;
     public const int PreferredFaces = 3;
     public const int ClassDrawFaces = 4;
@@ -98,7 +101,7 @@ public static class GeneratedRecruitment
         Adventurer Support(Adventurer template, int slot)
         {
             var (name, portrait, origin, portraitIndex) =
-                ApplicantNames.ForGenerated(names, seed, number, slot, ClassedApplicants + 2, maleOnly: true);
+                ApplicantNames.ForGenerated(names, seed, number, slot, ClassedApplicants + 2, template.Kind);
             string id = CohortId(template.Id, number);
             return template with { Id = id, Name = name, PortraitVariant = portrait, PortraitIndex = portraitIndex,
                 OriginId = origin, Equipped = Kit(id, template.Equipped) };
@@ -128,7 +131,7 @@ public static class GeneratedRecruitment
         };
         string id = CohortId(kind.ToString().ToLowerInvariant(), serial);
         var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(names, seed ^ 0xE7037ED1A0B428DBUL, serial,
-            StandingKinds.IndexOf(kind), StandingKinds.Length);
+            StandingKinds.IndexOf(kind), StandingKinds.Length, kind);
         return new(id, name, "Warrior", 0, new(10, 10, 10, 10, 10, 10), role,
             Kit(id, items.Add(new("padded-doublet", "Padded doublet", LoadKind.Ordinary))))
             { Kind = kind, PortraitVariant = portrait, PortraitIndex = portraitIndex, OriginId = origin };

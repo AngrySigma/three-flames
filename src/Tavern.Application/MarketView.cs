@@ -25,6 +25,11 @@ internal static class MarketView
     internal static EquipmentCatalogue ReadCatalogue(string path)
     {
         using var stream = File.OpenRead(path);
+        return ReadCatalogue(stream);
+    }
+
+    internal static EquipmentCatalogue ReadCatalogue(Stream stream)
+    {
         try
         {
             var input = JsonSerializer.Deserialize<CatalogueFile>(stream,
@@ -40,9 +45,26 @@ internal static class MarketView
         }
     }
 
+    // Older market saves retained prices and loads but omitted the source protection values.
+    private static readonly Lazy<EquipmentCatalogue> Bundled = new(() =>
+    {
+        using var stream = GameSession.BundledFile("equipment/vogelfrei.json");
+        return ReadCatalogue(stream);
+    });
+
+    internal static SterzingMarketState RestoreArmour(SterzingMarketState market)
+    {
+        if (!market.Catalogue.Items.Any(i => i.IsFitted && i.MeleeSave == 0)) return market;
+        var items = market.Catalogue.Items.Select(i => i.IsFitted && i.MeleeSave == 0
+            ? i with { MeleeSave = Bundled.Value.Items.FirstOrDefault(def => def.Id == i.Id)?.MeleeSave ?? 0 }
+            : i);
+        return market with { Catalogue = market.Catalogue with { Items = [.. items] } };
+    }
+
+    private sealed record Tabletop(string? Melee);
     private sealed record CatalogueFile(int SchemaVersion, ImmutableArray<EquipmentFile> Items);
     private sealed record EquipmentFile(string Id, string Name, string Category, string PurchaseKind, string Unit,
-        int CityPriceKreuzer, int? RuralPriceKreuzer, bool CityPriceIsMinimum, bool RuralPriceIsMinimum, string LoadKind)
+        int CityPriceKreuzer, int? RuralPriceKreuzer, bool CityPriceIsMinimum, bool RuralPriceIsMinimum, string LoadKind, Tabletop? Tabletop)
     {
         internal MarketEquipment ToEquipment() => new(Id, Name, Category, PurchaseKind switch
         {
@@ -56,6 +78,6 @@ internal static class MarketView
             "metal-armour" => Tavern.Core.Town.LoadKind.MetalArmour,
             "heavy-armour" => Tavern.Core.Town.LoadKind.HeavyArmour,
             _ => throw new InvalidDataException("Unknown equipment load kind.")
-        });
+        }) { MeleeSave = Category == "armour" && int.TryParse(Tabletop?.Melee, out int value) ? value : 0 };
     }
 }

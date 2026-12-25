@@ -124,6 +124,101 @@ public sealed class SterzingMarketTests : IDisposable
         await Reject(game, new FinishTownVisit(cart.ReadyTick + 1) { MarketCollection = new(cart.PurchaseTick) });
     }
 
+    [Fact]
+    public async Task AutomaticPurchasesUseTheCurrentDiscountAndKeepTheHistoricalPrice()
+    {
+        var game = GameSession.NewWithMarket(Catalogue, Save);
+        await HireFighter(game);
+        for (int tick = 1; tick <= 2; tick++)
+        {
+            await Commit(game, new StartTownVisit(tick, "market"));
+            await Commit(game, new FinishTownVisit(tick) { Conversation = true });
+        }
+        var quote = game.GetView().EquipmentSellers.SelectMany(s => s.Offers).Single(o => o.Equipment.Id == "rope");
+        Assert.Equal(171, quote.Equipment.CityPriceKreuzer);
+        var party = new PartyDraft(["fighter"], []) { SupplyQuantities = [new("rope", 2)] };
+        var balance = game.GetView().TreasuryKreuzer;
+        Assert.Equal(342, game.PreviewParty(party, "small-site").CostKreuzer);
+        await Commit(game, new StartExpeditionPreparation(3));
+        await Commit(game, new Dispatch(3, party, "small-site", ExpeditionOrder.Explore));
+        Assert.Equal(balance - 342, game.GetView().TreasuryKreuzer);
+        await Commit(game, new StartTownVisit(4, "market"));
+        await Commit(game, new FinishTownVisit(4) { Conversation = true });
+        var loaded = GameSession.Load(Save).GetView();
+        Assert.Equal(162, loaded.MarketSupplies.Single(o => o.SupplyId == "rope").PriceKreuzer);
+        Assert.Equal(171, Assert.Single(loaded.Library.Single().SupplyPurchases).UnitPriceKreuzer);
+    }
+
+    [Fact]
+    public async Task FittedArmourStaysWithItsWearerAndStopsAnActualBite()
+    {
+        var game = GameSession.NewBundledCampaign(Save, seed: 10);
+        await Commit(game, new StartRecruitment(0));
+        foreach (var cleric in game.GetView().Applicants.Where(a => a.Person.Class == "Cleric"))
+            await Commit(game, new Offer(0, cleric.Person.Id, OfferTerms.Improved));
+        await Commit(game, new FinishRecruitment(0));
+        const string wearer = "recruit-4";
+        await Buy(game, "armory", new("jack-chains", 1, 1200, wearer));
+        await PassTo(game, 6);
+        await Commit(game, new StartTownVisit(6, "armory"));
+        await Commit(game, new FinishTownVisit(6) { MarketCollection = new(2) });
+        string id = Assert.Single(game.GetView().Stock).Id;
+        var comparison = Path.Combine(directory.FullName, "comparison.json");
+        File.Copy(Save, comparison);
+        var loaded = GameSession.Load(comparison);
+        const string site = "thuins-old-quarry";
+        async Task<ReturnReport> Trip(GameSession session, bool wear)
+        {
+            var draft = new PartyDraft([wearer], wear ? [id, "lantern"] : ["lantern"]);
+            var carrier = Assert.Single(session.PreviewParty(draft, site).Party!.Formation);
+            Assert.Equal(wear ? 3 : 0, carrier.Armour.Save);
+            Assert.Equal(wear ? id : null, carrier.Armour.Worn?.Id);
+            Assert.DoesNotContain(carrier.PackedOnly, i => i.Id == id);
+            await Commit(session, new StartExpeditionPreparation(7));
+            await Commit(session, new Dispatch(7, draft, site, ExpeditionOrder.Explore));
+            Assert.Equal(!wear, Assert.Single(session.GetView().MarketInventory).AvailableInTown);
+            await PassTo(session, 11);
+            Assert.Single(session.GetView().Stock, i => i.Id == id);
+            return Assert.Single(Assert.Single(session.GetView().Library).Reports);
+        }
+        var unprotected = await Trip(game, false);
+        var protectedReport = await Trip(loaded, true);
+        Assert.Contains(unprotected.Log, o => o.Action == "DogBite");
+        Assert.Contains(protectedReport.Log, o => o.Action == "DogSlain");
+        Assert.DoesNotContain(protectedReport.Log, o => o.Action == "DogBite");
+        Assert.Single(GameSession.Load(comparison).GetView().Stock, item => item.Id == id);
+    }
+
+    [Fact]
+    public async Task OnlyTheFittedAdventurerCanWearTheCommissionWhenPackingQuantities()
+    {
+        var game = GameSession.NewWithMarket(Catalogue, Save, seed: 4, funded: true);
+        await Commit(game, new StartRecruitment(0));
+        foreach (var id in new[] { "fighter", "cleric" })
+            Assert.Equal(TownOutcome.Hired, (await Commit(game, new Offer(0, id, OfferTerms.Improved))).Outcome);
+        await Commit(game, new FinishRecruitment(0));
+        await Buy(game, "armory", new("brigandine", 1, 7500, "fighter"));
+        await PassTo(game, 6);
+        await Commit(game, new StartTownVisit(6, "armory"));
+        await Commit(game, new FinishTownVisit(6) { MarketCollection = new(2) });
+        game = GameSession.Load(Save);
+        var piece = Assert.Single(game.GetView().MarketInventory);
+        Assert.Equal("fighter", piece.FittedFor);
+        var transport = new PartyDraft(["cleric"], [piece.Item.Id]) { SupplyQuantities = [new("rope", 2)] };
+        var courier = Assert.Single(game.PreviewParty(transport, "small-site").Party!.Formation);
+        Assert.Null(courier.Armour.Worn);
+        Assert.Equal(0, courier.Armour.Save);
+        Assert.Contains(piece.Item, courier.PackedOnly);
+        var both = transport with { MemberIds = ["cleric", "fighter"] };
+        var party = game.PreviewParty(both, "small-site").Party!;
+        var wearer = party.Formation.Single(c => c.Member.Id == "fighter");
+        Assert.Equal(piece.Item, wearer.Armour.Worn);
+        Assert.Equal(4, wearer.Armour.Save);
+        Assert.DoesNotContain(wearer.EquippedKit, i => i.Load == LoadKind.HeavyArmour);
+        Assert.Contains(wearer.PackedOnly, i => i.Load == LoadKind.HeavyArmour);
+        Assert.Single(party.Formation.SelectMany(c => c.Supplies), i => i.Id == piece.Item.Id);
+    }
+
     private async Task Reject(GameSession game, TownCommand command)
     {
         var before = File.ReadAllBytes(Save);

@@ -109,9 +109,15 @@ internal static class Program
         ExpeditionBriefing? briefing = null;
         bool resumePreparation = game.GetView().Activity == TownActivity.ExpeditionPreparation;
         Console.WriteLine("THE THREE FLAMES — STERZING");
+        ShowAlerts(game.GetView());
         while (true)
         {
             var view = game.GetView();
+            if (view.GameOverReason != null || !view.ContractsDue.IsEmpty)
+            {
+                if (!await KeeperDecision(game, view)) return;
+                continue;
+            }
             var seller = MarketMenu.ActiveSeller(view);
             if (resumePreparation)
             {
@@ -130,7 +136,9 @@ internal static class Program
             else
             {
                 string preparation = view.Activity == TownActivity.ExpeditionPreparation ? "Resume expedition preparation" : "Prepare party";
-                Console.WriteLine($"2. Search and bargain (one watch)\n3. {preparation}\n4. Pass one watch");
+                string recruit = view.Recruitment == RecruitmentPhase.Bargaining ? "Resume bargaining"
+                    : $"Search for applicants · {view.RecruitmentFeeSilver} Sechser · 1 watch";
+                Console.WriteLine($"2. {recruit}\n3. {preparation}\n4. Pass one watch");
             }
             if (view.Rathaus.CanInquire) Console.WriteLine("3. Inquire about petitions (one watch)");
             if (seller != null)
@@ -160,6 +168,8 @@ internal static class Program
             int firstServiceChoice = lastChoice + 1;
             foreach (var service in services)
                 Console.WriteLine($"{++lastChoice}. {service.Label}");
+            int noticesChoice = ++lastChoice;
+            Console.WriteLine($"{noticesChoice}. Read keeper notices ({view.Notices.Length})");
             Console.WriteLine("0. Quit");
             var choice = ReadChoice(lastChoice);
             try
@@ -210,6 +220,7 @@ internal static class Program
                             briefing = null;
                             resumePreparation = game.GetView().Activity == TownActivity.ExpeditionPreparation;
                             Console.WriteLine("Town loaded. Committed watches will autosave to this file.");
+                            ShowAlerts(game.GetView());
                         }
                         break;
                     case 7:
@@ -232,6 +243,9 @@ internal static class Program
                         if (SelectOption(view.EquipmentSellers, s => MarketMenu.SellerName(view, s.SiteId)) is { } selected)
                             await Commit(game, new StartTownVisit(view.Time.Tick, selected.SiteId));
                         break;
+                    case var _ when choice == noticesChoice:
+                        foreach (var line in NoticeLines(view)) Console.WriteLine(line);
+                        break;
                     case var _ when choice >= firstServiceChoice:
                         await Commit(game, services[choice - firstServiceChoice].Command);
                         break;
@@ -251,6 +265,60 @@ internal static class Program
                     : "Could not write the town save. Check the file path and permissions.");
             }
         }
+    }
+
+    internal static string NoticeLine(KeeperNotice notice)
+    {
+        string when = notice.Pending ? "Pending" : $"Tick {notice.Tick}";
+        return $"{(notice.Important ? "! " : "")}{when} · {notice.Title} — {notice.Text}";
+    }
+
+    internal static IEnumerable<string> NoticeLines(TavernView view) =>
+        view.Notices.Select(NoticeLine).DefaultIfEmpty("No keeper notices yet.");
+
+    internal static IEnumerable<KeeperNotice> Alerts(TavernView view, TavernView? previous = null)
+    {
+        var current = view.Notices.Where(n => n.Important && (n.Pending || n.Tick == view.Time.Tick));
+        return previous == null ? current : current.ExceptBy(previous.Notices.Select(n => (n.Id, n.Tick)), n => (n.Id, n.Tick));
+    }
+
+    private static void ShowAlerts(TavernView view, TavernView? previous = null)
+    {
+        foreach (var notice in Alerts(view, previous)) Console.WriteLine(NoticeLine(notice));
+    }
+
+    internal static IEnumerable<string> ContractLines(TavernView view)
+    {
+        yield return "Resolve each contract before continuing. No watch passes.";
+        foreach (var due in view.ContractsDue)
+        {
+            string terms = due.Overrun ? "for late work, even on release" : "to renew";
+            yield return $"{due.Name} · paid through tick {due.PaidThroughTick} · {due.PriceSilver} Sechser {terms}";
+        }
+    }
+
+    internal static string ReleaseLabel(ContractDue due) => due.Overrun
+        ? $"Pay {due.PriceSilver} Sechser and release {due.Name}" : $"Release {due.Name}";
+
+    private static async Task<bool> KeeperDecision(GameSession game, TavernView view)
+    {
+        Console.WriteLine($"\nTick {view.Time.Tick} · Treasury {Money(view.TreasuryKreuzer)}");
+        if (view.GameOverReason is { } reason)
+            Console.WriteLine($"Game over — {reason}");
+        else
+        {
+            foreach (var line in ContractLines(view)) Console.WriteLine(line);
+            var due = view.ContractsDue[0];
+            Console.WriteLine($"3. Renew {due.Name} for {due.PriceSilver} Sechser\n4. {ReleaseLabel(due)}");
+        }
+        Console.WriteLine("1. Read keeper notices\n2. Read expedition journals and receipts\n0. Quit");
+        int choice = ReadChoice(view.GameOverReason == null ? 4 : 2);
+        if (choice == 0) return false;
+        if (choice == 1)
+            foreach (var line in NoticeLines(view)) Console.WriteLine(line);
+        else if (choice == 2) ShowJournal(Console.Out, view);
+        else await Commit(game, new ResolveContract(view.Time.Tick, view.ContractsDue[0].MemberId, choice == 3));
+        return true;
     }
 
     private static int ReadChoice(int last)
@@ -383,7 +451,9 @@ internal static class Program
         foreach (var item in view.Stock)
         {
             bool recoveredSword = view.CommonProperty.Any(loot => loot.Id == item.Id && loot.Kind == LootKind.MagicSword);
-            yield return new(item, recoveredSword || item.Id != item.SupplyId ? $"{item.Name} ({item.Id})" : item.Name);
+            if (view.MarketInventory.FirstOrDefault(unit => unit.Item.Id == item.Id)?.FittedFor is string wearer)
+                yield return new(item, $"{item.Name} (fitted for {MemberLabel(view, wearer)})");
+            else yield return new(item, recoveredSword || item.Id != item.SupplyId ? $"{item.Name} ({item.Id})" : item.Name);
         }
         foreach (var offer in view.MarketSupplies)
             yield return new(offer.Item, $"{offer.Item.Name} (market · {Money(offer.PriceKreuzer)})", offer);
@@ -432,9 +502,20 @@ internal static class Program
 
     internal static IEnumerable<string> PreparationCosts(TavernView view, PartyPreview preview)
     {
+        foreach (var loss in preview.ResearchInterruptions)
+        {
+            string spent = loss.SilverAlreadySpent > 0 ? $" and {loss.SilverAlreadySpent} Sechser already paid" : "";
+            yield return $"{MemberLabel(view, loss.WizardId)} would lose {loss.WatchesLost} watches of research on {loss.Subject}{spent}.";
+        }
         foreach (string purchase in PurchaseLines(view, preview.SupplyPurchases)) yield return purchase;
         foreach (var extension in preview.ContractExtensions)
             yield return $"Extend {MemberLabel(view, extension.MemberId)} for one week · {extension.PriceSechser} Sechser";
+        if (preview.Party != null)
+            foreach (var carrier in preview.Party.Formation)
+            {
+                if (carrier.Armour.Worn is { } body) yield return $"{carrier.Member.Name} wears {body.Name}";
+                if (carrier.Armour.Target is { } target) yield return $"{carrier.Member.Name} readies {target.Name}";
+            }
         yield return $"Total preparation cost · {Money(preview.CostKreuzer)}";
     }
 
@@ -485,6 +566,7 @@ internal static class Program
         string description = Describe(applicant.Person);
         if (applicant.StartingCondition is { } health) description += $" · {Health(health)}";
         if (applicant.LastRefusedTerms is { } terms) description += $" (refused {terms})";
+        if (applicant.OfferClosed) description += " · no further offers this watch";
         return description;
     }
 
@@ -519,6 +601,7 @@ internal static class Program
             foreach (var applicant in view.StandingApplicants)
             {
                 Console.WriteLine($"  {Describe(applicant)}");
+                if (applicant.OfferClosed) continue;
                 Console.WriteLine($"    {DescribeOffer(OfferTerms.Standard, applicant.StandardOffer, applicant.Person)}");
                 Console.WriteLine($"    {DescribeOffer(OfferTerms.Improved, applicant.ImprovedOffer, applicant.Person)}");
             }
@@ -596,7 +679,7 @@ internal static class Program
     }
 
     internal static string MemberLabel(TavernView view, string id) =>
-        view.Roster.FirstOrDefault(h => h.Person.Id == id)?.Person.Name ?? id;
+        view.HireName(id) ?? id;
 
     internal static string SearchTargetLabel(TavernView view, int departureTick)
     {
@@ -633,7 +716,7 @@ internal static class Program
         {
             var destination = Destination(view, entry.Destination);
             output.WriteLine($"Departure tick {entry.DepartureTick} — {destination.Name} · {OrderName(entry.Order)} · estimated return tick {entry.ExpectedReturnTick}");
-            foreach (string line in BriefingMenu.Summary(destination.Briefings, entry.Briefing)) output.WriteLine($"  {line}");
+            foreach (string line in BriefingMenu.Summary(destination.RecordedBriefings, entry.Briefing)) output.WriteLine($"  {line}");
             foreach (string purchase in PurchaseLines(view, entry.SupplyPurchases)) output.WriteLine($"  {purchase}");
             if (!entry.PackedSupplies.IsEmpty) output.WriteLine($"  Packed · {PackedSummary(view, entry.PackedSupplies)}");
             foreach (string id in entry.Roster)
@@ -763,7 +846,7 @@ internal static class Program
         int tick = game.GetView().Time.Tick;
         if (game.GetView().Recruitment != RecruitmentPhase.Bargaining)
             await Commit(game, new StartRecruitment(tick));
-        while (game.GetView().Recruitment == RecruitmentPhase.Bargaining)
+        while (game.GetView() is { Recruitment: RecruitmentPhase.Bargaining, GameOverReason: null } view)
         {
             Console.WriteLine("1. Bargain with an applicant\n0. Finish the search");
             if (ReadChoice(1) == 0)
@@ -771,7 +854,6 @@ internal static class Program
                 await Commit(game, new FinishRecruitment(tick));
                 return;
             }
-            var view = game.GetView();
             if (ChooseOffer(game, view, view.Applicants) is Offer offer) await Commit(game, offer);
         }
     }
@@ -789,6 +871,11 @@ internal static class Program
         Console.WriteLine("Choose an applicant");
         var selected = SelectOption(applicants, Describe);
         if (selected == null) return null;
+        if (selected.OfferClosed)
+        {
+            Console.WriteLine($"{selected.Person.Name} will take no further offers this watch.");
+            return null;
+        }
         Console.WriteLine($"1. {DescribeOffer(OfferTerms.Standard, selected.StandardOffer, selected.Person)}");
         Console.WriteLine($"2. {DescribeOffer(OfferTerms.Improved, selected.ImprovedOffer, selected.Person)}");
         Console.WriteLine("0. Back");
@@ -814,7 +901,17 @@ internal static class Program
     private static async Task<bool> Commit(GameSession game, TownCommand command)
     {
         CommandResult result;
-        try { result = await game.CommitAsync(command); }
+        var previous = game.GetView();
+        try
+        {
+            result = await game.CommitAsync(command);
+            if (!result.Committed && result.Confirmation is { } warning)
+            {
+                Console.WriteLine($"{warning}\n1. Proceed\n0. Cancel");
+                if (ReadChoice(1) == 0) return false;
+                result = await game.CommitAsync(command with { Confirmed = true });
+            }
+        }
         catch (Exception ex) when (IsFileError(ex))
         {
             Console.WriteLine("Could not write the town save. Check the file path and permissions.");
@@ -836,6 +933,8 @@ internal static class Program
             TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
             TownOutcome.PreparationFinished => "Finished without dispatching. One watch passed.",
             TownOutcome.Dispatched => DepartureNotice(command, result.View),
+            TownOutcome.ContractRenewed => "Contract renewed.",
+            TownOutcome.ContractEnded => "Hire released.",
             _ => result.Error
         });
         if (result.RathausVisit is { } visit)
@@ -844,6 +943,7 @@ internal static class Program
         if (result.Outcome == TownOutcome.RumoursGathered)
             ShowRumours(Console.Out, result.View.Rumours.Where(rumour => rumour.Hearing.Tick == result.View.Time.Tick));
         if (!result.Arrivals.IsEmpty) ShowLibrary(Console.Out, result.View, result.View.Time.Tick);
+        if (result.Committed) ShowAlerts(result.View, previous);
         return result.Committed;
     }
 
@@ -860,7 +960,8 @@ internal static class Program
         if (choice == 0) return false;
 
         int target = view.SearchableDepartures[choice - 1];
-        return await ReviewDeparture(game, view, draft, new SearchExpedition(view.Time.Tick, target, draft), SearchDestination(view, target));
+        if (target != view.PreparingSearchFor && !await Commit(game, new SetSearchTarget(view.Time.Tick, target))) return false;
+        return await ReviewDeparture(game, game.GetView(), draft, new SearchExpedition(view.Time.Tick, target, draft), SearchDestination(view, target));
     }
 
     private static async Task<bool> ReviewDeparture(GameSession game, TavernView view, PartyDraft draft, TownCommand command, DestinationView destination)
@@ -887,19 +988,23 @@ internal static class Program
     {
         var available = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition is { Mobile: true }).ToImmutableArray();
         var supplies = DraftSupplies(view).ToArray();
-        var destination = Destination(view, destinationId);
+        int? rescue = view.PreparingSearchFor;
+        if (rescue != null) briefing = null;
+        var destination = rescue is int target ? SearchDestination(view, target) : Destination(view, destinationId);
         int sendChoice = available.Length + supplies.Length + 1;
         int finishChoice = sendChoice + 1;
-        int destinationChoice = view.Destinations.Length > 1 ? finishChoice + 1 : 0;
+        int destinationChoice = rescue == null && view.Destinations.Length > 1 ? finishChoice + 1 : 0;
         int lastFixedChoice = Math.Max(finishChoice, destinationChoice);
         int quantityChoice = view.MarketSupplies.IsEmpty ? 0 : lastFixedChoice + 1;
         while (true)
         {
             int lastChoice = Math.Max(lastFixedChoice, quantityChoice);
-            int briefingChoice = destination.Briefings.Goals.IsEmpty ? 0 : ++lastChoice;
+            int clearSearchChoice = rescue != null ? ++lastChoice : 0;
+            int briefingChoice = rescue != null || destination.Briefings.Goals.IsEmpty ? 0 : ++lastChoice;
             Console.WriteLine($"\nExpedition preparation · tick {view.Time.Tick}");
             Console.WriteLine($"Treasury — {Money(view.TreasuryKreuzer)}");
-            Console.WriteLine($"Destination — {destination.Name} · {OrderName(destination.DefaultOrder)}");
+            Console.WriteLine(rescue is int search ? $"Search — {SearchTargetLabel(view, search)}"
+                : $"Destination — {destination.Name} · {OrderName(destination.DefaultOrder)}");
             if (available.IsEmpty) Console.WriteLine("No mobile hire is available in town.");
             for (int i = 0; i < available.Length; i++)
             {
@@ -911,10 +1016,11 @@ internal static class Program
                 var supply = supplies[i];
                 ShowOption(available.Length + i + 1, supply.DraftLabel(draft), supply.Selected(draft));
             }
-            string send = SendLabel(destination);
+            string send = rescue != null ? "Review search" : SendLabel(destination);
             Console.WriteLine($"{sendChoice}. {send}\n{finishChoice}. Finish without dispatching (one watch)");
             if (destinationChoice != 0) Console.WriteLine($"{destinationChoice}. Choose destination");
             if (quantityChoice != 0) Console.WriteLine($"{quantityChoice}. Set supply quantity");
+            if (clearSearchChoice != 0) Console.WriteLine($"{clearSearchChoice}. Return to ordinary expedition");
             if (briefingChoice != 0) Console.WriteLine($"{briefingChoice}. Set expedition briefing");
             Console.WriteLine("0. Back to menu");
             ShowPartyPreview(game.PreviewParty(draft, destination.Id, briefing), view, destination);
@@ -923,12 +1029,17 @@ internal static class Program
             if (choice == 0) return (draft, destination.Id, briefing);
             if (choice == sendChoice)
             {
-                var dispatch = new Dispatch(view.Time.Tick, draft, destination.Id, destination.DefaultOrder) { Briefing = briefing };
+                TownCommand dispatch = rescue is int origin ? new SearchExpedition(view.Time.Tick, origin, draft)
+                    : new Dispatch(view.Time.Tick, draft, destination.Id, destination.DefaultOrder) { Briefing = briefing };
                 if (await ReviewDeparture(game, view, draft, dispatch, destination)) return (new([], []), null, null);
             }
             else if (choice == finishChoice)
             {
                 if (await Commit(game, new FinishExpeditionPreparation(view.Time.Tick))) return (new([], []), null, null);
+            }
+            else if (choice == clearSearchChoice)
+            {
+                if (await Commit(game, new SetSearchTarget(view.Time.Tick, null))) return (draft, destination.Id, null);
             }
             else if (choice == destinationChoice)
             {
@@ -1010,8 +1121,8 @@ internal static class Program
         for (int i = 0; i < party.Formation.Length; i++)
         {
             var carrier = party.Formation[i];
-            Console.WriteLine($"{i + 1} in formation — {carrier.Member.Name}, equipped with {Items(carrier.Member.Equipped)}");
-            Console.WriteLine($"  Supplies — {PackedItems(carrier.Supplies)}. Load {carrier.LoadPoints}, pace {carrier.FeetPerTurn} feet per turn.");
+            Console.WriteLine($"{i + 1} in formation — {carrier.Member.Name}, equipped with {Items(carrier.EquippedKit)}");
+            Console.WriteLine($"  Supplies — {PackedItems(carrier.PackedOnly)}. Load {carrier.LoadPoints}, pace {carrier.FeetPerTurn} feet per turn.");
         }
         if (!party.PackedSupplies.IsEmpty) Console.WriteLine($"Packed · {PackedSummary(view, party.PackedSupplies)}");
         Console.WriteLine($"Estimated return tick {preview.ExpectedReturnTick}");

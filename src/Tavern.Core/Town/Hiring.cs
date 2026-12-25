@@ -22,6 +22,8 @@ public sealed record Negotiation(
     [property: JsonRequired] int MoraleRoll,
     [property: JsonRequired] OfferTerms Terms)
 {
+    public int? OfferTick { get; init; }
+    public int? EndedTick { get; init; }
     public HirePay Pay { get; init; } = HirePay.FullShare;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? PaidThroughTick { get; init; }
@@ -43,6 +45,12 @@ public sealed record Negotiation(
 
 public static class Hiring
 {
+    public static int CallFee(TownState town) => town.GeneratedRecruitmentEnabled ? 5 : 0;
+
+    public static bool Closed(TownState town, string id) => town.GeneratedRecruitmentEnabled &&
+        town.Negotiations.TryGetValue(id, out var offer) && !offer.Hired &&
+        (offer.OfferTick == town.Tick || offer.OfferTick == null);
+
     public static HiringQuote Quote(TownState state, Adventurer applicant, OfferTerms terms)
     {
         var pay = applicant.Kind switch
@@ -59,6 +67,7 @@ public static class Hiring
     {
         if (applicantId == null) return "Unknown applicant.";
         if (state.IsHired(applicantId)) return "This applicant has already been hired.";
+        if (Closed(state, applicantId)) return "This applicant has already refused an offer this watch.";
         var applicant = AvailableApplicant(state, applicantId);
         if (applicant == null)
             return state.Search == RecruitmentPhase.Bargaining ? "Unknown applicant." :
@@ -83,8 +92,8 @@ public static class Hiring
         var applicant = AvailableApplicant(state, applicantId)!;
         var pay = Quote(state, applicant, terms).Pay;
         var offer = state.Negotiations.TryGetValue(applicantId, out var previous)
-            ? previous with { Terms = terms, Pay = pay }
-            : new Negotiation(dice.ThreeD6(), dice.ThreeD6(), terms) { Pay = pay };
+            ? previous with { Terms = terms, Pay = pay, OfferTick = state.Tick }
+            : new Negotiation(dice.ThreeD6(), dice.ThreeD6(), terms) { Pay = pay, OfferTick = state.Tick };
 
         var staged = state with { TownRandom = dice.State, Negotiations = state.Negotiations.SetItem(applicantId, offer) };
         if (state.GeneratedRecruitmentEnabled)
