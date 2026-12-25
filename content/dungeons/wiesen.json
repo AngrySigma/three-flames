@@ -1,0 +1,2317 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "wiesen",
+  "name": "The Icehouse of the Blue Wren",
+  "route_weights": {
+    "cautious_silver_per_share": 50,
+    "retrace_for_gold": true,
+    "slower_pace_penalty": 2
+  },
+  "anchor": {
+    "map": "sterzing-stage-a",
+    "x": 941,
+    "y": 685,
+    "width": 1769,
+    "height": 1388
+  },
+  "approach": {
+    "id": "wiesen-approach",
+    "from": "sterzing",
+    "to": "wiesen-1-door",
+    "outward_watches": 1,
+    "homeward_watches": 1,
+    "encounters_in_six": 0
+  },
+  "rooms": [
+    {
+      "id": "wiesen-1-door",
+      "name": "Field lane",
+      "cue": {
+        "id": "wiesen-1-door-cue",
+        "text": "Green grass grows right up to a low stone doorway. Sawdust pours past a carved blue wren. Two broad packing boards lie dry under the eaves. Two clean board prints cross the dust. Square nail holes mark each end.",
+        "dark_text": "A cold draft comes out of the doorway."
+      },
+      "wandering": "wiesen-icehouse"
+    },
+    {
+      "id": "wiesen-2-butter",
+      "name": "Butter Gallery",
+      "cue": {
+        "id": "wiesen-2-butter-cue",
+        "text": "Bootprints cut across the gallery between butter firkins. One carries the same little shoe mark twice. A thread of cold air brushes the back of the shelf. A jar of goose fat stands by the shelf.",
+        "dark_text": "A trickle of air slips past the shelf."
+      },
+      "wandering": "wiesen-icehouse"
+    },
+    {
+      "id": "wiesen-3-ice-well",
+      "name": "Ice Well",
+      "cue": {
+        "id": "wiesen-3-ice-well-cue",
+        "text": "A low parapet circles a well of clear, black ice. White salt coats one sill. Broken glass crunches down another passage. A bell rope jerks above the broad steps.",
+        "dark_text": "The sound of a bell comes from the steps."
+      },
+      "wandering": "wiesen-icehouse"
+    },
+    {
+      "id": "wiesen-4-salt",
+      "name": "Salt Niche",
+      "cue": {
+        "id": "wiesen-4-salt-cue",
+        "text": "Sacks of damp salt lean against an empty bin. A sloping gutter runs out under the wall.",
+        "dark_text": "We heard water running down a gutter."
+      },
+      "wandering": "wiesen-icehouse"
+    },
+    {
+      "id": "wiesen-5-crypt",
+      "name": "Dairy Crypt",
+      "cue": {
+        "id": "wiesen-5-crypt-cue",
+        "text": "Rows of butter wheels stand on end. A pair of wedding shoes points at the last wheel. Its lower edge has scored a groove in the floor.",
+        "dark_text": "The air is still and cold."
+      },
+      "wandering": "wiesen-icehouse"
+    },
+    {
+      "id": "wiesen-6-bride",
+      "name": "Bridal Recess",
+      "cue": {
+        "id": "wiesen-6-bride-cue",
+        "text": "A tiny wing carved above the recess still holds real feathers. The glaze over the stone is clear as glass.",
+        "dark_text": "We heard the slow drip of melting ice."
+      },
+      "wandering": "wiesen-icehouse"
+    },
+    {
+      "id": "wiesen-7-channel",
+      "name": "Melt Channel",
+      "cue": {
+        "id": "wiesen-7-channel-cue",
+        "text": "A rotten beam crosses a black runnel to a little service ledge. Broken bottles lie beyond it. The dry path skirts the near bank.",
+        "dark_text": "Water rushes below the curb."
+      },
+      "wandering": "wiesen-icehouse"
+    },
+    {
+      "id": "wiesen-8-bottles",
+      "name": "Bottle Room",
+      "cue": {
+        "id": "wiesen-8-bottles-cue",
+        "text": "Hoof marks score the bricks between stacks of wine. A hollow pillar of ice stands beside the hauling line.",
+        "dark_text": "The floor crunches underfoot."
+      },
+      "wandering": "wiesen-icehouse"
+    },
+    {
+      "id": "wiesen-9-hoist",
+      "name": "Hoist Loft",
+      "cue": {
+        "id": "wiesen-9-hoist-cue",
+        "text": "A rope from the well runs through a timber hoist. A stair skirts the drum.",
+        "dark_text": "The hoist timbers creak overhead."
+      },
+      "wandering": "wiesen-icehouse"
+    },
+    {
+      "id": "wiesen-10-grille",
+      "name": "Counting Room",
+      "cue": {
+        "id": "wiesen-10-grille-cue",
+        "text": "Coins lie fast in the ice on a stone table. A wren with two holes in its wings is cut into the grille. A wire enters the wall beside it.",
+        "dark_text": "The stone table is cold to the touch."
+      },
+      "wandering": "wiesen-icehouse"
+    },
+    {
+      "id": "wiesen-11-spring",
+      "name": "Wren Spring",
+      "cue": {
+        "id": "wiesen-11-spring-cue",
+        "text": "Blue feathers lie in circles of dry seed beside running water. A brass reliquary stands in the niche above.",
+        "dark_text": "We heard running water close by."
+      },
+      "wandering": "wiesen-icehouse"
+    },
+    {
+      "id": "wiesen-12-rear-vent",
+      "name": "Rear Vent",
+      "cue": {
+        "id": "wiesen-12-rear-vent-cue",
+        "text": "Green light falls down a sloping shaft. The butter smell is strong here.",
+        "dark_text": "A draft smells of butter."
+      },
+      "wandering": "wiesen-icehouse"
+    }
+  ],
+  "edges": [
+    {
+      "id": "wiesen-e01",
+      "from": "wiesen-1-door",
+      "to": "wiesen-2-butter",
+      "feet": 60,
+      "cue": {
+        "id": "wiesen-e01-cue",
+        "text": "Daylight reaches the first straight stretch beside the doorpost.",
+        "dark_text": "A breeze comes in beside the doorpost."
+      },
+      "estimated_feet": 60
+    },
+    {
+      "id": "wiesen-e02",
+      "from": "wiesen-2-butter",
+      "to": "wiesen-3-ice-well",
+      "feet": 120,
+      "cue": {
+        "id": "wiesen-e02-cue",
+        "text": "Deep ruts bend round a sunken parapet.",
+        "dark_text": "Boots scrape on rutted stone."
+      },
+      "estimated_feet": 120
+    },
+    {
+      "id": "wiesen-e03",
+      "from": "wiesen-3-ice-well",
+      "to": "wiesen-4-salt",
+      "feet": 60,
+      "cue": {
+        "id": "wiesen-e03-cue",
+        "text": "Salt fills the joints of the paving.",
+        "dark_text": "Salt crunches underfoot."
+      },
+      "estimated_feet": 60
+    },
+    {
+      "id": "wiesen-e04",
+      "from": "wiesen-4-salt",
+      "to": "wiesen-5-crypt",
+      "feet": 120,
+      "cue": {
+        "id": "wiesen-e04-cue",
+        "text": "Two wheel ruts flank the wet gutter.",
+        "dark_text": "A gutter drips."
+      },
+      "estimated_feet": 120
+    },
+    {
+      "id": "wiesen-e05",
+      "from": "wiesen-5-crypt",
+      "to": "wiesen-6-bride",
+      "feet": 60,
+      "cue": {
+        "id": "wiesen-e05-cue",
+        "text": "A painted wing shows through a narrow gap.",
+        "dark_text": "A thin draft comes through a gap."
+      },
+      "estimated_feet": 60,
+      "inward_flag": "wiesen-wheel-clear"
+    },
+    {
+      "id": "wiesen-e06",
+      "from": "wiesen-3-ice-well",
+      "to": "wiesen-7-channel",
+      "feet": 120,
+      "cue": {
+        "id": "wiesen-e06-cue",
+        "text": "A handrail follows black water towards heaps of broken glass.",
+        "dark_text": "Water rushes against the bank."
+      },
+      "estimated_feet": 120
+    },
+    {
+      "id": "wiesen-e07",
+      "from": "wiesen-7-channel",
+      "to": "wiesen-8-bottles",
+      "feet": 60,
+      "cue": {
+        "id": "wiesen-e07-cue",
+        "text": "Bottle necks jut from the dirt beside a dry curb.",
+        "dark_text": "Broken glass crunches beside the curb."
+      },
+      "estimated_feet": 60,
+      "inward_flag": "wiesen-bastian-gone"
+    },
+    {
+      "id": "wiesen-e08",
+      "from": "wiesen-10-grille",
+      "to": "wiesen-8-bottles",
+      "feet": 120,
+      "cue": {
+        "id": "wiesen-e08-cue",
+        "text": "Mule tracks run under the serving hatch.",
+        "dark_text": "We heard the hollow clink of bottles."
+      },
+      "estimated_feet": 120,
+      "inward_flag": "wiesen-bastian-gone"
+    },
+    {
+      "id": "wiesen-e09",
+      "from": "wiesen-3-ice-well",
+      "to": "wiesen-9-hoist",
+      "feet": 60,
+      "cue": {
+        "id": "wiesen-e09-cue",
+        "text": "Gouges from an iron pole run up the steps.",
+        "dark_text": "A rope swishes on the steps."
+      },
+      "estimated_feet": 60,
+      "inward_flag": "wiesen-ruprecht-gone"
+    },
+    {
+      "id": "wiesen-e10",
+      "from": "wiesen-10-grille",
+      "to": "wiesen-9-hoist",
+      "feet": 120,
+      "cue": {
+        "id": "wiesen-e10-cue",
+        "text": "Deep hook marks score each stair.",
+        "dark_text": "Water drips down the stair."
+      },
+      "estimated_feet": 120,
+      "inward_flag": "wiesen-ruprecht-gone"
+    },
+    {
+      "id": "wiesen-e11",
+      "from": "wiesen-9-hoist",
+      "to": "wiesen-11-spring",
+      "feet": 120,
+      "cue": {
+        "id": "wiesen-e11-cue",
+        "text": "A spring walk follows the hoist rope.",
+        "dark_text": "Running water echoes up the walk."
+      },
+      "estimated_feet": 120,
+      "inward_flag": "wiesen-brake-set"
+    },
+    {
+      "id": "wiesen-e12",
+      "from": "wiesen-11-spring",
+      "to": "wiesen-12-rear-vent",
+      "feet": 120,
+      "cue": {
+        "id": "wiesen-e12-cue",
+        "text": "Moss bends uphill towards a green shaft of light.",
+        "dark_text": "A draft blows up the slope."
+      },
+      "estimated_feet": 120
+    },
+    {
+      "id": "wiesen-e13",
+      "from": "wiesen-2-butter",
+      "to": "wiesen-12-rear-vent",
+      "feet": 180,
+      "cue": {
+        "id": "wiesen-e13-cue",
+        "text": "The air smells of butter along a long sloping run behind the shelves.",
+        "dark_text": "The long slope carries a draft."
+      },
+      "estimated_feet": 180,
+      "inward_flag": "wiesen-vent-open"
+    }
+  ],
+  "rumours": [
+    {
+      "id": "wiesen-dairymaid",
+      "subject": "wiesen",
+      "weight": 8,
+      "repeat_weight": 1,
+      "text": "“Otl’s summer ice lasted longer than his credit. Follow the uphill field lane to the blue wren. My mother saw a bride’s chest go in there. The men who take the bottles out carry them like babies.”",
+      "grants": [
+        "wiesen-1-door",
+        "wiesen-approach"
+      ]
+    }
+  ],
+  "pickups": [
+    {
+      "id": "wiesen-tongs",
+      "room": "wiesen-4-salt",
+      "name": "a pair of silver ice tongs",
+      "silver": 200,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "wiesen-dowry",
+      "room": "wiesen-6-bride",
+      "name": "Els Plank’s marriage silver",
+      "silver": 1050,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "wiesen-tube",
+      "room": "wiesen-8-bottles",
+      "name": "the collection from the brass tube",
+      "silver": 1600,
+      "kind": "coins",
+      "hidden": true
+    },
+    {
+      "id": "wiesen-box",
+      "room": "wiesen-10-grille",
+      "name": "the cash box behind the grille",
+      "silver": 1200,
+      "kind": "coins",
+      "hidden": true
+    },
+    {
+      "id": "wiesen-offerings",
+      "room": "wiesen-11-spring",
+      "name": "the dairy families’ offerings",
+      "silver": 950,
+      "kind": "valuable",
+      "hidden": true
+    }
+  ],
+  "flags": [
+    "wiesen-ana-heard",
+    "wiesen-els-mark",
+    "wiesen-wren-flown",
+    "wiesen-tongs-free",
+    "wiesen-wheel-clear",
+    "wiesen-dowry-open",
+    "wiesen-beam-safe",
+    "wiesen-hook-rigged",
+    "wiesen-bastian-gone",
+    "wiesen-ruprecht-gone",
+    "wiesen-tube-open",
+    "wiesen-brake-set",
+    "wiesen-grille-open",
+    "wiesen-decoys-read",
+    "wiesen-spring-open",
+    "wiesen-spring-cracked",
+    "wiesen-vent-open"
+  ],
+  "visit_flags": [
+    "wiesen-bar-tried",
+    "wiesen-tongs-seen",
+    "wiesen-rim-tool",
+    "wiesen-rope-ready"
+  ],
+  "cues": [
+    {
+      "id": "wiesen-painted-wing-cue",
+      "text": "On the delivery slip Els drew the seam under the painted wing. Lift there, clear of the clasp."
+    },
+    {
+      "id": "wiesen-scratched-plan-cue",
+      "text": "A plan scratched into the ice shows a counting table between bottles and a hoist. Both sides have a way in."
+    },
+    {
+      "id": "wiesen-tongs-loose-cue",
+      "text": "The silver tongs have two fine hooks, shaped to work a latch or lift a lid."
+    },
+    {
+      "id": "wiesen-refusal-cue",
+      "text": "Beyond the wheel we read Els Plank’s refusal. “Otl Senn may write off his own losses. He shall have no part of my marriage money.”"
+    },
+    {
+      "id": "wiesen-dowry-exposed-cue",
+      "text": "The open chest held Els Plank’s own marriage silver. Otl had tried to take it against his losses. Every coin we carried off came out of her share."
+    },
+    {
+      "id": "wiesen-braced-cue",
+      "text": "The pinned beam now reaches the ledge. The dry curb still runs beside it."
+    },
+    {
+      "id": "wiesen-wire-taut-cue",
+      "text": "We fixed the hook to the bottle line. The wire pulls tight towards the bottles and the counting grille."
+    },
+    {
+      "id": "wiesen-bastian-e07-clear-cue",
+      "text": "The axe fell silent. We heard the mules and their drivers hurry away. Bastian Kröll no longer holds the bottle room.",
+      "clears": "wiesen-bastian-e07-cue"
+    },
+    {
+      "id": "wiesen-bastian-e08-clear-cue",
+      "text": "The axe fell silent. We heard the mules and their drivers hurry away. Bastian Kröll no longer holds the bottle room.",
+      "clears": "wiesen-bastian-e08-cue"
+    },
+    {
+      "id": "wiesen-ruprecht-e09-clear-cue",
+      "text": "Ruprecht Tasser no longer bars the hoist stairs.",
+      "clears": "wiesen-ruprecht-e09-cue"
+    },
+    {
+      "id": "wiesen-ruprecht-e10-clear-cue",
+      "text": "Ruprecht Tasser no longer bars the hoist stairs.",
+      "clears": "wiesen-ruprecht-e10-cue"
+    },
+    {
+      "id": "wiesen-tube-exposed-cue",
+      "text": "Inside the tube lay coin and Otl’s register of tolls. Whole columns of payments carry his mark."
+    },
+    {
+      "id": "wiesen-hoist-secured-cue",
+      "text": "The brake holds. The spring walk is clear of the rope."
+    },
+    {
+      "id": "wiesen-box-exposed-cue",
+      "text": "A box of good coin lay behind the grille with receipts for summer ice that Otl never delivered."
+    },
+    {
+      "id": "wiesen-seam-cue",
+      "text": "Every coin has the same flat casting seam. A wire beneath the table tightens against the bottle latch."
+    },
+    {
+      "id": "wiesen-offerings-exposed-cue",
+      "text": "Seed rings surround the offerings of the dairy families. The threaded base now lies loose."
+    },
+    {
+      "id": "wiesen-draft-cue",
+      "text": "The door gave way. A through-draft now runs from the spring shaft to the butter gallery.",
+      "dark_text": "A gust blew past as we freed the bar and opened the door.",
+      "clears": "wiesen-barred-shelf-cue"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "wiesen-ana",
+      "location": "wiesen-1-door",
+      "activation": "entry",
+      "cue": {
+        "id": "wiesen-ana-cue",
+        "text": "A woman stood beside the board prints and asked about the wedding shoes.",
+        "kind": "other"
+      },
+      "stage": "wiesen-ana-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [
+          "wiesen-dowry-open"
+        ],
+        "clear": [
+          "wiesen-ana-heard"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-firkin",
+      "location": "wiesen-2-butter",
+      "activation": "optional",
+      "cue": {
+        "id": "wiesen-firkin-cue",
+        "text": "A wooden delivery slip peeps from under a butter hoop.",
+        "kind": "other"
+      },
+      "stage": "wiesen-firkin-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-els-mark"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-barred-shelf",
+      "location": "wiesen-e13",
+      "activation": "approach",
+      "cue": {
+        "id": "wiesen-barred-shelf-cue",
+        "text": "The shelf shifts a finger’s width and stops against a bar on the far side.",
+        "kind": "obstacle",
+        "dark_text": "The shelf gives a little and stops against a bar."
+      },
+      "stage": "wiesen-barred-shelf-stage",
+      "weight": 5,
+      "requires_light": false,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-bar-tried",
+          "wiesen-vent-open"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-bird",
+      "location": "wiesen-3-ice-well",
+      "activation": "entry",
+      "cue": {
+        "id": "wiesen-bird-cue",
+        "text": "A living blue wren flew up from the ice and slipped through the upper slats.",
+        "kind": "other"
+      },
+      "stage": "wiesen-bird-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-wren-flown"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-tongs-reach",
+      "location": "wiesen-4-salt",
+      "activation": "optional",
+      "cue": {
+        "id": "wiesen-tongs-reach-cue",
+        "text": "Two silver handles protrude from the bin. A packing step sits under the hooks.",
+        "kind": "treasure"
+      },
+      "stage": "wiesen-tongs-reach-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-tongs-free"
+        ]
+      },
+      "purpose": "treasure"
+    },
+    {
+      "id": "wiesen-wheel-stop",
+      "location": "wiesen-e05",
+      "activation": "approach",
+      "cue": {
+        "id": "wiesen-wheel-stop-cue",
+        "text": "The last wheel stops us at the gap.",
+        "kind": "obstacle",
+        "dark_text": "A heavy wheel stops us."
+      },
+      "stage": "wiesen-wheel-stop-stage",
+      "weight": 5,
+      "requires_light": false,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-wheel-clear"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-rim-tool-check",
+      "location": "wiesen-5-crypt",
+      "activation": "entry",
+      "cue": {
+        "id": "wiesen-rim-tool-check-cue",
+        "text": "Our crowbar slips right under the worn rim.",
+        "kind": "other"
+      },
+      "stage": "wiesen-rim-tool-check-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-wheel-clear",
+          "wiesen-rim-tool"
+        ],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wiesen-wheel",
+      "location": "wiesen-5-crypt",
+      "activation": "optional",
+      "cue": {
+        "id": "wiesen-wheel-cue",
+        "text": "The rim of the last wheel moves in a worn groove.",
+        "kind": "other"
+      },
+      "stage": "wiesen-wheel-stage",
+      "weight": 4,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-wheel-clear"
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "wiesen-carried-tool",
+      "location": "wiesen-6-bride",
+      "activation": "entry",
+      "cue": {
+        "id": "wiesen-carried-tool-cue",
+        "text": "The twin hooks of our tongs fit beneath the lid.",
+        "kind": "other"
+      },
+      "stage": "wiesen-carried-tool-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-dowry-open",
+          "wiesen-els-mark",
+          "wiesen-tongs-seen"
+        ],
+        "item": "wiesen-tongs"
+      }
+    },
+    {
+      "id": "wiesen-lid",
+      "location": "wiesen-6-bride",
+      "activation": "optional",
+      "cue": {
+        "id": "wiesen-lid-cue",
+        "text": "Red and yellow flowers cover the painted lid. An icicle hangs over the clasp.",
+        "kind": "treasure"
+      },
+      "stage": "wiesen-lid-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-dowry-open"
+        ]
+      },
+      "purpose": "treasure"
+    },
+    {
+      "id": "wiesen-rope-check",
+      "location": "wiesen-7-channel",
+      "activation": "entry",
+      "cue": {
+        "id": "wiesen-rope-check-cue",
+        "text": "Our rope will reach both ends of the beam.",
+        "kind": "other"
+      },
+      "stage": "wiesen-rope-check-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-beam-safe",
+          "wiesen-rope-ready"
+        ],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rope"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wiesen-beam",
+      "location": "wiesen-7-channel",
+      "activation": "optional",
+      "cue": {
+        "id": "wiesen-beam-cue",
+        "text": "The beam rolls against the ice lip. A packing board lies beside it.",
+        "kind": "other"
+      },
+      "stage": "wiesen-beam-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-beam-safe"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-hook",
+      "location": "wiesen-7-channel",
+      "activation": "optional",
+      "cue": {
+        "id": "wiesen-hook-cue",
+        "text": "A brass hook hangs from the bottle wire. Its two dogs sit just short of their stops.",
+        "kind": "other"
+      },
+      "stage": "wiesen-hook-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [
+          "wiesen-beam-safe"
+        ],
+        "clear": [
+          "wiesen-hook-rigged"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-bastian-e07",
+      "location": "wiesen-e07",
+      "activation": "approach",
+      "cue": {
+        "id": "wiesen-bastian-e07-cue",
+        "text": "Someone tells the muleteers to get behind the bottles. A man with a short axe steps forward.",
+        "kind": "obstacle",
+        "dark_text": "A voice orders the muleteers back. An axe strikes the floor."
+      },
+      "stage": "wiesen-bastian-e07-stage",
+      "weight": 5,
+      "requires_light": false,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-bastian-gone"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-bastian-e08",
+      "location": "wiesen-e08",
+      "activation": "approach",
+      "cue": {
+        "id": "wiesen-bastian-e08-cue",
+        "text": "Someone tells the muleteers to get behind the bottles. A man with a short axe steps forward.",
+        "kind": "obstacle",
+        "dark_text": "A voice orders the muleteers back. An axe strikes the floor."
+      },
+      "stage": "wiesen-bastian-e08-stage",
+      "weight": 5,
+      "requires_light": false,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-bastian-gone"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-ruprecht-e09",
+      "location": "wiesen-e09",
+      "activation": "approach",
+      "cue": {
+        "id": "wiesen-ruprecht-e09-cue",
+        "text": "A one-eyed man in a blue-feathered cap lowers his pole across the stair. Behind him a rope is chafing itself white.",
+        "kind": "obstacle",
+        "dark_text": "A man orders us off the stairs. A pole slams down."
+      },
+      "stage": "wiesen-ruprecht-e09-stage",
+      "weight": 5,
+      "requires_light": false,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-ruprecht-gone"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-ruprecht-e10",
+      "location": "wiesen-e10",
+      "activation": "approach",
+      "cue": {
+        "id": "wiesen-ruprecht-e10-cue",
+        "text": "A one-eyed man in a blue-feathered cap lowers his pole across the stair. Behind him a rope is chafing itself white.",
+        "kind": "obstacle",
+        "dark_text": "A man orders us off the stairs. A pole slams down."
+      },
+      "stage": "wiesen-ruprecht-e10-stage",
+      "weight": 5,
+      "requires_light": false,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-ruprecht-gone"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-ring",
+      "location": "wiesen-8-bottles",
+      "activation": "optional",
+      "cue": {
+        "id": "wiesen-ring-cue",
+        "text": "Through the ice we saw a rounded brass end with a pulling ring.",
+        "kind": "treasure"
+      },
+      "stage": "wiesen-ring-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-tube-open"
+        ]
+      },
+      "purpose": "treasure"
+    },
+    {
+      "id": "wiesen-brake",
+      "location": "wiesen-9-hoist",
+      "activation": "entry",
+      "cue": {
+        "id": "wiesen-brake-cue",
+        "text": "The brake shoe jumps a notch with every swing of the hoist.",
+        "kind": "other"
+      },
+      "stage": "wiesen-brake-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-brake-set"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-swing",
+      "location": "wiesen-e11",
+      "activation": "approach",
+      "cue": {
+        "id": "wiesen-swing-cue",
+        "text": "The swinging rope cuts across the spring walk.",
+        "kind": "obstacle",
+        "dark_text": "The rope whistles across our path."
+      },
+      "stage": "wiesen-swing-stage",
+      "weight": 5,
+      "requires_light": false,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-brake-set"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-counting-tool",
+      "location": "wiesen-10-grille",
+      "activation": "entry",
+      "cue": {
+        "id": "wiesen-counting-tool-cue",
+        "text": "The ends of our ice tongs fit the wren’s wings.",
+        "kind": "other"
+      },
+      "stage": "wiesen-counting-tool-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-grille-open",
+          "wiesen-hook-rigged",
+          "wiesen-tongs-seen"
+        ],
+        "item": "wiesen-tongs"
+      }
+    },
+    {
+      "id": "wiesen-grille",
+      "location": "wiesen-10-grille",
+      "activation": "optional",
+      "cue": {
+        "id": "wiesen-grille-cue",
+        "text": "The wren’s two wings each have a hole above the latch.",
+        "kind": "treasure"
+      },
+      "stage": "wiesen-grille-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-grille-open"
+        ]
+      },
+      "purpose": "treasure"
+    },
+    {
+      "id": "wiesen-desk",
+      "location": "wiesen-10-grille",
+      "activation": "optional",
+      "cue": {
+        "id": "wiesen-desk-cue",
+        "text": "Coins appear to lie under the ice on the desk.",
+        "kind": "treasure"
+      },
+      "stage": "wiesen-desk-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-grille-open",
+          "wiesen-hook-rigged",
+          "wiesen-tongs-seen",
+          "wiesen-decoys-read"
+        ]
+      },
+      "purpose": "treasure"
+    },
+    {
+      "id": "wiesen-base",
+      "location": "wiesen-11-spring",
+      "activation": "optional",
+      "cue": {
+        "id": "wiesen-base-cue",
+        "text": "A thread crosses the foot of the brass reliquary.",
+        "kind": "treasure"
+      },
+      "stage": "wiesen-base-stage",
+      "weight": 5,
+      "requires_light": true,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-spring-open"
+        ]
+      },
+      "purpose": "treasure"
+    },
+    {
+      "id": "wiesen-vent-tool",
+      "location": "wiesen-12-rear-vent",
+      "activation": "entry",
+      "cue": {
+        "id": "wiesen-vent-tool-cue",
+        "text": "There is room under the bar for the tip of our crowbar.",
+        "kind": "other",
+        "dark_text": "We felt the bar with our crowbar."
+      },
+      "stage": "wiesen-vent-tool-stage",
+      "weight": 5,
+      "requires_light": false,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-vent-open"
+        ],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wiesen-vent-bar",
+      "location": "wiesen-12-rear-vent",
+      "activation": "entry",
+      "cue": {
+        "id": "wiesen-vent-bar-cue",
+        "text": "A square bar holds the swollen door shut.",
+        "kind": "other",
+        "dark_text": "We felt a square bar across the door."
+      },
+      "stage": "wiesen-vent-bar-stage",
+      "weight": 5,
+      "requires_light": false,
+      "repeatable": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-vent-open"
+        ]
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "wiesen-ana-stage",
+      "options": [
+        {
+          "id": "wiesen-ana-record",
+          "turns": 0,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-ana-heard"
+              },
+              {
+                "kind": "report",
+                "id": "wiesen-ana-account",
+                "value": "Ana Plank knew the shoes from our account. “Those were Els’s. She paid for them herself.”"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-firkin-stage",
+      "options": [
+        {
+          "id": "wiesen-read-firkin",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-els-mark"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-painted-wing-cue"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-barred-shelf-stage",
+      "options": [
+        {
+          "id": "wiesen-feel-bar",
+          "turns": 0,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-bar-tried"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiesen-bird-stage",
+      "options": [
+        {
+          "id": "wiesen-bird-record",
+          "turns": 0,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-wren-flown"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-scratched-plan-cue"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-tongs-reach-stage",
+      "options": [
+        {
+          "id": "wiesen-free-tongs",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-tongs-free"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-tongs"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-tongs-loose-cue"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-wheel-stop-stage",
+      "options": [
+        {
+          "id": "wiesen-feel-wheel",
+          "turns": 0,
+          "weight": 1,
+          "result": {
+            "effects": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiesen-rim-tool-check-stage",
+      "options": [
+        {
+          "id": "wiesen-rim-tool-check-record",
+          "turns": 0,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-rim-tool"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-wheel-stage",
+      "options": [
+        {
+          "id": "wiesen-roll-wheel",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-wheel-clear"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-refusal-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "strength",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "noise-check",
+                "id": "wiesen-wheel-crumble"
+              }
+            ],
+            "next": "wiesen-wheel-rubble-stage"
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [
+              "wiesen-rim-tool"
+            ]
+          }
+        },
+        {
+          "id": "wiesen-pry-wheel",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-wheel-clear"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-refusal-cue"
+              }
+            ]
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "crowbar"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "purpose": "safe"
+        }
+      ]
+    },
+    {
+      "id": "wiesen-wheel-rubble-stage",
+      "options": [
+        {
+          "id": "wiesen-clear-wheel",
+          "turns": 2,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-wheel-clear"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-refusal-cue"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-carried-tool-stage",
+      "options": [
+        {
+          "id": "wiesen-carried-tool-record",
+          "turns": 0,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-tongs-seen"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-lid-stage",
+      "options": [
+        {
+          "id": "wiesen-lift-lid",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-dowry-open"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-dowry"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-dowry-exposed-cue"
+              }
+            ]
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [
+              "wiesen-els-mark"
+            ],
+            "clear": []
+          }
+        },
+        {
+          "id": "wiesen-lift-with-tongs",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-dowry-open"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-dowry"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-dowry-exposed-cue"
+              }
+            ]
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [
+              "wiesen-els-mark"
+            ],
+            "item": "wiesen-tongs"
+          }
+        },
+        {
+          "id": "wiesen-sluice-seam",
+          "turns": 2,
+          "weight": 3,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-dowry-open"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-dowry"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-dowry-exposed-cue"
+              }
+            ]
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [
+              "wiesen-els-mark",
+              "wiesen-tongs-seen"
+            ]
+          },
+          "purpose": "safe"
+        },
+        {
+          "id": "wiesen-lever-lid",
+          "turns": 1,
+          "weight": 2,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-dowry-open"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-dowry"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-dowry-exposed-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "device"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "wiesen-ice-tooth",
+                "value": "The icicle fell and struck {actor}.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 4
+                }
+              }
+            ],
+            "next": "wiesen-jam-stage"
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [
+              "wiesen-els-mark",
+              "wiesen-tongs-seen"
+            ]
+          },
+          "purpose": "risk"
+        }
+      ]
+    },
+    {
+      "id": "wiesen-jam-stage",
+      "options": [
+        {
+          "id": "wiesen-free-jam",
+          "turns": 2,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-dowry-open"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-dowry"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-dowry-exposed-cue"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-rope-check-stage",
+      "options": [
+        {
+          "id": "wiesen-rope-check-record",
+          "turns": 0,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-rope-ready"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-beam-stage",
+      "options": [
+        {
+          "id": "wiesen-brace-beam",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-beam-safe"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-braced-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "strength",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "wiesen-ice-lip",
+                "value": "The beam rolled and {actor} struck the lip of ice.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 4
+                }
+              },
+              {
+                "kind": "noise-check",
+                "id": "wiesen-beam-roll"
+              }
+            ],
+            "next": "wiesen-fallen-beam-stage"
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [
+              "wiesen-rope-ready"
+            ]
+          }
+        },
+        {
+          "id": "wiesen-lash-beam",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-beam-safe"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-braced-cue"
+              }
+            ]
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "rope"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "purpose": "safe"
+        }
+      ]
+    },
+    {
+      "id": "wiesen-fallen-beam-stage",
+      "options": [
+        {
+          "id": "wiesen-pin-beam",
+          "turns": 2,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-beam-safe"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-braced-cue"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-hook-stage",
+      "options": [
+        {
+          "id": "wiesen-set-hook",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-hook-rigged"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-wire-taut-cue"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-bastian-e07-stage",
+      "options": [
+        {
+          "id": "wiesen-fight-bastian-e07",
+          "turns": 0,
+          "weight": 5,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-bastian-gone"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-bastian-e07-clear-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "wiesen-bastian"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "wiesen-e07"
+              },
+              {
+                "kind": "withdraw",
+                "id": "wiesen-bastian-e07-retreat"
+              }
+            ]
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "wiesen-decline-bastian-e07",
+          "turns": 0,
+          "weight": 3,
+          "result": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "wiesen-e07"
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        }
+      ]
+    },
+    {
+      "id": "wiesen-bastian-e08-stage",
+      "options": [
+        {
+          "id": "wiesen-fight-bastian-e08",
+          "turns": 0,
+          "weight": 5,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-bastian-gone"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-bastian-e08-clear-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "wiesen-bastian"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "wiesen-e08"
+              },
+              {
+                "kind": "withdraw",
+                "id": "wiesen-bastian-e08-retreat"
+              }
+            ]
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "wiesen-decline-bastian-e08",
+          "turns": 0,
+          "weight": 3,
+          "result": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "wiesen-e08"
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        }
+      ]
+    },
+    {
+      "id": "wiesen-ruprecht-e09-stage",
+      "options": [
+        {
+          "id": "wiesen-fight-ruprecht-e09",
+          "turns": 0,
+          "weight": 5,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-ruprecht-gone"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-ruprecht-e09-clear-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "wiesen-ruprecht"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "wiesen-e09"
+              },
+              {
+                "kind": "withdraw",
+                "id": "wiesen-ruprecht-e09-retreat"
+              }
+            ]
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "wiesen-decline-ruprecht-e09",
+          "turns": 0,
+          "weight": 3,
+          "result": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "wiesen-e09"
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        }
+      ]
+    },
+    {
+      "id": "wiesen-ruprecht-e10-stage",
+      "options": [
+        {
+          "id": "wiesen-fight-ruprecht-e10",
+          "turns": 0,
+          "weight": 5,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-ruprecht-gone"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-ruprecht-e10-clear-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "wiesen-ruprecht"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "wiesen-e10"
+              },
+              {
+                "kind": "withdraw",
+                "id": "wiesen-ruprecht-e10-retreat"
+              }
+            ]
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "wiesen-decline-ruprecht-e10",
+          "turns": 0,
+          "weight": 3,
+          "result": {
+            "effects": [
+              {
+                "kind": "avoid-passage",
+                "id": "wiesen-e10"
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        }
+      ]
+    },
+    {
+      "id": "wiesen-ring-stage",
+      "options": [
+        {
+          "id": "wiesen-draw-tube",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-tube-open"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-tube"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-tube-exposed-cue"
+              }
+            ]
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [
+              "wiesen-hook-rigged"
+            ],
+            "clear": []
+          }
+        },
+        {
+          "id": "wiesen-chip-ring",
+          "turns": 2,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-tube-open"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-tube"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-tube-exposed-cue"
+              }
+            ]
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [
+              "wiesen-hook-rigged"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiesen-brake-stage",
+      "options": [
+        {
+          "id": "wiesen-steady-hoist",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-brake-set"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-hoist-secured-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "strength",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "noise-check",
+                "id": "wiesen-brake-slip"
+              }
+            ],
+            "next": "wiesen-fallen-rope-stage"
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-fallen-rope-stage",
+      "options": [
+        {
+          "id": "wiesen-tie-off-rope",
+          "turns": 2,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-brake-set"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-hoist-secured-cue"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-swing-stage",
+      "options": [
+        {
+          "id": "wiesen-stand-back",
+          "turns": 0,
+          "weight": 1,
+          "result": {
+            "effects": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiesen-counting-tool-stage",
+      "options": [
+        {
+          "id": "wiesen-counting-tool-record",
+          "turns": 0,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-tongs-seen"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-grille-stage",
+      "options": [
+        {
+          "id": "wiesen-turn-grille",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-grille-open"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-box"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-box-exposed-cue"
+              }
+            ]
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [
+              "wiesen-hook-rigged"
+            ],
+            "clear": []
+          }
+        },
+        {
+          "id": "wiesen-turn-with-tongs",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-grille-open"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-box"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-box-exposed-cue"
+              }
+            ]
+          },
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [
+              "wiesen-hook-rigged"
+            ],
+            "item": "wiesen-tongs"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiesen-desk-stage",
+      "options": [
+        {
+          "id": "wiesen-inspect-decoys",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-decoys-read"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-seam-cue"
+              },
+              {
+                "kind": "noise-check",
+                "id": "wiesen-false-coins"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-base-stage",
+      "options": [
+        {
+          "id": "wiesen-open-base",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-spring-open"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-offerings"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-offerings-exposed-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "search"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-spring-cracked"
+              },
+              {
+                "kind": "noise-check",
+                "id": "wiesen-split-base"
+              },
+              {
+                "kind": "set-flag",
+                "id": "wiesen-spring-open"
+              },
+              {
+                "kind": "expose",
+                "id": "wiesen-offerings"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-offerings-exposed-cue"
+              }
+            ]
+          },
+          "requires_light": true
+        }
+      ]
+    },
+    {
+      "id": "wiesen-vent-tool-stage",
+      "options": [
+        {
+          "id": "wiesen-pry-vent",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-vent-open"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-draft-cue"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "crowbar"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiesen-vent-bar-stage",
+      "options": [
+        {
+          "id": "wiesen-open-vent",
+          "turns": 1,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-vent-open"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-draft-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "strength",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [],
+            "next": "wiesen-swollen-door-stage"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiesen-swollen-door-stage",
+      "options": [
+        {
+          "id": "wiesen-splinter-door",
+          "turns": 2,
+          "weight": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "wiesen-vent-open"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-draft-cue"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "wandering": [
+    {
+      "id": "wiesen-icehouse",
+      "results": [
+        {
+          "id": "wiesen-drips",
+          "weight": 4,
+          "cue": {
+            "id": "wiesen-drips-cue",
+            "text": "Meltwater ticks against the stone.",
+            "dark_text": "We heard water ticking into a pool."
+          }
+        },
+        {
+          "id": "wiesen-grit",
+          "weight": 1,
+          "cue": {
+            "id": "wiesen-grit-cue",
+            "text": "A shower of grit rattled down. We stepped aside.",
+            "dark_text": "We heard grit rattle against stone."
+          },
+          "once": true,
+          "fallback": "wiesen-drips"
+        },
+        {
+          "id": "wiesen-warning",
+          "weight": 1,
+          "cue": {
+            "id": "wiesen-warning-cue",
+            "text": "Jakob Fiegl called, “I heard you!” and ducked out of sight.",
+            "dark_text": "A man shouted, “I heard you!”"
+          },
+          "once": true,
+          "fallback": "wiesen-drips"
+        }
+      ]
+    }
+  ],
+  "opponents": [
+    {
+      "id": "wiesen-bastian",
+      "name": "Bastian Kröll",
+      "hit_dice": 2,
+      "stamina": 3,
+      "wounds": 5,
+      "defence": 0,
+      "armour": 1,
+      "damage_die": 8,
+      "morale": 8,
+      "persistent": true,
+      "opening_feet": 20,
+      "stays_at_encounter": false
+    },
+    {
+      "id": "wiesen-ruprecht",
+      "name": "Ruprecht Tasser",
+      "hit_dice": 1,
+      "stamina": 2,
+      "wounds": 4,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 7,
+      "persistent": true,
+      "opening_feet": 20,
+      "stays_at_encounter": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "wiesen-recover-dowry",
+      "name": "Els’s opened chest",
+      "room": "wiesen-6-bride",
+      "cue": "wiesen-dowry-exposed-cue"
+    },
+    {
+      "id": "wiesen-recover-tube",
+      "name": "Otl’s toll ledger and tube",
+      "room": "wiesen-8-bottles",
+      "cue": "wiesen-tube-exposed-cue"
+    }
+  ]
+}
