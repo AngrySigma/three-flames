@@ -15,7 +15,7 @@ internal sealed class FullScreenTown(GameSession game)
     private enum Page
     {
         Town, Recruits, Party, Journal, Supplies, Destinations, SearchTargets, Review, Briefing, BriefingChoices,
-        Employers, Market, MarketOrder
+        Employers, Market, MarketOrder, Notices
     }
     private enum Focus { Tabs, List, Actions }
     private enum Action
@@ -24,7 +24,8 @@ internal sealed class FullScreenTown(GameSession game)
         ToggleMember, MoveLater, ChooseSupplies, ReviewDispatch, ToggleSupply, Back,
         ChooseSearchTarget, ReviewSearch, ConfirmDeparture, PrepareExpedition, FinishPreparation,
         ChooseDestination, SelectDestination, VisitRathaus, FinishTownVisit, UseService, ChooseBriefing,
-        StandingApplicants, ChooseEmployer, SelectEmployer, OpenMarket, ReviewPurchase, AdjustOrder, MarketOrderBack
+        StandingApplicants, ChooseEmployer, SelectEmployer, OpenMarket, ReviewPurchase, AdjustOrder, MarketOrderBack,
+        Renew, Release
     }
 
     private sealed record Choice(string Id, string Label);
@@ -34,7 +35,10 @@ internal sealed class FullScreenTown(GameSession game)
 
     private const int MinimumWidth = 25;
     private const int MinimumHeight = 10;
-    private static readonly Page[] tabs = [Page.Town, Page.Recruits, Page.Party, Page.Journal];
+    private static readonly Page[] allTabs = [Page.Town, Page.Recruits, Page.Party, Page.Notices, Page.Journal];
+    private static readonly Page[] reviewTabs = [Page.Town, Page.Notices, Page.Journal];
+    private static Page[] Tabs(TavernView view) =>
+        view.GameOverReason != null || !view.ContractsDue.IsEmpty ? reviewTabs : allTabs;
     private readonly Dictionary<Page, string> selections = [];
     private PartyDraft draft = new([], []);
     private string? destinationId;
@@ -48,6 +52,7 @@ internal sealed class FullScreenTown(GameSession game)
     private int actionIndex, detailOffset;
     private string status = "";
     private bool quit;
+    private CancellationToken stopping;
 
     public async Task Run()
     {
@@ -55,6 +60,7 @@ internal sealed class FullScreenTown(GameSession game)
         if (initial.Activity == TownActivity.ExpeditionPreparation) Open(Page.Party, Focus.List);
         else if (MarketMenu.ActiveSeller(initial) != null) Open(Page.Market, Focus.List);
         using var stop = new CancellationTokenSource();
+        stopping = stop.Token;
         void Cancel(object? sender, ConsoleCancelEventArgs args)
         {
             args.Cancel = true;
@@ -67,6 +73,7 @@ internal sealed class FullScreenTown(GameSession game)
             while (!quit && !stop.IsCancellationRequested)
             {
                 var view = game.GetView();
+                if (!Tabs(view).Contains(CurrentTab)) Open(Page.Town, Focus.Actions);
                 var screen = BuildScreen(view);
                 var size = TerminalFrame.Size();
                 actionIndex = Math.Clamp(actionIndex, 0, Math.Max(0, screen.Controls.Count - 1));
@@ -80,16 +87,8 @@ internal sealed class FullScreenTown(GameSession game)
                 if (listIndex >= 0) selections[page] = screen.Choices[listIndex].Id;
                 int detailPageRows = Draw(view, screen, size, listIndex);
 
-                while (!Console.KeyAvailable && size == TerminalFrame.Size())
-                    await Task.Delay(60, stop.Token);
-                if (stop.IsCancellationRequested || !Console.KeyAvailable) continue;
-
-                var key = Console.ReadKey(intercept: true);
-                if (ControlsFit(size) && ControlsFit(TerminalFrame.Size()))
+                if (await ReadKey(size) is { } key)
                     await HandleKey(key, screen, view, listIndex, detailPageRows);
-                else
-                    while (!stop.IsCancellationRequested && Console.KeyAvailable)
-                        Console.ReadKey(intercept: true);
             }
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
@@ -98,6 +97,44 @@ internal sealed class FullScreenTown(GameSession game)
             Console.CancelKeyPress -= Cancel;
             Console.Write("\u001b[0m\u001b[?25h\u001b[?1049l");
         }
+    }
+
+    private async Task<ConsoleKeyInfo?> ReadKey((int Width, int Height) size)
+    {
+        while (!Console.KeyAvailable && size == TerminalFrame.Size())
+            await Task.Delay(60, stopping);
+        if (stopping.IsCancellationRequested || !Console.KeyAvailable) return null;
+        if (ControlsFit(size) && ControlsFit(TerminalFrame.Size())) return Console.ReadKey(intercept: true);
+        while (!stopping.IsCancellationRequested && Console.KeyAvailable)
+            Console.ReadKey(intercept: true);
+        return null;
+    }
+
+    private async Task<bool> Confirm(string warning)
+    {
+        int offset = 0;
+        while (!stopping.IsCancellationRequested)
+        {
+            var size = TerminalFrame.Size();
+            var frame = new TerminalFrame(size.Width, size.Height);
+            int rows = 0;
+            if (!ControlsFit(size)) frame.Add($"Resize to {MinimumWidth} × {MinimumHeight} or larger.");
+            else
+            {
+                frame.Add("Confirm action", TerminalFrame.Emphasis);
+                (offset, rows) = frame.AddBody([], -1, false, warning.Split('\n').ToList(), offset, size.Height - 2);
+                frame.Add("Y Proceed   Esc Cancel", TerminalFrame.Selected);
+            }
+            frame.Paint();
+            switch ((await ReadKey(size))?.Key)
+            {
+                case ConsoleKey.Y: return true;
+                case ConsoleKey.Escape or ConsoleKey.N or ConsoleKey.Enter: return false;
+                case ConsoleKey.PageDown: offset += rows; break;
+                case ConsoleKey.PageUp: offset = Math.Max(0, offset - rows); break;
+            }
+        }
+        return false;
     }
 
     private Screen BuildScreen(TavernView view)
@@ -109,6 +146,7 @@ internal sealed class FullScreenTown(GameSession game)
             Page.Employers => Employers(view),
             Page.Market or Page.MarketOrder => Market(view),
             Page.Journal => Journal(view),
+            Page.Notices => new("Keeper notices · newest first", [], Program.NoticeLines(view).ToList(), []),
             Page.Destinations => Destinations(view),
             Page.SearchTargets => SearchTargets(view),
             Page.Briefing or Page.BriefingChoices => Briefing(view),
@@ -118,7 +156,17 @@ internal sealed class FullScreenTown(GameSession game)
 
     private Screen Town(TavernView view)
     {
-        var details = new List<string>();
+        var details = Program.Alerts(view).Select(Program.NoticeLine).ToList();
+        if (view.GameOverReason is { } reason)
+            return new("Game over", [], [reason, "Open Notices or Journal to review the campaign.", .. details],
+                [new(Action.Quit, "Quit")]);
+        if (!view.ContractsDue.IsEmpty)
+        {
+            var due = view.ContractsDue[0];
+            return new($"Contracts due · {due.Name}", [], [.. Program.ContractLines(view), .. details],
+                [new(Action.Renew, $"Renew · {due.PriceSilver} Sechser", game.Validate(new ResolveContract(view.Time.Tick, due.MemberId, true))),
+                 new(Action.Release, Program.ReleaseLabel(due)), new(Action.Quit, "Quit")]);
+        }
         var serviceControls = ServiceMenu.Choices(view, includeSellers: false).Select(option =>
             new Control(Action.UseService, option.Label, game.Validate(option.Command), MarketCommand: option.Command));
         if (view.ActiveTownVisit == null || view.Rathaus.CanInquire)
@@ -181,7 +229,7 @@ internal sealed class FullScreenTown(GameSession game)
         {
             view.Recruitment == RecruitmentPhase.Bargaining
                 ? new(Action.FinishSearch, "Finish search · 1 watch")
-                : new(Action.Search, "Search for applicants · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick))),
+                : RecruitmentControl(view),
             new(Action.Pass, "Pass · 1 watch", game.Validate(new Pass(view.Time.Tick))),
             new(Action.PrepareExpedition, view.Activity == TownActivity.ExpeditionPreparation ? "Resume preparation" : "Prepare expedition",
                 view.Activity == TownActivity.ExpeditionPreparation ? null : game.Validate(new StartExpeditionPreparation(view.Time.Tick)))
@@ -205,6 +253,9 @@ internal sealed class FullScreenTown(GameSession game)
         return new("Town", [], details, controls);
     }
 
+    private Control RecruitmentControl(TavernView view) =>
+        new(Action.Search, $"Recruit · {view.RecruitmentFeeSilver} Sechser · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick)));
+
     private Control RathausControl(TavernView view, RathausVisitAction action, string label) =>
         new(Action.FinishTownVisit, $"{label} · 1 watch",
             game.Validate(new FinishTownVisit(view.Time.Tick) { RathausAction = action }), RathausAction: action);
@@ -222,6 +273,8 @@ internal sealed class FullScreenTown(GameSession game)
         string heading = bargaining || choices.Count == 0 ? "Recruits" : "Standing applicants";
         if (applicant == null)
             details.Add(bargaining ? "No applicants left in this search." : "Search to invite applicants and open bargaining.");
+        else if (applicant.OfferClosed)
+            details.Add(Program.Describe(applicant));
         else
         {
             if (bargaining) heading = Program.TreasureShare(applicant.StandardOffer.Pay);
@@ -243,7 +296,7 @@ internal sealed class FullScreenTown(GameSession game)
 
         controls.Add(bargaining
             ? new(Action.FinishSearch, "Finish search · 1 watch", game.Validate(new FinishRecruitment(view.Time.Tick)))
-            : new(Action.Search, "Search for applicants · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick))));
+            : RecruitmentControl(view));
         return new(heading, choices, details, controls);
     }
 
@@ -489,6 +542,7 @@ internal sealed class FullScreenTown(GameSession game)
                 ChangeFocus(screen, key.Modifiers.HasFlag(ConsoleModifiers.Shift) ? -1 : 1);
                 break;
             case ConsoleKey.LeftArrow or ConsoleKey.RightArrow when focus == Focus.Tabs:
+                var tabs = Tabs(view);
                 int tab = Array.IndexOf(tabs, CurrentTab);
                 Open(tabs[Step(tab, key.Key == ConsoleKey.RightArrow ? 1 : -1, tabs.Length)], Focus.Tabs);
                 break;
@@ -655,6 +709,10 @@ internal sealed class FullScreenTown(GameSession game)
         int tick = view.Time.Tick;
         switch (control.Action)
         {
+            case Action.Renew or Action.Release:
+                if (await Commit(new ResolveContract(tick, view.ContractsDue[0].MemberId, control.Action == Action.Renew)))
+                    Open(Page.Town, Focus.Actions);
+                break;
             case Action.Search:
                 if (await Commit(new StartRecruitment(tick))) Open(Page.Recruits, Focus.List);
                 break;
@@ -767,7 +825,17 @@ internal sealed class FullScreenTown(GameSession game)
     {
         try
         {
+            var previous = game.GetView();
             var result = await game.CommitAsync(command);
+            if (!result.Committed && result.Confirmation is { } warning)
+            {
+                if (!await Confirm(warning))
+                {
+                    status = "Cancelled.";
+                    return false;
+                }
+                result = await game.CommitAsync(command with { Confirmed = true });
+            }
             status = result.Outcome switch
             {
                 TownOutcome.SearchStarted => "Applicants are ready. Finish the search to spend the watch.",
@@ -784,10 +852,19 @@ internal sealed class FullScreenTown(GameSession game)
                 TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
                 TownOutcome.PreparationFinished => "Finished without dispatching. One watch passed.",
                 TownOutcome.Dispatched => Program.DepartureNotice(command, result.View),
+                TownOutcome.ContractRenewed => "Contract renewed.",
+                TownOutcome.ContractEnded => "Hire released.",
                 _ => result.Error ?? ""
             };
             if (!result.Arrivals.IsEmpty)
                 status += " An expedition account arrived. Open Journal.";
+            if (result.Committed && Program.Alerts(result.View, previous).FirstOrDefault() is { } alert)
+            {
+                status = $"! {alert.Title} · See Notices. {status}";
+                detailOffset = 0;
+            }
+            if (result.View.GameOverReason != null || !result.View.ContractsDue.IsEmpty)
+                Open(Page.Town, Focus.Actions);
             return result.Committed;
         }
         catch (Exception ex) when (Program.IsFileError(ex))
@@ -827,7 +904,7 @@ internal sealed class FullScreenTown(GameSession game)
             frame.Add(time);
             frame.Add(funds);
         }
-        string navigation = string.Join(" ", tabs.Select(tab => tab == CurrentTab ? $"[{tab}]" : tab.ToString()));
+        string navigation = string.Join(" ", Tabs(view).Select(tab => tab == CurrentTab ? $"[{tab}]" : tab.ToString()));
         foreach (string line in TerminalFrame.Wrap([navigation], frame.Width))
             frame.Add(line, focus == Focus.Tabs ? TerminalFrame.Selected : TerminalFrame.Emphasis);
         string feedback = focus == Focus.Actions ? screen.Controls[actionIndex].Unavailable ?? status : status;

@@ -36,6 +36,12 @@ public sealed record PartyPreview(PreparedParty? Party, string? Error)
 
 public static class PartyPreparation
 {
+    public static ImmutableArray<ResearchInterruption> Interruptions(TownState state, PartyDraft draft) =>
+        [.. state.Research.Select(a => a.Period)
+            .Where(p => p.Status == ResearchStatus.InProgress && draft.MemberIds.Contains(p.WizardId))
+            .Select(p => new ResearchInterruption(p.WizardId, p.Subject, state.Tick - p.StartTick)
+                { SilverAlreadySpent = p.CostSilver })];
+
     public static PartyPreview Preview(TownState state, PartyDraft draft, string destination = Expedition.Quarry)
     {
         if (draft is null || draft.MemberIds.IsDefaultOrEmpty)
@@ -93,6 +99,7 @@ public static class PartyPreparation
         {
             ExpectedReturnTick = expectedReturn,
             Purchases = purchases.ToImmutable(),
+            ResearchInterruptions = Interruptions(state, draft),
             ContractExtensions = extensions
         };
         return preview.CostKreuzer > 0 && preview.CostKreuzer > state.TreasuryKreuzer()

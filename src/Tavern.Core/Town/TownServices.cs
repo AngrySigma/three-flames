@@ -92,7 +92,7 @@ public static class TownServices
                 for (int i = 0; i < order.Days; i++)
                 {
                     var day = new TreatmentDay(id, first + i * 4, receipt.UnitSilver, receipt.Tick);
-                    if (Dispatched(town, day, day.StartTick)) break;
+                    if (town.Negotiations[id].EndedTick < day.StartTick || Dispatched(town, day, day.StartTick)) break;
                     yield return day;
                 }
         }
@@ -103,7 +103,7 @@ public static class TownServices
             day.EndTick <= town.Tick && !Dispatched(town, day, day.EndTick));
 
     public static bool Eligible(TownState town, string id) =>
-        town.IsHired(id) && town.Status(id) == Whereabouts.InTown &&
+        town.ActiveHire(id) && town.Status(id) == Whereabouts.InTown &&
         town.TownCondition(id) is { Retired: false } health && health.Wounds < health.MaxWounds &&
         !Treatment(town).Any(day => day.PatientId == id && day.EndTick > TreatmentStart(town.Tick));
 

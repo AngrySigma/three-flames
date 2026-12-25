@@ -109,9 +109,15 @@ internal static class Program
         ExpeditionBriefing? briefing = null;
         bool resumePreparation = game.GetView().Activity == TownActivity.ExpeditionPreparation;
         Console.WriteLine("THE THREE FLAMES — STERZING");
+        ShowAlerts(game.GetView());
         while (true)
         {
             var view = game.GetView();
+            if (view.GameOverReason != null || !view.ContractsDue.IsEmpty)
+            {
+                if (!await KeeperDecision(game, view)) return;
+                continue;
+            }
             var seller = MarketMenu.ActiveSeller(view);
             if (resumePreparation)
             {
@@ -130,7 +136,9 @@ internal static class Program
             else
             {
                 string preparation = view.Activity == TownActivity.ExpeditionPreparation ? "Resume expedition preparation" : "Prepare party";
-                Console.WriteLine($"2. Search and bargain (one watch)\n3. {preparation}\n4. Pass one watch");
+                string recruit = view.Recruitment == RecruitmentPhase.Bargaining ? "Resume bargaining"
+                    : $"Search for applicants · {view.RecruitmentFeeSilver} Sechser · 1 watch";
+                Console.WriteLine($"2. {recruit}\n3. {preparation}\n4. Pass one watch");
             }
             if (view.Rathaus.CanInquire) Console.WriteLine("3. Inquire about petitions (one watch)");
             if (seller != null)
@@ -160,6 +168,8 @@ internal static class Program
             int firstServiceChoice = lastChoice + 1;
             foreach (var service in services)
                 Console.WriteLine($"{++lastChoice}. {service.Label}");
+            int noticesChoice = ++lastChoice;
+            Console.WriteLine($"{noticesChoice}. Read keeper notices ({view.Notices.Length})");
             Console.WriteLine("0. Quit");
             var choice = ReadChoice(lastChoice);
             try
@@ -210,6 +220,7 @@ internal static class Program
                             briefing = null;
                             resumePreparation = game.GetView().Activity == TownActivity.ExpeditionPreparation;
                             Console.WriteLine("Town loaded. Committed watches will autosave to this file.");
+                            ShowAlerts(game.GetView());
                         }
                         break;
                     case 7:
@@ -232,6 +243,9 @@ internal static class Program
                         if (SelectOption(view.EquipmentSellers, s => MarketMenu.SellerName(view, s.SiteId)) is { } selected)
                             await Commit(game, new StartTownVisit(view.Time.Tick, selected.SiteId));
                         break;
+                    case var _ when choice == noticesChoice:
+                        foreach (var line in NoticeLines(view)) Console.WriteLine(line);
+                        break;
                     case var _ when choice >= firstServiceChoice:
                         await Commit(game, services[choice - firstServiceChoice].Command);
                         break;
@@ -251,6 +265,60 @@ internal static class Program
                     : "Could not write the town save. Check the file path and permissions.");
             }
         }
+    }
+
+    internal static string NoticeLine(KeeperNotice notice)
+    {
+        string when = notice.Pending ? "Pending" : $"Tick {notice.Tick}";
+        return $"{(notice.Important ? "! " : "")}{when} · {notice.Title} — {notice.Text}";
+    }
+
+    internal static IEnumerable<string> NoticeLines(TavernView view) =>
+        view.Notices.Select(NoticeLine).DefaultIfEmpty("No keeper notices yet.");
+
+    internal static IEnumerable<KeeperNotice> Alerts(TavernView view, TavernView? previous = null)
+    {
+        var current = view.Notices.Where(n => n.Important && (n.Pending || n.Tick == view.Time.Tick));
+        return previous == null ? current : current.ExceptBy(previous.Notices.Select(n => (n.Id, n.Tick)), n => (n.Id, n.Tick));
+    }
+
+    private static void ShowAlerts(TavernView view, TavernView? previous = null)
+    {
+        foreach (var notice in Alerts(view, previous)) Console.WriteLine(NoticeLine(notice));
+    }
+
+    internal static IEnumerable<string> ContractLines(TavernView view)
+    {
+        yield return "Resolve each contract before continuing. No watch passes.";
+        foreach (var due in view.ContractsDue)
+        {
+            string terms = due.Overrun ? "for late work, even on release" : "to renew";
+            yield return $"{due.Name} · paid through tick {due.PaidThroughTick} · {due.PriceSilver} Sechser {terms}";
+        }
+    }
+
+    internal static string ReleaseLabel(ContractDue due) => due.Overrun
+        ? $"Pay {due.PriceSilver} Sechser and release {due.Name}" : $"Release {due.Name}";
+
+    private static async Task<bool> KeeperDecision(GameSession game, TavernView view)
+    {
+        Console.WriteLine($"\nTick {view.Time.Tick} · Treasury {Money(view.TreasuryKreuzer)}");
+        if (view.GameOverReason is { } reason)
+            Console.WriteLine($"Game over — {reason}");
+        else
+        {
+            foreach (var line in ContractLines(view)) Console.WriteLine(line);
+            var due = view.ContractsDue[0];
+            Console.WriteLine($"3. Renew {due.Name} for {due.PriceSilver} Sechser\n4. {ReleaseLabel(due)}");
+        }
+        Console.WriteLine("1. Read keeper notices\n2. Read expedition journals and receipts\n0. Quit");
+        int choice = ReadChoice(view.GameOverReason == null ? 4 : 2);
+        if (choice == 0) return false;
+        if (choice == 1)
+            foreach (var line in NoticeLines(view)) Console.WriteLine(line);
+        else if (choice == 2) ShowJournal(Console.Out, view);
+        else await Commit(game, new ResolveContract(view.Time.Tick, view.ContractsDue[0].MemberId, choice == 3));
+        return true;
     }
 
     private static int ReadChoice(int last)
@@ -432,6 +500,11 @@ internal static class Program
 
     internal static IEnumerable<string> PreparationCosts(TavernView view, PartyPreview preview)
     {
+        foreach (var loss in preview.ResearchInterruptions)
+        {
+            string spent = loss.SilverAlreadySpent > 0 ? $" and {loss.SilverAlreadySpent} Sechser already paid" : "";
+            yield return $"{MemberLabel(view, loss.WizardId)} would lose {loss.WatchesLost} watches of research on {loss.Subject}{spent}.";
+        }
         foreach (string purchase in PurchaseLines(view, preview.SupplyPurchases)) yield return purchase;
         foreach (var extension in preview.ContractExtensions)
             yield return $"Extend {MemberLabel(view, extension.MemberId)} for one week · {extension.PriceSechser} Sechser";
@@ -485,6 +558,7 @@ internal static class Program
         string description = Describe(applicant.Person);
         if (applicant.StartingCondition is { } health) description += $" · {Health(health)}";
         if (applicant.LastRefusedTerms is { } terms) description += $" (refused {terms})";
+        if (applicant.OfferClosed) description += " · no further offers this watch";
         return description;
     }
 
@@ -519,6 +593,7 @@ internal static class Program
             foreach (var applicant in view.StandingApplicants)
             {
                 Console.WriteLine($"  {Describe(applicant)}");
+                if (applicant.OfferClosed) continue;
                 Console.WriteLine($"    {DescribeOffer(OfferTerms.Standard, applicant.StandardOffer, applicant.Person)}");
                 Console.WriteLine($"    {DescribeOffer(OfferTerms.Improved, applicant.ImprovedOffer, applicant.Person)}");
             }
@@ -763,7 +838,7 @@ internal static class Program
         int tick = game.GetView().Time.Tick;
         if (game.GetView().Recruitment != RecruitmentPhase.Bargaining)
             await Commit(game, new StartRecruitment(tick));
-        while (game.GetView().Recruitment == RecruitmentPhase.Bargaining)
+        while (game.GetView() is { Recruitment: RecruitmentPhase.Bargaining, GameOverReason: null } view)
         {
             Console.WriteLine("1. Bargain with an applicant\n0. Finish the search");
             if (ReadChoice(1) == 0)
@@ -771,7 +846,6 @@ internal static class Program
                 await Commit(game, new FinishRecruitment(tick));
                 return;
             }
-            var view = game.GetView();
             if (ChooseOffer(game, view, view.Applicants) is Offer offer) await Commit(game, offer);
         }
     }
@@ -789,6 +863,11 @@ internal static class Program
         Console.WriteLine("Choose an applicant");
         var selected = SelectOption(applicants, Describe);
         if (selected == null) return null;
+        if (selected.OfferClosed)
+        {
+            Console.WriteLine($"{selected.Person.Name} will take no further offers this watch.");
+            return null;
+        }
         Console.WriteLine($"1. {DescribeOffer(OfferTerms.Standard, selected.StandardOffer, selected.Person)}");
         Console.WriteLine($"2. {DescribeOffer(OfferTerms.Improved, selected.ImprovedOffer, selected.Person)}");
         Console.WriteLine("0. Back");
@@ -814,7 +893,17 @@ internal static class Program
     private static async Task<bool> Commit(GameSession game, TownCommand command)
     {
         CommandResult result;
-        try { result = await game.CommitAsync(command); }
+        var previous = game.GetView();
+        try
+        {
+            result = await game.CommitAsync(command);
+            if (!result.Committed && result.Confirmation is { } warning)
+            {
+                Console.WriteLine($"{warning}\n1. Proceed\n0. Cancel");
+                if (ReadChoice(1) == 0) return false;
+                result = await game.CommitAsync(command with { Confirmed = true });
+            }
+        }
         catch (Exception ex) when (IsFileError(ex))
         {
             Console.WriteLine("Could not write the town save. Check the file path and permissions.");
@@ -836,6 +925,8 @@ internal static class Program
             TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
             TownOutcome.PreparationFinished => "Finished without dispatching. One watch passed.",
             TownOutcome.Dispatched => DepartureNotice(command, result.View),
+            TownOutcome.ContractRenewed => "Contract renewed.",
+            TownOutcome.ContractEnded => "Hire released.",
             _ => result.Error
         });
         if (result.RathausVisit is { } visit)
@@ -844,6 +935,7 @@ internal static class Program
         if (result.Outcome == TownOutcome.RumoursGathered)
             ShowRumours(Console.Out, result.View.Rumours.Where(rumour => rumour.Hearing.Tick == result.View.Time.Tick));
         if (!result.Arrivals.IsEmpty) ShowLibrary(Console.Out, result.View, result.View.Time.Tick);
+        if (result.Committed) ShowAlerts(result.View, previous);
         return result.Committed;
     }
 

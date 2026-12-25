@@ -13,6 +13,7 @@ public partial class TownScreen
         townChrome.Hide();
         dialogueOverlay = new Control { MouseFilter = MouseFilterEnum.Stop, ClipContents = true };
         Full(this, dialogueOverlay);
+        MoveChild(noticesButton, -1);
         const float portraitTop = 0.19f;
         PlaceSprite(dialogueOverlay, "tavern_keeper", "Elsbeth", 0.02f, portraitTop, 0.40f, 1f);
         PlaceSprite(dialogueOverlay, conversation.Portrait ?? "smith", conversation.Name, 0.60f, portraitTop, 0.98f, 1f);

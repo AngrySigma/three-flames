@@ -18,14 +18,15 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
     private readonly Dictionary<string, int> staleTrips = new(StringComparer.Ordinal);
     private readonly Advice advice = new(options);
     private int trips, noDispatchWatches;
+    private bool confirmationRequired;
     private TavernView View => game.GetView();
     private int Tick => View.Time.Tick;
-    private bool TimeLeft => Tick < options.MaxWatches;
+    private bool TimeLeft => !confirmationRequired && View is { GameOverReason: null } view && view.Time.Tick < options.MaxWatches;
 
     internal async Task<int> Run()
     {
         Program.Emit("campaign_start", new { options.Seed, options.PolicySeed, options.Trips, options.MaxWatches,
-            starting_tick = Tick, destinations = View.Destinations.Select(d => d.Id), View.TreasuryKreuzer });
+            starting_tick = Tick, options.ConfirmWarnings, destinations = View.Destinations.Select(d => d.Id), View.TreasuryKreuzer });
         string reason = "trip_limit";
         while (trips < options.Trips && TimeLeft)
         {
@@ -59,7 +60,7 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
 
             await Shop();
             if (!TimeLeft) break;
-            await Commit(new StartExpeditionPreparation(Tick));
+            if (!await Commit(new StartExpeditionPreparation(Tick))) break;
             var choices = Strategy.Expeditions(game, View, options.PolicySeed, staleTrips, searched, trips < options.StarterTrips);
             if (choices.Count == 0)
             {
@@ -74,7 +75,7 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
             var choice = await advice.Choose(choices, View, trips + 1);
             var prior = View;
             var destination = choice.Destination;
-            await Commit(choice.Command);
+            if (!await Commit(choice.Command)) break;
             trips++;
             noDispatchWatches = 0;
             int departure = Tick;
@@ -101,11 +102,13 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
                 current.TreasuryKreuzer, knowledge = current.Destinations.FirstOrDefault(d => d.Id == destination) });
             Reload();
         }
-        if (!TimeLeft && trips < options.Trips) reason = "watch_limit";
-        Program.Emit("campaign_end", new { reason, trips, tick = Tick, View.TreasuryKreuzer,
+        if (View.GameOverReason != null) reason = "bankruptcy";
+        else if (confirmationRequired) reason = "confirmation_required";
+        else if (!TimeLeft && trips < options.Trips) reason = "watch_limit";
+        Program.Emit("campaign_end", new { reason, trips, tick = Tick, View.TreasuryKreuzer, View.GameOverReason,
             destinations = View.Destinations.Select(d => d.Id), roster = View.Roster.Select(h => new { h.Person.Id, h.Status, h.Condition }),
             report_count = reported.Count, advice_requests = advice.Requests, advice_accepted = advice.Accepted });
-        return trips == options.Trips ? 0 : 3;
+        return reason == "trip_limit" ? 0 : 3;
     }
 
     private bool ActiveAway(int departure) => View.Library.Single(e => e.DepartureTick == departure).Roster
@@ -119,7 +122,8 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
         h.Status == Whereabouts.InTown && h.Person.Kind == HireKind.Adventurer &&
         h.Condition is { Retired: false } && !Ready(view).Contains(h));
 
-    private static bool CanAffordClassed(TavernView view) => view.TreasuryKreuzer >= SupplyReserve + 25 * 60;
+    private static bool CanAffordClassed(TavernView view) => view.TreasuryKreuzer >=
+        SupplyReserve + (25L + view.RecruitmentFeeSilver) * PlaytestEconomy.KreuzerPerSechser;
 
     private async Task<bool> WaitForProgress(int roundStart)
     {
@@ -132,24 +136,22 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
     private async Task<bool> Recruit()
     {
         if (!CanAffordClassed(View)) return false;
-        await Commit(new StartRecruitment(Tick));
+        if (!await Commit(new StartRecruitment(Tick))) return false;
         var considered = new HashSet<string>(StringComparer.Ordinal);
         while (Ready(View).Count() < DesiredParty)
         {
             var view = View;
-            var ordered = view.Applicants.Where(a => a.Person.Kind == HireKind.Adventurer && !considered.Contains(a.Person.Id))
+            var ordered = view.Applicants.Where(a => !a.OfferClosed && a.Person.Kind == HireKind.Adventurer && !considered.Contains(a.Person.Id))
                 .OrderByDescending(a => Strategy.HireScore(a, Ready(view), options.PolicySeed, Tick)).ThenBy(a => a.Person.Id, StringComparer.Ordinal);
             var applicant = ordered.FirstOrDefault();
             if (applicant == null) break;
             considered.Add(applicant.Person.Id);
-            foreach (var terms in new[] { OfferTerms.Standard, OfferTerms.Improved })
-            {
-                var quote = terms == OfferTerms.Standard ? applicant.StandardOffer : applicant.ImprovedOffer;
-                long cost = (quote.PrepaidWeekSechser ?? 0) * 60L;
-                var offer = new Offer(Tick, applicant.Person.Id, terms);
-                if (View.TreasuryKreuzer - cost < SupplyReserve || game.Validate(offer) != null) continue;
-                if ((await Commit(offer)).Outcome == TownOutcome.Hired) break;
-            }
+            long budget = view.TreasuryKreuzer - SupplyReserve;
+            bool Affordable(HiringQuote quote) => (quote.PrepaidWeekSechser ?? 0L) * PlaytestEconomy.KreuzerPerSechser <= budget;
+            if (!Affordable(applicant.StandardOffer)) continue;
+            var terms = Affordable(applicant.ImprovedOffer) ? OfferTerms.Improved : OfferTerms.Standard;
+            var offer = new Offer(Tick, applicant.Person.Id, terms);
+            if (game.Validate(offer) == null && !await Commit(offer)) return false;
         }
         await Commit(new FinishRecruitment(Tick));
         return true;
@@ -165,7 +167,7 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
             var (seller, quote) = desire.Value;
             var open = new StartTownVisit(Tick, seller.SiteId);
             if (game.Validate(open) != null) break;
-            await Commit(open);
+            if (!await Commit(open)) return;
             var buy = new FinishTownVisit(Tick)
             {
                 MarketPurchase = new MarketPurchaseRequest(quote.Equipment.Id, 1, quote.Equipment.CityPriceKreuzer)
@@ -175,18 +177,45 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
         }
     }
 
-    private async Task<CommandResult> Commit(TownCommand command)
+    private async Task<bool> Commit(TownCommand command)
+    {
+        if (!await Execute(command)) return false;
+        while (View.ContractsDue.FirstOrDefault() is { } due)
+        {
+            long price = (long)due.PriceSilver * PlaytestEconomy.KreuzerPerSechser;
+            bool renew = due.Overrun || View.TreasuryKreuzer - price >= SupplyReserve;
+            if (!await Execute(new ResolveContract(Tick, due.MemberId, renew))) break;
+            if (View.ContractsDue.Contains(due)) throw new InvalidOperationException("Contract decision made no progress.");
+        }
+        return true;
+    }
+
+    private async Task<bool> Execute(TownCommand command)
     {
         string? failure = game.Validate(command);
         if (failure != null) throw new InvalidOperationException($"{command.GetType().Name}: {failure}");
-        long fundsBefore = View.TreasuryKreuzer;
+        var before = View;
         var result = await game.CommitAsync(command);
+        if (!result.Committed && result.Confirmation is { } warning)
+        {
+            Program.Emit("confirmation", new { tick = command.ExpectedTick, action = command.GetType().Name,
+                warning, confirmed = options.ConfirmWarnings });
+            if (!options.ConfirmWarnings)
+            {
+                confirmationRequired = true;
+                return false;
+            }
+            command = command with { Confirmed = true };
+            result = await game.CommitAsync(command);
+        }
         Program.Emit("command", new { tick = command.ExpectedTick, action = command.GetType().Name, command = (object)command,
-            result.Outcome, result.Error, after_tick = result.View.Time.Tick, treasury_before = fundsBefore,
+            result.Outcome, result.Error, after_tick = result.View.Time.Tick, treasury_before = before.TreasuryKreuzer,
             treasury_after = result.View.TreasuryKreuzer, market_receipt = result.MarketReceipt });
         if (!result.Committed) throw new InvalidOperationException(result.Error ?? "Command rejected.");
+        foreach (var notice in result.View.Notices.ExceptBy(before.Notices.Select(n => n.Id), n => n.Id).Reverse())
+            Program.Emit("notice", notice);
         PublishReports(result.View);
-        return result;
+        return true;
     }
 
     private void PublishReports(TavernView view)

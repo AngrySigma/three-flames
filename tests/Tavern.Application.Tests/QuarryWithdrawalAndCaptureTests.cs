@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Tavern.Application;
 using Tavern.Core.Expeditions;
@@ -159,6 +160,31 @@ public sealed class QuarryWithdrawalAndCaptureTests : IDisposable
         }
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(Copy));
         Assert.Equal(2, GameSession.Load(Copy).GetView().Library.Length);
+    }
+
+    [Fact]
+    public async Task RescueWarnsBeforeInterruptingStudyWithoutRevealingCaptivity()
+    {
+        var game = GameSession.New(Save, seed: 1555, research: new(1000, new("Shield", 100)),
+            quarrySurrender: new(6, "Lay down arms"));
+        await Hire(game, "fighter", "scholar");
+        await Commit(game, new Dispatch(1, new PartyDraft(["fighter"], ["torch", "lantern"])));
+        await PassTo(game, 5);
+        var doc = JsonNode.Parse(File.ReadAllText(Save))!;
+        doc["state"]!["wages_paid"]!["scholar"] = 100;
+        File.WriteAllText(Save, doc.ToJsonString());
+        game = GameSession.Load(Save);
+        await PassTo(game, 7);
+        var before = File.ReadAllBytes(Save);
+        var rescue = new SearchExpedition(7, 2, new PartyDraft(["scholar"], []));
+        var warning = await game.CommitAsync(rescue);
+        Assert.Contains("Shield", warning.Confirmation);
+        Assert.Contains(warning.View.Notices, n => n.Title == "Party overdue");
+        Assert.DoesNotContain(warning.View.Notices, n => n.Text.Contains("capt", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(before, File.ReadAllBytes(Save));
+        var sent = await Commit(GameSession.Load(Save), rescue with { Confirmed = true });
+        Assert.Equal(ResearchStatus.Interrupted, sent.View.Roster.Single(h => h.Person.Id == "scholar").Research.Single().Status);
+        Assert.Single(sent.View.Notices, n => n.Text.Contains("stopped studying"));
     }
 
     private async Task<GameSession> AtCapture(string terms = "Lay down arms")

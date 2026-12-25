@@ -80,7 +80,7 @@ public static class WizardResearch
         var project = town.ResearchConditions?.PaidProject;
         foreach (var (id, agreement) in town.Negotiations)
         {
-            if (!agreement.Hired || occupied.Contains(id) || (!grants.Contains(id) && project == null) ||
+            if (!agreement.Hired || agreement.EndedTick != null || occupied.Contains(id) || (!grants.Contains(id) && project == null) ||
                 town.Status(id) != Whereabouts.InTown) continue;
             var wizard = town.Progress(id).Person;
             if (wizard.Class != "Magic-User") continue;

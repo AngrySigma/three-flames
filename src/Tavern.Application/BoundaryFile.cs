@@ -156,11 +156,19 @@ internal static class BoundaryFile
                 (save.State.GeneratedRecruitmentEnabled && pair.Value.Pay != Hiring.Quote(save.State,
                     save.State.Applicant(pair.Key)!, pair.Value.Terms).Pay) ||
                 (save.State.FirstPlayable && pair.Value.Hired != (pair.Value.PaidThroughTick is > 0)) ||
+                (pair.Value.OfferTick is int offered && (offered < 0 || offered > save.State.Tick)) ||
+                (pair.Value.EndedTick is int ended && (!pair.Value.Hired || ended < 0 || ended > save.State.Tick)) ||
                 pair.Value.AcceptanceRoll is < 3 or > 18 ||
                 pair.Value.MoraleRoll is < 3 or > 18 || !Enum.IsDefined(pair.Value.Terms)))
             throw new InvalidDataException("Invalid town state.");
         // Earlier towns receive the fixture at load, with no backdated castings.
         if (save.SaveVersion < 13) save = save with { State = save.State with { HolyWater = new(new()) } };
+        if (save.State.KeeperEvents.IsDefault || save.State.KeeperEvents.Length > KeeperDecisions.HistoryLimit ||
+            save.State.KeeperEvents.Any(e => e == null || string.IsNullOrEmpty(e.Id) || e.Tick < 0 ||
+                e.Tick > save.State.Tick || string.IsNullOrEmpty(e.Title) || e.Text == null) ||
+            save.State.KeeperEvents.Select(e => e.Id).Distinct().Count() != save.State.KeeperEvents.Length ||
+            save.State.DebtDeadline is < 0 || save.State.DebtDeadline > (long)save.State.Tick + KeeperDecisions.DebtWatches)
+            throw new InvalidDataException("Invalid keeper history or debt deadline.");
         if (!ValidRetainerAssignments(save.State)) throw new InvalidDataException("Invalid retainer assignment.");
         if (legacy)
         {
@@ -181,6 +189,10 @@ internal static class BoundaryFile
         if (TownServices.Treatment(save.State).GroupBy(day => (day.PatientId, day.StartTick)).Any(days => days.Count() > 1))
             throw new InvalidDataException("Overlapping treatment.");
         if (!Rathaus.ValidProgress(save.State)) throw new InvalidDataException("Invalid Rathaus petition progress.");
+        // Older campaigns did not record the first negative watch. Start the
+        // grace period at migration, but honour a breach of the hard floor now.
+        if (!stateJson.TryGetProperty("keeper_events", out _))
+            save = save with { State = KeeperDecisions.Settle(save.State) };
         return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal),
             ApplicantProfiles = save.State.ApplicantProfiles.WithComparers(StringComparer.Ordinal) };
     }
@@ -225,9 +237,9 @@ internal static class BoundaryFile
         var retainers = new HashSet<string>(StringComparer.Ordinal);
         return !state.RetainerAssignments.IsDefault && state.RetainerAssignments.All(a => a != null &&
             state.Applicant(a.RetainerId) is { } hired && Retainers.IsRetainer(hired) &&
-            state.IsHired(a.RetainerId) && retainers.Add(a.RetainerId) &&
+            state.ActiveHire(a.RetainerId) && retainers.Add(a.RetainerId) &&
             state.Applicant(a.EmployerId) is { Kind: HireKind.Adventurer } && state.IsHired(a.EmployerId)) &&
-            (!state.GeneratedRecruitmentEnabled || state.Negotiations.Where(pair => pair.Value.Hired)
+            (!state.GeneratedRecruitmentEnabled || state.Negotiations.Where(pair => state.ActiveHire(pair.Key))
                 .All(pair => !Retainers.IsMercenary(state.Applicant(pair.Key)!) || retainers.Contains(pair.Key)));
     }
 

@@ -58,6 +58,12 @@ public partial class TownScreen
         sechser = Denomination(money, "Sechser");
         kreuzer = Denomination(money, "Kreuzer");
 
+        noticesButton = ActionButton("Notices · N");
+        noticesButton.Disabled = true;
+        noticesButton.Pressed += ToggleNotices;
+        noticesButton.ZIndex = ReadoutLayer;
+        AnchorBetween(this, noticesButton, 0.008f, 0f, 0.111f, 0f);
+
         notice = FrameText("", 16, true);
         notice.ZIndex = ReadoutLayer;
         notice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -81,8 +87,7 @@ public partial class TownScreen
         kreuzer.Text = $"{Math.Abs(total % PlaytestEconomy.KreuzerPerSechser):N0}";
         treasurySign.Visible = total < 0;
 
-        notice.Text = status ?? "";
-        notice.Visible = status != null;
+        RefreshNotices();
     }
 
     private float FrameScale => Mathf.Max(Size.X, 1) / 1600f;
@@ -110,6 +115,8 @@ public partial class TownScreen
         dateLabel.OffsetBottom = 70 * scale;
         money.OffsetTop = 13 * scale;
         money.OffsetBottom = 56 * scale;
+        noticesButton.OffsetTop = 20 * scale;
+        noticesButton.OffsetBottom = 62 * scale;
         notice.OffsetTop = -BottomBeamHeight * scale;
         if (dialogueCard?.IsInsideTree() == true) dialogueCard.OffsetBottom = -BottomBeamHeight * scale - 7;
     }

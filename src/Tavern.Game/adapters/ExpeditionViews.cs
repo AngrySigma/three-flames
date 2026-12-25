@@ -301,6 +301,17 @@ public partial class TownScreen
         string adventurers = leaders.Length == 1 ? "adventurer" : "adventurers";
         string retainers = support.Length == 1 ? "retainer" : "retainers";
         Heading(details, "Manifest", $"{leaders.Length + support.Length} travelling · {leaders.Length} {adventurers} · {support.Length} {retainers}");
+        if (!preview.ResearchInterruptions.IsEmpty)
+        {
+            details.AddChild(Text("Dispatch will interrupt research", 20, Gold, true));
+            foreach (var loss in preview.ResearchInterruptions)
+            {
+                string duration = loss.WatchesLost == 1 ? "1 watch" : $"{loss.WatchesLost} watches";
+                string cost = loss.SilverAlreadySpent == 0 ? "" : $" · {loss.SilverAlreadySpent} Sechser already spent";
+                details.AddChild(Text($"{NameOf(loss.WizardId)} will lose {duration} of work on {loss.Subject}{cost}.", 18, Cream));
+            }
+            details.AddChild(new HSeparator());
+        }
         RowTitle(details, DestinationName(destinationId!));
         if (preview.Briefing is { } briefing) DrawBriefingSummary(details, destinationId!, briefing);
         else Note(details, Words(order));
@@ -310,8 +321,6 @@ public partial class TownScreen
         DrawSupplyTotals(details, party.PackedSupplies, preview.SupplyPurchases);
         foreach (var extension in preview.ContractExtensions)
             Note(details, $"{NameOf(extension.MemberId)} · extra week {extension.PriceSechser} Sechser");
-        foreach (var interruption in preview.ResearchInterruptions)
-            Note(details, $"{NameOf(interruption.WizardId)} · {interruption.Subject} loses {interruption.WatchesLost} watches of work");
 
         foreach (var group in party.EmployerGroups)
         {

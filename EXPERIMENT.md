@@ -22,8 +22,10 @@ dotnet run --no-build --project tools/Tavern.CampaignPlayer -- --seed 4 --starte
 dotnet run --no-build --project tools/Tavern.CampaignPlayer -- --seed 5 --starter-trips 1 --trips 10 --max-watches 180 --save seed5.json > seed5.jsonl
 ```
 
+The driver stops for unapproved warnings. Supply `--confirm-warnings yes` for unattended runs that may authorize a payment or interrupt research. The run log records these decisions.
+
 The driver recruits, shops, packs, dispatches, searches when indicated and reloads after every trip. It scores gross silver, explored rooms (+20), passages (+15), new destinations (+100), finds (+10), confirmed deaths (−200), missing people (−100) and wounds (−10). Treasury changes are separate. A utility kit favors a lantern, backup torches, food, rope, a pole and available market tools. Repeat parties try two additional tool types by policy seed. Every fourth pointcrawl visit favors a survey avoiding added loads. Three empty visits can end exploration at a site. See [Strategy](tools/Tavern.CampaignPlayer/Strategy.cs) for the provisional policy.
 
 Optional `--advice-dir PATH --advice-limit 2 --advice-wait-ms 1500` writes compact public choices. A local adviser may return `response-<ID>.json` with `{"request_id":"<ID>","action_id":"<one listed id>"}`. Use a separate directory per run. Unknown choices, malformed replies, absent advisers or timeouts fall back to local policy. No credentials, automatic remote calls or paid service are included. A curated decision can also be replayed offline. In the reviewed seven-trip sample one Luna choice on trip five agreed with local policy.
 
-The simulation is preliminary. Full spells, moving sealed containers, general-purpose fire damage, persistent pet relationships, inn debt and compulsory overcrowding rules remain outside this build. The nominal 10,000 silver of fixed finds is separate from generated furnishings. A visited room is not evidence that every branch was solved.
+The simulation is preliminary. Full spells, moving sealed containers, general-purpose fire damage, persistent pet relationships and compulsory overcrowding rules remain outside this build. The nominal 10,000 silver of fixed finds is separate from generated furnishings. A visited room is not evidence that every branch was solved.

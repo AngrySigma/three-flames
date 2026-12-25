@@ -43,7 +43,14 @@ public partial class TownScreen
         RefreshTownFrame(departureReview);
         var menu = Flow(left);
 
-        if (view.Activity == TownActivity.ExpeditionPreparation) DrawPreparation(menu);
+        if (view.GameOverReason is { } reason)
+        {
+            var sheet = Sheet("The tavern is bankrupt", Date(view.Time.Tick), close: false);
+            RowTitle(sheet, "Campaign ended", paper: true);
+            sheet.AddChild(Text(reason, 19, Ink));
+        }
+        else if (!view.ContractsDue.IsEmpty) DrawContractsDue();
+        else if (view.Activity == TownActivity.ExpeditionPreparation) DrawPreparation(menu);
         else if (view.ActiveTownVisit is { } visit) DrawCityVisit(menu, visit);
         else if (place == Place.City) DrawCity(menu);
         else if (place == Place.Memorial) DrawMemorial(menu);
@@ -295,8 +302,13 @@ public partial class TownScreen
         ButtonFor(menu, "Journal", () => ChooseRoom(Room.Journal), room == Room.Journal);
         ButtonFor(menu, "Library", () => ChooseRoom(Room.Library), room == Room.Library);
         Gap(menu);
-        ButtonFor(menu, "Search for applicants · 1 watch", async () =>
-            await Submit(new StartRecruitment(view.Time.Tick), CloseInspection));
+        var call = new StartRecruitment(view.Time.Tick);
+        string? blocked = session.Validate(call);
+        if (view.RecruitmentFeeSilver > 0)
+            Note(menu, $"Call fee · {view.RecruitmentFeeSilver} Sechser, even if nobody is hired.");
+        ButtonFor(menu, "Search for applicants · 1 watch", async () => await Submit(call, CloseInspection),
+            disabled: blocked != null);
+        if (blocked != null) Note(menu, blocked);
         if (!view.StandingApplicants.IsEmpty)
             ButtonFor(menu, "Hire retainers", () => ChooseRoom(Room.Retainers), room == Room.Retainers);
         ButtonFor(menu, "Prepare expedition · 1 watch", async () => await OpenDraft(), emphasized: true);
@@ -346,6 +358,8 @@ public partial class TownScreen
 
     private void DrawRecruitment(VBoxContainer menu)
     {
+        if (view.RecruitmentFeeSilver > 0)
+            Note(menu, "Each applicant considers one offer this watch. The call fee has been paid.");
         ButtonFor(menu, "Finish recruitment", async () =>
             await Submit(new FinishRecruitment(view.Time.Tick), () =>
             {
@@ -383,6 +397,11 @@ public partial class TownScreen
             title.TooltipText = $"Inspect {name}";
             SetPortraitIcon(title, applicant.Person);
             Note(card, OfferPay(applicant.StandardOffer));
+            if (applicant.OfferClosed)
+            {
+                Note(card, $"Refused {applicant.LastRefusedTerms} terms. Bargaining is closed for this watch.");
+                continue;
+            }
             if (standing && !selected) continue;
 
             if (standing)
@@ -413,7 +432,7 @@ public partial class TownScreen
                 {
                     EmployerId = standing ? offerEmployer : null
                 };
-                string? blocked = standing ? session.Validate(offer) : null;
+                string? blocked = session.Validate(offer);
                 var button = ButtonFor(actions, caption, async () => await Submit(offer), disabled: blocked != null);
                 button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
                 string refused = applicant.LastRefusedTerms == terms ? " · Refused" : "";

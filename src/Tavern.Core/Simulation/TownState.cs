@@ -15,6 +15,10 @@ public sealed record TownState(
     [property: JsonRequired] ulong TownRandom,
     [property: JsonRequired] ImmutableSortedDictionary<string, Negotiation> Negotiations)
 {
+    public int? DebtDeadline { get; init; }
+    public string? Bankruptcy { get; init; }
+    public ImmutableArray<KeeperEvent> KeeperEvents { get; init; } = [];
+
     public QuarrySwordConditions QuarrySword { get; init; } = new();
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public QuarryLightRoute? QuarryLightRoute { get; init; }
@@ -92,7 +96,8 @@ public sealed record TownState(
         {
             string role = kind.ToString().ToLowerInvariant();
             int serial = 1;
-            while (IsHired(GeneratedRecruitment.CohortId(role, serial))) serial++;
+            while (Negotiations.TryGetValue(GeneratedRecruitment.CohortId(role, serial), out var prior) &&
+                (prior.Hired || prior.OfferTick != Tick)) serial++;
             return Applicant(GeneratedRecruitment.CohortId(role, serial)) ??
                 GeneratedRecruitment.Standing(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, kind, serial);
         })];
@@ -150,6 +155,9 @@ public sealed record TownState(
     public static TownState New(ulong seed) => new(0, seed, seed,
         ImmutableSortedDictionary.Create<string, Negotiation>(StringComparer.Ordinal)) { HolyWater = new(new()) };
 
+    public bool ActiveHire(string id) => IsHired(id) && Negotiations[id].EndedTick == null;
+
+    // Historical records remain valid even after the contract ends.
     public bool IsHired(string id) => Negotiations.TryGetValue(id, out var offer) && offer.Hired;
 
     public LibraryEntry ReportedEntry(Expedition trip) => trip.Journal?.PublishedEntry(trip, this) ?? trip.Entry;
@@ -233,7 +241,7 @@ public sealed record TownState(
         return health with { Wounds = wounds, Mobile = mobile, Stamina = stamina };
     }
 
-    public bool CanDepart(string id) => IsHired(id) && Status(id) == Whereabouts.InTown && TownCondition(id) is { Mobile: true, Retired: false };
+    public bool CanDepart(string id) => ActiveHire(id) && Status(id) == Whereabouts.InTown && TownCondition(id) is { Mobile: true, Retired: false };
 
     public ImmutableArray<Item> TownStock()
     {

@@ -9,7 +9,11 @@ using Tavern.Core.Town;
 
 namespace Tavern.Application;
 
-public abstract record TownCommand(int ExpectedTick);
+public abstract record TownCommand(int ExpectedTick)
+{
+    public bool Confirmed { get; init; }
+}
+public sealed record ResolveContract(int ExpectedTick, string MemberId, bool Renew) : TownCommand(ExpectedTick);
 public sealed record RunInn(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record Pass(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record GatherRumours(int ExpectedTick) : TownCommand(ExpectedTick);
@@ -42,6 +46,7 @@ public sealed record Offer(int ExpectedTick, string ApplicantId, OfferTerms Term
 
 public sealed record ApplicantView(Adventurer Person, OfferTerms? LastRefusedTerms)
 {
+    public bool OfferClosed { get; init; }
     public HiringQuote StandardOffer { get; init; } = new(HirePay.FullShare, null);
     public HiringQuote ImprovedOffer { get; init; } = new(HirePay.FullShare, null);
     public Condition? StartingCondition { get; init; }
@@ -76,6 +81,10 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public ImmutableArray<SupplyQuantity> StockQuantities => PlaytestEconomy.CountSupplies(Stock.Select(item => item.Id));
     public ImmutableArray<RecoveredLoot> LibraryBooks { get; init; } = [];
     public long ResearchLibrarySilver { get; init; }
+    public ImmutableArray<KeeperNotice> Notices { get; init; } = [];
+    public ImmutableArray<ContractDue> ContractsDue { get; init; } = [];
+    public int RecruitmentFeeSilver { get; init; }
+    public string? GameOverReason { get; init; }
     public long TreasurySilver { get; init; }
     public long TreasuryKreuzer { get; init; }
     public TownActivity Activity { get; init; }
@@ -97,10 +106,11 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public RathausView Rathaus { get; init; } = new(false, []);
 }
 public enum TownOutcome { Rejected, Passed, Refused, Hired, SearchStarted, SearchFinished, Dispatched, ResearchStarted,
-    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned, InnWorked }
+    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned, InnWorked, ContractRenewed, ContractEnded }
 public sealed record ArrivalNotice(int DepartureTick, TownClock ReturnedAt, bool SideReport, ImmutableArray<string> MemberIds);
 public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernView View)
 {
+    public string? Confirmation { get; init; }
     public ImmutableArray<ArrivalNotice> Arrivals { get; init; } = [];
     public RathausVisitResult? RathausVisit { get; init; }
     public MarketPurchaseReceipt? MarketReceipt { get; init; }
@@ -233,12 +243,13 @@ public sealed class GameSession
         ApplicantView Applicant(Adventurer person) =>
             new(person, current.Negotiations.TryGetValue(person.Id, out var offer) ? offer.Terms : null)
             {
+                OfferClosed = Hiring.Closed(current, person.Id),
                 StandardOffer = Hiring.Quote(current, person, OfferTerms.Standard),
                 ImprovedOffer = Hiring.Quote(current, person, OfferTerms.Improved),
                 StartingCondition = Condition.Initial(person, current.CampaignSeed)
             };
         var applicants = current.SearchApplicants().Where(a => !current.IsHired(a.Id)).Select(Applicant);
-        var roster = current.Negotiations.Where(n => n.Value.Hired).Select(n => current.Progress(n.Key))
+        var roster = current.Negotiations.Where(n => current.ActiveHire(n.Key)).Select(n => current.Progress(n.Key))
             .OrderBy(h => h.Person.Role).Select(h =>
             {
                 var a = h.Person;
@@ -256,7 +267,7 @@ public sealed class GameSession
                     PendingResearch = current.PendingResearch.TryGetValue(a.Id, out var plan) ? plan : null,
                     PersonalSilver = current.PersonalSilver(a),
                     PaidThroughTick = agreement.PaidThroughTick,
-                    EmployerId = current.RetainerAssignments.FirstOrDefault(r => r.RetainerId == a.Id)?.EmployerId,
+                    EmployerId = Retainers.CurrentAssignment(current, a.Id)?.EmployerId,
                     RetainerAllowance = Retainers.IsRetainer(a) ? null : Retainers.Allowance(a)
                 };
             }).ToImmutableArray();
@@ -283,9 +294,14 @@ public sealed class GameSession
                 current.Market?.Catalogue)).ToImmutableArray();
         var destinations = Destinations(current, library);
         var stock = current.TownStock();
-        return new(new TownClock(current.Tick), applicants.ToImmutableArray(), roster,
+        var view = new TavernView(new TownClock(current.Tick), applicants.ToImmutableArray(), roster,
             stock, current.Search, library, known)
         {
+            GameOverReason = current.Bankruptcy,
+            RecruitmentFeeSilver = Hiring.CallFee(current),
+            ContractsDue = current.Bankruptcy != null ? [] : [.. roster.Where(h => KeeperDecisions.Due(current, h.Person.Id))
+                .Select(h => new ContractDue(h.Person.Id, h.Person.Name, KeeperDecisions.WeeklyCost(current, h.Person.Id),
+                    h.PaidThroughTick!.Value) { Overrun = KeeperDecisions.EarnedOverrun(current, h.Person.Id) })],
             TreasurySilver = current.TreasurySilver(),
             TreasuryKreuzer = current.TreasuryKreuzer(),
             Activity = current.ActiveTownVisit != null ? TownActivity.TownVisit :
@@ -310,6 +326,7 @@ public sealed class GameSession
             Services = TownServiceView.Project(current),
             Rathaus = RathausView.Project(current)
         };
+        return view with { Notices = KeeperInbox.Read(current, view) };
     }
 
     private static ImmutableArray<DestinationView> Destinations(TownState current, ImmutableArray<LibraryEntry> library)
@@ -369,6 +386,12 @@ public sealed class GameSession
     {
         if (command is null || command.ExpectedTick != current.Tick)
             return "This action does not belong to the current watch.";
+        if (current.Bankruptcy != null) return current.Bankruptcy;
+        if (command is ResolveContract contract)
+            return !string.IsNullOrEmpty(contract.MemberId) && KeeperDecisions.Due(current, contract.MemberId)
+                ? null : "This contract is not due.";
+        if (current.GeneratedRecruitmentEnabled && current.Negotiations.Keys.Any(id => KeeperDecisions.Due(current, id)))
+            return "Settle the expired contracts before continuing.";
         if (current.Tick == int.MaxValue) return "The campaign clock is at its limit.";
         if (current.Search == RecruitmentPhase.Bargaining && command is not (Offer or FinishRecruitment))
             return "Finish bargaining to close the recruitment watch.";
@@ -382,6 +405,9 @@ public sealed class GameSession
             RunInn => current.FirstPlayable ? null : "The inn is not open for business.",
             GatherRumours => !current.OpeningRumours.IsEmpty ? null : "No town rumour pool is loaded.",
             CommitResearchPeriod => "The Wizard chooses her own research commitment.",
+            StartRecruitment when Hiring.CallFee(current) > 0 &&
+                current.TreasuryKreuzer() < Hiring.CallFee(current) * PlaytestEconomy.KreuzerPerSechser =>
+                "The treasury cannot cover the recruitment call.",
             StartRecruitment => null,
             FinishRecruitment => current.Search == RecruitmentPhase.Bargaining ? null : "No recruitment search is open.",
             StartExpeditionPreparation => null,
@@ -406,7 +432,7 @@ public sealed class GameSession
             FinishTownVisit { RathausAction: RathausInquiry } => null,
             FinishTownVisit { RathausAction: ClaimRathausReward claim } => Rathaus.CheckClaim(current, claim.PetitionId),
             FinishTownVisit => "Choose an available Rathaus action.",
-            AssignRetainer assignment when string.IsNullOrEmpty(assignment.RetainerId) || !current.IsHired(assignment.RetainerId) ||
+            AssignRetainer assignment when string.IsNullOrEmpty(assignment.RetainerId) || !current.ActiveHire(assignment.RetainerId) ||
                 current.Status(assignment.RetainerId) != Whereabouts.InTown => "Select a hired retainer in town.",
             AssignRetainer assignment => Retainers.CheckEmployer(current, assignment.RetainerId, assignment.EmployerId),
             Dispatch or SearchExpedition when current.FirstPlayable && !current.PreparingExpedition =>
@@ -446,7 +472,7 @@ public sealed class GameSession
         var prepared = PlaytestEconomy.CommitDispatch(current, preview);
         foreach (var group in party.EmployerGroups)
             foreach (string retainer in group.RetainerIds)
-                if (!prepared.RetainerAssignments.Any(a => a.RetainerId == retainer))
+                if (Retainers.CurrentAssignment(prepared, retainer) == null)
                     prepared = Retainers.Assign(prepared, new(retainer, group.EmployerId));
         var trip = Expedition.Start(prepared, party, order, target, destination);
         trip = trip with { Entry = trip.Entry with { SupplyPurchases = preview.SupplyPurchases, Briefing = briefing } };
@@ -466,11 +492,19 @@ public sealed class GameSession
             var error = Validate(command, current);
             if (error != null) return new(TownOutcome.Rejected, error, Project(current));
 
+            if (!command.Confirmed && KeeperInbox.Confirm(current, command) is { } question)
+                return new(TownOutcome.Rejected, question, Project(current)) { Confirmation = question };
+
             var staged = current;
             TownOutcome outcome;
             bool closeWatch = true;
             switch (command)
             {
+                case ResolveContract contract:
+                    staged = KeeperDecisions.Resolve(current, contract.MemberId, contract.Renew);
+                    outcome = contract.Renew ? TownOutcome.ContractRenewed : TownOutcome.ContractEnded;
+                    closeWatch = false;
+                    break;
                 case RunInn:
                     staged = TownServices.Record(current, false, null);
                     outcome = TownOutcome.InnWorked;
@@ -480,7 +514,11 @@ public sealed class GameSession
                     outcome = TownOutcome.RumoursGathered;
                     break;
                 case StartRecruitment:
-                    staged = current.OpenRecruitment();
+                    staged = current.OpenRecruitment() with
+                    {
+                        TownCostsKreuzer = checked(current.TownCostsKreuzer +
+                            Hiring.CallFee(current) * PlaytestEconomy.KreuzerPerSechser)
+                    };
                     outcome = TownOutcome.SearchStarted;
                     closeWatch = false;
                     break;
@@ -554,9 +592,10 @@ public sealed class GameSession
                     throw;
                 }
             }
+            next = KeeperInbox.Record(current, next, command);
             if (savePath != null) BoundaryFile.Write(savePath, next);
             state = next;
-            if (closeWatch) openWatch = BeginWatch(next);
+            if (closeWatch || command is ResolveContract) openWatch = BeginWatch(next);
             var view = Project(next);
             var result = new CommandResult(outcome, null, view)
             {

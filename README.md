@@ -24,6 +24,12 @@ After the editor imports the project, run `godot --path src/Tavern.Game` from th
 
 Open **Hire retainers** at the tavern to see the standing Infantry, Marksman and Polearm contracts. Select a candidate to inspect their level, kit and terms. Choose an employer with an open retainer place before offering terms. These offers leave the current watch open. Classed recruitment still uses **Search for applicants** and **Finish recruitment**.
 
+In the campaign, opening a recruitment call costs 5 Sechser even if nobody is hired. Make one offer per applicant. A refused standing candidate gets a replacement next watch. Inspecting standing contracts is free.
+
+Open **Notices** with **N** in Godot, the **Notices** tab in the terminal or **Read keeper notices** in numbered mode. Active decisions and the last 100 events survive saves. Reading them takes no time. A normal departure or rescue that interrupts research asks for confirmation. Cancel to revise the party without losing progress.
+
+Contracts show advance warning, then require a renewal or release decision at home after the last covered watch. A late return earns a week even on release. Ordinary renewal is optional. The inn closes if a watch ends below −500 Sechser or a negative balance persists to its deadline 12 watches later. A closing balance of zero clears the deadline. The older fixture scenarios have their own rules.
+
 In **Supplies**, use **−** and **+** to set how many of each regular supply to pack. The manifest shows the total packed, each carrier's load and the cost of buying any shortfall. Purchases happen when you confirm departure. Open the departure in the **Journal** to see what the party bought and carried.
 
 Run `godot --path src/Tavern.Game -- --layout-fixture` to begin with the four named adventurers and Mogens's linkboy already hired. In **Rooms**, select a character and use **Talk** on their sheet to open small talk. A retainer's sheet lets you assign them to an available adventurer in town. Their assignment appears in the roster, departure manifest, and journal receipt, and the expedition travels as one party.
@@ -40,7 +46,7 @@ The normal Godot and terminal starts share generated recruits, the Sterzing mark
 
 A new campaign uses save version 28. Existing saves keep their original sites. Use a fresh save path to play the linked campaign. The `--content` and `--playtest` options still provide isolated test scenarios in the terminal.
 
-The cloakroom, baths and laundry each acquire a picture, statue or special on their first lit visit. Discoveries become public through reports. Returning parties can examine a furnishing or recover an exposed find. The same treasure can enter settlement only once. The shallow and deep wandering checks remain separate.
+The cloakroom, baths and laundry each acquire a picture, statue or special on their first lit visit. Discoveries become public through reports. Returning parties can examine a furnishing or recover an exposed find. Taking silver guarded by a statue immediately starts a fight unless a closed silver loop restrains it. Inspecting the pocket or leaving the silver is safe from retaliation. The same treasure can enter settlement only once. The shallow and deep wandering checks remain separate.
 
 The standard approach stays quiet. To exercise authored road encounters in Godot, start a new town with `-- --seed 8 --road-profile thuins-terraces`.
 
