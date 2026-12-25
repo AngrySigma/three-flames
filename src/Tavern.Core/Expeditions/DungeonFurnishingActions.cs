@@ -12,6 +12,32 @@ internal sealed partial class DungeonDelve
     private readonly HashSet<string> furnishingActions = new(StringComparer.Ordinal);
     private DungeonFurnishing? LocalFurnishing => furnishings.FirstOrDefault(f => f.Room == room);
 
+    private void EncounterFurnishing(bool lit)
+    {
+        if (!site.FurnishingSlots.Contains(room)) return;
+        var furnishing = LocalFurnishing;
+        if (furnishing?.BrokenAt is int broken && furnishing.StatueWounds == 0 && (long)tick >= broken + 4L)
+        {
+            furnishing = furnishing with { StatueWounds = furnishing.Living!.Wounds };
+            UpdateFurnishing(furnishing);
+            if (lit) Observe("DungeonReport", furnishing.Id + "-rebuilt", "The scattered fragments had joined together again.");
+        }
+
+        if (lit) SeeFurnishing(litArrival: true);
+        if (furnishing is { Living: not null, Claim: not null })
+        {
+            if (furnishing.StatueWounds > 0 && (lit || dice.Roll(6) <= 5))
+                FightStatue(furnishing);
+            return;
+        }
+
+        if (lit || !site.LivingStatues) return;
+        // Preview the stable room roll without reserving a special or revealing the room.
+        furnishing ??= DungeonFurnishing.Roll(room, town.CampaignSeed, furnishings, living: true);
+        if (furnishing.Living != null && dice.Roll(6) <= 2)
+            Observe("DungeonReport", furnishing.Id + "-bump", "We bumped against a figure on a plinth. It stood quite still.");
+    }
+
     private void SeeFurnishing(bool litArrival = false)
     {
         if ((!litArrival && light == 0) || !site.FurnishingSlots.Contains(room) || !group.Members.Any(m => m.Health.Mobile)) return;
@@ -25,21 +51,10 @@ internal sealed partial class DungeonDelve
             furnishing = DungeonFurnishing.Roll(room, town.CampaignSeed, furnishings, site.LivingStatues);
             furnishings.Add(furnishing);
         }
-        if (furnishing.BrokenAt is int broken && furnishing.StatueWounds == 0 && (long)tick >= broken + 4L)
-        {
-            furnishing = furnishing with { StatueWounds = furnishing.Living!.Wounds };
-            UpdateFurnishing(furnishing);
-            Observe("DungeonReport", furnishing.Id + "-rebuilt", "The scattered fragments had joined together again.");
-        }
         Witness(new(furnishing.DisplayId + "-cue", furnishing.ArrivalText(first)), force: true);
         if (furnishing.ReceiptExposed)
             Witness(new(furnishing.DisplayId + "-receipt", furnishing.SpecialExaminationText()), force: true);
-        if (furnishing.Living != null && furnishing.Claim != null)
-        {
-            if (furnishing.StatueWounds > 0 && !opponents.ContainsKey(furnishing.Id))
-                FightStatue(furnishing);
-            return;
-        }
+        if (furnishing.Living != null && furnishing.Claim != null) return;
         if (!furnishing.PocketExposed) return;
         if (AvailableFurnishingFind(furnishing)) SeeFurnishingFind(furnishing);
         else if (furnishing.Claim != null)

@@ -32,6 +32,13 @@ internal sealed partial class DungeonDelve
             !MatchEquipment(requirement).IsDefault;
     }
 
+    // Called only on an actual crossing, never while scoring options or planning a route.
+    private bool MakesContact(DungeonTrigger trigger, bool lit)
+    {
+        if (lit && trigger.DarkOnly || !CanTrigger(trigger)) return false;
+        return lit || trigger.DarkContactInSix == 0 || dice.Roll(6) <= trigger.DarkContactInSix;
+    }
+
     private bool CanTrigger(DungeonTrigger trigger) =>
         (!trigger.RequiresLight || light > 0 || UsesGuardedActions(trigger) && group.FindSupply("torch") != null) &&
         Meets(trigger.Requires) &&

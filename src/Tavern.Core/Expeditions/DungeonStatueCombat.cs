@@ -133,7 +133,7 @@ internal sealed partial class DungeonDelve
     private void StatueShatters(LivingStatue statue, DungeonOpponent enemy)
     {
         if (group.Members.FirstOrDefault(m => m.Health.CanFight) is not { } target) return;
-        if (statue.MaterialRoll == 18)
+        if (statue.Material.Splinters)
             Damage(target, dice.Roll(4), false, enemy.Id, "Splinters of obsidian cut {actor}.");
         if (group.Members.FirstOrDefault(m => m.Health.CanFight) is not { } survivor) return;
         if (statue.Subject.Attack == StatueAttack.Hollow)

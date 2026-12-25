@@ -31,7 +31,13 @@ public sealed record DungeonEquipmentKit(ImmutableArray<DungeonEquipmentNeed> Al
 public sealed record DungeonEquipmentNeed(ImmutableArray<string> AnyOf, int Count = 1, bool Consume = false);
 public sealed record DungeonTrigger(string Id, string Location, string Activation, DungeonCue Cue, string Stage,
     int Weight = 4, bool RequiresLight = true, bool Repeatable = false, string? Purpose = null,
-    DungeonRequirement? Requires = null);
+    DungeonRequirement? Requires = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int DarkContactInSix { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DarkOnly { get; init; }
+}
 public sealed record DungeonDamage(int Dice, int Faces, bool DirectWounds = false);
 public sealed record DungeonEffect(string Kind, string Id, string? Value = null, DungeonDamage? Damage = null);
 public sealed record DungeonOutcome(ImmutableArray<DungeonEffect> Effects, string? Next = null);
@@ -108,6 +114,8 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                 p.Kind is not ("coins" or "valuable" or "equipment") ||
                 (p.Kind == "equipment" && p.Silver != 0) || p.InitiallyBound && !p.Hidden || !ValidPickupId(p.Id)) ||
             Triggers.Any(t => t == null || !ValidCue(t.Cue) || t.Activation is not ("entry" or "approach" or "optional") ||
+                t.DarkContactInSix is < 0 or > 6 ||
+                (t.DarkOnly || t.DarkContactInSix > 0) && (t.RequiresLight || t.Activation == "optional") ||
                 !ValidWeight(t.Weight) || !ValidPurpose(t.Purpose) || !ValidRequirement(t.Requires, allowConsumption: false)) ||
             Stages.Length > 100 || Stages.Any(s => s == null || s.Options.IsDefaultOrEmpty ||
                 s.Options.Any(o => o == null || !ValidWeight(o.Weight) || !ValidId(o.Id) ||

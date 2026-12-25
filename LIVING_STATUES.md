@@ -12,6 +12,22 @@ The party can discover treasure by examining the statue or successfully searchin
 
 **Every living statue is bound by its treasure.** Inspection is safe. Theft starts a fight immediately, even during withdrawal. The party can leave the treasure behind. A wounded statue remains hostile and can fight again on the next visit. Only the original theft awards the find. A reconstructed statue cannot grant a second combat award.
 
+## Crossing in darkness
+
+Contact is checked once on arrival or passage, including on the way home. These odds are provisional. A missed roll gives no information. A collision with a dormant statue reveals neither the room layout nor the offering.
+
+| Situation | Contact on d6 | Outcome |
+|---|---|---|
+| Untouched statue | 1–2 | Bump the plinth. The figure stays still. |
+| Robbed statue still standing | 1–5 | Fight with its remaining wounds. |
+| Shattered statue | Never | A reassembling statue returns after four watches, even in darkness, then uses the standing statue roll. |
+| Fox guarding the aisle | 1–5 | Resolve the existing fox encounter with available actions. |
+| Gap in the laundry floor | 1–4 | The lead mobile adventurer falls and takes 1d4 ordinary damage. The fall grants no treasure. |
+
+In light, the party sees the gap and can choose to inspect the frame. An awakened, surviving statue always engages on entry. An untouched statue only fights when robbed. The new generated forms replace the old wrist restraints. Existing saves keep their embedded site tables.
+
+For authored entry and approach triggers, set `requires_light` to false and use `dark_contact_in_six` (1–6) for uncertain contact. Omitting the roll keeps eligible triggers automatic. Use `dark_only` for hazards avoided in light. Individual responses can still require light.
+
 ## Subject
 
 | d20 | Roll | Forms in die order |
@@ -40,7 +56,7 @@ Casters open with a spell. The priest casts Cause Light Wounds, the witch casts 
 | 15–19 | Granite, basalt, obsidian, bronze, iron | 2, 3, 1, 3, 4 |
 | 20 | Roll d6 for ivory, silver, jade, rock crystal, gold or black metal | 1, 2, 2, 1, 1, 4 |
 
-Plaster halves rolled wounds, rounded down to at least one. Maces deal double damage to terracotta. Shattering obsidian can cut a fighter. Rock crystal adds two defence. A knight adds one armour.
+Plaster halves rolled wounds, rounded down to at least one. Maces deal double damage to terracotta. Shattering obsidian deals 1d4 ordinary damage to the first party member still able to fight. Rock crystal adds two defence. A knight adds one armour.
 
 ## Size
 

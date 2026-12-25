@@ -1113,7 +1113,8 @@
       "cue": {
         "id": "ktt-fox-room-cue",
         "text": "The fox occupied the narrow aisle with her litter.",
-        "kind": "obstacle"
+        "kind": "obstacle",
+        "dark_text": "A fox barked at our feet. We heard the cubs squealing behind her."
       },
       "requires": {
         "set": [],
@@ -1123,7 +1124,9 @@
           "ktt-fox-feeding"
         ]
       },
-      "repeatable": true
+      "repeatable": true,
+      "requires_light": false,
+      "dark_contact_in_six": 5
     },
     {
       "id": "ktt-den-fox",
@@ -1291,14 +1294,16 @@
       "cue": {
         "id": "ktt-supper-admission-cue",
         "text": "Felix stops visitors outside the black strip.",
-        "kind": "obstacle"
+        "kind": "obstacle",
+        "dark_text": "A voice stopped us at the threshold and demanded our business."
       },
       "requires": {
         "set": [],
         "clear": [
           "ktt-cover"
         ]
-      }
+      },
+      "requires_light": false
     },
     {
       "id": "ktt-supper-order",
@@ -1307,7 +1312,8 @@
       "stage": "ktt-give-order",
       "cue": {
         "id": "ktt-supper-order-cue",
-        "text": "Aelia gives an order from her named place."
+        "text": "Aelia gives an order from her named place.",
+        "dark_text": "A woman called out an order from the table."
       },
       "requires": {
         "set": [],
@@ -1315,7 +1321,8 @@
           "ktt-cup-sound"
         ],
         "no_captive": true
-      }
+      },
+      "requires_light": false
     },
     {
       "id": "ktt-supper-cup",
@@ -1503,6 +1510,21 @@
         "clear": [
           "ktt-bench-flue-opened"
         ]
+      }
+    },
+    {
+      "id": "ktt-laundry-gap",
+      "location": "ktt-laundry",
+      "activation": "entry",
+      "stage": "ktt-laundry-fall",
+      "requires_light": false,
+      "dark_only": true,
+      "dark_contact_in_six": 4,
+      "repeatable": true,
+      "cue": {
+        "id": "ktt-laundry-gap-cue",
+        "text": "The floor breaks away beside the drying frame.",
+        "dark_text": "The floor gave way beneath our feet."
       }
     },
     {
@@ -3822,6 +3844,29 @@
             "set": [],
             "clear": [],
             "character_class": "Specialist"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-laundry-fall",
+      "options": [
+        {
+          "id": "fall",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "ktt-laundry-fall-impact",
+                "value": "{actor} fell through the gap and struck the ledge below.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 4
+                }
+              }
+            ]
           }
         }
       ]

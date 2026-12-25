@@ -191,6 +191,129 @@ public sealed class DungeonFurnishingTests : IDisposable
             Assert.Contains(reports.SelectMany(r => r.Log), o => o.Subject == original.Id + "-rebuilt");
     }
 
+    [Theory]
+    [InlineData(914, "bronze", false)]
+    [InlineData(1317, "obsidian", true)]
+    public async Task OnlyShatteringObsidianDealsSplinterDamage(ulong seed, string material, bool cuts)
+    {
+        var game = await Begin("cloakroom", seed, living: true);
+        game = await FindCourse(await Outward(game, 2), 3, f => f.StatueWounds == 0);
+        await PassTo(game, 6);
+        var log = game.GetView().Library.Single().Reports.SelectMany(r => r.Log).ToArray();
+        Assert.Contains(log, o => o.DungeonText?.Contains(material + " statue") == true);
+        var hits = log.Where(o => o.DungeonText?.Contains("Splinters of obsidian") == true);
+        if (cuts) Assert.InRange(Assert.Single(hits).Value!.Value, 1, 4);
+        else Assert.Empty(hits);
+    }
+
+    [Theory]
+    [InlineData(165)]
+    [InlineData(1322)]
+    public async Task DarkReturnCanMeetOrMissAnAwakenedStatueEvenAfterReassembly(ulong seed)
+    {
+        var game = await Begin("cloakroom", seed, living: true);
+        game = await FindCourse(await Outward(game, 2), 3, f => f.Claim != null && (seed == 165 || f.StatueWounds == 0));
+        await PassTo(game, 6);
+        var checkpoint = await Outward(GameSession.Load(Save), 6, lit: false);
+        bool met = false, missed = false;
+        for (ulong state = 0; state < 80 && !(met && missed); state++)
+        {
+            game = await RunCourse(checkpoint, 7, state);
+            var delve = game.GetDeveloperDungeonDelve(7)!;
+            if (!delve.Turns.Any(t => t.Location == "ktt-test-passage")) continue;
+            var slot = Assert.Single(delve.World.Furnishings);
+            Assert.NotNull(slot.Claim);
+            if (delve.Fights.IsEmpty)
+            {
+                Assert.True(slot.StatueWounds > 0);
+                missed = true;
+            }
+            else
+            {
+                Assert.Equal(slot.Id, Assert.Single(delve.Fights).Id);
+                met = true;
+            }
+        }
+        Assert.True(met && missed);
+    }
+
+    [Fact]
+    public async Task BumpingADormantStatueNeverStartsCombatOrRevealsTreasure()
+    {
+        var checkpoint = await Outward(await Begin("cloakroom", 165, living: true), 2, lit: false);
+        bool bumped = false, missed = false;
+        for (ulong state = 0; state < 80 && !(bumped && missed); state++)
+        {
+            var game = await RunCourse(checkpoint, 3, state);
+            var delve = game.GetDeveloperDungeonDelve(3)!;
+            if (!delve.Turns.Any(t => t.Location == "ktt-test-passage")) continue;
+            Assert.Empty(delve.Fights);
+            await PassTo(game, 6);
+            var log = game.GetView().Library.Single().Reports.SelectMany(r => r.Log).ToArray();
+            Assert.Contains(log, o => o.Subject == "ktt-cloakroom-cue");
+            Assert.DoesNotContain(log, o => o.Subject == "ktt-table-cloakroom-cue" || o.Action == "DungeonPickupTaken");
+            Assert.Empty(Knowledge(game).Finds);
+            if (log.Any(o => o.Subject == "ktt-table-cloakroom-bump")) bumped = true;
+            else missed = true;
+        }
+        Assert.True(bumped && missed);
+    }
+
+    [Theory]
+    [InlineData(true, "ktt-fox-aisle-stage", "ktt-fox-room-cue")]
+    [InlineData(false, "ktt-laundry-fall", "ktt-laundry-gap-cue")]
+    public async Task AuthoredContactInDarknessCanHitOrMiss(bool fox, string stage, string cue)
+    {
+        var game = await Begin("laundry", 1, darkEncounter: fox ? "fox" : "gap");
+        var checkpoint = await Outward(game, 2, lit: false);
+        bool met = false, missed = false;
+        for (ulong state = 0; state < 80 && !(met && missed); state++)
+        {
+            game = await RunCourse(checkpoint, 3, state);
+            var delve = game.GetDeveloperDungeonDelve(3)!;
+            bool contact = game.GetDeveloperDecisions(3).Any(d => d.Context == "DungeonStage:" + stage);
+            if (!contact && !delve.Turns.Any(t => t.Location == "ktt-e04")) continue;
+            await PassTo(game, 6);
+            var log = game.GetView().Library.SelectMany(e => e.Reports).SelectMany(r => r.Log).ToArray();
+            Assert.Equal(contact, log.Any(o => o.Subject == cue));
+            if (!fox)
+            {
+                var impacts = log.Where(o => o.Subject == "ktt-laundry-fall-impact");
+                if (contact) Assert.InRange(Assert.Single(impacts).Value!.Value, 1, 4);
+                else Assert.Empty(impacts);
+            }
+            met |= contact;
+            missed |= !contact;
+        }
+        Assert.True(met && missed);
+    }
+
+    [Fact]
+    public async Task LitArrivalAvoidsLaundryFall()
+    {
+        var game = await Begin("laundry", 1, darkEncounter: "gap");
+        game = await RunCourse(await Outward(game, 2), 3, 0);
+        Assert.Contains(game.GetDeveloperDungeonDelve(3)!.Turns, t => t.Location == "ktt-e04");
+        Assert.DoesNotContain(game.GetDeveloperDecisions(3), d => d.Context == "DungeonStage:ktt-laundry-fall");
+        await PassTo(game, 6);
+        Assert.DoesNotContain(game.GetView().Library.Single().Reports.SelectMany(r => r.Log),
+            o => o.Subject is "ktt-laundry-gap-cue" or "ktt-laundry-fall-impact");
+    }
+
+    [Fact]
+    public async Task AStatueCannotBecomeAPictureOnReload()
+    {
+        var game = await Begin("cloakroom", 165, living: true);
+        await FindCourse(await Outward(game, 2), 3, f => f.Living != null && f.Claim == null);
+        var saved = JsonNode.Parse(File.ReadAllText(Save))!;
+        var slot = saved["state"]!["expeditions"]![0]!["dungeon_delve"]!["world"]!["furnishings"]![0]!.AsObject();
+        slot.Remove("living");
+        foreach (string field in new[] { "category_roll", "a", "b", "raw_c", "c", "raw_d", "d", "e", "f" })
+            slot[field] = 1;
+        File.WriteAllText(Save, saved.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+    }
+
     [Fact]
     public async Task LivingStatueRejectsAlteredRollsAndExcessWounds()
     {
@@ -432,7 +555,8 @@ public sealed class DungeonFurnishingTests : IDisposable
         Assert.Equal(126, game.GetView().Library.SelectMany(e => e.Reports).Sum(r => r.TreasureSilver));
     }
 
-    private async Task<GameSession> Begin(string slot, ulong seed, bool includeSilt = false, bool homeRoute = false, bool living = false)
+    private async Task<GameSession> Begin(string slot, ulong seed, bool includeSilt = false, bool homeRoute = false, bool living = false,
+        string? darkEncounter = null)
     {
         var fixture = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "pointcrawl-shallow.json"))
             .Replace("keep-them-at-table", Destination).Replace("ktt-approach", "ktt-quarry-approach"))!;
@@ -462,6 +586,28 @@ public sealed class DungeonFurnishingTests : IDisposable
                 [{"id":"ktt-retreat","options":[{"id":"flee","weight":1,"turns":0,
                   "result":{"effects":[{"kind":"withdraw","id":"leave"}]}}]}]
                 """);
+        }
+        if (darkEncounter != null)
+        {
+            var authored = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "content", "dungeons", "keep-them-at-table.json")))!;
+            JsonNode Take(string field, string id) =>
+                authored[field]!.AsArray().Single(o => o!["id"]!.GetValue<string>() == id)!.DeepClone();
+            fixture["edges"]![0]!["id"] = "ktt-e04";
+            fixture["edges"]![0]!["cue"]!["id"] = "ktt-e04-cue";
+            fixture["furnishing_slots"] = new JsonArray();
+            if (darkEncounter == "fox")
+            {
+                fixture["flags"] = new JsonArray("ktt-fox-room-cleared", "ktt-den-cleared", "ktt-fox-feeding");
+                fixture["cues"] = new JsonArray(Take("cues", "ktt-fox-clear-cue"));
+                fixture["triggers"] = new JsonArray(Take("triggers", "ktt-fox-room"));
+                fixture["stages"] = new JsonArray(Take("stages", "ktt-fox-aisle-stage"), Take("stages", "ktt-fox-fight-stage"));
+                fixture["opponents"] = new JsonArray(Take("opponents", "ktt-fox"));
+            }
+            else
+            {
+                fixture["triggers"] = new JsonArray(Take("triggers", "ktt-laundry-gap"));
+                fixture["stages"] = new JsonArray(Take("stages", "ktt-laundry-fall"));
+            }
         }
         if (includeSilt)
         {

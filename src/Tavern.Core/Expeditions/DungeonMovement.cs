@@ -291,7 +291,7 @@ internal sealed partial class DungeonDelve
         traversedDirections.Add(Direction(edge));
         bool wasReturning = goingHome;
         approaching = edge;
-        foreach (var trigger in site.Triggers.Where(t => t.Location == edge.Id && t.Activation == "approach" && CanTrigger(t)))
+        foreach (var trigger in site.Triggers.Where(t => t.Location == edge.Id && t.Activation == "approach" && MakesContact(t, light > 0)))
         {
             if (!Trigger(trigger))
             {
@@ -446,15 +446,19 @@ internal sealed partial class DungeonDelve
         else Witness(place.Cue);
         foreach (var edge in site.Edges.Where(e => e.FromRoom(room) != null)) Witness(edge.Cue, force: litArrival);
         if (!group.Members.Any(m => m.Health.Mobile)) return;
-        SeeFurnishing(litArrival);
+        EncounterFurnishing(litArrival || light > 0);
         ResolveRemains();
         string arrived = room;
         foreach (var trigger in site.Triggers.Where(t => t.Location == arrived))
         {
             if (room != arrived || group.Members.IsEmpty) break;
-            if ((!trigger.RequiresLight || light > 0 || litArrival) && Meets(trigger.Requires))
+            bool lit = litArrival || light > 0;
+            if (trigger.DarkOnly && lit) continue;
+            bool contact = trigger.Activation == "entry" && MakesContact(trigger, lit);
+            if (!lit && trigger.DarkContactInSix > 0 && !contact) continue;
+            if ((!trigger.RequiresLight || lit) && Meets(trigger.Requires))
                 Witness(trigger.Cue, force: litArrival);
-            if (trigger.Activation == "entry" && CanTrigger(trigger)) Trigger(trigger);
+            if (contact) Trigger(trigger);
         }
         foreach (var pickup in site.Pickups.Where(p => Available(p.Id, room) && (light > 0 || litArrival)))
             See(pickup);

@@ -102,10 +102,12 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
     internal bool IsValid(IEnumerable<int> reserved, int departureTick, bool living, ulong campaignSeed)
     {
         if (CategoryRoll is < 1 or > 6) return false;
+        // A saved slot must match the room roll used for contact before first illumination.
+        var dice = RoomDice(Room, campaignSeed);
+        if (living && dice.Roll(6) != CategoryRoll) return false;
         if (living && CategoryRoll is >= 3 and <= 5)
         {
-            var dice = RoomDice(Room, campaignSeed);
-            if (dice.Roll(6) != CategoryRoll || Living == null || Living != LivingStatue.Roll(ref dice) ||
+            if (Living == null || Living != LivingStatue.Roll(ref dice) ||
                 A != 0 || B != 0 || RawC != 0 || C != 0 || RawD != 0 || D != 0 || E != 0 || F != 0 ||
                 SpecialRoll != 0 || Special != 0 || (StatueWounds == null) != (Claim == null) ||
                 BrokenAt != null && (Living.Enchantment != StatueEnchantment.Reassembly || Claim == null) ||

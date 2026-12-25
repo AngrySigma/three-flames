@@ -15,7 +15,7 @@ internal enum StatueAttack
 
 internal sealed record StatueSubject(string Name, string Weapon, int Die, StatueAttack Attack = StatueAttack.Ordinary,
     int Blows = 1, int Defence = 0);
-internal sealed record StatueStone(string Name, int Armour);
+internal sealed record StatueStone(string Name, int Armour, bool Splinters = false);
 
 // Store the actual table results, including the wound roll. A room has its own dice stream.
 public sealed record LivingStatue(int SubjectRoll, int DetailRoll, int MaterialRoll, int PreciousRoll,
@@ -71,7 +71,7 @@ public sealed record LivingStatue(int SubjectRoll, int DetailRoll, int MaterialR
     private static readonly StatueStone[] Materials =
     [
         new("wax", 0), new("plaster", 0), new("wood", 0), new("terracotta", 1), new("limestone", 1),
-        new("sandstone", 1), new("marble", 2), new("granite", 2), new("basalt", 3), new("obsidian", 1),
+        new("sandstone", 1), new("marble", 2), new("granite", 2), new("basalt", 3), new("obsidian", 1, Splinters: true),
         new("bronze", 3), new("iron", 4)
     ];
     private static readonly StatueStone[] Precious =
@@ -162,10 +162,10 @@ public sealed record LivingStatue(int SubjectRoll, int DetailRoll, int MaterialR
                 StatueAttack.Grow => "A row of sockets ran down its spine.",
                 StatueAttack.Hollow => "Something rattled inside its chest.",
                 StatueAttack.Goose => "The beak stood open as if to raise the alarm.",
-                StatueAttack.Astrologer => "The stars on the staff had changed places by the time we looked again.",
+                StatueAttack.Astrologer => "The stars on the staff formed a second, smaller sky.",
                 StatueAttack.Priest => "The words of a blessing ran backwards around the base.",
-                StatueAttack.Witch => "Its lips were moving.",
-                StatueAttack.Archer => "It took aim over our heads, towards the rear of the party.",
+                StatueAttack.Witch => "Its lips were parted over a row of pointed teeth.",
+                StatueAttack.Archer => "The drawn bow pointed over our heads.",
                 StatueAttack.Reflect => "We could see our backs in it.",
                 _ when SubjectRoll <= 16 => $"The {Subject.Weapon} looked well used.",
                 _ => "Deep scratches surrounded its base."
@@ -180,7 +180,7 @@ public sealed record LivingStatue(int SubjectRoll, int DetailRoll, int MaterialR
         <= 13 => "The pedestal was chipped along the reach of the weapon.",
         <= 16 => "The letters of a spell ran around the figure’s base.",
         <= 18 => "There were tracks in the dust matching the creature on the pedestal.",
-        _ => "The joints ran deeper than the chisel marks. Something moved inside."
+        _ => "The joints ran deeper than the chisel marks. There was a hollow behind them."
     };
     internal string Sign => Enchantment switch
     {
