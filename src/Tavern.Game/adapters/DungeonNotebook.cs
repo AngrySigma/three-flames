@@ -69,10 +69,8 @@ public partial class TownScreen
         var account = entry != null && report.ReportIndex >= 0 && report.ReportIndex < entry.Reports.Length
             ? entry.Reports[report.ReportIndex] : null;
         var observation = account?.Log.FirstOrDefault(item => item.Tick == tick && item.Location == location && item.DungeonText == text);
-        string Person(string? id, string fallback) => view.Roster.FirstOrDefault(hire => hire.Person.Id == id) is { } known
-            ? DisplayName(known.Person) : fallback;
-        return text.Replace("{actor}", Person(observation?.Actor, "One of us"))
-            .Replace("{person}", Person(observation?.Subject, "one of the missing"));
+        return text.Replace("{actor}", KnownName(observation?.Actor) ?? "One of us")
+            .Replace("{person}", KnownName(observation?.Subject) ?? "one of the missing");
     }
 
     private static DungeonNotebook ThuinsNotebook(QuarrySiteKnowledge knowledge, IReadOnlyList<Observation> observations)

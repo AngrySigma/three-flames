@@ -162,6 +162,36 @@ public sealed class KeeperDecisionTests : IDisposable
     }
 
     [Fact]
+    public async Task ReleasedHiresKeepTheirNamesInPublishedAccountsAfterReload()
+    {
+        var game = await Recruit();
+        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern"]);
+        await Accept(game, new StartExpeditionPreparation(1));
+        await Accept(game, new Dispatch(1, party, "thuins-old-quarry", ExpeditionOrder.Explore));
+        for (int tick = 2; tick < 29; tick++) await Accept(game, new Pass(tick));
+        var before = game.GetView();
+        var names = before.Roster.ToDictionary(h => h.Person.Id, h => h.Person.Name);
+        var entry = Assert.Single(before.Library);
+        static string[] Lines(TavernView view, int departure) =>
+            [.. JournalProse.Render(view, new(departure, 0))!.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines)];
+        var lines = Lines(before, entry.DepartureTick);
+        Assert.Contains(lines, line => names.Values.Any(name => line.Contains(name)));
+
+        foreach (var due in before.ContractsDue)
+            await Accept(game, new ResolveContract(29, due.MemberId, false));
+
+        foreach (var after in new[] { game.GetView(), GameSession.Load(Save).GetView() })
+        {
+            Assert.Empty(after.Roster);
+            Assert.Null(after.HireName("unknown"));
+            foreach (string id in Assert.Single(after.Library).Roster)
+                Assert.Equal(names[id], after.HireName(id));
+            Assert.Equal(lines, Lines(after, entry.DepartureTick));
+        }
+        Assert.NotNull(game.PreviewParty(party, "thuins-old-quarry").Error);
+    }
+
+    [Fact]
     public async Task ReportsShareAWatchWithDiscoveryAndReadingIsFree()
     {
         var game = await Recruit();
