@@ -111,6 +111,24 @@ public sealed class WiesenCampaignTests : IDisposable
         Assert.NotEmpty(claims);
         Assert.Equal(claims.Length, claims.DistinctBy(i => i.Id).Count());
 
+        var paidSave = File.ReadAllBytes(Save);
+        var prize = second.Objects.Single(o => o.Id == claims[0].Id);
+        int visitPaid = prize.Claim == 3 ? 0 : 1;
+        for (int visit = visitPaid; visit < 2; visit++)
+        {
+            var document = JsonNode.Parse(paidSave)!;
+            var world = document["state"]!["expeditions"]![visit]!["dungeon_delve"]!["world"]!;
+            var item = world["objects"]!.AsArray().Single(o => o!["id"]!.GetValue<string>() == prize.Id)!;
+            item["claim"] = null;
+            item["exposed"] = false;
+            item["room"] = "wiesen-1-door";
+            string edited = Path.Combine(directory.FullName, "reset-stock.json");
+            File.WriteAllText(edited, document.ToJsonString());
+            var before = File.ReadAllBytes(edited);
+            Assert.Throws<InvalidDataException>(() => GameSession.Load(edited));
+            Assert.Equal(before, File.ReadAllBytes(edited));
+        }
+
         var returning = game.GetView();
         var quarryParty = new PartyDraft([.. returning.Roster.Where(h => h.Status == Whereabouts.InTown &&
             h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]);

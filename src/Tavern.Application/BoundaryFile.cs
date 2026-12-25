@@ -471,6 +471,52 @@ internal static class BoundaryFile
                     : site.Rooms.Any(r => r.Id == turn.Location) || site.Edges.Any(e => e.Id == turn.Location))).All(valid => valid);
     }
 
+    private static bool ValidPointcrawlHistory(DungeonSite site, DungeonDelveRecord delve, DungeonWorld? previous, int departure)
+    {
+        var world = delve.World;
+        foreach (var enemy in site.Opponents.Where(o => o.Persistent))
+        {
+            var expected = previous?.Opponents.FirstOrDefault(o => o.Id == enemy.Id);
+            foreach (var fight in delve.Fights.Where(f => f.Id == enemy.Id))
+            {
+                if (expected is { Displaced: true } or { Remaining: 0 } ||
+                    fight.WoundsRemaining > (expected?.Remaining ?? enemy.Stamina + enemy.Wounds))
+                    return false;
+                expected = new(enemy.Id, fight.WoundsRemaining, fight.Won && fight.WoundsRemaining > 0);
+            }
+            if (world.Opponents.FirstOrDefault(o => o.Id == enemy.Id) != expected) return false;
+        }
+
+        // A shared post opens both approaches through the victory effect on its inward gate.
+        foreach (var trigger in site.Triggers.Where(t => t.Activation == "approach"))
+        {
+            var gate = site.Edges.First(e => e.Id == trigger.Location).InwardFlag;
+            if (gate == null) continue;
+            foreach (var option in site.Stages.First(s => s.Id == trigger.Stage).Options)
+            {
+                if (option.Check is not { Kind: "combat", Subject: var guard } ||
+                    !site.Opponents.Any(o => o.Persistent && o.Id == guard) ||
+                    !option.Result.Effects.Any(e => e.Kind == "set-flag" && e.Id == gate)) continue;
+                bool open = world.Flags.Contains(gate);
+                var post = world.Opponents.FirstOrDefault(o => o.Id == guard);
+                if (open && post is not ({ Displaced: true } or { Remaining: 0 })) return false;
+                // A simultaneous incapacitation can leave a dead guard without a published victory.
+                if (!open && (post?.Displaced == true || previous?.Flags.Contains(gate) == true ||
+                    delve.Fights.Any(f => f.Id == guard && f.Won))) return false;
+            }
+        }
+
+        // Equipment may be reissued and placed back in a room. Finite prizes keep their first claim.
+        for (int i = 0; i < site.Pickups.Length; ++i)
+        {
+            if (site.Pickups[i].Kind == "equipment") continue;
+            int? prior = previous?.Objects[i].Claim;
+            if (world.Objects[i].Claim != prior && (prior != null || world.Objects[i].Claim != departure))
+                return false;
+        }
+        return true;
+    }
+
     private static bool ValidExpeditions(TownState state)
     {
         var ids = new System.Collections.Generic.HashSet<string>();
@@ -527,12 +573,10 @@ internal static class BoundaryFile
                         !ValidDungeonDelve(graph, delve, entry) || delve.World.StagedGear.Any(s =>
                             state.Applicant(s.OwnerId) is not { } owner || s.Personal && !owner.Equipped.Any(i => i.Id == s.Id)) ||
                         delve.World.Decoys.Any(d => state.Applicant(d.OwnerId) == null))) return false;
-                if (trip.DungeonDelve is { World: var world })
+                if (trip.DungeonDelve is { } visit)
                 {
-                    if (latestWorlds.TryGetValue(graph.Id, out var previous) && previous.Opponents.Any(prior =>
-                        !world.Opponents.Any(current => current.Id == prior.Id && current.Remaining <= prior.Remaining &&
-                            (!prior.Displaced || current == prior)))) return false;
-                    latestWorlds[graph.Id] = world;
+                    if (!ValidPointcrawlHistory(graph, visit, latestWorlds.GetValueOrDefault(graph.Id), entry.DepartureTick)) return false;
+                    latestWorlds[graph.Id] = visit.World;
                 }
                 if (trip.DungeonCaptivity is { } dungeonHeld &&
                     (graph.Supper == null || dungeonHeld.Task is not ("cup" or "encore" or "bout") ||
@@ -645,6 +689,10 @@ internal static class BoundaryFile
                     settlement.CommonProperty.Any(item => !ValidLoot(item) || item.Divisible) ||
                     settlement.Awards.Any(a => a == null || a.Shares < 0 || a.Silver < 0 || a.CombatXp < 0 ||
                         a.TreasureXp < 0 || a.ExperienceAfter < 0 || !report.Returned.Any(m => m.Id == a.Id) || !ValidSkillIncreases(a))) return false;
+                if (graph != null && report.Returned.SelectMany(m => m.Loot).Any(item =>
+                    graph.Pickups.Any(p => p.Id == item.Id && p.Kind != "equipment") &&
+                    trip.DungeonDelve?.World.Objects.First(o => o.Id == item.Id).Claim != entry.DepartureTick))
+                    return false;
                 foreach (var sword in settlement.CommonProperty.Where(i => i.Kind == LootKind.MagicSword))
                     if (sword.Id == HolyWaterRitual.FinishedVial.Id || !report.Returned.SelectMany(m => m.Loot).Contains(sword) ||
                         TownFixtures.Supplies.Any(i => i.Id == sword.Id) || !issuedSwords.TryAdd(sword.Id, report.ReturnTick)) return false;
