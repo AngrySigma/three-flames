@@ -49,10 +49,11 @@ internal sealed partial class DungeonDelve
         (!trigger.RequiresLight || light > 0 || UsesGuardedActions(trigger) && group.FindSupply("torch") != null) &&
         Meets(trigger.Requires) &&
         (!attempts.TryGetValue(trigger.Id, out int turn) || trigger.Repeatable && turn < turns.Count) &&
-        // An automatic contact can choose a different opening, even when every
-        // response on the ordinary stage needs light. ResolveStages filters that opening.
-        (trigger.Contact != null && trigger.Activation != "optional" ||
-            site.Stages.First(s => s.Id == trigger.Stage).Options.Any(CanChoose));
+        // An alternate opening can work even if the ordinary stage requires sight.
+        // Fixed tasks such as a rescue still require an available response.
+        (trigger.Contact?.Reactions != null ||
+            site.Stages.First(s => s.Id == (light == 0 ? trigger.Contact?.DarkStage ?? trigger.Stage : trigger.Stage))
+                .Options.Any(CanChoose));
 
     private bool CanChoose(DungeonOption option) => Meets(option.Requires) &&
         (!option.RequiresLight || light > 0 || group.FindSupply("torch") != null);
