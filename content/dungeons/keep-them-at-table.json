@@ -8,6 +8,7 @@
     "retrace_for_gold": true,
     "slower_pace_penalty": 2
   },
+  "living_statues": true,
   "furnishing_slots": [
     "ktt-cloakroom",
     "ktt-baths",
@@ -1073,7 +1074,8 @@
       "stage": "ktt-sift-bath-silt-stage",
       "cue": {
         "id": "ktt-sift-bath-silt-cue",
-        "text": "We sifted the silt beneath the scorer’s mark."
+        "text": "We sifted the silt beneath the scorer’s mark.",
+        "dark_text": "Our boots sank into soft silt by the basin."
       },
       "purpose": "treasure",
       "repeatable": true,
@@ -1083,6 +1085,9 @@
           "ktt-silt-exposed"
         ],
         "known_cue": "ktt-bath-silt-bearing"
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1093,7 +1098,8 @@
       "cue": {
         "id": "ktt-reserve-cache-search-cue",
         "text": "The scrape marks a small patch beneath the bench.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "The floor felt uneven under the bench."
       },
       "purpose": "treasure",
       "repeatable": true,
@@ -1102,6 +1108,9 @@
         "clear": [
           "ktt-reserve-exposed"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1112,7 +1121,8 @@
       "cue": {
         "id": "ktt-fox-room-cue",
         "text": "The fox occupied the narrow aisle with her litter.",
-        "kind": "obstacle"
+        "kind": "obstacle",
+        "dark_text": "A fox barked at our feet. We heard the cubs squealing behind her."
       },
       "requires": {
         "set": [],
@@ -1122,7 +1132,16 @@
           "ktt-fox-feeding"
         ]
       },
-      "repeatable": true
+      "repeatable": true,
+      "requires_light": false,
+      "contact": {
+        "kind": "creature",
+        "reactions": {
+          "hostile": "ktt-fox-fight-stage",
+          "talkative": "ktt-fox-yields",
+          "helpful": "ktt-fox-yields"
+        }
+      }
     },
     {
       "id": "ktt-den-fox",
@@ -1131,7 +1150,8 @@
       "stage": "ktt-den-choice",
       "cue": {
         "id": "ktt-den-fox-cue",
-        "text": "A vixen watches from beneath the cupboards."
+        "text": "A vixen watches from beneath the cupboards.",
+        "dark_text": "We heard cubs stirring under the cupboards."
       },
       "requires": {
         "set": [],
@@ -1139,7 +1159,27 @@
           "ktt-den-cleared"
         ]
       },
-      "purpose": "risk"
+      "purpose": "risk",
+      "contact": {
+        "kind": "creature"
+      }
+    },
+    {
+      "id": "ktt-elbow",
+      "location": "ktt-demo-ward",
+      "activation": "entry",
+      "stage": "ktt-elbow-sweep",
+      "requires_light": false,
+      "dark_only": true,
+      "contact": {
+        "kind": "hazard"
+      },
+      "repeatable": true,
+      "cue": {
+        "id": "ktt-elbow-cue",
+        "text": "The shoed figure swings its elbow wide.",
+        "dark_text": "A stone elbow swept past as we stumbled into reach."
+      }
     },
     {
       "id": "ktt-demo-cuff",
@@ -1149,7 +1189,8 @@
       "cue": {
         "id": "ktt-demo-cuff-cue",
         "text": "A closed fitting holds the neighbouring figure still. From behind the post the clasp is within reach.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "We touched a cold fitting on the figure."
       },
       "purpose": "risk",
       "requires": {
@@ -1157,6 +1198,9 @@
         "clear": [
           "ktt-demo-open"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1167,13 +1211,17 @@
       "cue": {
         "id": "ktt-demo-refit-cue",
         "text": "The figure moves freely; its still position and spare hooks are visible.",
-        "kind": "obstacle"
+        "kind": "obstacle",
+        "dark_text": "A stone figure shifted beside us. A hook caught on a sleeve."
       },
       "requires": {
         "set": [
           "ktt-demo-open"
         ],
         "clear": []
+      },
+      "contact": {
+        "kind": "creature"
       }
     },
     {
@@ -1184,7 +1232,8 @@
       "cue": {
         "id": "ktt-porter-cue",
         "text": "The gold belt holds the porter. The receiving square and standing stripe are marked.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "We brushed past a rigid figure with a broad belt."
       },
       "purpose": "treasure",
       "requires": {
@@ -1192,6 +1241,9 @@
         "clear": [
           "ktt-porter-unbound"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1202,10 +1254,15 @@
       "cue": {
         "id": "ktt-embrace-reach-cue",
         "text": "The stone arm is beside the short path; the bench aisle lies beyond its reach.",
-        "kind": "obstacle"
+        "kind": "obstacle",
+        "dark_text": "A stone arm swept across the path."
       },
       "requires_light": false,
-      "repeatable": true
+      "repeatable": true,
+      "contact": {
+        "kind": "hazard",
+        "dark_stage": "ktt-blind-embrace"
+      }
     },
     {
       "id": "ktt-ossuary-sweep",
@@ -1214,7 +1271,8 @@
       "stage": "ktt-ossuary-survey",
       "cue": {
         "id": "ktt-ossuary-survey-cue",
-        "text": "From the screened recess we could observe the arm safely."
+        "text": "From the screened recess we could observe the arm safely.",
+        "dark_text": "We heard a scrape beyond the screen, then the same scrape coming back."
       },
       "purpose": "safe",
       "requires": {
@@ -1222,6 +1280,9 @@
         "clear": [
           "ktt-ossuary-surveyed"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1231,13 +1292,17 @@
       "stage": "ktt-take-tray",
       "cue": {
         "id": "ktt-service-tray-shelf-cue",
-        "text": "A tray marked with the same dish as the inner door hangs from a peg."
+        "text": "A tray marked with the same dish as the inner door hangs from a peg.",
+        "dark_text": "A tray clattered on a peg."
       },
       "requires": {
         "set": [],
         "clear": [
           "ktt-tray-taken"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1247,13 +1312,17 @@
       "stage": "ktt-take-cup-a",
       "cue": {
         "id": "ktt-cup-a-shelf-cue",
-        "text": "A sound cup still stands on the shelf."
+        "text": "A sound cup still stands on the shelf.",
+        "dark_text": "Our fingers brushed the rim of a cup on the shelf."
       },
       "requires": {
         "set": [],
         "clear": [
           "ktt-cup-a-taken"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1263,13 +1332,17 @@
       "stage": "ktt-take-cup-b",
       "cue": {
         "id": "ktt-cup-b-shelf-cue",
-        "text": "A sound cup still stands on the shelf."
+        "text": "A sound cup still stands on the shelf.",
+        "dark_text": "A cup knocked against the back of the shelf."
       },
       "requires": {
         "set": [],
         "clear": [
           "ktt-cup-b-taken"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1279,7 +1352,11 @@
       "stage": "ktt-hatch-watch",
       "cue": {
         "id": "ktt-carving-observer-cue",
-        "text": "The fixed grille gives a view of the nearest wine station."
+        "text": "The fixed grille gives a view of the nearest wine station.",
+        "dark_text": "We felt the bars of a grille and heard voices beyond it."
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1290,13 +1367,18 @@
       "cue": {
         "id": "ktt-supper-admission-cue",
         "text": "Felix stops visitors outside the black strip.",
-        "kind": "obstacle"
+        "kind": "obstacle",
+        "dark_text": "A voice stopped us at the threshold and demanded our business."
       },
       "requires": {
         "set": [],
         "clear": [
           "ktt-cover"
         ]
+      },
+      "requires_light": false,
+      "contact": {
+        "kind": "creature"
       }
     },
     {
@@ -1306,7 +1388,8 @@
       "stage": "ktt-give-order",
       "cue": {
         "id": "ktt-supper-order-cue",
-        "text": "Aelia gives an order from her named place."
+        "text": "Aelia gives an order from her named place.",
+        "dark_text": "A woman called out an order from the table."
       },
       "requires": {
         "set": [],
@@ -1314,6 +1397,11 @@
           "ktt-cup-sound"
         ],
         "no_captive": true
+      },
+      "requires_light": false,
+      "contact": {
+        "kind": "creature",
+        "group": "wine-station"
       }
     },
     {
@@ -1324,14 +1412,19 @@
       "cue": {
         "id": "ktt-supper-cup-cue",
         "text": "The named guest is held at the wine station.",
-        "kind": "obstacle"
+        "kind": "obstacle",
+        "dark_text": "Someone at the wine station called for help."
       },
       "requires": {
         "set": [],
         "clear": [],
         "captive_task": "cup"
       },
-      "purpose": "rescue"
+      "purpose": "rescue",
+      "contact": {
+        "kind": "creature",
+        "group": "wine-station"
+      }
     },
     {
       "id": "ktt-felix-order",
@@ -1340,8 +1433,13 @@
       "stage": "ktt-hear-marcella",
       "cue": {
         "id": "ktt-felix-order-cue",
-        "text": "Felix attends beside the named seats."
-      }
+        "text": "Felix attends beside the named seats.",
+        "dark_text": "We heard the attendant repeating his instructions."
+      },
+      "contact": {
+        "kind": "creature"
+      },
+      "requires_light": false
     },
     {
       "id": "ktt-stair-riser",
@@ -1351,7 +1449,8 @@
       "cue": {
         "id": "ktt-stair-riser-cue",
         "text": "The stone below the last chalk name rocks underfoot.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "A stone rocked underfoot on the stair."
       },
       "purpose": "treasure",
       "weight": 2,
@@ -1360,6 +1459,9 @@
         "clear": [
           "ktt-stair-riser-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1370,7 +1472,8 @@
       "cue": {
         "id": "ktt-dog-collar-cue",
         "text": "The dog’s painted collar runs across two iron pegs.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "We felt two iron pegs jutting from the plaster."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1379,6 +1482,9 @@
         "clear": [
           "ktt-dog-collar-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1389,7 +1495,8 @@
       "cue": {
         "id": "ktt-numbered-cupboard-cue",
         "text": "Cupboard VII has a brass catch. A matching token sticks out of the bedding.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "Our hands found a cupboard with a cold metal catch."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1398,6 +1505,9 @@
         "clear": [
           "ktt-numbered-cupboard-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1408,7 +1518,8 @@
       "cue": {
         "id": "ktt-dry-niche-cue",
         "text": "A painted chest lies on its side in a dry niche. One foot is longer than the others.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "We brushed against a chest resting on its side."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1417,6 +1528,9 @@
         "clear": [
           "ktt-dry-niche-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1427,7 +1541,8 @@
       "cue": {
         "id": "ktt-basin-hook-cue",
         "text": "A little net of horses glints below the coping, beyond the reach of a hand.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "Our fingers caught in a wet net below the rim."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1465,6 +1580,9 @@
             ]
           }
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1475,7 +1593,8 @@
       "cue": {
         "id": "ktt-pool-lime-cue",
         "text": "An iron scraper lies beside a white crust studded with hooves.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "Our boots scraped over a hard crust by the pool."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1484,6 +1603,9 @@
         "clear": [
           "ktt-pool-lime-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1494,7 +1616,8 @@
       "cue": {
         "id": "ktt-bench-flue-cue",
         "text": "A loose ribbon sits by a soot-dark hollow. A patch of mismatched mortar runs under the marble bench.",
-        "kind": "other"
+        "kind": "other",
+        "dark_text": "Air stirred the soot behind the bench."
       },
       "weight": 3,
       "requires": {
@@ -1502,6 +1625,26 @@
         "clear": [
           "ktt-bench-flue-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
+      }
+    },
+    {
+      "id": "ktt-laundry-gap",
+      "location": "ktt-laundry",
+      "activation": "entry",
+      "stage": "ktt-laundry-fall",
+      "requires_light": false,
+      "dark_only": true,
+      "repeatable": true,
+      "cue": {
+        "id": "ktt-laundry-gap-cue",
+        "text": "The floor breaks away beside the drying frame.",
+        "dark_text": "A boot went over the edge of a gap in the floor."
+      },
+      "contact": {
+        "kind": "hazard"
       }
     },
     {
@@ -1512,7 +1655,8 @@
       "cue": {
         "id": "ktt-drying-frame-cue",
         "text": "A drying frame hangs six feet below the broken floor. White grit outlines a figure on a shirt. A taut cord runs over a rust-dark pulley to the handwheel by the rim.",
-        "kind": "other"
+        "kind": "other",
+        "dark_text": "We felt a handwheel with a taut cord running from it."
       },
       "weight": 3,
       "requires": {
@@ -1521,6 +1665,9 @@
           "ktt-drying-frame-opened",
           "ktt-frame-dropped"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1531,7 +1678,8 @@
       "cue": {
         "id": "ktt-split-cask-cue",
         "text": "The end of a little cask has split along the grain. Something rattles inside.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "Something rattled when we nudged a cracked cask."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1540,6 +1688,9 @@
         "clear": [
           "ktt-split-cask-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1550,7 +1701,8 @@
       "cue": {
         "id": "ktt-ledger-drawer-cue",
         "text": "The pay desk has two rows of handles and only one row of drawers.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "We felt a row of handles along the desk."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1559,6 +1711,9 @@
         "clear": [
           "ktt-ledger-drawer-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1569,7 +1724,8 @@
       "cue": {
         "id": "ktt-strongbox-cue",
         "text": "The strongbox is locked. Green powder falls from its hinge pins.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "Our hands found the lock of a small box."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1578,6 +1734,10 @@
         "clear": [
           "ktt-strongbox-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular",
+        "group": "box"
       }
     },
     {
@@ -1588,7 +1748,8 @@
       "cue": {
         "id": "ktt-fitters-tools-cue",
         "text": "Leather loops run beneath the fitter’s bench, well clear of the moving shoe.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "We brushed against leather loops beneath the bench."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1597,6 +1758,9 @@
         "clear": [
           "ktt-fitters-tools-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1607,7 +1771,8 @@
       "cue": {
         "id": "ktt-spare-harness-cue",
         "text": "A broken harness hangs from a nail outside the chalk line.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "A strap hanging from a nail caught on a sleeve."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1616,6 +1781,9 @@
         "clear": [
           "ktt-spare-harness-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1626,7 +1794,8 @@
       "cue": {
         "id": "ktt-salt-bin-cue",
         "text": "The salt bin rings like metal when we tap its wooden bottom.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "The bin rang like metal when we knocked against it."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1635,6 +1804,9 @@
         "clear": [
           "ktt-salt-bin-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1645,7 +1817,8 @@
       "cue": {
         "id": "ktt-guest-chair-cue",
         "text": "Gaius watches the bread. Small parcels hang behind his chair.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "Our hands brushed tied parcels behind a chair."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1654,6 +1827,9 @@
         "clear": [
           "ktt-guest-chair-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1664,7 +1840,8 @@
       "cue": {
         "id": "ktt-sing-verse-cue",
         "text": "Aelia taps out a tune with a jewelled pin.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "A woman tapped out a tune on the table."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1673,6 +1850,10 @@
         "clear": [
           "ktt-sing-verse-opened"
         ]
+      },
+      "contact": {
+        "kind": "creature",
+        "group": "wine-station"
       }
     },
     {
@@ -1683,7 +1864,8 @@
       "cue": {
         "id": "ktt-crystal-cabinet-cue",
         "text": "Paulla’s cabinet has a keyhole in the mouth of a carved fish.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "We felt the outline of a carved fish on a cabinet door."
       },
       "purpose": "treasure",
       "weight": 3,
@@ -1692,6 +1874,9 @@
         "clear": [
           "ktt-crystal-cabinet-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     },
     {
@@ -1702,7 +1887,8 @@
       "cue": {
         "id": "ktt-staged-bout-cue",
         "text": "Lucan sets down his purse and calls for a bout. He has already picked his winner.",
-        "kind": "treasure"
+        "kind": "treasure",
+        "dark_text": "A man called for a wrestling match."
       },
       "purpose": "risk",
       "weight": 3,
@@ -1711,6 +1897,9 @@
         "clear": [
           "ktt-staged-bout-opened"
         ]
+      },
+      "contact": {
+        "kind": "creature"
       }
     },
     {
@@ -1720,9 +1909,20 @@
       "stage": "ktt-ease-lock-stage",
       "cue": {
         "id": "ktt-ease-lock-cue",
-        "text": "The lock plate is rough with scale."
+        "text": "The lock plate is rough with scale.",
+        "dark_text": "The lock plate felt rough with scale."
       },
-      "weight": 3
+      "weight": 3,
+      "contact": {
+        "kind": "regular",
+        "group": "box"
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-strongbox-opened"
+        ]
+      }
     },
     {
       "id": "ktt-fallen-laundry",
@@ -1731,7 +1931,8 @@
       "stage": "ktt-retrieve-laundry",
       "cue": {
         "id": "ktt-fallen-laundry-cue",
-        "text": "A cut cord dangles over the rim. The laundry lies on the rubble below."
+        "text": "A cut cord dangles over the rim. The laundry lies on the rubble below.",
+        "dark_text": "We felt a loose end of cord hanging over the rim."
       },
       "weight": 3,
       "requires": {
@@ -1741,6 +1942,9 @@
         "clear": [
           "ktt-drying-frame-opened"
         ]
+      },
+      "contact": {
+        "kind": "regular"
       }
     }
   ],
@@ -1919,6 +2123,33 @@
                     ]
                   }
                 ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-fox-yields",
+      "options": [
+        {
+          "id": "pass",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-fox-yielded",
+                "value": "The vixen drew back to her cubs and let us pass."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-fox-room-cleared"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-fox-clear-cue"
               }
             ]
           }
@@ -2114,6 +2345,45 @@
               {
                 "kind": "local-withdraw",
                 "id": "ktt-fox-withdraw"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-elbow-sweep",
+      "options": [
+        {
+          "id": "duck",
+          "weight": 1,
+          "turns": 0,
+          "check": {
+            "kind": "device"
+          },
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-elbow-ducked",
+                "value": "We ducked clear of the next swing."
+              }
+            ]
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "ktt-demo-sweep",
+                "value": "The elbow struck {actor} and knocked them clear.",
+                "damage": {
+                  "faces": 4,
+                  "dice": 1
+                }
+              },
+              {
+                "kind": "withdraw",
+                "id": "ktt-demo-knocked-clear"
               }
             ]
           }
@@ -2546,6 +2816,24 @@
             "set": [],
             "clear": [],
             "local_object": "ktt-porter-sack"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-blind-embrace",
+      "options": [
+        {
+          "id": "within-reach",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "embrace",
+                "id": "ktt-embrace"
+              }
+            ]
           }
         }
       ]
@@ -3821,6 +4109,29 @@
             "set": [],
             "clear": [],
             "character_class": "Specialist"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-laundry-fall",
+      "options": [
+        {
+          "id": "fall",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "ktt-laundry-fall-impact",
+                "value": "{actor} fell through the gap and struck the ledge below.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 4
+                }
+              }
+            ]
           }
         }
       ]
@@ -5362,6 +5673,9 @@
             "id": "ktt-shallow-small-sign-cue",
             "text": "Small animal tracks or bat droppings mark the floor.",
             "dark_text": "We heard a small rustle."
+          },
+          "contact": {
+            "kind": "regular"
           }
         },
         {
@@ -5369,7 +5683,11 @@
           "weight": 2,
           "cue": {
             "id": "ktt-shallow-fox-sign-cue",
-            "text": "A fox has passed here."
+            "text": "A fox has passed here.",
+            "dark_text": "The passage smelled of fox."
+          },
+          "contact": {
+            "kind": "regular"
           }
         },
         {
@@ -5379,6 +5697,9 @@
             "id": "ktt-shallow-fox-crossing-cue",
             "text": "A fox crosses the passage to safety.",
             "dark_text": "An animal hurried away."
+          },
+          "contact": {
+            "kind": "creature"
           }
         }
       ]
@@ -5393,6 +5714,9 @@
             "id": "ktt-deep-stone-sign-cue",
             "text": "Grit falls from the stone.",
             "dark_text": "We heard stone scrape."
+          },
+          "contact": {
+            "kind": "regular"
           }
         },
         {
@@ -5402,6 +5726,9 @@
             "id": "ktt-deep-distant-sign-cue",
             "text": "Steps or voices sound far off.",
             "dark_text": "Steps or voices sound far off."
+          },
+          "contact": {
+            "kind": "regular"
           }
         },
         {
@@ -5415,7 +5742,10 @@
           "stage": "ktt-wandering-skeleton",
           "once": true,
           "needs_approach": true,
-          "fallback": "ktt-deep-distant-sign"
+          "fallback": "ktt-deep-distant-sign",
+          "contact": {
+            "kind": "creature"
+          }
         }
       ]
     }

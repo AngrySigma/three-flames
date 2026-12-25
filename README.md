@@ -52,7 +52,9 @@ The normal Godot and terminal starts share generated recruits, the Sterzing mark
 
 A new campaign uses save version 28. Existing saves keep their original sites. Use a fresh save path to play the linked campaign. The `--content` and `--playtest` options still provide isolated test scenarios in the terminal.
 
-The cloakroom, baths and laundry each acquire a picture, statue or special on their first lit visit. Discoveries become public through reports. Returning parties can examine a furnishing or recover an exposed find. Taking silver guarded by a statue immediately starts a fight unless a closed silver loop restrains it. Inspecting the pocket or leaving the silver is safe from retaliation. The same treasure can enter settlement only once. The shallow and deep wandering checks remain separate.
+In new Old Quarry campaigns the cloakroom, baths and laundry each roll once on their first lit visit. A d6 gives a picture on 1–2, a living statue on 3–5 or a special on 6. Only a returning account reveals the find to the keeper. A statue stays dormant until someone takes its treasure. A surviving statue can attack on a later expedition, with its wounds preserved. Older saves keep their original tables and silver loop rules.
+
+See [Living statues](LIVING_STATUES.md) for generation, combat and treasure rolls.
 
 The standard approach stays quiet. To exercise authored road encounters in Godot, start a new town with `-- --seed 8 --road-profile thuins-terraces`.
 

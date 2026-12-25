@@ -75,6 +75,7 @@ internal sealed partial class DungeonDelve
     private Expedition trip;
     private TravelGroup group;
     private Dice dice;
+    private Dice contactDice;
     private string room;
     private int light;
     private int activeTurns;
@@ -106,6 +107,7 @@ internal sealed partial class DungeonDelve
         this.releaseCaptive = releaseCaptive;
         this.trip = trip;
         this.dice = dice;
+        contactDice = DungeonContact.Stream(dice);
         room = site.Approach.To;
         var previousWorld = town.Expeditions.Where(e => e.Entry.Destination == site.Id)
             .Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick).LastOrDefault()?.World;

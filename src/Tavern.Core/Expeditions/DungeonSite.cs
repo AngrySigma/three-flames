@@ -31,7 +31,15 @@ public sealed record DungeonEquipmentKit(ImmutableArray<DungeonEquipmentNeed> Al
 public sealed record DungeonEquipmentNeed(ImmutableArray<string> AnyOf, int Count = 1, bool Consume = false);
 public sealed record DungeonTrigger(string Id, string Location, string Activation, DungeonCue Cue, string Stage,
     int Weight = 4, bool RequiresLight = true, bool Repeatable = false, string? Purpose = null,
-    DungeonRequirement? Requires = null);
+    DungeonRequirement? Requires = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int DarkContactInSix { get; init; } // Earlier review saves only.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonContact? Contact { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DarkOnly { get; init; }
+}
 public sealed record DungeonDamage(int Dice, int Faces, bool DirectWounds = false);
 public sealed record DungeonEffect(string Kind, string Id, string? Value = null, DungeonDamage? Damage = null);
 public sealed record DungeonOutcome(ImmutableArray<DungeonEffect> Effects, string? Next = null);
@@ -46,7 +54,11 @@ public sealed record DungeonOption(string Id, int Weight, int Turns, DungeonOutc
 }
 public sealed record DungeonStage(string Id, ImmutableArray<DungeonOption> Options);
 public sealed record DungeonWander(string Id, int Weight, DungeonCue Cue, string? Stage = null, bool Once = false,
-    bool NeedsApproach = false, string? Fallback = null);
+    bool NeedsApproach = false, string? Fallback = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonContact? Contact { get; init; }
+}
 public sealed record DungeonWandering(string Id, ImmutableArray<DungeonWander> Results);
 public sealed record DungeonObjective(string Id, string Name, string Room, string Cue);
 public sealed record DungeonSupper(string Hall, string Sill, string Threshold, string? Hatch = null);
@@ -75,6 +87,9 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
     public ImmutableArray<DungeonStage> Stages { get; init; } = [];
     public ImmutableArray<DungeonWandering> Wandering { get; init; } = [];
     public ImmutableArray<DungeonObjective> Objectives { get; init; } = [];
+    // Packs embedded in older saves keep their original furnishings and dice streams.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LivingStatues { get; init; }
     public ImmutableArray<string> FurnishingSlots { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DungeonRouteWeights? RouteWeights { get; init; }
@@ -105,6 +120,8 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                 p.Kind is not ("coins" or "valuable" or "equipment") ||
                 (p.Kind == "equipment" && p.Silver != 0) || p.InitiallyBound && !p.Hidden || !ValidPickupId(p.Id)) ||
             Triggers.Any(t => t == null || !ValidCue(t.Cue) || t.Activation is not ("entry" or "approach" or "optional") ||
+                t.DarkContactInSix is < 0 or > 6 ||
+                (t.DarkOnly || t.DarkContactInSix > 0) && (t.RequiresLight || t.Activation == "optional") ||
                 !ValidWeight(t.Weight) || !ValidPurpose(t.Purpose) || !ValidRequirement(t.Requires, allowConsumption: false)) ||
             Stages.Length > 100 || Stages.Any(s => s == null || s.Options.IsDefaultOrEmpty ||
                 s.Options.Any(o => o == null || !ValidWeight(o.Weight) || !ValidId(o.Id) ||
@@ -147,9 +164,14 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                 !FurnishingSlots.IsEmpty && id.StartsWith("ktt-special-", StringComparison.Ordinal)) ||
             Rooms.Any(r => r.Wandering != null && !Wandering.Any(w => w.Id == r.Wandering)) ||
             Wandering.Any(w => w.Results.Any(r => r.Stage != null && !stageIds.Contains(r.Stage) ||
+                r.Contact != null && (r.Contact.Group != null || !r.Contact.IsValid(stageIds, r.Stage)) ||
                 r.NeedsApproach && r.Stage == null ||
                 r.Fallback != null && !w.Results.Any(f => f.Id == r.Fallback && f.Stage == null && !f.Once && f.Fallback == null))) ||
             Triggers.Any(t => !stageIds.Contains(t.Stage) ||
+                t.Contact != null && (!t.Contact.IsValid(stageIds, t.Stage) || t.DarkContactInSix != 0 ||
+                    t.Activation == "approach" && (t.Contact.Group != null || t.RequiresLight) ||
+                    (t.Activation == "optional" || t.RequiresLight) &&
+                        (t.Contact.Kind == "hazard" || t.Contact.Reactions != null)) ||
                 !(t.Activation == "approach" ? edgeIds.Contains(t.Location) : roomIds.Contains(t.Location))) ||
             Objectives.Any(o => !roomIds.Contains(o.Room) || !cueIds.Contains(o.Cue)) ||
             Supper is { } supper && (!roomIds.Contains(supper.Hall) || !roomIds.Contains(supper.Sill) ||
@@ -167,14 +189,14 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
         .Concat(Wandering.OfType<DungeonWandering>().Where(w => !w.Results.IsDefault)
             .SelectMany(w => w.Results.OfType<DungeonWander>()).Select(r => r.Cue)).Concat(Cues).OfType<DungeonCue>();
 
-    public bool ValidFurnishings(ImmutableArray<DungeonFurnishing> furnishings, int departureTick)
+    public bool ValidFurnishings(ImmutableArray<DungeonFurnishing> furnishings, int departureTick, ulong campaignSeed)
     {
         if (furnishings.IsDefault || furnishings.Select(f => f?.Room).Distinct().Count() != furnishings.Length) return false;
         var reserved = new HashSet<int>();
         foreach (var furnishing in furnishings)
         {
             if (furnishing == null || !FurnishingSlots.Contains(furnishing.Room) ||
-                !furnishing.IsValid(reserved, departureTick)) return false;
+                !furnishing.IsValid(reserved, departureTick, LivingStatues, campaignSeed)) return false;
             if (furnishing.Special is > 0 and < 6) reserved.Add(furnishing.Special);
         }
         return true;

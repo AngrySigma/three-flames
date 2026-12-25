@@ -32,11 +32,28 @@ internal sealed partial class DungeonDelve
             !MatchEquipment(requirement).IsDefault;
     }
 
+    // Called only on an actual crossing, never while scoring options or planning a route.
+    private bool MakesContact(DungeonTrigger trigger, bool lit)
+    {
+        if (lit && trigger.DarkOnly || !CanTrigger(trigger)) return false;
+        if (trigger.Contact is { } contact) return contact.Meets(lit, ref contactDice);
+        // Earlier review packs used a numeric field on the fox and laundry gap.
+        return trigger.DarkContactInSix == 0 || (trigger.DarkOnly ? DungeonContact.Hazard : DungeonContact.Creature)
+            .Meets(lit, ref contactDice);
+    }
+
+    private readonly HashSet<string> darkDiscoveries = new(StringComparer.Ordinal);
+
     private bool CanTrigger(DungeonTrigger trigger) =>
+        (trigger.Activation != "optional" || trigger.Contact == null || light > 0 || darkDiscoveries.Contains(trigger.Id)) &&
         (!trigger.RequiresLight || light > 0 || UsesGuardedActions(trigger) && group.FindSupply("torch") != null) &&
         Meets(trigger.Requires) &&
         (!attempts.TryGetValue(trigger.Id, out int turn) || trigger.Repeatable && turn < turns.Count) &&
-        site.Stages.First(s => s.Id == trigger.Stage).Options.Any(CanChoose);
+        // An alternate opening can work even if the ordinary stage requires sight.
+        // Fixed tasks such as a rescue still require an available response.
+        (trigger.Contact?.Reactions != null ||
+            site.Stages.First(s => s.Id == (light == 0 ? trigger.Contact?.DarkStage ?? trigger.Stage : trigger.Stage))
+                .Options.Any(CanChoose));
 
     private bool CanChoose(DungeonOption option) => Meets(option.Requires) &&
         (!option.RequiresLight || light > 0 || group.FindSupply("torch") != null);
@@ -57,7 +74,7 @@ internal sealed partial class DungeonDelve
         return options.Where(CanChoose).Select(option => option.Turns).DefaultIfEmpty(1).Max();
     }
 
-    private bool Trigger(DungeonTrigger trigger)
+    private bool Trigger(DungeonTrigger trigger, bool litArrival = false)
     {
         attempts[trigger.Id] = turns.Count;
         if (trigger.RequiresLight && UsesGuardedActions(trigger))
@@ -70,7 +87,8 @@ internal sealed partial class DungeonDelve
             }
         }
         Witness(trigger.Cue);
-        bool completed = ResolveStages(trigger.Stage);
+        string stage = trigger.Contact?.Opening(trigger.Stage, litArrival || light > 0, ref contactDice) ?? trigger.Stage;
+        bool completed = ResolveStages(stage);
         if (!completed) attempts.Remove(trigger.Id);
         return completed;
     }

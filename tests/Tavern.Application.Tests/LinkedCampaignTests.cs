@@ -199,7 +199,8 @@ public sealed class LinkedCampaignTests : IDisposable
         int taken = log.FindIndex(o => o.Action == "DungeonPickupTaken" && o.Subject == statue.Find!.Id);
         int warning = log.FindIndex(o => o.Subject == statue.Id + "-guard");
         Assert.True(warning >= 0 && warning < taken);
-        Assert.Equal((statue.Claimant, 14), (log[taken].Actor, log[taken].Value));
+        Assert.Equal((18, 3, 13, 11), (statue.Living!.SubjectRoll, statue.Living.DetailRoll, statue.Living.MaterialRoll, statue.Living.Wounds));
+        Assert.Equal((statue.Claimant, 20), (log[taken].Actor, log[taken].Value));
         Assert.Equal(statue.Id + "-attack", log[taken + 1].Subject);
         var journal = JournalProse.Render(game.GetView(), new(10, 0))!;
         var lines = journal.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines).ToList();
@@ -210,7 +211,7 @@ public sealed class LinkedCampaignTests : IDisposable
     [Fact]
     public async Task BathScoreboardLeadsToOneSearchableDepositInAnExistingRoom()
     {
-        var game = await Recruit(318);
+        var game = await Recruit(269);
         for (int visit = 0; visit < 4; visit++)
         {
             var view = game.GetView();

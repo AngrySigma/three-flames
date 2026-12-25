@@ -67,7 +67,8 @@ public sealed class ThuinsWanderingTests : IDisposable
 
     [Theory]
     [InlineData(5915, "SpokeToSpoilPicker")]
-    [InlineData(6738, "PassedSpoilPicker")]
+    [InlineData(6738, "SpokeToSpoilPicker")]
+    [InlineData(9440, "PassedSpoilPicker")]
     [InlineData(4128, "SawBayMarten")]
     public async Task MappedBayRevisitTakesFourMovesAndReportsOnlyChosenResponses(int seed, string expected)
     {
@@ -112,6 +113,20 @@ public sealed class ThuinsWanderingTests : IDisposable
         Assert.Equal(new[] { "thuins-haulers-pay", "thuins-tally-stash" }, delve.World.ClaimedPickups);
         Assert.DoesNotContain(report.Log, o => o.Action == "RakedTallyScrape");
         Assert.Contains(report.Log, o => o is { Action: "SawQuarryMouse", Location: "thuins-tally-recess" });
+    }
+
+    [Fact]
+    public async Task APartyCanExchangeNewsWithTheSpoilPickerInDarkness()
+    {
+        var game = GameSession.NewWithContent(Pack, seed: 5368, wanderingPath: Sidecar);
+        await Hire(game);
+        await DispatchParty(game, []);
+        var report = await Return(game);
+        Assert.Equal(0, game.GetDeveloperQuarryDelve(3)!.RemainingLight);
+        var talk = Assert.Single(report.Log, o => o.Action == "SpokeToSpoilPicker");
+        Assert.Contains("wedges", talk.WanderingCue);
+        Assert.Equal("ExchangeWords", Assert.Single(game.GetDeveloperDecisions(3),
+            d => d.Context == "thuins-spoil-picker").Selection.Action);
     }
 
     [Fact]

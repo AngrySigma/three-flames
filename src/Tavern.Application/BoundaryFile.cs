@@ -395,10 +395,11 @@ internal static class BoundaryFile
         return true;
     }
 
-    private static bool ValidDungeonDelve(DungeonSite site, DungeonDelveRecord delve, LibraryEntry entry)
+    private static bool ValidDungeonDelve(DungeonSite site, DungeonDelveRecord delve, LibraryEntry entry, ulong campaignSeed)
     {
         if (delve.World is not { } world || world.Flags.IsDefault || world.Objects.IsDefault || world.SpentWandering.IsDefault ||
-            !site.ValidFurnishings(world.Furnishings, entry.DepartureTick) ||
+            !site.ValidFurnishings(world.Furnishings, entry.DepartureTick, campaignSeed) ||
+            world.Furnishings.Any(f => f.BrokenAt > delve.Tick) ||
             world.Flags.Except(site.Flags).Any() || world.Flags.Distinct().Count() != world.Flags.Length ||
             world.SpentWandering.Except(site.Wandering.SelectMany(w => w.Results).Where(w => w.Once).Select(w => w.Id)).Any() ||
             world.SpentWandering.Distinct().Count() != world.SpentWandering.Length ||
@@ -431,7 +432,8 @@ internal static class BoundaryFile
                     !site.Rooms.Any(r => r.Id == n.Location) && !site.Edges.Any(e => e.Id == n.Location) ||
                     n.Profile != null && !site.Wandering.Any(w => w.Id == n.Profile))) ||
             delve.Fights.IsDefault || delve.Fights.Any(f => f == null || !HasText(f.Id) || f.Rounds is < 1 or > 15 ||
-                f.WoundsRemaining < 0 || f.RangedDamage < 0 || f.EnemyAttacks < 0 || f.EnemyAttacks > f.Rounds || f.OpeningFeet is < 1 or > 120 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
+                f.WoundsRemaining < 0 || f.RangedDamage < 0 || f.EnemyAttacks < 0 || f.EnemyAttacks > f.Rounds *
+                (world.Furnishings.FirstOrDefault(x => x.Id == f.Id)?.Living?.MaxAttacks ?? 1) || f.OpeningFeet is < 1 or > 120 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
             delve.Embraces.IsDefault || delve.Embraces.Any(e => e == null || !HasText(e.Id) || !entry.Roster.Contains(e.Captive) ||
                 e.Helper != null && (!entry.Roster.Contains(e.Helper) || e.Helper == e.Captive) || e.HeldTurns is < 1 or > 3 ||
                 (e.SharedDamage != null) != (e.Helper != null) || e.SharedDamage is <= 0 || e.Set && e.HeldTurns != 3) ||
@@ -509,7 +511,7 @@ internal static class BoundaryFile
                             graph.Rumours.Any(r => r.Id == h.Id && r.Grants.Contains(graph.Approach.To)))) ||
                     (state.Tick >= delveTick) != (trip.DungeonDelve != null) ||
                     trip.DungeonDelve is { } delve && (delve.Tick != delveTick ||
-                        !ValidDungeonDelve(graph, delve, entry) || delve.World.StagedGear.Any(s =>
+                        !ValidDungeonDelve(graph, delve, entry, state.CampaignSeed) || delve.World.StagedGear.Any(s =>
                             state.Applicant(s.OwnerId) is not { } owner || s.Personal && !owner.Equipped.Any(i => i.Id == s.Id)) ||
                         delve.World.Decoys.Any(d => state.Applicant(d.OwnerId) == null))) return false;
                 if (trip.DungeonCaptivity is { } dungeonHeld &&

@@ -19,6 +19,7 @@ internal sealed class AuthoredQuarryDelve
     private TravelGroup group;
     private Expedition trip;
     private Dice dice;
+    private Dice contactDice;
     private QuarryWorld world;
     private string location;
     private string? lightSource;
@@ -40,6 +41,7 @@ internal sealed class AuthoredQuarryDelve
         this.tryRecover = tryRecover;
         this.trip = trip;
         this.dice = dice;
+        contactDice = DungeonContact.Stream(dice);
         var prior = town.Expeditions.LastOrDefault(e => e.Entry.Destination == site.Id && e.AuthoredDelve != null);
         world = prior?.AuthoredDelve?.World ?? QuarryWorld.Initial(site);
         bayClearedAtStart = world.BayCleared;
@@ -80,7 +82,7 @@ internal sealed class AuthoredQuarryDelve
         {
             if (world.BayCleared)
                 Observe("FoundBayClear", subject: site.Dog.Id);
-            else
+            else if (DungeonContact.Creature.Meets(light > 0, ref contactDice))
                 FightDog();
             if (Pace == 0) return Stranded();
             if ((world.BayCleared || dogDistracted) && light > 0) InspectPay();
@@ -235,6 +237,7 @@ internal sealed class AuthoredQuarryDelve
         }
         if (dice.Roll(site.Wandering.Faces) != site.Wandering.Trigger || sawMouse ||
             !group.Members.Any(m => m.Health.Mobile)) return;
+        if (!DungeonContact.Creature.Meets(light > 0, ref contactDice)) return;
         sawMouse = true;
         Observe(light > 0 ? "SawQuarryMouse" : "HeardQuarryMouse", subject: site.Wandering.Id);
     }
@@ -246,6 +249,8 @@ internal sealed class AuthoredQuarryDelve
         var result = table.Results.Single(row => row.Id == selected);
         if (result.Outcome == "silence" || resolvedWandering.Contains(result.Id) ||
             !WanderingEligible(result, passage, finalMouth, chased)) return;
+        var contact = result.Outcome == "grit" ? DungeonContact.Regular : DungeonContact.Creature;
+        if (!contact.Meets(light > 0, ref contactDice)) return;
         resolvedWandering.Add(result.Id);
 
         var response = ChooseWanderingResponse(result);
@@ -283,7 +288,23 @@ internal sealed class AuthoredQuarryDelve
         if (result.Responses.IsDefaultOrEmpty) return null;
         var eligible = result.Responses.Where(response => !response.RequiresLight || light > 0).ToArray();
         if (eligible.Length == 1) return eligible[0];
-        string chosen = Decide(result.Id, [.. eligible.Select(response => new WeightedAction(response.Id, response.Weight, []))]);
+        var actions = eligible.Select(response => new WeightedAction(response.Id, response.Weight, [])).ToArray();
+        if (result.Outcome == "picker")
+        {
+            // The picker can decline conversation. The party can always walk past.
+            var attitude = DungeonContact.RollReaction(light > 0, 0, ref contactDice);
+            int adjustment = attitude switch
+            {
+                EncounterReaction.Hostile => -3, EncounterReaction.Unfriendly => -2,
+                EncounterReaction.Talkative => 4, EncounterReaction.Helpful => 6, _ => 0
+            };
+            // Transfer weight between the two responses, keeping ten tickets.
+            if (adjustment != 0)
+                for (int i = 0; i < actions.Length; i++)
+                    actions[i] = AddWeight(actions[i], "Reaction" + attitude,
+                        actions[i].Id == "ExchangeWords" ? adjustment : -adjustment);
+        }
+        string chosen = Decide(result.Id, [.. actions]);
         return eligible.Single(response => response.Id == chosen);
     }
 
