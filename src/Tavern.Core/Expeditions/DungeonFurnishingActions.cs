@@ -26,7 +26,7 @@ internal sealed partial class DungeonDelve
         if (lit) SeeFurnishing(litArrival: true);
         if (furnishing is { Living: not null, Claim: not null })
         {
-            if (furnishing.StatueWounds > 0 && (lit || dice.Roll(6) <= 5))
+            if (furnishing.StatueWounds > 0 && DungeonContact.Creature.Meets(lit, ref contactDice))
                 FightStatue(furnishing);
             return;
         }
@@ -34,8 +34,11 @@ internal sealed partial class DungeonDelve
         if (lit || !site.LivingStatues) return;
         // Preview the stable room roll without reserving a special or revealing the room.
         furnishing ??= DungeonFurnishing.Roll(room, town.CampaignSeed, furnishings, living: true);
-        if (furnishing.Living != null && dice.Roll(6) <= 2)
-            Observe("DungeonReport", furnishing.Id + "-bump", "We bumped against a figure on a plinth. It stood quite still.");
+        if (!DungeonContact.Regular.Meets(false, ref contactDice)) return;
+        string detail = furnishing.Statue ? "We bumped against a figure on a plinth. It stood quite still." :
+            furnishing.Picture ? "Our fingers brushed the rough paint of a picture on the wall." :
+            "We felt something set into the wall of the recess.";
+        Observe("DungeonReport", furnishing.Id + "-bump", detail);
     }
 
     private void SeeFurnishing(bool litArrival = false)

@@ -14,19 +14,37 @@ The party can discover treasure by examining the statue or successfully searchin
 
 ## Crossing in darkness
 
-Contact is checked once on arrival or passage, including on the way home. These odds are provisional. A missed roll gives no information. A collision with a dormant statue reveals neither the room layout nor the offering.
+On each eligible entry or approach, including the return journey, roll 1d6 once per encounter in darkness. In light the normal encounter applies. A miss reveals nothing. A wandering encounter still needs its usual appearance check first. A missed wandering creature remains eligible for a later meeting. The contact rolls have their own reproducible dice stream independent of the party’s route choices.
 
-| Situation | Contact on d6 | Outcome |
+| Contact kind | Roll in darkness | Outcome |
 |---|---|---|
-| Untouched statue | 1–2 | Bump the plinth. The figure stays still. |
-| Robbed statue still standing | 1–5 | Fight with its remaining wounds. |
-| Shattered statue | Never | A reassembling statue returns after four watches, even in darkness, then uses the standing statue roll. |
-| Fox guarding the aisle | 1–5 | Resolve the existing fox encounter with available actions. |
-| Gap in the laundry floor | 1–4 | The lead mobile adventurer falls and takes 1d4 ordinary damage. The fall grants no treasure. |
+| `creature` | 1–5 | Meet the creature. Use its known intent or roll its reaction. |
+| `regular` | 1–3 | Notice something by touch or sound. Inspection may still need light. |
+| `hazard` | 1–5 | Resolve the authored consequence, including any saves or damage. |
 
-In light, the party sees the gap and can choose to inspect the frame. An awakened, surviving statue always engages on entry. An untouched statue only fights when robbed. The new generated forms replace the old wrist restraints. Existing saves keep their embedded site tables.
+An untouched statue is a regular object. Brushing it reveals neither its offering nor its full appearance. Taking its treasure immediately awakens it. A surviving, robbed statue counts as a hostile creature on subsequent crossings. A reassembling statue recovers after four watches even if the party misses it. The new generated forms replace the earlier wrist restraints. Existing campaigns keep the site definitions embedded in their saves.
 
-For authored entry and approach triggers, set `requires_light` to false and use `dark_contact_in_six` (1–6) for uncertain contact. Omitting the roll keeps eligible triggers automatic. Use `dark_only` for hazards avoided in light. Individual responses can still require light.
+### Authoring contacts
+
+Attach a `contact` object to an entry, approach or wandering result. On entry and approach triggers set `requires_light` to false. Give the cue a `dark_text` for what the party can actually perceive. An optional regular discovery can still require light to act on it. Its contact roll gates the cue separately from the voluntary action. Leave purely visual clues dependent on light.
+
+A fixed opening such as the awakened statue or a skeleton needs only `{"kind":"creature"}`. Add reaction stages for an uncertain meeting. The following example would require these stage IDs in the pack.
+
+```json
+{
+  "kind": "creature",
+  "reactions": {
+    "modifier": 0,
+    "hostile": "attack",
+    "talkative": "exchange-news",
+    "helpful": "offer-guidance"
+  }
+}
+```
+
+Roll 2d6 once on contact, add the encounter modifier and subtract 2 in darkness. At 2 or less use hostile, 3–5 unfriendly, 6–8 indifferent, 9–11 talkative and 12 or more helpful. An omitted band uses the normal stage. The fox attacks on hostile, yields on talkative or helpful, and otherwise leaves the party its ordinary choices. The spoil picker in the small quarry adjusts the chance of conversation according to attitude.
+
+For a hazard use `{"kind":"hazard"}` with the trigger's ordinary stage, or add `"dark_stage":"fall"` to replace the visible choices on dark contact. Use `dark_only` on a trigger avoided automatically in light. The laundry gap deals 1d4 ordinary damage to the lead mobile adventurer. The stone arm attempts its existing grab when stumbled into.
 
 ## Subject
 

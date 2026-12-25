@@ -271,10 +271,21 @@ public sealed class DungeonFurnishingTests : IDisposable
         {
             game = await RunCourse(checkpoint, 3, state);
             var delve = game.GetDeveloperDungeonDelve(3)!;
-            bool contact = game.GetDeveloperDecisions(3).Any(d => d.Context == "DungeonStage:" + stage);
+            bool contact = game.GetDeveloperDecisions(3).Any(d => d.Context == "DungeonStage:" + stage ||
+                fox && d.Context.StartsWith("DungeonStage:ktt-fox-", StringComparison.Ordinal));
             if (!contact && !delve.Turns.Any(t => t.Location == "ktt-e04")) continue;
             await PassTo(game, 6);
             var log = game.GetView().Library.SelectMany(e => e.Reports).SelectMany(r => r.Log).ToArray();
+            if (delve.EndRoom != "ktt-mouth")
+            {
+                // A fox can cut off the only route back. The party knows about it,
+                // but the keeper has not yet received that journal.
+                Assert.True(fox && contact);
+                Assert.DoesNotContain(log, o => o.Subject == cue);
+                var stranded = JsonNode.Parse(File.ReadAllText(Save))!["state"]!["expeditions"]![0]!["main"]!;
+                Assert.Contains(stranded["log"]!.AsArray(), o => o!["subject"]?.GetValue<string>() == cue);
+                continue;
+            }
             Assert.Equal(contact, log.Any(o => o.Subject == cue));
             if (!fox)
             {
@@ -286,6 +297,48 @@ public sealed class DungeonFurnishingTests : IDisposable
             missed |= !contact;
         }
         Assert.True(met && missed);
+    }
+
+    [Fact]
+    public async Task UnfamiliarTravellerCanTalkInTheDarkWithoutStartingCombat()
+    {
+        var checkpoint = await Outward(await Begin("laundry", 1, darkEncounter: "traveller"), 2, lit: false);
+        bool talked = false, missed = false, passed = false;
+        for (ulong state = 0; state < 160 && !(talked && missed && passed); state++)
+        {
+            var game = await RunCourse(checkpoint, 3, state);
+            var delve = game.GetDeveloperDungeonDelve(3)!;
+            Assert.Empty(delve.Fights);
+            await PassTo(game, 6);
+            var log = GameSession.Load(Save).GetView().Library.Single().Reports.SelectMany(r => r.Log).ToArray();
+            Assert.DoesNotContain(log, o => o.DungeonText == "A traveller in a blue coat.");
+            bool heard = log.Any(o => o.Subject == "traveller-cue");
+            bool spoke = log.Any(o => o.Subject == "conversation");
+            bool left = log.Any(o => o.Subject == "passed-by");
+            Assert.Equal(heard, spoke ^ left);
+            talked |= spoke;
+            missed |= !heard;
+            passed |= left;
+        }
+        Assert.True(talked && missed && passed);
+    }
+
+    [Fact]
+    public async Task ATrapCanFireEvenWhenAllVisibleResponsesNeedLight()
+    {
+        var checkpoint = await Outward(await Begin("laundry", 1, darkEncounter: "trap"), 2, lit: false);
+        for (ulong state = 0; state < 20; state++)
+        {
+            var game = await RunCourse(checkpoint, 3, state);
+            var choices = game.GetDeveloperDecisions(3);
+            Assert.DoesNotContain(choices, d => d.Context == "DungeonStage:inspect-trap");
+            if (!choices.Any(d => d.Context == "DungeonStage:ktt-laundry-fall")) continue;
+            await PassTo(game, 6);
+            Assert.Contains(game.GetView().Library.Single().Reports.SelectMany(r => r.Log),
+                o => o.Subject == "ktt-laundry-fall-impact");
+            return;
+        }
+        Assert.Fail("No dark contact triggered the trap.");
     }
 
     [Fact]
@@ -595,18 +648,44 @@ public sealed class DungeonFurnishingTests : IDisposable
             fixture["edges"]![0]!["id"] = "ktt-e04";
             fixture["edges"]![0]!["cue"]!["id"] = "ktt-e04-cue";
             fixture["furnishing_slots"] = new JsonArray();
-            if (darkEncounter == "fox")
+            if (darkEncounter == "traveller")
+            {
+                fixture["triggers"] = JsonNode.Parse("""
+                    [{"id":"traveller","location":"ktt-mouth","activation":"entry","requires_light":false,
+                      "stage":"pass-by","cue":{"id":"traveller-cue","text":"A traveller in a blue coat.","dark_text":"Footsteps stopped nearby."},
+                      "contact":{"kind":"creature","reactions":{"talkative":"talk","helpful":"talk"}}}]
+                    """);
+                fixture["stages"] = JsonNode.Parse("""
+                    [{"id":"pass-by","options":[{"id":"pass","weight":1,"turns":0,
+                      "result":{"effects":[{"kind":"report","id":"passed-by","value":"We passed in silence."}]}}]},
+                     {"id":"talk","options":[{"id":"talk","weight":1,"turns":0,
+                      "result":{"effects":[{"kind":"report","id":"conversation","value":"We exchanged news of the road."}]}}]}]
+                    """);
+            }
+            else if (darkEncounter == "fox")
             {
                 fixture["flags"] = new JsonArray("ktt-fox-room-cleared", "ktt-den-cleared", "ktt-fox-feeding");
                 fixture["cues"] = new JsonArray(Take("cues", "ktt-fox-clear-cue"));
                 fixture["triggers"] = new JsonArray(Take("triggers", "ktt-fox-room"));
-                fixture["stages"] = new JsonArray(Take("stages", "ktt-fox-aisle-stage"), Take("stages", "ktt-fox-fight-stage"));
+                fixture["stages"] = new JsonArray(Take("stages", "ktt-fox-aisle-stage"), Take("stages", "ktt-fox-fight-stage"),
+                    Take("stages", "ktt-fox-yields"));
                 fixture["opponents"] = new JsonArray(Take("opponents", "ktt-fox"));
             }
             else
             {
                 fixture["triggers"] = new JsonArray(Take("triggers", "ktt-laundry-gap"));
                 fixture["stages"] = new JsonArray(Take("stages", "ktt-laundry-fall"));
+                if (darkEncounter == "trap")
+                {
+                    var gap = fixture["triggers"]![0]!;
+                    gap["dark_only"] = false;
+                    gap["contact"]!["dark_stage"] = "ktt-laundry-fall";
+                    gap["stage"] = "inspect-trap";
+                    fixture["stages"]!.AsArray().Add(JsonNode.Parse("""
+                        {"id":"inspect-trap","options":[{"id":"inspect","weight":1,"turns":0,
+                         "requires_light":true,"result":{"effects":[]}}]}
+                        """));
+                }
             }
         }
         if (includeSilt)

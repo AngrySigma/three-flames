@@ -448,17 +448,27 @@ internal sealed partial class DungeonDelve
         if (!group.Members.Any(m => m.Health.Mobile)) return;
         EncounterFurnishing(litArrival || light > 0);
         ResolveRemains();
+        darkDiscoveries.Clear();
         string arrived = room;
         foreach (var trigger in site.Triggers.Where(t => t.Location == arrived))
         {
             if (room != arrived || group.Members.IsEmpty) break;
             bool lit = litArrival || light > 0;
             if (trigger.DarkOnly && lit) continue;
+            if (!lit && trigger.Activation == "optional" && trigger.Contact is { } discovery)
+            {
+                if (Meets(trigger.Requires) && discovery.Meets(false, ref contactDice))
+                {
+                    darkDiscoveries.Add(trigger.Id);
+                    Witness(trigger.Cue);
+                }
+                continue;
+            }
             bool contact = trigger.Activation == "entry" && MakesContact(trigger, lit);
-            if (!lit && trigger.DarkContactInSix > 0 && !contact) continue;
+            if (!lit && (trigger.Contact != null || trigger.DarkContactInSix > 0) && !contact) continue;
             if ((!trigger.RequiresLight || lit) && Meets(trigger.Requires))
                 Witness(trigger.Cue, force: litArrival);
-            if (contact) Trigger(trigger);
+            if (contact) Trigger(trigger, litArrival);
         }
         foreach (var pickup in site.Pickups.Where(p => Available(p.Id, room) && (light > 0 || litArrival)))
             See(pickup);
@@ -513,17 +523,19 @@ internal sealed partial class DungeonDelve
             entries.Select(w => new WeightedAction(w.Id, w.Weight, [])).ToImmutableArray());
         var encounter = entries.First(w => w.Id == result);
         var approach = encounter.NeedsApproach ? WanderApproach() : null;
-        if (encounter.NeedsApproach && approach == null || encounter.Once && !delveWandering.Add(encounter.Id))
+        if (encounter.NeedsApproach && approach == null || encounter.Once && delveWandering.Contains(encounter.Id))
         {
             if (encounter.Fallback != null)
                 Witness(entries.First(w => w.Id == encounter.Fallback).Cue, repeat: true);
             return;
         }
+        if (encounter.Contact != null && !encounter.Contact.Meets(light > 0, ref contactDice)) return;
+        if (encounter.Once) delveWandering.Add(encounter.Id);
         Witness(encounter.Cue, repeat: !encounter.Once);
         if (encounter.Stage == null || resolvingWander) return;
         resolvingWander = true;
         wanderApproach = approach?.Id;
-        ResolveStages(encounter.Stage);
+        ResolveStages(encounter.Contact?.Opening(encounter.Stage, light > 0, ref contactDice) ?? encounter.Stage);
         wanderApproach = null;
         resolvingWander = false;
     }

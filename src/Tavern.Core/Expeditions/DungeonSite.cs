@@ -34,7 +34,9 @@ public sealed record DungeonTrigger(string Id, string Location, string Activatio
     DungeonRequirement? Requires = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public int DarkContactInSix { get; init; }
+    public int DarkContactInSix { get; init; } // Earlier review saves only.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonContact? Contact { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool DarkOnly { get; init; }
 }
@@ -52,7 +54,11 @@ public sealed record DungeonOption(string Id, int Weight, int Turns, DungeonOutc
 }
 public sealed record DungeonStage(string Id, ImmutableArray<DungeonOption> Options);
 public sealed record DungeonWander(string Id, int Weight, DungeonCue Cue, string? Stage = null, bool Once = false,
-    bool NeedsApproach = false, string? Fallback = null);
+    bool NeedsApproach = false, string? Fallback = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonContact? Contact { get; init; }
+}
 public sealed record DungeonWandering(string Id, ImmutableArray<DungeonWander> Results);
 public sealed record DungeonObjective(string Id, string Name, string Room, string Cue);
 public sealed record DungeonSupper(string Hall, string Sill, string Threshold, string? Hatch = null);
@@ -158,9 +164,13 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                 !FurnishingSlots.IsEmpty && id.StartsWith("ktt-special-", StringComparison.Ordinal)) ||
             Rooms.Any(r => r.Wandering != null && !Wandering.Any(w => w.Id == r.Wandering)) ||
             Wandering.Any(w => w.Results.Any(r => r.Stage != null && !stageIds.Contains(r.Stage) ||
+                r.Contact != null && !r.Contact.IsValid(stageIds, r.Stage) ||
                 r.NeedsApproach && r.Stage == null ||
                 r.Fallback != null && !w.Results.Any(f => f.Id == r.Fallback && f.Stage == null && !f.Once && f.Fallback == null))) ||
             Triggers.Any(t => !stageIds.Contains(t.Stage) ||
+                t.Contact != null && (!t.Contact.IsValid(stageIds, t.Stage) || t.DarkContactInSix != 0 ||
+                    t.Activation == "optional" && t.Contact.Kind != "regular" ||
+                    t.Activation != "optional" && t.RequiresLight) ||
                 !(t.Activation == "approach" ? edgeIds.Contains(t.Location) : roomIds.Contains(t.Location))) ||
             Objectives.Any(o => !roomIds.Contains(o.Room) || !cueIds.Contains(o.Cue)) ||
             Supper is { } supper && (!roomIds.Contains(supper.Hall) || !roomIds.Contains(supper.Sill) ||
