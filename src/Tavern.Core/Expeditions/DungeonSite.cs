@@ -75,6 +75,9 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
     public ImmutableArray<DungeonStage> Stages { get; init; } = [];
     public ImmutableArray<DungeonWandering> Wandering { get; init; } = [];
     public ImmutableArray<DungeonObjective> Objectives { get; init; } = [];
+    // Packs embedded in older saves keep their original furnishings and dice streams.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LivingStatues { get; init; }
     public ImmutableArray<string> FurnishingSlots { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DungeonRouteWeights? RouteWeights { get; init; }
@@ -167,14 +170,14 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
         .Concat(Wandering.OfType<DungeonWandering>().Where(w => !w.Results.IsDefault)
             .SelectMany(w => w.Results.OfType<DungeonWander>()).Select(r => r.Cue)).Concat(Cues).OfType<DungeonCue>();
 
-    public bool ValidFurnishings(ImmutableArray<DungeonFurnishing> furnishings, int departureTick)
+    public bool ValidFurnishings(ImmutableArray<DungeonFurnishing> furnishings, int departureTick, ulong campaignSeed)
     {
         if (furnishings.IsDefault || furnishings.Select(f => f?.Room).Distinct().Count() != furnishings.Length) return false;
         var reserved = new HashSet<int>();
         foreach (var furnishing in furnishings)
         {
             if (furnishing == null || !FurnishingSlots.Contains(furnishing.Room) ||
-                !furnishing.IsValid(reserved, departureTick)) return false;
+                !furnishing.IsValid(reserved, departureTick, LivingStatues, campaignSeed)) return false;
             if (furnishing.Special is > 0 and < 6) reserved.Add(furnishing.Special);
         }
         return true;

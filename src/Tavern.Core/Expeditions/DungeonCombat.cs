@@ -71,7 +71,7 @@ internal sealed partial class DungeonDelve
         return target.ShieldReadied || person.Role != FormationRole.MagicUser ? 1 : 0;
     }
 
-    private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true)
+    private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true, LivingStatue? statue = null, bool awardVictory = true)
     {
         var participants = group.Members.Select(m => m.Id).ToImmutableArray();
         var existing = enemy.Persistent ? opponents.GetValueOrDefault(enemy.Id) : null;
@@ -81,30 +81,44 @@ internal sealed partial class DungeonDelve
         int? opening = light > 0 ? enemy.OpeningFeet : null;
         int round = 0, rangedDamage = 0, enemyAttacks = 0;
         bool won = false;
+        var effects = new StatueEffects();
         int fight = ++fightNumber;
         Observe("DungeonReport", enemy.Id, "We faced " + enemy.Name + ".");
         if (opening is { } feet) Observe("DungeonReport", enemy.Id, "We faced it from about " + feet + " feet away before closing.");
         while (round++ < 15 && group.Members.FirstOrDefault(m => m.Health.Mobile) is { } lead)
         {
+            if (round > 1 && statue?.Enchantment == StatueEnchantment.Regeneration && remaining < enemy.Wounds)
+            {
+                remaining++;
+                ObserveOnce("DungeonReport", enemy.Id + "-mend", "The cracks began to heal.");
+            }
             int before = remaining;
-            int afterRanged = ShootOpponent(enemy, remaining, out var shooters);
+            var fighting = effects.Fighters(group, round);
+            int afterRanged = ShootOpponent(enemy, remaining, out var shooters, fighting, statue, effects);
             rangedDamage += remaining - afterRanged;
             remaining = afterRanged;
+            if (remaining > 0)
+            {
+                fighting = effects.Fighters(group, round);
+                remaining = QuarryWolfCombat.StrikeOpponent(fighting, town, light > 0, remaining, ref dice, out _,
+                    enemy.Defence + effects.DefenceBonus, enemy.Armour, shooters, statue);
+                if (statue != null)
+                    enemyAttacks += StatueExchange(statue, effects, enemy, round);
+                else
+                {
+                    enemyAttacks++;
+                    if (dice.Roll(20) + enemy.HitDice >= 10 + Defence(lead) && !lead.Armour(town).StopsHit(ref dice))
+                        Damage(lead, dice.Roll(enemy.DamageDie), false, enemy.Id, "{actor} was struck.");
+                }
+            }
             if (remaining <= 0)
             {
+                if (statue != null) StatueShatters(statue, enemy);
                 won = true;
                 break;
             }
-            remaining = QuarryWolfCombat.StrikeOpponent(group, town, light > 0, remaining, ref dice, out _,
-                enemy.Defence, enemy.Armour, shooters);
-            enemyAttacks++;
-            if (dice.Roll(20) + enemy.HitDice >= 10 + Defence(lead))
-            {
-                if (!lead.Armour(town).StopsHit(ref dice))
-                    Damage(lead, dice.Roll(enemy.DamageDie), false, enemy.Id, "{actor} was struck.");
-            }
-
-            won = remaining <= 0 || before > enemy.Wounds / 2 && remaining <= enemy.Wounds / 2 &&
+            if (effects.Fled) break;
+            won = before > enemy.Wounds / 2 && remaining <= enemy.Wounds / 2 &&
                 RollDice(2, 6) > enemy.Morale;
             if (won || Pace == 0) break;
 
@@ -121,7 +135,7 @@ internal sealed partial class DungeonDelve
         if (won)
         {
             Observe("DungeonReport", enemy.Id, "We overcame " + enemy.Name + ".");
-            group = group with { Victories = group.Victories.Add(new(site.Id + ":" + identity + ":" +
+            if (awardVictory) group = group with { Victories = group.Victories.Add(new(site.Id + ":" + identity + ":" +
                 trip.Entry.DepartureTick + ":" + fight, participants, [enemy.HitDice])) };
         }
         else
@@ -135,20 +149,22 @@ internal sealed partial class DungeonDelve
         }
 
         if (noisy) NoiseCheck();
+        if (statue?.Subject.Attack == StatueAttack.Goose) NoiseCheck();
         return won;
     }
 
-    private int ShootOpponent(DungeonOpponent enemy, int remaining, out ImmutableArray<string> acted)
+    private int ShootOpponent(DungeonOpponent enemy, int remaining, out ImmutableArray<string> acted,
+        TravelGroup fighting, LivingStatue? statue, StatueEffects effects)
     {
         acted = [];
-        if (light == 0) return remaining;
-        var shooters = group.Members.Where(m => m.Health.CanFight).Select(m => (Member: m, Person: m.WithCurrentKit(town)))
+        if (light == 0 || statue?.MagicOnly == true) return remaining;
+        var shooters = fighting.Members.Where(m => m.Health.CanFight).Select(m => (Member: m, Person: m.WithCurrentKit(town)))
             .Select(m => (m.Member.Id, m.Person.BallisticSkill, Weapon: m.Person.Equipped.FirstOrDefault(i => i.Name is "Longbow" or "Sling")))
             .Where(m => m.Weapon != null).Select(m => (m.Id, Bonus: 1 + m.BallisticSkill, Sling: m.Weapon!.Name == "Sling")).ToList();
         if (shooters.Count == 0) return remaining;
         acted = shooters.Select(s => s.Id).ToImmutableArray();
         int attack = dice.Roll(20) + shooters.Sum(s => s.Bonus);
-        while (shooters.Count > 0 && attack >= 12 && remaining > 0)
+        while (shooters.Count > 0 && attack >= 12 + effects.DefenceBonus && remaining > 0)
         {
             int ticket = shooters.Count == 1 ? 1 : dice.Roll(shooters.Sum(s => s.Bonus));
             int index = 0;
@@ -160,6 +176,13 @@ internal sealed partial class DungeonDelve
             if (armour > 0 && SkillPass(dice.Roll(6), armour)) continue;
             int damage = dice.Roll(8);
             if (shooter.Sling) damage = Math.Min(damage, dice.Roll(8));
+            if (statue?.Reflects == true && !effects.Reflected)
+            {
+                effects.Reflected = true;
+                Damage(group.Members.First(m => m.Id == shooter.Id), damage, false, enemy.Id,
+                    "The missile flew back and struck {actor}.");
+                continue;
+            }
             remaining -= damage;
             Observe("DungeonReport", enemy.Id, "{actor} struck with a missile.", shooter.Id, value: damage);
         }

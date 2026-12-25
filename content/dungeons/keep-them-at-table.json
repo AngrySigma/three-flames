@@ -8,6 +8,7 @@
     "retrace_for_gold": true,
     "slower_pace_penalty": 2
   },
+  "living_statues": true,
   "furnishing_slots": [
     "ktt-cloakroom",
     "ktt-baths",

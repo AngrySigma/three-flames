@@ -20,15 +20,12 @@ public sealed class DungeonFurnishingTests : IDisposable
     [Fact]
     public async Task LiveQuarryCanRevealAllThreeKindsInTheExistingRooms()
     {
+        const ulong seed = 1198;
         string pack = Path.Combine(AppContext.BaseDirectory, "content", "dungeons", "keep-them-at-table.json");
-        var game = await HireForPack(pack, 9);
+        var game = await HireForPack(pack, seed);
         // The overflow grille into the laundry admits only parties carrying no loot.
         var checkpoint = await Outward(game, 2, avoidLoads: true);
-        var trip = checkpoint["state"]!["expeditions"]!.AsArray().Last()!;
-        trip["random_state"] = 1219; // Seeded path through all three slots with the revised pickup weights.
-        File.WriteAllText(Save, checkpoint.ToJsonString());
-        game = GameSession.Load(Save);
-        await PassTo(game, 5);
+        game = await RunCourse(checkpoint, 3, 1317);
         var delve = game.GetDeveloperDungeonDelve(3)!;
         Assert.Equal(17, checkpoint["state"]!["dungeon"]!["rooms"]!.AsArray().Count);
         Assert.Equal(3, delve.World.Furnishings.Length);
@@ -125,6 +122,90 @@ public sealed class DungeonFurnishingTests : IDisposable
         Assert.Equal(value, game.GetView().Library.SelectMany(e => e.Reports).Sum(r => r.TreasureSilver));
         Assert.Single(game.GetView().Library.SelectMany(e => e.Reports).SelectMany(r => r.Log),
             o => o.Action == "DungeonPickupTaken" && o.Subject == findId);
+    }
+
+    [Theory]
+    [InlineData(165, 15, 3, 10)] // invulnerable astrologer
+    [InlineData(21, 9, 8, 400)] // monumental guard
+    [InlineData(343, 20, 3, 35)] // malformed cube
+    [InlineData(244, 19, 3, 20)] // six-armed woman
+    public async Task LivingStatueTheftUsesRolledProfileAndPublishesOnlyOnReturn(ulong seed, int subject, int hd, int price)
+    {
+        var game = await Begin("cloakroom", seed, living: true);
+        game = await FindCourse(await Outward(game, 2), 3, f => f.Claim != null);
+        var delve = game.GetDeveloperDungeonDelve(3)!;
+        var slot = Assert.Single(delve.World.Furnishings);
+        var profile = Assert.IsType<LivingStatue>(slot.Living);
+        Assert.Equal((subject, hd, price), (profile.SubjectRoll, profile.HitDice, profile.Silver));
+        Assert.False(slot.MovingLoop);
+        Assert.False(slot.Picture);
+        var fight = Assert.Single(delve.Fights);
+        Assert.Equal(slot.Id, fight.Id);
+        Assert.Equal(slot.StatueWounds, fight.WoundsRemaining);
+        Assert.Empty(Knowledge(game).Finds);
+        if (seed == 165) Assert.Equal(profile.Wounds, fight.WoundsRemaining);
+        if (seed == 244) Assert.True(fight.EnemyAttacks > fight.Rounds);
+        game = GameSession.Load(Save);
+        Assert.Equal(slot, Assert.Single(game.GetDeveloperDungeonDelve(3)!.World.Furnishings));
+        await PassTo(game, 6);
+        var item = Assert.Single(Knowledge(game).Finds);
+        Assert.Equal((slot.Find!.Name, price, true), (item.Name, item.Silver, item.Collected));
+        if (seed == 165)
+            Assert.Contains(game.GetView().Library.Single().Reports.SelectMany(r => r.Log),
+                o => o.DungeonText?.Contains("astrologer cast") == true);
+    }
+
+    [Fact]
+    public async Task MagicalOfferingIsRecoveredAsOneSwordInsteadOfCash()
+    {
+        var game = await Begin("cloakroom", 8082, living: true);
+        game = await FindCourse(await Outward(game, 2), 3, f => f.Claim != null);
+        await PassTo(game, 6);
+        var view = GameSession.Load(Save).GetView();
+        var sword = Assert.Single(view.CommonProperty, i => i.Kind == LootKind.MagicSword);
+        Assert.Equal(240, sword.SilverValue);
+        Assert.Contains(view.Stock, i => i.Id == sword.Id);
+        Assert.Equal(0, view.Library.Single().Reports.Sum(r => r.TreasureSilver));
+    }
+
+    [Theory]
+    [InlineData(165)] // survives
+    [InlineData(1322)] // reassembles
+    public async Task ReturningToAnAwakenedStatueCannotRepeatTheReward(ulong seed)
+    {
+        var game = await Begin("cloakroom", seed, living: true);
+        game = await FindCourse(await Outward(game, 2), 3, f => f.Claim != null && (seed == 165 || f.StatueWounds == 0));
+        var original = Assert.Single(game.GetDeveloperDungeonDelve(3)!.World.Furnishings);
+        await PassTo(game, 6);
+        var next = await Outward(GameSession.Load(Save), 6);
+        game = await RunCourse(next, 7, 0);
+        var second = game.GetDeveloperDungeonDelve(7)!;
+        Assert.Single(second.Fights);
+        Assert.Equal(original.Living, Assert.Single(second.World.Furnishings).Living);
+        await PassTo(game, 10);
+        var reports = GameSession.Load(Save).GetView().Library.SelectMany(e => e.Reports).ToArray();
+        Assert.Single(reports.SelectMany(r => r.Log), o => o.Action == "DungeonPickupTaken");
+        Assert.Equal(original.Find!.Silver, reports.Sum(r => r.TreasureSilver));
+        Assert.Empty(reports.Where(r => r.ReturnTick == 10).SelectMany(r => r.Settlement.CreditedFights));
+        if (seed == 1322)
+            Assert.Contains(reports.SelectMany(r => r.Log), o => o.Subject == original.Id + "-rebuilt");
+    }
+
+    [Fact]
+    public async Task LivingStatueRejectsAlteredRollsAndExcessWounds()
+    {
+        var game = await Begin("cloakroom", 165, living: true);
+        await FindCourse(await Outward(game, 2), 3, f => f.Claim != null);
+        var saved = JsonNode.Parse(File.ReadAllText(Save))!;
+        var slot = saved["state"]!["expeditions"]![0]!["dungeon_delve"]!["world"]!["furnishings"]![0]!;
+        var profile = slot["living"]!;
+        int wounds = profile["wounds"]!.GetValue<int>();
+        slot["statue_wounds"] = wounds + 1;
+        File.WriteAllText(Save, saved.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+        profile["wounds"] = wounds + 1;
+        File.WriteAllText(Save, saved.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
     }
 
     [Fact]
@@ -351,7 +432,7 @@ public sealed class DungeonFurnishingTests : IDisposable
         Assert.Equal(126, game.GetView().Library.SelectMany(e => e.Reports).Sum(r => r.TreasureSilver));
     }
 
-    private async Task<GameSession> Begin(string slot, ulong seed, bool includeSilt = false, bool homeRoute = false)
+    private async Task<GameSession> Begin(string slot, ulong seed, bool includeSilt = false, bool homeRoute = false, bool living = false)
     {
         var fixture = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "pointcrawl-shallow.json"))
             .Replace("keep-them-at-table", Destination).Replace("ktt-approach", "ktt-quarry-approach"))!;
@@ -364,6 +445,7 @@ public sealed class DungeonFurnishingTests : IDisposable
             [{"id":"ktt-test-passage","from":"ktt-mouth","to":"{{{room}}}","feet":30,"estimated_feet":30,
               "cue":{"id":"ktt-test-passage-cue","text":"A short passage leads inward.","dark_text":"A short passage leads inward."}}]
             """);
+        if (living) fixture["living_statues"] = true;
         fixture["furnishing_slots"] = new JsonArray(JsonValue.Create(room));
         foreach (string field in new[] {"flags", "pickups", "triggers", "stages"}) fixture[field] = new JsonArray();
         if (homeRoute)
