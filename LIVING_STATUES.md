@@ -26,7 +26,9 @@ An untouched statue is a regular object. Brushing it reveals neither its offerin
 
 ### Authoring contacts
 
-Attach a `contact` object to an entry, approach or wandering result. On entry and approach triggers set `requires_light` to false. Give the cue a `dark_text` for what the party can actually perceive. An optional regular discovery can still require light to act on it. Its contact roll gates the cue separately from the voluntary action. Leave purely visual clues dependent on light.
+Attach a `contact` object to an entry, approach or wandering result. Set `requires_light` to false for an automatic response in darkness, including all approach encounters and hazards. Give the cue a `dark_text` for what the party can actually perceive. An optional interaction or an entry such as the scullery shelf can still require light to act on it. The party can feel a cup without being able to inspect it. A reaction table belongs on an automatic encounter, since the creature can act before the party chooses a response.
+
+Set the same `contact.group` on room triggers that describe one encounter. They share one roll per arrival, including on a miss. For example, the strongbox and its lock share the regular roll. Aelia's order, the wine station and her song share a creature roll. Each follow-up still has its own prerequisites. A return to the same room starts a fresh roll.
 
 A fixed opening such as the awakened statue or a skeleton needs only `{"kind":"creature"}`. Add reaction stages for an uncertain meeting. The following example would require these stage IDs in the pack.
 
@@ -44,7 +46,9 @@ A fixed opening such as the awakened statue or a skeleton needs only `{"kind":"c
 
 Roll 2d6 once on contact, add the encounter modifier and subtract 2 in darkness. At 2 or less use hostile, 3–5 unfriendly, 6–8 indifferent, 9–11 talkative and 12 or more helpful. An omitted band uses the normal stage. The fox attacks on hostile, yields on talkative or helpful, and otherwise leaves the party its ordinary choices. The spoil picker in the small quarry adjusts the chance of conversation according to attitude.
 
-For a hazard use `{"kind":"hazard"}` with the trigger's ordinary stage, or add `"dark_stage":"fall"` to replace the visible choices on dark contact. Use `dark_only` on a trigger avoided automatically in light. The laundry gap deals 1d4 ordinary damage to the lead mobile adventurer. The stone arm attempts its existing grab when stumbled into.
+For a hazard use `{"kind":"hazard"}` with the trigger's ordinary stage, or add `"dark_stage":"fall"` to replace the visible choices on dark contact. Use `dark_only` on a trigger avoided automatically in light. The laundry gap deals 1d4 ordinary damage to the lead mobile adventurer. The stone arm attempts its existing grab when stumbled into. The demonstration ward's sweeping elbow uses the existing device save and deals 1d4 damage on failure without taking the cuff.
+
+A creature's fixed task can replace a social roll. The supper guests keep their scripted openings. A fallen adventurer's skeleton is hostile, and the same adventurer immobilized in a relief would be a regular discovery. Room descriptions, exits, individual loot records and follow-up stages do not roll independently.
 
 ## Subject
 

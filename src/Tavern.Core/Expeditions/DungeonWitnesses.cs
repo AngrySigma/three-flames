@@ -240,17 +240,22 @@ internal sealed partial class DungeonDelve
         group = group with { Members = group.Members.Remove(target) };
     }
 
-    private void ResolveRemains()
+    private void ResolveRemains(bool lit)
     {
         foreach (var (original, remains) in FindRemains(room))
         {
             if (remains.Kind == "relief")
             {
-                if (light > 0) ObserveOnce("DungeonReport", remains.Id, "One figure in the relief was motionless.");
+                if (lit) ObserveOnce("DungeonReport", remains.Id, "One figure in the relief was motionless.");
+                else if (DungeonContact.Regular.Meets(false, ref contactDice))
+                {
+                    darkDiscoveries.Add(remains.Id);
+                    ObserveOnce("DungeonReport", remains.Id, "Our hands found a motionless figure pressed into the wall.");
+                }
                 continue;
             }
 
-            if (clearedSkeletons.Contains(remains.Id)) continue;
+            if (clearedSkeletons.Contains(remains.Id) || !DungeonContact.Creature.Meets(lit, ref contactDice)) continue;
             var skeleton = site.Opponents.FirstOrDefault(o => o.Id == "ktt-skeleton") ??
                 new DungeonOpponent("ktt-skeleton", "a skeleton", 1, 0, 4, 0, 0, 6, 12);
             if (Fight(skeleton, remains.Id)) clearedSkeletons.Add(remains.Id);
@@ -266,7 +271,8 @@ internal sealed partial class DungeonDelve
             if (light > 0 && remains.Kind == "relief" && !identified.Contains(remains.Id) &&
                 !town.IdentifiedDungeonDeath(remains.PersonId, original.Entry.DepartureTick))
                 yield return new("identify:" + remains.Id, 5, preference);
-            if (remains.Journal && (remains.Kind == "relief" || clearedSkeletons.Contains(remains.Id)) &&
+            if (remains.Journal && (remains.Kind == "relief"
+                    ? light > 0 || darkDiscoveries.Contains(remains.Id) : clearedSkeletons.Contains(remains.Id)) &&
                 tryRecover(LostJournal.ItemId(original.Entry.DepartureTick), claim: false))
                 yield return new("journal:" + remains.Id, 8, preference);
         }

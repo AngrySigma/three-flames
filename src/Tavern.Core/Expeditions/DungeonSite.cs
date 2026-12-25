@@ -164,13 +164,14 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                 !FurnishingSlots.IsEmpty && id.StartsWith("ktt-special-", StringComparison.Ordinal)) ||
             Rooms.Any(r => r.Wandering != null && !Wandering.Any(w => w.Id == r.Wandering)) ||
             Wandering.Any(w => w.Results.Any(r => r.Stage != null && !stageIds.Contains(r.Stage) ||
-                r.Contact != null && !r.Contact.IsValid(stageIds, r.Stage) ||
+                r.Contact != null && (r.Contact.Group != null || !r.Contact.IsValid(stageIds, r.Stage)) ||
                 r.NeedsApproach && r.Stage == null ||
                 r.Fallback != null && !w.Results.Any(f => f.Id == r.Fallback && f.Stage == null && !f.Once && f.Fallback == null))) ||
             Triggers.Any(t => !stageIds.Contains(t.Stage) ||
                 t.Contact != null && (!t.Contact.IsValid(stageIds, t.Stage) || t.DarkContactInSix != 0 ||
-                    t.Activation == "optional" && t.Contact.Kind != "regular" ||
-                    t.Activation != "optional" && t.RequiresLight) ||
+                    t.Activation == "approach" && (t.Contact.Group != null || t.RequiresLight) ||
+                    (t.Activation == "optional" || t.RequiresLight) &&
+                        (t.Contact.Kind == "hazard" || t.Contact.Reactions != null)) ||
                 !(t.Activation == "approach" ? edgeIds.Contains(t.Location) : roomIds.Contains(t.Location))) ||
             Objectives.Any(o => !roomIds.Contains(o.Room) || !cueIds.Contains(o.Cue)) ||
             Supper is { } supper && (!roomIds.Contains(supper.Hall) || !roomIds.Contains(supper.Sill) ||

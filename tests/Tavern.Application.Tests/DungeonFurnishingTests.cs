@@ -18,6 +18,33 @@ public sealed class DungeonFurnishingTests : IDisposable
     private string Save => Path.Combine(directory.FullName, "save.json");
 
     [Fact]
+    public void EveryShippedQuarryEncounterHasAnExplicitContactAndDarkCue()
+    {
+        var site = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "content", "dungeons", "keep-them-at-table.json")))!;
+        var entries = site["triggers"]!.AsArray().Concat(site["wandering"]!.AsArray()
+            .SelectMany(table => table!["results"]!.AsArray())).ToArray();
+        foreach (var entry in entries)
+        {
+            string id = entry!["id"]!.GetValue<string>();
+            string? kind = entry["contact"]?["kind"]?.GetValue<string>();
+            Assert.True(kind is "regular" or "creature" or "hazard", id);
+            Assert.False(string.IsNullOrWhiteSpace(entry["cue"]?["dark_text"]?.GetValue<string>()), id);
+            if (kind == "hazard")
+            {
+                Assert.NotNull(entry["stage"]);
+                Assert.False(entry["requires_light"]?.GetValue<bool>() ?? true, id);
+            }
+        }
+        var kinds = entries.ToDictionary(t => t!["id"]!.GetValue<string>(), t => t!["contact"]!["kind"]!.GetValue<string>());
+        foreach (var id in new[] { "ktt-elbow", "ktt-embrace-reach", "ktt-laundry-gap" })
+            Assert.Equal("hazard", kinds[id]);
+        foreach (var id in new[] { "ktt-fox-room", "ktt-den-fox", "ktt-deep-skeleton", "ktt-staged-bout", "ktt-demo-refit" })
+            Assert.Equal("creature", kinds[id]);
+        foreach (var id in new[] { "ktt-demo-cuff", "ktt-strongbox", "ktt-drying-frame", "ktt-service-tray-shelf" })
+            Assert.Equal("regular", kinds[id]);
+    }
+
+    [Fact]
     public async Task LiveQuarryCanRevealAllThreeKindsInTheExistingRooms()
     {
         const ulong seed = 1198;

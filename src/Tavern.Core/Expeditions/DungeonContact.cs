@@ -35,7 +35,8 @@ public sealed record DungeonReactions(int Modifier = 0, string? Hostile = null, 
     };
 }
 
-public sealed record DungeonContact(string Kind, DungeonReactions? Reactions = null, string? DarkStage = null)
+public sealed record DungeonContact(string Kind, DungeonReactions? Reactions = null, string? DarkStage = null,
+    string? Group = null)
 {
     // A delve resolves in one pass. Keep contact and attitude rolls independent
     // of route selection, wandering tickets and combat dice, including on replay.
@@ -47,6 +48,7 @@ public sealed record DungeonContact(string Kind, DungeonReactions? Reactions = n
 
     internal bool IsValid(HashSet<string> stages, string? stage) =>
         Kind is "regular" or "creature" or "hazard" &&
+        (Group == null || DungeonSite.ValidId(Group)) &&
         (Kind != "hazard" || stage != null) &&
         (Reactions == null || Kind == "creature" && stage != null && Reactions.IsValid(stages)) &&
         (DarkStage == null || Kind == "hazard" && stages.Contains(DarkStage));

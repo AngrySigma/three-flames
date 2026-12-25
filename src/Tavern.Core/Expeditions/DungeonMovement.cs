@@ -447,25 +447,37 @@ internal sealed partial class DungeonDelve
         foreach (var edge in site.Edges.Where(e => e.FromRoom(room) != null)) Witness(edge.Cue, force: litArrival);
         if (!group.Members.Any(m => m.Health.Mobile)) return;
         EncounterFurnishing(litArrival || light > 0);
-        ResolveRemains();
         darkDiscoveries.Clear();
+        ResolveRemains(litArrival || light > 0);
+        // Follow-up actions on the same object share a single contact per arrival.
+        Dictionary<string, bool>? contacts = null;
         string arrived = room;
         foreach (var trigger in site.Triggers.Where(t => t.Location == arrived))
         {
             if (room != arrived || group.Members.IsEmpty) break;
             bool lit = litArrival || light > 0;
             if (trigger.DarkOnly && lit) continue;
-            if (!lit && trigger.Activation == "optional" && trigger.Contact is { } discovery)
+            if (!lit && trigger.Contact is { } encounter)
             {
-                if (Meets(trigger.Requires) && discovery.Meets(false, ref contactDice))
+                if (!Meets(trigger.Requires)) continue;
+                if (encounter.Group is { } key)
                 {
-                    darkDiscoveries.Add(trigger.Id);
-                    Witness(trigger.Cue);
+                    contacts ??= new(StringComparer.Ordinal);
+                    if (!contacts.TryGetValue(key, out bool met))
+                        contacts[key] = met = encounter.Meets(false, ref contactDice);
+                    if (!met) continue;
                 }
+                else if (!encounter.Meets(false, ref contactDice)) continue;
+
+                darkDiscoveries.Add(trigger.Id);
+                Witness(trigger.Cue);
+                // Feeling a cup on a shelf does not grant sight for identifying it.
+                if (trigger.Activation == "entry" && !trigger.RequiresLight && CanTrigger(trigger))
+                    Trigger(trigger);
                 continue;
             }
             bool contact = trigger.Activation == "entry" && MakesContact(trigger, lit);
-            if (!lit && (trigger.Contact != null || trigger.DarkContactInSix > 0) && !contact) continue;
+            if (!lit && trigger.DarkContactInSix > 0 && !contact) continue;
             if ((!trigger.RequiresLight || lit) && Meets(trigger.Requires))
                 Witness(trigger.Cue, force: litArrival);
             if (contact) Trigger(trigger, litArrival);
