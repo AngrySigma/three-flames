@@ -335,7 +335,9 @@ public partial class TownScreen
                 if (session.Validate(new GatherRumours(view.Time.Tick)) == null)
                 {
                     ButtonFor(hall, "Gather rumours · 1 watch", async () => await Submit(new GatherRumours(view.Time.Tick)));
-                    if (view.Rumours.LastOrDefault() is { } rumour) Note(hall, rumour.Text);
+                    if (view.Rumours.LastOrDefault() is { } latest)
+                        foreach (var rumour in view.Rumours.Where(r => r.Hearing.Tick == latest.Hearing.Tick))
+                            Note(hall, rumour.Text);
                 }
                 break;
             case Room.Rooms:
@@ -474,6 +476,10 @@ public partial class TownScreen
 
     private sealed record StoreInspection(string Id, string Name, string Source, string Detail, string? Weapon = null);
 
+    private string GearLabel(Item item) =>
+        view.MarketInventory.FirstOrDefault(unit => unit.Item.Id == item.Id)?.FittedFor is string wearer
+            ? $"{item.Name} · fitted for {NameOf(wearer)}" : item.Name;
+
     private void DrawArmory()
     {
         var stock = Flow(right);
@@ -481,7 +487,7 @@ public partial class TownScreen
         if (view.Stock.IsEmpty && view.CommonProperty.IsEmpty && view.MarketInventory.IsEmpty)
             Note(stock, "The tavern has no supplies in storage.");
         foreach (var item in view.Stock)
-            StoreButton(stock, new(item.Id, item.Name, "Tavern stores", $"Load · {Words(item.Load)}",
+            StoreButton(stock, new(item.Id, GearLabel(item), "Tavern stores", $"Load · {Words(item.Load)}",
                 item.MeleeWeapon == MeleeWeapon.None ? null : $"Melee weapon · {Words(item.MeleeWeapon)}"));
         var otherMarketUnits = view.MarketInventory.Where(unit => !unit.CanPack || !unit.AvailableInTown).ToArray();
         if (otherMarketUnits.Length > 0)
@@ -489,15 +495,15 @@ public partial class TownScreen
             Gap(stock);
             RowTitle(stock, "Other purchases");
             foreach (var unit in otherMarketUnits)
-                StoreButton(stock, new(unit.ItemId, unit.Item.Name, "Market inventory",
-                    unit.AvailableInTown ? "Town asset" : "Away with expedition"));
+                StoreButton(stock, new(unit.Item.Id, GearLabel(unit.Item), "Market inventory",
+                    unit.AvailableInTown ? "Town asset" : "Unavailable"));
         }
-        if (!view.CommonProperty.IsEmpty)
+        if (!view.OtherRecoveredProperty.IsEmpty)
         {
             Gap(stock);
-            RowTitle(stock, "Recovered property");
-            foreach (var item in view.CommonProperty)
-                StoreButton(stock, new(item.Id, Words(item.Id), "Recovered property", $"Type · {Words(item.Kind)}"));
+            RowTitle(stock, "Recovery records");
+            foreach (var item in view.OtherRecoveredProperty)
+                StoreButton(stock, new(item.Id, item.Name, "Recovery record", $"Type · {Words(item.Kind)}"));
         }
 
         if (examinedItem is not { } examined) return;
@@ -520,6 +526,15 @@ public partial class TownScreen
             if (view.SearchableDepartures.Contains(entry.DepartureTick)) label += " · Overdue";
             ButtonFor(journal, label, () => Change(() => examinedDeparture = entry.DepartureTick),
                 examinedDeparture == entry.DepartureTick);
+        }
+        if (!view.Rumours.IsEmpty)
+        {
+            RowTitle(journal, "Rumours");
+            foreach (var watch in view.Rumours.GroupBy(r => r.Hearing.Tick).Reverse())
+            {
+                Note(journal, Date(watch.Key));
+                foreach (var rumour in watch) Note(journal, rumour.Text);
+            }
         }
         var departure = view.Library.FirstOrDefault(e => e.DepartureTick == examinedDeparture);
         if (departure == null)

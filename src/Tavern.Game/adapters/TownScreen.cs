@@ -77,11 +77,7 @@ public partial class TownScreen : Control
             if (loadPath != null) session = GameSession.Load(loadPath);
             else if (contentPath != null) session = GameSession.NewWithContent(contentPath, savePath, seed);
             else if (reviewCast) session = GameSession.New(savePath, seed: seedChoice == null ? 5UL : seed, firstPlayable: true);
-            else
-            {
-                string content = ProjectSettings.GlobalizePath("res://../../content");
-                session = GameSession.NewCampaign(content, savePath, seed, roadProfile);
-            }
+            else session = GameSession.NewBundledCampaign(savePath, seed, roadProfile);
             view = session.GetView();
 
             if (reviewCast && loadPath == null)
@@ -98,7 +94,7 @@ public partial class TownScreen : Control
             if (view.Activity is TownActivity.Recruitment or TownActivity.ExpeditionPreparation)
                 place = Place.Tavern;
             if (view.Activity == TownActivity.ExpeditionPreparation)
-                SetDraftDestination(null);
+                SetDraftDestination(view.PreparingSearchFor);
             MarkNoticesRead();
             StartMusic();
             RenderTown();
@@ -232,11 +228,11 @@ public partial class TownScreen : Control
     }
 
     private Task OpenDraft(int? target = null) =>
-        Submit(new StartExpeditionPreparation(view.Time.Tick), () =>
+        Submit(new StartExpeditionPreparation(view.Time.Tick, target), () =>
         {
             ResetDraft();
             CloseInspection();
-            SetDraftDestination(target);
+            SetDraftDestination(view.PreparingSearchFor);
         });
 
     private void SetDraftDestination(int? target)

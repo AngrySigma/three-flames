@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Tavern.Core.Expeditions;
@@ -10,7 +11,13 @@ public sealed record PartyDraft(ImmutableArray<string> MemberIds, ImmutableArray
 {
     public ImmutableArray<SupplyQuantity> SupplyQuantities { get; init; } = [];
 }
-public sealed record Carrier(Adventurer Member, ImmutableArray<Item> Supplies, int LoadPoints, int FeetPerTurn);
+public sealed record Carrier(Adventurer Member, ImmutableArray<Item> Supplies, int LoadPoints, int FeetPerTurn)
+{
+    public ArmourLoadout Armour { get; init; } = new(null, null, 0);
+    public IEnumerable<Item> EquippedKit => Member.Equipped.Where(item => !Stowed(item));
+    public IEnumerable<Item> PackedOnly => Supplies.Where(item => !Armour.InUse(item.Id)).Concat(Member.Equipped.Where(Stowed));
+    private bool Stowed(Item item) => Armour.Worn != null && item.Load == LoadKind.HeavyArmour;
+}
 public sealed record PreparedParty(ImmutableArray<Carrier> Formation, int FeetPerTurn)
 {
     public ImmutableArray<EmployerGroup> EmployerGroups { get; init; } = [];
@@ -90,12 +97,24 @@ public static class PartyPreparation
         long expectedReturn = state.EstimateReturn(destination, (long)state.Tick + 1);
         var extensions = state.FirstPlayable ? members.Where(m => state.Negotiations[m.Id].PaidThroughTick < expectedReturn)
             .Select(m => new ContractExtension(m.Id, PlaytestEconomy.WeeklyPay(m, state.Negotiations[m.Id].Terms))).ToImmutableArray() : [];
+        // Reserve the fitted person's load before optimizing the remaining cargo.
+        // Keep the physical IDs in Supplies so staging, loss and return use the same inventory.
+        var fitted = supplies.ToLookup(i => state.Market?.FittedFor(i.Id));
+        var armour = members.Select(m => ArmourLoadout.For(m, fitted[m.Id].Select(i => i.Id), state.Market)).ToArray();
+        var reserved = members.Select((m, index) =>
+            fitted[m.Id].Where(item => armour[index].InUse(item.Id)).ToImmutableArray()).ToArray();
+        foreach (var item in reserved.SelectMany(items => items)) supplies.Remove(item);
         // Keep the original carrier tie-break for the small unique fixture kits.
         var packed = draft.SupplyQuantities.IsEmpty && supplies.Count <= 6 && members.Length <= 5 &&
             supplies.Select(item => PlaytestEconomy.SupplyKind(item.Id)).Distinct().Count() == supplies.Count
-            ? PackSmallSelection(members, [.. supplies]) : PackQuantities(members, [.. supplies]);
+            ? PackSmallSelection(members, [.. supplies], reserved) : PackQuantities(members, [.. supplies], reserved);
         if (packed == null) return new(null, "The selected expedition cannot carry that quantity.");
-        var preview = new PartyPreview(packed with { EmployerGroups = employerGroups }, null)
+        var formation = packed.Formation.Select((carrier, index) => carrier with
+        {
+            Supplies = reserved[index].AddRange(carrier.Supplies),
+            Armour = armour[index]
+        });
+        var preview = new PartyPreview(packed with { EmployerGroups = employerGroups, Formation = [.. formation] }, null)
         {
             ExpectedReturnTick = expectedReturn,
             Purchases = purchases.ToImmutable(),
@@ -128,9 +147,9 @@ public static class PartyPreparation
         <= 1 => 120, 2 => 90, 3 => 60, 4 => 30, _ => 0
     };
 
-    private static PreparedParty? PackSmallSelection(Adventurer[] members, Item[] supplies)
+    private static PreparedParty? PackSmallSelection(Adventurer[] members, Item[] supplies, ImmutableArray<Item>[] reserved)
     {
-        var loads = members.Select(m => m.Equipped.Aggregate(new Load(), (load, item) => load.Add(item))).ToArray();
+        var loads = members.Select((m, i) => m.Equipped.Concat(reserved[i]).Aggregate(new Load(), (load, item) => load.Add(item))).ToArray();
         var carriers = new int[supplies.Length];
         var bestCarriers = new int[supplies.Length];
         var bestScore = (int.MaxValue, int.MaxValue);
@@ -185,13 +204,13 @@ public static class PartyPreparation
 
     // Identical loads are interchangeable for packing. Solve over counts so the
     // cost depends on quantities and carriers, without branching on each copy.
-    private static PreparedParty? PackQuantities(Adventurer[] members, Item[] supplies)
+    private static PreparedParty? PackQuantities(Adventurer[] members, Item[] supplies, ImmutableArray<Item>[] reserved)
     {
         var ordinary = supplies.Where(i => i.Load == LoadKind.Ordinary).OrderBy(SupportSupply).ToArray();
         var bulky = supplies.Where(i => i.Load is LoadKind.Oversized or LoadKind.MetalArmour).ToArray();
         var heavy = supplies.Where(i => i.Load == LoadKind.HeavyArmour).ToArray();
         var flexible = ordinary.Count(SupportSupply);
-        var loads = members.Select(m => m.Equipped.Aggregate(new Load(), (load, item) => load.Add(item))).ToArray();
+        var loads = members.Select((m, i) => m.Equipped.Concat(reserved[i]).Aggregate(new Load(), (load, item) => load.Add(item))).ToArray();
         const int impossible = int.MaxValue;
         if (ordinary.Length + bulky.Length + heavy.Length != supplies.Length) return null;
 

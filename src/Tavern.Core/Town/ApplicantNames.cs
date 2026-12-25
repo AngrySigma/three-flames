@@ -27,15 +27,15 @@ internal static class ApplicantNames
     private const int TravellerChanceIn = 12;
 
     internal static (string Name, RecruitPortraitVariant PortraitVariant, string OriginId, int PortraitIndex) ForGenerated(
-        HiringNamePack pack, ulong campaignSeed, int cohort, int slot, int cohortSize, bool maleOnly = false)
+        HiringNamePack pack, ulong campaignSeed, int cohort, int slot, int cohortSize, HireKind kind = HireKind.Adventurer)
     {
         var cohortDice = new Dice(campaignSeed ^ unchecked((ulong)cohort * 0xD6E8FEB86659FD93UL));
         int firstSurname = cohortDice.Roll(pack.LocalFamilyNames.Length) - 1;
         int travellerSlot = cohortDice.Roll(TravellerChanceIn) == 1 ? cohortDice.Roll(cohortSize) - 1 : -1;
         var dice = new Dice(cohortDice.State ^ unchecked((ulong)slot * 0xA0761D6478BD642FUL));
         var portraitDice = new Dice(dice.State ^ 0x8EBC6AF09C88C6E3UL);
-        int portraitIndex = portraitDice.Roll(2);
-        var portrait = maleOnly || dice.Roll(2) == 1 ? Male : Female;
+        var portrait = kind is HireKind.Linkboy or HireKind.Labourer || dice.Roll(2) == 1 ? Male : Female;
+        int portraitIndex = portraitDice.Roll(GeneratedRecruitment.PortraitCount(kind, portrait));
         if (slot == travellerSlot)
         {
             string variant = portrait == Male ? "male" : "female";

@@ -45,6 +45,12 @@ public sealed record TownState(
         ImmutableSortedDictionary.Create<string, Adventurer>(StringComparer.Ordinal);
     public bool PreparingExpedition { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PreparingSearchFor { get; init; }
+
+    public bool Searchable(int departure) =>
+        Expeditions.Any(e => e.Entry.DepartureTick == departure && CanSearchFor(e));
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ActiveTownVisit { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RathausFixture { get; init; }
@@ -219,7 +225,7 @@ public sealed record TownState(
     {
         var report = Expeditions.SelectMany(e => e.Entry.Reports)
             .LastOrDefault(r => r.Returned.Any(m => m.Id == id));
-        if (report == null) return Condition.Initial(Applicant(id)!, CampaignSeed);
+        if (report == null) return Condition.Initial(Applicant(id)!, CampaignSeed, GeneratedRecruitmentEnabled);
         var health = report.Returned.First(m => m.Id == id).Health;
         int nights = Tick / 4 - report.ReturnTick / 4;
         int wounds = Math.Min(health.MaxWounds, health.Wounds + nights + TownServices.Healing(this, id, report.ReturnTick));

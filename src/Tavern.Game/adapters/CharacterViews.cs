@@ -200,10 +200,11 @@ public partial class TownScreen
 
         if (memorial != null && departure != null)
         {
-            var account = departure.Reports[memorial.Report.ReportIndex];
-            var death = account.Log.First(observation => observation.Action == "Died" && observation.Actor == person.Id);
+            string prefix = memorial.IdentifiedLater ? "Identified · " : "";
+            string location = view.Destinations.FirstOrDefault(d => d.Id == departure.Destination)?.DungeonKnowledge?
+                .Rooms.FirstOrDefault(r => r.Id == memorial.EvidenceLocation)?.Name ?? Words(memorial.EvidenceLocation);
             RowTitle(memorialDetails, "In memoriam", true);
-            Note(memorialDetails, $"{Date(death.Tick)} · {Words(death.Location)}", true);
+            Note(memorialDetails, $"{prefix}{Date(memorial.EvidenceTick)} · {location}", true);
             var accountButton = ButtonFor(actions, "Read expedition account", () => Change(() => readingMemorialAccount = true),
                 paper: true, emphasized: true);
             accountButton.SizeFlagsHorizontal = SizeFlags.ExpandFill;

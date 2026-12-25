@@ -126,7 +126,7 @@ internal sealed class AuthoredQuarryDelve
             group = EncounterEquipment.Reconsider(group, town, knownBows: false, tick, location, ref trip, ref dice);
         }
 
-        bool uncollectedLead = knowledge.ReportedExposedStash && !knowledge.ReportedCoinPickups.Contains(site.Stash.Id);
+        bool uncollectedLead = knowledge.ReportedExposedStash && !knowledge.ReportedStashDepleted;
         // A witnessed recovery retires the hauler's lead. Private pickup state is not a rumour.
         // Keep the isolated four-room replay fixture on its original itinerary.
         bool payReported = town.LinkedQuarries && knowledge.ReportedCoinPickups.Contains(site.Pay.Id);
@@ -139,7 +139,7 @@ internal sealed class AuthoredQuarryDelve
         if (light == 0) home = home with { Contributions = home.Contributions.Add(new("Darkness", 8)) };
         if (Briefing is { } briefing)
         {
-            if (payReported && !knowledge.ReportedCoinPickups.Contains(site.Stash.Id))
+            if (payReported && !knowledge.ReportedStashDepleted)
                 recess = AddWeight(recess, "ExploreOtherBranch", 6);
             if (uncollectedLead) recess = AddWeight(recess, "KnownStash", 12);
             if (briefing.Goal == ExpeditionGoal.Explore && light > 0) recess = AddWeight(recess, "Explore", 2);
@@ -491,10 +491,9 @@ internal sealed class AuthoredQuarryDelve
     {
         var person = town.Progress(target.Id).Person;
         int protection = surprise || person.Role != FormationRole.Melee ? 10 : 11;
-        int armourSave = QuarryWolfCombat.ArmourSave(person);
         if (dice.Roll(20) + site.Dog.HitDice < protection ||
             ((target.ShieldReadied || person.Kind == HireKind.Infantry) && dice.Roll(6) == 1) ||
-            (armourSave > 0 && dice.Roll(6) <= armourSave)) return;
+            target.Armour(town).StopsHit(ref dice)) return;
         var health = target.Health;
         int damage = dice.Roll(site.Dog.BiteDie);
         int wounds = health.Wounds - (surprise ? damage : Math.Max(0, damage - health.Stamina));

@@ -13,12 +13,16 @@ public sealed record MemorialEquipment(ImmutableArray<MemorialItem> Equipped, Im
 public sealed record MemorialEntry(string AdventurerId, string Name, ReportReference Report, Adventurer Person,
     MemorialEquipment Equipment)
 {
+    public int EvidenceTick { get; init; }
+    public string EvidenceLocation { get; init; } = "";
+    public bool IdentifiedLater { get; init; }
     public int MaxWounds { get; init; }
     public int MaxStamina { get; init; }
 
     internal static MemorialEntry FromPublishedDeath(HireView hire, ImmutableArray<LibraryEntry> library,
-        Condition lastTownCondition, EquipmentCatalogue? catalogue)
+        Condition lastTownCondition, SterzingMarketState? market)
     {
+        var catalogue = market?.Catalogue;
         var witness = (from entry in library.Reverse()
                        from indexedReport in entry.Reports.Select((report, index) => (report, index))
                        from observation in indexedReport.report.Log
@@ -36,11 +40,25 @@ public sealed record MemorialEntry(string AdventurerId, string Name, ReportRefer
             equipped.Add(Label(shield, hire.Person, catalogue));
         if (equipment.ReadiedSwordId != null) equipped.Add(Label(equipment.ReadiedSwordId, hire.Person, catalogue));
 
+        if (witness.observation.Equipment != null)
+        {
+            var armour = ArmourLoadout.For(hire.Person, equipment.CarriedIds, market);
+            if (armour.Worn is { } body)
+            {
+                equipped.RemoveAll(slot => hire.Person.Equipped.Any(i => i.Id == slot.Id && i.Load == LoadKind.HeavyArmour));
+                equipped.Add(new(body.Id, body.Name));
+            }
+            if (armour.Target is { } target) equipped.Add(new(target.Id, target.Name));
+        }
+
         var ids = equipment.CarriedIds.Concat(hire.Person.Equipped.Select(i => i.Id));
         var carried = ids.Distinct().Where(id => !equipped.Any(i => i.Id == id)).Select(id => Label(id, hire.Person, catalogue));
         return new(hire.Person.Id, hire.Person.Name, new(witness.entry.DepartureTick, witness.index), hire.Person,
             new([.. equipped], [.. carried], RecordedAtDeath: witness.observation.Equipment != null))
         {
+            EvidenceTick = witness.observation.Tick,
+            EvidenceLocation = witness.observation.Location,
+            IdentifiedLater = witness.observation.Action == "DungeonDeathIdentified",
             MaxWounds = lastTownCondition.MaxWounds,
             MaxStamina = lastTownCondition.MaxStamina
         };

@@ -2,9 +2,11 @@
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <EmbedCampaign>true</EmbedCampaign>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="../Tavern.Core/Tavern.Core.csproj" />
   </ItemGroup>
+  <Import Project="../../content/CampaignContent.props" />
 </Project>

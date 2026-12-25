@@ -97,12 +97,10 @@ internal sealed partial class DungeonDelve
             }
             remaining = QuarryWolfCombat.StrikeOpponent(group, town, light > 0, remaining, ref dice, out _,
                 enemy.Defence, enemy.Armour, shooters);
-            var person = lead.WithCurrentKit(town);
             enemyAttacks++;
             if (dice.Roll(20) + enemy.HitDice >= 10 + Defence(lead))
             {
-                int armour = QuarryWolfCombat.ArmourSave(person);
-                if (armour == 0 || dice.Roll(6) > armour)
+                if (!lead.Armour(town).StopsHit(ref dice))
                     Damage(lead, dice.Roll(enemy.DamageDie), false, enemy.Id, "{actor} was struck.");
             }
 

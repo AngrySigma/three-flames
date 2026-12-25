@@ -31,9 +31,10 @@ internal static class BoundaryFile
     };
 
     internal static (AuthoredQuarry? Quarry, DungeonSite? Dungeon) ReadContent(string path, string? wanderingPath,
-        string? roadPath, string? roadProfile)
+        string? roadPath, string? roadProfile, Func<string, Stream>? open = null)
     {
-        using var stream = File.OpenRead(path);
+        open ??= File.OpenRead;
+        using var stream = open(path);
         try
         {
             using var document = JsonDocument.Parse(stream);
@@ -51,12 +52,12 @@ internal static class BoundaryFile
             var site = root.Deserialize<AuthoredQuarry>(Options);
             if (site is not { WanderingTable: null, RoadEncounters: null, RoadProfileOverride: null } || !site.IsValid())
                 throw new InvalidDataException("Invalid authored quarry content.");
-            if (wanderingPath == null) return (ReadRoadContent(site, roadPath, roadProfile), null);
+            if (wanderingPath == null) return (ReadRoadContent(site, roadPath, roadProfile, open), null);
 
-            using var sidecar = File.OpenRead(wanderingPath);
+            using var sidecar = open(wanderingPath);
             var wandering = JsonSerializer.Deserialize<QuarryWanderingTable>(sidecar, Options);
             var weighted = site with { WanderingTable = wandering };
-            return wandering != null && weighted.IsValid() ? (ReadRoadContent(weighted, roadPath, roadProfile), null) :
+            return wandering != null && weighted.IsValid() ? (ReadRoadContent(weighted, roadPath, roadProfile, open), null) :
                 throw new InvalidDataException("Invalid authored quarry wandering table.");
         }
         catch (JsonException exception)
@@ -65,11 +66,11 @@ internal static class BoundaryFile
         }
     }
 
-    private static AuthoredQuarry ReadRoadContent(AuthoredQuarry site, string? path, string? profileOverride)
+    private static AuthoredQuarry ReadRoadContent(AuthoredQuarry site, string? path, string? profileOverride, Func<string, Stream> open)
     {
         if (path == null && profileOverride == null) return site;
         if (path == null) throw new InvalidDataException("A road profile requires its encounter pack.");
-        using var stream = File.OpenRead(path);
+        using var stream = open(path);
         try
         {
             var pack = JsonSerializer.Deserialize<RoadEncounterPack>(stream, Options);
@@ -184,6 +185,8 @@ internal static class BoundaryFile
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
             save.State.Expeditions.IsDefault || !ValidExpeditions(save.State) || !ValidResearch(save.State))
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
+        if (save.State.PreparingSearchFor is int target && (!save.State.PreparingExpedition || !save.State.Searchable(target)))
+            throw new InvalidDataException("Invalid rescue preparation target.");
         if (save.State.HolyWater == null || !save.State.HolyWater.ValidAt(save.State))
             throw new InvalidDataException("Invalid holy-water ritual.");
         if (TownServices.Treatment(save.State).GroupBy(day => (day.PatientId, day.StartTick)).Any(days => days.Count() > 1))
@@ -193,7 +196,8 @@ internal static class BoundaryFile
         // grace period at migration, but honour a breach of the hard floor now.
         if (!stateJson.TryGetProperty("keeper_events", out _))
             save = save with { State = KeeperDecisions.Settle(save.State) };
-        return save.State with { Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal),
+        return save.State with { Market = save.State.Market is { } market ? MarketView.RestoreArmour(market) : null,
+            Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal),
             ApplicantProfiles = save.State.ApplicantProfiles.WithComparers(StringComparer.Ordinal) };
     }
 
@@ -208,7 +212,7 @@ internal static class BoundaryFile
         {
             if (person == null || string.IsNullOrWhiteSpace(id) || id != person.Id || string.IsNullOrWhiteSpace(person.Name) ||
                 person.PortraitVariant is not { } portrait || !Enum.IsDefined(portrait) ||
-                person.PortraitIndex is < 1 or > 2 || person.OriginId is { } origin && string.IsNullOrWhiteSpace(origin) ||
+                (person.PortraitIndex is int index && (index < 1 || index > GeneratedRecruitment.PortraitCount(person.Kind, portrait))) || person.OriginId is { } origin && string.IsNullOrWhiteSpace(origin) ||
                 !Enum.IsDefined(person.Kind) || !Enum.IsDefined(person.Role) || person.Abilities is not { } scores ||
                 new[] { scores.Strength, scores.Intelligence, scores.Willpower, scores.Agility, scores.Toughness, scores.Leadership }
                     .Any(score => score is < 3 or > 18) ||
@@ -528,7 +532,7 @@ internal static class BoundaryFile
             if (!entry.DispatchPacking.IsEmpty && (entry.DispatchPacking.Any(p => p == null || p.SupplyIds.IsDefault ||
                 p.SupplyIds.Any(string.IsNullOrEmpty)) ||
                 !entry.DispatchPacking.Select(p => p.MemberId).SequenceEqual(entry.Roster))) return false;
-            if (entry.SupplyPurchases.IsDefault || entry.SupplyPurchases.Any(p => !PlaytestEconomy.ValidPurchase(p)) ||
+            if (entry.SupplyPurchases.IsDefault || entry.SupplyPurchases.Any(p => !PlaytestEconomy.ValidReceipt(state, entry.DepartureTick, p)) ||
                 entry.SupplyPurchases.Select(p => p.SupplyId).Distinct().Count() != entry.SupplyPurchases.Length ||
                 entry.SupplyPurchases.Any(p => !entry.PackedSupplies.Any(q => q.SupplyId == p.SupplyId && q.Quantity >= p.Quantity))) return false;
             departures.Add(entry.DepartureTick);

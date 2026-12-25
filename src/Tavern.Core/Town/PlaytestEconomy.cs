@@ -40,11 +40,13 @@ public static class PlaytestEconomy
 
     private static MarketOffer NextOffer(TownState state, MarketOffer offer)
     {
+        int price = TownServices.Quote(offer.PriceKreuzer, TownServices.Discount(state, "market"));
         int serial = state.PurchasedSupplies.Count(id => SupplyKind(id) == offer.SupplyId) + 1;
         return offer with
         {
             Item = AtSerial(offer.Item, serial),
-            AffordableQuantity = (int)Math.Clamp(state.TreasuryKreuzer() / offer.PriceKreuzer, 0, int.MaxValue)
+            PriceKreuzer = price,
+            AffordableQuantity = (int)Math.Clamp(state.TreasuryKreuzer() / price, 0, int.MaxValue)
         };
     }
 
@@ -95,6 +97,12 @@ public static class PlaytestEconomy
 
     public static bool ValidPurchase(SupplyPurchase? purchase) => purchase is { Quantity: > 0 } &&
         Offers.Any(offer => offer.SupplyId == purchase.SupplyId && offer.PriceKreuzer == purchase.UnitPriceKreuzer);
+
+    // Previous builds charged the list price on departure, even for trusted customers.
+    public static bool ValidReceipt(TownState state, int departure, SupplyPurchase? purchase) =>
+        ValidPurchase(purchase) || purchase is { Quantity: > 0 } &&
+        Offers.Any(offer => offer.SupplyId == purchase.SupplyId && purchase.UnitPriceKreuzer ==
+            TownServices.Quote(offer.PriceKreuzer, TownServices.Discount(state, "market", departure)));
 
     public static int WeeklyPay(Adventurer person, OfferTerms terms) => (person.Kind, terms) switch
     {
