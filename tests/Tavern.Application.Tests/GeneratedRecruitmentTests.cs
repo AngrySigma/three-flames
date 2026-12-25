@@ -21,6 +21,30 @@ public sealed class GeneratedRecruitmentTests : IDisposable
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
 
     [Fact]
+    public async Task ThirdPortraitsUseSupportedVariantsAndStaminaIsRolledPerIdentity()
+    {
+        var game = GameSession.New(Save, seed: 4, generatedRecruitment: true);
+        await Commit(game, new StartRecruitment(0), TownOutcome.SearchStarted);
+        var template = game.GetView().Applicants.First(a => a.Person.Class == "Fighter").Person;
+        var rolls = Enumerable.Range(1, 12).Select(n => Condition.Initial(
+            template with { Id = GeneratedRecruitment.CohortId(template.Id, n) }, 4, generatedRecruitment: true).Stamina).ToArray();
+        Assert.True(rolls.Distinct().Count() > 1);
+        Assert.Equal(rolls[0], GameSession.Load(Save).GetView().Applicants
+            .Single(a => a.Person.Id == template.Id).StartingCondition!.Stamina);
+        Assert.Equal(2, GeneratedRecruitment.PortraitCount(HireKind.Infantry, RecruitPortraitVariant.Female));
+        Assert.Equal(3, GeneratedRecruitment.PortraitCount(HireKind.Marksman, RecruitPortraitVariant.Female));
+        Assert.Equal(3, GeneratedRecruitment.PortraitCount(HireKind.Polearm, RecruitPortraitVariant.Female));
+        for (int tick = 0; tick < 12; tick++)
+        {
+            if (game.GetView().Applicants.Any(a => a.Person.PortraitIndex == 3)) break;
+            await Commit(game, new FinishRecruitment(tick), TownOutcome.SearchFinished);
+            await Commit(game, new StartRecruitment(tick + 1), TownOutcome.SearchStarted);
+        }
+        Assert.Contains(GameSession.Load(Save).GetView().Applicants, a =>
+            a.Person.PortraitIndex == 3 && a.Person.PortraitVariant == RecruitPortraitVariant.Female);
+    }
+
+    [Fact]
     public void AllClassRankingsAndBothDrawsMatchTheDesignTable()
     {
         // Each row follows the CSV's second- and third-ability order for one highest ability.
@@ -72,7 +96,8 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         var surnames = people.Where(a => a.OriginId == "wipptal").Select(a => a.Name.Split(' ')[^1]).ToArray();
         Assert.True(surnames.Length >= 2);
         Assert.Equal(surnames.Length, surnames.Distinct().Count());
-        Assert.All(people, person => Assert.InRange(person.PortraitIndex!.Value, 1, 2));
+        Assert.All(people, person => Assert.InRange(person.PortraitIndex!.Value, 1,
+            GeneratedRecruitment.PortraitCount(person.Kind, person.PortraitVariant!.Value)));
         Assert.All(people.Where(a => a.Kind is HireKind.Labourer or HireKind.Linkboy),
             person => Assert.Equal(RecruitPortraitVariant.Male, person.PortraitVariant));
         Assert.DoesNotContain(people, person => person.Name == "Elsbeth Leitner");

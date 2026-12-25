@@ -35,10 +35,22 @@ public sealed record BriefingOptions(ImmutableArray<BriefingGoalOption> Goals, I
         var caution = ImmutableArray.Create(ExpeditionCaution.Cautious, ExpeditionCaution.Usual, ExpeditionCaution.Bold);
         if (town.Dungeon is { } graph && graph.Id == destination && town.KnowsDestination(destination))
         {
-            var known = town.Expeditions.Where(e => e.Entry.Destination == destination)
+            var reports = town.Expeditions.Where(e => e.Entry.Destination == destination)
                 .Select(town.ReportedEntry).SelectMany(e => e.Reports)
                 .Where(r => beforeTick == null || r.ReturnTick < beforeTick)
-                .SelectMany(r => r.Log).Select(o => o.Subject).ToHashSet(StringComparer.Ordinal);
+                .OrderBy(r => r.ReturnTick).SelectMany(r => r.Log).ToArray();
+            var known = reports.Select(o => o.Subject).ToHashSet(StringComparer.Ordinal);
+            // Old receipts can contain orders that were legal before exhausted leads were retired.
+            // For a new departure, resolve by observation time, even if a lost journal arrived late.
+            if (beforeTick == null)
+            {
+                foreach (var cue in graph.AllCues().Where(c => c.Clears != null && known.Contains(c.Id)))
+                    known.Remove(cue.Clears);
+                foreach (var latest in reports.Where(o => o.Action is "DungeonPickupSeen" or "DungeonPickupPlaced"
+                             or "DungeonPickupTaken" or "DungeonPickupSpent")
+                         .GroupBy(o => o.Subject).Select(g => g.OrderBy(o => o.Tick).Last()))
+                    if (latest.Action is "DungeonPickupTaken" or "DungeonPickupSpent") known.Remove(latest.Subject);
+            }
             var targets = graph.Objectives.Where(o => known.Contains(o.Cue)).ToArray();
             return new(goals.AddRange(targets.Select(o => new BriefingGoalOption(ExpeditionGoal.RecoverKnownTarget,
                 o.Name, [GoalVariation.Standard, GoalVariation.FocusOnTarget, GoalVariation.TakeOpportunities], o.Id))),
@@ -47,11 +59,11 @@ public sealed record BriefingOptions(ImmutableArray<BriefingGoalOption> Goals, I
                     [BriefingInstructionChoice.RecoverIfUseful, BriefingInstructionChoice.LeaveInPlace])).ToImmutableArray());
         }
         if (town.AuthoredQuarry is not { } site || site.Id != destination || !town.KnowsDestination(destination)) return Empty;
-        var stashReported = town.Expeditions.Where(e => e.Entry.Destination == destination)
+        var observations = town.Expeditions.Where(e => e.Entry.Destination == destination)
             .Select(town.ReportedEntry).SelectMany(e => e.Reports)
-            .Any(r => (beforeTick == null || r.ReturnTick < beforeTick) &&
-                r.Log.Any(o => o.BriefingTag == site.Stash.Id));
-        if (!stashReported) return new(goals, caution, [], []);
+            .Where(r => beforeTick == null || r.ReturnTick < beforeTick).SelectMany(r => r.Log).ToArray();
+        if (!observations.Any(o => o.BriefingTag == site.Stash.Id) ||
+            beforeTick == null && observations.Any(site.ReportsStashDepleted)) return new(goals, caution, [], []);
         return new(goals.Add(new(ExpeditionGoal.RecoverKnownTarget, "Recover the tally stash",
             [GoalVariation.Standard, GoalVariation.FocusOnTarget, GoalVariation.TakeOpportunities], site.Stash.Id)),
             caution, [new(site.Stash.Id, "Head home when you see the tally stash")],

@@ -24,9 +24,12 @@ public sealed record Condition(int Wounds, int MaxWounds, int Stamina, int MaxSt
 
     internal bool MobileAfterRest => !Retired && (Mobile || Wounds >= -2);
 
-    public static Condition Initial(Adventurer person, ulong seed)
+    public static Condition Initial(Adventurer person, ulong seed, bool generatedRecruitment)
     {
         var table = ClassTable.For(person.Class);
+        // Preserve the fixed adventure courses. Generated hires need independent rolls across cohorts.
+        if (generatedRecruitment)
+            foreach (char ch in person.Id) seed = unchecked((seed ^ ch) * 1099511628211UL);
         var dice = new Dice(seed ^ ((ulong)person.Role + 1));
         int wounds = table.BaseWounds, stamina = table.StaminaDie == 0 ? 0 : dice.Roll(table.StaminaDie);
         return new(wounds, wounds, stamina, stamina, true);
@@ -47,6 +50,8 @@ public sealed record Traveller(string Id, Condition Health, ImmutableArray<strin
         return PersonalKit.IsDefault ? person : person with
             { Equipped = town.Applicant(Id)!.Equipped.Where(i => PersonalKit.Contains(i.Id)).ToImmutableArray() };
     }
+
+    internal ArmourLoadout Armour(TownState town) => ArmourLoadout.For(WithCurrentKit(town), Supplies, town.Market);
 
     internal string? IssuedSword(TownState town) => Supplies.FirstOrDefault(supply =>
         town.Settlements().Any(receipt => receipt.CommonProperty.Any(i => i.Id == supply && i.Kind == LootKind.MagicSword)));
@@ -193,7 +198,7 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
             .Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
         var members = party.Formation.Select(c => new Traveller(c.Member.Id, state.TownCondition(c.Member.Id),
             c.Supplies.Select(s => s.Id).ToImmutableArray())
-            { ShieldReadied = state.QuarryContact is { ShieldStartsReadied: true } &&
+            { ShieldReadied = c.Armour.Target == null && state.QuarryContact is { ShieldStartsReadied: true } &&
                 c.Supplies.Any(s => s.SupplyId == TownFixtures.Shield.Id),
                 PersonalKit = c.Member.Equipped.SequenceEqual(state.Applicant(c.Member.Id)!.Equipped) ? default :
                     c.Member.Equipped.Select(i => i.Id).ToImmutableArray() }).ToImmutableArray();

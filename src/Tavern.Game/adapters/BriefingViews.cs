@@ -82,7 +82,7 @@ public partial class TownScreen
 
     private void DrawBriefingSummary(Control panel, string destination, ExpeditionBriefing briefing, bool paper = false)
     {
-        var options = view.Destinations.FirstOrDefault(site => site.Id == destination)?.Briefings ?? BriefingOptions.Empty;
+        var options = view.Destinations.FirstOrDefault(site => site.Id == destination)?.RecordedBriefings ?? BriefingOptions.Empty;
         var goal = options.Goals.FirstOrDefault(choice => choice.Goal == briefing.Goal && choice.TargetId == briefing.TargetId);
         Note(panel, $"Goal · {goal?.Name ?? Words(briefing.Goal)}", paper);
         Note(panel, $"Approach · {Words(briefing.Variation)}", paper);

@@ -22,7 +22,7 @@ internal sealed class FullScreenTown(GameSession game)
     {
         Search, FinishSearch, OfferStandard, OfferImproved, Pass, GatherRumours, Quit,
         ToggleMember, MoveLater, ChooseSupplies, ReviewDispatch, ToggleSupply, Back,
-        ChooseSearchTarget, ReviewSearch, ConfirmDeparture, PrepareExpedition, FinishPreparation,
+        ChooseSearchTarget, ClearSearchTarget, ReviewSearch, ConfirmDeparture, PrepareExpedition, FinishPreparation,
         ChooseDestination, SelectDestination, VisitRathaus, FinishTownVisit, UseService, ChooseBriefing,
         StandingApplicants, ChooseEmployer, SelectEmployer, OpenMarket, ReviewPurchase, AdjustOrder, MarketOrderBack,
         Renew, Release
@@ -368,9 +368,10 @@ internal sealed class FullScreenTown(GameSession game)
             return new("Expedition preparation", [], [], [new(Action.PrepareExpedition, "Prepare expedition",
                 game.Validate(new StartExpeditionPreparation(view.Time.Tick)))]);
 
-        var search = page == Page.Review ? reviewedDeparture as SearchExpedition : null;
+        var search = page == Page.Review ? reviewedDeparture as SearchExpedition :
+            view.PreparingSearchFor is int target ? new SearchExpedition(view.Time.Tick, target, draft) : null;
         var destination = search == null ? Program.Destination(view, destinationId) : Program.SearchDestination(view, search.DepartureTick);
-        var departureBriefing = page == Page.Review ? (reviewedDeparture as Dispatch)?.Briefing : briefing;
+        var departureBriefing = search != null ? null : page == Page.Review ? (reviewedDeparture as Dispatch)?.Briefing : briefing;
         var preview = game.PreviewParty(draft, destination.Id, departureBriefing);
         var available = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition is { Mobile: true })
             .OrderBy(h => h.Person.Role).ToList();
@@ -438,7 +439,7 @@ internal sealed class FullScreenTown(GameSession game)
             details.Add($"{member.Person.Name} · {member.Person.Role}");
             details.Add($"Equipment · {Program.Items(member.Person.Equipped)}");
             if (preview.Party?.Formation.FirstOrDefault(c => c.Member.Id == id) is { } carrier)
-                details.Add($"Carries {Program.PackedItems(carrier.Supplies)} · load {carrier.LoadPoints}");
+                details.Add($"Carries {Program.PackedItems(carrier.PackedOnly)} · load {carrier.LoadPoints}");
             bool included = draft.MemberIds.Contains(id);
             controls.Add(new(Action.ToggleMember, included ? "Remove member" : "Add member"));
             if (included)
@@ -450,13 +451,15 @@ internal sealed class FullScreenTown(GameSession game)
 
         AddFormation(details, view, preview.Party, includeEquipment: false);
         controls.Add(new(Action.ChooseSupplies, "Choose supplies"));
-        if (view.Destinations.Length > 1) controls.Add(new(Action.ChooseDestination, "Choose destination"));
+        if (search == null && view.Destinations.Length > 1) controls.Add(new(Action.ChooseDestination, "Choose destination"));
         if (!view.SearchableDepartures.IsEmpty)
             controls.Add(new(Action.ChooseSearchTarget, "Search for overdue expedition"));
         controls.Add(new(Action.FinishPreparation, "Finish without dispatching · 1 watch",
             game.Validate(new FinishExpeditionPreparation(view.Time.Tick))));
-        controls.Add(new(Action.ReviewDispatch, Program.SendLabel(destination)));
-        if (!destination.Briefings.Goals.IsEmpty) controls.Add(new(Action.ChooseBriefing, "Set expedition briefing"));
+        if (search != null)
+            controls.Add(new(Action.ReviewSearch, "Review search", game.Validate(search), search.DepartureTick));
+        else controls.Add(new(Action.ReviewDispatch, Program.SendLabel(destination)));
+        if (search == null && !destination.Briefings.Goals.IsEmpty) controls.Add(new(Action.ChooseBriefing, "Set expedition briefing"));
         return new("Party formation", choices, details, controls);
     }
 
@@ -492,7 +495,9 @@ internal sealed class FullScreenTown(GameSession game)
     private Screen SearchTargets(TavernView view)
     {
         var controls = view.SearchableDepartures.Select(tick => new Control(Action.ReviewSearch,
-            Program.SearchTargetLabel(view, tick), game.Validate(new SearchExpedition(view.Time.Tick, tick, draft)), tick)).ToList();
+            Program.SearchTargetLabel(view, tick), game.Validate(new SetSearchTarget(view.Time.Tick, tick)), tick)).ToList();
+        if (view.PreparingSearchFor != null)
+            controls.Add(new(Action.ClearSearchTarget, "Return to ordinary expedition"));
         controls.Add(new(Action.Back, "Back to draft"));
         return new("Choose search target", [], [], controls);
     }
@@ -507,7 +512,7 @@ internal sealed class FullScreenTown(GameSession game)
         {
             var carrier = party.Formation[i];
             details.Add($"{i + 1}. {carrier.Member.Name} · load {carrier.LoadPoints} · carries {Program.PackedItems(carrier.Supplies)}");
-            if (includeEquipment) details.Add($"   Equipment · {Program.Items(carrier.Member.Equipped)}");
+            if (includeEquipment) details.Add($"   Equipment · {Program.Items(carrier.EquippedKit)}");
         }
     }
 
@@ -665,6 +670,11 @@ internal sealed class FullScreenTown(GameSession game)
 
     private void OpenDispatchReview(TavernView view)
     {
+        if (view.PreparingSearchFor is int target)
+        {
+            OpenReview(new SearchExpedition(view.Time.Tick, target, draft));
+            return;
+        }
         var destination = Program.Destination(view, destinationId);
         OpenReview(new Dispatch(view.Time.Tick, draft, destination.Id, destination.DefaultOrder) { Briefing = briefing });
     }
@@ -798,7 +808,11 @@ internal sealed class FullScreenTown(GameSession game)
             case Action.ChooseSearchTarget:
                 Open(Page.SearchTargets, Focus.Actions);
                 break;
+            case Action.ClearSearchTarget:
+                if (await Commit(new SetSearchTarget(tick, null))) BackToDraft();
+                break;
             case Action.ReviewSearch when control.DepartureTick is int target:
+                if (target != view.PreparingSearchFor && !await Commit(new SetSearchTarget(tick, target))) break;
                 OpenReview(new SearchExpedition(tick, target, draft));
                 break;
             case Action.ReviewDispatch:

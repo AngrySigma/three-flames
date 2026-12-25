@@ -44,7 +44,8 @@ internal sealed partial class DungeonDelve
     {
         foreach (var member in group.Members)
         {
-            var packed = member.Supplies.Where(id => id != lightSource).ToImmutableArray();
+            var armour = member.Armour(town);
+            var packed = member.Supplies.Where(id => id != lightSource && id != armour.Worn?.Id).ToImmutableArray();
             var person = member.WithCurrentKit(town);
             var longKit = person.Equipped.Where(i => i.Load == LoadKind.Oversized).Select(i => i.Id).ToImmutableArray();
             foreach (string id in packed) Stage(member.Id, id, personal: false, SupplyName(id));

@@ -1,10 +1,11 @@
 <Project>
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry.json;$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry-wandering.json;$(MSBuildThisFileDirectory)dungeons/keep-them-at-table.json"
-          Link="content/dungeons/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <None Include="$(MSBuildThisFileDirectory)equipment/vogelfrei.json" Link="content/equipment/vogelfrei.json"
-          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <None Include="$(MSBuildThisFileDirectory)region/basin-road-encounters.json" Link="content/region/basin-road-encounters.json"
+    <CampaignFile Include="$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry.json;$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry-wandering.json;$(MSBuildThisFileDirectory)dungeons/keep-them-at-table.json"
+          Link="content/dungeons/%(Filename)%(Extension)" />
+    <CampaignFile Include="$(MSBuildThisFileDirectory)equipment/vogelfrei.json" Link="content/equipment/vogelfrei.json" />
+    <CampaignFile Include="$(MSBuildThisFileDirectory)region/basin-road-encounters.json" Link="content/region/basin-road-encounters.json" />
+    <EmbeddedResource Condition="'$(EmbedCampaign)' == 'true'" Include="@(CampaignFile)" LogicalName="%(Link)" />
+    <None Condition="'$(EmbedCampaign)' != 'true'" Include="@(CampaignFile)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

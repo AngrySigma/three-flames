@@ -140,7 +140,14 @@ public sealed class ExpeditionPreparationTests : IDisposable
             Assert.Equal(35, report.TreasureSilver);
         }
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(Copy));
-        var saved = GameSession.Load(Save).GetView().Library[1].Briefing!;
+        var reopened = GameSession.Load(Save);
+        var destination = reopened.GetView().Destinations.Single(d => d.Id == site);
+        Assert.False(destination.Briefings.Supports(named));
+        Assert.Empty(destination.Briefings.ConditionalReturns);
+        Assert.Empty(destination.Briefings.IndividualInstructions);
+        Assert.True(destination.RecordedBriefings.Supports(named));
+        Assert.NotNull(reopened.PreviewParty(draft, site, named).Error);
+        var saved = reopened.GetView().Library[1].Briefing!;
         Assert.Equal(named.IndividualInstructions, saved.IndividualInstructions.ToArray());
         Assert.Equal(named with { IndividualInstructions = [] }, saved with { IndividualInstructions = [] });
 

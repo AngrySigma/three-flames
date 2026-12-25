@@ -130,11 +130,10 @@ internal static class QuarryWolfCombat
     private static TravelGroup Bite(TravelGroup group, Traveller target, TownState town, int tick, bool surprise, ref Dice dice)
     {
         var defender = target.WithCurrentKit(town);
-        int armourSave = ArmourSave(defender);
         int protection = defender.Role == FormationRole.MagicUser ? 10 : 11;
         if (dice.Roll(20) + WolfHitDice < protection ||
             (defender.Kind == HireKind.Infantry && dice.Roll(6) == 1) ||
-            (armourSave > 0 && dice.Roll(6) <= armourSave))
+            target.Armour(town).StopsHit(ref dice))
             return surprise ? group.Observe(tick, "BiteAvoided", Fork, target.Id) : group;
         int damage = dice.Roll(8);
         var health = target.Health;
@@ -144,10 +143,6 @@ internal static class QuarryWolfCombat
         return group.Observe(tick, "WolfBite", Fork, target.Id, value: wounds) with
             { Members = group.Members.Replace(target, bitten) };
     }
-
-    internal static int ArmourSave(Adventurer person) =>
-        person.Equipped.Any(item => item.Load == LoadKind.HeavyArmour) ? 3 :
-            Retainers.IsMercenary(person) ? 1 : 0;
 
     internal static int WeaponDamageDie(Traveller member, Adventurer person)
     {

@@ -19,6 +19,21 @@ public sealed class LinkedCampaignTests : IDisposable
     public void Dispose() => directory.Delete(true);
 
     [Fact]
+    public async Task BundledCampaignMatchesDiskAndPreservesBothRumoursFromOneWatch()
+    {
+        var disk = Start(36);
+        var embedded = GameSession.NewBundledCampaign(seed: 36);
+        var path = Path.Combine(directory.FullName, "embedded.json");
+        await embedded.SaveCopyAsync(path);
+        Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(path));
+        var result = await disk.CommitAsync(new GatherRumours(0));
+        Assert.True(result.Committed);
+        var heard = GameSession.Load(Save).GetView().Rumours;
+        Assert.Equal(new[] { "thuins-haulers-rumour", "sterzing-market-gossip" }, heard.Select(r => r.Hearing.Id));
+        Assert.All(heard, r => Assert.Equal(1, r.Hearing.Tick));
+    }
+
+    [Fact]
     public async Task FoodUsesOneSupplyForOneOpeningAndLeavesTheDogAtHome()
     {
         var game = await Recruit(2);
@@ -216,6 +231,11 @@ public sealed class LinkedCampaignTests : IDisposable
         var find = Assert.Single(reports, o => o.Action == "DungeonPickupTaken" && o.Subject == "ktt-horses-basin-silt");
         Assert.Equal("ktt-baths", find.Location);
         Assert.Equal(126, find.Value);
+        var destination = game.GetView().Destinations.Single(d => d.Id == Large);
+        Assert.DoesNotContain(destination.Briefings.IndividualInstructions, o => o.SubjectId == find.Subject);
+        Assert.Contains(destination.RecordedBriefings.IndividualInstructions, o => o.SubjectId == find.Subject);
+        Assert.Empty(game.GetView().OtherRecoveredProperty.Select(i => i.Id)
+            .Intersect(game.GetView().Stock.Select(i => i.Id)));
 
         var visits = game.GetView().Library.Skip(1).Select(e => e.Reports.SelectMany(r => r.Returned)
             .SelectMany(m => m.Loot).Where(i => i.SilverValue > 0).Select(i => i.Id).ToArray()).ToArray();

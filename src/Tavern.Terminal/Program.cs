@@ -451,7 +451,9 @@ internal static class Program
         foreach (var item in view.Stock)
         {
             bool recoveredSword = view.CommonProperty.Any(loot => loot.Id == item.Id && loot.Kind == LootKind.MagicSword);
-            yield return new(item, recoveredSword || item.Id != item.SupplyId ? $"{item.Name} ({item.Id})" : item.Name);
+            if (view.MarketInventory.FirstOrDefault(unit => unit.Item.Id == item.Id)?.FittedFor is string wearer)
+                yield return new(item, $"{item.Name} (fitted for {MemberLabel(view, wearer)})");
+            else yield return new(item, recoveredSword || item.Id != item.SupplyId ? $"{item.Name} ({item.Id})" : item.Name);
         }
         foreach (var offer in view.MarketSupplies)
             yield return new(offer.Item, $"{offer.Item.Name} (market · {Money(offer.PriceKreuzer)})", offer);
@@ -508,6 +510,12 @@ internal static class Program
         foreach (string purchase in PurchaseLines(view, preview.SupplyPurchases)) yield return purchase;
         foreach (var extension in preview.ContractExtensions)
             yield return $"Extend {MemberLabel(view, extension.MemberId)} for one week · {extension.PriceSechser} Sechser";
+        if (preview.Party != null)
+            foreach (var carrier in preview.Party.Formation)
+            {
+                if (carrier.Armour.Worn is { } body) yield return $"{carrier.Member.Name} wears {body.Name}";
+                if (carrier.Armour.Target is { } target) yield return $"{carrier.Member.Name} readies {target.Name}";
+            }
         yield return $"Total preparation cost · {Money(preview.CostKreuzer)}";
     }
 
@@ -708,7 +716,7 @@ internal static class Program
         {
             var destination = Destination(view, entry.Destination);
             output.WriteLine($"Departure tick {entry.DepartureTick} — {destination.Name} · {OrderName(entry.Order)} · estimated return tick {entry.ExpectedReturnTick}");
-            foreach (string line in BriefingMenu.Summary(destination.Briefings, entry.Briefing)) output.WriteLine($"  {line}");
+            foreach (string line in BriefingMenu.Summary(destination.RecordedBriefings, entry.Briefing)) output.WriteLine($"  {line}");
             foreach (string purchase in PurchaseLines(view, entry.SupplyPurchases)) output.WriteLine($"  {purchase}");
             if (!entry.PackedSupplies.IsEmpty) output.WriteLine($"  Packed · {PackedSummary(view, entry.PackedSupplies)}");
             foreach (string id in entry.Roster)
@@ -952,7 +960,8 @@ internal static class Program
         if (choice == 0) return false;
 
         int target = view.SearchableDepartures[choice - 1];
-        return await ReviewDeparture(game, view, draft, new SearchExpedition(view.Time.Tick, target, draft), SearchDestination(view, target));
+        if (target != view.PreparingSearchFor && !await Commit(game, new SetSearchTarget(view.Time.Tick, target))) return false;
+        return await ReviewDeparture(game, game.GetView(), draft, new SearchExpedition(view.Time.Tick, target, draft), SearchDestination(view, target));
     }
 
     private static async Task<bool> ReviewDeparture(GameSession game, TavernView view, PartyDraft draft, TownCommand command, DestinationView destination)
@@ -979,19 +988,23 @@ internal static class Program
     {
         var available = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition is { Mobile: true }).ToImmutableArray();
         var supplies = DraftSupplies(view).ToArray();
-        var destination = Destination(view, destinationId);
+        int? rescue = view.PreparingSearchFor;
+        if (rescue != null) briefing = null;
+        var destination = rescue is int target ? SearchDestination(view, target) : Destination(view, destinationId);
         int sendChoice = available.Length + supplies.Length + 1;
         int finishChoice = sendChoice + 1;
-        int destinationChoice = view.Destinations.Length > 1 ? finishChoice + 1 : 0;
+        int destinationChoice = rescue == null && view.Destinations.Length > 1 ? finishChoice + 1 : 0;
         int lastFixedChoice = Math.Max(finishChoice, destinationChoice);
         int quantityChoice = view.MarketSupplies.IsEmpty ? 0 : lastFixedChoice + 1;
         while (true)
         {
             int lastChoice = Math.Max(lastFixedChoice, quantityChoice);
-            int briefingChoice = destination.Briefings.Goals.IsEmpty ? 0 : ++lastChoice;
+            int clearSearchChoice = rescue != null ? ++lastChoice : 0;
+            int briefingChoice = rescue != null || destination.Briefings.Goals.IsEmpty ? 0 : ++lastChoice;
             Console.WriteLine($"\nExpedition preparation · tick {view.Time.Tick}");
             Console.WriteLine($"Treasury — {Money(view.TreasuryKreuzer)}");
-            Console.WriteLine($"Destination — {destination.Name} · {OrderName(destination.DefaultOrder)}");
+            Console.WriteLine(rescue is int search ? $"Search — {SearchTargetLabel(view, search)}"
+                : $"Destination — {destination.Name} · {OrderName(destination.DefaultOrder)}");
             if (available.IsEmpty) Console.WriteLine("No mobile hire is available in town.");
             for (int i = 0; i < available.Length; i++)
             {
@@ -1003,10 +1016,11 @@ internal static class Program
                 var supply = supplies[i];
                 ShowOption(available.Length + i + 1, supply.DraftLabel(draft), supply.Selected(draft));
             }
-            string send = SendLabel(destination);
+            string send = rescue != null ? "Review search" : SendLabel(destination);
             Console.WriteLine($"{sendChoice}. {send}\n{finishChoice}. Finish without dispatching (one watch)");
             if (destinationChoice != 0) Console.WriteLine($"{destinationChoice}. Choose destination");
             if (quantityChoice != 0) Console.WriteLine($"{quantityChoice}. Set supply quantity");
+            if (clearSearchChoice != 0) Console.WriteLine($"{clearSearchChoice}. Return to ordinary expedition");
             if (briefingChoice != 0) Console.WriteLine($"{briefingChoice}. Set expedition briefing");
             Console.WriteLine("0. Back to menu");
             ShowPartyPreview(game.PreviewParty(draft, destination.Id, briefing), view, destination);
@@ -1015,12 +1029,17 @@ internal static class Program
             if (choice == 0) return (draft, destination.Id, briefing);
             if (choice == sendChoice)
             {
-                var dispatch = new Dispatch(view.Time.Tick, draft, destination.Id, destination.DefaultOrder) { Briefing = briefing };
+                TownCommand dispatch = rescue is int origin ? new SearchExpedition(view.Time.Tick, origin, draft)
+                    : new Dispatch(view.Time.Tick, draft, destination.Id, destination.DefaultOrder) { Briefing = briefing };
                 if (await ReviewDeparture(game, view, draft, dispatch, destination)) return (new([], []), null, null);
             }
             else if (choice == finishChoice)
             {
                 if (await Commit(game, new FinishExpeditionPreparation(view.Time.Tick))) return (new([], []), null, null);
+            }
+            else if (choice == clearSearchChoice)
+            {
+                if (await Commit(game, new SetSearchTarget(view.Time.Tick, null))) return (draft, destination.Id, null);
             }
             else if (choice == destinationChoice)
             {
@@ -1102,8 +1121,8 @@ internal static class Program
         for (int i = 0; i < party.Formation.Length; i++)
         {
             var carrier = party.Formation[i];
-            Console.WriteLine($"{i + 1} in formation — {carrier.Member.Name}, equipped with {Items(carrier.Member.Equipped)}");
-            Console.WriteLine($"  Supplies — {PackedItems(carrier.Supplies)}. Load {carrier.LoadPoints}, pace {carrier.FeetPerTurn} feet per turn.");
+            Console.WriteLine($"{i + 1} in formation — {carrier.Member.Name}, equipped with {Items(carrier.EquippedKit)}");
+            Console.WriteLine($"  Supplies — {PackedItems(carrier.PackedOnly)}. Load {carrier.LoadPoints}, pace {carrier.FeetPerTurn} feet per turn.");
         }
         if (!party.PackedSupplies.IsEmpty) Console.WriteLine($"Packed · {PackedSummary(view, party.PackedSupplies)}");
         Console.WriteLine($"Estimated return tick {preview.ExpectedReturnTick}");

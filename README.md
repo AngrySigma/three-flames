@@ -38,9 +38,15 @@ Select Market, Smithy, Armory or Builders’ yard to search that seller’s cata
 
 To persist a town, launch with `-- --save /absolute/path/to/town.json` after the Godot options. Resume with `-- --load /absolute/path/to/town.json`. A saved visit reopens at the same watch with its dialogue and service panel reset. Without a save path, the town stays in memory.
 
+A saved search keeps its target when you reopen preparation. Select the party and supplies again. Use **Orders** to change the target or reselect it in a save made before targets were stored. The departure manifest warns about research that a departing wizard will lose.
+
+Select collected fitted armour in supplies to send it on an expedition. The named wearer automatically uses the strongest available body protection. Other party members can transport the piece when the wearer stays home. The manifest distinguishes worn gear from cargo.
+
 Select **Rathaus** on the city map to review known petitions for free. Open a visit to **Ask about new petitions** or **Claim reward** for an eligible petition, then choose **Finish visit**. The notice reports the result and paid rewards stay on the petition record. A loaded visit starts with its committed petition record and no action selected.
 
 ### Linked quarry campaign
+
+The Godot build embeds the five standard campaign files listed in [CampaignContent.props](content/CampaignContent.props) in `Tavern.Application.dll`. Rebuild after editing their JSON. The built game can start the standard campaign without a separate checkout of `content/`.
 
 The normal Godot and terminal starts share generated recruits, the Sterzing market and the same two sites. A fresh game offers **Thuins Quarry** immediately. Send a lit expedition to the Cart Fork. When the marker comes back in a witness account, **Old Quarry (Split Block)** becomes available in Orders and the Library. This second entrance leads to *Keep Them at Table*. Both entrances share the regional approach.
 
