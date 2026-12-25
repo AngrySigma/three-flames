@@ -161,8 +161,16 @@ public sealed class GameSession
         var (_, dungeon) = BoundaryFile.ReadContent(DungeonFile("keep-them-at-table"), null, null, null);
         if (quarry?.Id != "thuins-old-quarry" || dungeon?.Id != "ktt-old-quarry")
             throw new InvalidDataException("Expected the two linked Sterzing quarries.");
+        string optionalPath = DungeonFile("wiesen");
+        DungeonSite? wiesen = null;
+        if (File.Exists(optionalPath))
+        {
+            (_, wiesen) = BoundaryFile.ReadContent(optionalPath, null, null, null);
+            if (!BoundaryFile.ValidWiesen(wiesen, quarry, dungeon))
+                throw new InvalidDataException("Expected a distinct Wiesen pointcrawl with a quiet approach and dairymaid lead.");
+        }
         return Create(savePath, seed, firstPlayable: true, generatedRecruitment: true, authored: quarry, dungeon: dungeon,
-            market: ReadMarket(Path.Combine(contentRoot, "equipment", "vogelfrei.json"), fundedMarket));
+            wiesen: wiesen, market: ReadMarket(Path.Combine(contentRoot, "equipment", "vogelfrei.json"), fundedMarket));
     }
 
     public static GameSession NewWithMarket(string cataloguePath, string? savePath = null, ulong seed = 1555,
@@ -184,7 +192,8 @@ public sealed class GameSession
         QuarryLightRoute? quarryLightRoute = null, QuarryWithdrawal? quarryWithdrawal = null,
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
         AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null,
-        bool generatedRecruitment = false, HiringNamePack? hiringNames = null, DungeonSite? dungeon = null)
+        bool generatedRecruitment = false, HiringNamePack? hiringNames = null, DungeonSite? dungeon = null,
+        DungeonSite? wiesen = null)
     {
         generatedRecruitment |= hiringNames != null;
         if (research is { IsValid: false })
@@ -205,7 +214,8 @@ public sealed class GameSession
             QuarrySurrender = quarrySurrender, HolyWater = new(holyWater), FirstPlayable = firstPlayable || generatedRecruitment,
             GeneratedRecruitmentEnabled = generatedRecruitment, HiringNames = hiringNames,
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
-            AuthoredQuarry = authored, Dungeon = dungeon, RumourHistory = authored == null && dungeon == null ? default : [], Market = market };
+            AuthoredQuarry = authored, Dungeon = dungeon, Wiesen = wiesen,
+            RumourHistory = authored == null && dungeon == null ? default : [], Market = market };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);
@@ -272,9 +282,10 @@ public sealed class GameSession
                 };
             }).ToImmutableArray();
         var library = current.Expeditions.Select(current.ReportedEntry).ToImmutableArray();
-        var rumours = current.OpeningRumours.IsEmpty ? [] : current.RumourHistory.Select(h =>
+        var pool = current.OpeningRumours;
+        var rumours = pool.IsEmpty ? [] : current.RumourHistory.Select(h =>
         {
-            var rumour = current.OpeningRumours.First(r => r.Id == h.Id);
+            var rumour = pool.First(r => r.Id == h.Id);
             return new RumourView(h, rumour.Text, rumour.Subject, rumour.Grants);
         }).ToImmutableArray();
         var known = library.SelectMany(e => e.Reports).SelectMany(r => r.Log)
@@ -343,10 +354,10 @@ public sealed class GameSession
             destinations = [new(SmallSite.Id, "Small site", ExpeditionOrder.Explore,
                 Expedition.EstimateReturn(SmallSite.Id, (long)current.Tick + 1), smallSiteTags), quarry];
         }
-        if (current.Dungeon is { } graph && current.KnowsDestination(graph.Id))
+        foreach (var graph in current.Pointcrawls().Where(d => current.KnowsDestination(d.Id)))
         {
             var knowledge = DungeonKnowledgeView.Project(graph, library);
-            destinations = destinations.Add(new(graph.Id, current.LinkedQuarries ? "Old Quarry (Split Block)" : graph.Name, ExpeditionOrder.Explore,
+            destinations = destinations.Add(new(graph.Id, current.LinkedQuarries && graph == current.Dungeon ? "Old Quarry (Split Block)" : graph.Name, ExpeditionOrder.Explore,
                 current.EstimateReturn(graph.Id, (long)current.Tick + 1), knowledge.CueIds.Prepend(graph.Approach.Id)
                     .Prepend(graph.Approach.To).Distinct().ToImmutableArray())
                 { DungeonKnowledge = knowledge, Briefings = BriefingOptions.For(current, graph.Id) });

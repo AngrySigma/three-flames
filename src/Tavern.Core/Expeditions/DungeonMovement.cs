@@ -87,7 +87,7 @@ internal sealed partial class DungeonDelve
                 var movers = released is { } guest ? next with { Members = next.Members.Add(guest.Captivity.Group.Members[0]) } : next;
                 if (PaceOf(movers) == 0) continue;
                 group = next;
-                if (!item.Personal && town.DungeonProp(item.Id) != null)
+                if (!item.Personal && objects.ContainsKey(item.Id) && town.DungeonProp(item.Id) != null)
                     objects[item.Id] = objects[item.Id] with { Claim = trip.Entry.DepartureTick };
                 stagedGear.Remove(item);
                 string name = item.Personal ? town.Applicant(item.OwnerId)!.Equipped.First(i => i.Id == item.Id).Name : SupplyName(item.Id);

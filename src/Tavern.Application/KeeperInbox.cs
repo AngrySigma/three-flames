@@ -128,7 +128,7 @@ internal static class KeeperInbox
             foreach (var trip in town.Expeditions)
             {
                 var entry = town.ReportedEntry(trip);
-                var site = entry.Destination == town.Dungeon?.Id ? town.Dungeon.Name :
+                var site = town.SiteFor(entry.Destination) is { } graph ? graph.Name :
                     entry.Destination == town.AuthoredQuarry?.Id ? town.AuthoredQuarry.Name : "the quarry";
                 for (int i = 0; i < entry.Reports.Length; ++i)
                 {

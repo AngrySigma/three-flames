@@ -1,0 +1,196 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Tavern.Application;
+using Tavern.Core.Expeditions;
+using Tavern.Core.Town;
+using Xunit;
+
+namespace Tavern.Application.Tests;
+
+public sealed class WiesenCampaignTests : IDisposable
+{
+    private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("wiesen-campaign-");
+    private string Save => Path.Combine(directory.FullName, "town.json");
+    private string Candidate => Path.Combine(directory.FullName, "dungeons", "wiesen.json");
+
+    public WiesenCampaignTests()
+    {
+        string content = Path.Combine(AppContext.BaseDirectory, "content");
+        foreach (string source in Directory.EnumerateFiles(content, "*.json", SearchOption.AllDirectories))
+        {
+            string target = Path.Combine(directory.FullName, Path.GetRelativePath(content, source));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(source, target);
+        }
+        // Exercise the optional slot even in a checkout without the authored icehouse.
+        if (File.Exists(Candidate)) return;
+        var fixture = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "pointcrawl-shallow.json"))
+            .Replace("keep-them-at-table", "wiesen").Replace("ktt-mouth", "wiesen-1-door").Replace("ktt-", "wiesen-"))!;
+        fixture["anchor"]!["x"] = 941;
+        fixture["anchor"]!["y"] = 685;
+        fixture["rumours"]![0]!["id"] = "wiesen-dairymaid";
+        fixture["rumours"]![0]!["weight"] = 8;
+        fixture["rumours"]![0]!["repeat_weight"] = 1;
+        File.WriteAllText(Candidate, fixture.ToJsonString());
+    }
+
+    private GameSession Start() => GameSession.NewCampaign(directory.FullName, Save, 4);
+
+    [Fact]
+    public async Task PrivateLeadTwoQuietTripsAndIndependentLinkedQuarriesSurviveReplay()
+    {
+        var game = Start();
+        Assert.Equal("thuins-old-quarry", Assert.Single(game.GetView().Destinations).Id);
+        Assert.DoesNotContain("wiesen-1-door", game.GetView().KnownLocations);
+        Assert.DoesNotContain("wiesen-site", game.GetView().RegionalMap.WaypointIds);
+        var draft = new PartyDraft(["recruit-1"], ["lantern"]);
+        Assert.Null(game.PreviewParty(draft, "wiesen").Party);
+        await Commit(new GatherRumours(0));
+        var lead = Assert.Single(game.GetView().Rumours);
+        Assert.Equal("wiesen-dairymaid", lead.Hearing.Id);
+        Assert.Equal(new[] { "wiesen-1-door", "wiesen-approach" }, lead.Grants.Order());
+        var destination = game.GetView().Destinations.Single(d => d.Id == "wiesen");
+        Assert.Empty(destination.DungeonKnowledge!.Rooms);
+        Assert.Empty(destination.DungeonKnowledge.Finds);
+        Assert.Equal(941, destination.DungeonKnowledge.Anchor.X);
+        Assert.Equal(685, destination.DungeonKnowledge.Anchor.Y);
+        Assert.DoesNotContain(game.GetView().Destinations, d => d.Id == "ktt-old-quarry");
+        Assert.Equal(3, Assert.Single(game.GetView().RegionalMap.Routes, r => r.DestinationId == "wiesen").ConnectionIds.Length);
+        Assert.Equal(3, WiesenRoad().Length);
+        Assert.All(WiesenRoad(), c => Assert.Equal(RegionalConnectionKnowledge.Rumoured, c.Knowledge));
+
+        await Commit(new StartRecruitment(1));
+        foreach (var a in game.GetView().Applicants.Where(a => a.Person.Level == 1).Take(4))
+            await Commit(new Offer(1, a.Person.Id, OfferTerms.Improved));
+        await Commit(new FinishRecruitment(1));
+        for (int visit = 0; visit < 2; ++visit)
+        {
+            var view = game.GetView();
+            int tick = view.Time.Tick;
+            var party = new PartyDraft([.. view.Roster.Where(h => h.Status == Whereabouts.InTown &&
+                h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]) { SupplyQuantities = [new("torch", 2)] };
+            var goal = new ExpeditionBriefing(ExpeditionGoal.GetTheGold);
+            Assert.Null(game.PreviewParty(party, "wiesen", goal).Error);
+            await Commit(new StartExpeditionPreparation(tick));
+            await Commit(new Dispatch(tick, party, "wiesen", ExpeditionOrder.Explore) { Briefing = goal });
+            int departure = tick + 1;
+            Assert.Equal(departure + 3, game.GetView().Library.Last().ExpectedReturnTick);
+            await Commit(new Pass(departure));
+            string copy = Path.Combine(directory.FullName, "branch.json");
+            await game.SaveCopyAsync(copy);
+            var replay = GameSession.Load(copy);
+            await Commit(new Pass(departure + 1));
+            if (visit == 0)
+            {
+                Assert.Empty(game.GetView().Library.Last().Reports);
+                Assert.All(WiesenRoad(), c => Assert.Equal(RegionalConnectionKnowledge.Rumoured, c.Knowledge));
+            }
+            await Commit(new Pass(departure + 2));
+            for (int step = 1; step <= 2; step++) Assert.True((await replay.CommitAsync(new Pass(departure + step))).Committed);
+            Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(copy));
+            var report = Assert.Single(game.GetView().Library.Last().Reports);
+            Assert.Equal(departure + 3, report.ReturnTick);
+            Assert.Single(report.Log, o => o.Action == "TravelOut" && o.Location == "wiesen-approach");
+            Assert.Single(report.Log, o => o.Action == "TravelHome" && o.Location == "wiesen-approach");
+            Assert.All(WiesenRoad(), c => Assert.Equal(RegionalConnectionKnowledge.Witnessed, c.Knowledge));
+            Assert.DoesNotContain(game.GetView().Destinations, d => d.Id == "ktt-old-quarry");
+            Assert.Contains(game.GetView().Destinations, d => d.Id == "thuins-old-quarry");
+            Assert.Contains(game.GetView().Destinations.Single(d => d.Id == "wiesen").DungeonKnowledge!.Rooms,
+                r => r.Id == "wiesen-1-door");
+        }
+        var first = game.GetDeveloperDungeonDelve(3)!.World;
+        var second = game.GetDeveloperDungeonDelve(7)!.World;
+        Assert.All(first.Flags, f => Assert.Contains(f, second.Flags));
+        Assert.All(first.Objects.Where(o => o.Claim == 3), item =>
+            Assert.Contains(second.Objects, later => later.Id == item.Id && later.Claim == 3));
+        var claims = game.GetView().Library.SelectMany(t => t.Reports).SelectMany(r => r.Returned)
+            .SelectMany(m => m.Loot).Where(i => i.Id.StartsWith("wiesen-", StringComparison.Ordinal)).ToArray();
+        Assert.NotEmpty(claims);
+        Assert.Equal(claims.Length, claims.DistinctBy(i => i.Id).Count());
+
+        var returning = game.GetView();
+        var quarryParty = new PartyDraft([.. returning.Roster.Where(h => h.Status == Whereabouts.InTown &&
+            h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]);
+        int start = returning.Time.Tick;
+        await Commit(new StartExpeditionPreparation(start));
+        await Commit(new Dispatch(start, quarryParty, "thuins-old-quarry", ExpeditionOrder.Explore));
+        await Commit(new Pass(start + 1));
+        await Commit(new Pass(start + 2));
+        Assert.DoesNotContain(game.GetView().Destinations, d => d.Id == "ktt-old-quarry");
+        await Commit(new Pass(start + 3));
+        var linked = game.GetView();
+        Assert.Equal(new[] { "ktt-old-quarry", "thuins-old-quarry", "wiesen" }, linked.Destinations.Select(d => d.Id).Order());
+        Assert.Empty(linked.Destinations.Single(d => d.Id == "ktt-old-quarry").DungeonKnowledge!.Rooms);
+        Assert.Equal(returning.Destinations.Single(d => d.Id == "wiesen").DungeonKnowledge!.Rooms.ToArray(),
+            linked.Destinations.Single(d => d.Id == "wiesen").DungeonKnowledge!.Rooms.ToArray());
+
+        var otherParty = new PartyDraft([.. linked.Roster.Where(h => h.Status == Whereabouts.InTown &&
+            h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]);
+        int next = linked.Time.Tick;
+        await Commit(new StartExpeditionPreparation(next));
+        await Commit(new Dispatch(next, otherParty, "ktt-old-quarry", ExpeditionOrder.Explore));
+        for (int step = 1; step <= 3; step++) await Commit(new Pass(next + step));
+        var quarry = Assert.IsType<DungeonDelveRecord>(game.GetDeveloperDungeonDelve(next + 1)).World;
+        Assert.DoesNotContain(quarry.Objects, item => item.Id.StartsWith("wiesen-", StringComparison.Ordinal));
+        Assert.Equal(second.Objects.ToArray(), game.GetDeveloperDungeonDelve(7)!.World.Objects.ToArray());
+
+        var node = JsonNode.Parse(File.ReadAllText(Save))!;
+        node["state"]!["expeditions"]![0]!["entry"]!["destination"] = "ktt-old-quarry";
+        File.WriteAllText(Save, node.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+
+        RegionalConnectionView[] WiesenRoad() => game.GetView().RegionalMap.Connections
+            .Where(c => c.Id.Contains("town-east-fork") || c.Id.Contains("wiesen")).ToArray();
+
+        async Task Commit(TownCommand command)
+        {
+            var result = await game.CommitAsync(command);
+            Assert.True(result.Committed, $"{command}: {result.Error}");
+            game = GameSession.Load(Save);
+        }
+    }
+
+    [Fact]
+    public void EmbeddedSiteIsRequiredByItsSaveAndLegacyCampaignKeepsItsOriginalPool()
+    {
+        _ = Start();
+        var candidate = JsonNode.Parse(File.ReadAllText(Save))!;
+        Assert.Equal(29, candidate["save_version"]!.GetValue<int>());
+        File.Delete(Candidate);
+        Assert.True(GameSession.Load(Save).GetView().Rumours.IsEmpty);
+        candidate["state"]!.AsObject().Remove("wiesen");
+        File.WriteAllText(Save, candidate.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+        _ = Start();
+        var legacy = File.ReadAllBytes(Save);
+        Assert.Equal(28, JsonNode.Parse(legacy)!["save_version"]!.GetValue<int>());
+        File.Copy(Path.Combine(directory.FullName, "dungeons", "keep-them-at-table.json"), Candidate);
+        Assert.Throws<InvalidDataException>(() => Start());
+        Assert.Equal(legacy, File.ReadAllBytes(Save));
+        Assert.Equal("thuins-old-quarry", Assert.Single(GameSession.Load(Save).GetView().Destinations).Id);
+    }
+
+    [Theory]
+    [InlineData("weight")]
+    [InlineData("duplicate-pickup")]
+    [InlineData("travel")]
+    public void IncompatibleCandidateIsRejectedBeforeCreatingASave(string change)
+    {
+        var site = JsonNode.Parse(File.ReadAllText(Candidate))!;
+        if (change == "weight") site["rumours"]![0]!["weight"] = 9;
+        if (change == "travel") site["approach"]!["outward_watches"] = 2;
+        if (change == "duplicate-pickup")
+        {
+            var linked = JsonNode.Parse(File.ReadAllText(Path.Combine(directory.FullName, "dungeons", "keep-them-at-table.json")))!;
+            site["pickups"]![0]!["id"] = linked["pickups"]![0]!["id"]!.DeepClone();
+        }
+        File.WriteAllText(Candidate, site.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => Start());
+        Assert.False(File.Exists(Save));
+    }
+
+    public void Dispose() => directory.Delete(true);
+}

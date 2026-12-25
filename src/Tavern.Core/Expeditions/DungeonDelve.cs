@@ -111,7 +111,7 @@ internal sealed partial class DungeonDelve
             .Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick).LastOrDefault()?.World;
         objects = (previousWorld?.Objects ?? site.Pickups.Select(p => new DungeonObject(p.Id, p.Room, !p.Hidden, null) { Bound = p.InitiallyBound })
             .ToImmutableArray()).ToDictionary(p => p.Id, StringComparer.Ordinal);
-        foreach (string id in group.Members.SelectMany(m => m.Supplies).Where(id => town.DungeonProp(id) != null))
+        foreach (string id in group.Members.SelectMany(m => m.Supplies).Where(id => objects.ContainsKey(id) && town.DungeonProp(id) != null))
             objects[id] = objects[id] with { Claim = trip.Entry.DepartureTick, Room = null, Bound = false, Exposed = false };
         flags = new(previousWorld?.Flags ?? [], StringComparer.Ordinal);
         stagedGear = [.. previousWorld?.StagedGear ?? []];

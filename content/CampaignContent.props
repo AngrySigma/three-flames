@@ -2,6 +2,8 @@
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry.json;$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry-wandering.json;$(MSBuildThisFileDirectory)dungeons/keep-them-at-table.json"
           Link="content/dungeons/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)dungeons/wiesen.json" Condition="Exists('$(MSBuildThisFileDirectory)dungeons/wiesen.json')"
+          Link="content/dungeons/wiesen.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="$(MSBuildThisFileDirectory)equipment/vogelfrei.json" Link="content/equipment/vogelfrei.json"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="$(MSBuildThisFileDirectory)region/basin-road-encounters.json" Link="content/region/basin-road-encounters.json"
