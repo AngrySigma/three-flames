@@ -610,6 +610,8 @@ public partial class TownScreen
             }
             if (account.JournalDelivery != null) continue;
             RowTitle(sheet, "Settlement", true);
+            foreach (var load in TreasureLoad.From(account))
+                EquipmentRow(sheet, TreasureLoad.ArtKey, $"{load.Label} · {NameOf(load.CarrierId)}");
             foreach (var award in account.Settlement.Awards)
                 Note(sheet, $"{NameOf(award.Id)} · {award.Silver} silver · {award.TreasureXp} treasure XP · {award.CombatXp} combat XP", true);
             Note(sheet, $"Tavern proceeds · {account.Settlement.TavernSilver} silver", true);

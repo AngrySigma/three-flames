@@ -28,6 +28,20 @@ public sealed class JournalProseTests
         Assert.Equal(text, report.Log[1].DungeonText);
     }
 
+    [Fact]
+    public void TreasureLoadsKeepTheirIndividualValuesAndIgnoreUsableGoods()
+    {
+        var carrier = new Traveller("porter", new(4, 4, 0, 0, true), [])
+        {
+            Loot = [new("pool", LootKind.Valuable, 70), new("team", LootKind.Jewels, 202),
+                new("stairs", LootKind.Valuable, 216), new("grimoire", LootKind.Book, 50)]
+        };
+        var loads = TreasureLoad.From(new(6, false, [carrier], [], [])).ToArray();
+        Assert.Equal(new[] { "pool", "team", "stairs" }, loads.Select(x => x.Id));
+        Assert.Equal(new[] { 70, 202, 216 }, loads.Select(x => x.Sechser));
+        Assert.Equal("Treasure · 216 Sechser", loads.Last().Label);
+    }
+
     [Theory]
     [InlineData("lantern@2", "We angled the lantern’s light across the scrape beneath the shelf.")]
     [InlineData("torch@2", "We angled the torchlight across the scrape beneath the shelf.")]

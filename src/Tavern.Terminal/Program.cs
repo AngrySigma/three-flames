@@ -824,6 +824,8 @@ internal static class Program
                     output.WriteLine($"  Returned — {MemberLabel(view, member.Id)} — {Health(member.Health)}");
                 if (!report.Missing.IsEmpty)
                     output.WriteLine($"  Missing at return — {string.Join(", ", report.Missing.Select(id => MemberLabel(view, id)))}");
+                foreach (var load in TreasureLoad.From(report))
+                    output.WriteLine($"  {load.Label} · {MemberLabel(view, load.CarrierId)}");
                 if (report.TreasureSilver > 0) output.WriteLine($"Cash to divide — {report.TreasureSilver} Sechser");
                 foreach (var award in receipt.Awards)
                 {
