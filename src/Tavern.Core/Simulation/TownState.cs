@@ -37,6 +37,9 @@ public sealed record TownState(
     public ImmutableArray<ResearchAttempt> Research { get; init; } = [];
     public ImmutableSortedDictionary<string, ResearchPlan> PendingResearch { get; init; } =
         ImmutableSortedDictionary.Create<string, ResearchPlan>(StringComparer.Ordinal);
+    // Older saves have a fixed six-person call and no stored list.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<string> CallIds { get; init; }
     public int SearchNumber { get; init; }
     public RecruitmentPhase Search { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -93,31 +96,41 @@ public sealed record TownState(
         return [.. SearchApplicantIds().Select(id => ApplicantProfiles[id])];
     }
 
-    public System.Collections.Generic.IEnumerable<string> SearchApplicantIds() =>
+    public System.Collections.Generic.IEnumerable<string> SearchApplicantIds() => !CallIds.IsDefault ? CallIds :
         Enumerable.Range(1, GeneratedRecruitment.ClassedApplicants).Select(slot => $"recruit-{slot}")
             .Concat(["linkboy", "labourer"]).Select(id => GeneratedRecruitment.CohortId(id, SearchNumber));
 
     public ImmutableArray<Adventurer> StandingApplicants()
     {
         if (!GeneratedRecruitmentEnabled) return [];
-        return [.. GeneratedRecruitment.StandingKinds.Select(kind =>
+        var roles = GeneratedRecruitment.StandingKinds;
+        var dice = new Dice(CampaignSeed ^ ((ulong)Tick << 32) ^ 0x48495245UL);
+        // Keep the initial muster for saved opening rosters. After that each
+        // watch draws 2–4 people, with replacement, separately from offers.
+        int count = Tick == 0 ? roles.Length : 1 + dice.Roll(3);
+        var people = ImmutableArray.CreateBuilder<Adventurer>();
+        for (int slot = 0; slot < count; slot++)
         {
-            string role = kind.ToString().ToLowerInvariant();
-            int serial = 1;
-            while (Negotiations.TryGetValue(GeneratedRecruitment.CohortId(role, serial), out var prior) &&
-                (prior.Hired || prior.OfferTick != Tick)) serial++;
-            return Applicant(GeneratedRecruitment.CohortId(role, serial)) ??
-                GeneratedRecruitment.Standing(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, kind, serial);
-        })];
+            var kind = Tick == 0 ? roles[slot] : roles[dice.Roll(roles.Length) - 1];
+            string prefix = Tick == 0 ? "" : $"watch-{Tick}-{slot}-";
+            var person = GeneratedRecruitment.Standing(HiringNames ?? HiringNamePack.Default.Value,
+                CampaignSeed ^ (Tick == 0 ? 0UL : (ulong)slot << 48), kind, Tick + 1, prefix);
+            if (!IsHired(person.Id)) people.Add(Applicant(person.Id) ?? person);
+        }
+        return people.ToImmutable();
     }
 
-    public TownState OpenRecruitment()
+    public TownState OpenRecruitment(string? target = null)
     {
         int next = checked(SearchNumber + 1);
-        var profiles = GeneratedRecruitmentEnabled ? ApplicantProfiles.AddRange(
-            GeneratedRecruitment.Cohort(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, next).Select(person =>
-                new System.Collections.Generic.KeyValuePair<string, Adventurer>(person.Id, person))) : ApplicantProfiles;
-        return this with { Search = RecruitmentPhase.Bargaining, SearchNumber = next, ApplicantProfiles = profiles };
+        var searching = this with { Search = RecruitmentPhase.Bargaining, SearchNumber = next };
+        if (!GeneratedRecruitmentEnabled) return searching;
+        var people = GeneratedRecruitment.Call(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, next, target);
+        return searching with
+        {
+            CallIds = [.. people.Select(p => p.Id)],
+            ApplicantProfiles = ApplicantProfiles.AddRange(people.Select(p => KeyValuePair.Create(p.Id, p)))
+        };
     }
 
     public (Adventurer Person, int Experience) Progress(string id)

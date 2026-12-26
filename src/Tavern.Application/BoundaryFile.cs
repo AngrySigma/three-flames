@@ -205,6 +205,9 @@ internal static class BoundaryFile
     {
         if (state.ApplicantProfiles == null) return false;
         if (!state.GeneratedRecruitmentEnabled) return state.ApplicantProfiles.IsEmpty;
+        if (!state.CallIds.IsDefault && (state.CallIds.IsEmpty ||
+            state.CallIds.Any(string.IsNullOrWhiteSpace) || state.CallIds.Distinct().Count() != state.CallIds.Length ||
+            state.CallIds.Any(id => !state.ApplicantProfiles.ContainsKey(id)))) return false;
         if (state.Search == RecruitmentPhase.Bargaining && state.SearchApplicantIds().Any(id => !state.ApplicantProfiles.ContainsKey(id)))
             return false;
         var items = new HashSet<string>(StringComparer.Ordinal);

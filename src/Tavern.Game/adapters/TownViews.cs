@@ -303,10 +303,19 @@ public partial class TownScreen
         ButtonFor(menu, "Library", () => ChooseRoom(Room.Library), room == Room.Library);
         Gap(menu);
         var call = new StartRecruitment(view.Time.Tick);
+        OptionButton? target = null;
+        if (session.Validate(call with { Target = "Fighter" }) == null)
+        {
+            target = new OptionButton();
+            target.AddItem("General call");
+            foreach (string role in GeneratedRecruitment.Targets) target.AddItem(role);
+            menu.AddChild(target);
+        }
         string? blocked = session.Validate(call);
         if (view.RecruitmentFeeSilver > 0)
             Note(menu, $"Call fee · {view.RecruitmentFeeSilver} Sechser, even if nobody is hired.");
-        ButtonFor(menu, "Search for applicants · 1 watch", async () => await Submit(call, CloseInspection),
+        ButtonFor(menu, "Search for applicants · 1 watch", async () => await Submit(
+            call with { Target = target is { Selected: > 0 } ? GeneratedRecruitment.Targets[target.Selected - 1] : null }, CloseInspection),
             disabled: blocked != null);
         if (blocked != null) Note(menu, blocked);
         if (!view.StandingApplicants.IsEmpty)
@@ -404,9 +413,10 @@ public partial class TownScreen
                 Note(card, $"Refused {applicant.LastRefusedTerms} terms. Bargaining is closed for this watch.");
                 continue;
             }
-            if (standing && !selected) continue;
+            bool needsEmployer = Retainers.IsMercenary(applicant.Person);
+            if (needsEmployer && !selected) continue;
 
-            if (standing)
+            if (needsEmployer)
             {
                 var employers = view.Roster.Where(hire => hire.Status == Whereabouts.InTown &&
                     hire.RetainerAllowance > view.Roster.Count(retainer =>
@@ -432,7 +442,7 @@ public partial class TownScreen
             {
                 var offer = new Offer(view.Time.Tick, applicant.Person.Id, terms)
                 {
-                    EmployerId = standing ? offerEmployer : null
+                    EmployerId = needsEmployer ? offerEmployer : null
                 };
                 string? blocked = session.Validate(offer);
                 var button = ButtonFor(actions, caption, async () => await Submit(offer), disabled: blocked != null);

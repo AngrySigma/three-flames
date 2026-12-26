@@ -66,7 +66,27 @@ public static class GeneratedRecruitment
             throw new ArgumentOutOfRangeException(nameof(draw));
     }
 
-    internal static ImmutableArray<Adventurer> Cohort(HiringNamePack names, ulong seed, int number)
+    public static ImmutableArray<string> Targets { get; } =
+        ["Fighter", "Specialist", "Magic-User", "Cleric", "Linkboy", "Labourer", "Infantry", "Marksman", "Polearm"];
+
+    internal static ImmutableArray<Adventurer> Call(HiringNamePack names, ulong seed, int number, string? target)
+    {
+        if (target is null || Classes.Any(c => c.Name == target))
+        {
+            var people = Cohort(names, seed, number, target);
+            if (target != null) return people[..ClassedApplicants];
+            var dice = new Dice(seed ^ (ulong)number ^ 0x4D5553544552UL);
+            return people.Add(Mercenary(StandingKinds[dice.Roll(StandingKinds.Length) - 1]));
+        }
+        var kind = Enum.Parse<HireKind>(target);
+        return StandingKinds.Contains(kind) ? [Mercenary(kind)] :
+            [Cohort(names, seed, number, null).Single(a => a.Kind == kind)];
+
+        Adventurer Mercenary(HireKind role) =>
+            Standing(names, seed ^ 0x43414C4CUL, role, number, "call-");
+    }
+
+    private static ImmutableArray<Adventurer> Cohort(HiringNamePack names, ulong seed, int number, string? target)
     {
         var profiles = ImmutableArray.CreateBuilder<Adventurer>(ClassedApplicants + 2);
         for (int slot = 0; slot < ClassedApplicants; slot++)
@@ -75,7 +95,7 @@ public static class GeneratedRecruitment
                 (ulong)(slot + 1) * 0xA0761D6478BD642FUL));
             var scores = new AbilityScores(dice.ThreeD6(), dice.ThreeD6(), dice.ThreeD6(), dice.ThreeD6(),
                 dice.ThreeD6(), dice.ThreeD6());
-            string characterClass = DrawClass(Rank(scores, ref dice), dice.Roll(ClassDrawFaces));
+            string characterClass = target ?? DrawClass(Rank(scores, ref dice), dice.Roll(ClassDrawFaces));
             bool archer = characterClass == "Fighter" && dice.Roll(2) == 1;
             var template = TownFixtures.Applicants.First(a => a.Class == characterClass &&
                 (a.Class != "Fighter" || (a.Role == FormationRole.Ranged) == archer));
@@ -108,7 +128,7 @@ public static class GeneratedRecruitment
         }
     }
 
-    internal static Adventurer Standing(HiringNamePack names, ulong seed, HireKind kind, int serial)
+    internal static Adventurer Standing(HiringNamePack names, ulong seed, HireKind kind, int serial, string prefix = "")
     {
         FormationRole role = kind == HireKind.Marksman ? FormationRole.Ranged : FormationRole.Melee;
         var items = kind switch
@@ -129,7 +149,7 @@ public static class GeneratedRecruitment
             ],
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
-        string id = CohortId(kind.ToString().ToLowerInvariant(), serial);
+        string id = CohortId(prefix + kind.ToString().ToLowerInvariant(), serial);
         var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(names, seed ^ 0xE7037ED1A0B428DBUL, serial,
             StandingKinds.IndexOf(kind), StandingKinds.Length, kind);
         return new(id, name, "Warrior", 0, new(10, 10, 10, 10, 10, 10), role,

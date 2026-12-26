@@ -19,7 +19,7 @@ public sealed record Pass(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record GatherRumours(int ExpectedTick) : TownCommand(ExpectedTick);
 // Older clients may still submit this command. The Wizard now owns this decision.
 public sealed record CommitResearchPeriod(int ExpectedTick, string WizardId, int Days) : TownCommand(ExpectedTick);
-public sealed record StartRecruitment(int ExpectedTick) : TownCommand(ExpectedTick);
+public sealed record StartRecruitment(int ExpectedTick, string? Target = null) : TownCommand(ExpectedTick);
 public sealed record FinishRecruitment(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record StartExpeditionPreparation(int ExpectedTick, int? SearchFor = null) : TownCommand(ExpectedTick);
 public sealed record SetSearchTarget(int ExpectedTick, int? SearchFor) : TownCommand(ExpectedTick);
@@ -462,6 +462,8 @@ public sealed class GameSession
             RunInn => current.FirstPlayable ? null : "The inn is not open for business.",
             GatherRumours => !current.OpeningRumours.IsEmpty ? null : "No town rumour pool is loaded.",
             CommitResearchPeriod => "The Wizard chooses her own research commitment.",
+            StartRecruitment { Target: { } target } when !current.GeneratedRecruitmentEnabled ||
+                !GeneratedRecruitment.Targets.Contains(target) => "Choose a listed occupation or a general call.",
             StartRecruitment when Hiring.CallFee(current) > 0 &&
                 current.TreasuryKreuzer() < Hiring.CallFee(current) * PlaytestEconomy.KreuzerPerSechser =>
                 "The treasury cannot cover the recruitment call.",
@@ -578,8 +580,8 @@ public sealed class GameSession
                     staged = AuthoredQuarry.GatherRumours(current);
                     outcome = TownOutcome.RumoursGathered;
                     break;
-                case StartRecruitment:
-                    staged = current.OpenRecruitment() with
+                case StartRecruitment call:
+                    staged = current.OpenRecruitment(call.Target) with
                     {
                         TownCostsKreuzer = checked(current.TownCostsKreuzer +
                             Hiring.CallFee(current) * PlaytestEconomy.KreuzerPerSechser)

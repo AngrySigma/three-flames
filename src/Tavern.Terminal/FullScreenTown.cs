@@ -20,7 +20,7 @@ internal sealed class FullScreenTown(GameSession game)
     private enum Focus { Tabs, List, Actions }
     private enum Action
     {
-        Search, FinishSearch, OfferStandard, OfferImproved, Pass, GatherRumours, Quit,
+        Search, CycleRole, FinishSearch, OfferStandard, OfferImproved, Pass, GatherRumours, Quit,
         ToggleMember, MoveLater, ChooseSupplies, ReviewDispatch, ToggleSupply, Back,
         ChooseSearchTarget, ClearSearchTarget, ReviewSearch, ConfirmDeparture, PrepareExpedition, FinishPreparation,
         ChooseDestination, SelectDestination, VisitRathaus, FinishTownVisit, UseService, ChooseBriefing,
@@ -250,11 +250,15 @@ internal sealed class FullScreenTown(GameSession game)
         }
         controls.AddRange(serviceControls);
         controls.Add(new(Action.Quit, "Quit"));
+        if (game.Validate(new StartRecruitment(view.Time.Tick, "Fighter")) == null)
+            controls.Add(new(Action.CycleRole, "Change recruitment target"));
         return new("Town", [], details, controls);
     }
 
+    private int roleIndex;
+    private string? Target => roleIndex == 0 ? null : GeneratedRecruitment.Targets[roleIndex - 1];
     private Control RecruitmentControl(TavernView view) =>
-        new(Action.Search, $"Recruit · {view.RecruitmentFeeSilver} Sechser · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick)));
+        new(Action.Search, $"Recruit {Target ?? "all"} · {view.RecruitmentFeeSilver} Sechser · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick)));
 
     private Control RathausControl(TavernView view, RathausVisitAction action, string label) =>
         new(Action.FinishTownVisit, $"{label} · 1 watch",
@@ -723,8 +727,15 @@ internal sealed class FullScreenTown(GameSession game)
                 if (await Commit(new ResolveContract(tick, view.ContractsDue[0].MemberId, control.Action == Action.Renew)))
                     Open(Page.Town, Focus.Actions);
                 break;
+            case Action.CycleRole:
+                roleIndex = (roleIndex + 1) % (GeneratedRecruitment.Targets.Length + 1);
+                break;
             case Action.Search:
-                if (await Commit(new StartRecruitment(tick))) Open(Page.Recruits, Focus.List);
+                if (await Commit(new StartRecruitment(tick, Target)))
+                {
+                    roleIndex = 0;
+                    Open(Page.Recruits, Focus.List);
+                }
                 break;
             case Action.StandingApplicants:
                 Open(Page.Recruits, Focus.List);
