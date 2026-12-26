@@ -93,6 +93,22 @@ internal sealed partial class DungeonDelve
         return completed;
     }
 
+    private WeightedAction StageChoice(DungeonOption option, bool alternatives)
+    {
+        var intent = new WeightedAction(option.Id, option.Weight, Preference(option.Purpose));
+        if (!alternatives || option.Check is not { Kind: "combat", Subject: { } id }) return intent;
+        var enemy = site.Opponents.First(o => o.Id == id);
+        int pressure = enemy.Standing(opponents.GetValueOrDefault(id)?.Remaining ?? enemy.Total) * enemy.HitDice;
+        var assessment = RetreatAssessment.For(1, pressure, [.. group.Members.Where(m =>
+            m.Health.CanFight && town.Applicant(m.Id)?.Role != FormationRole.Support)], false);
+        if (pressure > assessment.PartyHitDice)
+            intent = Discourage(intent, "Outmatched", 2);
+        if (assessment.Fighters.Any(f => f.WoundedOrExhausted))
+            intent = Discourage(intent, "HurtCompanions", 1);
+        if (trip.SearchTarget != null) intent = Discourage(intent, "RescueFirst", 2);
+        return intent;
+    }
+
     private bool resolvingWander;
     private bool ResolveStages(string? id)
     {
@@ -102,7 +118,7 @@ internal sealed partial class DungeonDelve
             var stage = site.Stages.First(s => s.Id == id);
             var options = stage.Options.Where(CanChoose).ToArray();
             if (options.Length == 0) return true;
-            var choices = options.Select(o => new WeightedAction(o.Id, o.Weight, Preference(o.Purpose))).ToImmutableArray();
+            var choices = options.Select(o => StageChoice(o, options.Length > 1)).ToImmutableArray();
             if (!choices.Any(o => o.AdjustedWeight > 0)) return true;
             string selected = Decide("DungeonStage:" + id, choices);
             var option = options.First(o => o.Id == selected);

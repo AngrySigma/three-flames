@@ -418,7 +418,7 @@ internal static class BoundaryFile
             world.Decoys.Select(d => d.Id).Distinct().Count() != world.Decoys.Length ||
             world.Opponents.IsDefault || world.Opponents.Select(o => o?.Id).Distinct().Count() != world.Opponents.Length ||
             world.Opponents.Any(o => o == null || !site.Opponents.Any(e => e.Id == o.Id && e.Persistent &&
-                o.Remaining >= 0 && o.Remaining <= e.Stamina + e.Wounds) || o.Displaced && o.Remaining == 0) ||
+                o.Remaining >= 0 && o.Remaining <= e.Total) || o.Displaced && o.Remaining == 0) ||
             world.ClearedSkeletons.IsDefault || world.ClearedSkeletons.Distinct().Count() != world.ClearedSkeletons.Length ||
             world.BrokenReliefs.IsDefault || world.BrokenReliefs.Distinct().Count() != world.BrokenReliefs.Length ||
             world.BrokenReliefs.Any(id => !site.Stages.SelectMany(s => s.Options).SelectMany(o =>
@@ -435,7 +435,7 @@ internal static class BoundaryFile
                     n.Profile != null && !site.Wandering.Any(w => w.Id == n.Profile))) ||
             delve.Fights.IsDefault || delve.Fights.Any(f => f == null || !HasText(f.Id) || f.Rounds is < 1 or > 15 ||
                 f.Opening is { Valid: false } || f.WoundsRemaining < 0 || f.RangedDamage < 0 || f.EnemyAttacks < 0 || f.EnemyAttacks > f.Rounds *
-                (world.Furnishings.FirstOrDefault(x => x.Id == f.Id)?.Living?.MaxAttacks ?? 1) || f.OpeningFeet is < 1 or > 120 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
+                (world.Furnishings.FirstOrDefault(x => x.Id == f.Id)?.Living?.MaxAttacks ?? site.Opponents.FirstOrDefault(o => o.Id == f.Id)?.Count ?? 1) || f.OpeningFeet is < 1 or > 120 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
             delve.Embraces.IsDefault || delve.Embraces.Any(e => e == null || !HasText(e.Id) || !entry.Roster.Contains(e.Captive) ||
                 e.Helper != null && (!entry.Roster.Contains(e.Helper) || e.Helper == e.Captive) || e.HeldTurns is < 1 or > 3 ||
                 (e.SharedDamage != null) != (e.Helper != null) || e.SharedDamage is <= 0 || e.Set && e.HeldTurns != 3) ||

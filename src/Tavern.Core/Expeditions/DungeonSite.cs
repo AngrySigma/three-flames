@@ -65,6 +65,12 @@ public sealed record DungeonSupper(string Hall, string Sill, string Threshold, s
 public sealed record DungeonOpponent(string Id, string Name, int HitDice, int Stamina, int Wounds,
     int Defence, int Armour, int DamageDie, int Morale)
 {
+    // Identical members in a single file. Only the leading survivor can be wounded.
+    public int Count { get; init; } = 1;
+    [JsonIgnore] public int Endurance => Stamina + Wounds;
+    [JsonIgnore] public int Total => Endurance * Count;
+    public int Standing(int pool) => (Math.Max(0, pool) + Endurance - 1) / Endurance;
+    public int AfterHit(int pool, int damage) => pool - Math.Min(damage, (pool - 1) % Endurance + 1);
     public bool Persistent { get; init; }
     public int? OpeningFeet { get; init; }
     public bool StaysAtEncounter { get; init; }
@@ -142,7 +148,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             !Rumours.Any(r => !r.Grants.IsEmpty) ||
             Objectives.Any(o => o == null || string.IsNullOrWhiteSpace(o.Name)) ||
             Opponents.Any(o => o == null || string.IsNullOrWhiteSpace(o.Name) || o.HitDice is < 1 or > 20 ||
-                o.Stamina is < 0 or > 80 || o.Wounds is < 1 or > 80 || o.Defence is < 0 or > 10 ||
+                o.Count is < 1 or > 8 || o.Stamina is < 0 or > 80 || o.Wounds is < 1 or > 80 || o.Defence is < 0 or > 10 ||
                 o.Armour is < 0 or > 6 || o.DamageDie is not (4 or 6 or 8 or 10 or 12) || o.Morale is < 2 or > 12 ||
                 o.OpeningFeet is < 1 or > 120 || o.StaysAtEncounter && !o.Persistent))
             return false;

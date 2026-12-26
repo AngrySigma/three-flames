@@ -78,7 +78,7 @@ internal sealed partial class DungeonDelve
         var participants = group.Members.Select(m => m.Id).ToImmutableArray();
         var existing = enemy.Persistent ? opponents.GetValueOrDefault(enemy.Id) : null;
         if (existing?.Displaced == true) return true;
-        int remaining = existing?.Remaining ?? enemy.Wounds + enemy.Stamina;
+        int remaining = existing?.Remaining ?? enemy.Total;
         if (remaining <= 0) return true;
         int? opening = light > 0 ? enemy.OpeningFeet : null;
         int round = 0, rangedDamage = 0, enemyAttacks = 0;
@@ -104,20 +104,18 @@ internal sealed partial class DungeonDelve
             remaining = afterRanged;
             if (remaining > 0)
             {
+                int committed = enemy.Standing(remaining);
                 // Both melee actions are committed before damage. Initiative decides
                 // who leads the exchange, never whether a lethal hit cancels a blow.
                 fighting = effects.Fighters(group, round);
                 if (!ambush)
                     remaining = QuarryWolfCombat.StrikeOpponent(fighting, town, light > 0,
-                        remaining, ref dice, out _, enemy.Defence + effects.DefenceBonus, enemy.Armour, shooters, statue);
+                        remaining, ref dice, out _, enemy.Defence + effects.DefenceBonus, enemy.Armour, shooters, statue, enemy);
                 if (statue != null)
                     enemyAttacks += StatueExchange(statue, effects, enemy, round, ambush);
-                else
-                {
-                    enemyAttacks++;
-                    if (dice.Roll(20) + enemy.HitDice >= 10 + Defence(lead) && !lead.Armour(town).StopsHit(ref dice))
-                        Damage(lead, dice.Roll(enemy.DamageDie), ambush, enemy.Id, "{actor} was struck.");
-                }
+                else enemyAttacks += EnemyBlows(enemy, committed, ambush);
+                if (enemy.Count > 1 && enemy.Standing(remaining) < enemy.Standing(before))
+                    Observe("DungeonReport", enemy.Id, $"Of the original {enemy.Count}, {enemy.Standing(remaining)} remained standing.");
             }
             if (remaining <= 0)
             {
@@ -126,12 +124,13 @@ internal sealed partial class DungeonDelve
                 break;
             }
             if (effects.Fled) break;
-            won = before > enemy.Wounds / 2 && remaining <= enemy.Wounds / 2 &&
+            int moraleThreshold = enemy.Count == 1 ? enemy.Wounds / 2 : enemy.Total / 2;
+            won = before > moraleThreshold && remaining <= moraleThreshold &&
                 RollDice(2, 6) > enemy.Morale;
             if (won || Pace == 0) break;
 
             int ourDice = group.Members.Count(m => m.Health.CanFight && town.Applicant(m.Id)?.Role != FormationRole.Support);
-            var assessment = RetreatAssessment.For(round, enemy.HitDice, group.Members.Where(m => m.Health.CanFight).ToImmutableArray(), false);
+            var assessment = RetreatAssessment.For(round, enemy.HitDice * enemy.Standing(remaining), group.Members.Where(m => m.Health.CanFight).ToImmutableArray(), false);
             var actions = assessment.Actions();
             if (ourDice == 0 || Decide("DungeonFight:" + enemy.Id, actions) == "Retreat") break;
         }
@@ -144,7 +143,7 @@ internal sealed partial class DungeonDelve
         {
             Observe("DungeonReport", enemy.Id, "We overcame " + enemy.Name + ".");
             if (awardVictory) group = group with { Victories = group.Victories.Add(new(site.Id + ":" + identity + ":" +
-                trip.Entry.DepartureTick + ":" + fight, participants, [enemy.HitDice])) };
+                trip.Entry.DepartureTick + ":" + fight, participants, [.. Enumerable.Repeat(enemy.HitDice, enemy.Count)])) };
         }
         else
         {
@@ -159,6 +158,24 @@ internal sealed partial class DungeonDelve
         if (noisy) NoiseCheck();
         if (statue?.Subject.Attack == StatueAttack.Goose) NoiseCheck();
         return won;
+    }
+
+    // One shared attack roll. Identical attackers contribute equally. Front-rank
+    // targets stay fixed until the next round, including on simultaneous kills.
+    private int EnemyBlows(DungeonOpponent enemy, int committed, bool ambush)
+    {
+        var front = group.Members.Where(m => m.Health.CanFight).Take(enemy.Count == 1 ? 1 : 2).ToArray();
+        if (front.Length == 0) return 0;
+        int attack = dice.Roll(20) + committed * enemy.HitDice;
+        for (int i = 0; i < committed; i++, attack -= enemy.HitDice)
+        {
+            var target = group.Members.FirstOrDefault(m => m.Id == front[i % front.Length].Id && m.Health.CanFight)
+                ?? group.Members.FirstOrDefault(m => m.Health.CanFight && front.Any(f => f.Id == m.Id));
+            if (target == null || attack < 10 + Defence(target)) break;
+            if (target.Armour(town).StopsHit(ref dice)) continue;
+            Damage(target, dice.Roll(enemy.DamageDie), ambush && i == 0, enemy.Id, "{actor} was struck.");
+        }
+        return committed;
     }
 
     private int ShootOpponent(DungeonOpponent enemy, int remaining, out ImmutableArray<string> acted,
@@ -191,7 +208,7 @@ internal sealed partial class DungeonDelve
                     "The missile flew back and struck {actor}.");
                 continue;
             }
-            remaining -= damage;
+            remaining = enemy.AfterHit(remaining, damage);
             Observe("DungeonReport", enemy.Id, "{actor} struck with a missile.", shooter.Id, value: damage);
         }
         return Math.Max(0, remaining);

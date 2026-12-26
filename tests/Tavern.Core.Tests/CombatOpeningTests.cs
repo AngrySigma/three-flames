@@ -8,6 +8,19 @@ namespace Tavern.Core.Tests;
 public sealed class CombatOpeningTests
 {
     [Fact]
+    public void OneHitCannotRunThroughAnEntireRankAndCasualtiesStopContributing()
+    {
+        var file = new DungeonOpponent("file", "four bearers", 2, 0, 7, 0, 1, 8, 12) { Count = 4 };
+        Assert.Equal(8, file.Standing(file.Total) * file.HitDice);
+        int hurt = file.AfterHit(file.Total, 5);
+        Assert.Equal(4, file.Standing(hurt));
+        int after = file.AfterHit(hurt, 12);
+        Assert.Equal(21, after);
+        Assert.Equal(6, file.Standing(after) * file.HitDice);
+        Assert.Equal(0, file.AfterHit(1, 8));
+    }
+
+    [Fact]
     public void RollInitiativeOnlyForAlertPartiesAndKeepTies()
     {
         var dice = new Dice(8);

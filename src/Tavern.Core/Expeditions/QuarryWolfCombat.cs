@@ -153,7 +153,7 @@ internal static class QuarryWolfCombat
 
     internal static int StrikeOpponent(TravelGroup group, TownState town, bool light, int wounds, ref Dice dice,
         out ImmutableArray<string> attacks, int defence = 0, int armour = 0, ImmutableArray<string> alreadyActed = default,
-        LivingStatue? statue = null)
+        LivingStatue? statue = null, DungeonOpponent? groupTarget = null)
     {
         var allies = group.Members.Where(m => CanFight(m, town) &&
             (statue?.MagicOnly != true || m.ReadiedSwordId != null) &&
@@ -176,7 +176,8 @@ internal static class QuarryWolfCombat
             attack -= attacker.Bonus;
             int damage = dice.Roll(attacker.Die);
             if (statue?.MaterialRoll is 5 or 6 && attacker.Blunt) damage *= 2;
-            if (armour == 0 || dice.Roll(6) > armour) wounds -= damage;
+            if (armour == 0 || dice.Roll(6) > armour)
+                wounds = groupTarget?.AfterHit(wounds, damage) ?? wounds - damage;
             hits.Add(attacker.Id);
         }
         attacks = hits.ToImmutable();

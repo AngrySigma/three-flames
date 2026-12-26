@@ -5661,6 +5661,102 @@
           }
         }
       ]
+    },
+    {
+      "id": "ktt-make-way",
+      "options": [
+        {
+          "id": "stand-in-recess",
+          "weight": 5,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-bier-clear",
+                "value": "We drew in our bellies. The brass rail took a button off a coat."
+              }
+            ]
+          },
+          "check": {
+            "kind": "device",
+            "modifier": 3
+          },
+          "failure": {
+            "effects": [],
+            "next": "ktt-bearer-fight"
+          },
+          "purpose": "safe"
+        },
+        {
+          "id": "retire-before-bier",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-make-way"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-bier-escape",
+                "value": "We hurried back the way we came, ahead of the funeral couch."
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        },
+        {
+          "id": "break-the-file",
+          "weight": 3,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-bearers",
+            "noisy": false
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-break-the-file-lost"
+              }
+            ]
+          },
+          "purpose": "risk"
+        }
+      ]
+    },
+    {
+      "id": "ktt-bearer-fight",
+      "options": [
+        {
+          "id": "drive-them-back",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-bearers",
+            "noisy": false
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-drive-them-back-lost"
+              }
+            ]
+          },
+          "purpose": "risk"
+        }
+      ]
     }
   ],
   "wandering": [
@@ -5747,6 +5843,22 @@
           "contact": {
             "kind": "creature"
           }
+        },
+        {
+          "id": "ktt-bier",
+          "weight": 1,
+          "cue": {
+            "id": "ktt-bier-cue",
+            "text": "Four figures in lime-stiff funeral dress carry an empty couch from wall to wall. They are measuring us for it.",
+            "dark_text": "Four pairs of heels struck together. Something heavy scraped both walls."
+          },
+          "stage": "ktt-make-way",
+          "once": true,
+          "needs_approach": true,
+          "fallback": "ktt-deep-distant-sign",
+          "contact": {
+            "kind": "creature"
+          }
         }
       ]
     }
@@ -5776,6 +5888,19 @@
       "armour": 0,
       "damage_die": 6,
       "morale": 12
+    },
+    {
+      "id": "ktt-bearers",
+      "name": "the four bearers of the funeral couch",
+      "hit_dice": 2,
+      "stamina": 0,
+      "wounds": 7,
+      "defence": 1,
+      "armour": 1,
+      "damage_die": 8,
+      "morale": 12,
+      "persistent": false,
+      "count": 4
     }
   ],
   "objectives": [
