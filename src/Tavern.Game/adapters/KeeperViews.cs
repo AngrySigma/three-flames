@@ -9,17 +9,14 @@ namespace Tavern.Game;
 public partial class TownScreen
 {
     private Button noticesButton = null!;
-    private string? lastReadNotice;
     private Control? noticesOverlay;
     private Control? confirmationOverlay;
-
-    private void MarkNoticesRead() => lastReadNotice = view.Notices.FirstOrDefault(item => !item.Pending)?.Id;
 
     private void RefreshNotices()
     {
         // Pending items can disappear independently of the chronological history.
         var pending = view.Notices.FirstOrDefault(item => item.Pending);
-        var unread = view.Notices.Where(item => !item.Pending).TakeWhile(item => item.Id != lastReadNotice).ToArray();
+        var unread = view.Notices.Where(item => !item.Pending).TakeWhile(item => item.Id != view.LastReadNotice).ToArray();
         var headline = unread.FirstOrDefault(item => item.Important) ?? pending;
         noticesButton.Disabled = false;
         noticesButton.Text = noticesOverlay != null ? "Close notices · N" :
@@ -50,7 +47,7 @@ public partial class TownScreen
         previous.Show();
     }
 
-    private void ToggleNotices()
+    private async void ToggleNotices()
     {
         if (busy || view == null) return;
         var previous = confirmationOverlay ?? townMapOverlay ?? dialogueOverlay ?? townChrome;
@@ -73,7 +70,16 @@ public partial class TownScreen
             sheet.AddChild(Text(item.Text, 18, Ink));
             sheet.AddChild(new HSeparator());
         }
-        MarkNoticesRead();
+        if (view.Notices.FirstOrDefault(n => !n.Pending)?.Id is string newest && newest != view.LastReadNotice)
+        {
+            busy = true;
+            try { view = await session.ReadNoticesThroughAsync(newest); }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                status = "Could not save reading position. " + ex.Message;
+            }
+            finally { busy = false; }
+        }
         RefreshNotices();
     }
 

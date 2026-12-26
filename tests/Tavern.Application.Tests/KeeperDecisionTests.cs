@@ -34,6 +34,23 @@ public sealed class KeeperDecisionTests : IDisposable
         return result.View;
     }
 
+    [Fact]
+    public async Task ReadingOnlyAcknowledgesDisplayedEventsAcrossReloadsInTheSameWatch()
+    {
+        var game = Start();
+        var first = await Accept(game, new StartRecruitment(0));
+        Assert.Null(GameSession.Load(Save).GetView().LastReadNotice);
+        string previous = first.Notices.Single().Id;
+        var hire = await Accept(game, new Offer(0, first.Applicants[0].Person.Id, OfferTerms.Improved));
+        var read = await game.ReadNoticesThroughAsync(previous);
+        Assert.Equal(0, read.Time.Tick);
+        Assert.Equal(previous, GameSession.Load(Save).GetView().LastReadNotice);
+        Assert.NotEqual(previous, hire.Notices[0].Id);
+        await game.ReadNoticesThroughAsync(hire.Notices[0].Id);
+        await game.ReadNoticesThroughAsync(previous);
+        Assert.Equal(hire.Notices[0].Id, GameSession.Load(Save).GetView().LastReadNotice);
+    }
+
     private async Task<GameSession> Recruit()
     {
         var game = Start();

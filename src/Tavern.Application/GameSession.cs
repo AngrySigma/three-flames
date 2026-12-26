@@ -91,6 +91,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public ImmutableArray<SupplyQuantity> StockQuantities => PlaytestEconomy.CountSupplies(Stock.Select(item => item.Id));
     public ImmutableArray<RecoveredLoot> LibraryBooks { get; init; } = [];
     public long ResearchLibrarySilver { get; init; }
+    public string? LastReadNotice { get; init; }
     public ImmutableArray<KeeperNotice> Notices { get; init; } = [];
     public ImmutableArray<ContractDue> ContractsDue { get; init; } = [];
     public int RecruitmentFeeSilver { get; init; }
@@ -251,6 +252,25 @@ public sealed class GameSession
         finally { commitGate.Release(); }
     }
 
+    // Acknowledge only the history the player saw, even if a command won the gate.
+    public async Task<TavernView> ReadNoticesThroughAsync(string id)
+    {
+        await commitGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            var newest = state.KeeperEvents.Reverse()
+                .FirstOrDefault(n => n.Id == id || n.Id == state.LastReadNotice);
+            if (newest?.Id == id && id != state.LastReadNotice)
+            {
+                var next = state with { LastReadNotice = id };
+                if (savePath != null) BoundaryFile.Write(savePath, next);
+                state = next;
+            }
+            return Project(state);
+        }
+        finally { commitGate.Release(); }
+    }
+
     public TavernView GetView() => Project(state);
 
     // Diagnostic clients only. Player journals expose witnessed actions.
@@ -361,7 +381,7 @@ public sealed class GameSession
             Services = TownServiceView.Project(current),
             Rathaus = RathausView.Project(current)
         };
-        return view with { Notices = KeeperInbox.Read(current, view) };
+        return view with { Notices = KeeperInbox.Read(current, view), LastReadNotice = current.LastReadNotice };
     }
 
     private static ImmutableArray<DestinationView> Destinations(TownState current, ImmutableArray<LibraryEntry> library)

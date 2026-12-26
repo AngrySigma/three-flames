@@ -95,7 +95,6 @@ public partial class TownScreen : Control
                 place = Place.Tavern;
             if (view.Activity == TownActivity.ExpeditionPreparation)
                 SetDraftDestination(view.PreparingSearchFor);
-            MarkNoticesRead();
             StartMusic();
             RenderTown();
         }

@@ -17,6 +17,8 @@ public sealed record TownState(
 {
     public int? DebtDeadline { get; init; }
     public string? Bankruptcy { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LastReadNotice { get; init; }
     public ImmutableArray<KeeperEvent> KeeperEvents { get; init; } = [];
 
     public QuarrySwordConditions QuarrySword { get; init; } = new();
