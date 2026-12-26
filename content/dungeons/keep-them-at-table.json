@@ -461,7 +461,11 @@
     "ktt-demo-water-tried",
     "ktt-frame-dropped",
     "ktt-porter-hostile",
-    "ktt-porter-broken"
+    "ktt-porter-broken",
+    "ktt-paulla-fallen",
+    "ktt-lucan-fallen",
+    "ktt-aelia-fallen",
+    "ktt-gaius-fallen"
   ],
   "visit_flags": [
     "ktt-cover",
@@ -1370,9 +1374,9 @@
       "stage": "ktt-ask-cover",
       "cue": {
         "id": "ktt-supper-admission-cue",
-        "text": "Felix stops visitors outside the black strip.",
+        "text": "Felix stops visitors outside the black strip. Beyond him the diners have crushed the bronze rims of their dishes between stone fingers. Felix steps aside when they rise.",
         "kind": "obstacle",
-        "dark_text": "A voice stopped us at the threshold and demanded our business."
+        "dark_text": "A voice stopped us at the threshold and demanded our business. Bronze crumpled under a grip like a vice."
       },
       "requires": {
         "set": [],
@@ -1398,7 +1402,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-cup-sound"
+          "ktt-cup-sound",
+          "ktt-aelia-fallen"
         ],
         "no_captive": true
       },
@@ -1421,7 +1426,9 @@
       },
       "requires": {
         "set": [],
-        "clear": [],
+        "clear": [
+          "ktt-aelia-fallen"
+        ],
         "captive_task": "cup"
       },
       "purpose": "rescue",
@@ -1829,7 +1836,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-guest-chair-opened"
+          "ktt-guest-chair-opened",
+          "ktt-gaius-fallen"
         ]
       },
       "contact": {
@@ -1852,7 +1860,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-sing-verse-opened"
+          "ktt-sing-verse-opened",
+          "ktt-aelia-fallen"
         ]
       },
       "contact": {
@@ -1899,7 +1908,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-staged-bout-opened"
+          "ktt-staged-bout-opened",
+          "ktt-lucan-fallen"
         ]
       },
       "contact": {
@@ -1970,6 +1980,28 @@
         "clear": [
           "ktt-porter-broken"
         ]
+      },
+      "contact": {
+        "kind": "creature"
+      }
+    },
+    {
+      "id": "ktt-freed-station",
+      "location": "ktt-supper-hall",
+      "activation": "entry",
+      "stage": "ktt-unbind-station",
+      "requires_light": false,
+      "cue": {
+        "id": "ktt-freed-station-cue",
+        "text": "The wine bearer stepped away from the broken chair.",
+        "dark_text": "A familiar voice called out from the wine station."
+      },
+      "requires": {
+        "set": [
+          "ktt-aelia-fallen"
+        ],
+        "clear": [],
+        "captive_task": "cup"
       },
       "contact": {
         "kind": "creature"
@@ -3149,7 +3181,9 @@
           },
           "requires": {
             "set": [],
-            "clear": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ],
             "item": "ktt-scullery-service-tray"
           }
         },
@@ -3171,7 +3205,9 @@
           },
           "requires": {
             "set": [],
-            "clear": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ],
             "known_cue": "ktt-service-reply-cue"
           }
         },
@@ -3202,6 +3238,12 @@
                 "id": "ktt-e21"
               }
             ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ]
           }
         },
         {
@@ -3216,7 +3258,13 @@
               }
             ]
           },
-          "purpose": "withdraw"
+          "purpose": "withdraw",
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ]
+          }
         },
         {
           "id": "offer-musician-service",
@@ -3259,7 +3307,9 @@
           },
           "requires": {
             "set": [],
-            "clear": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ],
             "equipment": [
               {
                 "all_of": [
@@ -3273,6 +3323,63 @@
             ]
           },
           "purpose": "safe"
+        },
+        {
+          "id": "attack-household",
+          "weight": 3,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-cover"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-chairs-empty",
+                "value": "The last stone diner fell. Felix let us pass in silence."
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-diners",
+            "noisy": true
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-attack-household-lost"
+              }
+            ]
+          },
+          "purpose": "risk",
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ]
+          }
+        },
+        {
+          "id": "pass-empty-places",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-cover"
+              }
+            ]
+          },
+          "requires": {
+            "set": [
+              "ktt-gaius-fallen"
+            ],
+            "clear": []
+          }
         }
       ]
     },
@@ -5895,6 +6002,25 @@
           "purpose": "withdraw"
         }
       ]
+    },
+    {
+      "id": "ktt-unbind-station",
+      "options": [
+        {
+          "id": "lead-out",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "release-captive",
+                "id": "cup",
+                "value": "ktt-e21"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "wandering": [
@@ -6052,6 +6178,25 @@
       "morale": 12,
       "persistent": true,
       "count": 1
+    },
+    {
+      "id": "ktt-diners",
+      "name": "the stone diners of Marcella’s household",
+      "hit_dice": 4,
+      "stamina": 0,
+      "wounds": 15,
+      "defence": 1,
+      "armour": 2,
+      "damage_die": 10,
+      "morale": 12,
+      "persistent": true,
+      "count": 4,
+      "casualty_flags": [
+        "ktt-paulla-fallen",
+        "ktt-lucan-fallen",
+        "ktt-aelia-fallen",
+        "ktt-gaius-fallen"
+      ]
     }
   ],
   "objectives": [

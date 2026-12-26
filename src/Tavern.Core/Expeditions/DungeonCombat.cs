@@ -135,6 +135,10 @@ internal sealed partial class DungeonDelve
             if (ourDice == 0 || Decide("DungeonFight:" + enemy.Id, actions) == "Retreat") break;
         }
 
+        if (!enemy.CasualtyFlags.IsDefault)
+            for (int i = 0; i < enemy.Count - enemy.Standing(remaining); i++)
+                if (flags.Add(enemy.CasualtyFlags[i]))
+                    ClaimVacatedPlace(enemy.CasualtyFlags[i]);
         won &= Pace > 0;
         fights.Add(new(identity, Math.Min(15, round), won, resolvingWander, Math.Max(0, remaining))
             { Opening = initiative, Approach = wanderApproach, OpeningFeet = opening, RangedDamage = rangedDamage, EnemyAttacks = enemyAttacks });
@@ -158,6 +162,24 @@ internal sealed partial class DungeonDelve
         if (noisy) NoiseCheck();
         if (statue?.Subject.Attack == StatueAttack.Goose) NoiseCheck();
         return won;
+    }
+
+    // A fallen diner cannot issue orders or hand out a second prize. Leave
+    // unclaimed silver at the original place, never in the doorway fight.
+    private void ClaimVacatedPlace(string casualty)
+    {
+        var seat = casualty switch
+        {
+            "ktt-lucan-fallen" => ("Lucan", "ktt-staged-bout-opened", "ktt-hall-wager"),
+            "ktt-aelia-fallen" => ("Aelia", "ktt-sing-verse-opened", "ktt-hall-pins"),
+            "ktt-gaius-fallen" => ("Gaius", "ktt-guest-chair-opened", "ktt-hall-gifts"),
+            "ktt-paulla-fallen" => ("Paulla", "", ""),
+            _ => default
+        };
+        if (seat.Item1 == null) return;
+        Observe("DungeonReport", casualty, $"{seat.Item1} crumbled beside the table.");
+        if (objects.TryGetValue(seat.Item3, out var item) && flags.Add(seat.Item2) && item.Claim == null)
+            objects[item.Id] = item with { Exposed = true, Bound = false };
     }
 
     // One shared attack roll. Identical attackers contribute equally. Front-rank

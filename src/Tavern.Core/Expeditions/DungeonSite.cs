@@ -67,6 +67,8 @@ public sealed record DungeonOpponent(string Id, string Name, int HitDice, int St
 {
     // Identical members in a single file. Only the leading survivor can be wounded.
     public int Count { get; init; } = 1;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<string> CasualtyFlags { get; init; }
     [JsonIgnore] public int Endurance => Stamina + Wounds;
     [JsonIgnore] public int Total => Endurance * Count;
     public int Standing(int pool) => (Math.Max(0, pool) + Endurance - 1) / Endurance;
@@ -148,6 +150,8 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             !Rumours.Any(r => !r.Grants.IsEmpty) ||
             Objectives.Any(o => o == null || string.IsNullOrWhiteSpace(o.Name)) ||
             Opponents.Any(o => o == null || string.IsNullOrWhiteSpace(o.Name) || o.HitDice is < 1 or > 20 ||
+                !o.CasualtyFlags.IsDefault && (!o.Persistent || o.CasualtyFlags.Length != o.Count ||
+                    o.CasualtyFlags.Distinct().Count() != o.Count || !o.CasualtyFlags.All(Flags.Contains)) ||
                 o.Count is < 1 or > 8 || o.Stamina is < 0 or > 80 || o.Wounds is < 1 or > 80 || o.Defence is < 0 or > 10 ||
                 o.Armour is < 0 or > 6 || o.DamageDie is not (4 or 6 or 8 or 10 or 12) || o.Morale is < 2 or > 12 ||
                 o.OpeningFeet is < 1 or > 120 || o.StaysAtEncounter && !o.Persistent))
