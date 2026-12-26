@@ -101,6 +101,7 @@ public static partial class JournalProse
                     if (observation.Action == "DungeonPassageMapped" &&
                         described.Contains((observation.Subject + "-cue", line)))
                         line = "We marked the passage on our map.";
+                    if (observation.Opening is { Ambush: false } opening) line += " " + opening.Account;
                     lines.Add(line);
                     ordinal++;
                 } while (ordinal < report.Log.Length && report.Log[ordinal].Tick == watch.Tick);

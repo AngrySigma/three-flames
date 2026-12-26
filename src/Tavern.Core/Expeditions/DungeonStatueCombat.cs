@@ -19,7 +19,7 @@ internal sealed partial class DungeonDelve
             party with { Members = [.. party.Members.Where(m => DisabledUntil.GetValueOrDefault(m.Id) < round)] };
     }
 
-    private int StatueExchange(LivingStatue statue, StatueEffects effects, DungeonOpponent enemy, int round)
+    private int StatueExchange(LivingStatue statue, StatueEffects effects, DungeonOpponent enemy, int round, bool ambush)
     {
         var subject = statue.Subject;
         var kind = subject.Attack;
@@ -55,7 +55,7 @@ internal sealed partial class DungeonDelve
         if (kind == StatueAttack.Grow && round is > 1 and <= 4)
             Observe("DungeonReport", enemy.Id, "Another arm grew from the unfinished figure.");
         if (statue.Enchantment == StatueEnchantment.Haste) blows++;
-        return StatueBlows(statue, effects, enemy, round, blows, targets);
+        return StatueBlows(statue, effects, enemy, round, blows, targets, ambush);
     }
 
     private void CastStatueSpell(LivingStatue statue, StatueEffects effects, string id, Traveller target)
@@ -93,7 +93,7 @@ internal sealed partial class DungeonDelve
     }
 
     private int StatueBlows(LivingStatue statue, StatueEffects effects, DungeonOpponent enemy,
-        int round, int blows, Traveller[] targets)
+        int round, int blows, Traveller[] targets, bool ambush = false)
     {
         var kind = statue.Subject.Attack;
         int attacks = 0;
@@ -119,7 +119,7 @@ internal sealed partial class DungeonDelve
             if (statue.Enchantment == StatueEnchantment.Fire) damage += dice.Roll(4);
             if (kind == StatueAttack.Venom && dice.Roll(20) < target.WithCurrentKit(town).SavingThrows.Poison)
                 damage += dice.Roll(6);
-            Damage(target, damage, false, enemy.Id, $"The {statue.Subject.Name} struck {{actor}} with its {statue.Subject.Weapon}.");
+            Damage(target, damage, ambush && i == 0, enemy.Id, $"The {statue.Subject.Name} struck {{actor}} with its {statue.Subject.Weapon}.");
             if (kind is StatueAttack.Stair or StatueAttack.Grapple && group.Members.Any(m => m.Id == target.Id && m.Health.CanFight))
             {
                 effects.DisabledUntil[target.Id] = round + 1;

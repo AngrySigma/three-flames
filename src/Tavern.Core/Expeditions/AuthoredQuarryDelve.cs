@@ -20,6 +20,7 @@ internal sealed class AuthoredQuarryDelve
     private Expedition trip;
     private Dice dice;
     private Dice contactDice;
+    private Dice openingDice;
     private QuarryWorld world;
     private string location;
     private string? lightSource;
@@ -42,6 +43,7 @@ internal sealed class AuthoredQuarryDelve
         this.trip = trip;
         this.dice = dice;
         contactDice = DungeonContact.Stream(dice);
+        openingDice = CombatOpening.Stream(town.CampaignSeed, trip.Entry.DepartureTick);
         var prior = town.Expeditions.LastOrDefault(e => e.Entry.Destination == site.Id && e.AuthoredDelve != null);
         world = prior?.AuthoredDelve?.World ?? QuarryWorld.Initial(site);
         bayClearedAtStart = world.BayCleared;
@@ -449,9 +451,11 @@ internal sealed class AuthoredQuarryDelve
         int wounds = world.DogWounds;
         if (world.DogLastFightTick is int past) wounds = Math.Min(site.Dog.Wounds, wounds + (tick - past) / 4);
         var witnesses = group.Members.Select(m => m.Id).ToImmutableArray();
-        bool surprise = light == 0 || (!warned && dice.Roll(6) == 1);
+        var opening = CombatOpening.Roll(ref openingDice);
+        bool surprise = opening.Ambush;
         Observe(surprise ? "DogSurprisedParty" : "MetBayDog", subject: site.Dog.Id,
             value: warned && light > 0 ? site.Dog.WarnedDistance : null);
+        int meeting = group.Log.Length - 1;
         if (!surprise && DistractDog())
         {
             // Tossing food takes a round. Retrieving the pay still takes a turn.
@@ -459,21 +463,27 @@ internal sealed class AuthoredQuarryDelve
             dogDistracted = true;
             return;
         }
+        group = group with { Log = group.Log.SetItem(meeting, group.Log[meeting] with { Opening = opening }) };
         for (int round = 1; Pace > 0; round++)
         {
             int before = wounds;
             var target = group.Members.First(m => m.Health.Mobile);
             bool openingSurprise = surprise && round == 1;
+            // Allocate rolls in formation order. Initiative orders the account,
+            // not the random damage a combatant draws for a committed attack.
+            bool dogFirst = round == 1 && opening.Opponents > opening.Party;
+            ImmutableArray<string> attacks = [];
             if (!openingSurprise)
             {
                 int pool = stamina + wounds;
-                int left = QuarryWolfCombat.StrikeOpponent(group, town, light > 0, pool, ref dice, out var attacks);
+                int left = QuarryWolfCombat.StrikeOpponent(group, town, light > 0, pool, ref dice, out attacks);
                 wounds -= Math.Max(0, pool - left - stamina);
                 stamina = Math.Max(0, stamina - (pool - left));
-                foreach (string attacker in attacks)
-                    Observe("StruckBayDog", attacker, subject: site.Dog.Id);
             }
-            DogBite(target, openingSurprise);
+            if (dogFirst) DogBite(target, false);
+            foreach (string attacker in attacks)
+                Observe("StruckBayDog", attacker, subject: site.Dog.Id);
+            if (!dogFirst) DogBite(target, openingSurprise);
 
             bool broke = wounds > 0 && before * 2 > site.Dog.Wounds && wounds * 2 <= site.Dog.Wounds &&
                 dice.Roll(6) + dice.Roll(6) > site.Dog.Morale;

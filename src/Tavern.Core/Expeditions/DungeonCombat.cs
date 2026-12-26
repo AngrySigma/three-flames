@@ -9,6 +9,8 @@ namespace Tavern.Core.Expeditions;
 
 public sealed record DungeonFight(string Id, int Rounds, bool Won, bool Wandering, int WoundsRemaining)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CombatOpening? Opening { get; init; }
     public string? Approach { get; init; }
     public int? OpeningFeet { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -83,7 +85,8 @@ internal sealed partial class DungeonDelve
         bool won = false;
         var effects = new StatueEffects();
         int fight = ++fightNumber;
-        Observe("DungeonReport", enemy.Id, "We faced " + enemy.Name + ".");
+        var initiative = CombatOpening.Roll(ref openingDice);
+        Observe("DungeonReport", enemy.Id, "We faced " + enemy.Name + ". " + initiative.Account);
         if (opening is { } feet) Observe("DungeonReport", enemy.Id, "We faced it from about " + feet + " feet away before closing.");
         while (round++ < 15 && group.Members.FirstOrDefault(m => m.Health.Mobile) is { } lead)
         {
@@ -94,21 +97,26 @@ internal sealed partial class DungeonDelve
             }
             int before = remaining;
             var fighting = effects.Fighters(group, round);
-            int afterRanged = ShootOpponent(enemy, remaining, out var shooters, fighting, statue, effects);
+            bool ambush = round == 1 && initiative.Ambush;
+            ImmutableArray<string> shooters = [];
+            int afterRanged = ambush ? remaining : ShootOpponent(enemy, remaining, out shooters, fighting, statue, effects);
             rangedDamage += remaining - afterRanged;
             remaining = afterRanged;
             if (remaining > 0)
             {
+                // Both melee actions are committed before damage. Initiative decides
+                // who leads the exchange, never whether a lethal hit cancels a blow.
                 fighting = effects.Fighters(group, round);
-                remaining = QuarryWolfCombat.StrikeOpponent(fighting, town, light > 0, remaining, ref dice, out _,
-                    enemy.Defence + effects.DefenceBonus, enemy.Armour, shooters, statue);
+                if (!ambush)
+                    remaining = QuarryWolfCombat.StrikeOpponent(fighting, town, light > 0,
+                        remaining, ref dice, out _, enemy.Defence + effects.DefenceBonus, enemy.Armour, shooters, statue);
                 if (statue != null)
-                    enemyAttacks += StatueExchange(statue, effects, enemy, round);
+                    enemyAttacks += StatueExchange(statue, effects, enemy, round, ambush);
                 else
                 {
                     enemyAttacks++;
                     if (dice.Roll(20) + enemy.HitDice >= 10 + Defence(lead) && !lead.Armour(town).StopsHit(ref dice))
-                        Damage(lead, dice.Roll(enemy.DamageDie), false, enemy.Id, "{actor} was struck.");
+                        Damage(lead, dice.Roll(enemy.DamageDie), ambush, enemy.Id, "{actor} was struck.");
                 }
             }
             if (remaining <= 0)
@@ -130,7 +138,7 @@ internal sealed partial class DungeonDelve
 
         won &= Pace > 0;
         fights.Add(new(identity, Math.Min(15, round), won, resolvingWander, Math.Max(0, remaining))
-            { Approach = wanderApproach, OpeningFeet = opening, RangedDamage = rangedDamage, EnemyAttacks = enemyAttacks });
+            { Opening = initiative, Approach = wanderApproach, OpeningFeet = opening, RangedDamage = rangedDamage, EnemyAttacks = enemyAttacks });
         if (enemy.Persistent) opponents[enemy.Id] = new(enemy.Id, Math.Max(0, remaining), won && remaining > 0);
         if (won)
         {

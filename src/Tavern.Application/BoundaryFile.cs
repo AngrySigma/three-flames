@@ -276,7 +276,9 @@ internal static class BoundaryFile
         bool dungeonAction = observation.Action is "DungeonCue" or "DungeonRoomMapped" or "DungeonPassageMapped" or
             "DungeonPickupSeen" or "DungeonPickupTaken" or "DungeonPickupPlaced" or "DungeonPickupSpent" or
             "DungeonReport" or "DungeonMissingWitness" or "DungeonDeathIdentified";
-        if (dungeonAction != (observation.DungeonText != null) ||
+        if (observation.Opening is { } opening && (!opening.Valid ||
+                observation.Action != (opening.Ambush ? "DogSurprisedParty" : "MetBayDog")) ||
+            dungeonAction != (observation.DungeonText != null) ||
             dungeonAction && (string.IsNullOrWhiteSpace(observation.DungeonText) || string.IsNullOrWhiteSpace(observation.Subject) ||
                 observation.Actor != null && !entry.Roster.Contains(observation.Actor))) return false;
         if (observation.Action is "DungeonDeathIdentified" or "DungeonMissingWitness" && observation.Value is null or <= 0)
@@ -432,7 +434,7 @@ internal static class BoundaryFile
                     !site.Rooms.Any(r => r.Id == n.Location) && !site.Edges.Any(e => e.Id == n.Location) ||
                     n.Profile != null && !site.Wandering.Any(w => w.Id == n.Profile))) ||
             delve.Fights.IsDefault || delve.Fights.Any(f => f == null || !HasText(f.Id) || f.Rounds is < 1 or > 15 ||
-                f.WoundsRemaining < 0 || f.RangedDamage < 0 || f.EnemyAttacks < 0 || f.EnemyAttacks > f.Rounds *
+                f.Opening is { Valid: false } || f.WoundsRemaining < 0 || f.RangedDamage < 0 || f.EnemyAttacks < 0 || f.EnemyAttacks > f.Rounds *
                 (world.Furnishings.FirstOrDefault(x => x.Id == f.Id)?.Living?.MaxAttacks ?? 1) || f.OpeningFeet is < 1 or > 120 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
             delve.Embraces.IsDefault || delve.Embraces.Any(e => e == null || !HasText(e.Id) || !entry.Roster.Contains(e.Captive) ||
                 e.Helper != null && (!entry.Roster.Contains(e.Helper) || e.Helper == e.Captive) || e.HeldTurns is < 1 or > 3 ||
