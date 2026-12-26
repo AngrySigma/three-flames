@@ -459,7 +459,9 @@
     "ktt-crystal-cabinet-opened",
     "ktt-staged-bout-opened",
     "ktt-demo-water-tried",
-    "ktt-frame-dropped"
+    "ktt-frame-dropped",
+    "ktt-porter-hostile",
+    "ktt-porter-broken"
   ],
   "visit_flags": [
     "ktt-cover",
@@ -1232,7 +1234,7 @@
       "stage": "ktt-porter-release-choice",
       "cue": {
         "id": "ktt-porter-cue",
-        "text": "The gold belt holds the porter. The receiving square and standing stripe are marked.",
+        "text": "The gold belt holds the porter. The receiving square and standing stripe are marked. His hands are as wide as shovels. A blow to the belt clasp would free him facing us, away from the cargo.",
         "kind": "treasure",
         "dark_text": "We brushed past a rigid figure with a broad belt."
       },
@@ -1240,7 +1242,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-porter-unbound"
+          "ktt-porter-unbound",
+          "ktt-porter-hostile"
         ]
       },
       "contact": {
@@ -1946,6 +1949,30 @@
       },
       "contact": {
         "kind": "regular"
+      }
+    },
+    {
+      "id": "ktt-porter-revenge",
+      "location": "ktt-carriers-arcade",
+      "activation": "entry",
+      "stage": "ktt-porter-rage",
+      "repeatable": true,
+      "requires_light": false,
+      "cue": {
+        "id": "ktt-porter-revenge-cue",
+        "text": "The wounded porter turned his bale towards us.",
+        "dark_text": "A great weight dragged across the floor towards us."
+      },
+      "requires": {
+        "set": [
+          "ktt-porter-hostile"
+        ],
+        "clear": [
+          "ktt-porter-broken"
+        ]
+      },
+      "contact": {
+        "kind": "creature"
       }
     }
   ],
@@ -2788,6 +2815,54 @@
               }
             ],
             "next": "ktt-porter-delivered"
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "strike-the-clasp",
+          "weight": 3,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-porter-unbound"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-porter-broken"
+              },
+              {
+                "kind": "clear-flag",
+                "id": "ktt-porter-hostile"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-porter-belt"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-porter-remains",
+                "value": "The porter broke at the knees. His gold belt came loose among the fragments."
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-bale-carrier",
+            "noisy": true
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-porter-hostile"
+              },
+              {
+                "kind": "withdraw",
+                "id": "ktt-strike-the-clasp-lost"
+              }
+            ]
           },
           "purpose": "risk"
         }
@@ -5757,6 +5832,69 @@
           "purpose": "risk"
         }
       ]
+    },
+    {
+      "id": "ktt-porter-rage",
+      "options": [
+        {
+          "id": "finish-the-porter",
+          "weight": 5,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-porter-unbound"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-porter-broken"
+              },
+              {
+                "kind": "clear-flag",
+                "id": "ktt-porter-hostile"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-porter-belt"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-porter-remains",
+                "value": "The porter broke at the knees. His gold belt came loose among the fragments."
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-bale-carrier",
+            "noisy": true
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-finish-the-porter-lost"
+              }
+            ]
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "leave-the-arcade",
+          "weight": 4,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-porter-rage"
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        }
+      ]
     }
   ],
   "wandering": [
@@ -5901,6 +6039,19 @@
       "morale": 12,
       "persistent": false,
       "count": 4
+    },
+    {
+      "id": "ktt-bale-carrier",
+      "name": "the porter swinging his stone bale",
+      "hit_dice": 4,
+      "stamina": 0,
+      "wounds": 15,
+      "defence": 1,
+      "armour": 2,
+      "damage_die": 10,
+      "morale": 12,
+      "persistent": true,
+      "count": 1
     }
   ],
   "objectives": [
