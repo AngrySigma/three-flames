@@ -78,6 +78,7 @@ public static partial class JournalProse
         };
         var labels = new Labels(destinationInSentence, view.TownName, entry.Destination == Expedition.Quarry || site != null,
             site, Person, Departure, Find);
+        var described = new System.Collections.Generic.HashSet<(string Id, string Text)>();
         var days = ImmutableArray.CreateBuilder<JournalDay>();
         for (int ordinal = 0; ordinal < report.Log.Length;)
         {
@@ -92,7 +93,15 @@ public static partial class JournalProse
                     var observation = report.Log[ordinal];
                     bool lastBearerDeath = ordinal == report.Log.Length - 1 && observation.Action == "Died" &&
                         report.JournalDelivery is { } recovered && recovered.BearerId == observation.Actor;
-                    lines.Add(Line(observation, entry.DepartureTick, ordinal, labels, lastBearerDeath));
+                    string line = Line(observation, entry.DepartureTick, ordinal, labels, lastBearerDeath);
+                    // A primary cue has the passage ID plus "-cue". Only abbreviate
+                    // surveys whose precise cue this same account already described.
+                    if (observation.Action == "DungeonCue" && observation.Subject is string cue)
+                        described.Add((cue, line));
+                    if (observation.Action == "DungeonPassageMapped" &&
+                        described.Contains((observation.Subject + "-cue", line)))
+                        line = "We marked the passage on our map.";
+                    lines.Add(line);
                     ordinal++;
                 } while (ordinal < report.Log.Length && report.Log[ordinal].Tick == watch.Tick);
                 watches.Add(new(watch, lines.ToImmutable()));

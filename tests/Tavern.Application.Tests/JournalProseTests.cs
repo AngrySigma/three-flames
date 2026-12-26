@@ -7,6 +7,27 @@ namespace Tavern.Application.Tests;
 
 public sealed class JournalProseTests
 {
+    [Fact]
+    public void SurveyKeepsItsOutcomeAndDistinctIdenticalCuesRemainVisible()
+    {
+        const string text = "A shelf along the wall.";
+        var report = new ReturnReport(6, false, [], [],
+        [
+            new(5, "DungeonCue", "room", Subject: "edge-cue") { DungeonText = text },
+            new(5, "DungeonPassageMapped", "room", Subject: "edge") { DungeonText = text },
+            new(5, "DungeonCue", "room", Subject: "cup-a") { DungeonText = text },
+            new(5, "DungeonCue", "room", Subject: "cup-b") { DungeonText = text },
+            new(5, "DungeonPassageMapped", "room", Subject: "another") { DungeonText = text }
+        ]);
+        var view = GameSession.New().GetView() with
+        {
+            Library = [new(3, Expedition.Quarry, ExpeditionOrder.Explore, [], [report], [])]
+        };
+        var watch = JournalProse.Render(view, new(3, 0))!.Days.Single().Watches.Single();
+        Assert.Equal(new[] { text, "We marked the passage on our map.", text, text, text }, watch.Lines.ToArray());
+        Assert.Equal(text, report.Log[1].DungeonText);
+    }
+
     [Theory]
     [InlineData("lantern@2", "We angled the lantern’s light across the scrape beneath the shelf.")]
     [InlineData("torch@2", "We angled the torchlight across the scrape beneath the shelf.")]
