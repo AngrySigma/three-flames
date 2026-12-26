@@ -72,6 +72,68 @@ public sealed class TavernSceneTests : IDisposable
     }
 
     [Fact]
+    public async Task ExperiencedCastersCanBreakTheHouseholdAndLeaveExactlyOnePrizeAtEachSeat()
+    {
+        // A combat fixture, independent of how long it takes to reach level six.
+        // Move the real admission scene to the first edge, favour the assault and
+        // supply four rested veterans. Keep the published enemy stats and AI.
+        var game = GameSession.NewBundledCampaign(Save, seed: 37);
+        await Commit(game, new StartRecruitment(0, "Magic-User"));
+        foreach (var a in game.GetView().Applicants)
+            await Commit(game, new Offer(0, a.Person.Id, OfferTerms.Improved));
+        await Commit(game, new FinishRecruitment(0));
+        var ids = game.GetView().Roster.Select(m => m.Person.Id).ToArray();
+        async Task DispatchTo(int tick, string destination)
+        {
+            await Commit(game, new StartExpeditionPreparation(tick));
+            await Commit(game, new Dispatch(tick, new PartyDraft([.. ids], ["lantern"]), destination, ExpeditionOrder.Explore));
+            await Commit(game, new Pass(tick + 1));
+        }
+        await DispatchTo(1, "thuins-old-quarry");
+        await Commit(game, new Pass(3));
+        await Commit(game, new Pass(4));
+        var root = JsonNode.Parse(File.ReadAllText(Save))!;
+        var state = root["state"]!;
+        var report = state["expeditions"]![0]!["entry"]!["reports"]![0]!;
+        foreach (var award in report["settlement"]!["awards"]!.AsArray())
+        {
+            award!["level_after"] = 6;
+            award["experience_after"] = 36000;
+        }
+        foreach (var member in report["returned"]!.AsArray())
+        {
+            var health = member!["health"]!;
+            health["stamina"] = 10;
+            health["max_stamina"] = 10;
+            health["wounds"] = 6;
+            health["max_wounds"] = 6;
+            string id = member["id"]!.ToString();
+            state["applicant_profiles"]![id]!["spellbook"] = new JsonArray("Magic Missile");
+            state["prepared_spells"]![id] = "Magic Missile";
+        }
+        var site = state["dungeon"]!;
+        site["triggers"]!.AsArray().Single(t => t!["id"]!.ToString() == "ktt-supper-admission")!["location"] = "ktt-e01";
+        site["stages"]!.AsArray().Single(s => s!["id"]!.ToString() == "ktt-ask-cover")!["options"]!.AsArray()
+            .Single(o => o!["id"]!.ToString() == "attack-household")!["weight"] = 1000;
+        File.WriteAllText(Save, root.ToJsonString());
+        game = GameSession.Load(Save);
+        await DispatchTo(5, "ktt-old-quarry");
+        root = JsonNode.Parse(File.ReadAllText(Save))!;
+        root["state"]!["expeditions"]![1]!["random_state"] = 868;
+        File.WriteAllText(Save, root.ToJsonString());
+        game = GameSession.Load(Save);
+        await Commit(game, new Pass(7));
+        var delve = GameSession.Load(Save).GetDeveloperDungeonDelve(6)!;
+        var fight = Assert.Single(delve.Fights, f => f.Id == "ktt-diners");
+        Assert.True(fight.Won);
+        Assert.Equal(0, fight.WoundsRemaining);
+        foreach (var diner in new[] { "paulla", "lucan", "aelia", "gaius" })
+            Assert.Contains($"ktt-{diner}-fallen", delve.World.Flags);
+        foreach (var prize in new[] { "wager", "pins", "gifts" })
+            Assert.True(Assert.Single(delve.World.Objects, item => item.Id == $"ktt-hall-{prize}").Exposed);
+    }
+
+    [Fact]
     public async Task UnwitnessedHouseholdFightLeavesNoAccountInTown()
     {
         var game = await ReturnFromQuarries(112, 4);
