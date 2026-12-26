@@ -168,6 +168,8 @@ internal static class BoundaryFile
             save.State.KeeperEvents.Any(e => e == null || string.IsNullOrEmpty(e.Id) || e.Tick < 0 ||
                 e.Tick > save.State.Tick || string.IsNullOrEmpty(e.Title) || e.Text == null) ||
             save.State.KeeperEvents.Select(e => e.Id).Distinct().Count() != save.State.KeeperEvents.Length ||
+            save.State.Introductions == null || !save.State.Introductions.Valid(save.State.Tick) ||
+            save.State.Introductions.Current is { } visitor && (!save.State.LinkedQuarries || save.State.Applicant(visitor) != null) ||
             save.State.FirstFuneralTick is <= 0 || save.State.FirstFuneralTick > save.State.Tick ||
             save.State.FirstFuneralTick != null && (!save.State.LinkedQuarries ||
                 !save.State.Negotiations.Keys.Any(id => save.State.Status(id) == Whereabouts.ConfirmedDead)) ||
@@ -285,7 +287,9 @@ internal static class BoundaryFile
         bool dungeonAction = observation.Action is "DungeonCue" or "DungeonRoomMapped" or "DungeonPassageMapped" or
             "DungeonPickupSeen" or "DungeonPickupTaken" or "DungeonPickupPlaced" or "DungeonPickupSpent" or
             "DungeonReport" or "DungeonMissingWitness" or "DungeonDeathIdentified";
-        if (observation.Opening is { } opening && (!opening.Valid ||
+        if (observation.DefeatedHitDice is < 0 or > 20 ||
+            observation.DefeatedHitDice > 0 && observation.Action != "DungeonReport" ||
+            observation.Opening is { } opening && (!opening.Valid ||
                 observation.Action != (opening.Ambush ? "DogSurprisedParty" : "MetBayDog")) ||
             dungeonAction != (observation.DungeonText != null) ||
             dungeonAction && (string.IsNullOrWhiteSpace(observation.DungeonText) || string.IsNullOrWhiteSpace(observation.Subject) ||

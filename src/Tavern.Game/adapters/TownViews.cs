@@ -289,6 +289,15 @@ public partial class TownScreen
             return;
         }
         Heading(menu, "The Tavern");
+        if (view.Visitor is { } visitor && view.Activity == TownActivity.Town)
+        {
+            Heading(menu, visitor.Name);
+            Note(menu, visitor.Request);
+            var hire = new AnswerIntroduction(view.Time.Tick, visitor.Id, true);
+            ButtonFor(menu, $"Hire · full share · {visitor.Cost} Sechser", async () => await Submit(hire),
+                disabled: session.Validate(hire) != null);
+            ButtonFor(menu, "Decline", async () => await Submit(hire with { Accept = false }));
+        }
         if (view.CanHoldFuneral && view.Activity == TownActivity.Town)
             ButtonFor(menu, "Hold the first funeral · 1 watch", async () => await Submit(new HoldFuneral(view.Time.Tick)));
 

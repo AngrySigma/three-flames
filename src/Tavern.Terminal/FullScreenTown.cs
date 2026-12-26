@@ -240,6 +240,16 @@ internal sealed class FullScreenTown(GameSession game)
             controls.Add(new(Action.VisitRathaus, "Visit the Rathaus · 1 watch"));
         if (view.Activity == TownActivity.Town)
         {
+            if (view.Visitor is { } visitor)
+            {
+                details.Add(visitor.Name + " — " + visitor.Request);
+                foreach (bool accept in new[] { true, false })
+                {
+                    var answer = new AnswerIntroduction(view.Time.Tick, visitor.Id, accept);
+                    controls.Add(new(Action.UseService, accept ? $"Hire {visitor.Name} · full share · {visitor.Cost} Sechser" :
+                        $"Decline {visitor.Name}", game.Validate(answer), MarketCommand: answer));
+                }
+            }
             if (view.CanHoldFuneral)
             {
                 var funeral = new HoldFuneral(view.Time.Tick);

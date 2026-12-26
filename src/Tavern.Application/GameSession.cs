@@ -14,6 +14,7 @@ public abstract record TownCommand(int ExpectedTick)
     public bool Confirmed { get; init; }
 }
 public sealed record ResolveContract(int ExpectedTick, string MemberId, bool Renew) : TownCommand(ExpectedTick);
+public sealed record AnswerIntroduction(int ExpectedTick, string Id, bool Accept) : TownCommand(ExpectedTick);
 public sealed record HoldFuneral(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record RunInn(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record Pass(int ExpectedTick) : TownCommand(ExpectedTick);
@@ -92,6 +93,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public ImmutableArray<SupplyQuantity> StockQuantities => PlaytestEconomy.CountSupplies(Stock.Select(item => item.Id));
     public ImmutableArray<RecoveredLoot> LibraryBooks { get; init; } = [];
     public long ResearchLibrarySilver { get; init; }
+    public Introduction? Visitor { get; init; }
     public bool CanHoldFuneral { get; init; }
     public string? LastReadNotice { get; init; }
     public ImmutableArray<KeeperNotice> Notices { get; init; } = [];
@@ -121,7 +123,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public RathausView Rathaus { get; init; } = new(false, []);
 }
 public enum TownOutcome { Rejected, Passed, Refused, Hired, SearchStarted, SearchFinished, Dispatched, ResearchStarted,
-    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned, InnWorked, ContractRenewed, ContractEnded, FuneralHeld }
+    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned, InnWorked, ContractRenewed, ContractEnded, FuneralHeld, IntroductionDeclined }
 public sealed record ArrivalNotice(int DepartureTick, TownClock ReturnedAt, bool SideReport, ImmutableArray<string> MemberIds);
 public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernView View)
 {
@@ -376,6 +378,7 @@ public sealed class GameSession
             PreparingSearchFor = current.PreparingSearchFor,
             SearchableDepartures = current.Expeditions.Where(current.CanSearchFor).Select(e => e.Entry.DepartureTick).ToImmutableArray(),
             Rumours = rumours,
+            Visitor = Introductions.Find(current.Introductions.Current),
             CanHoldFuneral = current.CanHoldFuneral,
             Memorial = memorial,
             TownName = "Sterzing",
@@ -461,6 +464,11 @@ public sealed class GameSession
             return "Finish the town visit to close this watch.";
         return command switch
         {
+            AnswerIntroduction answer when current.Introductions.Current == null ||
+                answer.Id != current.Introductions.Current || current.Applicant(answer.Id) != null => "This visitor is unavailable.",
+            AnswerIntroduction { Accept: true } answer when current.TreasuryKreuzer() <
+                Introductions.Find(answer.Id)!.Cost * PlaytestEconomy.KreuzerPerSechser => "The treasury cannot cover lodging.",
+            AnswerIntroduction => null,
             HoldFuneral => current.CanHoldFuneral ? null : "There is no first funeral to hold.",
             Pass => null,
             RunInn => current.FirstPlayable ? null : "The inn is not open for business.",
@@ -576,6 +584,11 @@ public sealed class GameSession
                     outcome = contract.Renew ? TownOutcome.ContractRenewed : TownOutcome.ContractEnded;
                     closeWatch = false;
                     break;
+                case AnswerIntroduction answer:
+                    staged = Introductions.Answer(current, answer.Accept);
+                    outcome = answer.Accept ? TownOutcome.Hired : TownOutcome.IntroductionDeclined;
+                    closeWatch = false;
+                    break;
                 case HoldFuneral:
                     staged = current with { FirstFuneralTick = current.Tick + 1 };
                     outcome = TownOutcome.FuneralHeld;
@@ -669,10 +682,11 @@ public sealed class GameSession
                     throw;
                 }
             }
+            if (closeWatch) next = Introductions.AtBoundary(next);
             next = KeeperInbox.Record(current, next, command);
             if (savePath != null) BoundaryFile.Write(savePath, next);
             state = next;
-            if (closeWatch || command is ResolveContract) openWatch = BeginWatch(next);
+            if (closeWatch || command is ResolveContract or AnswerIntroduction) openWatch = BeginWatch(next);
             var view = Project(next);
             var result = new CommandResult(outcome, null, view)
             {

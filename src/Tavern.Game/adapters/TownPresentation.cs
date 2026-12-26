@@ -92,7 +92,7 @@ public partial class TownScreen
     }
 
     private Dialogue? FixturePersona(Adventurer person) =>
-        reviewCast && person.AuthoredPersona && person.PortraitIndex == null ? Cast.GetValueOrDefault(person.Id) : null;
+        person.AuthoredPersona && person.PortraitIndex == null ? Cast.GetValueOrDefault(person.Id) : null;
 
     private string? PortraitFor(Adventurer person, bool forExpedition = false)
     {

@@ -79,6 +79,8 @@ public sealed record Observation(int Tick, string Action, string Location, strin
     public string? DungeonText { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CombatOpening? Opening { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int DefeatedHitDice { get; init; }
 }
 public sealed record WitnessedEquipment(ImmutableArray<string> CarriedIds, bool ShieldReadied, string? ReadiedSwordId);
 public sealed record ExpeditionDecision(int Tick, string Context, string? Actor, WeightedDecision Selection)

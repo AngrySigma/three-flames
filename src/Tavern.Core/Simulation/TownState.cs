@@ -20,6 +20,7 @@ public sealed record TownState(
         ImmutableSortedDictionary.Create<string, Personality>(StringComparer.Ordinal);
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? FirstFuneralTick { get; init; }
+    public Introductions Introductions { get; init; } = new();
     [JsonIgnore]
     public bool CanHoldFuneral => LinkedQuarries && FirstFuneralTick == null &&
         Negotiations.Keys.Any(id => Status(id) == Whereabouts.ConfirmedDead);

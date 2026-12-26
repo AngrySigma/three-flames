@@ -84,6 +84,12 @@ internal static class KeeperInbox
         void Add(string id, string title, string text, bool important = false) =>
             events.Add(new($"{tick}:{id}", tick, title, text, important));
 
+        if (town.Introductions.Current != before.Introductions.Current &&
+            Introductions.Find(town.Introductions.Current) is { } visitor)
+            Add("introduced:" + visitor.Id, "A visitor at the tavern", visitor.Name + " asks to join the company.", true);
+        if (command is AnswerIntroduction answer)
+            Add("answered:" + answer.Id, answer.Accept ? "New hire" : "Offer declined",
+                Introductions.Find(answer.Id)!.Name + (answer.Accept ? " joined for a full share." : " will stay behind."));
         if (command is HoldFuneral)
         {
             string names = string.Join(", ", before.Negotiations.Keys.Where(id =>

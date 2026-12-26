@@ -146,6 +146,9 @@ internal sealed partial class DungeonDelve
         if (won)
         {
             Observe("DungeonReport", enemy.Id, "We overcame " + enemy.Name + ".");
+            if (awardVictory)
+                group = group with { Log = group.Log.SetItem(group.Log.Length - 1,
+                    group.Log[^1] with { DefeatedHitDice = enemy.HitDice }) };
             if (awardVictory) group = group with { Victories = group.Victories.Add(new(site.Id + ":" + identity + ":" +
                 trip.Entry.DepartureTick + ":" + fight, participants, [.. Enumerable.Repeat(enemy.HitDice, enemy.Count)])) };
         }
