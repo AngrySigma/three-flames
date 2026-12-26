@@ -2182,8 +2182,9 @@
                   {
                     "any_of": [
                       "crowbar",
+                      "pick",
                       "horsemans-pick",
-                      "pick"
+                      "silver-horsemans-pick"
                     ]
                   }
                 ]
@@ -2302,6 +2303,102 @@
             ]
           },
           "purpose": "safe"
+        },
+        {
+          "id": "offer-wrapped-arm",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-den-cleared"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-fox-room-cleared"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-fox-clear-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-fox",
+            "intercept": true
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "local-withdraw",
+                "id": "ktt-fox-withdraw"
+              }
+            ]
+          },
+          "purpose": "risk",
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "clothing-normal",
+                      "clothing-winter-travel",
+                      "clothing-poor",
+                      "clothing-extravagant",
+                      "bedroll",
+                      "tent-personal",
+                      "tent-regular",
+                      "tent-grand",
+                      "tent-pavilion",
+                      "buff-coat",
+                      "mail-shirt",
+                      "padded-doublet"
+                    ],
+                    "consume": false,
+                    "packed_only": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "try-holy-water",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-fox-aisle-stage-splash",
+                "value": "The vixen shook the drops from her muzzle. She still stood between us and the cubs."
+              }
+            ],
+            "next": "ktt-fox-fight-stage"
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "holy-water"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
+          },
+          "requires_light": true
         }
       ]
     },
@@ -3860,7 +3957,9 @@
                   {
                     "any_of": [
                       "crowbar",
-                      "pick"
+                      "pick",
+                      "horsemans-pick",
+                      "silver-horsemans-pick"
                     ]
                   },
                   {
@@ -3944,7 +4043,9 @@
                   {
                     "any_of": [
                       "crowbar",
-                      "pick"
+                      "pick",
+                      "horsemans-pick",
+                      "silver-horsemans-pick"
                     ]
                   }
                 ]
@@ -4018,7 +4119,22 @@
                 "value": "The catch held. The hinges groaned in the dark."
               }
             ]
-          }
+          },
+          "quick_with": [
+            {
+              "all_of": [
+                {
+                  "any_of": [
+                    "crowbar",
+                    "pick",
+                    "horsemans-pick",
+                    "silver-horsemans-pick"
+                  ],
+                  "consume": false
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -4159,11 +4275,16 @@
                 "all_of": [
                   {
                     "any_of": [
-                      "grappling-hook",
                       "bill",
                       "silver-bill",
                       "halberd",
-                      "silver-halberd"
+                      "silver-halberd",
+                      "ranseur",
+                      "silver-ranseur",
+                      "military-fork",
+                      "silver-military-fork",
+                      "gun-halberd-2h",
+                      "grappling-hook"
                     ]
                   }
                 ]
@@ -4214,7 +4335,23 @@
                 "id": "ktt-pool-wager"
               }
             ]
-          }
+          },
+          "quick_with": [
+            {
+              "all_of": [
+                {
+                  "any_of": [
+                    "spike-iron",
+                    "crowbar",
+                    "pick",
+                    "horsemans-pick",
+                    "silver-horsemans-pick"
+                  ],
+                  "consume": false
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -4554,7 +4691,15 @@
                     "any_of": [
                       "pole",
                       "fishing-gear",
+                      "bill",
+                      "silver-bill",
                       "halberd",
+                      "silver-halberd",
+                      "ranseur",
+                      "silver-ranseur",
+                      "military-fork",
+                      "silver-military-fork",
+                      "gun-halberd-2h",
                       "grappling-hook"
                     ]
                   }
@@ -4643,8 +4788,35 @@
                       "dagger",
                       "silver-dagger",
                       "hunting-knife",
+                      "silver-hunting-knife",
+                      "bollock-dagger",
+                      "silver-bollock-dagger",
+                      "poniard",
+                      "silver-poniard",
+                      "hatchet",
+                      "silver-hatchet",
+                      "sailors-axe",
+                      "silver-sailors-axe",
+                      "short-sword",
+                      "silver-short-sword",
                       "sword",
-                      "hatchet"
+                      "silver-sword",
+                      "broadsword",
+                      "silver-broadsword",
+                      "cutlass",
+                      "silver-cutlass",
+                      "sabre",
+                      "silver-sabre",
+                      "hanger",
+                      "silver-hanger",
+                      "messer",
+                      "silver-messer",
+                      "tomahawk",
+                      "silver-tomahawk",
+                      "backsword",
+                      "silver-backsword",
+                      "falchion",
+                      "silver-falchion"
                     ]
                   }
                 ]
@@ -4738,7 +4910,9 @@
                   {
                     "any_of": [
                       "crowbar",
-                      "pick"
+                      "pick",
+                      "horsemans-pick",
+                      "silver-horsemans-pick"
                     ]
                   }
                 ]
@@ -5061,12 +5235,18 @@
                   {
                     "any_of": [
                       "hatchet",
-                      "great-axe",
-                      "horsemans-axe",
-                      "sailors-axe",
                       "silver-hatchet",
+                      "great-axe",
                       "silver-great-axe",
-                      "silver-horsemans-axe"
+                      "horsemans-axe",
+                      "silver-horsemans-axe",
+                      "sailors-axe",
+                      "silver-sailors-axe",
+                      "gun-axe-2h",
+                      "tomahawk",
+                      "silver-tomahawk",
+                      "poleaxe",
+                      "silver-poleaxe"
                     ]
                   }
                 ]
@@ -5135,6 +5315,37 @@
             ],
             "character_class": "Specialist"
           }
+        },
+        {
+          "id": "try-holy-water",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-stage-splash",
+                "value": "The water ran off the iron strap. The lid stayed shut."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "holy-water"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
+          },
+          "requires_light": true
         }
       ]
     },
@@ -5210,10 +5421,17 @@
                       "silver-hunting-knife",
                       "bollock-dagger",
                       "silver-bollock-dagger",
-                      "stiletto",
-                      "silver-stiletto",
                       "poniard",
-                      "silver-poniard"
+                      "silver-poniard",
+                      "main-gauche",
+                      "short-sword",
+                      "silver-short-sword",
+                      "messer",
+                      "silver-messer",
+                      "cutlass",
+                      "silver-cutlass",
+                      "hanger",
+                      "silver-hanger"
                     ]
                   }
                 ]
@@ -5295,10 +5513,17 @@
                       "silver-hunting-knife",
                       "bollock-dagger",
                       "silver-bollock-dagger",
-                      "stiletto",
-                      "silver-stiletto",
                       "poniard",
-                      "silver-poniard"
+                      "silver-poniard",
+                      "main-gauche",
+                      "short-sword",
+                      "silver-short-sword",
+                      "messer",
+                      "silver-messer",
+                      "cutlass",
+                      "silver-cutlass",
+                      "hanger",
+                      "silver-hanger"
                     ]
                   }
                 ]
@@ -5330,7 +5555,20 @@
                 "id": "ktt-salt-cellar"
               }
             ]
-          }
+          },
+          "quick_with": [
+            {
+              "all_of": [
+                {
+                  "any_of": [
+                    "shovel",
+                    "cooking-pots"
+                  ],
+                  "consume": false
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -6125,6 +6363,58 @@
             ]
           },
           "purpose": "withdraw"
+        },
+        {
+          "id": "offer-wrapped-arm",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-hounds",
+            "noisy": false,
+            "intercept": true
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-fight-dogs-lost"
+              }
+            ]
+          },
+          "purpose": "risk",
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "clothing-normal",
+                      "clothing-winter-travel",
+                      "clothing-poor",
+                      "clothing-extravagant",
+                      "bedroll",
+                      "tent-personal",
+                      "tent-regular",
+                      "tent-grand",
+                      "tent-pavilion",
+                      "buff-coat",
+                      "mail-shirt",
+                      "padded-doublet"
+                    ],
+                    "consume": false,
+                    "packed_only": true
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },

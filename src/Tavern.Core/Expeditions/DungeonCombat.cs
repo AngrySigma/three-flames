@@ -73,7 +73,7 @@ internal sealed partial class DungeonDelve
         return target.ShieldReadied || person.Role != FormationRole.MagicUser ? 1 : 0;
     }
 
-    private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true, LivingStatue? statue = null, bool awardVictory = true)
+    private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true, LivingStatue? statue = null, bool awardVictory = true, bool intercept = false)
     {
         var participants = group.Members.Select(m => m.Id).ToImmutableArray();
         var existing = enemy.Persistent ? opponents.GetValueOrDefault(enemy.Id) : null;
@@ -113,7 +113,7 @@ internal sealed partial class DungeonDelve
                         remaining, ref dice, out _, enemy.Defence + effects.DefenceBonus, enemy.Armour, shooters, statue, enemy);
                 if (statue != null)
                     enemyAttacks += StatueExchange(statue, effects, enemy, round, ambush);
-                else enemyAttacks += EnemyBlows(enemy, committed, ambush);
+                else enemyAttacks += EnemyBlows(enemy, committed, ambush, intercept && round == 1);
                 if (enemy.Count > 1 && enemy.Standing(remaining) < enemy.Standing(before))
                     Observe("DungeonReport", enemy.Id, $"Of the original {enemy.Count}, {enemy.Standing(remaining)} remained standing.");
             }
@@ -184,13 +184,18 @@ internal sealed partial class DungeonDelve
 
     // One shared attack roll. Identical attackers contribute equally. Front-rank
     // targets stay fixed until the next round, including on simultaneous kills.
-    private int EnemyBlows(DungeonOpponent enemy, int committed, bool ambush)
+    private int EnemyBlows(DungeonOpponent enemy, int committed, bool ambush, bool intercept)
     {
         var front = group.Members.Where(m => m.Health.CanFight).Take(enemy.Count == 1 ? 1 : 2).ToArray();
         if (front.Length == 0) return 0;
         int attack = dice.Roll(20) + committed * enemy.HitDice;
         for (int i = 0; i < committed; i++, attack -= enemy.HitDice)
         {
+            if (intercept && i == 0)
+            {
+                Observe("DungeonReport", enemy.Id, "The first bite closed on the folds wrapped round {actor}’s arm.", front[0].Id);
+                continue;
+            }
             var target = group.Members.FirstOrDefault(m => m.Id == front[i % front.Length].Id && m.Health.CanFight)
                 ?? group.Members.FirstOrDefault(m => m.Health.CanFight && front.Any(f => f.Id == m.Id));
             if (target == null || attack < 10 + Defence(target)) break;

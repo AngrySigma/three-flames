@@ -1,0 +1,369 @@
+# Encounter equipment review
+
+Reviewed against the December quarry branch and the 225-item Vogelfrei catalogue. This is a referee index. The party sees only witnessed cues. The reviewer used the encounter-item-uses production batches directly, with a second sweep of the full list. No calibration answers were written into the skill.
+
+The table lists implemented decisions. A slash means alternatives on one ticket. COMBO requires distinct objects. Keep equipment unless marked spent or explicitly consumed by an effect. Spent supplies leave on attempt, including failures. Lamp oil spent on the bolt cannot fuel a lamp. A round runs without advancing light, rest or wandering. A turn advances all three, even on failure. Trained checks take the same time unless a shortcut is shown. Exposure and collection remain separate. The referee notes also list rejected attempts and possible spell uses. Those notes do not grant actions.
+
+Every contact was checked for oil, holy water and magic. A splash cannot reveal hidden contents, loosen a stone joint, stop falling rock or buy trust. Spilled oil alone is not fire. Solid lard works as bait or contact grease. Charging a second ignition source and tracking a burning room would need fire rules. Unlisted splashes do not consume supplies. Light is illumination only. Detect Magic cannot reveal a mundane secret, Dispel Magic needs a removable effect and Enlarge targets whole objects or people. Combat magic belongs in combat. No new spell is granted by this review.
+
+## Old Quarry decisions
+
+Stage and action | Time | Kit and check | Result and failure
+---|---|---|---
+`ktt-sift-bath-silt-stage/search` | 1t | search | set-flag ktt-silt-exposed, expose ktt-horses-basin-silt / account or no change
+`ktt-sift-bath-silt-stage/wash-through-sack` | 2t | COMBO cooking-pots + sack, light | set-flag ktt-silt-exposed, expose ktt-horses-basin-silt
+`ktt-reserve-cache-stage/search` | 1t | search | set-flag ktt-reserve-exposed, expose ktt-reserve-outer / account or no change
+`ktt-reserve-cache-stage/lever-slab` | 1t | crowbar / pick / horsemans-pick / silver-horsemans-pick, strength, light | set-flag ktt-reserve-exposed, expose ktt-reserve-outer / account or no change
+`ktt-fox-yields/pass` | round | hands, speech or local situation | set-flag ktt-fox-room-cleared
+`ktt-fox-aisle-stage/give-room` | 1t | hands, speech or local situation | set-flag ktt-fox-room-cleared
+`ktt-fox-aisle-stage/approach-den` | round | hands, speech or local situation | ktt-fox-fight-stage
+`ktt-fox-aisle-stage/turn-back` | round | hands, speech or local situation | avoid-passage ktt-e04
+`ktt-fox-aisle-stage/toss-bait` | round | rations / rations-iron-day / lard (spent), light | set-flag ktt-fox-feeding
+`ktt-fox-aisle-stage/offer-wrapped-arm` | round | clothing-normal / clothing-winter-travel / clothing-poor / clothing-extravagant / bedroll / tent-personal / tent-regular / tent-grand / tent-pavilion / buff-coat / mail-shirt / padded-doublet (packed), combat ktt-fox, light | set-flag ktt-den-cleared, set-flag ktt-fox-room-cleared / local-withdraw ktt-fox-withdraw
+`ktt-fox-aisle-stage/try-holy-water` | round | holy-water (spent), light | ktt-fox-fight-stage
+`ktt-den-choice/give-room` | 1t | hands, speech or local situation | set-flag ktt-fox-room-cleared
+`ktt-den-choice/approach-den` | round | hands, speech or local situation | ktt-fox-fight-stage
+`ktt-den-choice/inspect-den-from-cover` | 1t | mirror-glass / mirror-steel / mirror-silver, light | set-flag ktt-den-inspected
+`ktt-fox-fight-stage/fight` | round | combat ktt-fox | set-flag ktt-den-cleared, set-flag ktt-fox-room-cleared / local-withdraw ktt-fox-withdraw
+`ktt-elbow-sweep/duck` | round | device | account or no change / damage ktt-demo-sweep, withdraw ktt-demo-knocked-clear
+`ktt-demo-open-choice/leave-bound` | round | hands, speech or local situation | account or no change
+`ktt-demo-open-choice/open-from-post` | 1t | hands, speech or local situation | set-flag ktt-demo-open, expose ktt-demo-silver-cuff, take ktt-demo-silver-cuff
+`ktt-demo-open-choice/open-in-sweep` | 1t | device | set-flag ktt-demo-open, expose ktt-demo-silver-cuff, take ktt-demo-silver-cuff / set-flag ktt-demo-open, expose ktt-demo-silver-cuff, take ktt-demo-silver-cuff, damage ktt-demo-sweep, withdraw ktt-demo-knocked-clear
+`ktt-demo-open-choice/open-fitted-blank` | 1t | hands, speech or local situation | set-flag ktt-demo-open, clear-flag ktt-demo-blank-in-place, expose ktt-demo-blank, take ktt-demo-blank
+`ktt-demo-refit-choice/leave-open` | round | hands, speech or local situation | account or no change
+`ktt-demo-refit-choice/refasten-original` | 1t | ktt-demo-silver-cuff | restore ktt-demo-silver-cuff, clear-flag ktt-demo-open
+`ktt-demo-refit-choice/fit-blank-from-hook` | 1t | ktt-demo-blank, Specialist, skill | bind ktt-demo-blank, clear-flag ktt-demo-open, set-flag ktt-demo-blank-in-place / place-loose ktt-demo-blank
+`ktt-demo-refit-choice/fit-carried-blank` | 1t | ktt-demo-blank, Specialist, skill | bind ktt-demo-blank, clear-flag ktt-demo-open, set-flag ktt-demo-blank-in-place / place-loose ktt-demo-blank
+`ktt-demo-refit-choice/test-holy-water` | 1t | holy-water (spent), light | set-flag ktt-demo-water-tried
+`ktt-porter-release-choice/leave-bound` | round | hands, speech or local situation | account or no change
+`ktt-porter-release-choice/release` | 1t | hands, speech or local situation | set-flag ktt-porter-unbound, expose ktt-porter-belt, take ktt-porter-belt
+`ktt-porter-release-choice/strike-the-clasp` | round | combat ktt-bale-carrier | set-flag ktt-porter-unbound, set-flag ktt-porter-broken, clear-flag ktt-porter-hostile, expose ktt-porter-belt / set-flag ktt-porter-hostile, withdraw ktt-strike-the-clasp-lost
+`ktt-porter-delivered/haul` | 1t | ktt-porter-sack | deliver-load ktt-porter-sack
+`ktt-blind-embrace/within-reach` | round | hands, speech or local situation | embrace ktt-embrace
+`ktt-embrace-stage/cross` | round | hands, speech or local situation | embrace ktt-embrace
+`ktt-embrace-stage/bypass` | round | hands, speech or local situation | avoid-passage ktt-e06
+`ktt-embrace-stage/offer-decoy` | 1t | sack / stuffed-coat | stage-decoy soft-decoy, embrace ktt-embrace
+`ktt-ossuary-survey/survey` | 1t | hands, speech or local situation | set-flag ktt-ossuary-surveyed
+`ktt-take-tray/take-tray` | 1t | hands, speech or local situation | expose ktt-scullery-service-tray, take ktt-scullery-service-tray, set-flag ktt-tray-taken
+`ktt-take-tray/leave-tray` | round | hands, speech or local situation | account or no change
+`ktt-take-cup-a/take-cup` | 1t | hands, speech or local situation | expose ktt-scullery-cup-a, take ktt-scullery-cup-a, set-flag ktt-cup-a-taken
+`ktt-take-cup-a/leave-cup` | round | hands, speech or local situation | account or no change
+`ktt-take-cup-b/take-cup` | 1t | hands, speech or local situation | expose ktt-scullery-cup-b, take ktt-scullery-cup-b, set-flag ktt-cup-b-taken
+`ktt-take-cup-b/leave-cup` | round | hands, speech or local situation | account or no change
+`ktt-hatch-watch/watch-station` | round | hands, speech or local situation | leave-observer ktt-carving-hatch
+`ktt-ask-cover/show-cover` | 1t | ktt-scullery-service-tray | set-flag ktt-cover
+`ktt-ask-cover/give-reply` | 1t | ktt-service-reply-cue | set-flag ktt-cover
+`ktt-ask-cover/improvise` | 1t | leadership | set-flag ktt-cover / avoid-passage ktt-e21
+`ktt-ask-cover/back-away` | round | hands, speech or local situation | avoid-passage ktt-e21
+`ktt-ask-cover/offer-musician-service` | 1t | instrument, leadership, light | set-flag ktt-cover / avoid-passage ktt-e21
+`ktt-ask-cover/attack-household` | round | combat ktt-diners | set-flag ktt-cover / withdraw ktt-attack-household-lost
+`ktt-ask-cover/pass-empty-places` | round | hands, speech or local situation | set-flag ktt-cover
+`ktt-give-order/answer-order` | round | magic | account or no change / capture-and-stay cup
+`ktt-replace-cup/repair-wax` | 1t | wax | consume-supply wax, set-flag ktt-cup-sound
+`ktt-replace-cup/replace-a` | 1t | ktt-scullery-cup-a | bind ktt-scullery-cup-a, set-flag ktt-cup-sound
+`ktt-replace-cup/replace-b` | 1t | ktt-scullery-cup-b | bind ktt-scullery-cup-b, set-flag ktt-cup-sound
+`ktt-replace-cup/sound-vessel-in-place` | round | hands, speech or local situation | ktt-divert-order
+`ktt-replace-cup/seal-with-candle-wax` | 1t | candle (spent), light | set-flag ktt-cup-sound
+`ktt-divert-order/divert` | 1t | leadership | set-flag ktt-diversion / ktt-fill-cup
+`ktt-divert-order/play-diversion` | 1t | instrument, leadership, light | set-flag ktt-diversion / ktt-fill-cup
+`ktt-fill-cup/fill-and-exit` | 1t | hands, speech or local situation | release-captive cup
+`ktt-fill-cup/fill` | 1t | hands, speech or local situation | release-and-stay cup
+`ktt-fresh-order/answer-fresh-order` | round | magic | withdraw ktt-fresh-order-return / capture cup
+`ktt-hear-marcella/listen` | round | hands, speech or local situation | account or no change
+`ktt-wandering-skeleton/fight` | round | combat ktt-skeleton | account or no change / withdraw ktt-wandering-skeleton-withdraw
+`ktt-stair-riser-stage/search` | 1t | search | set-flag ktt-stair-riser-opened, expose ktt-chalk-stakes, expose ktt-chalk-pennies / account or no change
+`ktt-stair-riser-stage/lever-and-prop-tread` | 1t | COMBO crowbar / pick / horsemans-pick / silver-horsemans-pick + spike-wooden / spike-iron / belaying-pin, light | set-flag ktt-stair-riser-opened, expose ktt-chalk-stakes, expose ktt-chalk-pennies
+`ktt-dog-collar-stage/lift-panel` | 1t | hands, speech or local situation | set-flag ktt-dog-collar-opened, expose ktt-dog-bells, expose ktt-dog-tags
+`ktt-dog-collar-stage/prise-panel-edge` | round | crowbar / pick / horsemans-pick / silver-horsemans-pick, light | set-flag ktt-dog-collar-opened, expose ktt-dog-bells, expose ktt-dog-tags
+`ktt-numbered-cupboard-stage/match-token` | 1t | hands, speech or local situation | set-flag ktt-numbered-cupboard-opened, expose ktt-cloakroom-fittings, expose ktt-ivory-combs
+`ktt-numbered-cupboard-stage/force-catch` | 1t | one round with crowbar / pick / horsemans-pick / silver-horsemans-pick, strength | set-flag ktt-numbered-cupboard-opened, expose ktt-cloakroom-fittings, expose ktt-ivory-combs / account or no change
+`ktt-dry-niche-stage/search` | 1t | search | set-flag ktt-dry-niche-opened, expose ktt-travellers-buckles, expose ktt-chest-money / account or no change
+`ktt-dry-niche-stage/work-foot-catch` | round | specialists-tools, Specialist, tinkering, light | set-flag ktt-dry-niche-opened, expose ktt-travellers-buckles, expose ktt-chest-money / account or no change
+`ktt-basin-hook-stage/hook-net` | 1t | bill / silver-bill / halberd / silver-halberd / ranseur / silver-ranseur / military-fork / silver-military-fork / gun-halberd-2h / grappling-hook OR COMBO pole + fishing-gear, light | set-flag ktt-basin-hook-opened, expose ktt-horses-basin-near
+`ktt-pool-lime-stage/scrape-lime` | 1t | one round with spike-iron / crowbar / pick / horsemans-pick / silver-horsemans-pick | set-flag ktt-pool-lime-opened, expose ktt-pool-grey-team, expose ktt-pool-wager
+`ktt-bench-flue-stage/search` | 1t | search | set-flag ktt-bench-flue-opened, expose ktt-scent-box / account or no change
+`ktt-bench-flue-stage/read-service-masonry` | 1t | Specialist, architecture, light | set-flag ktt-bench-flue-opened, expose ktt-scent-box / account or no change
+`ktt-laundry-fall/fall` | round | hands, speech or local situation | damage ktt-laundry-fall-impact
+`ktt-drying-frame-stage/wind-frame` | 1t | hands, speech or local situation | noise-check ktt-drying-frame-wheel-noise, set-flag ktt-drying-frame-opened, expose ktt-laundry-edging, expose ktt-laundry-brooches
+`ktt-drying-frame-stage/quick-wind-frame` | round | Specialist, tinkering, light | noise-check ktt-drying-frame-wheel-noise, set-flag ktt-drying-frame-opened, expose ktt-laundry-edging, expose ktt-laundry-brooches / noise-check ktt-drying-frame-wheel-noise
+`ktt-drying-frame-stage/climb-to-rack` | 2t | climb, light | set-flag ktt-drying-frame-opened, expose ktt-laundry-edging, expose ktt-laundry-brooches / account or no change
+`ktt-drying-frame-stage/lower-on-rope` | 1t | rope, light | set-flag ktt-drying-frame-opened, expose ktt-laundry-edging, expose ktt-laundry-brooches
+`ktt-drying-frame-stage/catch-rack` | 1t | pole / fishing-gear / bill / silver-bill / halberd / silver-halberd / ranseur / silver-ranseur / military-fork / silver-military-fork / gun-halberd-2h / grappling-hook, light | set-flag ktt-drying-frame-opened, expose ktt-laundry-edging, expose ktt-laundry-brooches
+`ktt-drying-frame-stage/rig-hoist` | 1t | block-and-tackle OR COMBO grappling-hook + grappling-hook, light | set-flag ktt-drying-frame-opened, expose ktt-laundry-edging, expose ktt-laundry-brooches
+`ktt-drying-frame-stage/cut-tensioned-cord` | round | dagger / silver-dagger / hunting-knife / silver-hunting-knife / bollock-dagger / silver-bollock-dagger / poniard / silver-poniard / hatchet / silver-hatchet / sailors-axe / silver-sailors-axe / short-sword / silver-short-sword / sword / silver-sword / broadsword / silver-broadsword / cutlass / silver-cutlass / sabre / silver-sabre / hanger / silver-hanger / messer / silver-messer / tomahawk / silver-tomahawk / backsword / silver-backsword / falchion / silver-falchion, light | set-flag ktt-frame-dropped, noise-check ktt-frame-drop-noise
+`ktt-split-cask-stage/loosen-hoop` | 1t | hands, speech or local situation | set-flag ktt-split-cask-opened, expose ktt-freight-cups, expose ktt-freight-lamps
+`ktt-split-cask-stage/lever-loose-hoop` | round | crowbar / pick / horsemans-pick / silver-horsemans-pick, light | set-flag ktt-split-cask-opened, expose ktt-freight-cups, expose ktt-freight-lamps
+`ktt-ledger-drawer-stage/search` | 1t | search | set-flag ktt-ledger-drawer-opened, expose ktt-cutters-pay, expose ktt-carters-pay / account or no change
+`ktt-ledger-drawer-stage/work-handle-stop` | round | specialists-tools, Specialist, tinkering, light | set-flag ktt-ledger-drawer-opened, expose ktt-cutters-pay, expose ktt-carters-pay / account or no change
+`ktt-strongbox-stage/pry-hinges` | 1t | strength | set-flag ktt-strongbox-opened, expose ktt-counting-rings, expose ktt-counting-fees / account or no change
+`ktt-strongbox-stage/drive-hinge-pins` | 1t | spike-iron, strength, light | noise-check ktt-strongbox-hammering, set-flag ktt-strongbox-opened, expose ktt-counting-rings, expose ktt-counting-fees / noise-check ktt-strongbox-hammering
+`ktt-strongbox-stage/pick-front-lock` | 1t | specialists-tools, Specialist, tinkering, light | set-flag ktt-strongbox-opened, expose ktt-counting-rings, expose ktt-counting-fees / account or no change
+`ktt-strongbox-stage/split-oak-side` | 3t | hatchet / silver-hatchet / great-axe / silver-great-axe / horsemans-axe / silver-horsemans-axe / sailors-axe / silver-sailors-axe / gun-axe-2h / tomahawk / silver-tomahawk / poleaxe / silver-poleaxe, light | noise-check ktt-strongbox-splitting, set-flag ktt-strongbox-opened, expose ktt-counting-rings, expose ktt-counting-fees
+`ktt-strongbox-stage/pick-loosened-lock` | 1t | specialists-tools, Specialist, tinkering, light | set-flag ktt-strongbox-opened, expose ktt-counting-rings, expose ktt-counting-fees / account or no change
+`ktt-strongbox-stage/try-holy-water` | round | holy-water (spent), light | account or no change
+`ktt-fitters-tools-stage/unfasten-roll` | 1t | hands, speech or local situation | set-flag ktt-fitters-tools-opened, expose ktt-workshop-tools, expose ktt-workshop-inlays
+`ktt-fitters-tools-stage/cut-roll-straps` | round | dagger / silver-dagger / hunting-knife / silver-hunting-knife / bollock-dagger / silver-bollock-dagger / poniard / silver-poniard / main-gauche / short-sword / silver-short-sword / messer / silver-messer / cutlass / silver-cutlass / hanger / silver-hanger, light | set-flag ktt-fitters-tools-opened, expose ktt-workshop-tools, expose ktt-workshop-inlays
+`ktt-spare-harness-stage/unpick-harness` | 1t | hands, speech or local situation | set-flag ktt-spare-harness-opened, expose ktt-harness-links, expose ktt-harness-discs
+`ktt-spare-harness-stage/cut-harness-stitches` | round | dagger / silver-dagger / hunting-knife / silver-hunting-knife / bollock-dagger / silver-bollock-dagger / poniard / silver-poniard / main-gauche / short-sword / silver-short-sword / messer / silver-messer / cutlass / silver-cutlass / hanger / silver-hanger, light | set-flag ktt-spare-harness-opened, expose ktt-harness-links, expose ktt-harness-discs
+`ktt-salt-bin-stage/empty-bin` | 1t | one round with shovel / cooking-pots | set-flag ktt-salt-bin-opened, expose ktt-salt-cellar
+`ktt-guest-chair-stage/clear-gifts` | 1t | skill | set-flag ktt-guest-chair-opened, expose ktt-hall-gifts / account or no change
+`ktt-guest-chair-stage/serve-bread-and-unloop` | 2t | rations / rations-iron-day (spent), light | set-flag ktt-guest-chair-opened, expose ktt-hall-gifts
+`ktt-sing-verse-stage/sing` | 1t | leadership | set-flag ktt-sing-verse-opened, expose ktt-hall-pins / account or no change
+`ktt-sing-verse-stage/accompany-verse` | 1t | instrument, leadership, light | set-flag ktt-sing-verse-opened, expose ktt-hall-pins / account or no change
+`ktt-crystal-cabinet-stage/search` | 1t | search | set-flag ktt-crystal-cabinet-opened, expose ktt-hall-crystal / account or no change
+`ktt-crystal-cabinet-stage/pick-fish-lock` | 1t | specialists-tools, Specialist, tinkering, light | set-flag ktt-crystal-cabinet-opened, expose ktt-hall-crystal / account or no change
+`ktt-staged-bout-stage/stage-fall` | 1t | leadership | set-flag ktt-staged-bout-opened, expose ktt-hall-wager / account or no change
+`ktt-staged-bout-stage/rehearse-and-signal-fall` | 2t | whistle / instrument, leadership, light | set-flag ktt-staged-bout-opened, expose ktt-hall-wager / account or no change
+`ktt-ease-lock-stage/ease-lock` | round | COMBO soap / lard / lamp-oil (spent) + specialists-tools, Specialist, light | set-flag ktt-lock-lubricated
+`ktt-retrieve-laundry/climb-to-rack` | 2t | climb, light | set-flag ktt-drying-frame-opened, expose ktt-laundry-edging, expose ktt-laundry-brooches / account or no change
+`ktt-retrieve-laundry/lower-on-rope` | 1t | rope, light | set-flag ktt-drying-frame-opened, expose ktt-laundry-edging, expose ktt-laundry-brooches
+`ktt-make-way/stand-in-recess` | round | device | account or no change / ktt-bearer-fight
+`ktt-make-way/retire-before-bier` | round | hands, speech or local situation | withdraw ktt-make-way
+`ktt-make-way/break-the-file` | round | combat ktt-bearers | account or no change / withdraw ktt-break-the-file-lost
+`ktt-bearer-fight/drive-them-back` | round | combat ktt-bearers | account or no change / withdraw ktt-drive-them-back-lost
+`ktt-porter-rage/finish-the-porter` | round | combat ktt-bale-carrier | set-flag ktt-porter-unbound, set-flag ktt-porter-broken, clear-flag ktt-porter-hostile, expose ktt-porter-belt / withdraw ktt-finish-the-porter-lost
+`ktt-porter-rage/leave-the-arcade` | round | hands, speech or local situation | withdraw ktt-porter-rage
+`ktt-unbind-station/lead-out` | round | hands, speech or local situation | release-captive cup
+`ktt-loose-dogs/throw-meat` | round | rations / rations-iron-day / lard (spent) | account or no change
+`ktt-loose-dogs/back-away` | round | leadership | account or no change / ktt-hounds-fight
+`ktt-loose-dogs/drive-off` | round | combat ktt-hounds | account or no change / withdraw ktt-drive-off-lost
+`ktt-loose-dogs/withdraw` | round | hands, speech or local situation | withdraw ktt-hounds
+`ktt-loose-dogs/offer-wrapped-arm` | round | clothing-normal / clothing-winter-travel / clothing-poor / clothing-extravagant / bedroll / tent-personal / tent-regular / tent-grand / tent-pavilion / buff-coat / mail-shirt / padded-doublet (packed), combat ktt-hounds, light | account or no change / withdraw ktt-fight-dogs-lost
+`ktt-hounds-pass/give-room` | round | hands, speech or local situation | account or no change
+`ktt-hounds-fight/fight-dogs` | round | combat ktt-hounds | account or no change / withdraw ktt-fight-dogs-lost
+`ktt-runaway/pass-by` | round | hands, speech or local situation | account or no change
+`ktt-runaway/give-provisions` | round | rations / rations-iron-day (spent) | account or no change
+`ktt-runaway/show-the-road` | 1t | leadership | account or no change / account or no change
+`ktt-cup-bearers/pour-wine` | round | bottle-of-wine-liquor-poor / bottle-of-wine-liquor-decent / bottle-of-wine-liquor-rich (spent) | account or no change
+`ktt-cup-bearers/sprinkle-holy-water` | round | holy-water (spent) | account or no change
+`ktt-cup-bearers/promise-a-refill` | round | leadership | account or no change / ktt-cup-fight
+`ktt-cup-bearers/attack-servants` | round | combat ktt-thirsty | account or no change / withdraw ktt-attack-servants-lost
+`ktt-cup-bearers/withdraw` | round | hands, speech or local situation | withdraw ktt-cups
+`ktt-cup-fight/fight-servants` | round | combat ktt-thirsty | account or no change / withdraw ktt-fight-servants-lost
+`ktt-polite-cups/let-them-pass` | round | hands, speech or local situation | account or no change
+`ktt-rockfall/take-cover` | round | device | account or no change / damage ktt-slabs-hit
+`ktt-rockfall/raise-shields` | round | shield / target-of-proof | account or no change
+`ktt-rockfall/read-the-fault` | round | architecture, light | account or no change / damage ktt-slabs-graze
+
+## Referee rulings
+
+- **sift-bath-silt-stage** — Search only after the bearing. COMBO sieve with pot and sack retains the deposit. Oil would foul the water.
+- **reserve-cache-stage** — Search the scrape or lever the slab from its seated lip. Striking the dog painting misses the seam.
+- **fox-yields, fox-aisle-stage, den-choice, fox-fight-stage** — Give space, pass, withdraw or approach. A mirror scouts the den. Spend food to divert, or offer packed fabric to draw a first bite in a fight. A splash provokes her. Oil alone is no flame. Lighting the shelves would also risk the litter. Sleep could bypass her, invisibility cannot hide a scent.
+- **elbow-sweep, demo-open-choice, demo-refit-choice** — Work from the post or risk the moving elbow. A loose probe cannot refasten a joint. Refit the original cuff or substitute the local blank. Holy water tests the moving figure. No opportunity to unpack after a blind collision.
+- **porter-release-choice, porter-delivered, porter-rage** — Release or attack. A belt on the moving porter is no loose parcel. The porter supplies the haul, a second hoist cannot collect a second load. Weapons resolve in the fight.
+- **blind-embrace, embrace-stage** — A stuffed coat or sack is a substitute target before the crossing. After contact only wrestling or a companion’s weapon can immediately free the victim. The blow also hurts them.
+- **ossuary-survey, hatch-watch, hear-marcella** — Observe from the opening. A spyglass needs a sightline and cannot hear a reply. Neither a splash nor oil translates speech.
+- **take-tray, take-cup-a, take-cup-b** — Take the actual prop or leave it. Substituting a cooking pot cannot establish service. Capacity still applies.
+- **ask-cover, give-order, fresh-order** — Tray, learned reply, musicianship or bluff can gain entry. Armed resistance is a separate choice. No tool defeats a command once heard.
+- **replace-cup, fill-cup, divert-order** — Replace the faulty vessel or plug it with wax. Music diverts attention. Oil does not seal a leak. Water from elsewhere cannot stand in for the order.
+- **wandering-skeleton, bearer-fight, hounds-fight, cup-fight** — Contact is committed. Use readied weapons and armour. Scare noise risks more contact. Holy water before the fight belongs to the offering decision, not a free second attack.
+- **stair-riser-stage** — Search or COMBO lift and prop. A lever alone will not hold the stone while both hands reach in.
+- **dog-collar-stage** — Lift by hand or prise the loose panel in a round. A pommel cannot catch its edge.
+- **numbered-cupboard-stage** — Match the local token or force the catch. A lever speeds the attempt without guaranteeing success.
+- **dry-niche-stage, ledger-drawer-stage** — Search normally. Fine tools allow the trained hand to work a stop quickly. A weapon point is too wide.
+- **basin-hook-stage** — Hooked heads reach the cord. COMBO pole and line can fish for it. No foot purchase for a safe wade.
+- **pool-lime-stage** — Scrape the coating. A hard pointed tip saves the turn. Water wets lime without revealing what lies under it.
+- **bench-flue-stage** — Search or read the masonry with Architecture. The issue is locating the flue, not moving the bench.
+- **laundry-fall, drying-frame-stage, retrieve-laundry** — Fifteen feet to rubble. Wind the rack, use Tinkering, hoist it, snag the raised rail or descend. COMBO two hooks substitute for tackle. A blade drops the load. Afterward only descent works. A ten-foot ladder is short. Feather Fall prevents impact only. Spider Climb or Fly could enable recovery.
+- **split-cask-stage** — Ease the split hoop by hand or use purchase for a quick lift. Routine tapping needs no special hammer.
+- **strongbox-stage, ease-lock-stage** — Try force, drive pins, split the side noisily, or pick the bolt. COMBO lubricant and specialist tools prepares the separate pick. One dose, no stacking. An unwarded strap wastes holy water. A shot might jam the bolt. Knock would open a lock without identifying the bags.
+- **fitters-tools-stage, spare-harness-stage** — Unpick or cut close to the goods. Short edges control the cut. A long chopping head threatens the contents.
+- **salt-bin-stage** — Empty by hand or scoop quickly. Water dissolves the salt but makes a slurry around the find.
+- **guest-chair-stage, sing-verse-stage, crystal-cabinet-stage, staged-bout-stage** — Serve food, perform with music, work the lock or signal a staged fall. A weapon cannot substitute for playing along. A fallen diner cannot make another demand.
+- **make-way** — The bier fills the passage. Step aside, fall back or break ranks. Caltrops cannot stop a file in time at first contact.
+- **unbind-station** — The station is already released. Guide the captive out. No second lock to pick.
+- **loose-dogs, hounds-pass** — Throw provisions, yield, withdraw or direct a bite. Once the pack allows passage there is no second cost. Oil without ignition does not reliably stop a leaping animal.
+- **runaway** — Food wins trust. Otherwise point out the route or pass. No ransom or captive to cut loose.
+- **cup-bearers, polite-cups** — Offer actual wine, spend a holy vial, promise a refill, withdraw or fight. Courteous passage needs nothing more.
+- **rockfall** — Cover up, raise a broad shield or read the fault with Architecture. A buckler covers too little. No time to brace a roof.
+
+## Source coverage
+
+Scene | Entry or action | Ruling
+---|---|---
+`ktt-reserve-cache` | ktt-reserve-cache-stage | See stage and its follow-ups.
+`ktt-sift-bath-silt` | ktt-sift-bath-silt-stage | See stage and its follow-ups.
+`ktt-demo-cuff` | ktt-demo-open-choice | See stage and its follow-ups.
+`ktt-demo-refit` | ktt-demo-refit-choice | See stage and its follow-ups.
+`ktt-porter` | ktt-porter-release-choice | See stage and its follow-ups.
+`ktt-embrace-reach` | ktt-embrace-stage | See stage and its follow-ups.
+`ktt-ossuary-sweep` | ktt-ossuary-survey | See stage and its follow-ups.
+`ktt-service-tray-shelf` | ktt-take-tray | See stage and its follow-ups.
+`ktt-cup-a-shelf` | ktt-take-cup-a | See stage and its follow-ups.
+`ktt-cup-b-shelf` | ktt-take-cup-b | See stage and its follow-ups.
+`ktt-carving-observer` | ktt-hatch-watch | See stage and its follow-ups.
+`ktt-supper-admission` | ktt-ask-cover | See stage and its follow-ups.
+`ktt-supper-order` | ktt-give-order | See stage and its follow-ups.
+`ktt-supper-cup` | ktt-replace-cup | See stage and its follow-ups.
+`ktt-felix-order` | ktt-hear-marcella | See stage and its follow-ups.
+`ktt-stair-riser` | ktt-stair-riser-stage | See stage and its follow-ups.
+`ktt-dog-collar` | ktt-dog-collar-stage | See stage and its follow-ups.
+`ktt-numbered-cupboard` | ktt-numbered-cupboard-stage | See stage and its follow-ups.
+`ktt-dry-niche` | ktt-dry-niche-stage | See stage and its follow-ups.
+`ktt-basin-hook` | ktt-basin-hook-stage | See stage and its follow-ups.
+`ktt-pool-lime` | ktt-pool-lime-stage | See stage and its follow-ups.
+`ktt-bench-flue` | ktt-bench-flue-stage | See stage and its follow-ups.
+`ktt-drying-frame` | ktt-drying-frame-stage | See stage and its follow-ups.
+`ktt-split-cask` | ktt-split-cask-stage | See stage and its follow-ups.
+`ktt-ledger-drawer` | ktt-ledger-drawer-stage | See stage and its follow-ups.
+`ktt-fitters-tools` | ktt-fitters-tools-stage | See stage and its follow-ups.
+`ktt-spare-harness` | ktt-spare-harness-stage | See stage and its follow-ups.
+`ktt-salt-bin` | ktt-salt-bin-stage | See stage and its follow-ups.
+`ktt-guest-chair` | ktt-guest-chair-stage | See stage and its follow-ups.
+`ktt-sing-verse` | ktt-sing-verse-stage | See stage and its follow-ups.
+`ktt-crystal-cabinet` | ktt-crystal-cabinet-stage | See stage and its follow-ups.
+`ktt-staged-bout` | ktt-staged-bout-stage | See stage and its follow-ups.
+`ktt-fox-fight-stage` | — | Give space, pass, withdraw or approach. A mirror scouts the den. Spend food to divert, or offer packed fabric to draw a first bite in a fight. A splash provokes her. Oil alone is no flame. Lighting the shelves would also risk the litter. Sleep could bypass her, invisibility cannot hide a scent.
+`ktt-porter-delivered` | — | Release or attack. A belt on the moving porter is no loose parcel. The porter supplies the haul, a second hoist cannot collect a second load. Weapons resolve in the fight.
+`ktt-embrace-escape` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-divert-order` | — | Replace the faulty vessel or plug it with wax. Music diverts attention. Oil does not seal a leak. Water from elsewhere cannot stand in for the order.
+`ktt-fill-cup` | — | Replace the faulty vessel or plug it with wax. Music diverts attention. Oil does not seal a leak. Water from elsewhere cannot stand in for the order.
+`ktt-fresh-order` | — | Tray, learned reply, musicianship or bluff can gain entry. Armed resistance is a separate choice. No tool defeats a command once heard.
+`ktt-shallow-small-sign` | — | A sign only. No present subject to manipulate.
+`ktt-shallow-fox-sign` | — | A sign only. No present subject to manipulate.
+`ktt-shallow-fox-crossing` | — | A sign only. No present subject to manipulate.
+`ktt-deep-stone-sign` | — | A sign only. No present subject to manipulate.
+`ktt-deep-distant-sign` | — | A sign only. No present subject to manipulate.
+`ktt-deep-skeleton` | ktt-wandering-skeleton | See stage and its follow-ups.
+`ktt-picture` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-statue` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-occupied` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-pocket` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-special-bell-tester` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-special-last-heat` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-special-spare-number` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-special-missing-stitch` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-special-rejected` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-special-rehearsal-strip` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-table-cloakroom` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-table-baths` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-table-laundry` | examine, search, open, close, take, steal-and-fight, leave | Inspect the generated subject. Search needs a pocket. The captive loop works by hand. Reach tools cannot avert theft retaliation. Only the matching object allows each action.
+`ktt-remains-relief` | — | Identify the relief in light or defeat the skeleton before recovering its one journal. No pry or duplicate.
+`ktt-remains-skeleton` | — | Identify the relief in light or defeat the skeleton before recovering its one journal. No pry or duplicate.
+`ktt-journal` | — | Identify the relief in light or defeat the skeleton before recovering its one journal. No pry or duplicate.
+`ktt-e01` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e02` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e03` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e04` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e05` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e06` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e07` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e08` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e09` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e10` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e11` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e12` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e13` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e14` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e15` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e16` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e17` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e18` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e19` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e20` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-e21` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-freight-gate` | — | Use the installed mechanism. Extra rigging cannot bypass the route or duplicate a load.
+`ktt-freight-hoist` | — | Use the installed mechanism. Extra rigging cannot bypass the route or duplicate a load.
+`ktt-warm-water-demonstration` | — | Use the installed mechanism. Extra rigging cannot bypass the route or duplicate a load.
+`ktt-mouth` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-dare-stair` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-red-dog` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-cloakroom` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-baths` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-laundry` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-meal-ward` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-service-landing` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-freight-platform` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-counting-room` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-demo-ward` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-carriers-arcade` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-ossuary-view` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-scullery` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-carving-hatch` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-service-sill` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-supper-hall` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-horses-stair` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-horses-gutter` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-demo-blank` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-porter-sack` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-guest-purse` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-bronze-mirrors` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-horses-score` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-bath-bracelets` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-laundry-pins` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-laundry-clasps` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-freight-scales` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-freight-toll` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-counting-pouch` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-counting-stamps` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-workshop-chain` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-porter-badge` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-meal-plates` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-bell-pulls` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-sauce-boats` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-carving-knives` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`ktt-hall-strainer` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
+`thuins-dog-warning` | — | Hear the growl. No tool identifies its attitude.
+`thuins-bay-dog` | — | OfferFood with rations, iron rations or lard spends one portion even on refusal. StandGround preserves it. A surprise precludes bait. Hold and Retreat use the ordinary weapons and withdrawal rules.
+`thuins-haulers-pay` | — | Take or Leave the visible pouch. No lock or carrying bonus.
+`thuins-tally-stash` | — | SearchAgain or go Home. The scrape is a sign, not a jammed lock.
+`thuins-split-block-marker` | — | Read the marker. Taking notes is routine and needs no extra paper.
+`thuins-quiet` | — | Listen or observe. No obstacle to remove.
+`thuins-quarry-mouse` | — | Listen or observe. No obstacle to remove.
+`thuins-roost-bats` | LetPass, WatchFlight | Observe the flight or speak to the picker. No payment or trapping objective.
+`thuins-falling-grit` | — | Listen or observe. No obstacle to remove.
+`thuins-spoil-picker` | Pass, ExchangeWords | Observe the flight or speak to the picker. No payment or trapping objective.
+`thuins-bay-marten` | — | Listen or observe. No obstacle to remove.
+`thuins-mouth-fork` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`thuins-fork-recess` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`thuins-fork-bay` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`thuins-mouth` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`thuins-cart-fork` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`thuins-tally-recess` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`thuins-loading-bay` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
+`ktt-strongbox` | ktt-strongbox-stage | See stage and its follow-ups.
+`ktt-fox-room` | ktt-fox-aisle-stage | See stage and its follow-ups.
+`ktt-den-fox` | ktt-den-choice | See stage and its follow-ups.
+`ktt-elbow` | ktt-elbow-sweep | See stage and its follow-ups.
+`ktt-laundry-gap` | ktt-laundry-fall | See stage and its follow-ups.
+`ktt-ease-lock` | ktt-ease-lock-stage | See stage and its follow-ups.
+`ktt-fallen-laundry` | ktt-retrieve-laundry | See stage and its follow-ups.
+`ktt-porter-revenge` | ktt-porter-rage | See stage and its follow-ups.
+`ktt-freed-station` | ktt-unbind-station | See stage and its follow-ups.
+`ktt-chain` | ktt-loose-dogs | See stage and its follow-ups.
+`ktt-deserter` | ktt-runaway | See stage and its follow-ups.
+`ktt-bier` | ktt-make-way | See stage and its follow-ups.
+`ktt-cups` | ktt-cup-bearers | See stage and its follow-ups.
+`ktt-shale` | ktt-rockfall | See stage and its follow-ups.
+`road-shared-passing-cart` | pass, talk | Yield, pass or ask for news. A whistle may attract attention but cannot supply the informant’s knowledge.
+`road-shared-bells-in-mist` | listen, keep-going | Inspect signs in place or pass. Chalk could mark a return, but this route is already known. Moving the object loses the evidence.
+`road-shared-lost-walker` | talk, pass | Yield, pass or ask for news. A whistle may attract attention but cannot supply the informant’s knowledge.
+`road-shared-loose-heel` | bind-heel, press-on | Bind with the existing straps or press on. Spare cord is credible but adds no outcome.
+`road-valley-pack-train` | yield, talk | Yield, pass or ask for news. A whistle may attract attention but cannot supply the informant’s knowledge.
+`road-valley-flood-sill` | inspect, pass | Inspect signs in place or pass. Chalk could mark a return, but this route is already known. Moving the object loses the evidence.
+`road-valley-shifted-load` | wait-for-clearance, take-ditch-edge | Avoid the fall line or risk a quick crossing. A loose rope with no secure anchorage cannot arrest a slide.
+`road-thuins-wall-menders` | pass, talk | Yield, pass or ask for news. A whistle may attract attention but cannot supply the informant’s knowledge.
+`road-thuins-sledge-grooves` | inspect, pass | Inspect signs in place or pass. Chalk could mark a return, but this route is already known. Moving the object loses the evidence.
+`road-thuins-falling-capstone` | stand-back, duck-past | Avoid the fall line or risk a quick crossing. A loose rope with no secure anchorage cannot arrest a slide.
+`road-gravel-weighers` | pass, talk | Yield, pass or ask for news. A whistle may attract attention but cannot supply the informant’s knowledge.
+`road-gravel-buried-wheel` | inspect, leave | Inspect signs in place or pass. Chalk could mark a return, but this route is already known. Moving the object loses the evidence.
+`road-gravel-bank-slump` | take-firmer-line, cross-shingle | Avoid the fall line or risk a quick crossing. A loose rope with no secure anchorage cannot arrest a slide.
+`road-stange-timber-sorters` | pass, talk | Yield, pass or ask for news. A whistle may attract attention but cannot supply the informant’s knowledge.
+`road-stange-wedge-face` | inspect, pass | Inspect signs in place or pass. Chalk could mark a return, but this route is already known. Moving the object loses the evidence.
+`road-stange-scree-rattle` | take-cover, cross-the-chute | Avoid the fall line or risk a quick crossing. A loose rope with no secure anchorage cannot arrest a slide.
+`road-moos-reed-cutters` | pass, talk | Yield, pass or ask for news. A whistle may attract attention but cannot supply the informant’s knowledge.
+`road-moos-hay-gate` | look, follow-field-edge | Inspect signs in place or pass. Chalk could mark a return, but this route is already known. Moving the object loses the evidence.
+`road-moos-hay-cart` | pass-on-foot, help-free-cart | Help by hand or pass. A lever might help if a wheel had to be lifted. No lifting check is keyed.
+`road-moos-rail-and-chicks` | give-room, watch | Inspect signs in place or pass. Chalk could mark a return, but this route is already known. Moving the object loses the evidence.
+`road-moos-submerged-causeway` | look-from-bank, keep-to-stakes | Keep to marked ground or risk the edge. A pole can probe depth but cannot make the bank hold.
+`road-moos-floating-mat` | keep-to-firm-stakes, step-on-mat | Keep to marked ground or risk the edge. A pole can probe depth but cannot make the bank hold.
+`road-south-stock-drive` | open-space, talk | Yield, pass or ask for news. A whistle may attract attention but cannot supply the informant’s knowledge.
+`road-south-water-post` | read-post, pass | Inspect signs in place or pass. Chalk could mark a return, but this route is already known. Moving the object loses the evidence.
+`road-south-seeping-verge` | walk-on-crown, keep-to-verge | Keep to marked ground or risk the edge. A pole can probe depth but cannot make the bank hold.
+`road-wiesen-ditch-workers` | pass, talk | Yield, pass or ask for news. A whistle may attract attention but cannot supply the informant’s knowledge.
+`road-wiesen-cold-spring` | drink, pass | Drink or pass. A flask can carry water but this game has no thirst reserve.
+`road-wiesen-undercut-lip` | stand-on-firm-bank, look-over-edge | Keep to marked ground or risk the edge. A pole can probe depth but cannot make the bank hold.
+`road-castle-boundary-mason` | pass, talk | Yield, pass or ask for news. A whistle may attract attention but cannot supply the informant’s knowledge.
+`road-castle-signal-pan` | look, pass | Inspect signs in place or pass. Chalk could mark a return, but this route is already known. Moving the object loses the evidence.
+`road-castle-stair-tumble` | take-inside-line, use-outer-step | Avoid the fall line or risk a quick crossing. A loose rope with no secure anchorage cannot arrest a slide.

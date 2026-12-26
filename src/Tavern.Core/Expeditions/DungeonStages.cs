@@ -62,19 +62,23 @@ internal sealed partial class DungeonDelve
         (!option.RequiresLight || light > 0 || group.FindSupply("torch") != null);
 
     private static bool Guarded(DungeonOption option) =>
-        option.RequiresLight || option.Requires is { Equipment.IsDefault: false } ||
+        !option.QuickWith.IsDefault || option.RequiresLight || option.Requires is { Equipment.IsDefault: false } ||
         option.Check?.Kind is "tinkering" or "climb" or "architecture";
 
     private bool UsesGuardedActions(DungeonTrigger trigger) =>
         trigger.Requires is { Equipment.IsDefault: false } ||
         site.Stages.First(s => s.Id == trigger.Stage).Options.Any(Guarded);
 
+    // A faster tool changes the duration of this ticket, never its probability.
+    private int ActionTurns(DungeonOption option) =>
+        !option.QuickWith.IsDefault && !MatchEquipment(option.QuickWith).IsDefault ? 0 : option.Turns;
+
     private int StageForecastTurns(string triggerId)
     {
         var trigger = site.Triggers.First(t => t.Id == triggerId);
         if (!UsesGuardedActions(trigger)) return 1;
         var options = site.Stages.First(s => s.Id == trigger.Stage).Options;
-        return options.Where(CanChoose).Select(option => option.Turns).DefaultIfEmpty(1).Max();
+        return options.Where(CanChoose).Select(ActionTurns).DefaultIfEmpty(1).Max();
     }
 
     private bool Trigger(DungeonTrigger trigger, bool litArrival = false)
@@ -129,8 +133,9 @@ internal sealed partial class DungeonDelve
             bool returning = goingHome;
             string? profile = resolvingWander ? null : site.Rooms.First(r => r.Id == room).Wandering;
             bool guarded = Guarded(option);
-            if (option.Turns == 0 && option.RequiresLight) EnsureLight();
-            for (int i = 0; i < option.Turns; i++)
+            int duration = ActionTurns(option);
+            if (duration == 0 && option.RequiresLight) EnsureLight();
+            for (int i = 0; i < duration; i++)
             {
                 BeforeTurn(deferredRest || option.Emergency);
                 if (room != at || Pace == 0 || !returning && goingHome) return !guarded;
@@ -140,7 +145,7 @@ internal sealed partial class DungeonDelve
             }
             var consumption = MatchEquipment(option.Requires);
             if (guarded && (!Meets(option.Requires) || consumption.IsDefault ||
-                option.RequiresLight && option.Turns == 0 && light == 0)) return false;
+                option.RequiresLight && duration == 0 && light == 0)) return false;
             foreach (string supply in consumption)
             {
                 group = ExpeditionTravel.UseSupply(group, supply, tick, room);
@@ -170,7 +175,7 @@ internal sealed partial class DungeonDelve
     {
         if (check.Kind == "combat")
         {
-            bool won = Fight(site.Opponents.First(o => o.Id == check.Subject), check.Subject!, check.Noisy);
+            bool won = Fight(site.Opponents.First(o => o.Id == check.Subject), check.Subject!, check.Noisy, intercept: check.Intercept);
             return (won, 0);
         }
 

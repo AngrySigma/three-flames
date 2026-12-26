@@ -31,9 +31,12 @@ internal sealed partial class DungeonDelve
     }
 
     // Default means no complete kit. An empty result means no consumption is needed.
-    private ImmutableArray<string> MatchEquipment(DungeonRequirement? requirement)
+    private ImmutableArray<string> MatchEquipment(DungeonRequirement? requirement) =>
+        MatchEquipment(requirement?.Equipment ?? default);
+
+    private ImmutableArray<string> MatchEquipment(ImmutableArray<DungeonEquipmentKit> kits)
     {
-        if (requirement == null || requirement.Equipment.IsDefault) return [];
+        if (kits.IsDefault) return [];
         var tools = new List<AvailableTool>();
         var physicalIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var member in group.Members.Where(m => m.Health.Mobile && !m.Health.Retired))
@@ -44,7 +47,7 @@ internal sealed partial class DungeonDelve
                 if (physicalIds.Add(TownState.PersonalGearId(member.Id, item.Id)))
                     tools.Add(new(item.Id, PersonalToolKind(member.Id, item.Id), false));
         }
-        foreach (var kit in requirement.Equipment)
+        foreach (var kit in kits)
         {
             var needs = kit.AllOf.SelectMany(need => Enumerable.Repeat(need, need.Count)).ToArray();
             if (needs.Length > tools.Count) continue;
@@ -61,7 +64,7 @@ internal sealed partial class DungeonDelve
                     for (int i = 0; i < tools.Count; i++)
                     {
                         var tool = tools[i];
-                        if (visited[i] || tool.Kind != kind || need.Consume && !tool.Packed) continue;
+                        if (visited[i] || tool.Kind != kind || (need.Consume || need.PackedOnly) && !tool.Packed) continue;
                         visited[i] = true;
                         if (assigned[i] >= 0 && !Assign(assigned[i], visited)) continue;
                         assigned[i] = slot;

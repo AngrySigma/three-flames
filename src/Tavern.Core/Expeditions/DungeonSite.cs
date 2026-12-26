@@ -28,7 +28,11 @@ public sealed record DungeonRequirement(ImmutableArray<string> Set, ImmutableArr
     public ImmutableArray<DungeonEquipmentKit> Equipment { get; init; }
 }
 public sealed record DungeonEquipmentKit(ImmutableArray<DungeonEquipmentNeed> AllOf);
-public sealed record DungeonEquipmentNeed(ImmutableArray<string> AnyOf, int Count = 1, bool Consume = false);
+public sealed record DungeonEquipmentNeed(ImmutableArray<string> AnyOf, int Count = 1, bool Consume = false)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PackedOnly { get; init; }
+}
 public sealed record DungeonTrigger(string Id, string Location, string Activation, DungeonCue Cue, string Stage,
     int Weight = 4, bool RequiresLight = true, bool Repeatable = false, string? Purpose = null,
     DungeonRequirement? Requires = null)
@@ -44,13 +48,19 @@ public sealed record DungeonDamage(int Dice, int Faces, bool DirectWounds = fals
 public sealed record DungeonEffect(string Kind, string Id, string? Value = null, DungeonDamage? Damage = null);
 public sealed record DungeonOutcome(ImmutableArray<DungeonEffect> Effects, string? Next = null);
 public sealed record DungeonCheck(string Kind, int Chance = 0, int Modifier = 0, string? Subject = null,
-    bool Noisy = true);
+    bool Noisy = true)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Intercept { get; init; }
+}
 public sealed record DungeonOption(string Id, int Weight, int Turns, DungeonOutcome Result, DungeonCheck? Check = null,
     DungeonOutcome? Failure = null, DungeonRequirement? Requires = null, string? Purpose = null, bool Emergency = false,
     DungeonOutcome? OnNaturalSix = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RequiresLight { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<DungeonEquipmentKit> QuickWith { get; init; }
 }
 public sealed record DungeonStage(string Id, ImmutableArray<DungeonOption> Options);
 public sealed record DungeonWander(string Id, int Weight, DungeonCue Cue, string? Stage = null, bool Once = false,
@@ -136,7 +146,12 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             Stages.Length > 100 || Stages.Any(s => s == null || s.Options.IsDefaultOrEmpty ||
                 s.Options.Any(o => o == null || !ValidWeight(o.Weight) || !ValidId(o.Id) ||
                     o.Turns is < 0 or > 6 || !ValidPurpose(o.Purpose) || !ValidRequirement(o.Requires, allowConsumption: true) ||
-                    !ValidOutcome(o.Result) || (o.Check == null) != (o.Failure == null) ||
+                    !ValidOutcome(o.Result) ||
+                    !o.QuickWith.IsDefault && (o.Turns != 1 || !ValidEquipment(o.QuickWith, false) ||
+                        o.Result.Effects.Any(e => e?.Kind is "stage-decoy" or "deliver-load")) ||
+                    o.Check is { Intercept: true } && (o.Check.Kind != "combat" ||
+                        o.Requires == null || o.Requires.Equipment.IsDefault) ||
+                    (o.Check == null) != (o.Failure == null) ||
                     o.OnNaturalSix != null && (o.Check?.Kind is not ("skill" or "tinkering" or "climb" or "architecture") || !ValidOutcome(o.OnNaturalSix)) ||
                     o.Check != null && (!ValidCheck(o.Check) || !ValidOutcome(o.Failure)) ||
                     HasEquipmentConsumption(o.Requires) && o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? [])
