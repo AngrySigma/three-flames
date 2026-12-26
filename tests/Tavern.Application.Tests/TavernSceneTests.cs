@@ -84,6 +84,25 @@ public sealed class TavernSceneTests : IDisposable
         Assert.Empty(game.GetView().Memorial);
     }
 
+    [Theory]
+    [InlineData(87UL, false)]
+    [InlineData(93UL, true)]
+    public async Task PorterCanBeFoughtAndHisSingleBeltSurvivesReload(ulong seed, bool win)
+    {
+        var game = await ReturnFromQuarries(seed, 2);
+        var delve = game.GetDeveloperDungeonDelve(6)!;
+        var fight = Assert.Single(delve.Fights, f => f.Id == "ktt-bale-carrier");
+        Assert.Equal(win, fight.Won);
+        Assert.Equal(win, delve.World.Flags.Contains("ktt-porter-broken"));
+        Assert.Equal(!win, delve.World.Flags.Contains("ktt-porter-hostile"));
+        Assert.Equal(fight.WoundsRemaining, Assert.Single(delve.World.Opponents,
+            o => o.Id == fight.Id).Remaining);
+        Assert.Single(delve.World.Objects, item => item.Id == "ktt-porter-belt");
+        Assert.Single(delve.World.Objects, item => item.Id == "ktt-porter-sack");
+        Assert.DoesNotContain(delve.Transfers, t => t.ItemId == "ktt-porter-sack");
+        Assert.Contains(game.GetDeveloperDecisions(6), d => d.Selection.Action == "strike-the-clasp");
+    }
+
     [Fact]
     public void SameWatchQualificationsKeepTheirOrderAndNeverRepeat()
     {
