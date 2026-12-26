@@ -168,6 +168,9 @@ internal static class BoundaryFile
             save.State.KeeperEvents.Any(e => e == null || string.IsNullOrEmpty(e.Id) || e.Tick < 0 ||
                 e.Tick > save.State.Tick || string.IsNullOrEmpty(e.Title) || e.Text == null) ||
             save.State.KeeperEvents.Select(e => e.Id).Distinct().Count() != save.State.KeeperEvents.Length ||
+            save.State.FirstFuneralTick is <= 0 || save.State.FirstFuneralTick > save.State.Tick ||
+            save.State.FirstFuneralTick != null && (!save.State.LinkedQuarries ||
+                !save.State.Negotiations.Keys.Any(id => save.State.Status(id) == Whereabouts.ConfirmedDead)) ||
             save.State.DebtDeadline is < 0 || save.State.DebtDeadline > (long)save.State.Tick + KeeperDecisions.DebtWatches)
             throw new InvalidDataException("Invalid keeper history or debt deadline.");
         if (!ValidRetainerAssignments(save.State)) throw new InvalidDataException("Invalid retainer assignment.");

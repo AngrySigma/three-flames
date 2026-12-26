@@ -42,7 +42,7 @@ internal static class KeeperInbox
                 warnings.Add($"{Person(state, contract.MemberId)}{(owed ? " earned a week for late service, even on release" : " needs another week")}. " +
                     $"Pay {Money(price)} and leave {Money(state.TreasuryKreuzer() - price)} in the treasury?");
         }
-        if (state.TreasuryKreuzer() < 0 && command is Pass or Dispatch or SearchExpedition or RunInn or
+        if (state.TreasuryKreuzer() < 0 && command is Pass or HoldFuneral or Dispatch or SearchExpedition or RunInn or
             FinishRecruitment or FinishExpeditionPreparation or FinishTownVisit or GatherRumours)
         {
             int boundary = state.Tick + 1;
@@ -84,6 +84,12 @@ internal static class KeeperInbox
         void Add(string id, string title, string text, bool important = false) =>
             events.Add(new($"{tick}:{id}", tick, title, text, important));
 
+        if (command is HoldFuneral)
+        {
+            string names = string.Join(", ", before.Negotiations.Keys.Where(id =>
+                before.Status(id) == Whereabouts.ConfirmedDead).Select(id => Person(before, id)));
+            Add("first-funeral", "A place left empty", $"We lit a candle at supper and spoke their names aloud. {names}.", true);
+        }
         if (command is StartRecruitment && Hiring.CallFee(before) > 0)
             Add("call", "Recruitment opened", $"The call cost {Hiring.CallFee(before)} Sechser.");
         if (command is Offer offer && town.IsHired(offer.ApplicantId))

@@ -240,6 +240,11 @@ internal sealed class FullScreenTown(GameSession game)
             controls.Add(new(Action.VisitRathaus, "Visit the Rathaus · 1 watch"));
         if (view.Activity == TownActivity.Town)
         {
+            if (view.CanHoldFuneral)
+            {
+                var funeral = new HoldFuneral(view.Time.Tick);
+                controls.Add(new(Action.UseService, "Hold the first funeral · 1 watch", game.Validate(funeral), MarketCommand: funeral));
+            }
             if (!view.StandingApplicants.IsEmpty) controls.Add(new(Action.StandingApplicants, "Bargain with standing applicants"));
             foreach (var seller in view.EquipmentSellers)
             {

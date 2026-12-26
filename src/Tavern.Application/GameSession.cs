@@ -14,6 +14,7 @@ public abstract record TownCommand(int ExpectedTick)
     public bool Confirmed { get; init; }
 }
 public sealed record ResolveContract(int ExpectedTick, string MemberId, bool Renew) : TownCommand(ExpectedTick);
+public sealed record HoldFuneral(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record RunInn(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record Pass(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record GatherRumours(int ExpectedTick) : TownCommand(ExpectedTick);
@@ -91,6 +92,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public ImmutableArray<SupplyQuantity> StockQuantities => PlaytestEconomy.CountSupplies(Stock.Select(item => item.Id));
     public ImmutableArray<RecoveredLoot> LibraryBooks { get; init; } = [];
     public long ResearchLibrarySilver { get; init; }
+    public bool CanHoldFuneral { get; init; }
     public string? LastReadNotice { get; init; }
     public ImmutableArray<KeeperNotice> Notices { get; init; } = [];
     public ImmutableArray<ContractDue> ContractsDue { get; init; } = [];
@@ -119,7 +121,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public RathausView Rathaus { get; init; } = new(false, []);
 }
 public enum TownOutcome { Rejected, Passed, Refused, Hired, SearchStarted, SearchFinished, Dispatched, ResearchStarted,
-    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned, InnWorked, ContractRenewed, ContractEnded }
+    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned, InnWorked, ContractRenewed, ContractEnded, FuneralHeld }
 public sealed record ArrivalNotice(int DepartureTick, TownClock ReturnedAt, bool SideReport, ImmutableArray<string> MemberIds);
 public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernView View)
 {
@@ -374,6 +376,7 @@ public sealed class GameSession
             PreparingSearchFor = current.PreparingSearchFor,
             SearchableDepartures = current.Expeditions.Where(current.CanSearchFor).Select(e => e.Entry.DepartureTick).ToImmutableArray(),
             Rumours = rumours,
+            CanHoldFuneral = current.CanHoldFuneral,
             Memorial = memorial,
             TownName = "Sterzing",
             CitySites = CitySite.Sterzing,
@@ -458,6 +461,7 @@ public sealed class GameSession
             return "Finish the town visit to close this watch.";
         return command switch
         {
+            HoldFuneral => current.CanHoldFuneral ? null : "There is no first funeral to hold.",
             Pass => null,
             RunInn => current.FirstPlayable ? null : "The inn is not open for business.",
             GatherRumours => !current.OpeningRumours.IsEmpty ? null : "No town rumour pool is loaded.",
@@ -571,6 +575,10 @@ public sealed class GameSession
                     staged = KeeperDecisions.Resolve(current, contract.MemberId, contract.Renew);
                     outcome = contract.Renew ? TownOutcome.ContractRenewed : TownOutcome.ContractEnded;
                     closeWatch = false;
+                    break;
+                case HoldFuneral:
+                    staged = current with { FirstFuneralTick = current.Tick + 1 };
+                    outcome = TownOutcome.FuneralHeld;
                     break;
                 case RunInn:
                     staged = TownServices.Record(current, false, null);

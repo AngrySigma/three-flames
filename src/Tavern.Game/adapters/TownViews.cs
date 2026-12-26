@@ -289,6 +289,8 @@ public partial class TownScreen
             return;
         }
         Heading(menu, "The Tavern");
+        if (view.CanHoldFuneral && view.Activity == TownActivity.Town)
+            ButtonFor(menu, "Hold the first funeral · 1 watch", async () => await Submit(new HoldFuneral(view.Time.Tick)));
 
         if (view.Activity == TownActivity.Recruitment)
         {

@@ -18,6 +18,11 @@ public sealed record TownState(
     // Explicit overrides also allow authored characters without a disposition.
     public ImmutableSortedDictionary<string, Personality> Personalities { get; init; } =
         ImmutableSortedDictionary.Create<string, Personality>(StringComparer.Ordinal);
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? FirstFuneralTick { get; init; }
+    [JsonIgnore]
+    public bool CanHoldFuneral => LinkedQuarries && FirstFuneralTick == null &&
+        Negotiations.Keys.Any(id => Status(id) == Whereabouts.ConfirmedDead);
     public int? DebtDeadline { get; init; }
     public string? Bankruptcy { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
