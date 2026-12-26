@@ -465,6 +465,16 @@ internal sealed partial class DungeonDelve
 
     private string Decide(string context, ImmutableArray<WeightedAction> choices)
     {
+        if (context.StartsWith("DungeonFight:", StringComparison.Ordinal) ||
+            context.StartsWith("DungeonStage:", StringComparison.Ordinal) ||
+            context.StartsWith("DungeonEmbrace:", StringComparison.Ordinal) ||
+            context is "DungeonRoute" or "DungeonHomeDetour")
+        {
+            var voters = group.Members.Where(m => m.Health.Mobile && !m.Health.Retired);
+            if (context.StartsWith("DungeonEmbrace:", StringComparison.Ordinal))
+                voters = voters.Skip(1).Where(m => town.Progress(m.Id).Person.Role != FormationRole.Support).Take(1);
+            choices = PersonalChoices.Weigh(choices, voters.Select(m => m.Id), town);
+        }
         var result = Expedition.Decide(ref trip, tick, context, group.Members.FirstOrDefault(m => m.Health.Mobile)?.Id,
             choices, ref dice);
         var decision = trip.Decisions[^1] with

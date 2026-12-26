@@ -15,6 +15,9 @@ public sealed record TownState(
     [property: JsonRequired] ulong TownRandom,
     [property: JsonRequired] ImmutableSortedDictionary<string, Negotiation> Negotiations)
 {
+    // Explicit overrides also allow authored characters without a disposition.
+    public ImmutableSortedDictionary<string, Personality> Personalities { get; init; } =
+        ImmutableSortedDictionary.Create<string, Personality>(StringComparer.Ordinal);
     public int? DebtDeadline { get; init; }
     public string? Bankruptcy { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -203,7 +203,10 @@ internal static class BoundaryFile
 
     private static bool ValidApplicantProfiles(TownState state)
     {
-        if (state.ApplicantProfiles == null) return false;
+        const Personality allowed = Personality.Curious | Personality.Greedy | Personality.Timid |
+            Personality.Resolute | Personality.Loyal;
+        if (state.ApplicantProfiles == null || state.Personalities == null ||
+            state.Personalities.Any(p => string.IsNullOrWhiteSpace(p.Key) || (p.Value & ~allowed) != 0)) return false;
         if (!state.GeneratedRecruitmentEnabled) return state.ApplicantProfiles.IsEmpty;
         if (!state.CallIds.IsDefault && (state.CallIds.IsEmpty ||
             state.CallIds.Any(string.IsNullOrWhiteSpace) || state.CallIds.Distinct().Count() != state.CallIds.Length ||
