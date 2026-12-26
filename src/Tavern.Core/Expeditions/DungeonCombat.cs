@@ -95,6 +95,7 @@ internal sealed partial class DungeonDelve
                 remaining++;
                 ObserveOnce("DungeonReport", enemy.Id + "-mend", "The cracks began to heal.");
             }
+            var openingGroup = group;
             int before = remaining;
             var fighting = effects.Fighters(group, round);
             bool ambush = round == 1 && initiative.Ambush;
@@ -114,6 +115,13 @@ internal sealed partial class DungeonDelve
                 if (statue != null)
                     enemyAttacks += StatueExchange(statue, effects, enemy, round, ambush);
                 else enemyAttacks += EnemyBlows(enemy, committed, ambush, intercept && round == 1);
+                if (remaining > 0 && !ambush && light > 0 && !effects.Fled)
+                    foreach (var (caster, damage) in SpellPreparation.Missiles(town, openingGroup,
+                        effects.Fighters(group, round), tick, enemy.Armour > 0 || statue?.MagicOnly == true, ref trip, ref dice))
+                    {
+                        Observe("DungeonReport", enemy.Id, "{actor} cast Magic Missile at " + enemy.Name + ".", caster, value: damage);
+                        if (remaining > 0) remaining = enemy.AfterHit(remaining, damage);
+                    }
                 if (enemy.Count > 1 && enemy.Standing(remaining) < enemy.Standing(before))
                     Observe("DungeonReport", enemy.Id, $"Of the original {enemy.Count}, {enemy.Standing(remaining)} remained standing.");
             }

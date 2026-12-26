@@ -270,7 +270,18 @@ internal sealed partial class DungeonDelve
             case "avoid-passage": blocked.Add(effect.Id + ":" + room); break;
             case "damage":
                 if (group.Members.FirstOrDefault(m => m.Health.Mobile) is { } target && effect.Damage is { } damage)
+                {
+                    if (effect.Id == "ktt-laundry-fall-impact")
+                    {
+                        foreach (var caster in group.Members.Where(m => m.Health.Mobile && !m.Health.Retired))
+                            if (SpellPreparation.Cast(town, caster.Id, SpellPreparation.Fall, 100, tick, ref trip, ref dice))
+                            {
+                                Observe("DungeonReport", effect.Id, "{actor} cast Feather Fall. The ledge broke no bones.", caster.Id);
+                                return;
+                            }
+                    }
                     Damage(target, RollDice(damage.Dice, damage.Faces), damage.DirectWounds, effect.Id, effect.Value!);
+                }
                 break;
             case "embrace": Embrace(effect.Id, effect.Value != "journal-hidden"); break;
             case "leave-observer": LeaveObserver(effect.Id, effect.Value == "station-in-view"); break;

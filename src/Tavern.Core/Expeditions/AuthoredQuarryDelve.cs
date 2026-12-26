@@ -466,6 +466,7 @@ internal sealed class AuthoredQuarryDelve
         group = group with { Log = group.Log.SetItem(meeting, group.Log[meeting] with { Opening = opening }) };
         for (int round = 1; Pace > 0; round++)
         {
+            var openingGroup = group;
             int before = wounds;
             var target = group.Members.First(m => m.Health.Mobile);
             bool openingSurprise = surprise && round == 1;
@@ -485,6 +486,14 @@ internal sealed class AuthoredQuarryDelve
                 Observe("StruckBayDog", attacker, subject: site.Dog.Id);
             if (!dogFirst) DogBite(target, openingSurprise);
 
+            if (!openingSurprise && wounds > 0 && light > 0)
+                foreach (var (caster, damage) in SpellPreparation.Missiles(town, openingGroup, group,
+                    tick, false, ref trip, ref dice))
+                {
+                    Observe("CastMagicMissile", caster, subject: site.Dog.Id, value: damage);
+                    wounds -= Math.Max(0, damage - stamina);
+                    stamina = Math.Max(0, stamina - damage);
+                }
             bool broke = wounds > 0 && before * 2 > site.Dog.Wounds && wounds * 2 <= site.Dog.Wounds &&
                 dice.Roll(6) + dice.Roll(6) > site.Dog.Morale;
             if (wounds <= 0 || broke)

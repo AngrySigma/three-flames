@@ -192,6 +192,10 @@ internal static class BoundaryFile
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
         if (save.State.PreparingSearchFor is int target && (!save.State.PreparingExpedition || !save.State.Searchable(target)))
             throw new InvalidDataException("Invalid rescue preparation target.");
+        if (save.State.PreparedSpells == null || save.State.PreparedSpells.Any(p =>
+            !save.State.IsHired(p.Key) || save.State.Applicant(p.Key)?.Class != "Magic-User" ||
+            !SpellPreparation.Supported(p.Value) || !save.State.Progress(p.Key).Person.Spellbook.Contains(p.Value)))
+            throw new InvalidDataException("Invalid prepared spell.");
         if (save.State.HolyWater == null || !save.State.HolyWater.ValidAt(save.State))
             throw new InvalidDataException("Invalid holy-water ritual.");
         if (TownServices.Treatment(save.State).GroupBy(day => (day.PatientId, day.StartTick)).Any(days => days.Count() > 1))

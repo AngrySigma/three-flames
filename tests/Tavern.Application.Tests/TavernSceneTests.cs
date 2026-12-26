@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Text.Json.Nodes;
 using Tavern.Application;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Town;
@@ -41,6 +42,33 @@ public sealed class TavernSceneTests : IDisposable
         }
         await game.SaveCopyAsync(Save);
         return GameSession.Load(Save);
+    }
+
+    [Fact]
+    public async Task StudyNeedsNightAndMorningAndTheWitnessedMissileSpendsOneSlot()
+    {
+        var game = GameSession.NewBundledCampaign(Save, seed: 37);
+        await Commit(game, new StartRecruitment(0, "Magic-User"));
+        foreach (var a in game.GetView().Applicants)
+            await Commit(game, new Offer(0, a.Person.Id, OfferTerms.Improved));
+        await Commit(game, new FinishRecruitment(0));
+        JsonNode? Prepared() => JsonNode.Parse(File.ReadAllText(Save))!["state"]!["prepared_spells"]!["recruit-4"];
+        for (int tick = 1; tick < 4; tick++) await Commit(game, new Pass(tick));
+        Assert.Null(Prepared());
+        await Commit(game, new Pass(4));
+        Assert.Equal("Magic Missile", Prepared()!.ToString());
+        game = GameSession.Load(Save);
+        var ids = game.GetView().Roster.Select(m => m.Person.Id);
+        await Commit(game, new StartExpeditionPreparation(5));
+        await Commit(game, new Dispatch(5, new PartyDraft([.. ids], ["lantern"]), "thuins-old-quarry", ExpeditionOrder.Explore));
+        for (int tick = 6; tick < 9; tick++) await Commit(game, new Pass(tick));
+        game = GameSession.Load(Save);
+        var cast = Assert.Single(game.GetView().Library.Single().Reports.SelectMany(r => r.Log),
+            o => o.Action == "CastMagicMissile" && o.Actor == "recruit-4");
+        Assert.InRange(cast.Value!.Value, 1, 3);
+        Assert.Null(Prepared());
+        for (int tick = 9; tick < 13; tick++) await Commit(game, new Pass(tick));
+        Assert.NotNull(Prepared());
     }
 
     [Fact]

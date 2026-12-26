@@ -25,6 +25,7 @@ internal static class JournalSentences
         ["ChoseBay"] = ["At the fork, we chose the way to the bay.", "We chose the right-hand passage."],
         ["ChoseRecess"] = ["We took the way to the Tally Recess.", "From the fork, we chose the way to the Tally Recess."],
         ["HeardQuarryMouse"] = ["We heard a mouse.", "There was the sound of a mouse nearby."],
+        ["CastMagicMissile"] = ["[Name] cast Magic Missile at the bay dog."],
         ["StruckBayDog"] = ["[Name] struck the dog.", "[Name] landed a blow on the dog."],
         ["OfferedBayDogFood"] = ["[Name] tossed some food to the far side of the bay."],
         ["BayDogDistracted"] = ["The dog followed the smell. We had a moment to get past the bench."],
