@@ -72,6 +72,19 @@ public sealed class TavernSceneTests : IDisposable
     }
 
     [Fact]
+    public async Task UnwitnessedHouseholdFightLeavesNoAccountInTown()
+    {
+        var game = await ReturnFromQuarries(112, 4);
+        var delve = game.GetDeveloperDungeonDelve(14)!;
+        var fight = Assert.Single(delve.Fights, f => f.Id == "ktt-diners");
+        Assert.False(fight.Won);
+        Assert.True(fight.Opening!.Ambush);
+        Assert.Equal(4, fight.EnemyAttacks);
+        Assert.Empty(game.GetView().Library.Last().Reports);
+        Assert.Empty(game.GetView().Memorial);
+    }
+
+    [Fact]
     public void SameWatchQualificationsKeepTheirOrderAndNeverRepeat()
     {
         var queue = new Introductions().Qualify(true, true, 3, 1, false);
