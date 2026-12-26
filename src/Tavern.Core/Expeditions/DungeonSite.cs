@@ -90,6 +90,8 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
     // Packs embedded in older saves keep their original furnishings and dice streams.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool LivingStatues { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RoomSpecials { get; init; }
     public ImmutableArray<string> FurnishingSlots { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DungeonRouteWeights? RouteWeights { get; init; }
@@ -158,7 +160,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             AllCues().Any(c => c.Clears != null && (c.Clears == c.Id || !cueIds.Contains(c.Clears))) ||
             !roomIds.Contains(Approach.To) || Edges.Any(e => !roomIds.Contains(e.From) || !roomIds.Contains(e.To)) ||
             Pickups.Any(p => !roomIds.Contains(p.Room)) ||
-            FurnishingSlots.Distinct().Count() != FurnishingSlots.Length || FurnishingSlots.Any(r =>
+            RoomSpecials && !LivingStatues || FurnishingSlots.Distinct().Count() != FurnishingSlots.Length || FurnishingSlots.Any(r =>
                 Id != "ktt-old-quarry" || !roomIds.Contains(r) || !DungeonFurnishing.IsFirstPassRoom(r)) ||
             ids.Any(id => FurnishingSlots.Any(r => id.StartsWith(DungeonFurnishing.SlotId(r), StringComparison.Ordinal)) ||
                 !FurnishingSlots.IsEmpty && id.StartsWith("ktt-special-", StringComparison.Ordinal)) ||
@@ -196,7 +198,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
         foreach (var furnishing in furnishings)
         {
             if (furnishing == null || !FurnishingSlots.Contains(furnishing.Room) ||
-                !furnishing.IsValid(reserved, departureTick, LivingStatues, campaignSeed)) return false;
+                !furnishing.IsValid(reserved, departureTick, LivingStatues, campaignSeed, RoomSpecials)) return false;
             if (furnishing.Special is > 0 and < 6) reserved.Add(furnishing.Special);
         }
         return true;

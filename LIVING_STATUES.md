@@ -6,7 +6,7 @@ The cloakroom, baths and laundry each roll **1d6** on first illumination. The re
 |---|---|
 | 1–2 | Picture. Uses the original six rolls for subject, material, activity, magic, reaction and contents. |
 | 3–5 | Living statue. Use the tables below. |
-| 6 | Special. Uses the existing room restrictions and fallback. See [the special encounter follow-up](https://github.com/AngrySigma/three-flames/issues/10#issuecomment-8068371118). |
+| 6 | Special. Cloakroom rolls the service reply or the deposit jeton. Baths roll the bell or a bearing on the original silt deposit. Laundry rolls the bell or a repairer’s warning about the line. Each pair is equally likely until the bell is claimed by one room. Then the other gets its own result. |
 
 The party can discover treasure by examining the statue or successfully searching it. The journal describes the figure, any sign of enchantment and the risk of taking the treasure. Only a delivered report reveals those observations to the keeper.
 

@@ -62,6 +62,21 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
         _ => magic
     };
 
+    // Each room has a private result. The chipped bell can occur only once.
+    public static int RoomSpecial(string room, int roll, IEnumerable<int> reserved)
+    {
+        if (roll is < 1 or > 6) throw new ArgumentOutOfRangeException(nameof(roll));
+        int[] choices = room switch
+        {
+            "ktt-cloakroom" => [4, 3],
+            "ktt-baths" => [1, 2],
+            "ktt-laundry" => [1, 5],
+            _ => throw new ArgumentOutOfRangeException(nameof(room))
+        };
+        var available = choices.Except(reserved).ToArray();
+        return available[(roll - 1) % available.Length];
+    }
+
     private static int ResolveSpecial(string room, int roll, IEnumerable<int> reserved) =>
         reserved.Contains(roll) ? 6 : roll switch
         {
@@ -81,14 +96,15 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
         _ => throw new InvalidOperationException("Unknown quarry furnishing slot.")
     }));
 
-    internal static DungeonFurnishing Roll(string room, ulong campaignSeed, IEnumerable<DungeonFurnishing> assigned, bool living)
+    internal static DungeonFurnishing Roll(string room, ulong campaignSeed, IEnumerable<DungeonFurnishing> assigned, bool living, bool roomSpecials)
     {
         var dice = RoomDice(room, campaignSeed);
         int category = dice.Roll(6);
         if (category == 6)
         {
             int roll = dice.Roll(6);
-            int special = ResolveSpecial(room, roll, assigned.Select(f => f.Special));
+            var reserved = assigned.Select(f => f.Special);
+            int special = roomSpecials ? RoomSpecial(room, roll, reserved) : ResolveSpecial(room, roll, reserved);
             return new(room, category, 0, 0, 0, 0, 0, 0, 0, 0, roll, special);
         }
         if (living && category >= 3)
@@ -99,7 +115,7 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
             { Open = category >= 4 && b == 6 && c != 5 };
     }
 
-    internal bool IsValid(IEnumerable<int> reserved, int departureTick, bool living, ulong campaignSeed)
+    internal bool IsValid(IEnumerable<int> reserved, int departureTick, bool living, ulong campaignSeed, bool roomSpecials)
     {
         if (CategoryRoll is < 1 or > 6) return false;
         // A saved slot must match the room roll used for contact before first illumination.
@@ -118,7 +134,12 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
         else if (CategoryRoll == 6)
         {
             if (A != 0 || B != 0 || RawC != 0 || C != 0 || RawD != 0 || D != 0 || E != 0 || F != 0 ||
-                SpecialRoll is < 1 or > 6 || Special != ResolveSpecial(Room, SpecialRoll, reserved)) return false;
+                SpecialRoll is < 1 or > 6) return false;
+            if (roomSpecials)
+            {
+                if (!living || SpecialRoll != dice.Roll(6) || Special != RoomSpecial(Room, SpecialRoll, reserved)) return false;
+            }
+            else if (Special != ResolveSpecial(Room, SpecialRoll, reserved)) return false;
         }
         else if (new[] { A, B, RawC, RawD, E, F }.Any(r => r is < 1 or > 6) || Special != 0 || SpecialRoll != 0 ||
             C != ResolveC(Room, Statue, B, RawC) || D != ResolveD(B, RawD)) return false;
@@ -223,7 +244,8 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
     internal string SpecialExaminationText() => Special switch
     {
         2 => "A correction tucked into the frame identifies the high-water mark by the silt deposit.",
-        5 => "Beneath the linen pattern a repairer's receipt records which service clothes were mended and the borrowed clasp.",
+        4 => "The painted server points to the wine. We copied the reply stitched into the hem of his coat.",
+        5 => "The repairer’s receipt warns that shaking the drying line drops the whole wash down the shaft. Turn the wheel instead.",
         _ => "Close examination identifies the mason's rejected test cut."
     };
 

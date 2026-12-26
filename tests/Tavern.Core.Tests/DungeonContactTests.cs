@@ -7,6 +7,19 @@ namespace Tavern.Core.Tests;
 public sealed class DungeonContactTests
 {
     [Theory]
+    [InlineData("ktt-cloakroom", 4, 3)]
+    [InlineData("ktt-baths", 1, 2)]
+    [InlineData("ktt-laundry", 1, 5)]
+    public void SpecialAlwaysFitsAndCannotRepeatTheBell(string room, int odd, int even)
+    {
+        for (int face = 1; face <= 6; face++)
+        {
+            Assert.Equal(face % 2 == 0 ? even : odd, DungeonFurnishing.RoomSpecial(room, face, []));
+            if (odd == 1) Assert.Equal(even, DungeonFurnishing.RoomSpecial(room, face, [1]));
+        }
+    }
+
+    [Theory]
     [InlineData("regular", 3)]
     [InlineData("creature", 5)]
     [InlineData("hazard", 5)]

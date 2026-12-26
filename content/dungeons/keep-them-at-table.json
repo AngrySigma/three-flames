@@ -9,6 +9,7 @@
     "slower_pace_penalty": 2
   },
   "living_statues": true,
+  "room_specials": true,
   "furnishing_slots": [
     "ktt-cloakroom",
     "ktt-baths",
