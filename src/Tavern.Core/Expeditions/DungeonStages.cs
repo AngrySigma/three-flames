@@ -16,11 +16,14 @@ internal sealed partial class DungeonDelve
             (town.DungeonProp(id) != null || localClaims.Contains(id) || tryRecover(id, claim: false));
     }
 
+    private bool Knows(string cue) => priorCues.Contains(cue) || witnessed.Contains(cue) ||
+        cue == "ktt-service-reply-cue" && (priorCues.Contains("ktt-stolen-reply") || witnessed.Contains("ktt-stolen-reply"));
+
     private bool Meets(DungeonRequirement? requirement)
     {
         if (requirement == null) return true;
         if (!requirement.Set.All(flags.Contains) || requirement.Clear.Any(flags.Contains) ||
-            requirement.KnownCue is { } cue && !priorCues.Contains(cue) && !witnessed.Contains(cue) ||
+            requirement.KnownCue is { } cue && !Knows(cue) ||
             requirement.LocalObject is { } local && !Available(local, room) ||
             requirement.CaptiveTask is { } task && SearchCaptive()?.Task != task ||
             requirement.NoCaptive && SearchCaptive() != null)

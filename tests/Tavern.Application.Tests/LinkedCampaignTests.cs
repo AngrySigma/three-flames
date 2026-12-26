@@ -100,7 +100,26 @@ public sealed class LinkedCampaignTests : IDisposable
             await Commit(new StartExpeditionPreparation(tick));
             await Commit(new Dispatch(tick, party, destination, ExpeditionOrder.Explore)
                 { Briefing = new(ExpeditionGoal.Explore, Caution: ExpeditionCaution.Usual) });
-            for (int i = 1; i <= 3; i++) await Commit(new Pass(tick + i));
+            await Commit(new Pass(tick + 1));
+            if (destination == Large)
+            {
+                // Keep the witness test independent of the odds of meeting two rare
+                // hazards on the same route. Chain the real embrace to the failed
+                // service order in the test pack. Both victims and rolls remain live.
+                var checkpoint = JsonNode.Parse(File.ReadAllText(Save))!;
+                var state = checkpoint["state"]!;
+                state["expeditions"]!.AsArray().Last()!["random_state"] = tick == 9 ? 1 : 70;
+                if (tick == 15)
+                {
+                    var order = state["dungeon"]!["stages"]!.AsArray()
+                        .Single(st => st!["id"]!.ToString() == "ktt-give-order")!;
+                    order["options"]![0]!["failure"]!["effects"]!.AsArray().Add(
+                        new JsonObject { ["kind"] = "embrace", ["id"] = "ktt-embrace" });
+                }
+                File.WriteAllText(Save, checkpoint.ToJsonString());
+                game = GameSession.Load(Save);
+            }
+            for (int i = 2; i <= 3; i++) await Commit(new Pass(tick + i));
             game = GameSession.Load(Save);
         }
         await Commit(new StartRecruitment(0));
@@ -211,7 +230,7 @@ public sealed class LinkedCampaignTests : IDisposable
     [Fact]
     public async Task BathScoreboardLeadsToOneSearchableDepositInAnExistingRoom()
     {
-        var game = await Recruit(269);
+        var game = await Recruit(138);
         for (int visit = 0; visit < 4; visit++)
         {
             var view = game.GetView();

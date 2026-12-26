@@ -538,7 +538,11 @@ internal sealed partial class DungeonDelve
         if (encounter.NeedsApproach && approach == null || encounter.Once && delveWandering.Contains(encounter.Id))
         {
             if (encounter.Fallback != null)
-                Witness(entries.First(w => w.Id == encounter.Fallback).Cue, repeat: true);
+            {
+                var sign = entries.First(w => w.Id == encounter.Fallback);
+                if (sign.Contact == null || sign.Contact.Meets(light > 0, ref contactDice))
+                    Witness(sign.Cue, repeat: true);
+            }
             return;
         }
         if (encounter.Contact != null && !encounter.Contact.Meets(light > 0, ref contactDice)) return;
