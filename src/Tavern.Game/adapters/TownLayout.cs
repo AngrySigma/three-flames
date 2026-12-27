@@ -188,7 +188,7 @@ public partial class TownScreen
     }
 
     private void Note(Control parent, string value, bool paper = false) =>
-        parent.AddChild(Text(value, 16, paper ? SoftInk : Muted));
+        parent.AddChild(Text(value, 18, paper ? SoftInk : Muted));
 
     private void RowTitle(Control parent, string value, bool paper = false) =>
         parent.AddChild(Text(value, 20, paper ? Ink : Cream, true));
@@ -215,7 +215,7 @@ public partial class TownScreen
             edge = Brass.Lightened(0.17f);
         }
         button.AddThemeFontOverride("font", fonts.Body);
-        button.AddThemeFontSizeOverride("font_size", 18);
+        button.AddThemeFontSizeOverride("font_size", 20);
         button.AddThemeColorOverride("font_color", foreground);
         button.AddThemeColorOverride("font_hover_color", foreground);
         button.AddThemeColorOverride("font_pressed_color", foreground);
