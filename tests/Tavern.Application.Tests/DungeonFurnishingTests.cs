@@ -197,13 +197,26 @@ public sealed class DungeonFurnishingTests : IDisposable
         Assert.Equal(0, view.Library.Single().Reports.Sum(r => r.TreasureSilver));
     }
 
+    private async Task<GameSession> AwakenForRevisit(ulong seed)
+    {
+        var checkpoint = await Outward(await Begin("cloakroom", seed, living: true), 2);
+        // The invulnerable astrologer survives. Use a course where the whole
+        // party can also travel again after its first exchange.
+        if (seed == 165)
+        {
+            var game = await RunCourse(checkpoint, 3, 1);
+            Assert.Equal(3, Assert.Single(game.GetDeveloperDungeonDelve(3)!.World.Furnishings).Claim);
+            return game;
+        }
+        return await FindCourse(checkpoint, 3, f => f.Claim != null && f.StatueWounds == 0);
+    }
+
     [Theory]
     [InlineData(165)] // survives
     [InlineData(1322)] // reassembles
     public async Task ReturningToAnAwakenedStatueCannotRepeatTheReward(ulong seed)
     {
-        var game = await Begin("cloakroom", seed, living: true);
-        game = await FindCourse(await Outward(game, 2), 3, f => f.Claim != null && (seed == 165 || f.StatueWounds == 0));
+        var game = await AwakenForRevisit(seed);
         var original = Assert.Single(game.GetDeveloperDungeonDelve(3)!.World.Furnishings);
         await PassTo(game, 6);
         var next = await Outward(GameSession.Load(Save), 6);
@@ -240,8 +253,7 @@ public sealed class DungeonFurnishingTests : IDisposable
     [InlineData(1322)]
     public async Task DarkReturnCanMeetOrMissAnAwakenedStatueEvenAfterReassembly(ulong seed)
     {
-        var game = await Begin("cloakroom", seed, living: true);
-        game = await FindCourse(await Outward(game, 2), 3, f => f.Claim != null && (seed == 165 || f.StatueWounds == 0));
+        var game = await AwakenForRevisit(seed);
         await PassTo(game, 6);
         var checkpoint = await Outward(GameSession.Load(Save), 6, lit: false);
         bool met = false, missed = false;
@@ -492,7 +504,7 @@ public sealed class DungeonFurnishingTests : IDisposable
         int warning = log.FindIndex(o => o.Subject == dormant.Id + "-guard");
         Assert.True(warning >= 0 && warning < log.FindIndex(o => o.Subject == dormant.Id + "-left"));
 
-        game = await RunCourse(await Outward(GameSession.Load(Save), 6), 7, victory ? 0UL : 26UL);
+        game = await RunCourse(await Outward(GameSession.Load(Save), 6), 7, victory ? 0UL : 6UL);
         var second = game.GetDeveloperDungeonDelve(7)!;
         var claimed = Assert.Single(second.World.Furnishings);
         Assert.Equal(7, claimed.Claim);
