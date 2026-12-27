@@ -25,13 +25,19 @@ public sealed class TavernSceneTests : IDisposable
         Assert.True(result.Committed, result.Error);
     }
 
-    private async Task<GameSession> ReturnFromQuarries(ulong seed, int count)
+    private async Task<GameSession> ReturnFromQuarries(ulong seed, int count, int timidVotes = 0)
     {
         var game = GameSession.NewBundledCampaign(seed: seed);
         await Commit(game, new StartRecruitment(0));
         foreach (var a in game.GetView().Applicants.Where(a => a.Person.Level == 1).Take(4))
             await Commit(game, new Offer(0, a.Person.Id, OfferTerms.Improved));
         await Commit(game, new FinishRecruitment(0));
+        if (timidVotes > 0)
+        {
+            await game.SaveCopyAsync(Save);
+            game = ScriptedCrew.LaterWatch(Save, second: timidVotes == 2 ? Personality.Timid : Personality.DawnChaser,
+                fourth: Personality.Timid);
+        }
         for (int visit = 0; visit < count; visit++)
         {
             var view = game.GetView();
@@ -172,11 +178,11 @@ public sealed class TavernSceneTests : IDisposable
     }
 
     [Theory]
-    [InlineData(87UL, false)]
-    [InlineData(93UL, true)]
-    public async Task PorterCanBeFoughtAndHisSingleBeltSurvivesReload(ulong seed, bool win)
+    [InlineData(87UL, 2, false)]
+    [InlineData(93UL, 1, true)]
+    public async Task PorterCanBeFoughtAndHisSingleBeltSurvivesReload(ulong seed, int timidVotes, bool win)
     {
-        var game = await ReturnFromQuarries(seed, 2);
+        var game = await ReturnFromQuarries(seed, 2, timidVotes);
         var delve = game.GetDeveloperDungeonDelve(6)!;
         var fight = Assert.Single(delve.Fights, f => f.Id == "ktt-bale-carrier");
         Assert.Equal(win, fight.Won);
@@ -286,7 +292,7 @@ public sealed class TavernSceneTests : IDisposable
     [Fact]
     public async Task FirstConfirmedDeathQueuesTheBrewerAutomaticallyBehindOtherVisitors()
     {
-        var game = await ReturnFromQuarries(93, 2);
+        var game = await ReturnFromQuarries(93, 2, timidVotes: 1);
         Assert.Single(game.GetView().Memorial);
         Assert.Null(game.GetView().Visitor);
         var funeral = Assert.Single(game.GetView().Notices, n => n.Title == "A place left empty");

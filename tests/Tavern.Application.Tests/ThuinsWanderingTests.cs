@@ -158,6 +158,8 @@ public sealed class ThuinsWanderingTests : IDisposable
     {
         var game = GameSession.NewWithContent(Pack, seed: 10509, wanderingPath: Sidecar);
         await Hire(game);
+        await game.SaveCopyAsync(PathFor("dark"));
+        game = ScriptedCrew.WithQuirks(PathFor("dark"), ("archer", Personality.LightTouch));
         await DispatchParty(game, []);
         var report = await Return(game);
         var delve = game.GetDeveloperQuarryDelve(3)!;

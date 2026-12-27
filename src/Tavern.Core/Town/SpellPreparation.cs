@@ -48,14 +48,16 @@ public static class SpellPreparation
         return town with { PreparedSpells = ready };
     }
 
-    internal static bool Cast(TownState town, string actor, string spell, int weight, int tick,
-        ref Expedition trip, ref Dice dice)
+    internal static bool Cast(TownState town, string actor, string spell, int tick,
+        ref Expedition trip, ref Dice dice, bool protectedTarget = false)
     {
         if (!town.PreparedSpells.TryGetValue(actor, out string? prepared) || prepared != spell ||
             trip.Decisions.Any(d => d.Actor == actor && d.Context == "ExpeditionSpell" && d.Selection.Action == "Cast"))
             return false;
-        return Expedition.Decide(ref trip, tick, "ExpeditionSpell", actor,
-            [new("Cast", 1, [new(spell, weight)]), new("Save", 1, [])], ref dice).Action == "Cast";
+        var choices = PersonalChoices.Weigh(
+            [new("Cast", 1, protectedTarget ? [new("ProtectedTarget", 4)] : []), new("Save", 1, [])],
+            [actor], town, "ExpeditionSpell");
+        return Expedition.Decide(ref trip, tick, "ExpeditionSpell", actor, choices, ref dice).Action == "Cast";
     }
 
     internal static ImmutableArray<(string Caster, int Damage)> Missiles(TownState town, TravelGroup opening,
@@ -67,7 +69,7 @@ public static class SpellPreparation
         {
             var before = opening.Members.FirstOrDefault(m => m.Id == caster.Id);
             if (before == null || before.Health.Stamina > caster.Health.Stamina || before.Health.Wounds > caster.Health.Wounds ||
-                !Cast(town, caster.Id, Missile, protectedTarget ? 4 : 0, tick, ref trip, ref dice)) continue;
+                !Cast(town, caster.Id, Missile, tick, ref trip, ref dice, protectedTarget)) continue;
             int damage = 0;
             for (int level = town.Progress(caster.Id).Person.Level; level > 0; level--) damage += dice.Roll(3);
             hits.Add((caster.Id, damage));

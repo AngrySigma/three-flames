@@ -274,7 +274,7 @@ internal sealed partial class DungeonDelve
                     if (effect.Id == "ktt-laundry-fall-impact")
                     {
                         foreach (var caster in group.Members.Where(m => m.Health.Mobile && !m.Health.Retired))
-                            if (SpellPreparation.Cast(town, caster.Id, SpellPreparation.Fall, 100, tick, ref trip, ref dice))
+                            if (SpellPreparation.Cast(town, caster.Id, SpellPreparation.Fall, tick, ref trip, ref dice))
                             {
                                 Observe("DungeonReport", effect.Id, "{actor} cast Feather Fall. The ledge broke no bones.", caster.Id);
                                 return;
@@ -419,7 +419,7 @@ internal sealed partial class DungeonDelve
         choices.Add(new("stand-clear", 8, []));
         if (receiver != null && MoveCanFinishDuringTransfer(link)) choices.Add(new("receive-in-square", 2, []));
         bool litHaul = turns[^1].LightSource != null;
-        bool inSquare = choices.Count > 1 && Decide("DungeonPorterPosition", choices.ToImmutable()) == "receive-in-square";
+        bool inSquare = choices.Count > 1 && Decide("DungeonPorterPosition", choices.ToImmutable(), receiver?.Id) == "receive-in-square";
         objects[id] = parcel with { Room = destination };
         int? roll = null, target = null, damage = null;
         if (inSquare)
