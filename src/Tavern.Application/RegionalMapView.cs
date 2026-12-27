@@ -39,22 +39,44 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
             d.Id == PointcrawlDestination &&
             d.DungeonKnowledge is { Anchor: { Map: "sterzing-stage-a", X: 835, Y: 720, Width: 1769, Height: 1388 },
                 ApproachId: PointcrawlApproach }).ToArray();
-        if (quarries.Length == 0) return PublishRoadLeads(Opening, library);
+        var wiesen = destinations.FirstOrDefault(d => d.Id == "wiesen" &&
+            d.DungeonKnowledge is { ApproachId: "wiesen-approach", EntranceId: "wiesen-1-door" });
+        var known = Opening;
+        if (wiesen != null)
+        {
+            bool visited = library.Where(e => e.Destination == wiesen.Id).SelectMany(e => e.Reports)
+                .SelectMany(r => r.Log).Any(o => o is { Action: "ReachedEntrance", Mapped: true, Location: "wiesen-1-door" });
+            var status = visited ? RegionalConnectionKnowledge.Witnessed : RegionalConnectionKnowledge.Rumoured;
+            known = known with
+            {
+                WaypointIds = [Sterzing, "town-east-fork", "wiesen", "wiesen-site"],
+                Connections =
+                [
+                    new("town-east-fork--sterzing", "town-east-fork", Sterzing, status),
+                    new("town-east-fork--wiesen", "town-east-fork", "wiesen", status),
+                    new("wiesen--wiesen-site", "wiesen", "wiesen-site", status)
+                ],
+                Destinations = [new(wiesen.Id, wiesen.Name, "wiesen-site")],
+                Routes = [new("wiesen-approach", wiesen.Id, ["town-east-fork--sterzing", "town-east-fork--wiesen", "wiesen--wiesen-site"])]
+            };
+        }
+        if (quarries.Length == 0) return PublishRoadLeads(known, library);
 
         bool reached = quarries.Any(quarry => library.Where(e => e.Destination == quarry.Id).SelectMany(e => e.Reports)
             .SelectMany(r => r.Log).Any(o => o is { Action: "ReachedEntrance", Mapped: true } &&
                 o.Location == (quarry.SiteKnowledge?.Approach.To ?? quarry.DungeonKnowledge!.EntranceId)));
         var knowledge = reached ? RegionalConnectionKnowledge.Witnessed : RegionalConnectionKnowledge.Rumoured;
-        var known = Opening with
+        known = known with
         {
-            WaypointIds = [Sterzing, ThuinsFork, ThuinsQuarry],
+            WaypointIds = [.. known.WaypointIds, ThuinsFork, ThuinsQuarry],
             Connections =
             [
+                .. known.Connections,
                 new(SterzingToThuinsFork, Sterzing, ThuinsFork, knowledge),
                 new(ThuinsForkToQuarry, ThuinsFork, ThuinsQuarry, knowledge)
             ],
-            Destinations = [.. quarries.Select(q => new RegionalDestinationView(q.Id, q.Name, ThuinsQuarry))],
-            Routes = [.. quarries.Select(q => new RegionalRouteView(q.SiteKnowledge?.Approach.Id ??
+            Destinations = [.. known.Destinations, .. quarries.Select(q => new RegionalDestinationView(q.Id, q.Name, ThuinsQuarry))],
+            Routes = [.. known.Routes, .. quarries.Select(q => new RegionalRouteView(q.SiteKnowledge?.Approach.Id ??
                 q.DungeonKnowledge!.ApproachId, q.Id, [SterzingToThuinsFork, ThuinsForkToQuarry]))]
         };
         return PublishRoadLeads(known, library);

@@ -80,6 +80,17 @@ public sealed record TownState(
     public AuthoredQuarry? AuthoredQuarry { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DungeonSite? Dungeon { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonSite? Wiesen { get; init; }
+
+    public IEnumerable<DungeonSite> Pointcrawls()
+    {
+        if (Dungeon != null) yield return Dungeon;
+        if (Wiesen != null) yield return Wiesen;
+    }
+
+    public DungeonSite? SiteFor(string destination) =>
+        Dungeon?.Id == destination ? Dungeon : Wiesen?.Id == destination ? Wiesen : null;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<RumourHearing> RumourHistory { get; init; }
     public long TownCostsKreuzer { get; init; }
@@ -176,7 +187,9 @@ public sealed record TownState(
     public LibraryEntry ReportedEntry(Expedition trip) => trip.Journal?.PublishedEntry(trip, this) ?? trip.Entry;
 
     [JsonIgnore]
-    public ImmutableArray<OpeningRumour> OpeningRumours => AuthoredQuarry?.Rumours ?? Dungeon?.Rumours ?? [];
+    public ImmutableArray<OpeningRumour> OpeningRumours => Wiesen == null
+        ? AuthoredQuarry?.Rumours ?? Dungeon?.Rumours ?? []
+        : AuthoredQuarry!.Rumours.AddRange(Wiesen.Rumours);
 
     [JsonIgnore]
     public bool LinkedQuarries => AuthoredQuarry != null && Dungeon != null;
@@ -192,14 +205,14 @@ public sealed record TownState(
     public bool KnowsDestination(string destination) =>
         (!LinkedQuarries && (destination == Expedition.Quarry || (FirstPlayable && destination == SmallSiteRuntime.Id))) ||
         (AuthoredQuarry is { } site && destination == site.Id && site.IsKnown(this)) ||
-        (Dungeon is { } graph && destination == graph.Id && graph.IsKnown(this));
+        (SiteFor(destination) is { } graph && graph.IsKnown(this));
 
     public bool SupportsOrder(string destination, ExpeditionOrder order) =>
         order == ExpeditionOrder.BringEveryoneBack ||
-        (order == ExpeditionOrder.Explore && (destination == SmallSiteRuntime.Id || destination == AuthoredQuarry?.Id || destination == Dungeon?.Id));
+        (order == ExpeditionOrder.Explore && (destination == SmallSiteRuntime.Id || destination == AuthoredQuarry?.Id || SiteFor(destination) != null));
 
     public long EstimateReturn(string destination, long departure) =>
-        Dungeon is { } graph && destination == graph.Id ? graph.ReturnTick(departure) :
+        SiteFor(destination) is { } graph ? graph.ReturnTick(departure) :
         AuthoredQuarry is { } site && destination == site.Id ? site.ReturnTick(departure) :
             Expedition.EstimateReturn(destination, departure);
 
@@ -260,10 +273,10 @@ public sealed record TownState(
     {
         var unavailable = Expeditions.SelectMany(e => e.UsedSupplies.Concat(
             e.AwayGroups().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
-        var dungeonWorld = Expeditions.Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick)
-            .LastOrDefault()?.World;
-        unavailable = unavailable.Concat((dungeonWorld?.StagedGear ?? []).Where(s => !s.Personal).Select(s => s.Id))
-            .Concat((dungeonWorld?.Decoys ?? []).Select(d => d.Id));
+        foreach (var world in Expeditions.Where(e => e.DungeonDelve != null).GroupBy(e => e.Entry.Destination)
+            .Select(trips => trips.MaxBy(e => e.DungeonDelve!.Tick)!.DungeonDelve!.World))
+            unavailable = unavailable.Concat(world.StagedGear.Where(s => !s.Personal).Select(s => s.Id))
+                .Concat(world.Decoys.Select(d => d.Id));
         var swords = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
             .Select(i => TownFixtures.RecoveredSword(i.Id));
         var stock = FirstPlayable ? TownFixtures.Supplies.SelectMany(item => PurchasedSupplies
@@ -286,13 +299,18 @@ public sealed record TownState(
             ? item with { Id = id } : null;
     }
 
-    internal Item? DungeonProp(string id) => Dungeon?.Pickups.FirstOrDefault(p => p.Id == id && p.Kind == "equipment") is { } prop
+    internal Item? DungeonProp(string id) => Pointcrawls().SelectMany(d => d.Pickups).FirstOrDefault(p => p.Id == id && p.Kind == "equipment") is { } prop
         ? new(prop.Id, prop.Name, LoadKind.Ordinary) : null;
 
     private IEnumerable<Item> RecoveredDungeonProps()
     {
-        if (Dungeon == null) yield break;
-        var trips = Expeditions.Where(e => e.Entry.Destination == Dungeon.Id);
+        foreach (var site in Pointcrawls())
+            foreach (var prop in RecoveredProps(site)) yield return prop;
+    }
+
+    private IEnumerable<Item> RecoveredProps(DungeonSite site)
+    {
+        var trips = Expeditions.Where(e => e.Entry.Destination == site.Id);
         var world = trips.Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick).LastOrDefault()?.World;
         if (world == null) yield break;
         foreach (var item in world.Objects.Where(o => o.Claim.HasValue))

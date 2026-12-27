@@ -159,8 +159,10 @@ public sealed class LinkedCampaignTests : IDisposable
         for (int i = 0; i < 10; ++i)
         {
             var view = game.GetView();
-            Assert.Equal(Small, Assert.Single(view.Destinations).Id);
-            Assert.Equal(Small, Assert.Single(view.RegionalMap.Routes).DestinationId);
+            string[] expected = view.Rumours.Any(r => r.Hearing.Id == "wiesen-dairymaid")
+                ? [Small, "wiesen"] : [Small];
+            Assert.Equal(expected, view.Destinations.Select(d => d.Id).Order());
+            Assert.Equal(expected, view.RegionalMap.Routes.Select(r => r.DestinationId).Order());
             Assert.Contains("thuins-mouth", view.KnownLocations);
             Assert.DoesNotContain("ktt-mouth", view.KnownLocations);
             Assert.NotEmpty(view.EquipmentSellers);

@@ -342,7 +342,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
         _ => false
     };
 
-    public bool IsKnown(TownState town) => town.LinkedQuarries ? town.Dungeon!.Id == Id && town.HasSplitBlockReport() :
+    public bool IsKnown(TownState town) => town.LinkedQuarries && town.Dungeon!.Id == Id ? town.HasSplitBlockReport() :
         Rumours.Any(r => r.Grants.Contains(Approach.To) && town.RumourHistory.Any(h => h.Id == r.Id));
     public long ReturnTick(long departure) => departure + Approach.OutwardWatches + 1 + Approach.HomewardWatches;
 }
