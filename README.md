@@ -18,6 +18,8 @@ python3 tools/package-desktop.py --godot /path/to/Godot_v4.5.1-stable_mono_linux
 
 The tool copies working versions of tracked sources to a temporary directory, imports assets and builds both release presets. Add any new game files to Git before packaging. The output directory receives `ThreeFlames-windows-x64.zip` and `ThreeFlames-linux-x64.tar.gz` once both builds succeed. Send the archive for the player's system. Each contains the launcher, resource pack, runtime, credits and play guide.
 
+The tool opens each exported resource pack and loads IM Fell English for dialogue and menus, Cabin Sketch Bold for dates and money, and TeX Gyre Pagella for missing glyphs. Both archives include the font licenses in `Licenses/`. IM Fell English and Cabin Sketch use the SIL Open Font License 1.1. [IM Fell English](https://github.com/google/fonts/tree/main/ofl/imfellenglish) · [Cabin Sketch](https://github.com/google/fonts/tree/main/ofl/cabinsketch)
+
 ## Open the projects
 
 Use Godot 4.5.1 .NET and a .NET 8 SDK in the 8.0.4xx feature band. The [solution](src/Tavern.Game/Tavern.Game.sln) lives next to the [Godot project](src/Tavern.Game/project.godot) so the editor and terminal use the same projects. Import `project.godot` and run the main scene to open Sterzing.

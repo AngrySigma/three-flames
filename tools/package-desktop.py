@@ -16,6 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 GAME = Path("src/Tavern.Game")
 VERSION = "4.5.1.stable.mono"
 TITLE = "The Three Flames"
+INTERFACE_FONTS = {
+    "im-fell-english.ttf": "LICENSE-IMFellEnglish.txt",
+    "cabin-sketch-bold.ttf": "LICENSE-CabinSketch.txt",
+    "texgyrepagella-regular.otf": "LICENSE-Pagella.txt",
+}
 
 
 def stage_sources(stage):
@@ -33,7 +38,12 @@ def stage_sources(stage):
 def write_licenses(editor, stage):
     licenses = stage / "Licenses"
     licenses.mkdir()
-    for path in (stage / GAME / "fonts").glob("LICENSE-*.txt"):
+    fonts = stage / GAME / "fonts"
+    for filename in [*INTERFACE_FONTS, *INTERFACE_FONTS.values()]:
+        path = fonts / filename
+        if not path.is_file() or not path.stat().st_size:
+            raise RuntimeError(f"Missing desktop font or license in tracked sources: {filename}")
+    for path in fonts.glob("LICENSE-*.txt"):
         shutil.copyfile(path, licenses / path.name)
     shutil.copyfile(stage / GAME / "art/town/regional-terrain-ATTRIBUTION.txt",
                     licenses / "regional-terrain-ATTRIBUTION.txt")
@@ -82,6 +92,13 @@ def package(editor, stage, preset, rid, executable):
                  data / "Tavern.Application.dll", data / "Tavern.Core.dll"):
         if not file.stat().st_size:
             raise RuntimeError(f"Empty export file: {file}")
+
+    # Mount the exported pack away from the editor project so loose fonts cannot mask omissions.
+    subprocess.run(
+        [editor, "--headless", "--script", ROOT / "tools/check-export-fonts.gd",
+         "--", binary.with_suffix(".pck"), *INTERFACE_FONTS],
+        cwd=stage, check=True, timeout=60
+    )
 
     licenses = folder / "Licenses"
     shutil.copytree(stage / "Licenses", licenses)
