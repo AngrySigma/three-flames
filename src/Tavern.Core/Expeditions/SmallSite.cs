@@ -50,11 +50,8 @@ public static class SmallSite
         // The small site allocates two turns to this obstruction before it turns home.
         for (int turn = 1; turn <= 2 && !opened; turn++)
         {
-            var voters = group.Members.Where(m => m.Health.Mobile && !m.Health.Retired).Select(m => m.Id).ToArray();
-            var tags = new ActionTags([.. voters.Where(id => town.Applicant(id)!.Class == "Fighter")
-                .Select(id => new TaggedSource(id, ["fighter", "favors-force"]))]);
-            var options = PersonalChoices.Weigh(DoorPreferences.Options(DoorCondition.Stuck, tags),
-                voters, town, "SmallSiteDoor", lit);
+            var options = PersonalChoices.Weigh(DoorPreferences.Options(DoorCondition.Stuck, new([])),
+                group.Members.Where(m => m.Health.Mobile && !m.Health.Retired).Select(m => m.Id), town, "SmallSiteDoor", lit);
             var approach = DoorPreferences.Resolve(DoorCondition.Stuck, options, ref dice, encounterChanceInSix: 1, retry: alert);
             if (approach.Bash is { } bash)
             {

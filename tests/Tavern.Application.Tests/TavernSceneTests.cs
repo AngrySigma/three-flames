@@ -25,18 +25,17 @@ public sealed class TavernSceneTests : IDisposable
         Assert.True(result.Committed, result.Error);
     }
 
-    private async Task<GameSession> ReturnFromQuarries(ulong seed, int count, int timidVotes = 0)
+    private async Task<GameSession> ReturnFromQuarries(ulong seed, int count, params Personality[] quirks)
     {
         var game = GameSession.NewBundledCampaign(seed: seed);
         await Commit(game, new StartRecruitment(0));
         foreach (var a in game.GetView().Applicants.Where(a => a.Person.Level == 1).Take(4))
             await Commit(game, new Offer(0, a.Person.Id, OfferTerms.Improved));
         await Commit(game, new FinishRecruitment(0));
-        if (timidVotes > 0)
+        if (quirks.Length > 0)
         {
             await game.SaveCopyAsync(Save);
-            game = ScriptedCrew.LaterWatch(Save, second: timidVotes == 2 ? Personality.Timid : Personality.DawnChaser,
-                fourth: Personality.Timid);
+            game = ScriptedCrew.WithQuirks(Save, [.. quirks.Select((quirk, i) => ($"recruit-{i + 1}", quirk))]);
         }
         for (int visit = 0; visit < count; visit++)
         {
@@ -167,7 +166,8 @@ public sealed class TavernSceneTests : IDisposable
     [Fact]
     public async Task UnwitnessedHouseholdFightLeavesNoAccountInTown()
     {
-        var game = await ReturnFromQuarries(247, 4);
+        var game = await ReturnFromQuarries(247, 4, Personality.Loyal, Personality.Greedy,
+            Personality.Loyal, Personality.Resolute);
         var delve = game.GetDeveloperDungeonDelve(14)!;
         var fight = Assert.Single(delve.Fights, f => f.Id == "ktt-diners");
         Assert.False(fight.Won);
@@ -182,7 +182,8 @@ public sealed class TavernSceneTests : IDisposable
     [InlineData(93UL, 1, true)]
     public async Task PorterCanBeFoughtAndHisSingleBeltSurvivesReload(ulong seed, int timidVotes, bool win)
     {
-        var game = await ReturnFromQuarries(seed, 2, timidVotes);
+        var game = await ReturnFromQuarries(seed, 2, Personality.DawnChaser,
+            timidVotes == 2 ? Personality.Timid : Personality.DawnChaser, Personality.DawnChaser, Personality.Timid);
         var delve = game.GetDeveloperDungeonDelve(6)!;
         var fight = Assert.Single(delve.Fights, f => f.Id == "ktt-bale-carrier");
         Assert.Equal(win, fight.Won);
@@ -297,7 +298,8 @@ public sealed class TavernSceneTests : IDisposable
     [Fact]
     public async Task FirstConfirmedDeathQueuesTheBrewerAutomaticallyBehindOtherVisitors()
     {
-        var game = await ReturnFromQuarries(88, 2, timidVotes: 1);
+        var game = await ReturnFromQuarries(88, 2, Personality.DawnChaser, Personality.Curious,
+            Personality.Greedy, Personality.DawnChaser);
         Assert.Single(game.GetView().Memorial);
         Assert.Single(game.GetView().Notices, n => n.Important && n.Title == "Death confirmed");
         Assert.Null(game.GetView().Visitor);
