@@ -29,7 +29,7 @@ public sealed class LinkedCampaignTests : IDisposable
         var result = await disk.CommitAsync(new GatherRumours(0));
         Assert.True(result.Committed);
         var heard = GameSession.Load(Save).GetView().Rumours;
-        Assert.Equal(new[] { "thuins-haulers-rumour", "sterzing-market-gossip" }, heard.Select(r => r.Hearing.Id));
+        Assert.Equal(new[] { "thuins-haulers-rumour", "wiesen-dairymaid" }, heard.Select(r => r.Hearing.Id));
         Assert.All(heard, r => Assert.Equal(1, r.Hearing.Tick));
     }
 

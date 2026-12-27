@@ -25,16 +25,34 @@ public sealed class WiesenCampaignTests : IDisposable
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(source, target);
         }
-        // Exercise the optional slot even in a checkout without the authored icehouse.
-        if (File.Exists(Candidate)) return;
-        var fixture = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "pointcrawl-shallow.json"))
-            .Replace("keep-them-at-table", "wiesen").Replace("ktt-mouth", "wiesen-1-door").Replace("ktt-", "wiesen-"))!;
-        fixture["anchor"]!["x"] = 941;
-        fixture["anchor"]!["y"] = 685;
-        fixture["rumours"]![0]!["id"] = "wiesen-dairymaid";
-        fixture["rumours"]![0]!["weight"] = 8;
-        fixture["rumours"]![0]!["repeat_weight"] = 1;
-        File.WriteAllText(Candidate, fixture.ToJsonString());
+        Assert.True(File.Exists(Candidate), "The terminal campaign must ship the authored Icehouse.");
+    }
+
+    [Fact]
+    public async Task BundledAndFileCampaignsShareTheSameSecretAndTownBridge()
+    {
+        var terminal = Start();
+        string bundledSave = Path.Combine(directory.FullName, "bundled.json");
+        var bundled = GameSession.NewBundledCampaign(bundledSave, seed: 4);
+        Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(bundledSave));
+
+        foreach (var game in new[] { terminal, bundled })
+        {
+            Assert.Equal("thuins-old-quarry", Assert.Single(game.GetView().Destinations).Id);
+            Assert.DoesNotContain("wiesen-site", game.GetView().RegionalMap.WaypointIds);
+            var result = await game.CommitAsync(new GatherRumours(0));
+            Assert.True(result.Committed, result.Error);
+            var site = Assert.Single(result.View.Destinations, d => d.Id == "wiesen");
+            Assert.Equal("The Icehouse of the Blue Wren", site.Name);
+            Assert.Empty(site.DungeonKnowledge!.Rooms);
+            var map = result.View.RegionalMap;
+            Assert.Equal("wiesen-site", Assert.Single(map.Destinations, d => d.Id == site.Id).WaypointId);
+            var route = Assert.Single(map.Routes, r => r.DestinationId == site.Id);
+            Assert.Equal(new[] { "town-east-fork--sterzing", "town-east-fork--wiesen", "wiesen--wiesen-site" },
+                route.ConnectionIds.ToArray());
+            Assert.Equal("town-bridge", Assert.Single(map.Connections, c => c.Id == "town-east-fork--wiesen").CrossingId);
+        }
+        Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(bundledSave));
     }
 
     private GameSession Start() => GameSession.NewCampaign(directory.FullName, Save, 4);
@@ -89,7 +107,7 @@ public sealed class WiesenCampaignTests : IDisposable
                 Assert.All(WiesenRoad(), c => Assert.Equal(RegionalConnectionKnowledge.Rumoured, c.Knowledge));
             }
             await Commit(new Pass(departure + 2));
-            for (int step = 1; step <= 2; step++) Assert.True((await replay.CommitAsync(new Pass(departure + step))).Committed);
+            for (int step = 1; step <= 2; step++) await Apply(replay, new Pass(departure + step));
             Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(copy));
             var report = Assert.Single(game.GetView().Library.Last().Reports);
             Assert.Equal(departure + 3, report.ReturnTick);
@@ -165,9 +183,16 @@ public sealed class WiesenCampaignTests : IDisposable
 
         async Task Commit(TownCommand command)
         {
-            var result = await game.CommitAsync(command);
-            Assert.True(result.Committed, $"{command}: {result.Error}");
+            await Apply(game, command);
             game = GameSession.Load(Save);
+        }
+
+        static async Task Apply(GameSession session, TownCommand command)
+        {
+            if (session.GetView().Visitor is { } guest)
+                Assert.True((await session.CommitAsync(new AnswerIntroduction(command.ExpectedTick, guest.Id, false))).Committed);
+            var result = await session.CommitAsync(command);
+            Assert.True(result.Committed, $"{command}: {result.Error}");
         }
     }
 

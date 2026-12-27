@@ -53,7 +53,7 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
                 Connections =
                 [
                     new("town-east-fork--sterzing", "town-east-fork", Sterzing, status),
-                    new("town-east-fork--wiesen", "town-east-fork", "wiesen", status),
+                    new("town-east-fork--wiesen", "town-east-fork", "wiesen", status, "town-bridge"),
                     new("wiesen--wiesen-site", "wiesen", "wiesen-site", status)
                 ],
                 Destinations = [new(wiesen.Id, wiesen.Name, "wiesen-site")],
