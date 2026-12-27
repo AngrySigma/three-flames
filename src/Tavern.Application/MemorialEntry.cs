@@ -23,7 +23,7 @@ public sealed record MemorialEntry(string AdventurerId, string Name, ReportRefer
     public int MaxStamina { get; init; }
 
     internal static MemorialEntry FromPublishedDeath(HireView hire, ImmutableArray<LibraryEntry> library,
-        Condition lastTownCondition, SterzingMarketState? market, DungeonSite? dungeon)
+        Condition lastTownCondition, SterzingMarketState? market, IEnumerable<DungeonSite> pointcrawls)
     {
         var catalogue = market?.Catalogue;
         var witness = (from entry in library.Reverse()
@@ -54,6 +54,7 @@ public sealed record MemorialEntry(string AdventurerId, string Name, ReportRefer
             if (armour.Target is { } target) equipped.Add(new(target.Id, target.Name));
         }
 
+        var dungeon = pointcrawls.FirstOrDefault(site => site.Id == witness.entry.Destination);
         var ids = equipment.CarriedIds.Concat(hire.Person.Equipped.Select(i => i.Id));
         var carried = ids.Distinct().Where(id => !equipped.Any(i => i.Id == id))
             .Select(id => FindLabel(id, hire.Person.Id, witness.report, dungeon) ?? Label(id, hire.Person, catalogue));
@@ -147,8 +148,15 @@ public sealed record MemorialEntry(string AdventurerId, string Name, ReportRefer
         var find = dungeon.Pickups.FirstOrDefault(p => p.Id == id) ?? dungeon.ReportedFurnishingFind(taken);
         if (find == null) return null;
         if (LivingStatue.IsSwordOffering(find)) return new(id, find.Name) { ArtKey = "quarry-magic-sword" };
-        if (find.Kind == "equipment" || dungeon.IsTaskItem(find)) return new(id, find.Name);
-        return Treasure(taken.Value ?? find.Silver);
+        if (find.Kind == "equipment") return new(id, find.Name);
+        if (!dungeon.IsTaskItem(find)) return Treasure(taken.Value ?? find.Silver);
+
+        // Named valuables retain their identity even when they share the treasure illustration.
+        return new(id, find.Name)
+        {
+            ArtKey = id is "ktt-demo-blank" or "ktt-demo-silver-cuff" or "ktt-porter-belt" or "ktt-porter-sack"
+                ? id : TreasureLoad.ArtKey
+        };
     }
 
     private static MemorialItem Label(string id, Adventurer person, EquipmentCatalogue? catalogue)

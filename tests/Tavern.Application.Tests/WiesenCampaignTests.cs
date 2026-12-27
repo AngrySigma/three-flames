@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Tavern.Application;
@@ -56,6 +57,74 @@ public sealed class WiesenCampaignTests : IDisposable
     }
 
     private GameSession Start() => GameSession.NewCampaign(directory.FullName, Save, 4);
+
+    [Fact]
+    public void OnlyTheUsableIceTongsKeepTheirOwnItemAmongWiesenFinds()
+    {
+        _ = Start();
+        var town = JsonNode.Parse(File.ReadAllText(Save))!["state"]!.Deserialize<Tavern.Core.Simulation.TownState>(
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower })!;
+        Assert.NotNull(town.Dungeon);
+        var site = Assert.IsType<DungeonSite>(town.Wiesen);
+        Assert.Contains(site.Pickups, p => p.Id == "wiesen-tongs");
+        foreach (var pickup in site.Pickups)
+        {
+            var kind = pickup.Kind == "coins" ? LootKind.Coins : LootKind.Valuable;
+            var item = new RecoveredLoot(pickup.Id, kind, pickup.Silver).CarriedItem(town);
+            if (pickup.Id == "wiesen-tongs")
+                Assert.Equal((pickup.Id, pickup.Name), (item.Id, item.Name));
+            else
+                Assert.Same(TownFixtures.Treasure, item);
+        }
+    }
+
+    [Theory]
+    [InlineData("wiesen-tongs", "a pair of silver ice tongs")]
+    [InlineData("wiesen-offerings", "Treasure · 950 Sechser")]
+    [InlineData("wiesen-box", "Treasure · 1200 Sechser")]
+    public async Task WiesenMemorialUsesTheWitnessedFindAndSharedArt(string id, string label)
+    {
+        // Put the find and a fatal trap on the threshold so the same party witnesses each case.
+        var site = JsonNode.Parse(File.ReadAllText(Candidate))!;
+        var pickup = site["pickups"]!.AsArray().Single(p => p!["id"]!.GetValue<string>() == id)!;
+        pickup["room"] = "wiesen-1-door";
+        pickup["hidden"] = false;
+        site["triggers"]!.AsArray().Add(JsonNode.Parse("""
+            {"id":"ice-fall","activation":"entry","location":"wiesen-1-door","stage":"ice-fall-stage",
+             "cue":{"id":"ice-fall-cue","text":"Ice cracked overhead."}}
+            """));
+        site["stages"]!.AsArray().Add(JsonNode.Parse($$"""
+            {"id":"ice-fall-stage","options":[{"id":"fall","weight":1,"turns":0,"result":{"effects":[
+              {"kind":"take","id":"{{id}}"},
+              {"kind":"damage","id":"impact","value":"Ice struck {actor}.","damage":{"dice":6,"faces":12,"direct_wounds":true} },
+              {"kind":"withdraw","id":"home"}]} }]}
+            """));
+        File.WriteAllText(Candidate, site.ToJsonString());
+
+        var game = Start();
+        await Commit(new GatherRumours(0));
+        await Commit(new StartRecruitment(1));
+        foreach (var applicant in game.GetView().Applicants.Where(a => a.Person.Level == 1).Take(4))
+            await Commit(new Offer(1, applicant.Person.Id, OfferTerms.Improved));
+        await Commit(new FinishRecruitment(1));
+        await Commit(new StartExpeditionPreparation(2));
+        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern"]);
+        await Commit(new Dispatch(2, party, "wiesen", ExpeditionOrder.Explore));
+        await Commit(new Pass(3));
+        await Commit(new Pass(4));
+        Assert.Empty(game.GetView().Memorial);
+        await Commit(new Pass(5));
+
+        var memorial = Assert.Single(GameSession.Load(Save).GetView().Memorial);
+        var find = Assert.Single(memorial.Equipment.Carried, i => i.Id == id);
+        Assert.Equal((label, "treasure"), (find.Name, find.ArtKey));
+
+        async Task Commit(TownCommand command)
+        {
+            var result = await game.CommitAsync(command);
+            Assert.True(result.Committed, $"{command}: {result.Error}");
+        }
+    }
 
     [Fact]
     public async Task PrivateLeadTwoQuietTripsAndIndependentLinkedQuarriesSurviveReplay()

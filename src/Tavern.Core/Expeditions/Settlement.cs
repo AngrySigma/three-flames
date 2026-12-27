@@ -26,8 +26,7 @@ public sealed record RecoveredLoot(string Id, LootKind Kind, int SilverValue, bo
     {
         if (!Divisible)
             return town.RecoveredPersonalGear(Id) ?? town.DungeonProp(Id) ?? new Item(Id, Id, LoadKind.Ordinary);
-        if (town.Dungeon is { } site && site.Pickups.FirstOrDefault(p => p.Id == Id) is { } pickup &&
-            site.IsTaskItem(pickup))
+        if (town.FindPickup(Id) is (var site, var pickup) && site.IsTaskItem(pickup))
             return new(Id, pickup.Name, LoadKind.Ordinary);
         return TownFixtures.Treasure;
     }

@@ -303,7 +303,16 @@ public sealed record TownState(
             ? item with { Id = id } : null;
     }
 
-    internal Item? DungeonProp(string id) => Pointcrawls().SelectMany(d => d.Pickups).FirstOrDefault(p => p.Id == id && p.Kind == "equipment") is { } prop
+    // Campaign pickup IDs are unique across sites. The owning site defines the item's uses.
+    public (DungeonSite Site, DungeonPickup Pickup)? FindPickup(string id)
+    {
+        foreach (var site in Pointcrawls())
+            foreach (var pickup in site.Pickups)
+                if (pickup.Id == id) return (site, pickup);
+        return null;
+    }
+
+    internal Item? DungeonProp(string id) => FindPickup(id)?.Pickup is { Kind: "equipment" } prop
         ? new(prop.Id, prop.Name, LoadKind.Ordinary) : null;
 
     private IEnumerable<Item> RecoveredDungeonProps()
