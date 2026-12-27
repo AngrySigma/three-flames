@@ -151,6 +151,30 @@ public sealed class ExpeditionSpellTests
     }
 
     [Theory]
+    [InlineData(1, "AvoidInjury", 2)]
+    [InlineData(4, "RiskOfIncapacitation", 8)]
+    public void FallRiskAndCasterQuirksEachContributeOnce(int dice, string reason, int weight)
+    {
+        var fall = new DungeonEffect("damage", "ktt-laundry-fall-impact", "The ledge gave way.", new(dice, 6, true));
+        var stage = new DungeonStage("test-fall", [new("slip", 1, 0, new([fall]))]);
+        var study = Study(1, "Feather Fall");
+        var town = study with
+        {
+            Dungeon = AtEntrance(stage.Id) with { Stages = [stage] },
+            Personalities = study.Personalities.SetItem("scholar", Personality.Hasty | Personality.Thrifty)
+        };
+        var trip = Delve(town, Quarry.Id, 1, "lantern").Expeditions.Single();
+        var choice = Assert.Single(trip.Decisions, d => d.Context == "ExpeditionSpell");
+        Assert.Equal("scholar", choice.Actor);
+        Assert.True(choice.Selection.IsValidReplay());
+        var cast = Assert.Single(choice.Selection.EligibleActions, a => a.Id == "Feather Fall");
+        Assert.Equal(new[] { new ActionContribution(reason, weight), new("Trait:scholar:Hasty", 1) },
+            cast.Contributions);
+        var save = Assert.Single(choice.Selection.EligibleActions, a => a.Id == "Save");
+        Assert.Equal(new ActionContribution("Trait:scholar:Thrifty", 1), Assert.Single(save.Contributions));
+    }
+
+    [Theory]
     [InlineData("ktt-skeleton")]
     [InlineData("ktt-diners")]
     [InlineData("ktt-bale-carrier")]
