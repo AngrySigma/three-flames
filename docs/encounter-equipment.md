@@ -4,7 +4,36 @@ Reviewed against the December quarry branch and the 225-item Vogelfrei catalogue
 
 The table lists implemented decisions. A slash means alternatives on one ticket. COMBO requires distinct objects. Keep equipment unless marked spent or explicitly consumed by an effect. Spent supplies leave on attempt, including failures. Lamp oil spent on the bolt cannot fuel a lamp. A round runs without advancing light, rest or wandering. A turn advances all three, even on failure. Trained checks take the same time unless a shortcut is shown. Exposure and collection remain separate. The referee notes also list rejected attempts and possible spell uses. Those notes do not grant actions.
 
-Every contact was checked for oil, holy water and magic. A splash cannot reveal hidden contents, loosen a stone joint, stop falling rock or buy trust. Spilled oil alone is not fire. Solid lard works as bait or contact grease. Charging a second ignition source and tracking a burning room would need fire rules. Unlisted splashes do not consume supplies. Light is illumination only. Detect Magic cannot reveal a mundane secret, Dispel Magic needs a removable effect and Enlarge targets whole objects or people. Combat magic belongs in combat. A studied Magic Missile can be spent against surviving opponents in either quarry. A prepared Feather Fall can prevent the laundry impact. Other spells in this index are design possibilities only.
+Every contact was checked for oil, holy water and magic. A splash cannot reveal hidden contents, loosen a stone joint, stop falling rock or buy trust. Spilled oil alone is not fire. Solid lard works as bait or contact grease. Charging a second ignition source and tracking a burning room would need fire rules. Unlisted splashes do not consume supplies. Light is illumination only. Detect Magic cannot reveal a mundane secret, Dispel Magic needs a removable effect and Enlarge targets whole objects or people.
+
+## Expedition magic and skills · issue 17
+
+The [Wizard table](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Careers/Wizard/index.md) and [preparation rules](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Special%20Rules/Spells/index.md) govern capacity. A rested Magic-User with their book studies through the morning in town. An uninterrupted study replaces the loadout. Dawn away from town preserves unused copies. Each eligible tier draws uniformly from distinct supported entries in that book, with replacement. Level 1 has one first-tier slot. Level 2 gains a second. Levels 3 and 4 add one second-tier slot each. There are no implemented tier-three casts. An empty tier stays empty.
+
+Expedition decisions name the spell spent or Save. Each cast consumes one copy immediately, including unsuccessful Sleep. Other prepared copies remain available, including copies of the same spell. A caster must be mobile, able to fight and carrying at most two personal load points. The game assumes a free hand and speech for these actions. Each combatant makes at most one spell decision per round after melee. An ambush prevents a first-round response. Earlier damage prevents casting that round and leaves the slot intact, following the game's spell phase. Equipment, class and the number of copies grant eligibility without adding tickets. Relative danger, the cost of the available alternatives and the current light supply inform use. Only the returning witnesses or their recovered account bring word of a cast to town.
+
+Spell | Implemented use | Time and cost
+---|---|---
+[Light](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Spells/Level%201/Light/index.md) | In both quarries, carry the light on an object. Keep an active source, use an available lantern first, then prepared copies before spending torches. Count reserve copies from eligible casters in the moving group. Recalculate after injury, separation or changes of load. | One round. Three exploration turns per caster level, including rests. On casting, move the entire duration from reserve to active light. No ignition or blinding.
+[Knock](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Spells/Level%202/Knock/index.md) | The stuck door in the small site, cupboard VII, the false bottom of the painted chest, the stopped ledger drawer, the strongbox bolt and the crystal cabinet. Attempt only after contact. Opening exposes the same contents as ordinary success. Collection remains separate. | One round. One fastening per cast, without a tool, noise check or lubricant. The opened state persists. A cheap reliable alternative gives a reason to save the slot.
+[Sleep](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Spells/Level%201/Sleep/index.md) | Available in combat against living opponents, including the bay dog, vixen, yard dogs and wolf. The party can pass and can take the pay while the dog sleeps. Suppress permanent clearance, death flags and victory awards for the bypass. The dead, funeral bearers, stone household, animated porter and living statues are immune. | Spell phase after closing, including in the dark. Roll 2d8 total Hit Dice against one homogeneous group of up to 4 HD each. Excess capacity is lost. Sleep lasts d4 turns. Retain surviving wounds and restore eligibility on waking. No separate wake action.
+Magic Missile | An illuminated surviving opponent in combat. Armour or a magical defence makes ordinary attacks less useful. | Spell phase, 1d3 per caster level. The usual hit pool absorbs damage.
+Feather Fall | Prevent the laundry fall impact, including a fall by the caster. The threatened impact strongly favours intervening. | Instant reaction before damage. No recovery of goods.
+
+For new pointcrawl content, set `knock_opens` on a stage to the ID of an option with the desired opening result. The result must set a flag, may expose goods or witness a cue and cannot chain another stage. Knock omits the mundane method's report. Set `sleep_immune` on supernatural opponents. Existing saves retain the original adventure data, so older stage and opponent IDs also work. The linked Wiesen pack uses the same combat phase. Its barred passage from either side, swollen door, grille latch, dowry clasp and trick reliquary base use their existing opening outcomes when that pack is present. A ward doorway already open to travel, a fixed grille, a load limit, the winch, cords, straps and the freight hoist offer no lock to open. Household admission is a social obstacle.
+
+### Skill audit
+
+The [common skills](https://expendableretainer.github.io/vogelfrei/Adventuring/Skills/index.md) modify execution. Search rolls once per mobile searcher in both quarries. The best eligible member makes the single check for Architecture, Climb, Tinkering, Doors or Sleight of Hand. Retain each authored class, tool and light requirement, time, special natural-six outcome and failure cost. A rank adds one chance in six. The ordinary cupboard catch uses Doors with Strength at the original 4 in 6 base. Wiesen's vent uses 3 in 6. The small site's initial bash uses Doors to improve surprise up to 5 in 6. The spare cuff uses Tinkering and the watched gifts use Sleight of Hand at the original 3 in 6 base. The eased bolt keeps its +2. The sheltered post, usable rope and matching token provide their keyed reliable alternatives. Device and Magic saves stay with the exposed character.
+
+No keyed encounter here requires translating an unknown tongue, tracking a hidden trail, foraging or initiating a surprise attack from concealment. Consequently Languages, Bushcraft, Stealth and Sneak Attack grant no generic bonus to talk, observation, attack or a device save. A damaged door and a stone slab are different problems. A crowbar's quick opening applies only where authored.
+
+### Deferred applications
+
+- Spider Climb and Fly could help recover the rack. Free hands, load, descent and return within the duration need separate movement and retrieval outcomes. Floating Disc needs expiry, cargo placement and repacking during flight. Enlarge and its reverse require whole-target size, mass and fit.
+- Detect Magic, Identify and Dispel Magic require a visible suspect object, town identification or a removable effect respectively. There is no identified dispellable ward on the strongbox. Comprehend Languages lacks an unknown text or utterance in these actions.
+- Charm Person, Faerie Fire, Shield, Invisibility, Web and Water Breathing still need target, reaction, duration, area or hazard rules in their respective encounters. Hold Portal is outside the current research list. Reversed spells need their own preparation. Cleric magic is separate work.
+- The current combat packs use whole Hit Dice and identical opponents within a group. Mixed groups, fractional Hit Dice, individual waking within a rank and deliberate attacks on sleepers need separate target state. The spell phase uses the game's direct Sleep ruling. Opponent magic saves are absent from this combat model.
 
 ## Old Quarry decisions
 
@@ -32,8 +61,8 @@ Stage and action | Time | Kit and check | Result and failure
 `ktt-demo-open-choice/open-fitted-blank` | 1t | hands, speech or local situation | set-flag ktt-demo-open, clear-flag ktt-demo-blank-in-place, expose ktt-demo-blank, take ktt-demo-blank
 `ktt-demo-refit-choice/leave-open` | round | hands, speech or local situation | account or no change
 `ktt-demo-refit-choice/refasten-original` | 1t | ktt-demo-silver-cuff | restore ktt-demo-silver-cuff, clear-flag ktt-demo-open
-`ktt-demo-refit-choice/fit-blank-from-hook` | 1t | ktt-demo-blank, Specialist, skill | bind ktt-demo-blank, clear-flag ktt-demo-open, set-flag ktt-demo-blank-in-place / place-loose ktt-demo-blank
-`ktt-demo-refit-choice/fit-carried-blank` | 1t | ktt-demo-blank, Specialist, skill | bind ktt-demo-blank, clear-flag ktt-demo-open, set-flag ktt-demo-blank-in-place / place-loose ktt-demo-blank
+`ktt-demo-refit-choice/fit-blank-from-hook` | 1t | ktt-demo-blank, Specialist, tinkering +2 | bind ktt-demo-blank, clear-flag ktt-demo-open, set-flag ktt-demo-blank-in-place / place-loose ktt-demo-blank
+`ktt-demo-refit-choice/fit-carried-blank` | 1t | ktt-demo-blank, Specialist, tinkering +2 | bind ktt-demo-blank, clear-flag ktt-demo-open, set-flag ktt-demo-blank-in-place / place-loose ktt-demo-blank
 `ktt-demo-refit-choice/test-holy-water` | 1t | holy-water (spent), light | set-flag ktt-demo-water-tried
 `ktt-porter-release-choice/leave-bound` | round | hands, speech or local situation | account or no change
 `ktt-porter-release-choice/release` | 1t | hands, speech or local situation | set-flag ktt-porter-unbound, expose ktt-porter-belt, take ktt-porter-belt
@@ -76,7 +105,7 @@ Stage and action | Time | Kit and check | Result and failure
 `ktt-dog-collar-stage/lift-panel` | 1t | hands, speech or local situation | set-flag ktt-dog-collar-opened, expose ktt-dog-bells, expose ktt-dog-tags
 `ktt-dog-collar-stage/prise-panel-edge` | round | crowbar / pick / horsemans-pick / silver-horsemans-pick, light | set-flag ktt-dog-collar-opened, expose ktt-dog-bells, expose ktt-dog-tags
 `ktt-numbered-cupboard-stage/match-token` | 1t | hands, speech or local situation | set-flag ktt-numbered-cupboard-opened, expose ktt-cloakroom-fittings, expose ktt-ivory-combs
-`ktt-numbered-cupboard-stage/force-catch` | 1t | one round with crowbar / pick / horsemans-pick / silver-horsemans-pick, strength | set-flag ktt-numbered-cupboard-opened, expose ktt-cloakroom-fittings, expose ktt-ivory-combs / account or no change
+`ktt-numbered-cupboard-stage/force-catch` | 1t | one round with crowbar / pick / horsemans-pick / silver-horsemans-pick, doors +3 and Strength | set-flag ktt-numbered-cupboard-opened, expose ktt-cloakroom-fittings, expose ktt-ivory-combs / account or no change
 `ktt-dry-niche-stage/search` | 1t | search | set-flag ktt-dry-niche-opened, expose ktt-travellers-buckles, expose ktt-chest-money / account or no change
 `ktt-dry-niche-stage/work-foot-catch` | round | specialists-tools, Specialist, tinkering, light | set-flag ktt-dry-niche-opened, expose ktt-travellers-buckles, expose ktt-chest-money / account or no change
 `ktt-basin-hook-stage/hook-net` | 1t | bill / silver-bill / halberd / silver-halberd / ranseur / silver-ranseur / military-fork / silver-military-fork / gun-halberd-2h / grappling-hook OR COMBO pole + fishing-gear, light | set-flag ktt-basin-hook-opened, expose ktt-horses-basin-near
@@ -106,7 +135,7 @@ Stage and action | Time | Kit and check | Result and failure
 `ktt-spare-harness-stage/unpick-harness` | 1t | hands, speech or local situation | set-flag ktt-spare-harness-opened, expose ktt-harness-links, expose ktt-harness-discs
 `ktt-spare-harness-stage/cut-harness-stitches` | round | dagger / silver-dagger / hunting-knife / silver-hunting-knife / bollock-dagger / silver-bollock-dagger / poniard / silver-poniard / main-gauche / short-sword / silver-short-sword / messer / silver-messer / cutlass / silver-cutlass / hanger / silver-hanger, light | set-flag ktt-spare-harness-opened, expose ktt-harness-links, expose ktt-harness-discs
 `ktt-salt-bin-stage/empty-bin` | 1t | one round with shovel / cooking-pots | set-flag ktt-salt-bin-opened, expose ktt-salt-cellar
-`ktt-guest-chair-stage/clear-gifts` | 1t | skill | set-flag ktt-guest-chair-opened, expose ktt-hall-gifts / account or no change
+`ktt-guest-chair-stage/clear-gifts` | 1t | sleight-of-hand +2 | set-flag ktt-guest-chair-opened, expose ktt-hall-gifts / account or no change
 `ktt-guest-chair-stage/serve-bread-and-unloop` | 2t | rations / rations-iron-day (spent), light | set-flag ktt-guest-chair-opened, expose ktt-hall-gifts
 `ktt-sing-verse-stage/sing` | 1t | leadership | set-flag ktt-sing-verse-opened, expose ktt-hall-pins / account or no change
 `ktt-sing-verse-stage/accompany-verse` | 1t | instrument, leadership, light | set-flag ktt-sing-verse-opened, expose ktt-hall-pins / account or no change
@@ -149,7 +178,7 @@ Stage and action | Time | Kit and check | Result and failure
 
 - **sift-bath-silt-stage** — Search only after the bearing. COMBO sieve with pot and sack retains the deposit. Oil would foul the water.
 - **reserve-cache-stage** — Search the scrape or lever the slab from its seated lip. Striking the dog painting misses the seam.
-- **fox-yields, fox-aisle-stage, den-choice, fox-fight-stage** — Give space, pass, withdraw or approach. A mirror scouts the den. Spend food to divert, or offer packed fabric to draw a first bite in a fight. A splash provokes her. Oil alone is no flame. Lighting the shelves would also risk the litter. Sleep could bypass her, invisibility cannot hide a scent.
+- **fox-yields, fox-aisle-stage, den-choice, fox-fight-stage** — Give space, pass, withdraw or approach. A mirror scouts the den. Spend food to divert, or offer packed fabric to draw a first bite in a fight. A splash provokes her. Oil alone is no flame. Lighting the shelves would also risk the litter. Sleep can bypass her in combat. Invisibility would leave a scent.
 - **elbow-sweep, demo-open-choice, demo-refit-choice** — Work from the post or risk the moving elbow. A loose probe cannot refasten a joint. Refit the original cuff or substitute the local blank. Holy water tests the moving figure. No opportunity to unpack after a blind collision.
 - **porter-release-choice, porter-delivered, porter-rage** — Release or attack. A belt on the moving porter is no loose parcel. The porter supplies the haul, a second hoist cannot collect a second load. Weapons resolve in the fight.
 - **blind-embrace, embrace-stage** — A stuffed coat or sack is a substitute target before the crossing. After contact only wrestling or a companion’s weapon can immediately free the victim. The blow also hurts them.
@@ -167,7 +196,7 @@ Stage and action | Time | Kit and check | Result and failure
 - **bench-flue-stage** — Search or read the masonry with Architecture. The issue is locating the flue, not moving the bench.
 - **laundry-fall, drying-frame-stage, retrieve-laundry** — Fifteen feet to rubble. Wind the rack, use Tinkering, hoist it, snag the raised rail or descend. COMBO two hooks substitute for tackle. A blade drops the load. Afterward only descent works. A ten-foot ladder is short. Feather Fall prevents impact only. Spider Climb or Fly could enable recovery.
 - **split-cask-stage** — Ease the split hoop by hand or use purchase for a quick lift. Routine tapping needs no special hammer.
-- **strongbox-stage, ease-lock-stage** — Try force, drive pins, split the side noisily, or pick the bolt. COMBO lubricant and specialist tools prepares the separate pick. One dose, no stacking. An unwarded strap wastes holy water. A shot might jam the bolt. Knock would open a lock without identifying the bags.
+- **strongbox-stage, ease-lock-stage** — Try force, drive pins, split the side noisily, or pick the bolt. COMBO lubricant and specialist tools prepares the separate pick. One dose, no stacking. An unwarded strap wastes holy water. A shot might jam the bolt. Knock opens the bolt without identifying or collecting the bags.
 - **fitters-tools-stage, spare-harness-stage** — Unpick or cut close to the goods. Short edges control the cut. A long chopping head threatens the contents.
 - **salt-bin-stage** — Empty by hand or scoop quickly. Water dissolves the salt but makes a slurry around the find.
 - **guest-chair-stage, sing-verse-stage, crystal-cabinet-stage, staged-bout-stage** — Serve food, perform with music, work the lock or signal a staged fall. A weapon cannot substitute for playing along. A fallen diner cannot make another demand.
@@ -214,7 +243,7 @@ Scene | Entry or action | Ruling
 `ktt-sing-verse` | ktt-sing-verse-stage | See stage and its follow-ups.
 `ktt-crystal-cabinet` | ktt-crystal-cabinet-stage | See stage and its follow-ups.
 `ktt-staged-bout` | ktt-staged-bout-stage | See stage and its follow-ups.
-`ktt-fox-fight-stage` | — | Give space, pass, withdraw or approach. A mirror scouts the den. Spend food to divert, or offer packed fabric to draw a first bite in a fight. A splash provokes her. Oil alone is no flame. Lighting the shelves would also risk the litter. Sleep could bypass her, invisibility cannot hide a scent.
+`ktt-fox-fight-stage` | — | Give space, pass, withdraw or approach. A mirror scouts the den. Spend food to divert, or offer packed fabric to draw a first bite in a fight. A splash provokes her. Oil alone is no flame. Lighting the shelves would also risk the litter. Sleep can bypass her in combat. Invisibility would leave a scent.
 `ktt-porter-delivered` | — | Release or attack. A belt on the moving porter is no loose parcel. The porter supplies the haul, a second hoist cannot collect a second load. Weapons resolve in the fight.
 `ktt-embrace-escape` | — | Movement or orientation only. Use light and respect bulk, load and discovered passage limits. No extra item charge.
 `ktt-divert-order` | — | Replace the faulty vessel or plug it with wax. Music diverts attention. Oil does not seal a leak. Water from elsewhere cannot stand in for the order.
@@ -305,7 +334,7 @@ Scene | Entry or action | Ruling
 `ktt-carving-knives` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
 `ktt-hall-strainer` | — | Take by hand subject to exposure, ownership and capacity. No second access check.
 `thuins-dog-warning` | — | Hear the growl. No tool identifies its attitude.
-`thuins-bay-dog` | — | OfferFood with rations, iron rations or lard spends one portion even on refusal. StandGround preserves it. A surprise precludes bait. Hold and Retreat use the ordinary weapons and withdrawal rules.
+`thuins-bay-dog` | — | OfferFood with rations, iron rations or lard spends one portion even on refusal. StandGround preserves it. A surprise precludes bait. Hold and Retreat use the ordinary weapons and withdrawal rules. Sleep can buy time to take the pouch. Magic Missile can injure the dog.
 `thuins-haulers-pay` | — | Take or Leave the visible pouch. No lock or carrying bonus.
 `thuins-tally-stash` | — | SearchAgain or go Home. The scrape is a sign, not a jammed lock.
 `thuins-split-block-marker` | — | Read the marker. Taking notes is routine and needs no extra paper.

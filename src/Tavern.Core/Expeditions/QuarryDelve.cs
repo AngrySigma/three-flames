@@ -19,14 +19,19 @@ internal static class QuarryDelve
     {
         string? torch = group.FindSupply("torch");
         bool light = torch != null || group.FindSupply("lantern") != null;
+        int spellTurns = light ? 0 : SpellPreparation.Illuminate(opening, ref group, tick, Entrance, ref trip, ref dice);
+        light |= spellTurns > 0;
         if (torch != null)
         {
             group = ExpeditionTravel.UseSupply(group, torch, tick, Entrance);
             trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
         }
         if (opening.QuarryLightRoute is { } route)
+        {
+            if (spellTurns > 0) route = route with { LightTurns = spellTurns };
             return QuarryLightDelve.Resolve(group.Observe(tick, "Entered", Entrance, mapped: light && route.LightTurns > 0),
                 route, opening, light, tick, ref trip, ref dice);
+        }
         group = group.Observe(tick, "Entered", Entrance, mapped: light)
             .Observe(tick, "ReachedFork", Fork, mapped: light);
         group = LostJournal.PickUpAt(group, opening.Expeditions, Fork, tick, tryRecover);
@@ -187,7 +192,7 @@ internal static class QuarryDelve
         return crawlers.Length == 0 ? pace : crawlers.Any(m => Load(m) >= 5) ? 0 : Math.Min(30, pace);
     }
 
-    private static int TravellerLoad(Traveller m, TownState town, ImmutableArray<Item> marketGear, bool includeCoinPurses, bool carryDungeonLoot)
+    internal static int TravellerLoad(Traveller m, TownState town, ImmutableArray<Item> marketGear, bool includeCoinPurses, bool carryDungeonLoot)
     {
         var person = m.WithCurrentKit(town);
         var supplies = m.Supplies.Select(id => (marketGear.IsDefault ? null : marketGear.FirstOrDefault(item => item.Id == id))

@@ -507,7 +507,14 @@ internal sealed partial class DungeonDelve
 
     private void EnsureLight()
     {
-        if (light > 0 || group.FindSupply("torch") is not { } torch) return;
+        if (light > 0) return;
+        light = SpellPreparation.Illuminate(town, ref group, tick, walking ?? room, ref trip, ref dice);
+        if (light > 0)
+        {
+            lightSource = SpellPreparation.Light;
+            return;
+        }
+        if (group.FindSupply("torch") is not { } torch) return;
         lightSource = torch;
         group = ExpeditionTravel.UseSupply(group, torch, tick, room, "LitTorch");
         trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };

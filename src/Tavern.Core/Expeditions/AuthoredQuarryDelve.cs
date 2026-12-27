@@ -31,6 +31,9 @@ internal sealed class AuthoredQuarryDelve
     private bool warned;
     private bool fleeingDog;
     private bool dogDistracted;
+    private int dogAsleepUntil;
+    private int LightRemaining => light + SpellPreparation.ReserveLight(town, group, tick, trip) +
+        6 * group.Members.Sum(m => m.Supplies.Count(s => PlaytestEconomy.SupplyKind(s) == "torch"));
 
     private AuthoredQuarryDelve(AuthoredQuarry site, TravelGroup group, TownState town, int tick,
         TryRecoverItem tryRecover, Expedition trip, Dice dice)
@@ -72,9 +75,10 @@ internal sealed class AuthoredQuarryDelve
             lightSource = lantern;
             Observe("LitLantern", subject: lantern);
         }
-        else TryLightTorch();
+        else EnsureLight();
 
         if (!Move(site.Fork.Id)) return group;
+        EnsureLight();
         if (light > 0 && town.Dungeon is { } dungeon && !town.HasSplitBlockReport())
             Observe("ReadSplitBlockMarker", subject: dungeon.Approach.To);
         var knowledge = site.Knowledge(town);
@@ -82,6 +86,7 @@ internal sealed class AuthoredQuarryDelve
         bool stashVisit = branch == "Recess" && knowledge.ReportedExposedStash;
         if (branch == "Bay" && Move(site.Bay.Id))
         {
+            EnsureLight();
             if (world.BayCleared)
                 Observe("FoundBayClear", subject: site.Dog.Id);
             else if (DungeonContact.Creature.Meets(light > 0, ref contactDice))
@@ -90,7 +95,7 @@ internal sealed class AuthoredQuarryDelve
             if ((world.BayCleared || dogDistracted) && light > 0) InspectPay();
             if (!Move(site.Fork.Id, fleeingDog)) return group;
             if (fleeingDog) Observe("DogPursuitEnded", subject: site.Dog.Id);
-            if (!fleeingDog && light > ReturnTurnsFromRecess() + 2 &&
+            if (!fleeingDog && LightRemaining > ReturnTurnsFromRecess() + 2 &&
                 (!knowledge.ReportedExposedStash || Briefing?.Variation == GoalVariation.MaximumHaul ||
                     Briefing?.TargetId == site.Stash.Id) && ContinueAfterFight())
                 branch = "Recess";
@@ -98,6 +103,7 @@ internal sealed class AuthoredQuarryDelve
 
         if (branch == "Recess" && Move(site.Recess.Id))
         {
+            EnsureLight();
             InspectRecess(stashVisit);
             if (!Move(site.Fork.Id)) return group;
         }
@@ -206,15 +212,22 @@ internal sealed class AuthoredQuarryDelve
 
     private void BeforeAction(string? passage = null, bool chased = false)
     {
-        if (light == 0) TryLightTorch();
+        if (light == 0) EnsureLight();
         if (turns % 6 != 5) return;
         Observe("RestedInDungeon");
         EndTurn(passage, chased: chased);
-        if (light == 0) TryLightTorch();
+        if (light == 0) EnsureLight();
     }
 
-    private void TryLightTorch()
+    private void EnsureLight()
     {
+        if (light > 0) return;
+        light = SpellPreparation.Illuminate(town, ref group, tick, location, ref trip, ref dice);
+        if (light > 0)
+        {
+            lightSource = SpellPreparation.Light;
+            return;
+        }
         if (group.FindSupply("torch") is not { } torch) return;
         group = ExpeditionTravel.UseSupply(group, torch, tick, location, "LitTorch");
         trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
@@ -341,10 +354,10 @@ internal sealed class AuthoredQuarryDelve
         }
 
         Observe("SawTallyScrape", subject: site.Stash.Id);
-        while (light > ReturnTurnsFromRecess() + 1)
+        while (LightRemaining > ReturnTurnsFromRecess() + 1)
         {
             BeforeAction();
-            if (light <= ReturnTurnsFromRecess()) return;
+            if (light == 0 || LightRemaining <= ReturnTurnsFromRecess()) return;
             if (site.WanderingTable != null)
                 Observe("RakedTallyScrape", subject: lightSource);
             bool found = false;
@@ -388,7 +401,7 @@ internal sealed class AuthoredQuarryDelve
     private void Take(QuarryPickup pickup)
     {
         BeforeAction();
-        if (light == 0) return;
+        if (light == 0 || pickup == site.Pay && dogAsleepUntil > 0 && turns >= dogAsleepUntil) return;
         var loot = new RecoveredLoot(pickup.Id, LootKind.Coins, pickup.Silver);
         int pace = Pace;
         var candidates = group.Members.Where(m => m.Health.Mobile).Select(m =>
@@ -486,14 +499,28 @@ internal sealed class AuthoredQuarryDelve
                 Observe("StruckBayDog", attacker, subject: site.Dog.Id);
             if (!dogFirst) DogBite(target, openingSurprise);
 
-            if (!openingSurprise && wounds > 0 && light > 0)
-                foreach (var (caster, damage) in SpellPreparation.Missiles(town, openingGroup, group,
-                    tick, false, ref trip, ref dice))
+            if (!openingSurprise && wounds > 0)
+            {
+                var casts = SpellPreparation.Combat(town, openingGroup, group, tick, light > 0,
+                    false, false, site.Dog.HitDice, 1, ref trip, ref dice);
+                foreach (var cast in casts.Where(c => c.Damage > 0))
                 {
-                    Observe("CastMagicMissile", caster, subject: site.Dog.Id, value: damage);
-                    wounds -= Math.Max(0, damage - stamina);
-                    stamina = Math.Max(0, stamina - damage);
+                    Observe("CastMagicMissile", cast.Caster, subject: site.Dog.Id, value: cast.Damage);
+                    wounds -= Math.Max(0, cast.Damage - stamina);
+                    stamina = Math.Max(0, stamina - cast.Damage);
                 }
+                foreach (var cast in casts.Where(c => c.Duration > 0))
+                {
+                    bool asleep = wounds > 0 && cast.SleepCapacity > 0;
+                    Observe(asleep ? "BayDogAsleep" : "SleepFailed", cast.Caster, subject: site.Dog.Id, value: cast.Duration);
+                    if (asleep) dogAsleepUntil = Math.Max(dogAsleepUntil, turns + cast.Duration);
+                }
+                if (wounds > 0 && dogAsleepUntil > turns)
+                {
+                    dogDistracted = true;
+                    break;
+                }
+            }
             bool broke = wounds > 0 && before * 2 > site.Dog.Wounds && wounds * 2 <= site.Dog.Wounds &&
                 dice.Roll(6) + dice.Roll(6) > site.Dog.Morale;
             if (wounds <= 0 || broke)

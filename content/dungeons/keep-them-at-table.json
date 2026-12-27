@@ -2777,8 +2777,8 @@
             "local_object": "ktt-demo-blank"
           },
           "check": {
-            "kind": "skill",
-            "chance": 3
+            "kind": "tinkering",
+            "modifier": 2
           },
           "failure": {
             "effects": [
@@ -2840,8 +2840,8 @@
             "item": "ktt-demo-blank"
           },
           "check": {
-            "kind": "skill",
-            "chance": 3
+            "kind": "tinkering",
+            "modifier": 2
           },
           "failure": {
             "effects": [
@@ -4057,6 +4057,7 @@
     },
     {
       "id": "ktt-numbered-cupboard-stage",
+      "knock_opens": "force-catch",
       "options": [
         {
           "id": "match-token",
@@ -4108,8 +4109,8 @@
             ]
           },
           "check": {
-            "kind": "strength",
-            "chance": 4
+            "kind": "doors",
+            "modifier": 3
           },
           "failure": {
             "effects": [
@@ -4140,6 +4141,7 @@
     },
     {
       "id": "ktt-dry-niche-stage",
+      "knock_opens": "work-foot-catch",
       "options": [
         {
           "id": "search",
@@ -4924,6 +4926,7 @@
     },
     {
       "id": "ktt-ledger-drawer-stage",
+      "knock_opens": "work-handle-stop",
       "options": [
         {
           "id": "search",
@@ -5025,6 +5028,7 @@
     },
     {
       "id": "ktt-strongbox-stage",
+      "knock_opens": "pick-front-lock",
       "options": [
         {
           "id": "pry-hinges",
@@ -5596,8 +5600,8 @@
             ]
           },
           "check": {
-            "kind": "skill",
-            "chance": 3
+            "kind": "sleight-of-hand",
+            "modifier": 2
           },
           "failure": {
             "effects": [
@@ -5751,6 +5755,7 @@
     },
     {
       "id": "ktt-crystal-cabinet-stage",
+      "knock_opens": "pick-fish-lock",
       "options": [
         {
           "id": "search",
@@ -7009,6 +7014,7 @@
     {
       "id": "ktt-skeleton",
       "name": "a skeleton",
+      "sleep_immune": true,
       "hit_dice": 1,
       "stamina": 0,
       "wounds": 4,
@@ -7020,6 +7026,7 @@
     {
       "id": "ktt-bearers",
       "name": "the four bearers of the funeral couch",
+      "sleep_immune": true,
       "hit_dice": 2,
       "stamina": 0,
       "wounds": 7,
@@ -7033,6 +7040,7 @@
     {
       "id": "ktt-bale-carrier",
       "name": "the porter swinging his stone bale",
+      "sleep_immune": true,
       "hit_dice": 4,
       "stamina": 0,
       "wounds": 15,
@@ -7046,6 +7054,7 @@
     {
       "id": "ktt-diners",
       "name": "the stone diners of Marcella’s household",
+      "sleep_immune": true,
       "hit_dice": 4,
       "stamina": 0,
       "wounds": 15,
@@ -7078,6 +7087,7 @@
     {
       "id": "ktt-thirsty",
       "name": "three dead cupbearers",
+      "sleep_immune": true,
       "hit_dice": 2,
       "stamina": 0,
       "wounds": 6,

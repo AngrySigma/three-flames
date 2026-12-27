@@ -22,6 +22,9 @@ public sealed record TownState(
     public int? FirstFuneralTick { get; init; }
     public ImmutableSortedDictionary<string, string> PreparedSpells { get; init; } =
         ImmutableSortedDictionary.Create<string, string>(StringComparer.Ordinal);
+    // Retain the single-slot field for existing saves. Promote the next copy on expenditure.
+    public ImmutableSortedDictionary<string, ImmutableArray<string>> AdditionalPreparedSpells { get; init; } =
+        ImmutableSortedDictionary.Create<string, ImmutableArray<string>>(StringComparer.Ordinal);
     public Introductions Introductions { get; init; } = new();
     public bool IsVolunteer(string id) => LinkedQuarries && Introductions.Shown.Contains(id) &&
         ApplicantProfiles.TryGetValue(id, out var person) && person.AuthoredPersona;
