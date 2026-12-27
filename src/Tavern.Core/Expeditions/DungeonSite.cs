@@ -232,6 +232,13 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
     public DungeonPickup? ReportedFurnishingFind(Observation observation) => FurnishingSlots.Contains(observation.Location)
         ? DungeonFurnishing.ReportedFind(observation) : null;
 
+    // A binding or a requested object still has a use before the party cashes it in.
+    public bool IsTaskItem(DungeonPickup pickup) => pickup.InitiallyBound ||
+        Triggers.Any(t => Requests(t.Requires, pickup.Id)) || Stages.Any(s => s.Options.Any(o => Requests(o.Requires, pickup.Id)));
+
+    private static bool Requests(DungeonRequirement? requirement, string id) =>
+        requirement?.Item == id || requirement?.LocalObject == id;
+
     private bool HasFlag(string id) => Flags.Contains(id) || VisitFlags.Contains(id);
 
     private bool ValidOutcome(DungeonOutcome? outcome) =>

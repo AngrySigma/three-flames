@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Tavern.Application;
@@ -531,11 +532,44 @@ public sealed class DungeonPointcrawlTests : IDisposable
     }
 
     [Fact]
+    public void OrdinaryQuarryFindsShareAnItemWhileBindingsAndTaskObjectsKeepTheirOwn()
+    {
+        var source = Path.Combine(AppContext.BaseDirectory, "content", "dungeons", "keep-them-at-table.json");
+        var site = JsonSerializer.Deserialize<DungeonSite>(File.ReadAllText(source),
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower })!;
+        var town = Tavern.Core.Simulation.TownState.New(1) with { Dungeon = site };
+        foreach (var pickup in site.Pickups)
+        {
+            var kind = pickup.Kind == "equipment" ? LootKind.Equipment : LootKind.Valuable;
+            var carried = new RecoveredLoot(pickup.Id, kind, pickup.Silver).CarriedItem(town);
+            if (kind == LootKind.Equipment || pickup.Id is "ktt-demo-blank" or "ktt-demo-silver-cuff" or
+                "ktt-porter-belt" or "ktt-porter-sack")
+                Assert.Equal((pickup.Id, pickup.Name), (carried.Id, carried.Name));
+            else
+                Assert.Same(TownFixtures.Treasure, carried);
+        }
+    }
+
+    [Fact]
     public async Task HeavyFindsUseOtherCarriersAndLeaveExcessBehind()
     {
         var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;
         var pickups = new JsonArray();
         var effects = new JsonArray();
+        // Bring the three real horse finds together with more unillustrated cups than the party can carry.
+        var source = Path.Combine(AppContext.BaseDirectory, "content", "dungeons", "keep-them-at-table.json");
+        var horses = JsonNode.Parse(File.ReadAllText(source))!["pickups"]!.AsArray()
+            .Where(p => p!["id"]!.ToString() is "ktt-horses-basin-near" or "ktt-pool-grey-team" or "ktt-horses-gutter")
+            .OrderBy(p => p!["silver"]!.GetValue<int>()).ToArray();
+        Assert.Equal(new[] { 70, 202, 216 }, horses.Select(p => p!["silver"]!.GetValue<int>()));
+        foreach (var horse in horses)
+        {
+            var pickup = horse!.DeepClone();
+            pickup["room"] = "ktt-dare-stair";
+            pickup["hidden"] = false;
+            pickups.Add(pickup);
+            effects.Add(new JsonObject { ["kind"] = "take", ["id"] = pickup["id"]!.ToString() });
+        }
         for (int i = 0; i < 80; i++)
         {
             string id = $"parcel-{i}";
@@ -554,18 +588,39 @@ public sealed class DungeonPointcrawlTests : IDisposable
         fixture["stages"]![0]!["options"]![0]!["result"]!["effects"] = effects;
         string pack = Path.Combine(directory.FullName, "cups.json");
         File.WriteAllText(pack, fixture.ToJsonString());
-        var game = GameSession.NewWithContent(pack, seed: 63);
+        string save = Path.Combine(directory.FullName, "cups-save.json");
+        var game = GameSession.NewWithContent(pack, save, seed: 63);
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
         await Commit(game, Send(2, new([.. Roster], ["lantern"])));
         await PassTo(game, 6);
+        var original = TreasureLoad.From(Assert.Single(game.GetView().Library[0].Reports)).ToArray();
+        game = GameSession.Load(save);
         var delve = game.GetDeveloperDungeonDelve(3)!;
         Assert.Equal("ktt-mouth", delve.EndRoom);
         Assert.Contains(delve.World.Objects, o => o.Claim == null && o.Room == "ktt-dare-stair");
-        var report = Assert.Single(game.GetView().Library[0].Reports);
-        Assert.True(report.Returned.Count(m => !m.Loot.IsEmpty) > 1);
-        Assert.Equal(10 * delve.World.Objects.Count(o => o.Claim == 3), report.TreasureSilver);
+        var view = game.GetView();
+        var report = Assert.Single(view.Library[0].Reports);
+        var loads = TreasureLoad.From(report).ToArray();
+        Assert.Equal(original, loads);
+        Assert.True(loads.Select(l => l.CarrierId).Distinct().Count() > 1);
+        Assert.Equal(delve.World.Objects.Where(o => o.Claim == 3).Select(o => o.Id).Order(), loads.Select(l => l.Id).Order());
+        var lines = JournalProse.Render(view, new(3, 0))!.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines).ToArray();
+        foreach (var horse in horses)
+        {
+            string id = horse!["id"]!.ToString();
+            var load = Assert.Single(loads, l => l.Id == id);
+            Assert.Equal(horse["silver"]!.GetValue<int>(), load.Sechser);
+            Assert.Contains(lines, line => line.Contains(horse["name"]!.ToString()));
+            Assert.Contains(Knowledge(game).Finds, f => f.Id == id && f.Collected);
+        }
+        Assert.Contains(loads, l => l.Id.StartsWith("parcel-") && l.Sechser == 10);
+        int total = 70 + 202 + 216 + 10 * (loads.Length - 3);
+        Assert.Equal(total, report.TreasureSilver);
+        Assert.Equal(total, report.Settlement.TavernSilver + report.Settlement.Awards.Sum(a => a.Silver));
+        Assert.Equal(total, report.Settlement.Awards.Sum(a => a.TreasureXp));
+        Assert.Empty(report.Settlement.CommonProperty);
     }
 
     [Theory]
@@ -1397,6 +1452,14 @@ public sealed class DungeonPointcrawlTests : IDisposable
               {"kind":"damage","id":"spike-hit","value":"{actor} was struck by a spike.","damage":{"dice":1,"faces":6,"direct_wounds":true}},
               {"kind":"withdraw","id":"home"}]}}]}]
             """);
+        if (wounds == -5)
+        {
+            fixture["pickups"] = JsonNode.Parse("""
+                [{"id":"test-pendant","name":"a silver pendant","room":"ktt-dare-stair","kind":"valuable","silver":216}]
+                """);
+            fixture["stages"]![0]!["options"]![0]!["result"]!["effects"]!.AsArray().Insert(0,
+                new JsonObject { ["kind"] = "take", ["id"] = "test-pendant" });
+        }
         string pack = Path.Combine(directory.FullName, "damage.json");
         string save = Path.Combine(directory.FullName, "damage-save.json");
         File.WriteAllText(pack, fixture.ToJsonString());
@@ -1490,6 +1553,13 @@ public sealed class DungeonPointcrawlTests : IDisposable
         {
             Assert.DoesNotContain(report.Returned, m => m.Id == victim);
             Assert.Contains(report.Log, o => o.Action == "Died" && o.Actor == victim);
+            if (wounds == -5)
+            {
+                var memorial = Assert.Single(game.GetView().Memorial, m => m.AdventurerId == victim);
+                var pendant = Assert.Single(memorial.Equipment.Carried, i => i.Id == "test-pendant");
+                Assert.Equal(("treasure", "Treasure · 216 Sechser"), (pendant.ArtKey, pendant.Name));
+                Assert.Empty(TreasureLoad.From(report));
+            }
         }
     }
 

@@ -345,7 +345,7 @@ public sealed class GameSession
         }
         var memorial = roster.Where(h => h.Status == Whereabouts.ConfirmedDead)
             .Select(h => MemorialEntry.FromPublishedDeath(h, library, current.TownCondition(h.Person.Id),
-                current.Market)).ToImmutableArray();
+                current.Market, current.Dungeon)).ToImmutableArray();
         var destinations = Destinations(current, library);
         var stock = current.TownStock();
         var view = new TavernView(new TownClock(current.Tick), applicants.ToImmutableArray(), roster,

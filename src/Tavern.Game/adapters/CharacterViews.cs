@@ -262,7 +262,7 @@ public partial class TownScreen
             if (!equipment.Carried.IsEmpty)
             {
                 Note(sheet, "Carried", true);
-                foreach (var item in equipment.Carried) EquipmentRow(sheet, item.Id, item.Name);
+                foreach (var item in equipment.Carried) EquipmentRow(sheet, item.ArtKey, item.Name);
             }
         }
         else
