@@ -535,7 +535,7 @@ internal sealed class AuthoredQuarryDelve
             ((target.ShieldReadied || person.Kind == HireKind.Infantry) && dice.Roll(6) == 1) ||
             target.Armour(town).StopsHit(ref dice)) return;
         var health = target.Health;
-        int damage = dice.Roll(site.Dog.BiteDie);
+        int damage = HostileDamage.Roll(site.Dog.BiteDie, ref dice);
         int wounds = health.Wounds - (surprise ? damage : Math.Max(0, damage - health.Stamina));
         Observe("DogBite", target.Id, subject: site.Dog.Id, value: wounds);
         if (wounds <= -4)
