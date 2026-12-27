@@ -76,7 +76,8 @@ public sealed class LinkedCampaignTests : IDisposable
     [Fact]
     public async Task FoodUsesOneSupplyForOneOpeningAndLeavesTheDogAtHome()
     {
-        var game = await Recruit(2);
+        await Recruit(2);
+        var game = ScriptedCrew.LaterWatch(Save);
         async Task Commit(TownCommand command)
         {
             if (game.GetView().Visitor is { } guest)
@@ -152,9 +153,12 @@ public sealed class LinkedCampaignTests : IDisposable
                 // service order in the test pack. Both victims and rolls remain live.
                 var checkpoint = JsonNode.Parse(File.ReadAllText(Save))!;
                 var state = checkpoint["state"]!;
-                state["expeditions"]!.AsArray().Last()!["random_state"] = tick == 9 ? 1 : 70;
+                state["expeditions"]!.AsArray().Last()!["random_state"] = tick == 9 ? 1 : 18179;
                 if (tick == 15)
                 {
+                    // Put the hall at the end of the first passage so earlier treasure
+                    // preferences cannot divert the party before the order.
+                    state["dungeon"]!["edges"]![0]!["to"] = "ktt-supper-hall";
                     var order = state["dungeon"]!["stages"]!.AsArray()
                         .Single(st => st!["id"]!.ToString() == "ktt-give-order")!;
                     order["options"]![0]!["failure"]!["effects"]!.AsArray().Add(
@@ -169,6 +173,7 @@ public sealed class LinkedCampaignTests : IDisposable
         await Commit(new StartRecruitment(0));
         foreach (int i in new[] { 2, 3, 4, 1 }) await Commit(new Offer(0, $"recruit-{i}", OfferTerms.Standard));
         await Commit(new FinishRecruitment(0));
+        game = ScriptedCrew.LaterWatch(Save);
         await Buy(1, "lantern", 180);
         await Buy(2, "rope", 180);
         await Travel(3, Small);
@@ -182,7 +187,7 @@ public sealed class LinkedCampaignTests : IDisposable
         game = GameSession.Load(Save);
         var save = JsonNode.Parse(File.ReadAllText(Save))!;
         var trip = save["state"]!["expeditions"]![2]!;
-        var remains = trip["dungeon_remains"]!.AsArray();
+        var remains = Assert.IsType<JsonArray>(trip["dungeon_remains"]);
         Assert.Equal(2, remains.Count);
         var bearer = Assert.Single(remains, x => x!["journal"]!.GetValue<bool>())!;
         Assert.Equal("skeleton", bearer["kind"]!.GetValue<string>());
@@ -283,7 +288,8 @@ public sealed class LinkedCampaignTests : IDisposable
     [Fact]
     public async Task BathScoreboardLeadsToOneSearchableDepositInAnExistingRoom()
     {
-        var game = await Recruit(138);
+        await Recruit(138);
+        var game = ScriptedCrew.LaterWatch(Save);
         for (int visit = 0; visit < 4; visit++)
         {
             var view = game.GetView();

@@ -439,7 +439,7 @@ internal sealed partial class DungeonDelve
         choices.Add(new("stand-clear", 8, []));
         if (receiver != null && MoveCanFinishDuringTransfer(link)) choices.Add(new("receive-in-square", 2, []));
         bool litHaul = turns[^1].LightSource != null;
-        bool inSquare = choices.Count > 1 && Decide("DungeonPorterPosition", choices.ToImmutable()) == "receive-in-square";
+        bool inSquare = choices.Count > 1 && Decide("DungeonPorterPosition", choices.ToImmutable(), receiver?.Id) == "receive-in-square";
         objects[id] = parcel with { Room = destination };
         int? roll = null, target = null, damage = null;
         if (inSquare)

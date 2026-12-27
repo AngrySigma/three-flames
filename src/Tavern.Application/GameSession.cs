@@ -52,6 +52,7 @@ public sealed record Offer(int ExpectedTick, string ApplicantId, OfferTerms Term
 
 public sealed record ApplicantView(Adventurer Person, OfferTerms? LastRefusedTerms)
 {
+    public Personality Personality { get; init; }
     public bool OfferClosed { get; init; }
     public HiringQuote StandardOffer { get; init; } = new(HirePay.FullShare, null);
     public HiringQuote ImprovedOffer { get; init; } = new(HirePay.FullShare, null);
@@ -70,6 +71,7 @@ public sealed record RumourView(RumourHearing Hearing, string Text, string Subje
 public sealed record ReportReference(int DepartureTick, int ReportIndex);
 public sealed record HireView(Adventurer Person, OfferTerms AgreedTerms, Whereabouts Status, Condition? Condition)
 {
+    public Personality Personality { get; init; }
     public HirePay Pay { get; init; } = HirePay.FullShare;
     public long WagesPaid { get; init; }
     public int Experience { get; init; }
@@ -324,6 +326,7 @@ public sealed class GameSession
         ApplicantView Applicant(Adventurer person) =>
             new(person, current.Negotiations.TryGetValue(person.Id, out var offer) ? offer.Terms : null)
             {
+                Personality = PersonalChoices.For(current, person.Id),
                 OfferClosed = Hiring.Closed(current, person.Id),
                 StandardOffer = Hiring.Quote(current, person, OfferTerms.Standard),
                 ImprovedOffer = Hiring.Quote(current, person, OfferTerms.Improved),
@@ -340,6 +343,7 @@ public sealed class GameSession
                 return new HireView(a, agreement.Terms, status,
                     status == Whereabouts.InTown ? current.TownCondition(a.Id) : null)
                 {
+                    Personality = PersonalChoices.For(current, a.Id),
                     Pay = agreement.Pay,
                     WagesPaid = wages,
                     HolyWater = current.HolyWater?.Conditions.ClericId == a.Id ? current.HolyWater : null,

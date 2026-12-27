@@ -751,6 +751,8 @@ public sealed class DungeonFurnishingTests : IDisposable
         var hiring = JsonNode.Parse(File.ReadAllText(Save))!;
         hiring["state"]!["campaign_seed"] = seed;
         hiring["state"]!["town_random"] = 4;
+        // The lockpicking preference leaves the scripted furnishing choices neutral.
+        foreach (string id in Roster) hiring["state"]!["personalities"]![id] = (int)Personality.LightTouch;
         File.WriteAllText(Save, hiring.ToJsonString());
         game = GameSession.Load(Save);
         await Commit(game, new StartRecruitment(1));

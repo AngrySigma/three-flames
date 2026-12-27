@@ -40,17 +40,17 @@ public sealed class WeightedDecisionTests
     }
 
     [Fact]
-    public void HingeRequestsCountEachFavorableFighterAndOneToolBonus()
+    public void HingeRequestsCountEachForcePreferenceRegardlessOfClassAndOneToolBonus()
     {
         TaggedSource[] people = [new("Greta", ["fighter", "favors-force"]), new("Ada", ["fighter", "favors-force"]),
-            new("Bert", ["fighter"]), new("Cora", ["favors-force"])];
+            new("Bert", ["fighter"]), new("Cora", ["cleric", "favors-force"])];
         for (int count = 0; count <= 2; count++)
         {
             var bars = Enumerable.Range(1, count).Select(i => new TaggedSource($"bar-{i}", ["crowbar"]));
             var sources = people.Concat(bars).ToImmutableArray();
             var hinges = DoorPreferences.BreakHinges(new(sources));
-            Assert.Equal(count == 0 ? 5 : 6, hinges.AdjustedWeight);
-            Assert.Equal(new[] { "Ada", "Greta" }, hinges.Contributions.Where(c => c.Match!.Request == "FavorableFighter")
+            Assert.Equal(count == 0 ? 6 : 7, hinges.AdjustedWeight);
+            Assert.Equal(new[] { "Ada", "Cora", "Greta" }, hinges.Contributions.Where(c => c.Match!.Request == "FavorsForce")
                 .Select(c => c.Source));
             if (count > 0)
             {
@@ -67,19 +67,19 @@ public sealed class WeightedDecisionTests
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
-    public void EachFavoringSpecialistHasOneVoteRegardlessOfSharedTools(int picks)
+    public void EachPickingPreferenceHasOneVoteRegardlessOfClassOrSharedTools(int picks)
     {
         TaggedSource[] people = [new("Ada", ["specialist", "can-pick", "favors-picking"]),
             new("Greta", ["specialist", "favors-picking"]), new("Bert", ["specialist", "can-pick"]),
-            new("Cora", ["favors-picking"])];
+            new("Cora", ["fighter", "favors-picking"])];
         var tags = new ActionTags([.. people, .. Enumerable.Range(1, picks).Select(i => new TaggedSource($"picks-{i}", ["lockpicks"]))]);
         var stuck = DoorPreferences.Options(DoorCondition.Stuck, tags, pickLockBaseWeight: 3);
         Assert.Equal(new[] { "Hinges", "Lubricate", "Leave" }, stuck.Select(a => a.Id));
         var locked = DoorPreferences.Options(DoorCondition.Locked, tags, pickLockBaseWeight: 3);
         Assert.Equal(new[] { "Hinges", "PickLock", "Leave" }, locked.Select(a => a.Id));
         var pick = locked[1];
-        Assert.Equal(5, pick.AdjustedWeight);
-        Assert.Equal(new[] { "Ada", "Greta" }, pick.Contributions.Select(c => c.Source));
+        Assert.Equal(6, pick.AdjustedWeight);
+        Assert.Equal(new[] { "Ada", "Cora", "Greta" }, pick.Contributions.Select(c => c.Source));
         Assert.All(pick.Contributions, c => Assert.Equal(1, c.Weight));
         Assert.DoesNotContain(DoorPreferences.Options(DoorCondition.Locked, tags), a => a.Id == "PickLock");
     }

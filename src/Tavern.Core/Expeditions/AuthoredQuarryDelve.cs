@@ -592,10 +592,9 @@ internal sealed class AuthoredQuarryDelve
 
     private string Decide(string context, ImmutableArray<WeightedAction> actions) =>
         Expedition.Decide(ref trip, tick, context, null,
-            context is "AuthoredQuarrySearch" or "AuthoredQuarryDog" or "AuthoredQuarryPickup"
-                ? PersonalChoices.Weigh(actions, group.Members.Where(m => m.Health.Mobile && !m.Health.Retired)
-                    .Select(m => m.Id), town)
-                : actions, ref dice).Action;
+            context == "ThuinsWanderingTicket" ? actions :
+                PersonalChoices.Weigh(actions, group.Members.Where(m => m.Health.Mobile && !m.Health.Retired)
+                    .Select(m => m.Id), town, context, light > 0), ref dice).Action;
 
     private void Observe(string action, string? actor = null, bool mappedRoom = false, string? subject = null, int? value = null,
         string? briefingTag = null) =>

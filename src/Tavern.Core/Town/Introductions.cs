@@ -123,18 +123,11 @@ public sealed record Introductions
             PortraitVariant = id is "specialist" or "fighter" ? RecruitPortraitVariant.Female : RecruitPortraitVariant.Male,
             Equipped = [.. template.Equipped.Select(i => i with { Id = id + "-" + i.Id })]
         };
-        var traits = id switch
-        {
-            "specialist" => Personality.Curious | Personality.Resolute,
-            "fighter" => Personality.Resolute,
-            "cleric" => Personality.Loyal,
-            _ => Personality.Curious
-        };
         // A volunteer is already willing. Do not spend or reroll a bargaining die.
         return town with
         {
             ApplicantProfiles = town.ApplicantProfiles.Add(id, person),
-            Personalities = town.Personalities.SetItem(id, traits),
+            Personalities = PersonalChoices.Assign(town, [id]),
             Negotiations = town.Negotiations.Add(id, new Negotiation(11, 10, OfferTerms.Standard) { OfferTick = town.Tick })
         };
     }

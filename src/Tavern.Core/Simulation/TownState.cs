@@ -15,7 +15,7 @@ public sealed record TownState(
     [property: JsonRequired] ulong TownRandom,
     [property: JsonRequired] ImmutableSortedDictionary<string, Negotiation> Negotiations)
 {
-    // Explicit overrides also allow authored characters without a disposition.
+    // One seeded quirk on arrival. Saves can carry up to four per identity.
     public ImmutableSortedDictionary<string, Personality> Personalities { get; init; } =
         ImmutableSortedDictionary.Create<string, Personality>(StringComparer.Ordinal);
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -130,8 +130,11 @@ public sealed record TownState(
     {
         int next = checked(SearchNumber + 1);
         var searching = this with { Search = RecruitmentPhase.Bargaining, SearchNumber = next, CallEmployer = employer };
+        var people = GeneratedRecruitmentEnabled
+            ? GeneratedRecruitment.Call(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, next, target, advertise)
+            : searching.SearchApplicants();
+        searching = searching with { Personalities = PersonalChoices.Assign(this, people.Select(p => p.Id)) };
         if (!GeneratedRecruitmentEnabled) return searching;
-        var people = GeneratedRecruitment.Call(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, next, target, advertise);
         return searching with
         {
             CallIds = [.. people.Select(p => p.Id)],

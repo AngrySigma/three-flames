@@ -305,7 +305,7 @@ internal sealed partial class DungeonDelve
             options.Add(target.Health.Mobile ? new("wrestle", 6, []) : new("held", 1, []));
             if (companion != null)
                 options.Add(new("rescue-blow", 3, held == 3 ? [new("LastHeldTurn", 4)] : []));
-            string choice = Decide("DungeonEmbrace:" + id, options.ToImmutable());
+            string choice = Decide("DungeonEmbrace:" + id, options.ToImmutable(), companion?.Id);
             BeforeTurn(emergency: true);
             EndTurn("embrace-" + choice, room, site.Rooms.First(r => r.Id == room).Wandering);
             if (group.Members.FirstOrDefault(m => m.Id == captive) is not { } stillHeld) return;

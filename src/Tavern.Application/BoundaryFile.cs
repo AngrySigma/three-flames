@@ -182,6 +182,7 @@ internal static class BoundaryFile
             // Existing hires, private rolls and the already-spent watches survive.
             // The first new search uses the old fixture identities.
             return save.State with { Expeditions = [], Search = RecruitmentPhase.Unsearched, SearchNumber = 0,
+                Personalities = PersonalChoices.Assign(save.State, save.State.Negotiations.Keys),
                 Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
         }
         var stateJson = document.RootElement.GetProperty("state");
@@ -221,15 +222,15 @@ internal static class BoundaryFile
                     { Negotiations = save.State.Negotiations.SetItem(id, agreement with { PaidThroughTick = null }) } };
         return save.State with { Market = save.State.Market is { } market ? MarketView.RestoreArmour(market) : null,
             Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal),
+            Personalities = PersonalChoices.Assign(save.State, save.State.ApplicantProfiles.Keys
+                .Concat(save.State.Negotiations.Keys).Concat(save.State.SearchApplicants().Select(a => a.Id))),
             ApplicantProfiles = save.State.ApplicantProfiles.WithComparers(StringComparer.Ordinal) };
     }
 
     private static bool ValidApplicantProfiles(TownState state)
     {
-        const Personality allowed = Personality.Curious | Personality.Greedy | Personality.Timid |
-            Personality.Resolute | Personality.Loyal;
         if (state.ApplicantProfiles == null || state.Personalities == null ||
-            state.Personalities.Any(p => string.IsNullOrWhiteSpace(p.Key) || (p.Value & ~allowed) != 0)) return false;
+            state.Personalities.Any(p => string.IsNullOrWhiteSpace(p.Key) || !PersonalChoices.Valid(p.Value))) return false;
         if (state.CallEmployer is string employer && (!state.GeneratedRecruitmentEnabled ||
             state.Search != RecruitmentPhase.Bargaining || state.CallIds.IsDefault ||
             !state.ActiveHire(employer) || state.Applicant(employer) is not { Kind: HireKind.Adventurer } ||

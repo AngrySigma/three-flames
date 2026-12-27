@@ -327,8 +327,6 @@ internal sealed partial class DungeonDelve
             if (safe || (Briefing?.Caution == ExpeditionCaution.Cautious && cautionApplies))
                 contributions.Add(new("SafeReturn", 2));
             if (crossedBand && band is 1 or 2) contributions.Add(new("ProjectedLightMargin", 4 * band));
-            if (crossedBand && band == 3)
-                contributions.Add(new("LightForCurrentReturn", Math.Max(20, 4 * (int)choices.Sum(c => c.AdjustedWeight) - 2 - contributions.Sum(c => c.Weight))));
             // A fit party with a passage ahead needs a reason to turn back.
             // Keep the ordinary exit option if all that remains is local work.
             bool exploring = openEnded && hasPassage && contributions.Count == 0 &&
@@ -338,7 +336,16 @@ internal sealed partial class DungeonDelve
             if (baseWeight > 0 || contributions.Count > 0)
                 choices.Add(new("home", baseWeight, contributions.ToImmutable()));
         }
-        return choices.ToImmutable();
+        var route = PartyChoices(choices.ToImmutable(), "DungeonRoute");
+        // Include all votes before pricing the final warning. Home retains its four-to-one floor.
+        if (crossedBand && band == 3 && !route.IsEmpty && route[^1].Id == "home")
+        {
+            var home = route[^1];
+            int warning = checked((int)Math.Max(20, 4 * route.SkipLast(1).Sum(c => c.AdjustedWeight) - home.AdjustedWeight));
+            route = route.SetItem(route.Length - 1, home with
+                { Contributions = home.Contributions.Add(new("LightForCurrentReturn", warning)) });
+        }
+        return route;
     }
 
     private int NewHaulWeight()
@@ -463,19 +470,18 @@ internal sealed partial class DungeonDelve
         return contributions.ToImmutable();
     }
 
-    private string Decide(string context, ImmutableArray<WeightedAction> choices)
+    private ImmutableArray<WeightedAction> PartyChoices(ImmutableArray<WeightedAction> choices, string context) =>
+        PersonalChoices.Weigh(choices, group.Members.Where(m => m.Health.Mobile && !m.Health.Retired)
+            .Select(m => m.Id), town, context, light > 0);
+
+    private string Decide(string context, ImmutableArray<WeightedAction> choices, string? voter = null)
     {
-        if (context.StartsWith("DungeonFight:", StringComparison.Ordinal) ||
-            context.StartsWith("DungeonStage:", StringComparison.Ordinal) ||
-            context.StartsWith("DungeonEmbrace:", StringComparison.Ordinal) ||
-            context is "DungeonRoute" or "DungeonHomeDetour")
-        {
-            var voters = group.Members.Where(m => m.Health.Mobile && !m.Health.Retired);
-            if (context.StartsWith("DungeonEmbrace:", StringComparison.Ordinal))
-                voters = voters.Skip(1).Where(m => town.Progress(m.Id).Person.Role != FormationRole.Support).Take(1);
-            choices = PersonalChoices.Weigh(choices, voters.Select(m => m.Id), town);
-        }
-        var result = Expedition.Decide(ref trip, tick, context, group.Members.FirstOrDefault(m => m.Health.Mobile)?.Id,
+        if (voter != null)
+            choices = PersonalChoices.Weigh(choices, [voter], town, context, light > 0);
+        else if (context.StartsWith("DungeonFight:", StringComparison.Ordinal) ||
+            context.StartsWith("DungeonStage:", StringComparison.Ordinal) || context == "DungeonHomeDetour")
+            choices = PartyChoices(choices, context);
+        var result = Expedition.Decide(ref trip, tick, context, voter ?? group.Members.FirstOrDefault(m => m.Health.Mobile)?.Id,
             choices, ref dice);
         var decision = trip.Decisions[^1] with
         {
