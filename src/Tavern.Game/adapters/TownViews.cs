@@ -17,6 +17,7 @@ public partial class TownScreen
 
     private void RenderTown()
     {
+        if (decisionOverlay != null || busy) return;
         if (view.Visitor is { } visitor && dialogue == null)
         {
             CloseInspection();
@@ -68,7 +69,12 @@ public partial class TownScreen
             RowTitle(sheet, "Campaign ended", paper: true);
             sheet.AddChild(Text(reason, 19, Ink));
         }
-        else if (!view.ContractsDue.IsEmpty) DrawContractsDue();
+        else if (view.Visitor == null && !view.ContractsDue.IsEmpty)
+        {
+            if (view.BlockingNotice is { } first) ShowBlockingNotice(first);
+            else DrawContractsDue();
+            return;
+        }
         else if (view.Activity == TownActivity.ExpeditionPreparation) DrawPreparation(menu);
         else if (view.ActiveTownVisit is { } visit) DrawCityVisit(menu, visit);
         else if (place == Place.City) DrawCity(menu);
@@ -93,6 +99,7 @@ public partial class TownScreen
                     button.Text.TrimStart('✓', '+', '▾', '▸', ' ') == focusedText && button.TooltipText == focusedTooltip);
             replacement?.GrabFocus();
         }
+        if (view.BlockingNotice is { } item) ShowBlockingNotice(item);
     }
 
     private static (ScrollContainer? Scroll, string? Title) ScrollState(Control pane)

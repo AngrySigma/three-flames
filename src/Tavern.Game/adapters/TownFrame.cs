@@ -66,7 +66,8 @@ public partial class TownScreen
 
         notice = FrameText("", 16, true);
         notice.ZIndex = ReadoutLayer;
-        notice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        notice.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        notice.ClipText = true;
         AnchorBetween(townChrome, notice, 0.12f, 1f, 0.88f, 1f);
         notice.Hide();
         ResizeTownFrame();
