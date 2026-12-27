@@ -101,8 +101,9 @@ public partial class TownScreen : Control
         catch (Exception exception)
         {
             GD.PushError(exception.Message);
-            notice.Text = exception.Message;
-            notice.Show();
+            var sheet = OpenDecision("Unable to open the town", null, "ink");
+            sheet.AddChild(Text(exception.Message, 20, Ink));
+            ButtonFor(sheet, "Close game", () => GetTree().Quit(), paper: true).GrabFocus();
         }
     }
 
@@ -154,6 +155,7 @@ public partial class TownScreen : Control
         busy = true;
         try
         {
+            var latest = view.Notices.FirstOrDefault(item => !item.Pending)?.Id;
             var result = await session.CommitAsync(command);
             view = result.View;
             if (!result.Committed && result.Confirmation is { } warning)
@@ -179,7 +181,13 @@ public partial class TownScreen : Control
                 TownOutcome.VisitFinished when result.MarketReceipt is { } receipt => MarketReceiptNotice(receipt),
                 _ => null
             };
-            if (result.Committed) after?.Invoke();
+            if (result.Committed)
+            {
+                var minor = view.Notices.Where(item => !item.Pending).TakeWhile(item => item.Id != latest)
+                    .FirstOrDefault(item => !item.Important);
+                status ??= minor?.Title;
+                after?.Invoke();
+            }
         }
         catch (Exception exception)
         {
@@ -189,7 +197,7 @@ public partial class TownScreen : Control
         finally
         {
             busy = false;
-            if (confirmationOverlay == null) RenderTown();
+            RenderTown();
         }
     }
 
@@ -354,6 +362,12 @@ public partial class TownScreen : Control
             return;
         }
         if (@event is not InputEventKey { Pressed: true, Echo: false } key || busy || view == null) return;
+        if (decisionOverlay != null)
+        {
+            if (key.Keycode == Key.Escape && canCancelDecision) CancelDecision();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (view.Visitor != null) return;
         if (key.Keycode == Key.N || key.Keycode == Key.Escape && noticesOverlay != null)
         {
@@ -362,15 +376,6 @@ public partial class TownScreen : Control
             return;
         }
         if (noticesOverlay != null) return;
-        if (confirmationOverlay != null)
-        {
-            if (key.Keycode == Key.Escape)
-            {
-                CloseConfirmation();
-                GetViewport().SetInputAsHandled();
-            }
-            return;
-        }
         if (view.GameOverReason != null || !view.ContractsDue.IsEmpty) return;
         if (InTown && place == Place.City && dialogue == null && view.ActiveTownVisit == null &&
             (key.Keycode == Key.M || key.Keycode == Key.Escape && townMapOverlay != null))
