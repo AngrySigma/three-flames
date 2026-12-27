@@ -19,10 +19,12 @@ internal sealed class TownFonts
     public TownFonts()
     {
         var fallback = GD.Load<Font>("res://fonts/texgyrepagella-regular.otf");
-        string reviewDirectory = System.Environment.GetEnvironmentVariable("THREE_FLAMES_REVIEW_FONTS")
+        string? reviewDirectory = OS.HasFeature("template") ? null :
+            System.Environment.GetEnvironmentVariable("THREE_FLAMES_REVIEW_FONTS")
             ?? Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "..", ".review-fonts"));
         FontFile? Local(string filename)
         {
+            if (reviewDirectory == null) return null;
             string path = Path.Combine(reviewDirectory, filename);
             if (!System.IO.File.Exists(path)) return null;
             var face = new FontFile();
@@ -37,7 +39,7 @@ internal sealed class TownFonts
             new FontVariation { BaseFont = jsl, VariationEmbolden = 0.35f };
         var eraser = Local("eraser-regular.ttf");
         Readout = eraser;
-        if (OS.IsDebugBuild() && (jsl == null || eraser == null))
+        if (reviewDirectory != null && (jsl == null || eraser == null))
             GD.PushWarning("Review typefaces unavailable. Set THREE_FLAMES_REVIEW_FONTS or populate .review-fonts for visual review.");
 
         var isabella = GD.Load<Font>("res://fonts/isabella.ttf");

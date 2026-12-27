@@ -2,6 +2,22 @@
 
 A desktop tavern-management game set in Sterzing in 1540. Recruit adventurers, manage the inn and send parties to explore two linked quarries. See [the playtest guide](EXPERIMENT.md) for the town services, exploration rules and automated campaign player.
 
+## Play a desktop archive
+
+Extract the entire archive and keep the files together. On Windows x64 double-click `ThreeFlames.exe`. On Linux x64 open a terminal in the extracted folder and run `./ThreeFlames.x86_64`. Both versions include Godot, .NET and the campaign. See `PLAY.txt` inside the folder for first steps and the save location.
+
+Launching the exported game normally creates or continues your town automatically. To start over, close the game and move both `town.json` and `town.json.bak` (if present) to a safe place.
+
+## Package the desktop playtest
+
+On Linux x64 install Python 3, Git, the .NET 8 SDK (8.0.4xx), the Godot 4.5.1 .NET editor and its matching .NET export templates. The first build needs NuGet access. From the repository root run
+
+```sh
+python3 tools/package-desktop.py --godot /path/to/Godot_v4.5.1-stable_mono_linux.x86_64 --out ../dist
+```
+
+The tool copies working versions of tracked sources to a temporary directory, imports assets and builds both release presets. Add any new game files to Git before packaging. The output directory receives `ThreeFlames-windows-x64.zip` and `ThreeFlames-linux-x64.tar.gz` once both builds succeed. Send the archive for the player's system. Each contains the launcher, resource pack, runtime, credits and play guide.
+
 ## Open the projects
 
 Use Godot 4.5.1 .NET and a .NET 8 SDK in the 8.0.4xx feature band. The [solution](src/Tavern.Game/Tavern.Game.sln) lives next to the [Godot project](src/Tavern.Game/project.godot) so the editor and terminal use the same projects. Import `project.godot` and run the main scene to open Sterzing.
@@ -47,7 +63,7 @@ Run `godot --path src/Tavern.Game -- --layout-fixture` to begin with the four na
 
 Select Market, Smithy, Armory or Builders’ yard to search that seller’s catalogue before committing a visit. Choose **Visit · 1 watch**, open the seller’s offers, and select an item and quantity. **Buy and finish visit** pays and closes the watch. **Order and finish visit** prepays a commission. Once it is ready, return to that seller, open **Outstanding orders**, and collect it. The tavern Armory shows your storage and other purchases. **Finish visit** advances the watch without placing an order.
 
-To persist a town, launch with `-- --save /absolute/path/to/town.json` after the Godot options. Resume with `-- --load /absolute/path/to/town.json`. A saved visit reopens at the same watch with its dialogue and service panel reset. Without a save path, the town stays in memory.
+To persist a town, launch with `-- --save /absolute/path/to/town.json` after the Godot options. Resume with `-- --load /absolute/path/to/town.json`. A saved visit reopens at the same watch with its dialogue and service panel reset. In the editor, a town without a save path stays in memory. Desktop exports launched with default settings use the automatic save described above.
 
 A saved search keeps its target when you reopen preparation. Select the party and supplies again. Use **Orders** to change the target or reselect it in a save made before targets were stored. The departure manifest warns about research that a departing wizard will lose.
 

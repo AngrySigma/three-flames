@@ -45,6 +45,7 @@ public partial class TownScreen : Control
     private string? status;
     private bool busy;
     private bool reviewCast;
+    private FileStream? desktopSaveLock;
 
     private readonly HashSet<string> draftMembers = [];
     private readonly HashSet<string> draftSupplies = [];
@@ -74,7 +75,8 @@ public partial class TownScreen : Control
             if (savePath != null && System.IO.File.Exists(savePath))
                 throw new ArgumentException("This save already exists. Use --load to resume it or choose a new --save path.");
 
-            if (loadPath != null) session = GameSession.Load(loadPath);
+            if (args.Length == 0 && OS.HasFeature("template")) session = OpenDesktopTown();
+            else if (loadPath != null) session = GameSession.Load(loadPath);
             else if (contentPath != null) session = GameSession.NewWithContent(contentPath, savePath, seed);
             else if (reviewCast) session = GameSession.New(savePath, seed: seedChoice == null ? 5UL : seed, firstPlayable: true);
             else session = GameSession.NewBundledCampaign(savePath, seed, roadProfile);
@@ -116,7 +118,36 @@ public partial class TownScreen : Control
         if (window.ContentScaleSize != logical) window.ContentScaleSize = logical;
     }
 
-    public override void _ExitTree() => GetWindow().SizeChanged -= ResizeViewport;
+    public override void _ExitTree()
+    {
+        GetWindow().SizeChanged -= ResizeViewport;
+        desktopSaveLock?.Dispose();
+    }
+
+    private GameSession OpenDesktopTown()
+    {
+        string path = Path.GetFullPath(ProjectSettings.GlobalizePath("user://town.json"));
+        try
+        {
+            // The session replaces the save atomically, so lock a separate file across launches.
+            desktopSaveLock = System.IO.File.Open(path + ".lock", FileMode.OpenOrCreate, System.IO.FileAccess.Write, FileShare.None);
+            try
+            {
+                return GameSession.Load(path);
+            }
+            catch (FileNotFoundException missing) when (missing.FileName == path)
+            {
+                if (System.IO.File.Exists(path + ".bak"))
+                    throw new IOException("Only the backup remains. Restore town.json.bak to town.json to continue.");
+                return GameSession.NewBundledCampaign(path);
+            }
+        }
+        catch (Exception error)
+        {
+            desktopSaveLock?.Dispose();
+            throw new IOException($"Could not open {path}. Close any other game window and check your save. {error.Message}", error);
+        }
+    }
 
     private static string? LaunchOption(string[] args, string name)
     {
