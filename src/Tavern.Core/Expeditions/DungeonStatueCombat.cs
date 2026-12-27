@@ -70,7 +70,7 @@ internal sealed partial class DungeonDelve
         if (spell == "Shield") { effects.DefenceBonus = 3; return; }
         if (spell == "Magic Missile")
         {
-            Damage(target, dice.Roll(6) + 1, false, id, "A dart of light struck {actor}.");
+            Damage(target, HostileDamage.Roll(6, ref dice) + 1, false, id, "A dart of light struck {actor}.");
             return;
         }
         if (dice.Roll(20) >= target.WithCurrentKit(town).SavingThrows.Magic)
@@ -79,7 +79,7 @@ internal sealed partial class DungeonDelve
             return;
         }
         if (spell == "Cause Light Wounds")
-            Damage(target, dice.Roll(6), true, id, "A wound opened on {actor}.");
+            Damage(target, HostileDamage.Roll(6, ref dice), true, id, "A wound opened on {actor}.");
         else if (spell == "Sleep")
         {
             effects.DisabledUntil[target.Id] = 3;
@@ -113,12 +113,12 @@ internal sealed partial class DungeonDelve
             if (dice.Roll(20) + enemy.HitDice + bonus < 10 + Defence(target)) continue;
             if (kind != StatueAttack.Scream && target.Armour(town).StopsHit(ref dice)) continue;
             int die = kind == StatueAttack.Mimic ? QuarryWolfCombat.WeaponDamageDie(target, target.WithCurrentKit(town)) : enemy.DamageDie;
-            int damage = Math.Max(1, dice.Roll(die) + statue.DamageBonus);
+            int damage = Math.Max(1, HostileDamage.Roll(die, ref dice) + statue.DamageBonus);
             if ((kind == StatueAttack.Charge && round == 1) || (kind == StatueAttack.Executioner && target.Health.NeedsTreatment))
                 damage += dice.Roll(4);
             if (statue.Enchantment == StatueEnchantment.Fire) damage += dice.Roll(4);
             if (kind == StatueAttack.Venom && dice.Roll(20) < target.WithCurrentKit(town).SavingThrows.Poison)
-                damage += dice.Roll(6);
+                damage += HostileDamage.Roll(6, ref dice);
             Damage(target, damage, ambush && i == 0, enemy.Id, $"The {statue.Subject.Name} struck {{actor}} with its {statue.Subject.Weapon}.");
             if (kind is StatueAttack.Stair or StatueAttack.Grapple && group.Members.Any(m => m.Id == target.Id && m.Health.CanFight))
             {
@@ -137,7 +137,7 @@ internal sealed partial class DungeonDelve
             Damage(target, dice.Roll(4), false, enemy.Id, "Splinters of obsidian cut {actor}.");
         if (group.Members.FirstOrDefault(m => m.Health.CanFight) is not { } survivor) return;
         if (statue.Subject.Attack == StatueAttack.Hollow)
-            Damage(survivor, dice.Roll(6), false, enemy.Id, "A little figure sprang from the broken shell and clawed {actor}.");
+            Damage(survivor, HostileDamage.Roll(6, ref dice), false, enemy.Id, "A little figure sprang from the broken shell and clawed {actor}.");
         if (statue.Subject.Attack == StatueAttack.Headless && !survivor.Armour(town).StopsHit(ref dice))
             Damage(survivor, dice.Roll(8), false, enemy.Id, "The knight struck {actor} once more as it fell.");
     }

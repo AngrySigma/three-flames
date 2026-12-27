@@ -211,7 +211,7 @@ internal sealed partial class DungeonDelve
                 ?? group.Members.FirstOrDefault(m => m.Health.CanFight && front.Any(f => f.Id == m.Id));
             if (target == null || attack < 10 + Defence(target)) break;
             if (target.Armour(town).StopsHit(ref dice)) continue;
-            Damage(target, dice.Roll(enemy.DamageDie), ambush && i == 0, enemy.Id, "{actor} was struck.");
+            Damage(target, HostileDamage.Roll(enemy.DamageDie, ref dice), ambush && i == 0, enemy.Id, "{actor} was struck.");
         }
         return committed;
     }
