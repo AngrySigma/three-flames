@@ -79,8 +79,9 @@ internal sealed partial class DungeonDelve
     {
         var trigger = site.Triggers.First(t => t.Id == triggerId);
         if (!UsesGuardedActions(trigger)) return 1;
-        var options = site.Stages.First(s => s.Id == trigger.Stage).Options;
-        return options.Where(CanChoose).Select(ActionTurns).DefaultIfEmpty(1).Max();
+        var stage = site.Stages.First(s => s.Id == trigger.Stage);
+        // A contacted grille with no physical method is actionable only by Knock.
+        return stage.Options.Where(CanChoose).Select(ActionTurns).DefaultIfEmpty(KnockTarget(stage) == null ? 1 : 0).Max();
     }
 
     private bool Trigger(DungeonTrigger trigger, bool litArrival = false)
@@ -166,7 +167,12 @@ internal sealed partial class DungeonDelve
                 // Sleeping opponents allow passage, without granting a kill, permanent
                 // clearance, casualties, or a report that they left their post.
                 if (check is { Kind: "combat", Subject: { } enemy } && asleepUntil.GetValueOrDefault(enemy) > turns.Count)
+                {
+                    if (approaching?.InwardFlag is { } gate &&
+                        option.Result.Effects.Any(e => e.Kind == "set-flag" && e.Id == gate))
+                        unguardedUntil[gate] = asleepUntil[enemy];
                     return true;
+                }
                 outcome = natural == 6 && option.OnNaturalSix != null ? option.OnNaturalSix :
                     passed ? option.Result : option.Failure!;
             }

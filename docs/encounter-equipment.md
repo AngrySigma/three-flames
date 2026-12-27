@@ -14,13 +14,13 @@ Expedition decisions name the spell spent or Save. Each cast consumes one copy i
 
 Spell | Implemented use | Time and cost
 ---|---|---
-[Light](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Spells/Level%201/Light/index.md) | In both quarries, carry the light on an object. Keep an active source, use an available lantern first, then prepared copies before spending torches. Count reserve copies from eligible casters in the moving group. Recalculate after injury, separation or changes of load. | One round. Three exploration turns per caster level, including rests. On casting, move the entire duration from reserve to active light. No ignition or blinding.
-[Knock](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Spells/Level%202/Knock/index.md) | The stuck door in the small site, cupboard VII, the false bottom of the painted chest, the stopped ledger drawer, the strongbox bolt and the crystal cabinet. Attempt only after contact. Opening exposes the same contents as ordinary success. Collection remains separate. | One round. One fastening per cast, without a tool, noise check or lubricant. The opened state persists. A cheap reliable alternative gives a reason to save the slot.
-[Sleep](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Spells/Level%201/Sleep/index.md) | Available in combat against living opponents, including the bay dog, vixen, yard dogs and wolf. The party can pass and can take the pay while the dog sleeps. Suppress permanent clearance, death flags and victory awards for the bypass. The dead, funeral bearers, stone household, animated porter and living statues are immune. | Spell phase after closing, including in the dark. Roll 2d8 total Hit Dice against one homogeneous group of up to 4 HD each. Excess capacity is lost. Sleep lasts d4 turns. Retain surviving wounds and restore eligibility on waking. No separate wake action.
+[Light](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Spells/Level%201/Light/index.md) | In both quarries and the Wiesen Icehouse, carry the light on an object. Keep an active source, use an available lantern first, then prepared copies before spending torches. Count reserve copies from eligible casters in the moving group. Recalculate after injury, separation or changes of load. | One round. Three exploration turns per caster level, including rests. On casting, move the entire duration from reserve to active light. No ignition or blinding.
+[Knock](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Spells/Level%202/Knock/index.md) | The stuck door in the small site, cupboard VII, the false bottom of the painted chest, the stopped ledger drawer, the strongbox bolt, the crystal cabinet and the Wiesen fastenings listed below. Attempt only after contact. Opening exposes the same contents as ordinary success. Collection remains separate. | One round. One fastening per cast, without a tool, noise check or lubricant. The opened state persists. A cheap reliable alternative gives a reason to save the slot.
+[Sleep](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Spells/Level%201/Sleep/index.md) | Available in combat against living opponents, including the bay dog, vixen, yard dogs, wolf and both Wiesen guards. The party can pass and can take the pay while the dog sleeps. Suppress permanent clearance, death flags and victory awards for the bypass. The dead, funeral bearers, stone household, animated porter and living statues are immune. | Spell phase after closing, including in the dark. Roll 2d8 total Hit Dice against one homogeneous group of up to 4 HD each. Excess capacity is lost. Sleep lasts d4 turns. Retain surviving wounds and restore eligibility on waking. No separate wake action.
 Magic Missile | An illuminated surviving opponent in combat. Armour or a magical defence makes ordinary attacks less useful. | Spell phase, 1d3 per caster level. The usual hit pool absorbs damage.
 Feather Fall | Prevent the laundry fall impact, including a fall by the caster. The threatened impact strongly favours intervening. | Instant reaction before damage. No recovery of goods.
 
-For new pointcrawl content, set `knock_opens` on a stage to the ID of an option with the desired opening result. The result must set a flag, may expose goods or witness a cue and cannot chain another stage. Knock omits the mundane method's report. Set `sleep_immune` on supernatural opponents. Existing saves retain the original adventure data, so older stage and opponent IDs also work. The linked Wiesen pack uses the same combat phase. Its barred passage from either side, swollen door, grille latch, dowry clasp and trick reliquary base use their existing opening outcomes when that pack is present. A ward doorway already open to travel, a fixed grille, a load limit, the winch, cords, straps and the freight hoist offer no lock to open. Household admission is a social obstacle.
+For new pointcrawl content, set `knock_opens` on a stage to the ID of an option with the desired opening result. Use `stage/option` when the opposite side of the same door supplies that result. The result must set a flag, may expose goods or witness a cue and cannot chain another stage. Knock omits the mundane method's report. Set `sleep_immune` on supernatural opponents. Existing saves retain the original adventure data, so older stage and opponent IDs also work. A ward doorway already open to travel, a fixed grille, a load limit, the winch, cords, straps and the freight hoist offer no lock to open. Household admission is a social obstacle.
 
 ### Skill audit
 
@@ -403,7 +403,7 @@ The dairymaid gives the approach and door. The quiet trip uses one watch each wa
 
 ### Observations and alternatives
 
-Equipment ideas here are referee notes. Only the next table lists active methods. The ordinary and trained times match. Training in Search improves the spring check. Tinkering has no speed override on the hook, grille or brake. Doors does not replace the Strength check at the vent. The near bank stays passable without a climb. No writing requires translation.
+Equipment ideas here are referee notes. The spell and action tables below list active methods. The ordinary and trained times match. Training in Search improves the spring check. Tinkering has no speed override on the hook, grille or brake. At the vent, Doors ranks and the Strength modifier add to the same 3 in 6 check. The near bank stays passable without a climb. No writing requires translation.
 
 Contact | What matters
 --- | ---
@@ -437,7 +437,21 @@ Contact | What matters
 `wiesen-grit` | Step aside. A shield might cover one person while grit falls. There is no separate injury roll.
 `wiesen-warning` | Listen to Jakob’s warning. He is gone before a reply. A whistle attracts attention without locating him.
 
-Lamp oil could lubricate a dry contact but cannot dissolve ice or disengage a bar. A spill would cost future light and need separate ignition to burn. Neither oil nor holy water is spent by these actions. In a lit fight an eligible caster can spend a prepared Magic Missile against a surviving guard. Feather Fall has no Icehouse trigger. Light would supply illumination alone. Knock on the barred door is a possible future ruling. It cannot run the hoist. No ward, required magical identification or spell bypass is keyed here.
+Lamp oil could lubricate a dry contact but cannot dissolve ice or disengage a bar. A spill would cost future light and need separate ignition to burn. Neither oil nor holy water is spent by these actions. Feather Fall has no Icehouse trigger. No ward or required magical identification is keyed here.
+
+### Implemented spells
+
+Each cast costs one prepared copy. Knock takes one round after contact, with no tool use, noise roll or exploration turn. The opening persists. Collecting an exposed prize still takes a separate turn. A cast after an unsuccessful attempt leaves the earlier time and damage in place.
+
+Spell and contact | Result
+--- | ---
+Light throughout the Icehouse | Three turns per caster level, including rests. Counts towards the return budget and supports inspection. It cannot open the grille.
+Knock at the barred shelf or rear vent | Open the same shortcut from either side and witness the draft. The party can cast from the shelf despite the distant bar, with or without a crowbar at the vent, or after a failed Doors check before splitting the swollen door.
+Knock at the painted lid | Release the clasp without Els’s mark or the tongs and expose the dowry. A jammed lid can also be opened.
+Knock at the grille | Release the latch and expose the box without rigging the hook or carrying the tongs. The hook remains as it was.
+Knock at the reliquary | Open the threaded base intact and expose the offerings. The wheel, beam and hoist still require physical work.
+Sleep against Bastian or Ruprecht | In the spell phase, 2d8 Hit Dice always covers either guard alone. For d4 turns both approaches to that guard allow passage. The guard can challenge the party again on waking. Wounds persist. Sleeping grants no victory, clearance report or permanent removal.
+Magic Missile against either guard | In a lit fight, deal 1d3 per caster level to the surviving guard. Stamina absorbs the hit before wounds.
 
 ### Implemented actions
 
@@ -459,7 +473,7 @@ Stage and option | Turns | Resolution
 `wiesen-lid-stage/wiesen-lift-lid` | 1 | Use Els’s mark to expose the dowry of 1,050.
 `wiesen-lid-stage/wiesen-lift-with-tongs` | 1 | Use the carried tongs to expose the same dowry.
 `wiesen-lid-stage/wiesen-sluice-seam` | 2 | Run local brine down the seam for safe access.
-`wiesen-lid-stage/wiesen-lever-lid` | 1 | Risk a Device save. Failure costs 1d4 damage and jams the lid.
+`wiesen-lid-stage/wiesen-lever-lid` | 1 | Risk a Device save. Failure costs 1d4 damage and jams the lid. Knock can still free it.
 `wiesen-jam-stage/wiesen-free-jam` | 2 | Free the jam and expose the dowry.
 `wiesen-rope-check-stage/wiesen-rope-check-record` | 0 | Recognise a usable rope.
 `wiesen-beam-stage/wiesen-brace-beam` | 1 | Strength 4 in 6 secures the beam. Failure costs 1d4 damage, noise and a repair.
@@ -485,5 +499,5 @@ Stage and option | Turns | Resolution
 `wiesen-desk-stage/wiesen-inspect-decoys` | 1 | Expose the false coins and wire clue once. Check noise.
 `wiesen-base-stage/wiesen-open-base` | 1 | Search exposes 950 intact. Failure splits the base with noise and exposes the same offerings.
 `wiesen-vent-tool-stage/wiesen-pry-vent` | 1 | A crowbar opens the vent safely.
-`wiesen-vent-bar-stage/wiesen-open-vent` | 1 | Strength 3 in 6 opens the vent. Failure requires splitting the door.
+`wiesen-vent-bar-stage/wiesen-open-vent` | 1 | Doors with Strength opens the vent at a base 3 in 6. On failure, split the door or cast Knock.
 `wiesen-swollen-door-stage/wiesen-splinter-door` | 2 | Clear the split door and open the same shortcut.
