@@ -23,13 +23,13 @@ internal static class KeeperInbox
 
     // A warning is a preview. Do not spend a watch, write history or roll anything
     // until the keeper sends the command again with explicit consent.
-    public static string? Confirm(TownState state, TownCommand command)
+    public static string? Confirm(TownState state, TownCommand command, PartyPreview? preview)
     {
         var warnings = new List<string>();
         var draft = command switch { Dispatch d => d.Draft, SearchExpedition s => s.Draft, _ => null };
-        if (draft != null)
+        if (preview != null)
         {
-            foreach (var period in PartyPreparation.Interruptions(state, draft))
+            foreach (var period in preview.ResearchInterruptions)
                 warnings.Add($"{Person(state, period.WizardId)} will abandon {period.Subject} and lose " +
                     $"{period.WatchesLost} watches of work" +
                     (period.SilverAlreadySpent == 0 ? "." : $" and {period.SilverAlreadySpent} Sechser already spent."));
@@ -42,16 +42,36 @@ internal static class KeeperInbox
                 warnings.Add($"{Person(state, contract.MemberId)}{(owed ? " earned a week for late service, even on release" : " needs another week")}. " +
                     $"Pay {Money(price)} and leave {Money(state.TreasuryKreuzer() - price)} in the treasury?");
         }
-        if (state.TreasuryKreuzer() < 0 && command is Pass or Dispatch or SearchExpedition or RunInn or
-            FinishRecruitment or FinishExpeditionPreparation or FinishTownVisit or GatherRumours)
+        // Quote an offer before rolling it so the prompt cannot reveal acceptance.
+        long priceKreuzer = command switch
+        {
+            StartRecruitment call => 60L * Hiring.CallFee(state, call.Advertise),
+            Offer offer when state.FirstPlayable => 60L * PlaytestEconomy.WeeklyPay(state.Applicant(offer.ApplicantId)!, offer.Terms),
+            FinishTownVisit { Service: { } order } => TownServices.CostKreuzer(state, order),
+            FinishTownVisit { MarketPurchase: { } purchase } => state.Market!.CostKreuzer(state, purchase),
+            _ => preview?.CostKreuzer ?? 0
+        };
+        long balance = state.TreasuryKreuzer();
+        if (priceKreuzer > 0 && priceKreuzer > balance)
+        {
+            string terms = command switch
+            {
+                Offer => "If accepted, the first week",
+                FinishTownVisit { Service.Service: TownService.Treatment } => "The full course, charged on treatment days,",
+                _ => "This purchase"
+            };
+            warnings.Add($"{terms} costs {Money(priceKreuzer)}. That leaves {Money(balance - priceKreuzer)} before other receipts and payments. Proceed on credit?");
+        }
+        if (command is Pass or Dispatch or SearchExpedition or RunInn or FinishRecruitment or
+            FinishExpeditionPreparation or FinishTownVisit or GatherRumours)
         {
             int boundary = state.Tick + 1;
             var care = TownServices.Treatment(state).Where(day => day.StartTick == boundary &&
                 !(draft?.MemberIds.Contains(day.PatientId) ?? false)).Sum(day => day.PriceSilver);
             var upkeep = boundary % 4 == 0 ? TownServices.Catalogue.Where(o => o.DailyCost > 0 &&
                 TownServices.Due(state, o) < boundary).Sum(o => o.DailyCost) : 0;
-            if (care + upkeep > 0)
-                warnings.Add($"The inn is in debt. Pay {care + upkeep} Sechser for scheduled care and supplies this watch?");
+            if (care + upkeep > 0 && (care + upkeep) * 60L > balance - priceKreuzer)
+                warnings.Add($"Scheduled care and supplies may require credit. Pay {care + upkeep} Sechser this watch?");
         }
         return warnings.Count == 0 ? null : string.Join("\n", warnings) +
             (draft == null ? "" : "\nSend this party anyway?");

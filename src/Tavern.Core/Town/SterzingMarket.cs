@@ -108,9 +108,12 @@ public sealed record SterzingMarketState(EquipmentCatalogue Catalogue, bool Fund
         else if (order.AdventurerId != null) return "This purchase needs no fitted wearer.";
         if (item.PurchaseKind == MarketPurchaseKind.Commission && state.Tick >= int.MaxValue - CommissionWatches)
             return "The commission cannot be ready before the campaign clock limit.";
-        return (long)order.Quantity * item.CityPriceKreuzer > state.TreasuryKreuzer()
+        return (long)order.Quantity * item.CityPriceKreuzer > state.SpendableKreuzer()
             ? "The treasury cannot cover this purchase." : null;
     }
+
+    public long CostKreuzer(TownState state, MarketPurchaseRequest order) =>
+        (long)order.Quantity * Quote(state, Catalogue.Items.Single(item => item.Id == order.ItemId)).CityPriceKreuzer;
 
     public TownState Buy(TownState state, MarketPurchaseRequest order)
     {

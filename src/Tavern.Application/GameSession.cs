@@ -107,6 +107,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public string? GameOverReason { get; init; }
     public long TreasurySilver { get; init; }
     public long TreasuryKreuzer { get; init; }
+    public long SpendableKreuzer { get; init; }
     public TownActivity Activity { get; init; }
     public ImmutableArray<DestinationView> Destinations { get; init; } = [];
     public bool OpeningRecruitment { get; init; }
@@ -362,6 +363,7 @@ public sealed class GameSession
                     h.PaidThroughTick!.Value) { Overrun = KeeperDecisions.EarnedOverrun(current, h.Person.Id) })],
             TreasurySilver = current.TreasurySilver(),
             TreasuryKreuzer = current.TreasuryKreuzer(),
+            SpendableKreuzer = current.SpendableKreuzer(),
             Activity = current.ActiveTownVisit != null ? TownActivity.TownVisit :
                 current.PreparingExpedition ? TownActivity.ExpeditionPreparation :
                 current.Search == RecruitmentPhase.Bargaining ? TownActivity.Recruitment : TownActivity.Town,
@@ -452,10 +454,11 @@ public sealed class GameSession
         opening.Expeditions.Any(e => e.HasWatchWork(opening.Tick))
             ? Task.Run(() => new CompletedWatch(opening)) : Task.FromResult(new CompletedWatch(opening));
 
-    public string? Validate(TownCommand command) => Validate(command, state);
+    public string? Validate(TownCommand command) => Validate(command, state, out _);
 
-    private static string? Validate(TownCommand command, TownState current)
+    private static string? Validate(TownCommand command, TownState current, out PartyPreview? preview)
     {
+        preview = null;
         if (command is null || command.ExpectedTick != current.Tick)
             return "This action does not belong to the current watch.";
         if (current.Bankruptcy != null) return current.Bankruptcy;
@@ -493,7 +496,7 @@ public sealed class GameSession
                 "Choose a character in town with a free retainer place.",
             StartRecruitment { EmployerId: { } employer } when Retainers.CheckVacancy(current, employer) is string reason => reason,
             StartRecruitment call when Hiring.CallFee(current, call.Advertise) > 0 &&
-                current.TreasuryKreuzer() < Hiring.CallFee(current, call.Advertise) * PlaytestEconomy.KreuzerPerSechser =>
+                current.SpendableKreuzer() < Hiring.CallFee(current, call.Advertise) * PlaytestEconomy.KreuzerPerSechser =>
                 "The treasury cannot cover the recruitment call.",
             StartRecruitment => null,
             FinishRecruitment => current.Search == RecruitmentPhase.Bargaining ? null : "No recruitment search is open.",
@@ -537,12 +540,12 @@ public sealed class GameSession
             Dispatch { Briefing: { } briefing } d when d.Order != ExpeditionOrder.Explore ||
                 !BriefingOptions.For(current, d.Destination).Supports(briefing) => "Choose an available goal and briefing for this destination.",
             Dispatch when current.Expeditions.Any(e => e.Main != null) => "An organised expedition is already away.",
-            Dispatch d => PartyPreparation.Preview(current, d.Draft, d.Destination).Error,
+            Dispatch d => (preview = PartyPreparation.Preview(current, d.Draft, d.Destination)).Error,
             SearchExpedition s when !current.Searchable(s.DepartureTick)
                 => "Select an absent expedition to search for.",
             SearchExpedition s when current.Expeditions.Any(e => e.Main != null && e.Entry.DepartureTick != s.DepartureTick)
                 => "An organised expedition is already away.",
-            SearchExpedition s => PartyPreparation.Preview(current, s.Draft, SearchDestination(current, s.DepartureTick)).Error,
+            SearchExpedition s => (preview = PartyPreparation.Preview(current, s.Draft, SearchDestination(current, s.DepartureTick))).Error,
             Offer offer => Hiring.Check(current, offer.ApplicantId, offer.Terms) ??
                 CheckOfferEmployer(current, offer),
             _ => "Unknown town action."
@@ -562,10 +565,9 @@ public sealed class GameSession
     private static string SearchDestination(TownState state, int target) =>
         state.Expeditions.First(e => e.Entry.DepartureTick == target).Entry.Destination;
 
-    private static TownState StageDispatch(TownState current, PartyDraft draft, ExpeditionOrder order,
+    private static TownState StageDispatch(TownState current, PartyPreview preview, ExpeditionOrder order,
         string destination, int? target = null, ExpeditionBriefing? briefing = null)
     {
-        var preview = PartyPreparation.Preview(current, draft, destination);
         var party = preview.Party!;
         var prepared = PlaytestEconomy.CommitDispatch(current, preview);
         foreach (var group in party.EmployerGroups)
@@ -574,7 +576,7 @@ public sealed class GameSession
                     prepared = Retainers.Assign(prepared, new(retainer, group.EmployerId));
         var trip = Expedition.Start(prepared, party, order, target, destination);
         trip = trip with { Entry = trip.Entry with { SupplyPurchases = preview.SupplyPurchases, Briefing = briefing } };
-        return WizardResearch.Interrupt(prepared, draft.MemberIds) with
+        return WizardResearch.Interrupt(prepared, [.. party.Formation.Select(m => m.Member.Id)]) with
         {
             PreparingExpedition = false, PreparingSearchFor = null,
             Expeditions = current.Expeditions.Add(trip)
@@ -587,10 +589,10 @@ public sealed class GameSession
         try
         {
             var current = state;
-            var error = Validate(command, current);
+            var error = Validate(command, current, out var preview);
             if (error != null) return new(TownOutcome.Rejected, error, Project(current));
 
-            if (!command.Confirmed && KeeperInbox.Confirm(current, command) is { } question)
+            if (!command.Confirmed && KeeperInbox.Confirm(current, command, preview) is { } question)
                 return new(TownOutcome.Rejected, question, Project(current)) { Confirmation = question };
 
             var staged = current;
@@ -670,11 +672,11 @@ public sealed class GameSession
                     outcome = TownOutcome.PreparationFinished;
                     break;
                 case Dispatch d:
-                    staged = StageDispatch(current, d.Draft, d.Order, d.Destination, briefing: d.Briefing);
+                    staged = StageDispatch(current, preview!, d.Order, d.Destination, briefing: d.Briefing);
                     outcome = TownOutcome.Dispatched;
                     break;
                 case SearchExpedition s:
-                    staged = StageDispatch(current, s.Draft, ExpeditionOrder.BringEveryoneBack,
+                    staged = StageDispatch(current, preview!, ExpeditionOrder.BringEveryoneBack,
                         SearchDestination(current, s.DepartureTick), s.DepartureTick);
                     outcome = TownOutcome.Dispatched;
                     break;

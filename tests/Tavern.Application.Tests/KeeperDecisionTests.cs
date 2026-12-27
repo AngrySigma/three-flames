@@ -76,6 +76,75 @@ public sealed class KeeperDecisionTests : IDisposable
         Assert.DoesNotContain(next.Applicants, a => initial.Applicants.Any(b => b.Person.Id == a.Person.Id));
     }
 
+    private async Task<TavernView> ConfirmCredit(GameSession game, TownCommand command)
+    {
+        Assert.Null(game.Validate(command));
+        byte[] before = File.ReadAllBytes(Save);
+        var prompt = await game.CommitAsync(command);
+        Assert.False(prompt.Committed);
+        Assert.Contains("credit", prompt.Confirmation);
+        Assert.Equal(before, File.ReadAllBytes(Save));
+        return await Accept(game, command with { Confirmed = true });
+    }
+
+    [Fact]
+    public async Task CampaignCreditCoversCallsAndConditionalOffersBeforeTheRoll()
+    {
+        Start();
+        var game = Balance(1);
+        var call = await ConfirmCredit(game, new StartRecruitment(0));
+        Assert.Equal(-299, call.TreasuryKreuzer);
+        var hire = await ConfirmCredit(game, new Offer(0, call.Applicants[0].Person.Id, OfferTerms.Improved));
+        Assert.Equal(-3299, hire.TreasuryKreuzer);
+        Assert.Single(hire.Roster);
+        Assert.DoesNotContain(hire.Notices, n => n.Id.StartsWith("debt:"));
+        var closed = await Accept(GameSession.Load(Save), new FinishRecruitment(0));
+        Assert.Contains(closed.Notices, n => n.Id == "debt:13");
+    }
+
+    [Fact]
+    public async Task CreditQuotesAndMarketPaymentsRespectTheLastKreuzer()
+    {
+        Start();
+        var game = Balance(-29820);
+        var shop = await Accept(game, new StartTownVisit(0, "market"));
+        Assert.Equal(180, shop.SpendableKreuzer);
+        Assert.Equal(1, shop.EquipmentSellers.SelectMany(s => s.Offers).Single(o => o.Equipment.Id == "rope").AffordableQuantity);
+        Assert.Equal(1, shop.MarketSupplies.Single(o => o.SupplyId == "rope").AffordableQuantity);
+        var buy = new FinishTownVisit(0) { MarketPurchase = new("rope", 1) };
+        var tooMuch = await Balance(-29821).CommitAsync(buy with { Confirmed = true });
+        Assert.False(tooMuch.Committed);
+        Assert.Null(tooMuch.Confirmation);
+        var paid = await ConfirmCredit(Balance(-29820), buy);
+        Assert.Equal(-30000, paid.TreasuryKreuzer);
+        Assert.Equal(0, paid.SpendableKreuzer);
+        Assert.Null(paid.GameOverReason);
+        Assert.Single(GameSession.Load(Save).GetView().MarketReceipts);
+    }
+
+    [Fact]
+    public async Task CreditCoversServiceOrdersAndPreparationWithAnExtension()
+    {
+        var game = Start();
+        await Accept(game, new StartTownVisit(0, "book-dealer"));
+        var order = await ConfirmCredit(game, new FinishTownVisit(0) { Service = new(TownService.Folio) });
+        Assert.Equal(-400, order.TreasurySilver);
+        Assert.Equal(900, order.ResearchLibrarySilver);
+
+        game = await Recruit();
+        for (int tick = 1; tick < 27; tick++) await Accept(game, new Pass(tick));
+        var view = await Accept(game, new StartExpeditionPreparation(27));
+        var draft = new PartyDraft([view.Roster[0].Person.Id], ["lantern"]);
+        var preview = game.PreviewParty(draft, "thuins-old-quarry");
+        Assert.Single(preview.ContractExtensions);
+        Assert.Single(preview.Purchases);
+        var send = new Dispatch(27, draft, "thuins-old-quarry", ExpeditionOrder.Explore);
+        Assert.NotNull(Balance(-30001 + preview.CostKreuzer).Validate(send));
+        var sent = await ConfirmCredit(Balance(-30000 + preview.CostKreuzer), send);
+        Assert.Equal(-30000, sent.TreasuryKreuzer);
+        Assert.Null(sent.GameOverReason);
+    }
+
     [Theory]
     [InlineData(-29999, false)]
     [InlineData(-30000, false)]

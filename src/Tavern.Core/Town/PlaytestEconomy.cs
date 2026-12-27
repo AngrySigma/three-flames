@@ -46,7 +46,7 @@ public static class PlaytestEconomy
         {
             Item = AtSerial(offer.Item, serial),
             PriceKreuzer = price,
-            AffordableQuantity = (int)Math.Clamp(state.TreasuryKreuzer() / price, 0, int.MaxValue)
+            AffordableQuantity = (int)Math.Clamp(state.SpendableKreuzer() / price, 0, int.MaxValue)
         };
     }
 

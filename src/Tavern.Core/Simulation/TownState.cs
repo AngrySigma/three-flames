@@ -154,6 +154,10 @@ public sealed record TownState(
             ? SterzingMarketState.FundedStartingKreuzer - PlaytestEconomy.StartingSechser * PlaytestEconomy.KreuzerPerSechser
             : 0);
 
+    // Campaigns with watch-close debt settlement may draw on the inn's credit.
+    public long SpendableKreuzer() => Math.Max(0, TreasuryKreuzer() -
+        (GeneratedRecruitmentEnabled ? KeeperDecisions.FloorKreuzer : 0));
+
     public long TreasurySilver() => TreasuryKreuzer() / PlaytestEconomy.KreuzerPerSechser;
 
     public long? PersonalSilver(Adventurer person)

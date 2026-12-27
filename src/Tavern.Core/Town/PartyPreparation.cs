@@ -121,7 +121,7 @@ public static class PartyPreparation
             ResearchInterruptions = Interruptions(state, draft),
             ContractExtensions = extensions
         };
-        return preview.CostKreuzer > 0 && preview.CostKreuzer > state.TreasuryKreuzer()
+        return preview.CostKreuzer > 0 && preview.CostKreuzer > state.SpendableKreuzer()
             ? preview with { Error = "The treasury cannot cover preparation costs." } : preview;
     }
 

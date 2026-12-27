@@ -77,7 +77,7 @@ public static class Hiring
         if (!Enum.IsDefined(terms)) return "Unknown offer terms.";
         if (state.FirstPlayable && state.Tick > int.MaxValue - PlaytestEconomy.WeekWatches)
             return "The campaign clock cannot fit another contract.";
-        if (state.FirstPlayable && state.TreasuryKreuzer() < PlaytestEconomy.WeeklyPay(applicant, terms) * PlaytestEconomy.KreuzerPerSechser)
+        if (state.FirstPlayable && state.SpendableKreuzer() < PlaytestEconomy.WeeklyPay(applicant, terms) * PlaytestEconomy.KreuzerPerSechser)
             return "The treasury cannot cover the first week.";
         return null;
     }
