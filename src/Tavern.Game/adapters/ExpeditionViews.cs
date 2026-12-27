@@ -119,7 +119,7 @@ public partial class TownScreen
         if (!view.MarketSupplies.IsEmpty)
         {
             Note(sheet, "Pack from storage first. Buy the rest on departure.", true);
-            Note(sheet, $"Available funds · {view.TreasuryKreuzer} kr", true);
+            Note(sheet, FundsLabel, true);
         }
 
         DrawSupplySearch(sheet, draftSupplySearch, text => draftSupplySearch = text, (rows, query) =>

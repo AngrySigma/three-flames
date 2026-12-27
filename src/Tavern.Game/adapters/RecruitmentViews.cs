@@ -156,6 +156,7 @@ public partial class TownScreen
         Gap(panel);
         panel.AddChild(new HSeparator());
         RowTitle(panel, $"Total · {total} Sechser · 1 watch");
+        Note(panel, FundsLabel);
         if (total > 0) Note(panel, "The fee is due even if you hire nobody.");
         string? blocked = session.Validate(call);
         ButtonFor(panel, "Confirm search", async () => await Submit(call, () =>
@@ -169,6 +170,7 @@ public partial class TownScreen
     private void DrawRecruitment(VBoxContainer menu)
     {
         RowTitle(menu, "Recruitment in progress");
+        Note(menu, FundsLabel);
         if (view.RecruitmentEmployerId is string employer) Note(menu, $"Hiring for {NameOf(employer)}");
         if (!view.EmptySearch) Note(menu, "Each applicant considers one offer. Those you leave behind will move on at the end of the watch.");
         ButtonFor(menu, "Finish recruitment", async () => await Submit(new FinishRecruitment(view.Time.Tick), () =>
