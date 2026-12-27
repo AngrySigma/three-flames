@@ -1,6 +1,6 @@
 # The Three Flames
 
-A desktop tavern-management game set in Sterzing in 1540. Recruit adventurers, manage the inn and send parties to explore two linked quarries. See [the playtest guide](EXPERIMENT.md) for the town services, exploration rules and automated campaign player.
+A desktop tavern-management game set in Sterzing in 1540. Recruit adventurers, manage the inn and send parties to explore two linked quarries and an icehouse above Wiesen. See [the playtest guide](EXPERIMENT.md) for the town services, exploration rules and automated campaign player.
 
 ## Play a desktop archive
 
@@ -71,13 +71,15 @@ Select collected fitted armour in supplies to send it on an expedition. The name
 
 Select **Rathaus** on the city map to review known petitions for free. Open a visit to **Ask about new petitions** or **Claim reward** for an eligible petition, then choose **Finish visit**. The notice reports the result and paid rewards stay on the petition record. A loaded visit starts with its committed petition record and no action selected.
 
-### Linked quarry campaign
+### Sterzing campaign
 
-The Godot build embeds the five standard campaign files listed in [CampaignContent.props](content/CampaignContent.props) in `Tavern.Application.dll`. Rebuild after editing their JSON. The built game can start the standard campaign without a separate checkout of `content/`.
+The Godot build embeds the standard campaign files listed in [CampaignContent.props](content/CampaignContent.props) in `Tavern.Application.dll`. Rebuild after editing their JSON. The built game can start the standard campaign without a separate checkout of `content/`.
 
-The normal Godot and terminal starts share generated recruits, the Sterzing market and the same two sites. A fresh game offers **Thuins Quarry** immediately. Send a lit expedition to the Cart Fork. When the marker comes back in a witness account, **Old Quarry (Split Block)** becomes available in Orders and the Library. This second entrance leads to *Keep Them at Table*. Both entrances share the regional approach.
+The normal Godot and terminal starts share generated recruits, the Sterzing market and the same three sites. Only **Thuins Quarry** is known at the start. Send a lit expedition to the Cart Fork. When the marker comes back in a witness account, **Old Quarry (Split Block)** becomes available in Orders and the Library. This second entrance leads to *Keep Them at Table*. Both entrances share the regional approach.
 
-A new campaign uses save version 28. Existing saves keep their original sites. Use a fresh save path to play the linked campaign. The `--content` and `--playtest` options still provide isolated test scenarios in the terminal.
+Use **Gather rumours** in the Great hall to hear about **The Icehouse of the Blue Wren**. The dairymaid’s account marks the lane above Wiesen on the Library map and makes the Icehouse available in Orders. A fresh game with seed 4 hears her on the first attempt. Allow one watch for preparation and three more for the round trip, including the delve.
+
+A new campaign uses save version 29. Existing saves keep their original sites. Use a fresh save path to play the linked campaign. The `--content` and `--playtest` options still provide isolated test scenarios in the terminal.
 
 In new Old Quarry campaigns the cloakroom, baths and laundry each roll once on their first lit visit. A d6 gives a picture on 1–2, a living statue on 3–5 or a special on 6. Only a returning account reveals the find to the keeper. A statue stays dormant until someone takes its treasure. A surviving statue can attack on a later expedition, with its wounds preserved. Older saves keep their original tables and silver loop rules.
 
