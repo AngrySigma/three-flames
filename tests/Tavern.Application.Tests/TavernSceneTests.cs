@@ -215,6 +215,9 @@ public sealed class TavernSceneTests : IDisposable
         game = GameSession.Load(Save);
         var visitor = game.GetView().Visitor!;
         Assert.Equal("Juliana Schlosser", visitor.Name);
+        var queued = game.GetView().Notices.Last(n => n.Important);
+        Assert.Null(game.GetView().BlockingNotice);
+        Assert.Null((await game.AcknowledgeNoticeAsync(queued.Id)).BlockingNotice);
         Assert.NotNull(game.Validate(new Pass(8)));
         Assert.NotNull(game.Validate(new StartRecruitment(8)));
         Assert.NotNull(game.Validate(new AnswerIntroduction(8, "cleric", true)));
@@ -225,6 +228,8 @@ public sealed class TavernSceneTests : IDisposable
         Assert.Equal(8, game.GetView().Time.Tick);
         var volunteer = Assert.Single(game.GetView().Roster, h => h.Person.Name == visitor.Name && h.Person.AuthoredPersona);
         Assert.True(volunteer.Volunteer);
+        Assert.Equal(queued, game.GetView().BlockingNotice);
+        Assert.DoesNotContain(game.GetView().Notices, n => n.Important && n.Id.Contains("answered:"));
         Assert.Equal(cash, game.GetView().TreasuryKreuzer);
         Assert.Null(volunteer.PaidThroughTick);
         Assert.Equal(HirePay.FullShare, volunteer.Pay);
@@ -288,6 +293,7 @@ public sealed class TavernSceneTests : IDisposable
     {
         var game = await ReturnFromQuarries(93, 2);
         Assert.Single(game.GetView().Memorial);
+        Assert.Single(game.GetView().Notices, n => n.Important && n.Title == "Death confirmed");
         Assert.Null(game.GetView().Visitor);
         var funeral = Assert.Single(game.GetView().Notices, n => n.Title == "A place left empty");
         Assert.Contains(game.GetView().Memorial.Single().Person.Name, funeral.Text);
