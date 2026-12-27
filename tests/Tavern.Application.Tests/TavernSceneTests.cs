@@ -144,7 +144,7 @@ public sealed class TavernSceneTests : IDisposable
         game = GameSession.Load(Save);
         await DispatchTo(5, "ktt-old-quarry");
         root = JsonNode.Parse(File.ReadAllText(Save))!;
-        root["state"]!["expeditions"]![1]!["random_state"] = 868;
+        root["state"]!["expeditions"]![1]!["random_state"] = 109;
         File.WriteAllText(Save, root.ToJsonString());
         game = GameSession.Load(Save);
         await Commit(game, new Pass(7));
@@ -161,7 +161,7 @@ public sealed class TavernSceneTests : IDisposable
     [Fact]
     public async Task UnwitnessedHouseholdFightLeavesNoAccountInTown()
     {
-        var game = await ReturnFromQuarries(112, 4);
+        var game = await ReturnFromQuarries(247, 4);
         var delve = game.GetDeveloperDungeonDelve(14)!;
         var fight = Assert.Single(delve.Fights, f => f.Id == "ktt-diners");
         Assert.False(fight.Won);
@@ -172,7 +172,7 @@ public sealed class TavernSceneTests : IDisposable
     }
 
     [Theory]
-    [InlineData(87UL, false)]
+    [InlineData(115UL, false)]
     [InlineData(93UL, true)]
     public async Task PorterCanBeFoughtAndHisSingleBeltSurvivesReload(ulong seed, bool win)
     {
@@ -286,7 +286,7 @@ public sealed class TavernSceneTests : IDisposable
     [Fact]
     public async Task FirstConfirmedDeathQueuesTheBrewerAutomaticallyBehindOtherVisitors()
     {
-        var game = await ReturnFromQuarries(93, 2);
+        var game = await ReturnFromQuarries(88, 2);
         Assert.Single(game.GetView().Memorial);
         Assert.Null(game.GetView().Visitor);
         var funeral = Assert.Single(game.GetView().Notices, n => n.Title == "A place left empty");
