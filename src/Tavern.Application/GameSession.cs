@@ -374,7 +374,7 @@ public sealed class GameSession
         }
         var memorial = roster.Where(h => h.Status == Whereabouts.ConfirmedDead)
             .Select(h => MemorialEntry.FromPublishedDeath(h, library, current.TownCondition(h.Person.Id),
-                current.Market, current.Dungeon)).ToImmutableArray();
+                current.Market, current.Pointcrawls())).ToImmutableArray();
         var destinations = Destinations(current, library);
         var stock = current.TownStock();
         var view = new TavernView(new TownClock(current.Tick), applicants.ToImmutableArray(), roster,
@@ -408,7 +408,7 @@ public sealed class GameSession
             OtherRecoveredProperty = [.. current.Settlements().SelectMany(s => s.CommonProperty)
                 .DistinctBy(item => item.Id).Where(item => !stock.Any(unit => unit.Id == item.Id))
                 .Select(item => new RecoveredPropertyView(item.Id, current.RecoveredPersonalGear(item.Id)?.Name ??
-                    current.Dungeon?.Pickups.FirstOrDefault(p => p.Id == item.Id)?.Name ?? (item.Kind switch
+                    current.FindPickup(item.Id)?.Pickup.Name ?? (item.Kind switch
                     {
                         LootKind.Journal => "Expedition journal",
                         LootKind.MagicSword => "Recovered magic sword",
