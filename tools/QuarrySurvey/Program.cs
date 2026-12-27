@@ -2,6 +2,19 @@ using Tavern.Application;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Town;
 
+if (args.FirstOrDefault() == "--matched")
+{
+    if (args.Length != 3 || !int.TryParse(args[1], out int first) || first < 0 ||
+        !int.TryParse(args[2], out int runs) || runs <= 0)
+    {
+        Console.Error.WriteLine("Usage: QuarrySurvey --matched FIRST_SEED COUNT");
+        Environment.ExitCode = 2;
+        return;
+    }
+    await MatchedSurvey.Run((ulong)first, runs);
+    return;
+}
+
 // Reproduce the linked quarry journeys in issue 7 with ordinary public commands.
 bool bold = args.Contains("--bold");
 int count = args.Length == 0 ? 100 : int.Parse(args[0]);
