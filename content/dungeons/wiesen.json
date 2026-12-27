@@ -1103,6 +1103,7 @@
     },
     {
       "id": "wiesen-barred-shelf-stage",
+      "knock_opens": "wiesen-vent-bar-stage/wiesen-open-vent",
       "options": [
         {
           "id": "wiesen-feel-bar",
@@ -1321,6 +1322,7 @@
     },
     {
       "id": "wiesen-lid-stage",
+      "knock_opens": "wiesen-lift-lid",
       "options": [
         {
           "id": "wiesen-lift-lid",
@@ -1460,6 +1462,7 @@
     },
     {
       "id": "wiesen-jam-stage",
+      "knock_opens": "wiesen-free-jam",
       "options": [
         {
           "id": "wiesen-free-jam",
@@ -2001,6 +2004,7 @@
     },
     {
       "id": "wiesen-grille-stage",
+      "knock_opens": "wiesen-turn-grille",
       "options": [
         {
           "id": "wiesen-turn-grille",
@@ -2090,6 +2094,7 @@
     },
     {
       "id": "wiesen-base-stage",
+      "knock_opens": "wiesen-open-base",
       "options": [
         {
           "id": "wiesen-open-base",
@@ -2144,6 +2149,7 @@
     },
     {
       "id": "wiesen-vent-tool-stage",
+      "knock_opens": "wiesen-pry-vent",
       "options": [
         {
           "id": "wiesen-pry-vent",
@@ -2181,6 +2187,7 @@
     },
     {
       "id": "wiesen-vent-bar-stage",
+      "knock_opens": "wiesen-open-vent",
       "options": [
         {
           "id": "wiesen-open-vent",
@@ -2199,8 +2206,8 @@
             ]
           },
           "check": {
-            "kind": "strength",
-            "chance": 3
+            "kind": "doors",
+            "modifier": 2
           },
           "failure": {
             "effects": [],
@@ -2211,6 +2218,7 @@
     },
     {
       "id": "wiesen-swollen-door-stage",
+      "knock_opens": "wiesen-splinter-door",
       "options": [
         {
           "id": "wiesen-splinter-door",

@@ -19,17 +19,15 @@ internal sealed partial class DungeonDelve
             "ktt-crystal-cabinet-stage" => "pick-fish-lock",
             "wiesen-grille-stage" => "wiesen-turn-grille",
             "wiesen-lid-stage" => "wiesen-lift-lid",
+            "wiesen-jam-stage" => "wiesen-free-jam",
             "wiesen-base-stage" => "wiesen-open-base",
+            "wiesen-barred-shelf-stage" => "wiesen-vent-bar-stage/wiesen-open-vent",
             "wiesen-vent-tool-stage" => "wiesen-pry-vent",
             "wiesen-vent-bar-stage" => "wiesen-open-vent",
             "wiesen-swollen-door-stage" => "wiesen-splinter-door",
             _ => null
         };
-        // Same barred door, approached from the shelf side.
-        if (stage.Id == "wiesen-barred-shelf-stage")
-            return site.Stages.FirstOrDefault(s => s.Id == "wiesen-vent-bar-stage")?.Options
-                .FirstOrDefault(o => o.Id == "wiesen-open-vent");
-        return opening == null ? null : stage.Options.FirstOrDefault(o => o.Id == opening);
+        return opening == null ? null : site.OpeningOption(stage, opening);
     }
 
     private bool TryKnock(DungeonStage stage, DungeonOption[] options)

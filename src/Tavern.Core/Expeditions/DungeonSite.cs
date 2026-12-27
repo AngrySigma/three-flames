@@ -166,10 +166,10 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                         .Any(e => e.Kind is "consume-supply" or "stage-decoy") ||
                     o.Turns != 1 && o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? [])
                         .Any(e => e.Kind is "deliver-load" or "stage-decoy")) ||
-                s.Options.DistinctBy(o => o.Id).Count() != s.Options.Length ||
-                s.KnockOpens != null && !s.Options.Any(o => o.Id == s.KnockOpens && o.Result.Next == null &&
-                    o.Result.Effects.Any(e => e.Kind == "set-flag") &&
-                    o.Result.Effects.All(e => e.Kind is "set-flag" or "expose" or "witness" or "report"))) ||
+                s.Options.DistinctBy(o => o.Id).Count() != s.Options.Length) ||
+            Stages.Any(s => s.KnockOpens != null && (OpeningOption(s, s.KnockOpens) is not { } opening ||
+                opening.Result.Next != null || !opening.Result.Effects.Any(e => e.Kind == "set-flag") ||
+                opening.Result.Effects.Any(e => e.Kind is not ("set-flag" or "expose" or "witness" or "report")))) ||
             Rumours.Any(r => r == null || !ValidId(r.Subject) || string.IsNullOrWhiteSpace(r.Text) ||
                 r.Weight is < 2 or > 10000 || r.RepeatWeight < 1 || r.RepeatWeight >= r.Weight || r.Grants.IsDefault ||
                 !(r.Grants.IsEmpty || r.Grants.Length == 2 && r.Grants.Contains(Approach.To) && r.Grants.Contains(Approach.Id))) ||
@@ -219,6 +219,15 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
 
         return Connected(Approach.To, backwards: false).Count == Rooms.Length &&
             Connected(Approach.To, backwards: true).Count == Rooms.Length && Acyclic();
+    }
+
+    // Both sides of a door can refer to the same success by stage/option.
+    internal DungeonOption? OpeningOption(DungeonStage stage, string reference)
+    {
+        int separator = reference.IndexOf('/');
+        if (separator < 0) return stage.Options.FirstOrDefault(o => o.Id == reference);
+        string target = reference[..separator], option = reference[(separator + 1)..];
+        return Stages.FirstOrDefault(s => s.Id == target)?.Options.FirstOrDefault(o => o.Id == option);
     }
 
     public IEnumerable<DungeonCue> AllCues() => Rooms.OfType<DungeonRoom>().Select(r => r.Cue)
