@@ -16,6 +16,7 @@ internal sealed class AuthoredQuarryDelve
     private readonly List<string> mapped;
     private readonly HashSet<string> resolvedWandering = new(StringComparer.Ordinal);
     private readonly bool bayClearedAtStart;
+    private readonly bool followFirstLead;
     private TravelGroup group;
     private Expedition trip;
     private Dice dice;
@@ -47,6 +48,11 @@ internal sealed class AuthoredQuarryDelve
         var prior = town.Expeditions.LastOrDefault(e => e.Entry.Destination == site.Id && e.AuthoredDelve != null);
         world = prior?.AuthoredDelve?.World ?? QuarryWorld.Initial(site);
         bayClearedAtStart = world.BayCleared;
+        // Only the opening expedition in the linked campaign prioritises the
+        // hauler's directions. A keeper's safety or rescue order takes precedence.
+        followFirstLead = town.LinkedQuarries && prior == null && trip.SearchTarget == null &&
+            trip.Entry.Order == ExpeditionOrder.Explore && Briefing?.Caution != ExpeditionCaution.Cautious &&
+            Briefing?.Variation != GoalVariation.ReturnSafely;
         mapped = site.Knowledge(town).MappedPassages.ToList();
         location = site.Mouth.Id;
     }
@@ -135,6 +141,8 @@ internal sealed class AuthoredQuarryDelve
         // Keep the isolated four-room replay fixture on its original itinerary.
         bool payReported = town.LinkedQuarries && knowledge.ReportedCoinPickups.Contains(site.Pay.Id);
         var bay = new WeightedAction("Bay", 2, payReported ? [] : [new("HaulersLead", 12)]);
+        // With the cart signs visible, ordinary Explore favours the bay 94:4:1.
+        if (followFirstLead && light > 0) bay = AddWeight(bay, "SawBaySigns", 80);
         if (uncollectedLead && trip.SearchTarget == null && Briefing == null) return "Recess";
         var recess = new WeightedAction("Recess", 2, []);
         var home = new WeightedAction("Home", 1, []);
@@ -435,7 +443,10 @@ internal sealed class AuthoredQuarryDelve
             ExpeditionCaution.Bold => 2,
             _ => 5
         };
-        if (Decide("AuthoredQuarryDogOpening", [new("OfferFood", weight, []), new("StandGround", 3, [])]) != "OfferFood")
+        var stand = new WeightedAction("StandGround", 3, []);
+        // A prepared party can still distract the dog or withdraw during the fight.
+        if (followFirstLead && light > 0) stand = AddWeight(stand, "HeardDogWarning", 32);
+        if (Decide("AuthoredQuarryDogOpening", [new("OfferFood", weight, []), stand]) != "OfferFood")
             return false;
 
         group = ExpeditionTravel.UseSupply(group, bait, tick, location, "OfferedBayDogFood");

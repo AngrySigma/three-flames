@@ -34,6 +34,46 @@ public sealed class LinkedCampaignTests : IDisposable
     }
 
     [Fact]
+    public async Task OrdinaryFirstTripsUsuallyFightTheWarnedDogButCanStillPassPeacefully()
+    {
+        int visits = 0, fights = 0;
+        for (ulong seed = 1; seed <= 96; seed++)
+        {
+            var game = GameSession.NewBundledCampaign(seed: seed);
+            Assert.True((await game.CommitAsync(new StartRecruitment(0))).Committed);
+            foreach (var applicant in game.GetView().Applicants.Where(a => a.Person.Level == 1).Take(4))
+                Assert.True((await game.CommitAsync(new Offer(0, applicant.Person.Id, OfferTerms.Improved))).Committed);
+            var view = (await game.CommitAsync(new FinishRecruitment(0))).View;
+            if (view.Roster.Length < 3) continue;
+
+            var party = new PartyDraft([.. view.Roster.Select(h => h.Person.Id)], ["lantern", "rations"]);
+            var order = new ExpeditionBriefing(ExpeditionGoal.Explore);
+            Assert.True((await game.CommitAsync(new StartExpeditionPreparation(1))).Committed);
+            if (game.PreviewParty(party, Small, order).Party == null) continue;
+            Assert.True((await game.CommitAsync(new Dispatch(1, party, Small, ExpeditionOrder.Explore)
+                { Briefing = order })).Committed);
+            for (int tick = 2; tick <= 4; tick++) await PassOnJourney(game, tick);
+
+            var log = game.GetView().Library[0].Reports.SelectMany(report => report.Log).ToList();
+            Assert.Contains(log, o => o.Action == "ReadSplitBlockMarker");
+            int warning = log.FindIndex(o => o.Action == "HeardDogWarning");
+            Assert.True(warning >= 0);
+            int meeting = log.FindIndex(o => o.Opening != null);
+            if (meeting >= 0)
+            {
+                Assert.True(meeting > warning);
+                Assert.Equal("thuins-bay-dog", log[meeting].Subject);
+                fights++;
+            }
+            else
+                Assert.Contains(log, o => o.Action is "BayDogDistracted" or "ChoseRecess" or "TurnedBack");
+            visits++;
+        }
+        Assert.True(visits >= 30);
+        Assert.InRange((double)fights / visits, 0.80, 0.99);
+    }
+
+    [Fact]
     public async Task FoodUsesOneSupplyForOneOpeningAndLeavesTheDogAtHome()
     {
         var game = await Recruit(2);
