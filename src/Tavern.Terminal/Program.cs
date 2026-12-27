@@ -142,6 +142,7 @@ internal static class Program
             Console.WriteLine($"\nDay {view.Time.DayIndex + 1} / {view.Time.Watch} (tick {view.Time.Tick})");
             var visit = view.ActiveTownVisit;
             if (visit != null) Console.WriteLine($"Active town visit — {visit.Name}");
+            Console.WriteLine(Funds(view));
             if (view.Rathaus.CanInquire)
                 foreach (string line in RathausDetails(view.Rathaus)) Console.WriteLine(line);
             Console.WriteLine("1. Inspect town");
@@ -310,7 +311,7 @@ internal static class Program
 
     private static async Task<bool> KeeperDecision(GameSession game, TavernView view)
     {
-        Console.WriteLine($"\nTick {view.Time.Tick} · Treasury {Money(view.TreasuryKreuzer)}");
+        Console.WriteLine($"\nTick {view.Time.Tick} · {Funds(view)}");
         if (view.GameOverReason is { } reason)
             Console.WriteLine($"Game over — {reason}");
         else
@@ -394,6 +395,14 @@ internal static class Program
 
     internal static string Items(IEnumerable<Item> items) =>
         string.Join(", ", items.Select(item => item.Name).DefaultIfEmpty("none"));
+
+    internal static string Funds(TavernView view)
+    {
+        string treasury = $"Treasury {Money(view.TreasuryKreuzer)}";
+        return view.SpendableKreuzer > view.TreasuryKreuzer
+            ? $"{treasury} · Spendable with credit {Money(view.SpendableKreuzer)}"
+            : treasury;
+    }
 
     internal static string Money(long kreuzer)
     {
@@ -1045,7 +1054,7 @@ internal static class Program
             int clearSearchChoice = rescue != null ? ++lastChoice : 0;
             int briefingChoice = rescue != null || destination.Briefings.Goals.IsEmpty ? 0 : ++lastChoice;
             Console.WriteLine($"\nExpedition preparation · tick {view.Time.Tick}");
-            Console.WriteLine($"Treasury — {Money(view.TreasuryKreuzer)}");
+            Console.WriteLine(Funds(view));
             Console.WriteLine(rescue is int search ? $"Search — {SearchTargetLabel(view, search)}"
                 : $"Destination — {destination.Name} · {OrderName(destination.DefaultOrder)}");
             if (available.IsEmpty) Console.WriteLine("No mobile hire is available in town.");

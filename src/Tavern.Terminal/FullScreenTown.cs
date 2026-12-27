@@ -375,7 +375,7 @@ internal sealed class FullScreenTown(GameSession game)
             return new("Review equipment order", wearers, details,
                 [new(Action.FinishTownVisit, "Confirm purchase · 1 watch", game.Validate(command), MarketCommand: command),
                  new(Action.AdjustOrder, "Increase quantity", marketQuantity >= quote.AffordableQuantity
-                     ? "The treasury cannot cover another unit." : null, QuantityStep: 1),
+                     ? "Another unit exceeds the spending limit." : null, QuantityStep: 1),
                  new(Action.AdjustOrder, "Decrease quantity", marketQuantity == 1
                      ? "The minimum order is one." : null, QuantityStep: -1),
                  new(Action.MarketOrderBack, "Back to equipment")]);
@@ -959,13 +959,18 @@ internal sealed class FullScreenTown(GameSession game)
         string time = $"Day {view.Time.DayIndex + 1} · {view.Time.Watch} · tick {view.Time.Tick}";
         if (time.Length > frame.Width)
             time = $"D{view.Time.DayIndex + 1} {view.Time.Watch} · tick {view.Time.Tick}";
-        string funds = $"Treasury {Program.Money(view.TreasuryKreuzer)}";
+        string funds = Program.Funds(view);
         if (time.Length + funds.Length + 4 <= frame.Width)
             frame.Add(time.PadRight(frame.Width - funds.Length) + funds);
         else
         {
             frame.Add(time);
-            frame.Add(funds);
+            if (funds.Length <= frame.Width) frame.Add(funds);
+            else
+            {
+                frame.Add($"Treasury {Program.Money(view.TreasuryKreuzer)}");
+                screen.Details.Insert(0, $"Spendable {Program.Money(view.SpendableKreuzer)}");
+            }
         }
         string navigation = string.Join(" ", Tabs(view).Select(tab => tab == CurrentTab ? $"[{tab}]" : tab.ToString()));
         foreach (string line in TerminalFrame.Wrap([navigation], frame.Width))
