@@ -1,6 +1,8 @@
 using System.Linq;
 using Tavern.Application;
 using Tavern.Core.Expeditions;
+using Tavern.Core.Simulation;
+using Tavern.Core.Town;
 using Xunit;
 
 namespace Tavern.Application.Tests;
@@ -34,8 +36,15 @@ public sealed class JournalProseTests
         var carrier = new Traveller("porter", new(4, 4, 0, 0, true), [])
         {
             Loot = [new("pool", LootKind.Valuable, 70), new("team", LootKind.Jewels, 202),
-                new("stairs", LootKind.Valuable, 216), new("grimoire", LootKind.Book, 50)]
+                new("stairs", LootKind.Coins, 216), new("grimoire", LootKind.Book, 50),
+                new("tray", LootKind.Equipment, 0), new("sword", LootKind.MagicSword, 240),
+                new("journal", LootKind.Journal, 0)]
         };
+        var town = TownState.New(1);
+        Assert.Equal("treasure", TreasureLoad.ArtKey);
+        Assert.Equal(LoadKind.Ordinary, TownFixtures.Treasure.Load);
+        Assert.All(carrier.Loot.Take(3), item => Assert.Same(TownFixtures.Treasure, item.CarriedItem(town)));
+        Assert.All(carrier.Loot.Skip(3), item => Assert.Equal(item.Id, item.CarriedItem(town).Id));
         var loads = TreasureLoad.From(new(6, false, [carrier], [], [])).ToArray();
         Assert.Equal(new[] { "pool", "team", "stairs" }, loads.Select(x => x.Id));
         Assert.Equal(new[] { 70, 202, 216 }, loads.Select(x => x.Sechser));

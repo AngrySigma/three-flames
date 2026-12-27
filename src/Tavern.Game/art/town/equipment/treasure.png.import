@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ungs5r3vtda4"
-path="res://.godot/imported/ktt-laundry-pins.png-2b4d5f5d5f0fcceddab3ee31dd36997e.ctex"
+uid="uid://dbon5h5nswvot"
+path="res://.godot/imported/treasure.png-a127ef80897939e3ebaa257f3a78eafb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/town/equipment/ktt-laundry-pins.png"
-dest_files=["res://.godot/imported/ktt-laundry-pins.png-2b4d5f5d5f0fcceddab3ee31dd36997e.ctex"]
+source_file="res://art/town/equipment/treasure.png"
+dest_files=["res://.godot/imported/treasure.png-a127ef80897939e3ebaa257f3a78eafb.ctex"]
 
 [params]
 

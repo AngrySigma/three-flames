@@ -72,6 +72,7 @@ public static class TownFixtures
     ];
 
     public static Item Shield { get; } = new("shield", "Shield", LoadKind.Ordinary);
+    public static Item Treasure { get; } = new("treasure", "Treasure", LoadKind.Ordinary);
 
     internal static Item RecoveredSword(string id) => new(id, "Recovered magic sword", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Sword };
 

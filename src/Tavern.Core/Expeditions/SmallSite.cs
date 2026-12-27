@@ -68,9 +68,9 @@ public static class SmallSite
             // The authored occupants yield the passage when approached.
             group = group.Observe(tick, "OccupantsYielded", Door)
                 .Observe(tick, "DiscoveredChamber", Chamber, mapped: true, briefingTag: Chamber);
-            group = Recover(group, new("small-site-coins", LootKind.Coins, 140), tick, tryRecover);
+            group = Recover(group, RecoveredLoot.SmallSiteCoins, tick, tryRecover);
             group = Recover(group, town.SmallSite.BookInsteadOfCup
-                ? new("small-site-book", LootKind.Book, 70) : new("small-site-cup", LootKind.Valuable, 70), tick, tryRecover);
+                ? new("small-site-book", LootKind.Book, 70) : RecoveredLoot.SmallSiteCup, tick, tryRecover);
         }
         return Home(group, tick, watches: trip.Fugitive == null ? 1 : 2);
     }

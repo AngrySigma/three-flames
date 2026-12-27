@@ -129,6 +129,8 @@ public sealed record LivingStatue(int SubjectRoll, int DetailRoll, int MaterialR
     ];
     [JsonIgnore] public int Silver => Array.Find(Treasure, t => TreasureRoll + 5 * HitDice <= t.Max).Value;
     internal LootKind Loot => Silver == SwordValue ? LootKind.MagicSword : LootKind.Valuable;
+    public static bool IsSwordOffering(DungeonPickup find) => find.Silver == SwordValue &&
+        DungeonFurnishing.IsFirstPassRoom(find.Room) && find.Id == DungeonFurnishing.SlotId(find.Room) + "-offering";
     internal static DungeonPickup? Offering(string room, int silver)
     {
         foreach (var t in Treasure)
