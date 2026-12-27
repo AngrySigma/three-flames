@@ -22,9 +22,10 @@ public sealed class DungeonEquipmentTests : IDisposable
         var review = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "encounter-equipment.md"));
         JsonNode Read(string name) => JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, name)))!;
         var catalogue = Read("vogelfrei.json")["items"]!.AsArray().Select(i => i!["id"]!.ToString()).ToHashSet();
-        var site = Read("content/dungeons/keep-them-at-table.json");
-        var contacts = site["triggers"]!.AsArray().Concat(site["wandering"]!.AsArray()
-            .SelectMany(table => table!["results"]!.AsArray())).Concat(Read("thuins-old-quarry-wandering.json")["results"]!.AsArray())
+        var sites = new[] { Read("content/dungeons/keep-them-at-table.json"), Read("content/dungeons/wiesen.json") };
+        var contacts = sites.SelectMany(site => site["triggers"]!.AsArray().Concat(site["wandering"]!.AsArray()
+                .SelectMany(table => table!["results"]!.AsArray())))
+            .Concat(Read("thuins-old-quarry-wandering.json")["results"]!.AsArray())
             .Concat(Read("basin-road-encounters.json")["tables"]!.AsObject().SelectMany(table => table.Value!.AsArray()));
         foreach (var contact in contacts)
         {
@@ -33,7 +34,7 @@ public sealed class DungeonEquipmentTests : IDisposable
             foreach (var choice in (contact["choices"] ?? contact["responses"])?.AsArray() ?? new JsonArray())
                 Assert.Contains(choice!["id"]!.ToString(), line);
         }
-        foreach (var stage in site["stages"]!.AsArray())
+        foreach (var stage in sites.SelectMany(site => site["stages"]!.AsArray()))
         foreach (var option in stage!["options"]!.AsArray())
         {
             string key = stage["id"] + "/" + option!["id"];

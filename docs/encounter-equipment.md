@@ -367,3 +367,94 @@ Scene | Entry or action | Ruling
 `road-castle-boundary-mason` | pass, talk | Yield, pass or ask for news. A whistle may attract attention but cannot supply the informant’s knowledge.
 `road-castle-signal-pan` | look, pass | Inspect signs in place or pass. Chalk could mark a return, but this route is already known. Moving the object loses the evidence.
 `road-castle-stair-tumble` | take-inside-line, use-outer-step | Avoid the fall line or risk a quick crossing. A loose rope with no secure anchorage cannot arrest a slide.
+
+## Wiesen Icehouse
+
+The dairymaid gives the approach and door. The quiet trip uses one watch each way across the town bridge. Road events listed above belong to separate encounter tables. Inside, 12 rooms and 13 passages lead to the contacts below. Taking any exposed prize costs another turn and one available load slot. Selling the tongs removes their utility. The fixed hook, opened vent and cleared posts survive changes of party. The five prizes total 5,000 Sechser before division.
+
+### Observations and alternatives
+
+Equipment ideas here are referee notes. Only the next table lists active methods. The ordinary and trained times match. Training in Search improves the spring check. Tinkering has no speed override on the hook, grille or brake. Doors does not replace the Strength check at the vent. The near bank stays passable without a climb. No writing requires translation.
+
+Contact | What matters
+--- | ---
+`wiesen-ana` | Listen after the chest opens. Ana names the owner of the shoes without demanding the money. Neither trade goods nor holy water buy additional evidence.
+`wiesen-firkin` | Lift the slip by hand. Raking lantern light could help read the shoe mark. Copying it in chalk adds no new information.
+`wiesen-barred-shelf` | Check the obstruction from the shelf. Grease on the runner cannot release a far-side bar. A pry attempt from here would risk breaking the shelf without opening the vent.
+`wiesen-bird` | Watch the wren. A spyglass cannot follow it through the slats or reveal another room.
+`wiesen-tongs-reach` | Use the packing step. A pole or hooked bill could dislodge the handles but the step already gives safe access. No reach tool is required.
+`wiesen-wheel-stop` | Inspect the gap, then work from the wheel side. Probing the gap cannot clear it.
+`wiesen-rim-tool-check` | Check the lip with the carried crowbar. A pick point may break the rim before it moves.
+`wiesen-wheel` | Lift the wheel or lever it intact. Once it crumbles, the gentle lift is lost and debris must be cleared.
+`wiesen-carried-tool` | Fit the tongs carried on this trip. A past sighting or a sale provides no tool.
+`wiesen-lid` | Read the seam, lift, use local brine or risk the icicle. A raised shield could cover the worker but cannot guarantee the impact point. Burning oil near painted wood risks the evidence.
+`wiesen-rope-check` | Check whether the carried rope spans the beam. A loose chain of unspecified length offers no assurance of fit.
+`wiesen-beam` | Brace with the local board or lash the beam. Crampons address footing alone. Splitting the rotten beam with nails risks losing the bearing for the lash.
+`wiesen-hook` | Seat both dogs on the existing hook by hand. The bottle wire is already present. A separate pulley cannot operate its remote latch.
+`wiesen-bastian-e07` | Consider withdrawal before the axe reaches the curb. A shouted challenge from a shield bearer might draw the guard. The muleteers shelter.
+`wiesen-bastian-e08` | Check the other approach to the same guard. A spear could intercept a rush through the hatch. Passive armour alone cannot force a rush.
+`wiesen-ruprecht-e09` | The pole blocks the stair. Back away or fight. Presenting a longer weapon could threaten the watchman. He already sees the party.
+`wiesen-ruprecht-e10` | The same watchman holds the other side. A shield might deflect a thrust. Grabbing the pole risks a blow and would require closing first.
+`wiesen-ring` | Work the ice or use the fixed line. A pick could chip faster but might pierce the tube. A grappling hook cannot engage a buried ring.
+`wiesen-brake` | Hold the brake shoe. A wooden spike might jam the drum and prevent a clean adjustment. Cutting a loaded rope risks dropping it.
+`wiesen-swing` | Stand clear. A pole might redirect one swing without making the walk safe for the whole party.
+`wiesen-counting-tool` | Check the tongs against the holes. A single spike cannot turn both wings.
+`wiesen-grille` | Use the permanent line or the paired tongs. Two matching pins could be tried together (COMBO, two iron spikes), but fit and simultaneous purchase are unproven. No keyway is visible.
+`wiesen-desk` | Examine the casting seams and wire. Side light from torch or lantern might show the same seams. Cutting the wire could lose the remote method.
+`wiesen-base` | Feel the thread and turn the base. Breaking it loses the intact state. A holy offering or washing with holy water has no keyed effect on the thread.
+`wiesen-vent-tool` | Lift from the exposed side with the crowbar. A blade may snap in the gap.
+`wiesen-vent-bar` | Force the swollen door from the vent side. A hatchet could split it destructively, sacrificing the intact opening. Solid goose fat cannot be poured through to lift a bar.
+`wiesen-drips` | Listen and continue. Catching meltwater gains no clue.
+`wiesen-grit` | Step aside. A shield might cover one person while grit falls. There is no separate injury roll.
+`wiesen-warning` | Listen to Jakob’s warning. He is gone before a reply. A whistle attracts attention without locating him.
+
+Lamp oil could lubricate a dry contact but cannot dissolve ice or disengage a bar. A spill would cost future light and need separate ignition to burn. Neither oil nor holy water is spent by these actions. In a lit fight an eligible caster can spend a prepared Magic Missile against a surviving guard. Feather Fall has no Icehouse trigger. Light would supply illumination alone. Knock on the barred door is a possible future ruling. It cannot run the hoist. No ward, required magical identification or spell bypass is keyed here.
+
+### Implemented actions
+
+Times are exploration turns. Zero means one round without a light tick, rest progress or an elapsed-turn wandering check. Noise checks still apply. The Strength chances below precede the actor’s modifier. The tools are retained. The tongs must be accessible to a mobile bearer. A combat loss blocks that direction and sends the party home. Defeating a guard clears both approaches. Past wounds persist.
+
+Stage and option | Turns | Resolution
+--- | --- | ---
+`wiesen-ana-stage/wiesen-ana-record` | 0 | Record Ana’s account once.
+`wiesen-firkin-stage/wiesen-read-firkin` | 1 | Read the slip and keep Els’s mark.
+`wiesen-barred-shelf-stage/wiesen-feel-bar` | 0 | Feel the far bar. The shelf remains closed.
+`wiesen-bird-stage/wiesen-bird-record` | 0 | Record the scratched plan as the wren leaves.
+`wiesen-tongs-reach-stage/wiesen-free-tongs` | 1 | Free the silver tongs on the step. Expose 200.
+`wiesen-wheel-stop-stage/wiesen-feel-wheel` | 0 | The gap remains blocked.
+`wiesen-rim-tool-check-stage/wiesen-rim-tool-check-record` | 0 | Recognise the crowbar fit for this visit.
+`wiesen-wheel-stage/wiesen-roll-wheel` | 1 | Strength 3 in 6 clears the gap. Failure causes noise and requires clearing rubble.
+`wiesen-wheel-stage/wiesen-pry-wheel` | 1 | A crowbar clears the gap safely.
+`wiesen-wheel-rubble-stage/wiesen-clear-wheel` | 2 | Clear the collapsed wheel and reveal the refusal.
+`wiesen-carried-tool-stage/wiesen-carried-tool-record` | 0 | Recognise the carried tongs.
+`wiesen-lid-stage/wiesen-lift-lid` | 1 | Use Els’s mark to expose the dowry of 1,050.
+`wiesen-lid-stage/wiesen-lift-with-tongs` | 1 | Use the carried tongs to expose the same dowry.
+`wiesen-lid-stage/wiesen-sluice-seam` | 2 | Run local brine down the seam for safe access.
+`wiesen-lid-stage/wiesen-lever-lid` | 1 | Risk a Device save. Failure costs 1d4 damage and jams the lid.
+`wiesen-jam-stage/wiesen-free-jam` | 2 | Free the jam and expose the dowry.
+`wiesen-rope-check-stage/wiesen-rope-check-record` | 0 | Recognise a usable rope.
+`wiesen-beam-stage/wiesen-brace-beam` | 1 | Strength 4 in 6 secures the beam. Failure costs 1d4 damage, noise and a repair.
+`wiesen-beam-stage/wiesen-lash-beam` | 1 | A rope secures the beam safely.
+`wiesen-fallen-beam-stage/wiesen-pin-beam` | 2 | Recover and pin the beam.
+`wiesen-hook-stage/wiesen-set-hook` | 1 | After securing the beam, fix the hook permanently on the wire.
+`wiesen-bastian-e07-stage/wiesen-fight-bastian-e07` | 0 | Fight Bastian from the curb.
+`wiesen-bastian-e07-stage/wiesen-decline-bastian-e07` | 0 | Avoid this approach.
+`wiesen-bastian-e08-stage/wiesen-fight-bastian-e08` | 0 | Fight Bastian from the hatch.
+`wiesen-bastian-e08-stage/wiesen-decline-bastian-e08` | 0 | Avoid this approach.
+`wiesen-ruprecht-e09-stage/wiesen-fight-ruprecht-e09` | 0 | Fight Ruprecht from the well.
+`wiesen-ruprecht-e09-stage/wiesen-decline-ruprecht-e09` | 0 | Avoid this approach.
+`wiesen-ruprecht-e10-stage/wiesen-fight-ruprecht-e10` | 0 | Fight Ruprecht from the counting side.
+`wiesen-ruprecht-e10-stage/wiesen-decline-ruprecht-e10` | 0 | Avoid this approach.
+`wiesen-ring-stage/wiesen-draw-tube` | 1 | Use the rigged hook to expose 1,600 and the ledger.
+`wiesen-ring-stage/wiesen-chip-ring` | 2 | Chip out the ring by hand for the same find.
+`wiesen-brake-stage/wiesen-steady-hoist` | 1 | Strength 3 in 6 stops the hoist. Failure makes noise and requires tying off.
+`wiesen-fallen-rope-stage/wiesen-tie-off-rope` | 2 | Tie off the fallen rope and clear the spring walk.
+`wiesen-swing-stage/wiesen-stand-back` | 0 | Avoid the swinging rope. The brake still needs attention.
+`wiesen-counting-tool-stage/wiesen-counting-tool-record` | 0 | Recognise the carried tongs at the grille.
+`wiesen-grille-stage/wiesen-turn-grille` | 1 | The rigged hook releases the box of 1,200.
+`wiesen-grille-stage/wiesen-turn-with-tongs` | 1 | The carried tongs release the same box.
+`wiesen-desk-stage/wiesen-inspect-decoys` | 1 | Expose the false coins and wire clue once. Check noise.
+`wiesen-base-stage/wiesen-open-base` | 1 | Search exposes 950 intact. Failure splits the base with noise and exposes the same offerings.
+`wiesen-vent-tool-stage/wiesen-pry-vent` | 1 | A crowbar opens the vent safely.
+`wiesen-vent-bar-stage/wiesen-open-vent` | 1 | Strength 3 in 6 opens the vent. Failure requires splitting the door.
+`wiesen-swollen-door-stage/wiesen-splinter-door` | 2 | Clear the split door and open the same shortcut.
