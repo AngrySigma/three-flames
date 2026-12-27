@@ -22,10 +22,15 @@ public static class Retainers
         if ((town.Applicant(retainer) ?? town.StandingApplicants().FirstOrDefault(candidate => candidate.Id == retainer))
             is not { } candidate || !IsRetainer(candidate))
             return "Select a retainer.";
+        return CheckVacancy(town, employer, retainer);
+    }
+
+    public static string? CheckVacancy(TownState town, string employer, string? except = null)
+    {
         if (string.IsNullOrEmpty(employer) || !town.ActiveHire(employer) || town.Status(employer) != Whereabouts.InTown ||
             IsRetainer(town.Progress(employer).Person))
             return "Select an adventurer in town as employer.";
-        return Occupied(town, employer, retainer) < Allowance(town.Progress(employer).Person) ?
+        return Occupied(town, employer, except) < Allowance(town.Progress(employer).Person) ?
             null : "The employer has no retainer places left.";
     }
 

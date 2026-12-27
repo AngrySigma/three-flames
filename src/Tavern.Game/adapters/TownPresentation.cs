@@ -58,8 +58,8 @@ public partial class TownScreen
         if (id.StartsWith("expedition-journal-", StringComparison.Ordinal)) return "expedition-journal";
         if (SterzingMarketState.IsMarketInstance(id)) return PlaytestEconomy.SupplyKind(id);
 
-        // GeneratedRecruitment.Kit prefixes the item with its owner, including the cohort number.
-        return Regex.Replace(id, @"^(?:recruit-[0-9]+|infantry|marksman|polearm)(?:@[0-9]+)?-", "").Split('@')[0];
+        // Tools from the watch roster, paid calls and named hires carry their owner’s ID.
+        return Regex.Replace(id, @"^(?:(?:watch-[0-9]+-[0-9]+|call|extra)-)?(?:recruit-[0-9]+|infantry|marksman|polearm|linkboy|labourer|cleric|fighter|specialist|scholar)(?:@[0-9]+)?-", "").Split('@')[0];
     }
 
     private sealed record Reply(string Text, int NextLine, Action? Choose = null);

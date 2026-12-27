@@ -301,7 +301,9 @@ internal sealed class FullScreenTown(GameSession game)
             details.Add(Program.DescribeOffer(OfferTerms.Standard, applicant.StandardOffer, applicant.Person));
             details.Add(Program.DescribeOffer(OfferTerms.Improved, applicant.ImprovedOffer, applicant.Person));
             details.Add("Improved is more likely to be accepted.");
-            if (Retainers.IsMercenary(applicant.Person))
+            if (view.RecruitmentEmployerId is string bound)
+                details.Add($"Employer · {Program.MemberLabel(view, bound)}");
+            else if (Retainers.IsMercenary(applicant.Person))
             {
                 string label = employerId == null ? "Choose an employer" : $"Employer · {Program.MemberLabel(view, employerId)}";
                 details.Add(label);
@@ -322,7 +324,7 @@ internal sealed class FullScreenTown(GameSession game)
     private Offer RecruitmentOffer(TavernView view, ApplicantView applicant, OfferTerms terms) =>
         new(view.Time.Tick, applicant.Person.Id, terms)
         {
-            EmployerId = Retainers.IsMercenary(applicant.Person) ? employerId : null
+            EmployerId = view.RecruitmentEmployerId ?? (Retainers.IsMercenary(applicant.Person) ? employerId : null)
         };
 
     private static Screen Employers(TavernView view)

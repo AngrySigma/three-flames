@@ -66,30 +66,56 @@ public static class GeneratedRecruitment
             throw new ArgumentOutOfRangeException(nameof(draw));
     }
 
-    public static ImmutableArray<string> Targets { get; } =
-        ["Fighter", "Specialist", "Magic-User", "Cleric", "Linkboy", "Labourer", "Infantry", "Marksman", "Polearm"];
+    public const string AnyClass = "Any class";
+    public static ImmutableArray<string> CharacterClasses { get; } = [.. Classes.Select(c => c.Name)];
+    public static ImmutableArray<string> Occupations { get; } =
+        ["Linkboy", "Labourer", .. StandingKinds.Select(k => k.ToString())];
+    public static ImmutableArray<string> Targets { get; } = [.. CharacterClasses, .. Occupations];
 
-    internal static ImmutableArray<Adventurer> Call(HiringNamePack names, ulong seed, int number, string? target)
+    // The extra roll is independent of the regular applicants and of offer rolls.
+    public static int ExtraChanceInSix(string target) => target switch
     {
-        if (target is null || Classes.Any(c => c.Name == target))
+        "Magic-User" => 1, "Cleric" => 2, "Specialist" => 3,
+        "Fighter" or AnyClass => 4,
+        _ when Occupations.Contains(target) => 5,
+        _ => throw new ArgumentOutOfRangeException(nameof(target))
+    };
+
+    internal static ImmutableArray<Adventurer> Call(HiringNamePack names, ulong seed, int number, string? target, bool advertise)
+    {
+        if (target == null)
         {
-            var people = Cohort(names, seed, number, target);
-            if (target != null) return people[..ClassedApplicants];
             var dice = new Dice(seed ^ (ulong)number ^ 0x4D5553544552UL);
-            return people.Add(Mercenary(StandingKinds[dice.Roll(StandingKinds.Length) - 1]));
+            return Cohort(names, seed, number, null)
+                .Add(Support(names, seed, number, HireKind.Linkboy))
+                .Add(Support(names, seed, number, HireKind.Labourer))
+                .Add(Mercenary(StandingKinds[dice.Roll(StandingKinds.Length) - 1]));
         }
+        var roll = new Dice(seed ^ ((ulong)number << 32) ^ 0x4558545241UL);
+        bool extra = advertise && roll.Roll(6) <= ExtraChanceInSix(target);
+        if (target == AnyClass || CharacterClasses.Contains(target))
+        {
+            int count = ClassedApplicants + (extra ? 1 : 0);
+            return Cohort(names, seed, number, target == AnyClass ? null : target, count);
+        }
+
         var kind = Enum.Parse<HireKind>(target);
-        return StandingKinds.Contains(kind) ? [Mercenary(kind)] :
-            [Cohort(names, seed, number, null).Single(a => a.Kind == kind)];
+        bool soldier = StandingKinds.Contains(kind);
+        var first = soldier ? Mercenary(kind) : Support(names, seed, number, kind);
+        if (!extra) return [first];
+        var second = soldier ? Standing(names, seed ^ 0x4558545241UL, kind, number, "extra-") :
+            Support(names, seed, number, kind, extra: true);
+        return [first, second];
 
         Adventurer Mercenary(HireKind role) =>
             Standing(names, seed ^ 0x43414C4CUL, role, number, "call-");
     }
 
-    private static ImmutableArray<Adventurer> Cohort(HiringNamePack names, ulong seed, int number, string? target)
+    private static ImmutableArray<Adventurer> Cohort(HiringNamePack names, ulong seed, int number, string? target,
+        int classCount = ClassedApplicants)
     {
-        var profiles = ImmutableArray.CreateBuilder<Adventurer>(ClassedApplicants + 2);
-        for (int slot = 0; slot < ClassedApplicants; slot++)
+        var profiles = ImmutableArray.CreateBuilder<Adventurer>(classCount);
+        for (int slot = 0; slot < classCount; slot++)
         {
             var dice = new Dice(seed ^ unchecked((ulong)number * 0xD6E8FEB86659FD93UL +
                 (ulong)(slot + 1) * 0xA0761D6478BD642FUL));
@@ -112,20 +138,24 @@ public static class GeneratedRecruitment
                 person = person with { Spellbook = WizardResearch.StartingBook(ref dice) };
             profiles.Add(person);
         }
-        var linkboy = TownFixtures.Applicants.Single(a => a.Kind == HireKind.Linkboy);
-        profiles.Add(Support(linkboy, ClassedApplicants));
-        profiles.Add(Support(linkboy with { Id = "labourer", Class = "Labourer", Kind = HireKind.Labourer,
-            Abilities = new(12, 10, 10, 10, 12, 10) }, ClassedApplicants + 1));
         return profiles.MoveToImmutable();
+    }
 
-        Adventurer Support(Adventurer template, int slot)
+    private static Adventurer Support(HiringNamePack names, ulong seed, int number, HireKind kind, bool extra = false)
+    {
+        var linkboy = TownFixtures.Applicants.Single(a => a.Kind == HireKind.Linkboy);
+        var template = kind == HireKind.Linkboy ? linkboy : linkboy with
         {
-            var (name, portrait, origin, portraitIndex) =
-                ApplicantNames.ForGenerated(names, seed, number, slot, ClassedApplicants + 2, template.Kind);
-            string id = CohortId(template.Id, number);
-            return template with { Id = id, Name = name, PortraitVariant = portrait, PortraitIndex = portraitIndex,
-                OriginId = origin, Equipped = Kit(id, template.Equipped) };
-        }
+            Id = "labourer", Class = "Labourer", Kind = HireKind.Labourer, Abilities = new(12, 10, 10, 10, 12, 10)
+        };
+        int slot = ClassedApplicants + (kind == HireKind.Linkboy ? 0 : 1);
+        // An occupation-only call leaves the class slots free for another name.
+        if (extra) slot = ClassedApplicants - 1;
+        var (name, portrait, origin, portraitIndex) =
+            ApplicantNames.ForGenerated(names, seed, number, slot, ClassedApplicants + 2, kind);
+        string id = CohortId((extra ? "extra-" : "") + template.Id, number);
+        return template with { Id = id, Name = name, PortraitVariant = portrait, PortraitIndex = portraitIndex,
+            OriginId = origin, Equipped = Kit(id, template.Equipped) };
     }
 
     internal static Adventurer Standing(HiringNamePack names, ulong seed, HireKind kind, int serial, string prefix = "")

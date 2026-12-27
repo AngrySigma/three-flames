@@ -21,7 +21,11 @@ public sealed record Pass(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record GatherRumours(int ExpectedTick) : TownCommand(ExpectedTick);
 // Older clients may still submit this command. The Wizard now owns this decision.
 public sealed record CommitResearchPeriod(int ExpectedTick, string WizardId, int Days) : TownCommand(ExpectedTick);
-public sealed record StartRecruitment(int ExpectedTick, string? Target = null) : TownCommand(ExpectedTick);
+public sealed record StartRecruitment(int ExpectedTick, string? Target = null) : TownCommand(ExpectedTick)
+{
+    public string? EmployerId { get; init; }
+    public bool Advertise { get; init; }
+}
 public sealed record FinishRecruitment(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record StartExpeditionPreparation(int ExpectedTick, int? SearchFor = null) : TownCommand(ExpectedTick);
 public sealed record SetSearchTarget(int ExpectedTick, int? SearchFor) : TownCommand(ExpectedTick);
@@ -98,6 +102,8 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public string? LastReadNotice { get; init; }
     public ImmutableArray<KeeperNotice> Notices { get; init; } = [];
     public ImmutableArray<ContractDue> ContractsDue { get; init; } = [];
+    public string? RecruitmentEmployerId { get; init; }
+    public bool TargetedRecruitment { get; init; }
     public int RecruitmentFeeSilver { get; init; }
     public string? GameOverReason { get; init; }
     public long TreasurySilver { get; init; }
@@ -347,6 +353,8 @@ public sealed class GameSession
             FormerHireNames = current.Negotiations.Where(n => n.Value.EndedTick != null)
                 .ToImmutableDictionary(n => n.Key, n => current.Applicant(n.Key)!.Name),
             GameOverReason = current.Bankruptcy,
+            RecruitmentEmployerId = current.CallEmployer,
+            TargetedRecruitment = current.GeneratedRecruitmentEnabled,
             RecruitmentFeeSilver = Hiring.CallFee(current),
             ContractsDue = current.Bankruptcy != null ? [] : [.. roster.Where(h => KeeperDecisions.Due(current, h.Person.Id))
                 .Select(h => new ContractDue(h.Person.Id, h.Person.Name, KeeperDecisions.WeeklyCost(current, h.Person.Id),
@@ -475,9 +483,14 @@ public sealed class GameSession
             GatherRumours => !current.OpeningRumours.IsEmpty ? null : "No town rumour pool is loaded.",
             CommitResearchPeriod => "The Wizard chooses her own research commitment.",
             StartRecruitment { Target: { } target } when !current.GeneratedRecruitmentEnabled ||
-                !GeneratedRecruitment.Targets.Contains(target) => "Choose a listed occupation or a general call.",
-            StartRecruitment when Hiring.CallFee(current) > 0 &&
-                current.TreasuryKreuzer() < Hiring.CallFee(current) * PlaytestEconomy.KreuzerPerSechser =>
+                target != GeneratedRecruitment.AnyClass && !GeneratedRecruitment.Targets.Contains(target) =>
+                "Choose a listed class or occupation.",
+            StartRecruitment { Target: null, Advertise: true } => "Choose a class or occupation before advertising.",
+            StartRecruitment { EmployerId: not null, Target: var job } when job == null ||
+                !GeneratedRecruitment.Occupations.Contains(job) => "Only a retainer needs an employer.",
+            StartRecruitment { EmployerId: { } employer } when Retainers.CheckVacancy(current, employer) is string reason => reason,
+            StartRecruitment call when Hiring.CallFee(current, call.Advertise) > 0 &&
+                current.TreasuryKreuzer() < Hiring.CallFee(current, call.Advertise) * PlaytestEconomy.KreuzerPerSechser =>
                 "The treasury cannot cover the recruitment call.",
             StartRecruitment => null,
             FinishRecruitment => current.Search == RecruitmentPhase.Bargaining ? null : "No recruitment search is open.",
@@ -535,7 +548,10 @@ public sealed class GameSession
 
     private static string? CheckOfferEmployer(TownState current, Offer offer)
     {
-        if (offer.EmployerId != null) return Retainers.CheckEmployer(current, offer.ApplicantId, offer.EmployerId);
+        if (current.CallEmployer != null && offer.EmployerId != null && current.CallEmployer != offer.EmployerId)
+            return "This search is for another employer.";
+        if ((current.CallEmployer ?? offer.EmployerId) is string employer)
+            return Retainers.CheckEmployer(current, offer.ApplicantId, employer);
         return Retainers.IsMercenary(Hiring.AvailableApplicant(current, offer.ApplicantId)!) ?
             "Select an adventurer in town as employer." : null;
     }
@@ -602,10 +618,10 @@ public sealed class GameSession
                     outcome = TownOutcome.RumoursGathered;
                     break;
                 case StartRecruitment call:
-                    staged = current.OpenRecruitment(call.Target) with
+                    staged = current.OpenRecruitment(call.Target, call.EmployerId, call.Advertise) with
                     {
                         TownCostsKreuzer = checked(current.TownCostsKreuzer +
-                            Hiring.CallFee(current) * PlaytestEconomy.KreuzerPerSechser)
+                            Hiring.CallFee(current, call.Advertise) * PlaytestEconomy.KreuzerPerSechser)
                     };
                     outcome = TownOutcome.SearchStarted;
                     closeWatch = false;
@@ -613,8 +629,8 @@ public sealed class GameSession
                 case Offer offer:
                     staged = Hiring.MakeOffer(current, offer.ApplicantId, offer.Terms);
                     outcome = staged.IsHired(offer.ApplicantId) ? TownOutcome.Hired : TownOutcome.Refused;
-                    if (outcome == TownOutcome.Hired && offer.EmployerId != null)
-                        staged = Retainers.Assign(staged, new(offer.ApplicantId, offer.EmployerId));
+                    if (outcome == TownOutcome.Hired && (current.CallEmployer ?? offer.EmployerId) is string employer)
+                        staged = Retainers.Assign(staged, new(offer.ApplicantId, employer));
                     closeWatch = false;
                     break;
                 case AssignRetainer assignment:
@@ -640,7 +656,7 @@ public sealed class GameSession
                     outcome = TownOutcome.VisitFinished;
                     break;
                 case FinishRecruitment:
-                    staged = current with { Search = RecruitmentPhase.Closed };
+                    staged = current with { Search = RecruitmentPhase.Closed, CallEmployer = null };
                     outcome = TownOutcome.SearchFinished;
                     break;
                 case StartExpeditionPreparation:

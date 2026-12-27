@@ -177,6 +177,7 @@ public partial class TownScreen : Control
     private void Navigate(Place next, Room nextRoom = Room.Hall, CitySite? inspectSite = null)
     {
         if (!InTown) return;
+        ResetHiring();
         place = next;
         room = nextRoom;
         selectedSite = inspectSite;
@@ -200,6 +201,7 @@ public partial class TownScreen : Control
 
     private void ChooseRoom(Room nextRoom)
     {
+        ResetHiring();
         room = nextRoom;
         CloseInspection();
         RenderTown();
@@ -364,6 +366,7 @@ public partial class TownScreen : Control
         else if (RegionalMapVisible) Change(() => regionalMapOpen = false);
         else if (examinedPerson != null || examinedItem != null || examinedDeparture != null ||
             examinedMemorial != null || examinedLocation != null) Change(CloseSheet);
+        else if (place == Place.Tavern && InTown && room == Room.Retainers) ChooseRoom(Room.Hall);
         else if (place != Place.City && InTown) Navigate(Place.City);
         else if (selectedSite != null && place == Place.City && InTown) Change(() => selectedSite = null);
         else return;

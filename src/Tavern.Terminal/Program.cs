@@ -888,7 +888,7 @@ internal static class Program
             2 => new Offer(view.Time.Tick, id, OfferTerms.Improved),
             _ => null
         };
-        if (offer == null || !Retainers.IsMercenary(selected.Person)) return offer;
+        if (offer == null || view.RecruitmentEmployerId != null || !Retainers.IsMercenary(selected.Person)) return offer;
         var employers = Employers(view).ToImmutableArray();
         if (employers.IsEmpty)
         {

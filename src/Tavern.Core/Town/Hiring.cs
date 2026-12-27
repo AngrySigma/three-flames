@@ -45,7 +45,9 @@ public sealed record Negotiation(
 
 public static class Hiring
 {
-    public static int CallFee(TownState town) => town.GeneratedRecruitmentEnabled ? 5 : 0;
+    public const int AdvertisingFee = 5;
+    public static int CallFee(TownState town, bool advertise = false) =>
+        town.GeneratedRecruitmentEnabled ? 5 + (advertise ? AdvertisingFee : 0) : 0;
 
     public static bool Closed(TownState town, string id) => town.GeneratedRecruitmentEnabled &&
         town.Negotiations.TryGetValue(id, out var offer) && !offer.Hired &&

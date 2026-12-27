@@ -51,6 +51,8 @@ public sealed record TownState(
     // Older saves have a fixed six-person call and no stored list.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<string> CallIds { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CallEmployer { get; init; }
     public int SearchNumber { get; init; }
     public RecruitmentPhase Search { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -131,12 +133,12 @@ public sealed record TownState(
         return people.ToImmutable();
     }
 
-    public TownState OpenRecruitment(string? target = null)
+    public TownState OpenRecruitment(string? target = null, string? employer = null, bool advertise = false)
     {
         int next = checked(SearchNumber + 1);
-        var searching = this with { Search = RecruitmentPhase.Bargaining, SearchNumber = next };
+        var searching = this with { Search = RecruitmentPhase.Bargaining, SearchNumber = next, CallEmployer = employer };
         if (!GeneratedRecruitmentEnabled) return searching;
-        var people = GeneratedRecruitment.Call(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, next, target);
+        var people = GeneratedRecruitment.Call(HiringNames ?? HiringNamePack.Default.Value, CampaignSeed, next, target, advertise);
         return searching with
         {
             CallIds = [.. people.Select(p => p.Id)],

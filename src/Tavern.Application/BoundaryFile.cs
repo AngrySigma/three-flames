@@ -216,6 +216,11 @@ internal static class BoundaryFile
             Personality.Resolute | Personality.Loyal;
         if (state.ApplicantProfiles == null || state.Personalities == null ||
             state.Personalities.Any(p => string.IsNullOrWhiteSpace(p.Key) || (p.Value & ~allowed) != 0)) return false;
+        if (state.CallEmployer is string employer && (!state.GeneratedRecruitmentEnabled ||
+            state.Search != RecruitmentPhase.Bargaining || state.CallIds.IsDefaultOrEmpty ||
+            !state.ActiveHire(employer) || state.Applicant(employer) is not { Kind: HireKind.Adventurer } ||
+            state.CallIds.Any(id => string.IsNullOrEmpty(id) || state.Applicant(id) is not { } person ||
+                !Retainers.IsRetainer(person)))) return false;
         if (!state.GeneratedRecruitmentEnabled) return state.ApplicantProfiles.IsEmpty;
         if (!state.CallIds.IsDefault && (state.CallIds.IsEmpty ||
             state.CallIds.Any(string.IsNullOrWhiteSpace) || state.CallIds.Distinct().Count() != state.CallIds.Length ||
