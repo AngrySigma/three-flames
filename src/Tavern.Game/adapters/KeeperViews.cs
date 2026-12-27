@@ -21,7 +21,8 @@ public partial class TownScreen
         var unread = view.Notices.Where(item => !item.Pending).TakeWhile(item => item.Id != view.LastReadNotice).ToArray();
         var headline = unread.FirstOrDefault(item => item.Important) ?? pending;
         noticesButton.Disabled = false;
-        noticesButton.Text = noticesOverlay != null ? "Close notices · N" :
+        noticesButton.Text = noticesOverlay != null ? "Close · N" :
+            unread.Length >= 10 ? $"Notices · {unread.Length}" :
             unread.Length > 0 ? $"Notices · {unread.Length} new" : pending != null ? "Notices · Due" : "Notices · N";
         noticesButton.TooltipText = (headline ?? unread.FirstOrDefault())?.Text ?? "Read notices · N";
         noticesButton.AddThemeColorOverride("font_color", headline == null && unread.Length == 0 ? Cream : Gold);
