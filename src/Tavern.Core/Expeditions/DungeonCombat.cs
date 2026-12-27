@@ -28,6 +28,7 @@ internal sealed partial class DungeonDelve
     private readonly ImmutableArray<DungeonEmbrace>.Builder embraces = ImmutableArray.CreateBuilder<DungeonEmbrace>();
     private readonly HashSet<string> brokenReliefs;
     private int fightNumber;
+    private readonly Dictionary<string, int> asleepUntil = new();
     private readonly ImmutableArray<DungeonNoiseCheck>.Builder noiseTrace = ImmutableArray.CreateBuilder<DungeonNoiseCheck>();
     private string? wanderApproach;
 
@@ -83,6 +84,7 @@ internal sealed partial class DungeonDelve
         int? opening = light > 0 ? enemy.OpeningFeet : null;
         int round = 0, rangedDamage = 0, enemyAttacks = 0;
         bool won = false;
+        int sleeping = 0, wakeTurn = 0;
         var effects = new StatueEffects();
         int fight = ++fightNumber;
         var initiative = CombatOpening.Roll(ref openingDice);
@@ -115,13 +117,30 @@ internal sealed partial class DungeonDelve
                 if (statue != null)
                     enemyAttacks += StatueExchange(statue, effects, enemy, round, ambush);
                 else enemyAttacks += EnemyBlows(enemy, committed, ambush, intercept && round == 1);
-                if (remaining > 0 && !ambush && light > 0 && !effects.Fled)
-                    foreach (var (caster, damage) in SpellPreparation.Missiles(town, openingGroup,
-                        effects.Fighters(group, round), tick, enemy.Armour > 0 || statue?.MagicOnly == true, ref trip, ref dice))
+                if (remaining > 0 && !ambush && !effects.Fled)
+                {
+                    var casts = SpellPreparation.Combat(town, openingGroup, effects.Fighters(group, round), tick,
+                        light > 0, enemy.Armour > 0 || statue?.MagicOnly == true, statue != null || enemy.SleepImmune,
+                        enemy.HitDice, enemy.Standing(remaining), ref trip, ref dice);
+                    foreach (var cast in casts.Where(c => c.Damage > 0))
                     {
-                        Observe("DungeonReport", enemy.Id, "{actor} cast Magic Missile at " + enemy.Name + ".", caster, value: damage);
-                        if (remaining > 0) remaining = enemy.AfterHit(remaining, damage);
+                        Observe("DungeonReport", enemy.Id, "{actor} cast Magic Missile at " + enemy.Name + ".", cast.Caster, value: cast.Damage);
+                        if (remaining > 0) remaining = enemy.AfterHit(remaining, cast.Damage);
                     }
+                    // Put unwounded rear ranks to sleep first. The leading survivor keeps
+                    // its exact wounds. Restore sleepers to the world after the exchange.
+                    foreach (var cast in casts.Where(c => c.Duration > 0))
+                    {
+                        int count = Math.Min(enemy.Standing(remaining), cast.SleepCapacity);
+                        Observe("DungeonReport", enemy.Id, "{actor} cast Sleep. " + (count > 0 ?
+                            $"{count} fell asleep." : "No one fell asleep."), cast.Caster, value: cast.Duration);
+                        if (count == 0) continue;
+                        int pool = Math.Min(remaining, count * enemy.Endurance);
+                        sleeping += pool;
+                        remaining -= pool;
+                        wakeTurn = Math.Max(wakeTurn, turns.Count + cast.Duration);
+                    }
+                }
                 if (enemy.Count > 1 && enemy.Standing(remaining) < enemy.Standing(before))
                     Observe("DungeonReport", enemy.Id, $"Of the original {enemy.Count}, {enemy.Standing(remaining)} remained standing.");
             }
@@ -143,6 +162,9 @@ internal sealed partial class DungeonDelve
             if (ourDice == 0 || Decide("DungeonFight:" + enemy.Id, actions) == "Retreat") break;
         }
 
+        bool bypass = sleeping > 0 && won;
+        remaining += sleeping;
+        if (bypass) asleepUntil[enemy.Id] = wakeTurn;
         if (!enemy.CasualtyFlags.IsDefault)
             for (int i = 0; i < enemy.Count - enemy.Standing(remaining); i++)
                 if (flags.Add(enemy.CasualtyFlags[i]))
@@ -150,8 +172,10 @@ internal sealed partial class DungeonDelve
         won &= Pace > 0;
         fights.Add(new(identity, Math.Min(15, round), won, resolvingWander, Math.Max(0, remaining))
             { Opening = initiative, Approach = wanderApproach, OpeningFeet = opening, RangedDamage = rangedDamage, EnemyAttacks = enemyAttacks });
-        if (enemy.Persistent) opponents[enemy.Id] = new(enemy.Id, Math.Max(0, remaining), won && remaining > 0);
-        if (won)
+        if (enemy.Persistent) opponents[enemy.Id] = new(enemy.Id, Math.Max(0, remaining), won && remaining > 0 && !bypass);
+        if (bypass)
+            Observe("DungeonReport", enemy.Id, "We slipped past while they slept.");
+        else if (won)
         {
             Observe("DungeonReport", enemy.Id, "We overcame " + enemy.Name + ".");
             if (awardVictory)

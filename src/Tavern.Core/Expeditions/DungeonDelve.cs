@@ -151,7 +151,7 @@ internal sealed partial class DungeonDelve
     private int Pace => PaceOf(MovingGroup);
     private int PaceOf(TravelGroup travellers) =>
         QuarryDelve.CarryPace(travellers, town, out _, includeCoinPurses: true, carryDungeonLoot: true);
-    private int LightRemaining => light + 6 * group.Members.Sum(m =>
+    private int LightRemaining => light + SpellPreparation.ReserveLight(town, group, tick, trip) + 6 * group.Members.Sum(m =>
         m.Supplies.Count(s => PlaytestEconomy.SupplyKind(s) == "torch"));
 
     private TravelGroup? Run()

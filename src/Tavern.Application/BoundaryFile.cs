@@ -196,9 +196,7 @@ internal static class BoundaryFile
             throw new InvalidDataException("A funeral requires a confirmed expedition death.");
         if (save.State.PreparingSearchFor is int target && (!save.State.PreparingExpedition || !save.State.Searchable(target)))
             throw new InvalidDataException("Invalid rescue preparation target.");
-        if (save.State.PreparedSpells == null || save.State.PreparedSpells.Any(p =>
-            !save.State.IsHired(p.Key) || save.State.Applicant(p.Key)?.Class != "Magic-User" ||
-            !SpellPreparation.Supported(p.Value) || !save.State.Progress(p.Key).Person.Spellbook.Contains(p.Value)))
+        if (!SpellPreparation.ValidLoadouts(save.State))
             throw new InvalidDataException("Invalid prepared spell.");
         if (save.State.HolyWater == null || !save.State.HolyWater.ValidAt(save.State))
             throw new InvalidDataException("Invalid holy-water ritual.");
@@ -769,7 +767,7 @@ internal static class BoundaryFile
                 door.EncounterTriggered != (door.NoiseRoll == 1)) return false;
             return decision.Selection.Action switch
             {
-                "Hinges" => door is { Bash: { ChanceInSix: 3, Roll: >= 1 and <= 6 } bash, NoiseRoll: not null } &&
+                "Hinges" => door is { Bash: { ChanceInSix: >= 3 and <= 5, Roll: >= 1 and <= 6 } bash, NoiseRoll: not null } &&
                     (door.Outcome == bash.AgainstOccupants(false) || door.Outcome == bash.AgainstOccupants(true)),
                 "Lubricate" => door is { Bash: null, NoiseRoll: not null, Outcome: BashOutcome.Opened },
                 "Leave" => door is { Bash: null, NoiseRoll: null, Outcome: null },
@@ -826,6 +824,12 @@ internal static class BoundaryFile
 
     private static bool ValidQuarryDelve(AuthoredQuarry site, QuarryDelveRecord record, QuarryWorld? prior, int tick, Expedition trip)
     {
+        bool WitnessedSleep() => !trip.Decisions.IsDefault && trip.Decisions.Any(d =>
+            d is { Context: "ExpeditionSpell", Selection.Action: SpellPreparation.Sleep, Actor: { } actor } &&
+            trip.AwayGroups().SelectMany(g => g.Log).Concat(trip.Entry.Reports.SelectMany(r => r.Log))
+                .Concat(trip.Journal?.Log ?? []).Any(o => o is { Action: "BayDogAsleep", Value: >= 1 and <= 4 } &&
+                    o.Actor == actor && o.Tick == d.Tick && o.Subject == site.Dog.Id && o.Location == site.Bay.Id));
+
         if (record.World is not { } world || world.ClaimedPickups.IsDefault ||
             world.ClaimedPickups.Any(id => id != site.Pay.Id && id != site.Stash.Id) ||
             world.ClaimedPickups.Distinct().Count() != world.ClaimedPickups.Length ||
@@ -834,6 +838,7 @@ internal static class BoundaryFile
             // the first claim needs proof. Subsequent trips inherit its custody.
             (world.ClaimedPickups.Contains(site.Pay.Id) && !world.BayCleared &&
                 prior?.ClaimedPickups.Contains(site.Pay.Id) != true &&
+                !WitnessedSleep() &&
                 (trip.Decisions.IsDefault || !trip.Decisions.Any(d => d is
                     { Context: "AuthoredQuarryDogOpening", Selection.Action: "OfferFood" }) ||
                  !trip.UsedSupplies.Any(id => id != null && PlaytestEconomy.SupplyKind(id) is

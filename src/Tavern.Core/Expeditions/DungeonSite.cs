@@ -62,7 +62,12 @@ public sealed record DungeonOption(string Id, int Weight, int Turns, DungeonOutc
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<DungeonEquipmentKit> QuickWith { get; init; }
 }
-public sealed record DungeonStage(string Id, ImmutableArray<DungeonOption> Options);
+public sealed record DungeonStage(string Id, ImmutableArray<DungeonOption> Options)
+{
+    // Reference the existing opening outcome so key, force and spell cannot diverge.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? KnockOpens { get; init; }
+}
 public sealed record DungeonWander(string Id, int Weight, DungeonCue Cue, string? Stage = null, bool Once = false,
     bool NeedsApproach = false, string? Fallback = null)
 {
@@ -83,6 +88,9 @@ public sealed record DungeonOpponent(string Id, string Name, int HitDice, int St
     [JsonIgnore] public int Total => Endurance * Count;
     public int Standing(int pool) => (Math.Max(0, pool) + Endurance - 1) / Endurance;
     public int AfterHit(int pool, int damage) => pool - Math.Min(damage, (pool - 1) % Endurance + 1);
+    // Older campaign saves embed their original opponents without the immunity field.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SleepImmune { get; init; } = Id is "ktt-skeleton" or "ktt-bearers" or "ktt-bale-carrier" or "ktt-diners" or "ktt-thirsty";
     public bool Persistent { get; init; }
     public int? OpeningFeet { get; init; }
     public bool StaysAtEncounter { get; init; }
@@ -152,13 +160,16 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                     o.Check is { Intercept: true } && (o.Check.Kind != "combat" ||
                         o.Requires == null || o.Requires.Equipment.IsDefault) ||
                     (o.Check == null) != (o.Failure == null) ||
-                    o.OnNaturalSix != null && (o.Check?.Kind is not ("skill" or "tinkering" or "climb" or "architecture") || !ValidOutcome(o.OnNaturalSix)) ||
+                    o.OnNaturalSix != null && (o.Check?.Kind is not ("skill" or "tinkering" or "climb" or "architecture" or "doors" or "sleight-of-hand") || !ValidOutcome(o.OnNaturalSix)) ||
                     o.Check != null && (!ValidCheck(o.Check) || !ValidOutcome(o.Failure)) ||
                     HasEquipmentConsumption(o.Requires) && o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? [])
                         .Any(e => e.Kind is "consume-supply" or "stage-decoy") ||
                     o.Turns != 1 && o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? [])
                         .Any(e => e.Kind is "deliver-load" or "stage-decoy")) ||
-                s.Options.DistinctBy(o => o.Id).Count() != s.Options.Length) ||
+                s.Options.DistinctBy(o => o.Id).Count() != s.Options.Length ||
+                s.KnockOpens != null && !s.Options.Any(o => o.Id == s.KnockOpens && o.Result.Next == null &&
+                    o.Result.Effects.Any(e => e.Kind == "set-flag") &&
+                    o.Result.Effects.All(e => e.Kind is "set-flag" or "expose" or "witness" or "report"))) ||
             Rumours.Any(r => r == null || !ValidId(r.Subject) || string.IsNullOrWhiteSpace(r.Text) ||
                 r.Weight is < 2 or > 10000 || r.RepeatWeight < 1 || r.RepeatWeight >= r.Weight || r.Grants.IsDefault ||
                 !(r.Grants.IsEmpty || r.Grants.Length == 2 && r.Grants.Contains(Approach.To) && r.Grants.Contains(Approach.Id))) ||
@@ -340,7 +351,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
     private bool ValidCheck(DungeonCheck check) => check.Kind switch
     {
         "search" => check.Chance == 0 && check.Modifier == 0 && check.Subject == null,
-        "tinkering" or "climb" or "architecture" =>
+        "tinkering" or "climb" or "architecture" or "doors" or "sleight-of-hand" =>
             check.Chance == 0 && check.Modifier is >= -6 and <= 6 && check.Subject == null,
         "device" or "magic" => check.Chance == 0 && check.Modifier is >= -10 and <= 10 && check.Subject == null,
         "skill" or "strength" or "leadership" => check.Chance is >= 0 and <= 6 &&

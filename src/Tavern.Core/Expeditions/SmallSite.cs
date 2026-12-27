@@ -22,6 +22,7 @@ public static class SmallSite
     {
         string? torch = group.FindSupply("torch");
         bool lit = torch != null || group.FindSupply("lantern") != null;
+        if (!lit) lit = SpellPreparation.Illuminate(town, ref group, tick, Entrance, ref trip, ref dice) > 0;
         group = group.Observe(tick, "Entered", Entrance, mapped: lit);
         if (!lit) return Home(group.Observe(tick, "TurnedBackInDarkness", Entrance), tick);
         if (torch != null)
@@ -34,8 +35,16 @@ public static class SmallSite
         var previous = town.Expeditions.Where(e => e.Entry.Destination == Id)
             .SelectMany(e => e.Decisions).Select(d => d.Door).OfType<DoorResolution>().ToArray();
         bool opened = previous.Any(d => d.Outcome is BashOutcome.Opened or BashOutcome.OpenedWithSurprise);
+        opened |= town.Expeditions.Any(e => e.Entry.Destination == Id &&
+            e.Decisions.Any(d => d.Context == "ExpeditionSpell" && d.Selection.Action == SpellPreparation.Knock));
         if (opened) group = group.Observe(tick, "FoundDoorOpen", Door, mapped: true);
         else group = group.Observe(tick, "FoundStuckDoor", Door, mapped: true);
+        if (!opened && SpellPreparation.TryCast(town, group, SpellPreparation.Knock, tick,
+            new("AvoidNoise", 2), true, ref trip, ref dice) is { } caster)
+        {
+            group = group.Observe(tick, "CastKnock", Door, caster, mapped: true);
+            opened = true;
+        }
         bool alert = previous.Any(d => d.Outcome == BashOutcome.StayedClosed);
 
         // The small site allocates two turns to this obstruction before it turns home.
@@ -44,6 +53,13 @@ public static class SmallSite
             var tags = new ActionTags(group.Members.Where(m => m.Health.Mobile && town.Applicant(m.Id)!.Class == "Fighter")
                 .Select(m => new TaggedSource(m.Id, ["fighter", "favors-force"])).ToImmutableArray());
             var approach = DoorPreferences.Choose(DoorCondition.Stuck, tags, ref dice, encounterChanceInSix: 1, retry: alert);
+            if (approach.Bash is { } bash)
+            {
+                int ranks = group.Members.Where(m => m.Health.CanFight)
+                    .Select(m => town.Progress(m.Id).Person.SkillIncreases.TryGetValue(SpecialistSkill.Doors, out int r) ? r : 0)
+                    .DefaultIfEmpty().Max();
+                approach = approach with { Bash = bash with { ChanceInSix = System.Math.Min(5, bash.ChanceInSix + ranks) } };
+            }
             BashOutcome? outcome = approach.Bash?.AgainstOccupants(alert);
             if (approach.Decision.Action == "Lubricate") outcome = BashOutcome.Opened;
             var resolution = new DoorResolution(turn, approach.Bash, approach.EncounterRoll, approach.EncounterTriggered, outcome);
