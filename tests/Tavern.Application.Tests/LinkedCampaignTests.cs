@@ -39,6 +39,8 @@ public sealed class LinkedCampaignTests : IDisposable
         var game = await Recruit(2);
         async Task Commit(TownCommand command)
         {
+            if (game.GetView().Visitor is { } guest)
+                Assert.True((await game.CommitAsync(new AnswerIntroduction(command.ExpectedTick, guest.Id, false))).Committed);
             var result = await game.CommitAsync(command);
             Assert.True(result.Committed, result.Error);
             game = GameSession.Load(Save);
@@ -81,6 +83,8 @@ public sealed class LinkedCampaignTests : IDisposable
         var game = Start(5);
         async Task Commit(TownCommand command)
         {
+            if (game.GetView().Visitor is { } guest)
+                Assert.True((await game.CommitAsync(new AnswerIntroduction(command.ExpectedTick, guest.Id, false))).Committed);
             var result = await game.CommitAsync(command);
             Assert.True(result.Committed, result.Error);
         }
@@ -190,6 +194,13 @@ public sealed class LinkedCampaignTests : IDisposable
         Assert.All(parcels.Values, silver => Assert.InRange(silver, 1, 490));
     }
 
+    private static async Task PassOnJourney(GameSession game, int tick)
+    {
+        if (game.GetView().Visitor is { } guest)
+            Assert.True((await game.CommitAsync(new AnswerIntroduction(tick, guest.Id, false))).Committed);
+        Assert.True((await game.CommitAsync(new Pass(tick))).Committed);
+    }
+
     [Fact]
     public async Task Seed41CloakroomTheftImmediatelyStartsOneStatueFight()
     {
@@ -204,7 +215,7 @@ public sealed class LinkedCampaignTests : IDisposable
             Assert.True((await game.CommitAsync(new Dispatch(tick, party, destination, ExpeditionOrder.Explore)
                 { Briefing = new(ExpeditionGoal.Explore) })).Committed);
             for (int i = 1; i <= 3; i++)
-                Assert.True((await game.CommitAsync(new Pass(tick + i))).Committed);
+                await PassOnJourney(game, tick + i);
             game = GameSession.Load(Save);
         }
 
@@ -241,7 +252,7 @@ public sealed class LinkedCampaignTests : IDisposable
             Assert.True((await game.CommitAsync(new Dispatch(tick, party, visit == 0 ? Small : Large, ExpeditionOrder.Explore)
                 { Briefing = new(ExpeditionGoal.Explore, Caution: ExpeditionCaution.Bold) })).Committed);
             for (int i = 0; i < 3; i++)
-                Assert.True((await game.CommitAsync(new Pass(game.GetView().Time.Tick))).Committed);
+                await PassOnJourney(game, tick + i + 1);
             game = GameSession.Load(Save);
         }
         var reports = game.GetView().Library.SelectMany(e => e.Reports).SelectMany(r => r.Log).ToList();
@@ -271,6 +282,8 @@ public sealed class LinkedCampaignTests : IDisposable
         int Tick() => game.GetView().Time.Tick;
         async Task Commit(TownCommand command)
         {
+            if (game.GetView().Visitor is { } guest)
+                Assert.True((await game.CommitAsync(new AnswerIntroduction(command.ExpectedTick, guest.Id, false))).Committed);
             var result = await game.CommitAsync(command);
             Assert.True(result.Committed, result.Error);
             game = GameSession.Load(Save);

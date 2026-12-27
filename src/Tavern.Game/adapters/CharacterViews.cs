@@ -68,7 +68,8 @@ public partial class TownScreen
     {
         var button = ButtonFor(roster, DisplayName(hire.Person), () => Change(() => examinedPerson = hire.Person),
             examinedPerson == hire.Person);
-        if (Retainers.IsRetainer(hire.Person) || hire.Person.PortraitIndex != null) SetPortraitIcon(button, hire.Person);
+        if (hire.Volunteer || Retainers.IsRetainer(hire.Person) || hire.Person.PortraitIndex != null)
+            SetPortraitIcon(button, hire.Person);
     }
 
     private static VBoxContainer Indented(Control parent)
@@ -127,7 +128,8 @@ public partial class TownScreen
         if (applicant != null) Note(equipment, OfferPay(applicant.StandardOffer), true);
         if (hire != null)
         {
-            Note(equipment, $"{hire.Experience} XP · {hire.AgreedTerms} terms · {hire.WagesPaid} silver paid in wages", true);
+            Note(equipment, hire.Volunteer ? $"{hire.Experience} XP · {Introduction.Terms}" :
+                $"{hire.Experience} XP · {hire.AgreedTerms} terms · {hire.WagesPaid} silver paid in wages", true);
             DrawRetainerDetails(equipment, hire);
         }
         if (person.Spellbook.Length > 0) Note(equipment, $"Spellbook · {string.Join(", ", person.Spellbook.Select(tag => Words(tag)))}", true);

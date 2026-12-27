@@ -185,7 +185,12 @@ public sealed class KeeperDecisionTests : IDisposable
         var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern"]);
         await Accept(game, new StartExpeditionPreparation(1));
         await Accept(game, new Dispatch(1, party, "thuins-old-quarry", ExpeditionOrder.Explore));
-        for (int tick = 2; tick < 29; tick++) await Accept(game, new Pass(tick));
+        for (int tick = 2; tick < 29; tick++)
+        {
+            if (game.GetView().Visitor is { } guest)
+                await Accept(game, new AnswerIntroduction(tick, guest.Id, false));
+            await Accept(game, new Pass(tick));
+        }
         var before = game.GetView();
         var names = before.Roster.ToDictionary(h => h.Person.Id, h => h.Person.Name);
         var entry = Assert.Single(before.Library);

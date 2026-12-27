@@ -13,6 +13,21 @@ public partial class TownScreen
 {
     private void RenderTown()
     {
+        if (view.Visitor is { } visitor && dialogue == null)
+        {
+            CloseInspection();
+            ResetVisit();
+            selectedSite = null;
+            place = Place.Tavern;
+            room = Room.Hall;
+            dialogueLine = 0;
+            dialogue = new Dialogue(visitor.Name, Cast[visitor.Id].Portrait,
+            [
+                new(visitor.Name, visitor.Opening, [new(visitor.Question, 1)]),
+                new(visitor.Name, visitor.Request)
+            ]);
+        }
+        noticesButton.Visible = view.Visitor == null;
         if (dialogue is { } conversation && dialogueOverlay != null)
         {
             DrawDialogueLine(conversation);
@@ -311,18 +326,6 @@ public partial class TownScreen
             case Room.Hall:
                 var hall = Flow(right);
                 Heading(hall, "Great hall");
-                if (view.Visitor is { } visitor)
-                {
-                    Heading(hall, visitor.Name);
-                    Note(hall, visitor.Request);
-                    var hire = new AnswerIntroduction(view.Time.Tick, visitor.Id, true);
-                    ButtonFor(hall, $"Hire · full share · {visitor.Cost} Sechser", async () => await Submit(hire),
-                        disabled: session.Validate(hire) != null);
-                    ButtonFor(hall, "Decline", async () => await Submit(hire with { Accept = false }));
-                }
-                if (view.CanHoldFuneral)
-                    ButtonFor(hall, "Hold the first funeral · 1 watch", async () => await Submit(new HoldFuneral(view.Time.Tick)));
-                Gap(hall);
                 if (view.Services is { } inn)
                 {
                     Note(hall, $"{inn.Beds} beds · {inn.WatchesWorkedToday} watches worked today");

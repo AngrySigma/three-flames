@@ -42,7 +42,7 @@ internal static class KeeperInbox
                 warnings.Add($"{Person(state, contract.MemberId)}{(owed ? " earned a week for late service, even on release" : " needs another week")}. " +
                     $"Pay {Money(price)} and leave {Money(state.TreasuryKreuzer() - price)} in the treasury?");
         }
-        if (state.TreasuryKreuzer() < 0 && command is Pass or HoldFuneral or Dispatch or SearchExpedition or RunInn or
+        if (state.TreasuryKreuzer() < 0 && command is Pass or Dispatch or SearchExpedition or RunInn or
             FinishRecruitment or FinishExpeditionPreparation or FinishTownVisit or GatherRumours)
         {
             int boundary = state.Tick + 1;
@@ -84,17 +84,14 @@ internal static class KeeperInbox
         void Add(string id, string title, string text, bool important = false) =>
             events.Add(new($"{tick}:{id}", tick, title, text, important));
 
-        if (town.Introductions.Current != before.Introductions.Current &&
-            Introductions.Find(town.Introductions.Current) is { } visitor)
-            Add("introduced:" + visitor.Id, "A visitor at the tavern", visitor.Name + " asks to join the company.", true);
         if (command is AnswerIntroduction answer)
-            Add("answered:" + answer.Id, answer.Accept ? "New hire" : "Offer declined",
-                Introductions.Find(answer.Id)!.Name + (answer.Accept ? " joined for a full share." : " will stay behind."));
-        if (command is HoldFuneral)
+            Add("answered:" + answer.Id, answer.Accept ? "Joined the company" : "Invitation declined",
+                Introductions.Find(answer.Id)!.Name + (answer.Accept ? " joined for a full share, with no upkeep." : " will stay behind."));
+        if (before.FirstFuneralTick == null && town.FirstFuneralTick != null)
         {
-            string names = string.Join(", ", before.Negotiations.Keys.Where(id =>
-                before.Status(id) == Whereabouts.ConfirmedDead).Select(id => Person(before, id)));
-            Add("first-funeral", "A place left empty", $"We lit a candle at supper and spoke their names aloud. {names}.", true);
+            string names = string.Join(", ", town.Negotiations.Keys.Where(id =>
+                town.Status(id) == Whereabouts.ConfirmedDead).Select(id => Person(town, id)));
+            Add("first-funeral", "A place left empty", $"At the first funeral we lit a candle in memory of {names}.", true);
         }
         if (command is StartRecruitment call && Hiring.CallFee(before, call.Advertise) > 0)
             Add("call", town.CallIds.IsEmpty ? "Nobody answered the call" : "Recruitment opened", $"The call cost {Hiring.CallFee(before, call.Advertise)} Sechser.");

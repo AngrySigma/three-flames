@@ -25,7 +25,13 @@ for (ulong seed = 1; seed <= (ulong)count; seed++)
         if (bold) trip = trip with { Briefing = new(ExpeditionGoal.Explore, Caution: ExpeditionCaution.Bold) };
         if (!(await game.CommitAsync(trip)).Committed) break;
         for (int i = 1; i <= 3; i++)
-            if (!(await game.CommitAsync(new Pass(tick + i))).Committed) break;
+        {
+            var step = await game.CommitAsync(new Pass(tick + i));
+            if (!step.Committed) break;
+            // Keep the survey's opening roster unchanged.
+            if (step.View.Visitor is { } visitor)
+                await game.CommitAsync(new AnswerIntroduction(step.View.Time.Tick, visitor.Id, false));
+        }
         var reports = game.GetView().Library.Last().Reports;
         var returned = reports.SelectMany(r => r.Returned).ToArray();
         var delve = game.GetDeveloperDungeonDelve(tick + 1);

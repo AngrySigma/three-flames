@@ -23,9 +23,8 @@ public sealed record TownState(
     public ImmutableSortedDictionary<string, string> PreparedSpells { get; init; } =
         ImmutableSortedDictionary.Create<string, string>(StringComparer.Ordinal);
     public Introductions Introductions { get; init; } = new();
-    [JsonIgnore]
-    public bool CanHoldFuneral => LinkedQuarries && FirstFuneralTick == null &&
-        Negotiations.Keys.Any(id => Status(id) == Whereabouts.ConfirmedDead);
+    public bool IsVolunteer(string id) => LinkedQuarries && Introductions.Shown.Contains(id) &&
+        ApplicantProfiles.TryGetValue(id, out var person) && person.AuthoredPersona;
     public int? DebtDeadline { get; init; }
     public string? Bankruptcy { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -102,6 +102,10 @@ internal static class Program
         ex is IOException or UnauthorizedAccessException or InvalidDataException
             or JsonException or ArgumentException or NotSupportedException;
 
+    internal static string[] IntroductionLines(TavernView view, Introduction guest) =>
+        [$"Day {view.Time.DayIndex + 1} · Morning at The Three Flames", $"{guest.Name} — {guest.Opening}",
+            $"Elsbeth — {guest.Question}", $"{guest.Name} — {guest.Request}", Introduction.Terms];
+
     private static async Task RunNumbered(GameSession game)
     {
         var draft = new PartyDraft([], []);
@@ -113,6 +117,15 @@ internal static class Program
         while (true)
         {
             var view = game.GetView();
+            if (view.Visitor is { } visitor)
+            {
+                foreach (string line in IntroductionLines(view, visitor)) Console.WriteLine(line);
+                Console.WriteLine($"1. Accept · {visitor.Welcome}\n2. Decline · {visitor.Decline}\n0. Quit");
+                int answer = ReadChoice(2);
+                if (answer == 0) return;
+                await Commit(game, new AnswerIntroduction(view.Time.Tick, visitor.Id, answer == 1));
+                continue;
+            }
             if (view.GameOverReason != null || !view.ContractsDue.IsEmpty)
             {
                 if (!await KeeperDecision(game, view)) return;
@@ -602,6 +615,7 @@ internal static class Program
                 Console.WriteLine($"    {Health(health)} · {TreasureShare(hire.Pay)}");
             if (hire.EmployerId is string employer)
                 Console.WriteLine($"    Employer — {MemberLabel(view, employer)}");
+            if (hire.Volunteer) Console.WriteLine("    Volunteer · No upkeep");
             if (hire.PaidThroughTick is int paidThrough)
                 Console.WriteLine($"    Paid through tick {paidThrough}");
             if (hire.PersonalSilver is long balance)

@@ -152,11 +152,13 @@ internal static class BoundaryFile
             (hiringNames && (!save.State.GeneratedRecruitmentEnabled || save.State.HiringNames is not { IsValid: true })) ||
             (save.State.GeneratedRecruitmentEnabled && (!(december || hiringNames || pointcrawl) || !save.State.FirstPlayable)) ||
             !ValidApplicantProfiles(save.State) ||
+            save.State.Introductions == null || !save.State.Introductions.ValidFor(save.State) ||
             save.State.Negotiations.Any(pair => save.State.Applicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
                 (save.State.GeneratedRecruitmentEnabled && pair.Value.Pay != Hiring.Quote(save.State,
                     save.State.Applicant(pair.Key)!, pair.Value.Terms).Pay) ||
-                (save.State.FirstPlayable && pair.Value.Hired != (pair.Value.PaidThroughTick is > 0)) ||
+                (save.State.FirstPlayable && pair.Value.Hired !=
+                    (pair.Value.PaidThroughTick is > 0 || save.State.IsVolunteer(pair.Key))) ||
                 (pair.Value.OfferTick is int offered && (offered < 0 || offered > save.State.Tick)) ||
                 (pair.Value.EndedTick is int ended && (!pair.Value.Hired || ended < 0 || ended > save.State.Tick)) ||
                 pair.Value.AcceptanceRoll is < 3 or > 18 ||
@@ -168,11 +170,7 @@ internal static class BoundaryFile
             save.State.KeeperEvents.Any(e => e == null || string.IsNullOrEmpty(e.Id) || e.Tick < 0 ||
                 e.Tick > save.State.Tick || string.IsNullOrEmpty(e.Title) || e.Text == null) ||
             save.State.KeeperEvents.Select(e => e.Id).Distinct().Count() != save.State.KeeperEvents.Length ||
-            save.State.Introductions == null || !save.State.Introductions.Valid(save.State.Tick) ||
-            save.State.Introductions.Current is { } visitor && (!save.State.LinkedQuarries || save.State.Applicant(visitor) != null) ||
             save.State.FirstFuneralTick is <= 0 || save.State.FirstFuneralTick > save.State.Tick ||
-            save.State.FirstFuneralTick != null && (!save.State.LinkedQuarries ||
-                !save.State.Negotiations.Keys.Any(id => save.State.Status(id) == Whereabouts.ConfirmedDead)) ||
             save.State.DebtDeadline is < 0 || save.State.DebtDeadline > (long)save.State.Tick + KeeperDecisions.DebtWatches)
             throw new InvalidDataException("Invalid keeper history or debt deadline.");
         if (!ValidRetainerAssignments(save.State)) throw new InvalidDataException("Invalid retainer assignment.");
@@ -190,6 +188,9 @@ internal static class BoundaryFile
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
             save.State.Expeditions.IsDefault || !ValidExpeditions(save.State) || !ValidResearch(save.State))
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
+        if (save.State.FirstFuneralTick != null && (!save.State.LinkedQuarries ||
+            !save.State.Negotiations.Keys.Any(id => save.State.Status(id) == Whereabouts.ConfirmedDead)))
+            throw new InvalidDataException("A funeral requires a confirmed expedition death.");
         if (save.State.PreparingSearchFor is int target && (!save.State.PreparingExpedition || !save.State.Searchable(target)))
             throw new InvalidDataException("Invalid rescue preparation target.");
         if (save.State.PreparedSpells == null || save.State.PreparedSpells.Any(p =>
@@ -205,6 +206,18 @@ internal static class BoundaryFile
         // grace period at migration, but honour a breach of the hard floor now.
         if (!stateJson.TryGetProperty("keeper_events", out _))
             save = save with { State = KeeperDecisions.Settle(save.State) };
+        // A legacy request may still refer to the morning it was first made,
+        // even if the keeper has already reached another morning.
+        if (save.State.Introductions.Current != null)
+            save = save with { State = save.State with
+                { Introductions = save.State.Introductions.OpenMorning(save.State.Tick) } };
+        // Older volunteers may already have prepaid lodging. Keep the historical
+        // expense and retire the renewal date, including during a trip.
+        foreach (var id in save.State.Introductions.Shown)
+            if (save.State.IsVolunteer(id) && save.State.Negotiations.TryGetValue(id, out var agreement) &&
+                agreement.PaidThroughTick != null)
+                save = save with { State = save.State with
+                    { Negotiations = save.State.Negotiations.SetItem(id, agreement with { PaidThroughTick = null }) } };
         return save.State with { Market = save.State.Market is { } market ? MarketView.RestoreArmour(market) : null,
             Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal),
             ApplicantProfiles = save.State.ApplicantProfiles.WithComparers(StringComparer.Ordinal) };

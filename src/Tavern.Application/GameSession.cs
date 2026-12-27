@@ -15,7 +15,6 @@ public abstract record TownCommand(int ExpectedTick)
 }
 public sealed record ResolveContract(int ExpectedTick, string MemberId, bool Renew) : TownCommand(ExpectedTick);
 public sealed record AnswerIntroduction(int ExpectedTick, string Id, bool Accept) : TownCommand(ExpectedTick);
-public sealed record HoldFuneral(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record RunInn(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record Pass(int ExpectedTick) : TownCommand(ExpectedTick);
 public sealed record GatherRumours(int ExpectedTick) : TownCommand(ExpectedTick);
@@ -79,6 +78,7 @@ public sealed record HireView(Adventurer Person, OfferTerms AgreedTerms, Whereab
     public HolyWaterRitual? HolyWater { get; init; }
     public long? PersonalSilver { get; init; }
     public int? PaidThroughTick { get; init; }
+    public bool Volunteer { get; init; }
     public string? EmployerId { get; init; }
     public int? RetainerAllowance { get; init; }
 }
@@ -98,7 +98,6 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public ImmutableArray<RecoveredLoot> LibraryBooks { get; init; } = [];
     public long ResearchLibrarySilver { get; init; }
     public Introduction? Visitor { get; init; }
-    public bool CanHoldFuneral { get; init; }
     public string? LastReadNotice { get; init; }
     public ImmutableArray<KeeperNotice> Notices { get; init; } = [];
     public ImmutableArray<ContractDue> ContractsDue { get; init; } = [];
@@ -130,7 +129,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public RathausView Rathaus { get; init; } = new(false, []);
 }
 public enum TownOutcome { Rejected, Passed, Refused, Hired, SearchStarted, SearchFinished, Dispatched, ResearchStarted,
-    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned, InnWorked, ContractRenewed, ContractEnded, FuneralHeld, IntroductionDeclined }
+    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned, InnWorked, ContractRenewed, ContractEnded, IntroductionDeclined }
 public sealed record ArrivalNotice(int DepartureTick, TownClock ReturnedAt, bool SideReport, ImmutableArray<string> MemberIds);
 public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernView View)
 {
@@ -321,6 +320,7 @@ public sealed class GameSession
                     PendingResearch = current.PendingResearch.TryGetValue(a.Id, out var plan) ? plan : null,
                     PersonalSilver = current.PersonalSilver(a),
                     PaidThroughTick = agreement.PaidThroughTick,
+                    Volunteer = current.IsVolunteer(a.Id),
                     EmployerId = Retainers.CurrentAssignment(current, a.Id)?.EmployerId,
                     RetainerAllowance = Retainers.IsRetainer(a) ? null : Retainers.Allowance(a)
                 };
@@ -388,8 +388,7 @@ public sealed class GameSession
             PreparingSearchFor = current.PreparingSearchFor,
             SearchableDepartures = current.Expeditions.Where(current.CanSearchFor).Select(e => e.Entry.DepartureTick).ToImmutableArray(),
             Rumours = rumours,
-            Visitor = Introductions.Find(current.Introductions.Current),
-            CanHoldFuneral = current.CanHoldFuneral,
+            Visitor = current.Bankruptcy == null ? current.Introductions.Scheduled(current.Tick) : null,
             Memorial = memorial,
             TownName = "Sterzing",
             CitySites = CitySite.Sterzing,
@@ -460,6 +459,11 @@ public sealed class GameSession
         if (command is null || command.ExpectedTick != current.Tick)
             return "This action does not belong to the current watch.";
         if (current.Bankruptcy != null) return current.Bankruptcy;
+        var visitor = current.Introductions.Scheduled(current.Tick);
+        if (command is AnswerIntroduction answer)
+            return visitor != null && answer.Id == visitor.Id && current.Applicant(answer.Id) == null
+                ? null : "This visitor is unavailable.";
+        if (visitor != null) return $"Answer {visitor.Name} before continuing.";
         if (command is ResolveContract contract)
             return !string.IsNullOrEmpty(contract.MemberId) && KeeperDecisions.Due(current, contract.MemberId)
                 ? null : "This contract is not due.";
@@ -474,12 +478,6 @@ public sealed class GameSession
             return "Finish the town visit to close this watch.";
         return command switch
         {
-            AnswerIntroduction answer when current.Introductions.Current == null ||
-                answer.Id != current.Introductions.Current || current.Applicant(answer.Id) != null => "This visitor is unavailable.",
-            AnswerIntroduction { Accept: true } answer when current.TreasuryKreuzer() <
-                Introductions.Find(answer.Id)!.Cost * PlaytestEconomy.KreuzerPerSechser => "The treasury cannot cover lodging.",
-            AnswerIntroduction => null,
-            HoldFuneral => current.CanHoldFuneral ? null : "There is no first funeral to hold.",
             Pass => null,
             RunInn => current.FirstPlayable ? null : "The inn is not open for business.",
             GatherRumours => !current.OpeningRumours.IsEmpty ? null : "No town rumour pool is loaded.",
@@ -609,10 +607,6 @@ public sealed class GameSession
                     staged = Introductions.Answer(current, answer.Accept);
                     outcome = answer.Accept ? TownOutcome.Hired : TownOutcome.IntroductionDeclined;
                     closeWatch = false;
-                    break;
-                case HoldFuneral:
-                    staged = current with { FirstFuneralTick = current.Tick + 1 };
-                    outcome = TownOutcome.FuneralHeld;
                     break;
                 case RunInn:
                     staged = TownServices.Record(current, false, null);

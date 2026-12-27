@@ -148,6 +148,7 @@ public partial class TownScreen : Control
                 TownOutcome.InnWorked => $"Inn work · {TownServices.WorkSilver} Sechser at dawn.",
                 TownOutcome.VisitFinished when command is FinishTownVisit { Service: { } order } =>
                     $"{view.Services!.Offers.Single(q => q.Offer.Service == order.Service).Offer.Name} · Confirmed.",
+                TownOutcome.Hired when command is AnswerIntroduction accepted => $"{NameOf(accepted.Id)} joined the company.",
                 TownOutcome.Hired => "Offer accepted.",
                 TownOutcome.Refused => "Offer refused.",
                 TownOutcome.ContractRenewed => "Contract renewed.",
@@ -335,6 +336,7 @@ public partial class TownScreen : Control
             return;
         }
         if (@event is not InputEventKey { Pressed: true, Echo: false } key || busy || view == null) return;
+        if (view.Visitor != null) return;
         if (key.Keycode == Key.N || key.Keycode == Key.Escape && noticesOverlay != null)
         {
             ToggleNotices();

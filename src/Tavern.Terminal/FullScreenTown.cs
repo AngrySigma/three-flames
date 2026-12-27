@@ -38,7 +38,7 @@ internal sealed class FullScreenTown(GameSession game)
     private static readonly Page[] allTabs = [Page.Town, Page.Recruits, Page.Party, Page.Notices, Page.Journal];
     private static readonly Page[] reviewTabs = [Page.Town, Page.Notices, Page.Journal];
     private static Page[] Tabs(TavernView view) =>
-        view.GameOverReason != null || !view.ContractsDue.IsEmpty ? reviewTabs : allTabs;
+        view.Visitor != null ? [Page.Town] : view.GameOverReason != null || !view.ContractsDue.IsEmpty ? reviewTabs : allTabs;
     private readonly Dictionary<Page, string> selections = [];
     private PartyDraft draft = new([], []);
     private string? destinationId;
@@ -160,6 +160,14 @@ internal sealed class FullScreenTown(GameSession game)
         if (view.GameOverReason is { } reason)
             return new("Game over", [], [reason, "Open Notices or Journal to review the campaign.", .. details],
                 [new(Action.Quit, "Quit")]);
+        if (view.Visitor is { } visitor)
+        {
+            var answer = new AnswerIntroduction(view.Time.Tick, visitor.Id, true);
+            return new(visitor.Name, [], [.. Program.IntroductionLines(view, visitor)],
+                [new(Action.UseService, $"Accept · {visitor.Welcome}", MarketCommand: answer),
+                 new(Action.UseService, $"Decline · {visitor.Decline}", MarketCommand: answer with { Accept = false }),
+                 new(Action.Quit, "Quit")]);
+        }
         if (!view.ContractsDue.IsEmpty)
         {
             var due = view.ContractsDue[0];
@@ -183,6 +191,7 @@ internal sealed class FullScreenTown(GameSession game)
                 : hire.Pay.Shares == 1 ? "1 share" : $"{hire.Pay.Shares} shares";
             details.Add($"  {hire.AgreedTerms} terms · {pay}");
             if (hire.EmployerId is string employer) details.Add($"  Employer · {Program.MemberLabel(view, employer)}");
+            if (hire.Volunteer) details.Add("  Volunteer · No upkeep");
             if (hire.PaidThroughTick is int paidThrough) details.Add($"  Paid through tick {paidThrough}");
         }
 
@@ -240,21 +249,6 @@ internal sealed class FullScreenTown(GameSession game)
             controls.Add(new(Action.VisitRathaus, "Visit the Rathaus · 1 watch"));
         if (view.Activity == TownActivity.Town)
         {
-            if (view.Visitor is { } visitor)
-            {
-                details.Add(visitor.Name + " — " + visitor.Request);
-                foreach (bool accept in new[] { true, false })
-                {
-                    var answer = new AnswerIntroduction(view.Time.Tick, visitor.Id, accept);
-                    controls.Add(new(Action.UseService, accept ? $"Hire {visitor.Name} · full share · {visitor.Cost} Sechser" :
-                        $"Decline {visitor.Name}", game.Validate(answer), MarketCommand: answer));
-                }
-            }
-            if (view.CanHoldFuneral)
-            {
-                var funeral = new HoldFuneral(view.Time.Tick);
-                controls.Add(new(Action.UseService, "Hold the first funeral · 1 watch", game.Validate(funeral), MarketCommand: funeral));
-            }
             foreach (var seller in view.EquipmentSellers)
             {
                 var command = new StartTownVisit(view.Time.Tick, seller.SiteId);
@@ -932,7 +926,7 @@ internal sealed class FullScreenTown(GameSession game)
                 status = $"! {alert.Title} · See Notices. {status}";
                 detailOffset = 0;
             }
-            if (result.View.GameOverReason != null || !result.View.ContractsDue.IsEmpty)
+            if (result.View.Visitor != null || result.View.GameOverReason != null || !result.View.ContractsDue.IsEmpty)
                 Open(Page.Town, Focus.Actions);
             return result.Committed;
         }

@@ -18,6 +18,9 @@ public sealed class TavernSceneTests : IDisposable
 
     private static async Task Commit(GameSession game, TownCommand command)
     {
+        // Scripted journeys keep their original party and decline offers between watches.
+        if (command is not AnswerIntroduction && game.GetView().Visitor is { } guest)
+            Assert.True((await game.CommitAsync(new AnswerIntroduction(command.ExpectedTick, guest.Id, false))).Committed);
         var result = await game.CommitAsync(command);
         Assert.True(result.Committed, result.Error);
     }
@@ -212,34 +215,129 @@ public sealed class TavernSceneTests : IDisposable
         game = GameSession.Load(Save);
         var visitor = game.GetView().Visitor!;
         Assert.Equal("Juliana Schlosser", visitor.Name);
+        Assert.NotNull(game.Validate(new Pass(8)));
+        Assert.NotNull(game.Validate(new StartRecruitment(8)));
+        Assert.NotNull(game.Validate(new AnswerIntroduction(8, "cleric", true)));
+        long cash = game.GetView().TreasuryKreuzer;
         var hire = new AnswerIntroduction(8, visitor.Id, true);
         await Commit(game, hire);
         game = GameSession.Load(Save);
         Assert.Equal(8, game.GetView().Time.Tick);
-        Assert.Single(game.GetView().Roster, h => h.Person.Name == visitor.Name && h.Person.AuthoredPersona);
+        var volunteer = Assert.Single(game.GetView().Roster, h => h.Person.Name == visitor.Name && h.Person.AuthoredPersona);
+        Assert.True(volunteer.Volunteer);
+        Assert.Equal(cash, game.GetView().TreasuryKreuzer);
+        Assert.Null(volunteer.PaidThroughTick);
+        Assert.Equal(HirePay.FullShare, volunteer.Pay);
+        Assert.Equal(0, volunteer.WagesPaid);
         Assert.Null(game.GetView().Visitor);
         Assert.NotNull(game.Validate(hire));
     }
 
     [Fact]
-    public async Task FirstFuneralNeedsAWitnessAndCanOnlyHappenOnce()
+    public async Task OlderUnansweredRequestResumesNextMorningWithoutBlockingTheAfternoon()
     {
-        Assert.NotNull(GameSession.NewBundledCampaign().Validate(new HoldFuneral(0)));
+        var game = await ReturnFromQuarries(4, 1);
+        for (int tick = 5; tick < 8; tick++) await Commit(game, new Pass(tick));
+        var pending = JsonNode.Parse(File.ReadAllText(Save))!["state"]!["introductions"]!;
+        var decline = new AnswerIntroduction(8, "specialist", false);
+        await Commit(game, decline);
+        await Commit(game, new Pass(8));
+
+        // Older versions allowed the keeper to leave the morning request unanswered.
+        var afternoon = JsonNode.Parse(File.ReadAllText(Save))!;
+        afternoon["state"]!["introductions"] = pending.DeepClone();
+        File.WriteAllText(Save, afternoon.ToJsonString());
+        game = GameSession.Load(Save);
+        for (int tick = 9; tick < 12; tick++)
+        {
+            Assert.Null(game.GetView().Visitor);
+            Assert.NotNull(game.Validate(decline with { ExpectedTick = tick }));
+            await Commit(game, new Pass(tick));
+        }
+        game = GameSession.Load(Save);
+        Assert.Equal("specialist", game.GetView().Visitor!.Id);
+        Assert.False((await game.CommitAsync(new Pass(12))).Committed);
+        Assert.Equal(12, game.GetView().Time.Tick);
+        await Commit(game, decline with { ExpectedTick = 12 });
+        Assert.Null(GameSession.Load(Save).GetView().Visitor);
+    }
+
+    [Fact]
+    public async Task OlderPrepaidVolunteerKeepsTheOriginalExpenseAndLosesTheRenewalDate()
+    {
+        var game = await ReturnFromQuarries(4, 1);
+        for (int tick = 5; tick < 8; tick++) await Commit(game, new Pass(tick));
+        await Commit(game, new AnswerIntroduction(8, "specialist", true));
+        long before = game.GetView().TreasuryKreuzer;
+        var old = JsonNode.Parse(File.ReadAllText(Save))!;
+        var state = old["state"]!;
+        state["negotiations"]!["specialist"]!["paid_through_tick"] = 36;
+        state["town_costs_kreuzer"] = state["town_costs_kreuzer"]!.GetValue<long>() + 60;
+        File.WriteAllText(Save, old.ToJsonString());
+
+        game = GameSession.Load(Save);
+        Assert.Equal(before - 60, game.GetView().TreasuryKreuzer);
+        var specialist = Assert.Single(game.GetView().Roster, h => h.Volunteer);
+        Assert.Null(specialist.PaidThroughTick);
+        await Commit(game, new Pass(8));
+        Assert.Null(JsonNode.Parse(File.ReadAllText(Save))!["state"]!["negotiations"]!["specialist"]!["paid_through_tick"]);
+    }
+
+    [Fact]
+    public async Task FirstConfirmedDeathQueuesTheBrewerAutomaticallyBehindOtherVisitors()
+    {
         var game = await ReturnFromQuarries(93, 2);
         Assert.Single(game.GetView().Memorial);
-        Assert.True(game.GetView().CanHoldFuneral);
-        await Commit(game, new AnswerIntroduction(9, "specialist", false));
-        await Commit(game, new HoldFuneral(9));
-        game = GameSession.Load(Save);
-        Assert.Equal(10, game.GetView().Time.Tick);
-        Assert.NotNull(game.Validate(new HoldFuneral(10)));
-        for (int i = 10; i < 12; i++) await Commit(game, new Pass(i));
+        Assert.Null(game.GetView().Visitor);
+        var funeral = Assert.Single(game.GetView().Notices, n => n.Title == "A place left empty");
+        Assert.Contains(game.GetView().Memorial.Single().Person.Name, funeral.Text);
+        Assert.DoesNotContain(game.GetView().Roster, h => h.Volunteer);
+        for (int i = 9; i < 12; i++) await Commit(game, new Pass(i));
         game = GameSession.Load(Save);
         Assert.Equal("fighter", game.GetView().Visitor!.Id);
         await Commit(game, new AnswerIntroduction(12, "fighter", false));
         Assert.Null(GameSession.Load(Save).GetView().Visitor);
-        for (int i = 12; i < 16; i++) await Commit(game, new Pass(i));
-        Assert.Equal("cleric", GameSession.Load(Save).GetView().Visitor!.Id);
-        Assert.Contains(game.GetView().Notices, n => n.Title == "A place left empty");
+        game = GameSession.Load(Save);
+        for (int i = 12; i < 16; i++)
+        {
+            Assert.Null(game.GetView().Visitor);
+            await Commit(game, new Pass(i));
+        }
+        game = GameSession.Load(Save);
+        Assert.Equal("cleric", game.GetView().Visitor!.Id);
+        Assert.NotNull(game.Validate(new AnswerIntroduction(16, "fighter", true)));
+        await Commit(game, new AnswerIntroduction(16, "cleric", true));
+        Assert.Null(game.GetView().Visitor);
+        for (int tick = 16; tick < 48; tick++)
+        {
+            foreach (var due in game.GetView().ContractsDue)
+            {
+                Assert.NotEqual("cleric", due.MemberId);
+                await Commit(game, new ResolveContract(tick, due.MemberId, false));
+            }
+            await Commit(game, new Pass(tick));
+            Assert.Null(game.GetView().Visitor);
+        }
+        game = GameSession.Load(Save);
+        var view = game.GetView();
+        Assert.Equal(48, view.Time.Tick);
+        Assert.Single(view.Notices, n => n.Title == "A place left empty");
+        var brewer = Assert.Single(view.Roster, h => h.Volunteer);
+        Assert.Null(brewer.PaidThroughTick);
+        Assert.Equal(0, brewer.WagesPaid);
+        var draft = new PartyDraft(["cleric"], []);
+        var preview = game.PreviewParty(draft, "thuins-old-quarry");
+        Assert.Null(preview.Error);
+        Assert.Empty(preview.ContractExtensions);
+        Assert.Equal(0, preview.CostKreuzer);
+        await Commit(game, new StartExpeditionPreparation(48));
+        await Commit(game, new Dispatch(48, draft, "thuins-old-quarry", ExpeditionOrder.Explore));
+        var away = GameSession.Load(Save).GetView();
+        var sent = Assert.Single(away.Roster, h => h.Person.Id == "cleric");
+        Assert.True(sent.Volunteer);
+        Assert.Null(sent.PaidThroughTick);
+        Assert.Equal(0, sent.WagesPaid);
+        Assert.Contains("cleric", away.Library.Last().Roster);
+        Assert.Single(away.Notices, n => n.Title == "A place left empty");
     }
 }

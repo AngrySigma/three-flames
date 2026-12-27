@@ -1,5 +1,7 @@
 using System.Linq;
 using Godot;
+using Tavern.Application;
+using Tavern.Core.Town;
 
 namespace Tavern.Game;
 
@@ -38,11 +40,23 @@ public partial class TownScreen
         var lines = dialogueText!;
         Clear(lines);
         var line = conversation.Lines[dialogueLine];
-        lines.AddChild(Text(line.Speaker, 24, Gold, true));
+        string speaker = view.Visitor == null ? line.Speaker : $"{line.Speaker}    ·    {Date(view.Time.Tick)}";
+        lines.AddChild(Text(speaker, 24, Gold, true));
         var speech = Text(line.Text, 24, Cream, true);
         speech.SizeFlagsVertical = SizeFlags.ExpandFill;
         lines.AddChild(speech);
-        if (line.Replies is { } replies)
+        if (view.Visitor is { } visitor && dialogueLine == conversation.Lines.Length - 1)
+        {
+            lines.AddChild(Text(Introduction.Terms, 18, Gold));
+            foreach (bool accept in new[] { true, false })
+            {
+                var answer = new AnswerIntroduction(view.Time.Tick, visitor.Id, accept);
+                string label = accept ? $"Accept   ·   {visitor.Welcome}" : $"Decline   ·   {visitor.Decline}";
+                ButtonFor(lines, label, async () => await Submit(answer, () => dialogue = null));
+            }
+            lines.GetChildren().OfType<Button>().First().GrabFocus();
+        }
+        else if (line.Replies is { } replies)
         {
             foreach (var reply in replies)
                 ButtonFor(lines, reply.Text, () => Change(() =>

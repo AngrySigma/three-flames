@@ -180,6 +180,8 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
     private async Task<bool> Commit(TownCommand command)
     {
         if (!await Execute(command)) return false;
+        if (View.Visitor is { } guest && !await Execute(new AnswerIntroduction(Tick, guest.Id, true)))
+            return false;
         while (View.ContractsDue.FirstOrDefault() is { } due)
         {
             long price = (long)due.PriceSilver * PlaytestEconomy.KreuzerPerSechser;
