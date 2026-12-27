@@ -523,7 +523,7 @@ internal static class BoundaryFile
             foreach (var fight in delve.Fights.Where(f => f.Id == enemy.Id))
             {
                 if (expected is { Displaced: true } or { Remaining: 0 } ||
-                    fight.WoundsRemaining > (expected?.Remaining ?? enemy.Stamina + enemy.Wounds))
+                    fight.WoundsRemaining > (expected?.Remaining ?? enemy.Total))
                     return false;
                 expected = new(enemy.Id, fight.WoundsRemaining, fight.Won && fight.WoundsRemaining > 0);
             }
