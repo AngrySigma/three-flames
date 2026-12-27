@@ -14,12 +14,12 @@ public static class Retainers
     private const int BaseAllowance = 1;
 
     public static bool IsRetainer(Adventurer person) => person.Kind != HireKind.Adventurer;
-    public static bool IsMercenary(Adventurer person) => GeneratedRecruitment.StandingKinds.Contains(person.Kind);
+    public static bool IsMercenary(Adventurer person) => GeneratedRecruitment.SoldierKinds.Contains(person.Kind);
     public static int Allowance(Adventurer employer) => Math.Max(0, BaseAllowance + employer.LeadershipModifier);
 
     public static string? CheckEmployer(TownState town, string retainer, string employer)
     {
-        if ((town.Applicant(retainer) ?? town.StandingApplicants().FirstOrDefault(candidate => candidate.Id == retainer))
+        if (town.Applicant(retainer)
             is not { } candidate || !IsRetainer(candidate))
             return "Select a retainer.";
         return CheckVacancy(town, employer, retainer);

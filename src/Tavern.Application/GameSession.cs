@@ -110,7 +110,8 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public long TreasuryKreuzer { get; init; }
     public TownActivity Activity { get; init; }
     public ImmutableArray<DestinationView> Destinations { get; init; } = [];
-    public ImmutableArray<ApplicantView> StandingApplicants { get; init; } = [];
+    public bool OpeningRecruitment { get; init; }
+    public bool EmptySearch { get; init; }
     public RegionalMapView RegionalMap { get; init; } = RegionalMapView.Opening;
     public ImmutableArray<MarketOffer> MarketSupplies { get; init; } = [];
     public ImmutableArray<EquipmentSellerView> EquipmentSellers { get; init; } = [];
@@ -365,7 +366,8 @@ public sealed class GameSession
                 current.PreparingExpedition ? TownActivity.ExpeditionPreparation :
                 current.Search == RecruitmentPhase.Bargaining ? TownActivity.Recruitment : TownActivity.Town,
             Destinations = destinations,
-            StandingApplicants = current.StandingApplicants().Select(Applicant).ToImmutableArray(),
+            OpeningRecruitment = current.GeneratedRecruitmentEnabled && current.SearchNumber == 0,
+            EmptySearch = current.Search == RecruitmentPhase.Bargaining && !current.CallIds.IsDefault && current.CallIds.IsEmpty,
             RegionalMap = RegionalMapView.Project(destinations, library),
             MarketSupplies = PlaytestEconomy.Available(current),
             EquipmentSellers = MarketView.Project(current),
@@ -483,11 +485,14 @@ public sealed class GameSession
             GatherRumours => !current.OpeningRumours.IsEmpty ? null : "No town rumour pool is loaded.",
             CommitResearchPeriod => "The Wizard chooses her own research commitment.",
             StartRecruitment { Target: { } target } when !current.GeneratedRecruitmentEnabled ||
-                target != GeneratedRecruitment.AnyClass && !GeneratedRecruitment.Targets.Contains(target) =>
+                target is not (GeneratedRecruitment.AnyClass or GeneratedRecruitment.AnyOccupation) && !GeneratedRecruitment.Targets.Contains(target) =>
                 "Choose a listed class or occupation.",
-            StartRecruitment { Target: null, Advertise: true } => "Choose a class or occupation before advertising.",
-            StartRecruitment { EmployerId: not null, Target: var job } when job == null ||
-                !GeneratedRecruitment.Occupations.Contains(job) => "Only a retainer needs an employer.",
+            StartRecruitment { Advertise: true } call when !current.GeneratedRecruitmentEnabled ||
+                GeneratedRecruitment.OpeningCall(current.SearchNumber, call.Target) => "The opening call already brings four adventurers.",
+            StartRecruitment { EmployerId: not null, Target: var job } when !GeneratedRecruitment.IsOccupation(job) =>
+                "Only a retainer needs an employer.",
+            StartRecruitment { EmployerId: null, Target: var job } when GeneratedRecruitment.IsOccupation(job) =>
+                "Choose a character in town with a free retainer place.",
             StartRecruitment { EmployerId: { } employer } when Retainers.CheckVacancy(current, employer) is string reason => reason,
             StartRecruitment call when Hiring.CallFee(current, call.Advertise) > 0 &&
                 current.TreasuryKreuzer() < Hiring.CallFee(current, call.Advertise) * PlaytestEconomy.KreuzerPerSechser =>

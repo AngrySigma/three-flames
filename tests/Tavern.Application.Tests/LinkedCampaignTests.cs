@@ -160,7 +160,7 @@ public sealed class LinkedCampaignTests : IDisposable
             Assert.Contains("thuins-mouth", view.KnownLocations);
             Assert.DoesNotContain("ktt-mouth", view.KnownLocations);
             Assert.NotEmpty(view.EquipmentSellers);
-            Assert.NotEmpty(view.StandingApplicants);
+            Assert.Empty(view.Applicants);
             Assert.True((await game.CommitAsync(new GatherRumours(view.Time.Tick))).Committed);
             game = GameSession.Load(Save);
         }

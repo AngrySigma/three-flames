@@ -22,9 +22,20 @@ The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exe
 
 After the editor imports the project, run `godot --path src/Tavern.Game` from the repository root. Open **The Three Flames** from the city, recruit adventurers, then choose **Prepare expedition**. Fill the three draft pages, review the departure lineup, and confirm from the left pane. Use **Pass watch** and open the **Journal** to read accounts as they arrive. The **Library** catalogues published discoveries by location. In the **Graveyard**, select a name to open the memorial profile, then choose **Read expedition account** to read its source. The tavern rooms and graveyard are free to browse.
 
-Open **Hire retainers** at the tavern to see the standing Infantry, Marksman and Polearm contracts. Select a candidate to inspect their level, kit and terms. Choose an employer with an open retainer place before offering terms. These offers leave the current watch open. Classed recruitment still uses **Search for applicants** and **Finish recruitment**.
+Open **Hire retainers** in the tavern. For **Characters**, choose a class or **Any class**. For **Mercenaries**, choose the employer by portrait, then an occupation or **Any occupation**. This pool includes soldiers, linkboys and labourers. Each requires a search. Select the employer’s portrait again to change employers before confirming.
 
-In the campaign, opening a recruitment call costs 5 Sechser even if nobody is hired. Make one offer per applicant. A refused standing candidate gets a replacement next watch. Inspecting standing contracts is free.
+Each search costs one watch and 5 Sechser, or 25 total for an improved search. You pay even if nobody answers. If the opening search is **Any class**, four adventurers answer at the ordinary price. Otherwise general character searches find the first person on 5/6 and each additional one on 2/6. General mercenary searches find one, then each additional one on 3/6. Keep rolling until a miss. Improved search adds one to each threshold. General searches weight each role by its targeted chance.
+
+| Target | Ordinary | Improved |
+| --- | --- | --- |
+| Fighter | 4/6 | 5/6 |
+| Specialist | 3/6 | 4/6 |
+| Cleric | 2/6 | 3/6 |
+| Magic-User | 1/6 | 2/6 |
+| Infantry, Linkboy, Labourer | 5/6 | 6/6 |
+| Marksman, Polearm | 4/6 | 5/6 |
+
+In a targeted search a natural 1 brings a second applicant. Roll again for each 1, adding another person each time. Targeted Magic-User searches always stop at one. Click an applicant to inspect their kit and offer terms once. Improved hiring terms affect acceptance separately. **Finish recruitment** ends the watch and dismisses any remaining applicants.
 
 Open **Notices** with **N** in Godot, the **Notices** tab in the terminal or **Read keeper notices** in numbered mode. Active decisions and the last 100 events survive saves. Reading them takes no time. A normal departure or rescue that interrupts research asks for confirmation. Cancel to revise the party without losing progress.
 
@@ -92,7 +103,7 @@ Run `dotnet run --project src/Tavern.Terminal -- --playtest --save playtest.json
 
 Run `dotnet run --project src/Tavern.Terminal -- --december-playtest --save december.json` from the repository root. Add `--numbered` for line input. Resume with `dotnet run --project src/Tavern.Terminal -- --load december.json`. Use a fresh filename when starting a campaign.
 
-1. **Search for applicants**, hire an adventurer, then **Finish search** to advance one watch. Open **Bargain with standing applicants** in town to compare mercenaries. Choose a hired adventurer as employer before making a Standard or Improved offer. Bargaining with standing applicants takes place in the current watch.
+1. **Search for applicants**, hire an adventurer, then **Finish search** to advance one watch. For a mercenary search, change the target to an occupation and select an employer with an open place before spending another watch.
 2. Visit **Market** and find **Rope**. In the full-screen terminal, type `rope` to filter, select Rope, and use **Increase quantity** to make it two. In the numbered terminal, choose **Buy or commission equipment** and enter item ID `rope` and quantity `2`. Confirm the 360-Kreuzer purchase to close the visit and advance one watch. Town inspection shows both instances and the receipt. For a commission, come back to the same seller once the receipt says it is ready, then choose **Collect**.
 3. In **Prepare expedition**, include any mercenary’s employer, pack a lantern and confirm the trip to **Thuins Quarry**. Read the returned account to learn about the split block.
 

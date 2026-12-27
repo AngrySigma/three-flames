@@ -217,12 +217,12 @@ internal static class BoundaryFile
         if (state.ApplicantProfiles == null || state.Personalities == null ||
             state.Personalities.Any(p => string.IsNullOrWhiteSpace(p.Key) || (p.Value & ~allowed) != 0)) return false;
         if (state.CallEmployer is string employer && (!state.GeneratedRecruitmentEnabled ||
-            state.Search != RecruitmentPhase.Bargaining || state.CallIds.IsDefaultOrEmpty ||
+            state.Search != RecruitmentPhase.Bargaining || state.CallIds.IsDefault ||
             !state.ActiveHire(employer) || state.Applicant(employer) is not { Kind: HireKind.Adventurer } ||
             state.CallIds.Any(id => string.IsNullOrEmpty(id) || state.Applicant(id) is not { } person ||
                 !Retainers.IsRetainer(person)))) return false;
         if (!state.GeneratedRecruitmentEnabled) return state.ApplicantProfiles.IsEmpty;
-        if (!state.CallIds.IsDefault && (state.CallIds.IsEmpty ||
+        if (!state.CallIds.IsDefault && (state.SearchNumber == 0 ||
             state.CallIds.Any(string.IsNullOrWhiteSpace) || state.CallIds.Distinct().Count() != state.CallIds.Length ||
             state.CallIds.Any(id => !state.ApplicantProfiles.ContainsKey(id)))) return false;
         if (state.Search == RecruitmentPhase.Bargaining && state.SearchApplicantIds().Any(id => !state.ApplicantProfiles.ContainsKey(id)))

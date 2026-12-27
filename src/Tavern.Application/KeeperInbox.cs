@@ -97,7 +97,7 @@ internal static class KeeperInbox
             Add("first-funeral", "A place left empty", $"We lit a candle at supper and spoke their names aloud. {names}.", true);
         }
         if (command is StartRecruitment call && Hiring.CallFee(before, call.Advertise) > 0)
-            Add("call", "Recruitment opened", $"The call cost {Hiring.CallFee(before, call.Advertise)} Sechser.");
+            Add("call", town.CallIds.IsEmpty ? "Nobody answered the call" : "Recruitment opened", $"The call cost {Hiring.CallFee(before, call.Advertise)} Sechser.");
         if (command is Offer offer && town.IsHired(offer.ApplicantId))
             Add($"hire:{offer.ApplicantId}", "New hire", $"{Person(town, offer.ApplicantId)} accepted {offer.Terms} terms.");
         if (command is ResolveContract choice)

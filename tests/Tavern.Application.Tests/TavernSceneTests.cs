@@ -44,14 +44,40 @@ public sealed class TavernSceneTests : IDisposable
         return GameSession.Load(Save);
     }
 
-    [Fact]
-    public async Task StudyNeedsNightAndMorningAndTheWitnessedMissileSpendsOneSlot()
+    // Combat and study scenarios require a specific group of casters. A targeted
+    // search now produces at most one wizard, so supply this party as a fixture.
+    private async Task<GameSession> CasterFixture()
     {
         var game = GameSession.NewBundledCampaign(Save, seed: 37);
-        await Commit(game, new StartRecruitment(0, "Magic-User"));
+        await Commit(game, new StartRecruitment(0));
+        var root = JsonNode.Parse(File.ReadAllText(Save))!;
+        var profiles = root["state"]!["applicant_profiles"]!;
+        var options = new System.Text.Json.JsonSerializerOptions
+            { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.SnakeCaseLower };
+        var mage = TownFixtures.Applicants.Single(p => p.Class == "Magic-User");
+        foreach (var applicant in game.GetView().Applicants)
+        {
+            var person = applicant.Person;
+            var caster = person with
+            {
+                Class = mage.Class, Role = mage.Role, SkillIncreases = mage.SkillIncreases,
+                Equipped = [mage.Equipped.Single() with { Id = person.Id + "-book" }],
+                Spellbook = person.Id == "recruit-4" ? ["Magic Missile", "Light"] : ["Light", "Identify"]
+            };
+            profiles[person.Id] = System.Text.Json.JsonSerializer.SerializeToNode(caster, options);
+        }
+        File.WriteAllText(Save, root.ToJsonString());
+        game = GameSession.Load(Save);
         foreach (var a in game.GetView().Applicants)
             await Commit(game, new Offer(0, a.Person.Id, OfferTerms.Improved));
         await Commit(game, new FinishRecruitment(0));
+        return game;
+    }
+
+    [Fact]
+    public async Task StudyNeedsNightAndMorningAndTheWitnessedMissileSpendsOneSlot()
+    {
+        var game = await CasterFixture();
         JsonNode? Prepared() => JsonNode.Parse(File.ReadAllText(Save))!["state"]!["prepared_spells"]!["recruit-4"];
         for (int tick = 1; tick < 4; tick++) await Commit(game, new Pass(tick));
         Assert.Null(Prepared());
@@ -77,11 +103,7 @@ public sealed class TavernSceneTests : IDisposable
         // A combat fixture, independent of how long it takes to reach level six.
         // Move the real admission scene to the first edge, favour the assault and
         // supply four rested veterans. Keep the published enemy stats and AI.
-        var game = GameSession.NewBundledCampaign(Save, seed: 37);
-        await Commit(game, new StartRecruitment(0, "Magic-User"));
-        foreach (var a in game.GetView().Applicants)
-            await Commit(game, new Offer(0, a.Person.Id, OfferTerms.Improved));
-        await Commit(game, new FinishRecruitment(0));
+        var game = await CasterFixture();
         var ids = game.GetView().Roster.Select(m => m.Person.Id).ToArray();
         async Task DispatchTo(int tick, string destination)
         {

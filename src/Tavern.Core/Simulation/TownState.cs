@@ -113,26 +113,6 @@ public sealed record TownState(
         Enumerable.Range(1, GeneratedRecruitment.ClassedApplicants).Select(slot => $"recruit-{slot}")
             .Concat(["linkboy", "labourer"]).Select(id => GeneratedRecruitment.CohortId(id, SearchNumber));
 
-    public ImmutableArray<Adventurer> StandingApplicants()
-    {
-        if (!GeneratedRecruitmentEnabled) return [];
-        var roles = GeneratedRecruitment.StandingKinds;
-        var dice = new Dice(CampaignSeed ^ ((ulong)Tick << 32) ^ 0x48495245UL);
-        // Keep the initial muster for saved opening rosters. After that each
-        // watch draws 2–4 people, with replacement, separately from offers.
-        int count = Tick == 0 ? roles.Length : 1 + dice.Roll(3);
-        var people = ImmutableArray.CreateBuilder<Adventurer>();
-        for (int slot = 0; slot < count; slot++)
-        {
-            var kind = Tick == 0 ? roles[slot] : roles[dice.Roll(roles.Length) - 1];
-            string prefix = Tick == 0 ? "" : $"watch-{Tick}-{slot}-";
-            var person = GeneratedRecruitment.Standing(HiringNames ?? HiringNamePack.Default.Value,
-                CampaignSeed ^ (Tick == 0 ? 0UL : (ulong)slot << 48), kind, Tick + 1, prefix);
-            if (!IsHired(person.Id)) people.Add(Applicant(person.Id) ?? person);
-        }
-        return people.ToImmutable();
-    }
-
     public TownState OpenRecruitment(string? target = null, string? employer = null, bool advertise = false)
     {
         int next = checked(SearchNumber + 1);

@@ -10,7 +10,7 @@ namespace Tavern.Game;
 
 public partial class TownScreen
 {
-    private enum HiringPage { Choose, Characters, Mercenaries, Standing }
+    private enum HiringPage { Choose, Characters, Mercenaries }
     private HiringPage hiringPage;
     private string? searchEmployer;
     private string? searchRole;
@@ -24,9 +24,35 @@ public partial class TownScreen
         advertise = false;
     }
 
-    private HireView[] AvailableEmployers() => view.Roster.Where(h => h.Status == Whereabouts.InTown &&
-        h.RetainerAllowance > view.Roster.Count(r => r.EmployerId == h.Person.Id &&
-            r.Status != Whereabouts.ConfirmedDead)).ToArray();
+    private int FreePlaces(HireView hire) => (hire.RetainerAllowance ?? 0) -
+        view.Roster.Count(r => r.EmployerId == hire.Person.Id && r.Status != Whereabouts.ConfirmedDead);
+
+    private bool ChooseEmployer(Control parent, string? selectedId, Action<string?> choose)
+    {
+        var eligible = view.Roster.Where(h => h.Status == Whereabouts.InTown && FreePlaces(h) > 0).ToArray();
+        if (eligible.Length == 0)
+        {
+            Note(parent, "You need a character in town with a free retainer place.");
+            return false;
+        }
+        var selected = eligible.FirstOrDefault(h => h.Person.Id == selectedId);
+        RowTitle(parent, selected == null ? "Choose an employer" : "Employer · click to change");
+        foreach (var hire in eligible)
+        {
+            if (selected != null && hire != selected) continue;
+            var person = hire.Person;
+            int free = FreePlaces(hire);
+            string caption = $"{DisplayName(person)}\n{HireRole(person)} · {free} free {(free == 1 ? "place" : "places")}";
+            var button = ButtonFor(parent, caption, () => Change(() => choose(selected == null ? person.Id : null)),
+                selected != null);
+            SetPortraitIcon(button, person);
+            button.CustomMinimumSize = new Vector2(0, 68);
+            button.AddThemeConstantOverride("icon_max_width", 52);
+            button.AddThemeConstantOverride("h_separation", 12);
+            button.TooltipText = selected == null ? $"Hire for {DisplayName(person)}" : "Change employer";
+        }
+        return selected != null;
+    }
 
     private void RecruitmentChoice(Control parent, string label, string prompt, string[] items,
         int selected, Action<int> choose)
@@ -63,12 +89,6 @@ public partial class TownScreen
 
     private void DrawHiring()
     {
-        if (hiringPage == HiringPage.Standing)
-        {
-            DrawApplicants([.. view.StandingApplicants.Where(a => a.Person.Kind.ToString() == searchRole)], standing: true);
-            return;
-        }
-
         var panel = Flow(right);
         Heading(panel, "Hire retainers");
         if (!view.TargetedRecruitment)
@@ -94,46 +114,45 @@ public partial class TownScreen
         }
         Gap(panel);
         bool mercenary = hiringPage == HiringPage.Mercenaries;
-        if (mercenary)
-        {
-            var employers = AvailableEmployers();
-            if (employers.Length == 0)
-            {
-                Note(panel, "You need a character in town with a free retainer place.");
-                return;
-            }
-            int selected = Array.FindIndex(employers, h => h.Person.Id == searchEmployer);
-            RecruitmentChoice(panel, "Employer", "Choose a character", employers.Select(h => DisplayName(h.Person)).ToArray(),
-                selected, i => { searchEmployer = employers[i].Person.Id; searchRole = null; advertise = false; });
-            if (selected < 0) return;
-        }
+        if (mercenary && !ChooseEmployer(panel, searchEmployer, id =>
+            { searchEmployer = id; searchRole = null; advertise = false; })) return;
 
-        string[] roles = mercenary ? [.. GeneratedRecruitment.Occupations] :
+        string[] roles = mercenary ? [GeneratedRecruitment.AnyOccupation, .. GeneratedRecruitment.Occupations] :
             [GeneratedRecruitment.AnyClass, .. GeneratedRecruitment.CharacterClasses];
         RecruitmentChoice(panel, mercenary ? "Occupation" : "Class", mercenary ? "Choose an occupation" : "Choose a class",
             roles, Array.IndexOf(roles, searchRole), i => { searchRole = roles[i]; advertise = false; });
         if (searchRole == null) return;
 
-        if (mercenary && view.StandingApplicants.Any(a => a.Person.Kind.ToString() == searchRole))
-        {
-            Gap(panel);
-            RowTitle(panel, "Already in town");
-            ButtonFor(panel, "View standing offers · free", () => Change(() => hiringPage = HiringPage.Standing));
-        }
         Gap(panel);
-        RowTitle(panel, "New search");
-        Note(panel, mercenary ? "One applicant for this occupation." :
-            $"{GeneratedRecruitment.ClassedApplicants} applicants for this call.");
-        Note(panel, $"Advertising gives a {GeneratedRecruitment.ExtraChanceInSix(searchRole)} in 6 chance of one more.");
-        ButtonFor(panel, $"{(advertise ? "✓ " : "")}Advertise · +{Hiring.AdvertisingFee} Sechser",
-            () => Change(() => advertise = !advertise), advertise);
+        if (view.OpeningRecruitment && searchRole == GeneratedRecruitment.AnyClass)
+            Note(panel, "Your first general call brings four adventurers.");
+        else
+        {
+            Note(panel, SearchDescription(searchRole, advertise));
+            ButtonFor(panel, $"{(advertise ? "✓ " : "")}Improved search · {Hiring.ImprovedSearchFee} Sechser",
+                () => Change(() => advertise = !advertise), advertise);
+        }
         DrawSearchConfirmation(panel, new StartRecruitment(view.Time.Tick, searchRole)
             { EmployerId = searchEmployer, Advertise = advertise });
     }
 
+    private static string SearchDescription(string role, bool improved)
+    {
+        if (role is GeneratedRecruitment.AnyClass or GeneratedRecruitment.AnyOccupation)
+        {
+            var (first, more) = GeneratedRecruitment.GeneralChances(role, improved);
+            string start = first == 6 ? "One applicant guaranteed." : $"{first} in 6 for the first applicant.";
+            return $"{start} Keep rolling {more} in 6 for each additional applicant until a miss.";
+        }
+        int chance = GeneratedRecruitment.Chance(role, improved);
+        string odds = chance == 6 ? "One applicant guaranteed." : $"{chance} in 6 to find an applicant.";
+        return odds + (GeneratedRecruitment.Chance(role, false) == 1
+            ? " At most one Magic-User." : " Each roll of 1 brings one more and rolls again.");
+    }
+
     private void DrawSearchConfirmation(Control panel, StartRecruitment call)
     {
-        int total = view.RecruitmentFeeSilver + (call.Advertise ? Hiring.AdvertisingFee : 0);
+        int total = call.Advertise ? Hiring.ImprovedSearchFee : view.RecruitmentFeeSilver;
         Gap(panel);
         panel.AddChild(new HSeparator());
         RowTitle(panel, $"Total · {total} Sechser · 1 watch");
@@ -151,7 +170,7 @@ public partial class TownScreen
     {
         RowTitle(menu, "Recruitment in progress");
         if (view.RecruitmentEmployerId is string employer) Note(menu, $"Hiring for {NameOf(employer)}");
-        Note(menu, "Each applicant considers one offer. Those you leave behind will move on at the end of the watch.");
+        if (!view.EmptySearch) Note(menu, "Each applicant considers one offer. Those you leave behind will move on at the end of the watch.");
         ButtonFor(menu, "Finish recruitment", async () => await Submit(new FinishRecruitment(view.Time.Tick), () =>
         {
             CloseInspection();
@@ -170,19 +189,12 @@ public partial class TownScreen
         return card;
     }
 
-    private void DrawApplicants(ImmutableArray<ApplicantView> listings, bool standing = false)
+    private void DrawApplicants(ImmutableArray<ApplicantView> listings)
     {
         var applicants = Flow(right);
-        string? employer = standing ? searchEmployer : view.RecruitmentEmployerId;
-        Heading(applicants, standing ? "Standing offers" : "Applicants",
-            employer == null ? null : $"For {NameOf(employer)}");
-        if (standing)
-            ButtonFor(applicants, "‹  Back to search", () => Change(() =>
-            {
-                CloseInspection();
-                hiringPage = HiringPage.Mercenaries;
-            }));
-        if (listings.IsEmpty) Note(applicants, "No applicants left.");
+        string? employer = view.RecruitmentEmployerId;
+        Heading(applicants, "Applicants", employer == null ? null : $"For {NameOf(employer)}");
+        if (listings.IsEmpty) Note(applicants, view.EmptySearch ? "Nobody answered the call this watch." : "No applicants left.");
 
         if (examinedPerson != null)
         {
@@ -211,16 +223,12 @@ public partial class TownScreen
                 continue;
             }
 
-            // Existing mixed searches can still be opened from saves or the terminal.
+            // An older save may contain a mixed search without a bound employer.
             bool chooseHere = employer == null && Retainers.IsMercenary(applicant.Person);
             if (chooseHere)
             {
                 if (!selected) { Note(card, "Inspect to choose an employer."); continue; }
-                var eligible = AvailableEmployers();
-                if (eligible.Length == 0) { Note(card, "No character has a free retainer place."); continue; }
-                RecruitmentChoice(card, "Employer", "Choose a character", eligible.Select(h => DisplayName(h.Person)).ToArray(),
-                    Array.FindIndex(eligible, h => h.Person.Id == offerEmployer), i => offerEmployer = eligible[i].Person.Id);
-                if (offerEmployer == null) continue;
+                if (!ChooseEmployer(card, offerEmployer, id => offerEmployer = id)) continue;
             }
 
             var quote = applicant.StandardOffer;

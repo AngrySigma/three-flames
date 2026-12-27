@@ -156,8 +156,6 @@ internal static class Program
             int rathausChoice = game.Validate(openRathaus) == null ? ++lastChoice : -1;
             if (rathausChoice >= 0) Console.WriteLine($"{rathausChoice}. Visit the Rathaus (one watch)");
             bool inTown = view.Activity == TownActivity.Town;
-            int standingChoice = inTown && !view.StandingApplicants.IsEmpty ? ++lastChoice : -1;
-            if (standingChoice >= 0) Console.WriteLine($"{standingChoice}. Bargain with standing applicants");
             int sellersChoice = inTown && !view.EquipmentSellers.IsEmpty ? ++lastChoice : -1;
             if (sellersChoice >= 0) Console.WriteLine($"{sellersChoice}. Visit an equipment seller (one watch)");
             var claims = view.Rathaus.CanInquire ? view.Rathaus.Petitions.Where(p => p.CanClaim).ToArray() : [];
@@ -235,9 +233,6 @@ internal static class Program
                         break;
                     case var _ when choice == rathausChoice:
                         await Commit(game, openRathaus);
-                        break;
-                    case var _ when choice == standingChoice:
-                        if (ChooseOffer(game, view, view.StandingApplicants) is { } offer) await Commit(game, offer);
                         break;
                     case var _ when choice == sellersChoice:
                         if (SelectOption(view.EquipmentSellers, s => MarketMenu.SellerName(view, s.SiteId)) is { } selected)
@@ -595,17 +590,6 @@ internal static class Program
         foreach (string line in RathausDetails(view.Rathaus)) Console.WriteLine(line);
         Console.WriteLine($"Applicants ({view.Applicants.Length})");
         foreach (var applicant in view.Applicants) Console.WriteLine($"  {Describe(applicant)}");
-        if (!view.StandingApplicants.IsEmpty)
-        {
-            Console.WriteLine($"Standing applicants ({view.StandingApplicants.Length})");
-            foreach (var applicant in view.StandingApplicants)
-            {
-                Console.WriteLine($"  {Describe(applicant)}");
-                if (applicant.OfferClosed) continue;
-                Console.WriteLine($"    {DescribeOffer(OfferTerms.Standard, applicant.StandardOffer, applicant.Person)}");
-                Console.WriteLine($"    {DescribeOffer(OfferTerms.Improved, applicant.ImprovedOffer, applicant.Person)}");
-            }
-        }
         Console.WriteLine($"Hired roster ({view.Roster.Length})");
         var grants = view.Library.SelectMany(entry => entry.Reports)
             .SelectMany(report => report.Settlement.Awards)
@@ -845,11 +829,53 @@ internal static class Program
 
     private static async Task Recruit(GameSession game)
     {
-        int tick = game.GetView().Time.Tick;
-        if (game.GetView().Recruitment != RecruitmentPhase.Bargaining)
-            await Commit(game, new StartRecruitment(tick));
+        var town = game.GetView();
+        int tick = town.Time.Tick;
+        if (town.Recruitment != RecruitmentPhase.Bargaining)
+        {
+            var call = new StartRecruitment(tick);
+            if (town.TargetedRecruitment)
+            {
+                Console.WriteLine("1. Characters\n2. Mercenaries\n0. Back");
+                int category = ReadChoice(2);
+                if (category == 0) return;
+                if (category == 2)
+                {
+                    var employers = Employers(town).ToImmutableArray();
+                    if (employers.IsEmpty)
+                    {
+                        Console.WriteLine("You need a character in town with a free retainer place.");
+                        return;
+                    }
+                    Console.WriteLine("Choose an employer");
+                    var employer = SelectOption(employers, h => $"{h.Person.Name} · {h.Person.Class}");
+                    if (employer == null) return;
+                    call = call with { EmployerId = employer.Person.Id };
+                }
+                ImmutableArray<string> roles = category == 2
+                    ? [GeneratedRecruitment.AnyOccupation, .. GeneratedRecruitment.Occupations]
+                    : [GeneratedRecruitment.AnyClass, .. GeneratedRecruitment.CharacterClasses];
+                string? target = SelectOption(roles, name => name);
+                if (target == null) return;
+                bool opening = town.OpeningRecruitment && target == GeneratedRecruitment.AnyClass;
+                Console.WriteLine($"1. Ordinary search · {town.RecruitmentFeeSilver} Sechser · 1 watch");
+                Console.WriteLine(opening ? "Four adventurers answer the first general call." :
+                    $"2. Improved search · {Hiring.ImprovedSearchFee} Sechser · 1 watch");
+                Console.WriteLine("0. Back");
+                int price = ReadChoice(opening ? 1 : 2);
+                if (price == 0) return;
+                call = call with { Target = target, Advertise = price == 2 };
+            }
+            if (!await Commit(game, call)) return;
+        }
         while (game.GetView() is { Recruitment: RecruitmentPhase.Bargaining, GameOverReason: null } view)
         {
+            if (view.EmptySearch)
+            {
+                Console.WriteLine("Nobody answered the call this watch.");
+                await Commit(game, new FinishRecruitment(tick));
+                return;
+            }
             Console.WriteLine("1. Bargain with an applicant\n0. Finish the search");
             if (ReadChoice(1) == 0)
             {
@@ -861,7 +887,8 @@ internal static class Program
     }
 
     internal static IEnumerable<HireView> Employers(TavernView view) =>
-        view.Roster.Where(hire => hire.Status == Whereabouts.InTown && !Retainers.IsRetainer(hire.Person));
+        view.Roster.Where(hire => hire.Status == Whereabouts.InTown && !Retainers.IsRetainer(hire.Person) &&
+            hire.RetainerAllowance > view.Roster.Count(r => r.EmployerId == hire.Person.Id && r.Status != Whereabouts.ConfirmedDead));
 
     private static Offer? ChooseOffer(GameSession game, TavernView view, ImmutableArray<ApplicantView> applicants)
     {
@@ -921,7 +948,7 @@ internal static class Program
         }
         Console.WriteLine(result.Outcome switch
         {
-            TownOutcome.SearchStarted => "The applicants are ready to bargain.",
+            TownOutcome.SearchStarted => result.View.EmptySearch ? "The call went out." : "The applicants are ready to bargain.",
             TownOutcome.SearchFinished => "Search finished. One watch passed.",
             TownOutcome.InnWorked => $"Inn work · {TownServices.WorkSilver} Sechser at dawn.",
             TownOutcome.Passed => "Watch passed.",

@@ -115,21 +115,10 @@ public sealed class GeneratedRecruitmentTests : IDisposable
     }
 
     [Fact]
-    public async Task StandingContractLocksRefusalAndImprovedFirstOfferSecuresSameProfile()
+    public async Task SearchedContractLocksRefusalAndImprovedFirstOfferSecuresSameProfile()
     {
         var game = GameSession.New(Save, seed: 21, generatedRecruitment: true);
-        var standing = game.GetView().StandingApplicants;
-        Assert.Equal(new[] { HireKind.Infantry, HireKind.Marksman, HireKind.Polearm }, standing.Select(a => a.Person.Kind));
-        Assert.Equal(new int?[] { 19, 30, 25 }, standing.Select(a => a.StandardOffer.PrepaidWeekSechser));
-        Assert.Equal(new int?[] { 29, 45, 38 }, standing.Select(a => a.ImprovedOffer.PrepaidWeekSechser));
-        Assert.All(standing, candidate =>
-        {
-            var person = candidate.Person;
-            Assert.Equal(("Warrior", 0, 0, 0), (person.Class, person.Level, person.WeaponSkill, person.BallisticSkill));
-            Assert.Equal(new SavingThrows(16, 16, 16, 15, 18), person.BaseSavingThrows);
-            Assert.Equal(new Condition(7, 7, 0, 0, true), candidate.StartingCondition);
-            Assert.Equal(0.2m, candidate.StandardOffer.Pay.Shares);
-        });
+        Assert.Empty(game.GetView().Applicants);
         Assert.False((await game.CommitAsync(new Offer(0, "infantry", OfferTerms.Standard))).Committed);
 
         await Commit(game, new StartRecruitment(0), TownOutcome.SearchStarted);
@@ -137,15 +126,15 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         game = GameSession.Load(Save);
         Assert.Equal(profiles, JsonSerializer.Serialize(game.GetView().Applicants, Json));
         Assert.Equal(4, game.GetView().Applicants.Count(a => a.Person.Kind == HireKind.Adventurer));
-        Assert.Contains(game.GetView().Applicants, a => a.Person.Kind == HireKind.Linkboy && a.StandardOffer.PrepaidWeekSechser == 8);
-        Assert.Contains(game.GetView().Applicants, a => a.Person.Kind == HireKind.Labourer && a.StandardOffer.PrepaidWeekSechser == 10);
+        Assert.Equal(4, game.GetView().Applicants.Length);
         await Commit(game, new Offer(0, "recruit-1", OfferTerms.Standard), TownOutcome.Hired);
         await Commit(game, new FinishRecruitment(0), TownOutcome.SearchFinished);
 
-        var candidate = game.GetView().StandingApplicants.First();
+        Assert.Empty(game.GetView().Applicants);
+        await Commit(game, new StartRecruitment(1, "Infantry") { EmployerId = "recruit-1" }, TownOutcome.SearchStarted);
+        var candidate = Assert.Single(game.GetView().Applicants);
         Assert.Equal(HireKind.Infantry, candidate.Person.Kind);
         string candidateId = candidate.Person.Id;
-        Assert.DoesNotContain(standing, a => a.Person.Id == candidateId);
         var standard = new Offer(1, candidateId, OfferTerms.Standard) { EmployerId = "recruit-1" };
         await game.SaveCopyAsync(Copy);
         await Commit(game, standard, TownOutcome.Refused);
@@ -153,40 +142,41 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         Assert.Equal(10, refused.AcceptanceRoll);
         Assert.Equal(11, refused.MoraleRoll);
         game = GameSession.Load(Save);
-        Assert.True(game.GetView().StandingApplicants[0].OfferClosed);
+        Assert.True(game.GetView().Applicants[0].OfferClosed);
         Assert.False((await game.CommitAsync(standard)).Committed);
         Assert.False((await game.CommitAsync(standard with { Terms = OfferTerms.Improved })).Committed);
-        await Commit(game, new Pass(1), TownOutcome.Passed);
-        Assert.DoesNotContain(GameSession.Load(Save).GetView().StandingApplicants, a => a.Person.Id == candidateId);
+        await Commit(game, new FinishRecruitment(1), TownOutcome.SearchFinished);
+        Assert.Empty(GameSession.Load(Save).GetView().Applicants);
         game = GameSession.Load(Copy);
         await game.SaveCopyAsync(Save);
         game = GameSession.Load(Save);
         var improved = await Commit(game, standard with { Terms = OfferTerms.Improved }, TownOutcome.Hired);
-        Assert.Equal((1, 441L), (improved.View.Time.Tick, improved.View.TreasurySilver));
+        Assert.Equal((1, 436L), (improved.View.Time.Tick, improved.View.TreasurySilver));
         var hire = improved.View.Roster.Single(h => h.Person.Id == candidateId);
         Assert.Equal(("recruit-1", 29L, 29), (hire.EmployerId, hire.WagesPaid, hire.PaidThroughTick));
         Assert.Equal(refused.MoraleRoll, Read(Save).Negotiations[candidateId].MoraleRoll);
         Assert.Equal(JsonSerializer.Serialize(candidate.Person, Json), JsonSerializer.Serialize(hire.Person, Json));
-        Assert.DoesNotContain(improved.View.StandingApplicants, a => a.Person.Id == candidateId);
+        Assert.DoesNotContain(improved.View.Applicants, a => a.Person.Id == candidateId);
         Assert.False((await game.CommitAsync(standard)).Committed);
         Assert.Null(game.PreviewParty(new(["recruit-1", candidateId], []), SmallSite.Id).Error);
         var reloaded = GameSession.Load(Save);
         Assert.Equal(JsonSerializer.Serialize(improved.View, Json), JsonSerializer.Serialize(reloaded.GetView(), Json));
 
+        await Commit(reloaded, new FinishRecruitment(1), TownOutcome.SearchFinished);
         await reloaded.SaveCopyAsync(Copy);
         var newSearch = GameSession.Load(Copy);
-        await Commit(newSearch, new StartRecruitment(1), TownOutcome.SearchStarted);
-        Assert.All(newSearch.GetView().Applicants, candidate => Assert.EndsWith("@2", candidate.Person.Id));
+        await Commit(newSearch, new StartRecruitment(2), TownOutcome.SearchStarted);
+        Assert.All(newSearch.GetView().Applicants, candidate => Assert.EndsWith("@3", candidate.Person.Id));
 
         var draft = new PartyDraft(["recruit-1", candidateId], ["torch"]);
         var prepared = reloaded.PreviewParty(draft, SmallSite.Id).Party!;
         var assignment = Assert.Single(prepared.EmployerGroups);
         Assert.Equal("recruit-1", assignment.EmployerId);
         Assert.Equal(candidateId, Assert.Single(assignment.RetainerIds));
-        await Commit(reloaded, new StartExpeditionPreparation(1), TownOutcome.PreparationStarted);
-        await Commit(reloaded, new Dispatch(1, draft, SmallSite.Id, ExpeditionOrder.Explore), TownOutcome.Dispatched);
+        await Commit(reloaded, new StartExpeditionPreparation(2), TownOutcome.PreparationStarted);
+        await Commit(reloaded, new Dispatch(2, draft, SmallSite.Id, ExpeditionOrder.Explore), TownOutcome.Dispatched);
         reloaded = GameSession.Load(Save);
-        for (int tick = 2; tick < 7 && reloaded.GetView().Library.Single().Reports.IsEmpty; tick++)
+        for (int tick = 3; tick < 8 && reloaded.GetView().Library.Single().Reports.IsEmpty; tick++)
             await Commit(reloaded, new Pass(tick), TownOutcome.Passed);
         var report = Assert.Single(reloaded.GetView().Library.Single().Reports);
         Assert.Equal(0, report.Returned.Single(member => member.Id == candidateId).Health.MaxStamina);
@@ -194,34 +184,105 @@ public sealed class GeneratedRecruitmentTests : IDisposable
     }
 
     [Fact]
-    public async Task AdvertisingPaysOnceAndOnlyAddsMatchingPeopleWithoutChangingTheBaseList()
+    public async Task FailedSearchCostsOneWatchAndReloadDoesNotRerollOrChargeAgain()
     {
-        foreach (var target in GeneratedRecruitment.Targets.Append(GeneratedRecruitment.AnyClass))
+        var game = GameSession.NewBundledCampaign(Save, seed: 37);
+        var search = new StartRecruitment(0, "Magic-User") { Advertise = true };
+        Assert.Null(game.Validate(search));
+        Assert.Equal(500, game.GetView().TreasurySilver);
+        var view = (await Commit(game, search, TownOutcome.SearchStarted)).View;
+        Assert.Empty(view.Applicants);
+        Assert.True(view.EmptySearch);
+        Assert.Contains("25 Sechser", view.Notices.Single().Text);
+        var loaded = GameSession.Load(Save);
+        Assert.True(loaded.GetView().EmptySearch);
+        Assert.False((await loaded.CommitAsync(search)).Committed);
+        var closed = (await Commit(loaded, new FinishRecruitment(0), TownOutcome.SearchFinished)).View;
+        Assert.Equal((1, 475L), (closed.Time.Tick, closed.TreasurySilver));
+        Assert.False(GameSession.Load(Save).GetView().OpeningRecruitment);
+    }
+
+    [Theory]
+    [InlineData("Fighter", 4)]
+    [InlineData("Specialist", 3)]
+    [InlineData("Cleric", 2)]
+    [InlineData("Magic-User", 1)]
+    [InlineData("Infantry", 5)]
+    [InlineData("Marksman", 4)]
+    [InlineData("Polearm", 4)]
+    [InlineData("Linkboy", 5)]
+    [InlineData("Labourer", 5)]
+    public void TargetedSearchChecksAllFacesAndExplodesOnlyOnOnes(string job, int threshold)
+    {
+        ulong[] seeds = [47, 1, 2, 6, 9, 12]; // First roll is 1 through 6. Seed 47 then rolls a 6.
+        foreach (bool paid in new[] { false, true })
         {
-            var ordinary = GameSession.NewBundledCampaign(seed: 4);
-            var paid = GameSession.NewBundledCampaign(Save, seed: 4);
-            var call = new StartRecruitment(0, target);
-            var baseList = (await Commit(ordinary, call, TownOutcome.SearchStarted)).View.Applicants;
-            var advertised = call with { Advertise = true };
-            Assert.Null(paid.Validate(advertised));
-            Assert.Equal(500, paid.GetView().TreasurySilver);
-            var result = (await Commit(paid, advertised, TownOutcome.SearchStarted)).View;
-            Assert.Equal(490, result.TreasurySilver);
-            Assert.Contains("10 Sechser", result.Notices.Single().Text);
-            Assert.InRange(result.Applicants.Length, baseList.Length, baseList.Length + 1);
-            Assert.Equal(JsonSerializer.Serialize(baseList, Json), JsonSerializer.Serialize(result.Applicants.Take(baseList.Length), Json));
-            Assert.All(result.Applicants, candidate =>
+            for (int face = 1; face <= 6; face++)
             {
-                if (target == GeneratedRecruitment.AnyClass) Assert.Equal(HireKind.Adventurer, candidate.Person.Kind);
-                else Assert.Equal(target, candidate.Person.Kind == HireKind.Adventurer ?
-                    candidate.Person.Class : candidate.Person.Kind.ToString());
-            });
-            var loaded = GameSession.Load(Save);
-            Assert.Equal(JsonSerializer.Serialize(result.Applicants, Json), JsonSerializer.Serialize(loaded.GetView().Applicants, Json));
-            Assert.False((await loaded.CommitAsync(advertised)).Committed);
-            var closed = (await Commit(loaded, new FinishRecruitment(0), TownOutcome.SearchFinished)).View;
-            Assert.Equal((1, 490L), (closed.Time.Tick, closed.TreasurySilver));
+                var people = Applicants(seeds[face - 1], job, paid);
+                int hits = face > threshold + (paid ? 1 : 0) ? 0 : face == 1 && threshold > 1 ? 2 : 1;
+                Assert.Equal(hits, people.Length);
+                Assert.All(people, p => Assert.Equal(job, p.Kind == HireKind.Adventurer ? p.Class : p.Kind.ToString()));
+            }
+            var chain = Applicants(2844, job, paid); // 1, 1, 1, 6
+            Assert.Equal(threshold == 1 ? 1 : 4, chain.Length);
+            Assert.Equal(chain.Length, chain.Select(p => p.Id).Distinct().Count());
+            Assert.Equal(chain.Length, chain.Select(p => p.Name).Distinct().Count());
         }
+    }
+
+    private static ImmutableArray<Adventurer> Applicants(ulong seed, string job, bool paid = false, int previous = 0) =>
+        (TownState.New(seed) with { GeneratedRecruitmentEnabled = true, SearchNumber = previous })
+            .OpenRecruitment(job, advertise: paid).SearchApplicants();
+
+    [Fact]
+    public void GeneralCallsHaveSeparatePoolsAndKeepRollingUntilAMiss()
+    {
+        const string classes = GeneratedRecruitment.AnyClass, jobs = GeneratedRecruitment.AnyOccupation;
+        Assert.Equal(4, Applicants(4, classes).Length);
+        // Second call on seed 4 rolls 2, 3, 6. Mercenaries skip the first check.
+        Assert.Single(Applicants(4, classes, previous: 1));
+        Assert.Equal(2, Applicants(4, classes, true, 1).Length);
+        Assert.Equal(3, Applicants(4, jobs, previous: 1).Length);
+        Assert.Equal(5, Applicants(28105, jobs).Length);
+        Assert.Equal(6, Applicants(28105, jobs, true).Length);
+        foreach (bool paid in new[] { false, true })
+        foreach (string pool in new[] { classes, jobs })
+        {
+            var results = Enumerable.Range(1, 2400).Select(s => Applicants((ulong)s, pool, paid, 1)).ToArray();
+            if (paid || pool == jobs) Assert.All(results, people => Assert.NotEmpty(people));
+            else Assert.InRange(results.Count(p => p.IsEmpty), 330, 470);
+            var expected = pool == jobs ? GeneratedRecruitment.Occupations : GeneratedRecruitment.CharacterClasses;
+            var people = results.SelectMany(p => p).ToArray();
+            var counts = people.GroupBy(p => p.Kind == HireKind.Adventurer ? p.Class : p.Kind.ToString())
+                .ToDictionary(g => g.Key, g => g.Count());
+            Assert.Equal(expected.Length, counts.Count);
+            int total = expected.Sum(role => GeneratedRecruitment.Chance(role, paid));
+            foreach (var role in expected)
+            {
+                double share = (double)GeneratedRecruitment.Chance(role, paid) / total;
+                Assert.InRange((double)counts[role] / people.Length, share - .03, share + .03);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task EmptyOccupationSearchRetainsEmployerAndDoesNotCreateFreeApplicants()
+    {
+        var game = GameSession.New(Save, seed: 8, generatedRecruitment: true);
+        await Commit(game, new StartRecruitment(0), TownOutcome.SearchStarted);
+        await Commit(game, new Offer(0, "recruit-1", OfferTerms.Standard), TownOutcome.Hired);
+        await Commit(game, new FinishRecruitment(0), TownOutcome.SearchFinished);
+        var call = new StartRecruitment(1, "Marksman") { EmployerId = "recruit-1" };
+        await Commit(game, call, TownOutcome.SearchStarted);
+        game = GameSession.Load(Save);
+        Assert.True(game.GetView().EmptySearch);
+        Assert.Equal("recruit-1", game.GetView().RecruitmentEmployerId);
+        await Commit(game, new FinishRecruitment(1), TownOutcome.SearchFinished);
+        await Commit(game, new Pass(2), TownOutcome.Passed);
+        Assert.Empty(game.GetView().Applicants);
+        Assert.NotNull(game.Validate(new Offer(3, "marksman", OfferTerms.Standard) { EmployerId = "recruit-1" }));
+        Assert.Equal(465L, game.GetView().TreasurySilver);
     }
 
     [Fact]
@@ -262,37 +323,55 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         var state = Read(Save);
         var counts = Enumerable.Range(1, 40).Select(seed => (state with { CampaignSeed = (ulong)seed })
             .OpenRecruitment("Fighter", advertise: true).SearchApplicants().Length).Distinct().Order().ToArray();
-        Assert.Equal(new[] { 4, 5 }, counts);
+        Assert.Contains(0, counts);
+        Assert.Contains(1, counts);
+        Assert.Contains(2, counts);
     }
 
     [Fact]
-    public async Task PaidCallsTargetEveryRoleAndReplayExactly()
+    public async Task EmployerIsRequiredAndAllOccupationSearchesReloadWithTheirTerms()
     {
-        foreach (string role in GeneratedRecruitment.Targets)
+        foreach (var (role, basic, better) in new[] { ("Infantry", 19, 29), ("Marksman", 30, 45),
+                     ("Polearm", 25, 38), ("Linkboy", 8, 12), ("Labourer", 10, 15) })
         {
-            var game = GameSession.NewBundledCampaign(Save, seed: 11);
-            var call = new StartRecruitment(0, role);
+            var game = GameSession.New(Save, seed: 21, generatedRecruitment: true);
+            Assert.NotNull(game.Validate(new StartRecruitment(0, role)));
+            Assert.NotNull(game.Validate(new StartRecruitment(0) { Advertise = true }));
+            await Commit(game, new StartRecruitment(0), TownOutcome.SearchStarted);
+            await Commit(game, new Offer(0, "recruit-1", OfferTerms.Standard), TownOutcome.Hired);
+            await Commit(game, new FinishRecruitment(0), TownOutcome.SearchFinished);
+            var call = new StartRecruitment(1, role) { EmployerId = "recruit-1", Advertise = true };
             await Commit(game, call, TownOutcome.SearchStarted);
-            var candidates = game.GetView().Applicants;
-            Assert.NotEmpty(candidates);
-            Assert.All(candidates, a => Assert.Equal(role,
-                a.Person.Kind == HireKind.Adventurer ? a.Person.Class : a.Person.Kind.ToString()));
-            var profiles = JsonSerializer.Serialize(candidates, Json);
-            Assert.Equal(profiles, JsonSerializer.Serialize(GameSession.Load(Save).GetView().Applicants, Json));
-            var replay = GameSession.NewBundledCampaign(seed: 11);
-            await Commit(replay, call, TownOutcome.SearchStarted);
-            Assert.Equal(profiles, JsonSerializer.Serialize(replay.GetView().Applicants, Json));
+            var candidate = Assert.Single(game.GetView().Applicants);
+            Assert.Equal(basic, candidate.StandardOffer.PrepaidWeekSechser);
+            Assert.Equal(better, candidate.ImprovedOffer.PrepaidWeekSechser);
+            var person = candidate.Person;
+            Assert.Equal(role, person.Kind.ToString());
+            if (Retainers.IsMercenary(person))
+            {
+                Assert.Equal(("Warrior", 0, 0, 0), (person.Class, person.Level, person.WeaponSkill, person.BallisticSkill));
+                Assert.Equal(new SavingThrows(16, 16, 16, 15, 18), person.BaseSavingThrows);
+                Assert.Equal(new Condition(7, 7, 0, 0, true), candidate.StartingCondition);
+                Assert.Equal(0.2m, candidate.StandardOffer.Pay.Shares);
+            }
+            else Assert.Equal(RecruitPortraitVariant.Male, person.PortraitVariant);
+            Assert.Equal(JsonSerializer.Serialize(candidate, Json),
+                JsonSerializer.Serialize(Assert.Single(GameSession.Load(Save).GetView().Applicants), Json));
         }
     }
+
+    private static Adventurer[] SoldierFixtures() =>
+        [.. GeneratedRecruitment.SoldierKinds.Select(kind => Applicants(1, kind.ToString()).Single() with
+            { Id = kind.ToString().ToLowerInvariant() })];
 
     [Fact]
     public async Task FourEmployerPlacesDispatchAndIdleContractsWaitForRenewalAfterInclusiveCoverage()
     {
-        var initial = GameSession.New(Save, seed: 21, generatedRecruitment: true);
+        GameSession.New(Save, seed: 21, generatedRecruitment: true);
         string[] ids = ["fighter", "specialist", "scholar", "cleric", "infantry", "marksman", "polearm", "linkboy"];
         var people = TownFixtures.ForSearch(1, 21).Where(a => ids.Contains(a.Id))
             .Select(a => a with { Abilities = a.Abilities with { Leadership = 10 } })
-            .Concat(initial.GetView().StandingApplicants.Select(candidate => candidate.Person));
+            .Concat(SoldierFixtures());
         var state = Read(Save) with
         {
             Tick = 27,
@@ -352,11 +431,11 @@ public sealed class GeneratedRecruitmentTests : IDisposable
     [InlineData(560, true)]
     public async Task MixedReturnPaysSharesWithoutAdvancingWarriorsAndSettlesTheirLateWeek(int silver, bool late)
     {
-        var initial = GameSession.New(Save, seed: 21, generatedRecruitment: true);
+        GameSession.New(Save, seed: 21, generatedRecruitment: true);
         string[] ids = ["fighter", "specialist", "infantry", "marksman", "polearm", "linkboy"];
         var people = TownFixtures.ForSearch(1, 21).Where(a => a.Id is "fighter" or "specialist" or "linkboy")
             .Select(a => a.Kind == HireKind.Adventurer ? a with { Abilities = a.Abilities with { Leadership = 13 } } : a)
-            .Concat(initial.GetView().StandingApplicants.Select(candidate => candidate.Person));
+            .Concat(SoldierFixtures());
         var state = Read(Save) with
         {
             Tick = 4,

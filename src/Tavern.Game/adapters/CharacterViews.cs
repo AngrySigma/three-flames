@@ -289,7 +289,12 @@ public partial class TownScreen
         if (assignments.Length == 0) return;
         RowTitle(sheet, "Assign retainer", true);
         foreach (var assignment in assignments)
-            ButtonFor(sheet, NameOf(assignment.EmployerId), async () => await Submit(assignment), paper: true);
+        {
+            var employer = view.Roster.First(h => h.Person.Id == assignment.EmployerId).Person;
+            var button = ButtonFor(sheet, $"{DisplayName(employer)} · {HireRole(employer)}",
+                async () => await Submit(assignment), paper: true);
+            SetPortraitIcon(button, employer);
+        }
     }
 
     private static GridContainer StatGrid(Control parent)

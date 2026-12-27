@@ -24,7 +24,7 @@ internal sealed class FullScreenTown(GameSession game)
         ToggleMember, MoveLater, ChooseSupplies, ReviewDispatch, ToggleSupply, Back,
         ChooseSearchTarget, ClearSearchTarget, ReviewSearch, ConfirmDeparture, PrepareExpedition, FinishPreparation,
         ChooseDestination, SelectDestination, VisitRathaus, FinishTownVisit, UseService, ChooseBriefing,
-        StandingApplicants, ChooseEmployer, SelectEmployer, OpenMarket, ReviewPurchase, AdjustOrder, MarketOrderBack,
+        ImproveSearch, ChooseEmployer, SelectEmployer, OpenMarket, ReviewPurchase, AdjustOrder, MarketOrderBack,
         Renew, Release
     }
 
@@ -255,7 +255,6 @@ internal sealed class FullScreenTown(GameSession game)
                 var funeral = new HoldFuneral(view.Time.Tick);
                 controls.Add(new(Action.UseService, "Hold the first funeral · 1 watch", game.Validate(funeral), MarketCommand: funeral));
             }
-            if (!view.StandingApplicants.IsEmpty) controls.Add(new(Action.StandingApplicants, "Bargain with standing applicants"));
             foreach (var seller in view.EquipmentSellers)
             {
                 var command = new StartTownVisit(view.Time.Tick, seller.SiteId);
@@ -265,15 +264,38 @@ internal sealed class FullScreenTown(GameSession game)
         }
         controls.AddRange(serviceControls);
         controls.Add(new(Action.Quit, "Quit"));
-        if (game.Validate(new StartRecruitment(view.Time.Tick, "Fighter")) == null)
-            controls.Add(new(Action.CycleRole, "Change recruitment target"));
+        RecruitmentOptions(view, controls);
         return new("Town", [], details, controls);
     }
 
     private int roleIndex;
-    private string? Target => roleIndex == 0 ? null : GeneratedRecruitment.Targets[roleIndex - 1];
-    private Control RecruitmentControl(TavernView view) =>
-        new(Action.Search, $"Recruit {Target ?? "all"} · {view.RecruitmentFeeSilver} Sechser · 1 watch", game.Validate(new StartRecruitment(view.Time.Tick)));
+    private bool improvedSearch;
+    private string? Target => roleIndex == 0 ? null : roleIndex == 1 ? GeneratedRecruitment.AnyOccupation :
+        GeneratedRecruitment.Targets[roleIndex - 2];
+
+    private void RecruitmentOptions(TavernView view, List<Control> controls)
+    {
+        if (!view.TargetedRecruitment || view.Recruitment == RecruitmentPhase.Bargaining) return;
+        controls.Add(new(Action.CycleRole, "Change recruitment target"));
+        if (GeneratedRecruitment.IsOccupation(Target))
+            controls.Add(new(Action.ChooseEmployer, employerId == null ? "Choose an employer" :
+                $"Employer · {Program.MemberLabel(view, employerId)}"));
+        if (!view.OpeningRecruitment || Target != null)
+            controls.Add(new(Action.ImproveSearch, improvedSearch ? "Use ordinary search" :
+                $"Improve search · {Hiring.ImprovedSearchFee} Sechser"));
+    }
+
+    private StartRecruitment SearchCommand(TavernView view) => new(view.Time.Tick, Target)
+    {
+        EmployerId = GeneratedRecruitment.IsOccupation(Target) ? employerId : null,
+        Advertise = improvedSearch
+    };
+
+    private Control RecruitmentControl(TavernView view)
+    {
+        int fee = improvedSearch ? Hiring.ImprovedSearchFee : view.RecruitmentFeeSilver;
+        return new(Action.Search, $"Recruit {Target ?? "any class"} · {fee} Sechser · 1 watch", game.Validate(SearchCommand(view)));
+    }
 
     private Control RathausControl(TavernView view, RathausVisitAction action, string label) =>
         new(Action.FinishTownVisit, $"{label} · 1 watch",
@@ -282,16 +304,16 @@ internal sealed class FullScreenTown(GameSession game)
     private Screen Recruits(TavernView view)
     {
         bool bargaining = view.Recruitment == RecruitmentPhase.Bargaining;
-        var applicants = bargaining ? view.Applicants : view.StandingApplicants;
+        var applicants = view.Applicants;
         var choices = applicants.Select(a => new Choice(a.Person.Id,
-            bargaining ? a.Person.Name : $"{a.Person.Name} · {a.Person.Kind}")).ToList();
+            a.Person.Name)).ToList();
         var applicant = applicants.FirstOrDefault(a => a.Person.Id == selections.GetValueOrDefault(page))
             ?? applicants.FirstOrDefault();
         var details = new List<string>();
         var controls = new List<Control>();
-        string heading = bargaining || choices.Count == 0 ? "Recruits" : "Standing applicants";
+        string heading = "Recruits";
         if (applicant == null)
-            details.Add(bargaining ? "No applicants left in this search." : "Search to invite applicants and open bargaining.");
+            details.Add(view.EmptySearch ? "Nobody answered the call this watch." : bargaining ? "No applicants left in this search." : "Search to invite applicants and open bargaining.");
         else if (applicant.OfferClosed)
             details.Add(Program.Describe(applicant));
         else
@@ -318,6 +340,7 @@ internal sealed class FullScreenTown(GameSession game)
         controls.Add(bargaining
             ? new(Action.FinishSearch, "Finish search · 1 watch", game.Validate(new FinishRecruitment(view.Time.Tick)))
             : RecruitmentControl(view));
+        RecruitmentOptions(view, controls);
         return new(heading, choices, details, controls);
     }
 
@@ -329,7 +352,7 @@ internal sealed class FullScreenTown(GameSession game)
 
     private static Screen Employers(TavernView view)
     {
-        var choices = Program.Employers(view).Select(hire => new Choice(hire.Person.Id, hire.Person.Name)).ToList();
+        var choices = Program.Employers(view).Select(hire => new Choice(hire.Person.Id, $"{hire.Person.Name} · {hire.Person.Class}")).ToList();
         return new("Choose an employer", choices, choices.Count == 0 ? ["No adventurer is in town to employ this applicant."] : [],
             choices.Count == 0 ? [] : [new(Action.SelectEmployer, "Use employer")]);
     }
@@ -745,17 +768,20 @@ internal sealed class FullScreenTown(GameSession game)
                     Open(Page.Town, Focus.Actions);
                 break;
             case Action.CycleRole:
-                roleIndex = (roleIndex + 1) % (GeneratedRecruitment.Targets.Length + 1);
+                roleIndex = (roleIndex + 1) % (GeneratedRecruitment.Targets.Length + 2);
+                improvedSearch = false;
+                break;
+            case Action.ImproveSearch:
+                improvedSearch = !improvedSearch;
                 break;
             case Action.Search:
-                if (await Commit(new StartRecruitment(tick, Target)))
+                if (await Commit(SearchCommand(view)))
                 {
                     roleIndex = 0;
+                    improvedSearch = false;
+                    employerId = null;
                     Open(Page.Recruits, Focus.List);
                 }
-                break;
-            case Action.StandingApplicants:
-                Open(Page.Recruits, Focus.List);
                 break;
             case Action.ChooseEmployer:
                 Open(Page.Employers, Focus.List);
@@ -767,7 +793,7 @@ internal sealed class FullScreenTown(GameSession game)
                 if (await Commit(new FinishRecruitment(tick))) Open(Page.Town, Focus.Actions);
                 break;
             case Action.OfferStandard or Action.OfferImproved:
-                var applicants = view.Recruitment == RecruitmentPhase.Bargaining ? view.Applicants : view.StandingApplicants;
+                var applicants = view.Applicants;
                 var applicant = applicants.First(choice => choice.Person.Id == selections[Page.Recruits]);
                 await Commit(RecruitmentOffer(view, applicant,
                     control.Action == Action.OfferStandard ? OfferTerms.Standard : OfferTerms.Improved));
@@ -880,7 +906,8 @@ internal sealed class FullScreenTown(GameSession game)
             }
             status = result.Outcome switch
             {
-                TownOutcome.SearchStarted => "Applicants are ready. Finish the search to spend the watch.",
+                TownOutcome.SearchStarted => result.View.EmptySearch ? "No applicants. Finish the search to spend the watch." :
+                    "Applicants are ready. Finish the search to spend the watch.",
                 TownOutcome.SearchFinished => "Search finished. One watch passed.",
                 TownOutcome.Hired when command is Offer hire => $"{MemberName(result.View, hire.ApplicantId)} hired on {hire.Terms} terms.",
                 TownOutcome.Refused when command is Offer offer => $"{MemberName(result.View, offer.ApplicantId)} refused {offer.Terms} terms.",
@@ -918,7 +945,7 @@ internal sealed class FullScreenTown(GameSession game)
 
     private static string MemberName(TavernView view, string id) =>
         view.HireName(id) ??
-        view.Applicants.Concat(view.StandingApplicants).FirstOrDefault(a => a.Person.Id == id)?.Person.Name ?? id;
+        view.Applicants.FirstOrDefault(a => a.Person.Id == id)?.Person.Name ?? id;
 
     private static bool ControlsFit((int Width, int Height) size) =>
         size.Width >= MinimumWidth && size.Height >= MinimumHeight;
