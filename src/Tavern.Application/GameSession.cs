@@ -99,6 +99,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public long ResearchLibrarySilver { get; init; }
     public Introduction? Visitor { get; init; }
     public string? LastReadNotice { get; init; }
+    public KeeperNotice? BlockingNotice { get; init; }
     public ImmutableArray<KeeperNotice> Notices { get; init; } = [];
     public ImmutableArray<ContractDue> ContractsDue { get; init; } = [];
     public string? RecruitmentEmployerId { get; init; }
@@ -273,6 +274,22 @@ public sealed class GameSession
         finally { commitGate.Release(); }
     }
 
+    public async Task<TavernView> AcknowledgeNoticeAsync(string id)
+    {
+        await commitGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            var next = KeeperInbox.Acknowledge(state, id);
+            if (next != state)
+            {
+                if (savePath != null) BoundaryFile.Write(savePath, next);
+                state = next;
+            }
+            return Project(state);
+        }
+        finally { commitGate.Release(); }
+    }
+
     // Acknowledge only the history the player saw, even if a command won the gate.
     public async Task<TavernView> ReadNoticesThroughAsync(string id)
     {
@@ -409,7 +426,12 @@ public sealed class GameSession
             Services = TownServiceView.Project(current),
             Rathaus = RathausView.Project(current)
         };
-        return view with { Notices = KeeperInbox.Read(current, view), LastReadNotice = current.LastReadNotice };
+        return view with
+        {
+            Notices = KeeperInbox.Read(current, view),
+            LastReadNotice = current.LastReadNotice,
+            BlockingNotice = KeeperInbox.Blocking(current)
+        };
     }
 
     private static ImmutableArray<DestinationView> Destinations(TownState current, ImmutableArray<LibraryEntry> library)
