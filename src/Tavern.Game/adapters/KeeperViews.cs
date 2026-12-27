@@ -108,6 +108,7 @@ public partial class TownScreen
         string balance = projected % PlaytestEconomy.KreuzerPerSechser == 0
             ? $"{projected / PlaytestEconomy.KreuzerPerSechser} Sechser" : $"{projected} kr";
         RowTitle(sheet, $"Renewing all · {total} Sechser", paper: true);
+        Note(sheet, FundsLabel, paper: true);
         Note(sheet, $"Projected balance · {balance}", paper: true);
         foreach (var due in view.ContractsDue)
         {

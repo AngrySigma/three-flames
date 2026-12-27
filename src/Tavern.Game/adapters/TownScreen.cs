@@ -53,8 +53,6 @@ public partial class TownScreen : Control
 
     public override async void _Ready()
     {
-        GetWindow().SizeChanged += ResizeViewport;
-        ResizeViewport();
         BuildShell();
         string[] args = OS.GetCmdlineUserArgs();
         reviewCast = args.Contains("--layout-fixture");
@@ -108,19 +106,8 @@ public partial class TownScreen : Control
         }
     }
 
-    private void ResizeViewport()
-    {
-        var window = GetWindow();
-        var pixels = window.Size;
-        if (pixels.X <= 0 || pixels.Y <= 0) return;
-        float scale = Mathf.Min(1f, Mathf.Min(pixels.X / 1600f, pixels.Y / 900f));
-        var logical = new Vector2I(Mathf.RoundToInt(pixels.X / scale), Mathf.RoundToInt(pixels.Y / scale));
-        if (window.ContentScaleSize != logical) window.ContentScaleSize = logical;
-    }
-
     public override void _ExitTree()
     {
-        GetWindow().SizeChanged -= ResizeViewport;
         desktopSaveLock?.Dispose();
     }
 

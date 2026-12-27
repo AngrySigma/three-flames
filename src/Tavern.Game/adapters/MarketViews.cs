@@ -33,7 +33,7 @@ public partial class TownScreen
     private void DrawSellerCatalogue(Control details, EquipmentSellerView seller, bool visiting)
     {
         Gap(details);
-        Note(details, $"Available funds · {view.TreasuryKreuzer} kr");
+        Note(details, FundsLabel);
         var owned = view.MarketInventory.ToLookup(unit => unit.ItemId);
         var inStorage = view.StockQuantities.ToDictionary(supply => supply.SupplyId, supply => supply.Quantity);
         var latestReceipt = view.MarketReceipts.LastOrDefault(receipt => receipt.SellerId == seller.SiteId);

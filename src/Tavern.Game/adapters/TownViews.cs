@@ -11,6 +11,10 @@ namespace Tavern.Game;
 
 public partial class TownScreen
 {
+    private string FundsLabel => view.SpendableKreuzer == view.TreasuryKreuzer
+        ? $"Available funds · {view.TreasuryKreuzer} kr"
+        : $"Balance · {view.TreasuryKreuzer} kr\nAvailable with credit · {view.SpendableKreuzer} kr";
+
     private void RenderTown()
     {
         if (view.Visitor is { } visitor && dialogue == null)
@@ -187,7 +191,7 @@ public partial class TownScreen
             return;
         }
         Gap(details);
-        Note(details, $"Available funds · {view.TreasuryKreuzer} kr");
+        Note(details, FundsLabel);
         Note(details, "Buy and pack supplies during expedition preparation.");
         Gap(details);
         var stock = view.StockQuantities.ToDictionary(supply => supply.SupplyId, supply => supply.Quantity);
