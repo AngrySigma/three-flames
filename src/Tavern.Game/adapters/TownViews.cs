@@ -11,8 +11,28 @@ namespace Tavern.Game;
 
 public partial class TownScreen
 {
+    private string FundsLabel => view.SpendableKreuzer == view.TreasuryKreuzer
+        ? $"Available funds · {view.TreasuryKreuzer} kr"
+        : $"Balance · {view.TreasuryKreuzer} kr\nAvailable with credit · {view.SpendableKreuzer} kr";
+
     private void RenderTown()
     {
+        if (decisionOverlay != null || busy) return;
+        if (view.Visitor is { } visitor && dialogue == null)
+        {
+            CloseInspection();
+            ResetVisit();
+            selectedSite = null;
+            place = Place.Tavern;
+            room = Room.Hall;
+            dialogueLine = 0;
+            dialogue = new Dialogue(visitor.Name, Cast[visitor.Id].Portrait,
+            [
+                new(visitor.Name, visitor.Opening, [new(visitor.Question, 1)]),
+                new(visitor.Name, visitor.Request)
+            ]);
+        }
+        noticesButton.Visible = view.Visitor == null;
         if (dialogue is { } conversation && dialogueOverlay != null)
         {
             DrawDialogueLine(conversation);
@@ -49,7 +69,12 @@ public partial class TownScreen
             RowTitle(sheet, "Campaign ended", paper: true);
             sheet.AddChild(Text(reason, 19, Ink));
         }
-        else if (!view.ContractsDue.IsEmpty) DrawContractsDue();
+        else if (view.Visitor == null && !view.ContractsDue.IsEmpty)
+        {
+            if (view.BlockingNotice is { } first) ShowBlockingNotice(first);
+            else DrawContractsDue();
+            return;
+        }
         else if (view.Activity == TownActivity.ExpeditionPreparation) DrawPreparation(menu);
         else if (view.ActiveTownVisit is { } visit) DrawCityVisit(menu, visit);
         else if (place == Place.City) DrawCity(menu);
@@ -74,6 +99,7 @@ public partial class TownScreen
                     button.Text.TrimStart('✓', '+', '▾', '▸', ' ') == focusedText && button.TooltipText == focusedTooltip);
             replacement?.GrabFocus();
         }
+        if (view.BlockingNotice is { } item) ShowBlockingNotice(item);
     }
 
     private static (ScrollContainer? Scroll, string? Title) ScrollState(Control pane)
@@ -172,7 +198,7 @@ public partial class TownScreen
             return;
         }
         Gap(details);
-        Note(details, $"Available funds · {view.TreasuryKreuzer} kr");
+        Note(details, FundsLabel);
         Note(details, "Buy and pack supplies during expedition preparation.");
         Gap(details);
         var stock = view.StockQuantities.ToDictionary(supply => supply.SupplyId, supply => supply.Quantity);
@@ -289,7 +315,6 @@ public partial class TownScreen
             return;
         }
         Heading(menu, "The Tavern");
-
         if (view.Activity == TownActivity.Recruitment)
         {
             DrawRecruitment(menu);
@@ -301,20 +326,9 @@ public partial class TownScreen
         ButtonFor(menu, "Armory", () => ChooseRoom(Room.Armory), room == Room.Armory);
         ButtonFor(menu, "Journal", () => ChooseRoom(Room.Journal), room == Room.Journal);
         ButtonFor(menu, "Library", () => ChooseRoom(Room.Library), room == Room.Library);
+        ButtonFor(menu, "Hire retainers", () => ChooseRoom(Room.Retainers), room == Room.Retainers);
         Gap(menu);
-        var call = new StartRecruitment(view.Time.Tick);
-        string? blocked = session.Validate(call);
-        if (view.RecruitmentFeeSilver > 0)
-            Note(menu, $"Call fee · {view.RecruitmentFeeSilver} Sechser, even if nobody is hired.");
-        ButtonFor(menu, "Search for applicants · 1 watch", async () => await Submit(call, CloseInspection),
-            disabled: blocked != null);
-        if (blocked != null) Note(menu, blocked);
-        if (!view.StandingApplicants.IsEmpty)
-            ButtonFor(menu, "Hire retainers", () => ChooseRoom(Room.Retainers), room == Room.Retainers);
         ButtonFor(menu, "Prepare expedition · 1 watch", async () => await OpenDraft(), emphasized: true);
-        if (view.Services != null)
-            ButtonFor(menu, "Run the inn · 1 watch", async () => await Submit(new RunInn(view.Time.Tick)));
-        ButtonFor(menu, "Pass watch", async () => await Submit(new Pass(view.Time.Tick)));
         Gap(menu);
         ButtonFor(menu, "Back to Sterzing", () => Navigate(Place.City));
 
@@ -339,6 +353,9 @@ public partial class TownScreen
                         foreach (var rumour in view.Rumours.Where(r => r.Hearing.Tick == latest.Hearing.Tick))
                             Note(hall, rumour.Text);
                 }
+                if (view.Services != null)
+                    ButtonFor(hall, "Run the inn · 1 watch", async () => await Submit(new RunInn(view.Time.Tick)));
+                ButtonFor(hall, "Pass watch", async () => await Submit(new Pass(view.Time.Tick)));
                 break;
             case Room.Rooms:
                 DrawRoster();
@@ -353,114 +370,9 @@ public partial class TownScreen
                 DrawLibrary();
                 break;
             case Room.Retainers:
-                DrawApplicants(view.StandingApplicants, standing: true);
+                DrawHiring();
                 break;
         }
-    }
-
-    private void DrawRecruitment(VBoxContainer menu)
-    {
-        if (view.RecruitmentFeeSilver > 0)
-            Note(menu, "Each applicant considers one offer this watch. The call fee has been paid.");
-        ButtonFor(menu, "Finish recruitment", async () =>
-            await Submit(new FinishRecruitment(view.Time.Tick), () =>
-            {
-                examinedPerson = null;
-                room = Room.Rooms;
-            }), emphasized: true);
-        DrawApplicants(view.Applicants);
-    }
-
-    private void DrawApplicants(ImmutableArray<ApplicantView> listings, bool standing = false)
-    {
-        var applicants = Flow(right);
-        Heading(applicants, standing ? "Mercenary retainers" : "Applicants");
-        if (listings.IsEmpty) Note(applicants, "Everyone in this search has been hired.");
-
-        if (examinedPerson != null)
-        {
-            var selected = listings.FirstOrDefault(applicant => applicant.Person.Id == examinedPerson.Id);
-            if (selected == null) CloseInspection();
-            else DrawCharacter(selected.Person, applicant: selected);
-        }
-
-        foreach (var applicant in listings)
-        {
-            string name = DisplayName(applicant.Person);
-            bool selected = examinedPerson?.Id == applicant.Person.Id;
-            var card = Column(4);
-            applicants.AddChild(card);
-            var title = ButtonFor(card, $"{name} · {HireRole(applicant.Person)}", () => Change(() =>
-            {
-                if (!selected) offerEmployer = null;
-                examinedPerson = applicant.Person;
-            }), selected);
-            title.CustomMinimumSize = new Vector2(0, 30);
-            title.TooltipText = $"Inspect {name}";
-            SetPortraitIcon(title, applicant.Person);
-            Note(card, OfferPay(applicant.StandardOffer));
-            if (applicant.OfferClosed)
-            {
-                Note(card, $"Refused {applicant.LastRefusedTerms} terms. Bargaining is closed for this watch.");
-                continue;
-            }
-            if (standing && !selected) continue;
-
-            if (standing)
-            {
-                var employers = view.Roster.Where(hire => hire.Status == Whereabouts.InTown &&
-                    hire.RetainerAllowance > view.Roster.Count(retainer =>
-                        retainer.EmployerId == hire.Person.Id && retainer.Status != Whereabouts.ConfirmedDead)).ToArray();
-                if (employers.Length == 0) Note(card, "A hire needs an adventurer in town with a free retainer place.");
-                else
-                {
-                    Note(card, "Choose an employer");
-                    foreach (var employer in employers)
-                        ButtonFor(card, DisplayName(employer.Person), () => Change(() => offerEmployer = employer.Person.Id),
-                            offerEmployer == employer.Person.Id);
-                }
-            }
-
-            var actions = new HBoxContainer();
-            actions.AddThemeConstantOverride("separation", 6);
-            card.AddChild(actions);
-            foreach (var (terms, caption, quote) in new[]
-                {
-                    (OfferTerms.Standard, "Standard", applicant.StandardOffer),
-                    (OfferTerms.Improved, ImprovedOfferLabel(applicant), applicant.ImprovedOffer)
-                })
-            {
-                var offer = new Offer(view.Time.Tick, applicant.Person.Id, terms)
-                {
-                    EmployerId = standing ? offerEmployer : null
-                };
-                string? blocked = session.Validate(offer);
-                var button = ButtonFor(actions, caption, async () => await Submit(offer), disabled: blocked != null);
-                button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-                string refused = applicant.LastRefusedTerms == terms ? " · Refused" : "";
-                button.TooltipText = $"{name} · {OfferPay(quote)}{refused}" + (blocked == null ? "" : $" · {blocked}");
-            }
-        }
-    }
-
-    private static string OfferPay(HiringQuote quote)
-    {
-        string shares = quote.Pay.Shares switch
-        {
-            0 => "No treasure share",
-            1 => "1 treasure share",
-            decimal amount => $"{amount:0.##} treasure shares"
-        };
-        string pay = quote.PrepaidWeekSechser is int week ? $"{week} Sechser per week" :
-            quote.Pay.DailyWageSilver > 0 ? $"{quote.Pay.DailyWageSilver} silver per day" : "No fixed pay";
-        return $"{shares} · {pay}";
-    }
-
-    private static string ImprovedOfferLabel(ApplicantView applicant)
-    {
-        int standard = applicant.StandardOffer.PrepaidWeekSechser ?? applicant.StandardOffer.Pay.DailyWageSilver;
-        int improved = applicant.ImprovedOffer.PrepaidWeekSechser ?? applicant.ImprovedOffer.Pay.DailyWageSilver;
-        return standard > 0 && improved != standard ? $"Improved (×{(decimal)improved / standard:0.##})" : "Improved";
     }
 
     private VBoxContainer Sheet(string title, string? subtitle = null, bool close = true, Control? icon = null)
@@ -610,6 +522,8 @@ public partial class TownScreen
             }
             if (account.JournalDelivery != null) continue;
             RowTitle(sheet, "Settlement", true);
+            foreach (var load in TreasureLoad.From(account))
+                EquipmentRow(sheet, TreasureLoad.ArtKey, $"{load.Label} · {NameOf(load.CarrierId)}");
             foreach (var award in account.Settlement.Awards)
                 Note(sheet, $"{NameOf(award.Id)} · {award.Silver} silver · {award.TreasureXp} treasure XP · {award.CombatXp} combat XP", true);
             Note(sheet, $"Tavern proceeds · {account.Settlement.TavernSilver} silver", true);

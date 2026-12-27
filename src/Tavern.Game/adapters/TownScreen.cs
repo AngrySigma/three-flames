@@ -45,6 +45,7 @@ public partial class TownScreen : Control
     private string? status;
     private bool busy;
     private bool reviewCast;
+    private FileStream? desktopSaveLock;
 
     private readonly HashSet<string> draftMembers = [];
     private readonly HashSet<string> draftSupplies = [];
@@ -52,8 +53,6 @@ public partial class TownScreen : Control
 
     public override async void _Ready()
     {
-        GetWindow().SizeChanged += ResizeViewport;
-        ResizeViewport();
         BuildShell();
         string[] args = OS.GetCmdlineUserArgs();
         reviewCast = args.Contains("--layout-fixture");
@@ -74,7 +73,8 @@ public partial class TownScreen : Control
             if (savePath != null && System.IO.File.Exists(savePath))
                 throw new ArgumentException("This save already exists. Use --load to resume it or choose a new --save path.");
 
-            if (loadPath != null) session = GameSession.Load(loadPath);
+            if (args.Length == 0 && OS.HasFeature("template")) session = OpenDesktopTown();
+            else if (loadPath != null) session = GameSession.Load(loadPath);
             else if (contentPath != null) session = GameSession.NewWithContent(contentPath, savePath, seed);
             else if (reviewCast) session = GameSession.New(savePath, seed: seedChoice == null ? 5UL : seed, firstPlayable: true);
             else session = GameSession.NewBundledCampaign(savePath, seed, roadProfile);
@@ -95,29 +95,47 @@ public partial class TownScreen : Control
                 place = Place.Tavern;
             if (view.Activity == TownActivity.ExpeditionPreparation)
                 SetDraftDestination(view.PreparingSearchFor);
-            MarkNoticesRead();
             StartMusic();
             RenderTown();
         }
         catch (Exception exception)
         {
             GD.PushError(exception.Message);
-            notice.Text = exception.Message;
-            notice.Show();
+            var sheet = OpenDecision("Unable to open the town", null, "ink");
+            sheet.AddChild(Text(exception.Message, 20, Ink));
+            ButtonFor(sheet, "Close game", () => GetTree().Quit(), paper: true).GrabFocus();
         }
     }
 
-    private void ResizeViewport()
+    public override void _ExitTree()
     {
-        var window = GetWindow();
-        var pixels = window.Size;
-        if (pixels.X <= 0 || pixels.Y <= 0) return;
-        float scale = Mathf.Min(1f, Mathf.Min(pixels.X / 1600f, pixels.Y / 900f));
-        var logical = new Vector2I(Mathf.RoundToInt(pixels.X / scale), Mathf.RoundToInt(pixels.Y / scale));
-        if (window.ContentScaleSize != logical) window.ContentScaleSize = logical;
+        desktopSaveLock?.Dispose();
     }
 
-    public override void _ExitTree() => GetWindow().SizeChanged -= ResizeViewport;
+    private GameSession OpenDesktopTown()
+    {
+        string path = Path.GetFullPath(ProjectSettings.GlobalizePath("user://town.json"));
+        try
+        {
+            // The session replaces the save atomically, so lock a separate file across launches.
+            desktopSaveLock = System.IO.File.Open(path + ".lock", FileMode.OpenOrCreate, System.IO.FileAccess.Write, FileShare.None);
+            try
+            {
+                return GameSession.Load(path);
+            }
+            catch (FileNotFoundException missing) when (missing.FileName == path)
+            {
+                if (System.IO.File.Exists(path + ".bak"))
+                    throw new IOException("Only the backup remains. Restore town.json.bak to town.json to continue.");
+                return GameSession.NewBundledCampaign(path);
+            }
+        }
+        catch (Exception error)
+        {
+            desktopSaveLock?.Dispose();
+            throw new IOException($"Could not open {path}. Close any other game window and check your save. {error.Message}", error);
+        }
+    }
 
     private static string? LaunchOption(string[] args, string name)
     {
@@ -137,6 +155,7 @@ public partial class TownScreen : Control
         busy = true;
         try
         {
+            var latest = view.Notices.FirstOrDefault(item => !item.Pending)?.Id;
             var result = await session.CommitAsync(command);
             view = result.View;
             if (!result.Committed && result.Confirmation is { } warning)
@@ -149,6 +168,7 @@ public partial class TownScreen : Control
                 TownOutcome.InnWorked => $"Inn work · {TownServices.WorkSilver} Sechser at dawn.",
                 TownOutcome.VisitFinished when command is FinishTownVisit { Service: { } order } =>
                     $"{view.Services!.Offers.Single(q => q.Offer.Service == order.Service).Offer.Name} · Confirmed.",
+                TownOutcome.Hired when command is AnswerIntroduction accepted => $"{NameOf(accepted.Id)} joined the company.",
                 TownOutcome.Hired => "Offer accepted.",
                 TownOutcome.Refused => "Offer refused.",
                 TownOutcome.ContractRenewed => "Contract renewed.",
@@ -161,7 +181,13 @@ public partial class TownScreen : Control
                 TownOutcome.VisitFinished when result.MarketReceipt is { } receipt => MarketReceiptNotice(receipt),
                 _ => null
             };
-            if (result.Committed) after?.Invoke();
+            if (result.Committed)
+            {
+                var minor = view.Notices.Where(item => !item.Pending).TakeWhile(item => item.Id != latest)
+                    .FirstOrDefault(item => !item.Important);
+                status ??= minor?.Title;
+                after?.Invoke();
+            }
         }
         catch (Exception exception)
         {
@@ -171,13 +197,14 @@ public partial class TownScreen : Control
         finally
         {
             busy = false;
-            if (confirmationOverlay == null) RenderTown();
+            RenderTown();
         }
     }
 
     private void Navigate(Place next, Room nextRoom = Room.Hall, CitySite? inspectSite = null)
     {
         if (!InTown) return;
+        ResetHiring();
         place = next;
         room = nextRoom;
         selectedSite = inspectSite;
@@ -201,6 +228,7 @@ public partial class TownScreen : Control
 
     private void ChooseRoom(Room nextRoom)
     {
+        ResetHiring();
         room = nextRoom;
         CloseInspection();
         RenderTown();
@@ -334,6 +362,13 @@ public partial class TownScreen : Control
             return;
         }
         if (@event is not InputEventKey { Pressed: true, Echo: false } key || busy || view == null) return;
+        if (decisionOverlay != null)
+        {
+            if (key.Keycode == Key.Escape && canCancelDecision) CancelDecision();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (view.Visitor != null) return;
         if (key.Keycode == Key.N || key.Keycode == Key.Escape && noticesOverlay != null)
         {
             ToggleNotices();
@@ -341,15 +376,6 @@ public partial class TownScreen : Control
             return;
         }
         if (noticesOverlay != null) return;
-        if (confirmationOverlay != null)
-        {
-            if (key.Keycode == Key.Escape)
-            {
-                CloseConfirmation();
-                GetViewport().SetInputAsHandled();
-            }
-            return;
-        }
         if (view.GameOverReason != null || !view.ContractsDue.IsEmpty) return;
         if (InTown && place == Place.City && dialogue == null && view.ActiveTownVisit == null &&
             (key.Keycode == Key.M || key.Keycode == Key.Escape && townMapOverlay != null))
@@ -365,6 +391,7 @@ public partial class TownScreen : Control
         else if (RegionalMapVisible) Change(() => regionalMapOpen = false);
         else if (examinedPerson != null || examinedItem != null || examinedDeparture != null ||
             examinedMemorial != null || examinedLocation != null) Change(CloseSheet);
+        else if (place == Place.Tavern && InTown && room == Room.Retainers) ChooseRoom(Room.Hall);
         else if (place != Place.City && InTown) Navigate(Place.City);
         else if (selectedSite != null && place == Place.City && InTown) Change(() => selectedSite = null);
         else return;

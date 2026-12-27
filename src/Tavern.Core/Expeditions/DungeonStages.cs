@@ -16,11 +16,14 @@ internal sealed partial class DungeonDelve
             (town.DungeonProp(id) != null || localClaims.Contains(id) || tryRecover(id, claim: false));
     }
 
+    private bool Knows(string cue) => priorCues.Contains(cue) || witnessed.Contains(cue) ||
+        cue == "ktt-service-reply-cue" && (priorCues.Contains("ktt-stolen-reply") || witnessed.Contains("ktt-stolen-reply"));
+
     private bool Meets(DungeonRequirement? requirement)
     {
         if (requirement == null) return true;
         if (!requirement.Set.All(flags.Contains) || requirement.Clear.Any(flags.Contains) ||
-            requirement.KnownCue is { } cue && !priorCues.Contains(cue) && !witnessed.Contains(cue) ||
+            requirement.KnownCue is { } cue && !Knows(cue) ||
             requirement.LocalObject is { } local && !Available(local, room) ||
             requirement.CaptiveTask is { } task && SearchCaptive()?.Task != task ||
             requirement.NoCaptive && SearchCaptive() != null)
@@ -46,32 +49,39 @@ internal sealed partial class DungeonDelve
 
     private bool CanTrigger(DungeonTrigger trigger) =>
         (trigger.Activation != "optional" || trigger.Contact == null || light > 0 || darkDiscoveries.Contains(trigger.Id)) &&
-        (!trigger.RequiresLight || light > 0 || UsesGuardedActions(trigger) && group.FindSupply("torch") != null) &&
+        (!trigger.RequiresLight || light > 0 || UsesGuardedActions(trigger) && LightRemaining > 0) &&
         Meets(trigger.Requires) &&
         (!attempts.TryGetValue(trigger.Id, out int turn) || trigger.Repeatable && turn < turns.Count) &&
         // An alternate opening can work even if the ordinary stage requires sight.
         // Fixed tasks such as a rescue still require an available response.
         (trigger.Contact?.Reactions != null ||
-            site.Stages.First(s => s.Id == (light == 0 ? trigger.Contact?.DarkStage ?? trigger.Stage : trigger.Stage))
-                .Options.Any(CanChoose));
+            HasResponse(site.Stages.First(s => s.Id == (light == 0 ? trigger.Contact?.DarkStage ?? trigger.Stage : trigger.Stage))));
+
+    private bool HasResponse(DungeonStage stage) => stage.Options.Any(CanChoose) ||
+        KnockTarget(stage) != null && SpellPreparation.Caster(town, group, SpellPreparation.Knock, tick, trip) != null;
 
     private bool CanChoose(DungeonOption option) => Meets(option.Requires) &&
-        (!option.RequiresLight || light > 0 || group.FindSupply("torch") != null);
+        (!option.RequiresLight || LightRemaining > 0);
 
     private static bool Guarded(DungeonOption option) =>
-        option.RequiresLight || option.Requires is { Equipment.IsDefault: false } ||
-        option.Check?.Kind is "tinkering" or "climb" or "architecture";
+        !option.QuickWith.IsDefault || option.RequiresLight || option.Requires is { Equipment.IsDefault: false } ||
+        option.Check?.Kind is "tinkering" or "climb" or "architecture" or "doors" or "sleight-of-hand";
 
     private bool UsesGuardedActions(DungeonTrigger trigger) =>
         trigger.Requires is { Equipment.IsDefault: false } ||
         site.Stages.First(s => s.Id == trigger.Stage).Options.Any(Guarded);
 
+    // A faster tool changes the duration of this ticket, never its probability.
+    private int ActionTurns(DungeonOption option) =>
+        !option.QuickWith.IsDefault && !MatchEquipment(option.QuickWith).IsDefault ? 0 : option.Turns;
+
     private int StageForecastTurns(string triggerId)
     {
         var trigger = site.Triggers.First(t => t.Id == triggerId);
         if (!UsesGuardedActions(trigger)) return 1;
-        var options = site.Stages.First(s => s.Id == trigger.Stage).Options;
-        return options.Where(CanChoose).Select(option => option.Turns).DefaultIfEmpty(1).Max();
+        var stage = site.Stages.First(s => s.Id == trigger.Stage);
+        // A contacted grille with no physical method is actionable only by Knock.
+        return stage.Options.Where(CanChoose).Select(ActionTurns).DefaultIfEmpty(KnockTarget(stage) == null ? 1 : 0).Max();
     }
 
     private bool Trigger(DungeonTrigger trigger, bool litArrival = false)
@@ -93,6 +103,22 @@ internal sealed partial class DungeonDelve
         return completed;
     }
 
+    private WeightedAction StageChoice(DungeonOption option, bool alternatives)
+    {
+        var intent = new WeightedAction(option.Id, option.Weight, Preference(option.Purpose));
+        if (!alternatives || option.Check is not { Kind: "combat", Subject: { } id }) return intent;
+        var enemy = site.Opponents.First(o => o.Id == id);
+        int pressure = enemy.Standing(opponents.GetValueOrDefault(id)?.Remaining ?? enemy.Total) * enemy.HitDice;
+        var assessment = RetreatAssessment.For(1, pressure, [.. group.Members.Where(m =>
+            m.Health.CanFight && town.Applicant(m.Id)?.Role != FormationRole.Support)], false);
+        if (pressure > assessment.PartyHitDice)
+            intent = Discourage(intent, "Outmatched", 2);
+        if (assessment.Fighters.Any(f => f.WoundedOrExhausted))
+            intent = Discourage(intent, "HurtCompanions", 1);
+        if (trip.SearchTarget != null) intent = Discourage(intent, "RescueFirst", 2);
+        return intent;
+    }
+
     private bool resolvingWander;
     private bool ResolveStages(string? id)
     {
@@ -101,8 +127,9 @@ internal sealed partial class DungeonDelve
         {
             var stage = site.Stages.First(s => s.Id == id);
             var options = stage.Options.Where(CanChoose).ToArray();
+            if (TryKnock(stage, options)) return true;
             if (options.Length == 0) return true;
-            var choices = options.Select(o => new WeightedAction(o.Id, o.Weight, Preference(o.Purpose))).ToImmutableArray();
+            var choices = options.Select(o => StageChoice(o, options.Length > 1)).ToImmutableArray();
             if (!choices.Any(o => o.AdjustedWeight > 0)) return true;
             string selected = Decide("DungeonStage:" + id, choices);
             var option = options.First(o => o.Id == selected);
@@ -110,8 +137,9 @@ internal sealed partial class DungeonDelve
             bool returning = goingHome;
             string? profile = resolvingWander ? null : site.Rooms.First(r => r.Id == room).Wandering;
             bool guarded = Guarded(option);
-            if (option.Turns == 0 && option.RequiresLight) EnsureLight();
-            for (int i = 0; i < option.Turns; i++)
+            int duration = ActionTurns(option);
+            if (duration == 0 && option.RequiresLight) EnsureLight();
+            for (int i = 0; i < duration; i++)
             {
                 BeforeTurn(deferredRest || option.Emergency);
                 if (room != at || Pace == 0 || !returning && goingHome) return !guarded;
@@ -121,7 +149,7 @@ internal sealed partial class DungeonDelve
             }
             var consumption = MatchEquipment(option.Requires);
             if (guarded && (!Meets(option.Requires) || consumption.IsDefault ||
-                option.RequiresLight && option.Turns == 0 && light == 0)) return false;
+                option.RequiresLight && duration == 0 && light == 0)) return false;
             foreach (string supply in consumption)
             {
                 group = ExpeditionTravel.UseSupply(group, supply, tick, room);
@@ -135,7 +163,16 @@ internal sealed partial class DungeonDelve
             var outcome = option.Result;
             if (option.Check is { } check)
             {
-                var (passed, natural) = ResolveCheck(check, option.Requires);
+                var (passed, natural) = ResolveCheck(check, option.Requires, option.Id);
+                // Sleeping opponents allow passage, without granting a kill, permanent
+                // clearance, casualties, or a report that they left their post.
+                if (check is { Kind: "combat", Subject: { } enemy } && asleepUntil.GetValueOrDefault(enemy) > turns.Count)
+                {
+                    if (approaching?.InwardFlag is { } gate &&
+                        option.Result.Effects.Any(e => e.Kind == "set-flag" && e.Id == gate))
+                        unguardedUntil[gate] = asleepUntil[enemy];
+                    return true;
+                }
                 outcome = natural == 6 && option.OnNaturalSix != null ? option.OnNaturalSix :
                     passed ? option.Result : option.Failure!;
             }
@@ -147,11 +184,12 @@ internal sealed partial class DungeonDelve
         return true;
     }
 
-    private (bool Passed, int Roll) ResolveCheck(DungeonCheck check, DungeonRequirement? requirement)
+    private (bool Passed, int Roll) ResolveCheck(DungeonCheck check, DungeonRequirement? requirement, string? action = null)
     {
         if (check.Kind == "combat")
         {
-            bool won = Fight(site.Opponents.First(o => o.Id == check.Subject), check.Subject!, check.Noisy);
+            if (asleepUntil.GetValueOrDefault(check.Subject!) > turns.Count) return (true, 0);
+            bool won = Fight(site.Opponents.First(o => o.Id == check.Subject), check.Subject!, check.Noisy, intercept: check.Intercept);
             return (won, 0);
         }
 
@@ -160,17 +198,26 @@ internal sealed partial class DungeonDelve
             "tinkering" => SpecialistSkill.Tinkering,
             "climb" => SpecialistSkill.Climb,
             "architecture" => SpecialistSkill.Architecture,
+            "doors" => SpecialistSkill.Doors,
+            "sleight-of-hand" => SpecialistSkill.SleightOfHand,
+            // Earlier packs embedded these as generic checks.
+            "strength" when action is "force-catch" or "wiesen-open-vent" => SpecialistSkill.Doors,
+            "skill" when action is "fit-blank-from-hook" or "fit-carried-blank" => SpecialistSkill.Tinkering,
+            "skill" when action == "clear-gifts" => SpecialistSkill.SleightOfHand,
             _ => null
         };
         if (specialistSkill is { } skill)
         {
+            int Chance(Adventurer person) => (check.Kind is "skill" or "strength" ? check.Chance : 1)
+                + person.SkillIncreases.GetValueOrDefault(skill)
+                + (skill == SpecialistSkill.Doors ? person.StrengthModifier : 0);
             var actor = group.Members.Where(m => m.Health.Mobile && !m.Health.Retired)
                 .Select(m => town.Progress(m.Id).Person)
                 .Where(p => requirement?.CharacterClass == null || p.Class == requirement.CharacterClass)
-                .OrderByDescending(p => p.SkillIncreases.GetValueOrDefault(skill)).FirstOrDefault();
+                .OrderByDescending(Chance).FirstOrDefault();
             if (actor == null) return (false, 0);
             int natural = dice.Roll(6);
-            return (SkillPass(natural, 1 + actor.SkillIncreases.GetValueOrDefault(skill) + check.Modifier), natural);
+            return (SkillPass(natural, Chance(actor) + check.Modifier), natural);
         }
 
         bool passed = false;
@@ -246,7 +293,21 @@ internal sealed partial class DungeonDelve
             case "avoid-passage": blocked.Add(effect.Id + ":" + room); break;
             case "damage":
                 if (group.Members.FirstOrDefault(m => m.Health.Mobile) is { } target && effect.Damage is { } damage)
+                {
+                    if (effect.Id == "ktt-laundry-fall-impact")
+                    {
+                        int protection = target.Health.Wounds + (damage.DirectWounds ? 0 : target.Health.Stamina);
+                        var risk = damage.Dice * damage.Faces >= protection
+                            ? new ActionContribution("RiskOfIncapacitation", 8) : new ActionContribution("AvoidInjury", 2);
+                        if (SpellPreparation.TryCast(town, group, SpellPreparation.Fall, tick,
+                            risk, true, ref trip, ref dice) is { } caster)
+                        {
+                            Observe("DungeonReport", effect.Id, "{actor} cast Feather Fall. The ledge broke no bones.", caster);
+                            return;
+                        }
+                    }
                     Damage(target, RollDice(damage.Dice, damage.Faces), damage.DirectWounds, effect.Id, effect.Value!);
+                }
                 break;
             case "embrace": Embrace(effect.Id, effect.Value != "journal-hidden"); break;
             case "leave-observer": LeaveObserver(effect.Id, effect.Value == "station-in-view"); break;
@@ -384,7 +445,7 @@ internal sealed partial class DungeonDelve
         choices.Add(new("stand-clear", 8, []));
         if (receiver != null && MoveCanFinishDuringTransfer(link)) choices.Add(new("receive-in-square", 2, []));
         bool litHaul = turns[^1].LightSource != null;
-        bool inSquare = choices.Count > 1 && Decide("DungeonPorterPosition", choices.ToImmutable()) == "receive-in-square";
+        bool inSquare = choices.Count > 1 && Decide("DungeonPorterPosition", choices.ToImmutable(), receiver?.Id) == "receive-in-square";
         objects[id] = parcel with { Room = destination };
         int? roll = null, target = null, damage = null;
         if (inSquare)

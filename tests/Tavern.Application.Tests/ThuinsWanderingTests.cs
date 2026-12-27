@@ -23,6 +23,30 @@ public sealed class ThuinsWanderingTests : IDisposable
     private string PathFor(string file) => Path.Combine(scratch.FullName, file + ".json");
 
     [Fact]
+    public async Task LitWarnedBayMeetingsIncludeBothAmbushAndOrdinaryExchange()
+    {
+        var faces = new System.Collections.Generic.HashSet<int>();
+        for (ulong seed = 1; seed <= 600 && faces.Count < 6; seed++)
+        {
+            var game = GameSession.NewWithContent(Pack, seed: seed, wanderingPath: Sidecar);
+            await Commit(game, new GatherRumours(0));
+            await Commit(game, new StartRecruitment(1));
+            foreach (string id in Crew) await Commit(game, new Offer(1, id, OfferTerms.Improved));
+            if ((await Commit(game, new FinishRecruitment(1))).View.Roster.Length != 4) continue;
+            if (!game.GetView().Destinations.Any(d => d.Id == Site)) continue;
+            await DispatchParty(game, ["lantern"]);
+            for (int i = 3; i <= 5; i++) await Commit(game, new Pass(i));
+            var meeting = game.GetView().Library[0].Reports.SelectMany(r => r.Log)
+                .FirstOrDefault(o => o.Opening != null && o.Value == 20);
+            if (meeting?.Opening is not { } opening) continue;
+            faces.Add(opening.Awareness);
+            Assert.True(opening.Valid);
+            Assert.Equal(opening.Ambush ? "DogSurprisedParty" : "MetBayDog", meeting.Action);
+        }
+        Assert.Equal(6, faces.Count);
+    }
+
+    [Fact]
     public async Task WeightedFirstHaulPublishesOnlyOnReturnAndReplaysWithoutEitherContentFile()
     {
         string pack = PathFor("pack"), sidecar = PathFor("wandering"), save = PathFor("town"), copy = PathFor("copy");
@@ -134,6 +158,8 @@ public sealed class ThuinsWanderingTests : IDisposable
     {
         var game = GameSession.NewWithContent(Pack, seed: 10509, wanderingPath: Sidecar);
         await Hire(game);
+        await game.SaveCopyAsync(PathFor("dark"));
+        game = ScriptedCrew.WithQuirks(PathFor("dark"), ("archer", Personality.LightTouch));
         await DispatchParty(game, []);
         var report = await Return(game);
         var delve = game.GetDeveloperQuarryDelve(3)!;

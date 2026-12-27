@@ -20,6 +20,7 @@ internal static class QuarryWolfCombat
         int lost = 0, wolfWounds = WolfWounds;
         for (int round = 1; ; round++)
         {
+            bool asleep = false;
             var before = group.Members;
             int previousWolfWounds = wolfWounds;
             if (round == 1)
@@ -29,11 +30,23 @@ internal static class QuarryWolfCombat
             else
             {
                 // Both sides use their positions at the start of the melee exchange.
+                var opening = group;
                 wolfWounds = StrikeOpponent(group, town, light, wolfWounds, ref dice, out var attacks);
                 group = Bite(group, group.Members.First(m => m.Health.Mobile), town, tick, surprise: false, ref dice);
                 for (int i = 0; i < attacks.Length; i++)
                     group = group.Observe(tick, wolfWounds <= 0 && i == attacks.Length - 1 ? "WolfSlain" : "WolfWounded",
                         Fork, attacks[i]);
+                if (wolfWounds > 0)
+                {
+                    var casts = SpellPreparation.Combat(town, opening, group, tick, light, false, false, WolfHitDice, 1,
+                        ref trip, ref dice);
+                    wolfWounds -= casts.Sum(c => c.Damage);
+                    asleep = wolfWounds > 0 && casts.Any(c => c.SleepCapacity > 0);
+                    foreach (var cast in casts)
+                        group = group.Observe(tick, cast.Damage > 0 ? "CastWolfMissile" :
+                            asleep ? "WolfAsleep" : "SleepFailed", Fork, cast.Caster,
+                            value: cast.Damage > 0 ? cast.Damage : cast.Duration);
+                }
             }
             foreach (var casualty in group.Members.Where(m => m.Health.Wounds <= -4))
             {
@@ -41,6 +54,11 @@ internal static class QuarryWolfCombat
                 trip = trip with { UsedSupplies = trip.UsedSupplies.AddRange(casualty.Supplies) };
             }
 
+            if (asleep)
+            {
+                cleared = true;
+                return group;
+            }
             var fighters = group.Members.Where(m => CanFight(m, town)).ToImmutableArray();
             if (wolfWounds <= 0 || (previousWolfWounds > WolfWounds / 2 && wolfWounds <= WolfWounds / 2 &&
                 dice.Roll(6) + dice.Roll(6) > WolfMorale))
@@ -153,7 +171,7 @@ internal static class QuarryWolfCombat
 
     internal static int StrikeOpponent(TravelGroup group, TownState town, bool light, int wounds, ref Dice dice,
         out ImmutableArray<string> attacks, int defence = 0, int armour = 0, ImmutableArray<string> alreadyActed = default,
-        LivingStatue? statue = null)
+        LivingStatue? statue = null, DungeonOpponent? groupTarget = null)
     {
         var allies = group.Members.Where(m => CanFight(m, town) &&
             (statue?.MagicOnly != true || m.ReadiedSwordId != null) &&
@@ -176,7 +194,8 @@ internal static class QuarryWolfCombat
             attack -= attacker.Bonus;
             int damage = dice.Roll(attacker.Die);
             if (statue?.MaterialRoll is 5 or 6 && attacker.Blunt) damage *= 2;
-            if (armour == 0 || dice.Roll(6) > armour) wounds -= damage;
+            if (armour == 0 || dice.Roll(6) > armour)
+                wounds = groupTarget?.AfterHit(wounds, damage) ?? wounds - damage;
             hits.Add(attacker.Id);
         }
         attacks = hits.ToImmutable();

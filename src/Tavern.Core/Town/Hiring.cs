@@ -45,7 +45,9 @@ public sealed record Negotiation(
 
 public static class Hiring
 {
-    public static int CallFee(TownState town) => town.GeneratedRecruitmentEnabled ? 5 : 0;
+    public const int ImprovedSearchFee = 25;
+    public static int CallFee(TownState town, bool advertise = false) =>
+        town.GeneratedRecruitmentEnabled ? (advertise ? ImprovedSearchFee : 5) : 0;
 
     public static bool Closed(TownState town, string id) => town.GeneratedRecruitmentEnabled &&
         town.Negotiations.TryGetValue(id, out var offer) && !offer.Hired &&
@@ -75,13 +77,13 @@ public static class Hiring
         if (!Enum.IsDefined(terms)) return "Unknown offer terms.";
         if (state.FirstPlayable && state.Tick > int.MaxValue - PlaytestEconomy.WeekWatches)
             return "The campaign clock cannot fit another contract.";
-        if (state.FirstPlayable && state.TreasuryKreuzer() < PlaytestEconomy.WeeklyPay(applicant, terms) * PlaytestEconomy.KreuzerPerSechser)
+        if (state.FirstPlayable && state.SpendableKreuzer() < PlaytestEconomy.WeeklyPay(applicant, terms) * PlaytestEconomy.KreuzerPerSechser)
             return "The treasury cannot cover the first week.";
         return null;
     }
 
     public static Adventurer? AvailableApplicant(TownState state, string applicantId) =>
-        (state.Search == RecruitmentPhase.Bargaining ? state.SearchApplicants() : state.StandingApplicants())
+        state.SearchApplicants()
             .FirstOrDefault(person => person.Id == applicantId);
 
     public static TownState MakeOffer(TownState state, string applicantId, OfferTerms terms)

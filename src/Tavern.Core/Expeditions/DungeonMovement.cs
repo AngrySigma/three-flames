@@ -88,7 +88,7 @@ internal sealed partial class DungeonDelve
                 var movers = released is { } guest ? next with { Members = next.Members.Add(guest.Captivity.Group.Members[0]) } : next;
                 if (PaceOf(movers) == 0) continue;
                 group = next;
-                if (!item.Personal && town.DungeonProp(item.Id) != null)
+                if (!item.Personal && objects.ContainsKey(item.Id) && town.DungeonProp(item.Id) != null)
                     objects[item.Id] = objects[item.Id] with { Claim = trip.Entry.DepartureTick };
                 stagedGear.Remove(item);
                 string name = item.Personal ? town.Applicant(item.OwnerId)!.Equipped.First(i => i.Id == item.Id).Name : SupplyName(item.Id);
@@ -102,8 +102,15 @@ internal sealed partial class DungeonDelve
         (group.MarketGear.IsDefault ? null : group.MarketGear.FirstOrDefault(i => i.Id == id))?.Name ??
         PlaytestEconomy.FindSupply(id)?.Name ?? town.DungeonProp(id)?.Name ?? town.RecoveredPersonalGear(id)?.Name ?? id;
 
-    private bool Passable(DungeonEdge edge, string from) => Fits(edge) && !blocked.Contains(edge.Id + ":" + from) &&
-        (edge.From != from || edge.InwardFlag == null || flags.Contains(edge.InwardFlag));
+    // Both approaches to a guard share a clearance flag. Sleep allows crossing
+    // until the guard wakes, without writing that flag to the world.
+    private readonly Dictionary<string, int> unguardedUntil = new();
+
+    private bool OpenFrom(DungeonEdge edge, string from) => !blocked.Contains(edge.Id + ":" + from) &&
+        (edge.From != from || edge.InwardFlag == null || flags.Contains(edge.InwardFlag) ||
+            unguardedUntil.GetValueOrDefault(edge.InwardFlag) > turns.Count);
+
+    private bool Passable(DungeonEdge edge, string from) => Fits(edge) && OpenFrom(edge, from);
 
     private DungeonEdge? FindRoute(string goal) => Route(goal, room, Math.Max(30, Pace), LightRemaining == 0).First;
 
@@ -291,8 +298,11 @@ internal sealed partial class DungeonDelve
         traversedDirections.Add(Direction(edge));
         bool wasReturning = goingHome;
         approaching = edge;
-        foreach (var trigger in site.Triggers.Where(t => t.Location == edge.Id && t.Activation == "approach" && MakesContact(t, light > 0)))
+        foreach (var trigger in site.Triggers.Where(t => t.Location == edge.Id && t.Activation == "approach"))
         {
+            if (edge.InwardFlag is { } gate && unguardedUntil.GetValueOrDefault(gate) > turns.Count &&
+                trigger.Requires?.Clear.Contains(gate) == true) continue;
+            if (!MakesContact(trigger, light > 0)) continue;
             if (!Trigger(trigger))
             {
                 approaching = null;
@@ -507,7 +517,14 @@ internal sealed partial class DungeonDelve
 
     private void EnsureLight()
     {
-        if (light > 0 || group.FindSupply("torch") is not { } torch) return;
+        if (light > 0) return;
+        light = SpellPreparation.Illuminate(town, ref group, tick, walking ?? room, ref trip, ref dice);
+        if (light > 0)
+        {
+            lightSource = SpellPreparation.Light;
+            return;
+        }
+        if (group.FindSupply("torch") is not { } torch) return;
         lightSource = torch;
         group = ExpeditionTravel.UseSupply(group, torch, tick, room, "LitTorch");
         trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
@@ -538,7 +555,11 @@ internal sealed partial class DungeonDelve
         if (encounter.NeedsApproach && approach == null || encounter.Once && delveWandering.Contains(encounter.Id))
         {
             if (encounter.Fallback != null)
-                Witness(entries.First(w => w.Id == encounter.Fallback).Cue, repeat: true);
+            {
+                var sign = entries.First(w => w.Id == encounter.Fallback);
+                if (sign.Contact == null || sign.Contact.Meets(light > 0, ref contactDice))
+                    Witness(sign.Cue, repeat: true);
+            }
             return;
         }
         if (encounter.Contact != null && !encounter.Contact.Meets(light > 0, ref contactDice)) return;
@@ -557,9 +578,6 @@ internal sealed partial class DungeonDelve
         if (walking != null) return site.Edges.First(e => e.Id == walking);
         return site.Edges.Where(e => e.FromRoom(e.From) == room && OpenFrom(e, e.From) ||
             e.FromRoom(e.To) == room && OpenFrom(e, e.To)).MinBy(e => e.Id, StringComparer.Ordinal);
-
-        bool OpenFrom(DungeonEdge edge, string from) => !blocked.Contains(edge.Id + ":" + from) &&
-            (from != edge.From || edge.InwardFlag == null || flags.Contains(edge.InwardFlag));
     }
 
 }

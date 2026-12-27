@@ -18,7 +18,7 @@ public static class GeneratedRecruitment
     public const int PreferredFaces = 3;
     public const int ClassDrawFaces = 4;
 
-    public static ImmutableArray<HireKind> StandingKinds { get; } =
+    public static ImmutableArray<HireKind> SoldierKinds { get; } =
         [HireKind.Infantry, HireKind.Marksman, HireKind.Polearm];
 
     private static readonly (string Name, int[] Weights)[] Classes =
@@ -66,21 +66,120 @@ public static class GeneratedRecruitment
             throw new ArgumentOutOfRangeException(nameof(draw));
     }
 
-    internal static ImmutableArray<Adventurer> Cohort(HiringNamePack names, ulong seed, int number)
+    public const string AnyClass = "Any class";
+    public static ImmutableArray<string> CharacterClasses { get; } = [.. Classes.Select(c => c.Name)];
+    public static ImmutableArray<string> Occupations { get; } =
+        ["Linkboy", "Labourer", .. SoldierKinds.Select(k => k.ToString())];
+    public static ImmutableArray<string> Targets { get; } = [.. CharacterClasses, .. Occupations];
+
+    public const string AnyOccupation = "Any occupation";
+    public static bool IsOccupation(string? target) =>
+        target == AnyOccupation || target != null && Occupations.Contains(target);
+
+    public static bool OpeningCall(int previousSearches, string? target) =>
+        previousSearches == 0 && (target == null || target == AnyClass);
+
+    public static int Chance(string target, bool improved) => (target switch
     {
-        var profiles = ImmutableArray.CreateBuilder<Adventurer>(ClassedApplicants + 2);
-        for (int slot = 0; slot < ClassedApplicants; slot++)
+        "Magic-User" => 1,
+        "Cleric" => 2,
+        "Specialist" => 3,
+        "Fighter" or "Marksman" or "Polearm" => 4,
+        "Infantry" or "Linkboy" or "Labourer" => 5,
+        _ => throw new ArgumentOutOfRangeException(nameof(target))
+    }) + (improved ? 1 : 0);
+
+    public static (int First, int More) GeneralChances(string target, bool improved) => target switch
+    {
+        AnyClass => improved ? (6, 3) : (5, 2),
+        AnyOccupation => improved ? (6, 4) : (6, 3),
+        _ => throw new ArgumentOutOfRangeException(nameof(target))
+    };
+
+    private static int Count(string target, bool improved, ref Dice dice)
+    {
+        if (target is AnyClass or AnyOccupation)
+        {
+            var (first, more) = GeneralChances(target, improved);
+            // Keep the first character check on its own die even at 6/6, so
+            // improving the same search can never lose an extra applicant.
+            if (target == AnyClass && dice.Roll(6) > first) return 0;
+            int total = 1;
+            while (dice.Roll(6) <= more) total++;
+            return total;
+        }
+
+        int roll = dice.Roll(6);
+        if (roll > Chance(target, improved)) return 0;
+        if (Chance(target, false) == 1) return 1;
+        // A natural one grants the next person outright. Roll again only to extend the chain.
+        int count = 1;
+        while (roll == 1)
+        {
+            count++;
+            roll = dice.Roll(6);
+        }
+        return count;
+    }
+
+    private static string Pick(ImmutableArray<string> options, bool improved, ref Dice dice)
+    {
+        int draw = dice.Roll(options.Sum(job => Chance(job, improved)));
+        foreach (string job in options)
+            if ((draw -= Chance(job, improved)) <= 0) return job;
+        throw new InvalidOperationException("Invalid recruitment weights.");
+    }
+
+    internal static ImmutableArray<Adventurer> Call(HiringNamePack names, ulong seed, int number, string? target, bool advertise)
+    {
+        target ??= AnyClass;
+        bool opening = OpeningCall(number - 1, target);
+        var roll = new Dice(seed ^ ((ulong)number << 32) ^ 0x4558545241UL);
+        int count = opening ? ClassedApplicants : Count(target, advertise, ref roll);
+        var roles = new Dice(seed ^ ((ulong)number << 32) ^ 0x524F4C4553UL);
+        if (!IsOccupation(target))
+            return Cohort(names, seed, number, target, count, opening, advertise, ref roles);
+
+        var people = ImmutableArray.CreateBuilder<Adventurer>(count);
+        for (int slot = 0; slot < count; slot++)
+        {
+            string job = target == AnyOccupation ? Pick(Occupations, advertise, ref roles) : target;
+            var kind = Enum.Parse<HireKind>(job);
+            string id = CohortId($"hand-{slot + 1}-{job.ToLowerInvariant()}", number);
+            var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(names, seed, number, slot, count, kind);
+            var template = SoldierKinds.Contains(kind) ? Soldier(kind) : Support(kind);
+            people.Add(template with { Id = id, Name = name, PortraitVariant = portrait, PortraitIndex = portraitIndex,
+                OriginId = origin, Equipped = Kit(id, template.Equipped) });
+        }
+        return people.MoveToImmutable();
+    }
+
+    private static ImmutableArray<Adventurer> Cohort(HiringNamePack names, ulong seed, int number, string target,
+        int classCount, bool opening, bool improved, ref Dice roles)
+    {
+        var profiles = ImmutableArray.CreateBuilder<Adventurer>(classCount);
+        for (int slot = 0; slot < classCount; slot++)
         {
             var dice = new Dice(seed ^ unchecked((ulong)number * 0xD6E8FEB86659FD93UL +
                 (ulong)(slot + 1) * 0xA0761D6478BD642FUL));
-            var scores = new AbilityScores(dice.ThreeD6(), dice.ThreeD6(), dice.ThreeD6(), dice.ThreeD6(),
-                dice.ThreeD6(), dice.ThreeD6());
-            string characterClass = DrawClass(Rank(scores, ref dice), dice.Roll(ClassDrawFaces));
+            // The opening four retain the campaign's original stat-led character generation.
+            // For a weighted general search sample a compatible profile for the drawn class.
+            string? requested = target == AnyClass && !opening ? Pick(CharacterClasses, improved, ref roles) : null;
+            AbilityScores scores;
+            string characterClass;
+            do
+            {
+                scores = new AbilityScores(dice.ThreeD6(), dice.ThreeD6(), dice.ThreeD6(),
+                    dice.ThreeD6(), dice.ThreeD6(), dice.ThreeD6());
+                characterClass = target == AnyClass ? DrawClass(Rank(scores, ref dice), dice.Roll(ClassDrawFaces)) : target;
+            } while (requested != null && requested != characterClass);
             bool archer = characterClass == "Fighter" && dice.Roll(2) == 1;
             var template = TownFixtures.Applicants.First(a => a.Class == characterClass &&
                 (a.Class != "Fighter" || (a.Role == FormationRole.Ranged) == archer));
             string id = CohortId($"recruit-{slot + 1}", number);
-            var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(names, seed, number, slot, ClassedApplicants + 2);
+            // Preserve name assignments from the original six-slot opening draw.
+            var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(names, seed, number,
+                slot, opening ? ClassedApplicants + 2 : classCount);
             var person = template with
             {
                 Id = id, Name = name, PortraitVariant = portrait, PortraitIndex = portraitIndex, OriginId = origin,
@@ -92,23 +191,19 @@ public static class GeneratedRecruitment
                 person = person with { Spellbook = WizardResearch.StartingBook(ref dice) };
             profiles.Add(person);
         }
-        var linkboy = TownFixtures.Applicants.Single(a => a.Kind == HireKind.Linkboy);
-        profiles.Add(Support(linkboy, ClassedApplicants));
-        profiles.Add(Support(linkboy with { Id = "labourer", Class = "Labourer", Kind = HireKind.Labourer,
-            Abilities = new(12, 10, 10, 10, 12, 10) }, ClassedApplicants + 1));
         return profiles.MoveToImmutable();
-
-        Adventurer Support(Adventurer template, int slot)
-        {
-            var (name, portrait, origin, portraitIndex) =
-                ApplicantNames.ForGenerated(names, seed, number, slot, ClassedApplicants + 2, template.Kind);
-            string id = CohortId(template.Id, number);
-            return template with { Id = id, Name = name, PortraitVariant = portrait, PortraitIndex = portraitIndex,
-                OriginId = origin, Equipped = Kit(id, template.Equipped) };
-        }
     }
 
-    internal static Adventurer Standing(HiringNamePack names, ulong seed, HireKind kind, int serial)
+    private static Adventurer Support(HireKind kind)
+    {
+        var linkboy = TownFixtures.Applicants.Single(a => a.Kind == HireKind.Linkboy);
+        return kind == HireKind.Linkboy ? linkboy : linkboy with
+        {
+            Id = "labourer", Class = "Labourer", Kind = HireKind.Labourer, Abilities = new(12, 10, 10, 10, 12, 10)
+        };
+    }
+
+    private static Adventurer Soldier(HireKind kind)
     {
         FormationRole role = kind == HireKind.Marksman ? FormationRole.Ranged : FormationRole.Melee;
         var items = kind switch
@@ -129,12 +224,8 @@ public static class GeneratedRecruitment
             ],
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
-        string id = CohortId(kind.ToString().ToLowerInvariant(), serial);
-        var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(names, seed ^ 0xE7037ED1A0B428DBUL, serial,
-            StandingKinds.IndexOf(kind), StandingKinds.Length, kind);
-        return new(id, name, "Warrior", 0, new(10, 10, 10, 10, 10, 10), role,
-            Kit(id, items.Add(new("padded-doublet", "Padded doublet", LoadKind.Ordinary))))
-            { Kind = kind, PortraitVariant = portrait, PortraitIndex = portraitIndex, OriginId = origin };
+        return new(kind.ToString().ToLowerInvariant(), kind.ToString(), "Warrior", 0, new(10, 10, 10, 10, 10, 10), role,
+            items.Add(new("padded-doublet", "Padded doublet", LoadKind.Ordinary))) { Kind = kind };
     }
 
     public static string CohortId(string id, int number) => number <= 1 ? id :

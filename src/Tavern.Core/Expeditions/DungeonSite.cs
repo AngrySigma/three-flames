@@ -28,7 +28,11 @@ public sealed record DungeonRequirement(ImmutableArray<string> Set, ImmutableArr
     public ImmutableArray<DungeonEquipmentKit> Equipment { get; init; }
 }
 public sealed record DungeonEquipmentKit(ImmutableArray<DungeonEquipmentNeed> AllOf);
-public sealed record DungeonEquipmentNeed(ImmutableArray<string> AnyOf, int Count = 1, bool Consume = false);
+public sealed record DungeonEquipmentNeed(ImmutableArray<string> AnyOf, int Count = 1, bool Consume = false)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PackedOnly { get; init; }
+}
 public sealed record DungeonTrigger(string Id, string Location, string Activation, DungeonCue Cue, string Stage,
     int Weight = 4, bool RequiresLight = true, bool Repeatable = false, string? Purpose = null,
     DungeonRequirement? Requires = null)
@@ -44,15 +48,26 @@ public sealed record DungeonDamage(int Dice, int Faces, bool DirectWounds = fals
 public sealed record DungeonEffect(string Kind, string Id, string? Value = null, DungeonDamage? Damage = null);
 public sealed record DungeonOutcome(ImmutableArray<DungeonEffect> Effects, string? Next = null);
 public sealed record DungeonCheck(string Kind, int Chance = 0, int Modifier = 0, string? Subject = null,
-    bool Noisy = true);
+    bool Noisy = true)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Intercept { get; init; }
+}
 public sealed record DungeonOption(string Id, int Weight, int Turns, DungeonOutcome Result, DungeonCheck? Check = null,
     DungeonOutcome? Failure = null, DungeonRequirement? Requires = null, string? Purpose = null, bool Emergency = false,
     DungeonOutcome? OnNaturalSix = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RequiresLight { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<DungeonEquipmentKit> QuickWith { get; init; }
 }
-public sealed record DungeonStage(string Id, ImmutableArray<DungeonOption> Options);
+public sealed record DungeonStage(string Id, ImmutableArray<DungeonOption> Options)
+{
+    // Reference the existing opening outcome so key, force and spell cannot diverge.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? KnockOpens { get; init; }
+}
 public sealed record DungeonWander(string Id, int Weight, DungeonCue Cue, string? Stage = null, bool Once = false,
     bool NeedsApproach = false, string? Fallback = null)
 {
@@ -65,6 +80,17 @@ public sealed record DungeonSupper(string Hall, string Sill, string Threshold, s
 public sealed record DungeonOpponent(string Id, string Name, int HitDice, int Stamina, int Wounds,
     int Defence, int Armour, int DamageDie, int Morale)
 {
+    // Identical members in a single file. Only the leading survivor can be wounded.
+    public int Count { get; init; } = 1;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<string> CasualtyFlags { get; init; }
+    [JsonIgnore] public int Endurance => Stamina + Wounds;
+    [JsonIgnore] public int Total => Endurance * Count;
+    public int Standing(int pool) => (Math.Max(0, pool) + Endurance - 1) / Endurance;
+    public int AfterHit(int pool, int damage) => pool - Math.Min(damage, (pool - 1) % Endurance + 1);
+    // Older campaign saves embed their original opponents without the immunity field.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SleepImmune { get; init; } = Id is "ktt-skeleton" or "ktt-bearers" or "ktt-bale-carrier" or "ktt-diners" or "ktt-thirsty";
     public bool Persistent { get; init; }
     public int? OpeningFeet { get; init; }
     public bool StaysAtEncounter { get; init; }
@@ -90,6 +116,8 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
     // Packs embedded in older saves keep their original furnishings and dice streams.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool LivingStatues { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RoomSpecials { get; init; }
     public ImmutableArray<string> FurnishingSlots { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DungeonRouteWeights? RouteWeights { get; init; }
@@ -126,21 +154,31 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             Stages.Length > 100 || Stages.Any(s => s == null || s.Options.IsDefaultOrEmpty ||
                 s.Options.Any(o => o == null || !ValidWeight(o.Weight) || !ValidId(o.Id) ||
                     o.Turns is < 0 or > 6 || !ValidPurpose(o.Purpose) || !ValidRequirement(o.Requires, allowConsumption: true) ||
-                    !ValidOutcome(o.Result) || (o.Check == null) != (o.Failure == null) ||
-                    o.OnNaturalSix != null && (o.Check?.Kind is not ("skill" or "tinkering" or "climb" or "architecture") || !ValidOutcome(o.OnNaturalSix)) ||
+                    !ValidOutcome(o.Result) ||
+                    !o.QuickWith.IsDefault && (o.Turns != 1 || !ValidEquipment(o.QuickWith, false) ||
+                        o.Result.Effects.Any(e => e?.Kind is "stage-decoy" or "deliver-load")) ||
+                    o.Check is { Intercept: true } && (o.Check.Kind != "combat" ||
+                        o.Requires == null || o.Requires.Equipment.IsDefault) ||
+                    (o.Check == null) != (o.Failure == null) ||
+                    o.OnNaturalSix != null && (o.Check?.Kind is not ("skill" or "tinkering" or "climb" or "architecture" or "doors" or "sleight-of-hand") || !ValidOutcome(o.OnNaturalSix)) ||
                     o.Check != null && (!ValidCheck(o.Check) || !ValidOutcome(o.Failure)) ||
                     HasEquipmentConsumption(o.Requires) && o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? [])
                         .Any(e => e.Kind is "consume-supply" or "stage-decoy") ||
                     o.Turns != 1 && o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? [])
                         .Any(e => e.Kind is "deliver-load" or "stage-decoy")) ||
                 s.Options.DistinctBy(o => o.Id).Count() != s.Options.Length) ||
+            Stages.Any(s => s.KnockOpens != null && (OpeningOption(s, s.KnockOpens) is not { } opening ||
+                opening.Result.Next != null || !opening.Result.Effects.Any(e => e.Kind == "set-flag") ||
+                opening.Result.Effects.Any(e => e.Kind is not ("set-flag" or "expose" or "witness" or "report")))) ||
             Rumours.Any(r => r == null || !ValidId(r.Subject) || string.IsNullOrWhiteSpace(r.Text) ||
                 r.Weight is < 2 or > 10000 || r.RepeatWeight < 1 || r.RepeatWeight >= r.Weight || r.Grants.IsDefault ||
                 !(r.Grants.IsEmpty || r.Grants.Length == 2 && r.Grants.Contains(Approach.To) && r.Grants.Contains(Approach.Id))) ||
             !Rumours.Any(r => !r.Grants.IsEmpty) ||
             Objectives.Any(o => o == null || string.IsNullOrWhiteSpace(o.Name)) ||
             Opponents.Any(o => o == null || string.IsNullOrWhiteSpace(o.Name) || o.HitDice is < 1 or > 20 ||
-                o.Stamina is < 0 or > 80 || o.Wounds is < 1 or > 80 || o.Defence is < 0 or > 10 ||
+                !o.CasualtyFlags.IsDefault && (!o.Persistent || o.CasualtyFlags.Length != o.Count ||
+                    o.CasualtyFlags.Distinct().Count() != o.Count || !o.CasualtyFlags.All(Flags.Contains)) ||
+                o.Count is < 1 or > 8 || o.Stamina is < 0 or > 80 || o.Wounds is < 1 or > 80 || o.Defence is < 0 or > 10 ||
                 o.Armour is < 0 or > 6 || o.DamageDie is not (4 or 6 or 8 or 10 or 12) || o.Morale is < 2 or > 12 ||
                 o.OpeningFeet is < 1 or > 120 || o.StaysAtEncounter && !o.Persistent))
             return false;
@@ -158,7 +196,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             AllCues().Any(c => c.Clears != null && (c.Clears == c.Id || !cueIds.Contains(c.Clears))) ||
             !roomIds.Contains(Approach.To) || Edges.Any(e => !roomIds.Contains(e.From) || !roomIds.Contains(e.To)) ||
             Pickups.Any(p => !roomIds.Contains(p.Room)) ||
-            FurnishingSlots.Distinct().Count() != FurnishingSlots.Length || FurnishingSlots.Any(r =>
+            RoomSpecials && !LivingStatues || FurnishingSlots.Distinct().Count() != FurnishingSlots.Length || FurnishingSlots.Any(r =>
                 Id != "ktt-old-quarry" || !roomIds.Contains(r) || !DungeonFurnishing.IsFirstPassRoom(r)) ||
             ids.Any(id => FurnishingSlots.Any(r => id.StartsWith(DungeonFurnishing.SlotId(r), StringComparison.Ordinal)) ||
                 !FurnishingSlots.IsEmpty && id.StartsWith("ktt-special-", StringComparison.Ordinal)) ||
@@ -183,6 +221,15 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             Connected(Approach.To, backwards: true).Count == Rooms.Length && Acyclic();
     }
 
+    // Both sides of a door can refer to the same success by stage/option.
+    internal DungeonOption? OpeningOption(DungeonStage stage, string reference)
+    {
+        int separator = reference.IndexOf('/');
+        if (separator < 0) return stage.Options.FirstOrDefault(o => o.Id == reference);
+        string target = reference[..separator], option = reference[(separator + 1)..];
+        return Stages.FirstOrDefault(s => s.Id == target)?.Options.FirstOrDefault(o => o.Id == option);
+    }
+
     public IEnumerable<DungeonCue> AllCues() => Rooms.OfType<DungeonRoom>().Select(r => r.Cue)
         .Concat(Edges.OfType<DungeonEdge>().Select(e => e.Cue))
         .Concat(Triggers.OfType<DungeonTrigger>().Select(t => t.Cue))
@@ -196,7 +243,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
         foreach (var furnishing in furnishings)
         {
             if (furnishing == null || !FurnishingSlots.Contains(furnishing.Room) ||
-                !furnishing.IsValid(reserved, departureTick, LivingStatues, campaignSeed)) return false;
+                !furnishing.IsValid(reserved, departureTick, LivingStatues, campaignSeed, RoomSpecials)) return false;
             if (furnishing.Special is > 0 and < 6) reserved.Add(furnishing.Special);
         }
         return true;
@@ -204,6 +251,13 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
 
     public DungeonPickup? ReportedFurnishingFind(Observation observation) => FurnishingSlots.Contains(observation.Location)
         ? DungeonFurnishing.ReportedFind(observation) : null;
+
+    // A binding or a requested object still has a use before the party cashes it in.
+    public bool IsTaskItem(DungeonPickup pickup) => pickup.InitiallyBound ||
+        Triggers.Any(t => Requests(t.Requires, pickup.Id)) || Stages.Any(s => s.Options.Any(o => Requests(o.Requires, pickup.Id)));
+
+    private static bool Requests(DungeonRequirement? requirement, string id) =>
+        requirement?.Item == id || requirement?.LocalObject == id;
 
     private bool HasFlag(string id) => Flags.Contains(id) || VisitFlags.Contains(id);
 
@@ -306,7 +360,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
     private bool ValidCheck(DungeonCheck check) => check.Kind switch
     {
         "search" => check.Chance == 0 && check.Modifier == 0 && check.Subject == null,
-        "tinkering" or "climb" or "architecture" =>
+        "tinkering" or "climb" or "architecture" or "doors" or "sleight-of-hand" =>
             check.Chance == 0 && check.Modifier is >= -6 and <= 6 && check.Subject == null,
         "device" or "magic" => check.Chance == 0 && check.Modifier is >= -10 and <= 10 && check.Subject == null,
         "skill" or "strength" or "leadership" => check.Chance is >= 0 and <= 6 &&
@@ -315,7 +369,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
         _ => false
     };
 
-    public bool IsKnown(TownState town) => town.LinkedQuarries ? town.Dungeon!.Id == Id && town.HasSplitBlockReport() :
+    public bool IsKnown(TownState town) => town.LinkedQuarries && town.Dungeon!.Id == Id ? town.HasSplitBlockReport() :
         Rumours.Any(r => r.Grants.Contains(Approach.To) && town.RumourHistory.Any(h => h.Id == r.Id));
     public long ReturnTick(long departure) => departure + Approach.OutwardWatches + 1 + Approach.HomewardWatches;
 }

@@ -107,6 +107,8 @@ public sealed class FirstPlayableTests : IDisposable
         await Commit(game, Send(1));
         await PassTo(game, 5);
         var trace = GameSession.Load(Save).GetDeveloperDecisions(2);
+        var hinges = trace[0].Selection.EligibleActions.Single(a => a.Id == "Hinges");
+        Assert.Equal("Trait:cleric:Strongarm", Assert.Single(hinges.Contributions).Source);
         Assert.Equal(expected, trace[0].Door!.Outcome);
         Assert.Equal(firstRoll, trace[0].Door!.Bash!.Roll);
         Assert.InRange(trace[0].Door!.NoiseRoll!.Value, 1, 6);
@@ -199,7 +201,8 @@ public sealed class FirstPlayableTests : IDisposable
         Assert.Equal(TownOutcome.Hired, (await Commit(game, new Offer(0, "fighter", OfferTerms.Improved))).Outcome);
         Assert.Equal(TownOutcome.Hired, (await Commit(game, new Offer(0, "cleric", OfferTerms.Improved))).Outcome);
         await Commit(game, new FinishRecruitment(0));
-        return game;
+        // These replay seeds need one vote for bashing. Give it to the cleric explicitly.
+        return ScriptedCrew.WithQuirks(Save, ("cleric", Personality.Strongarm), ("fighter", Personality.Loyal));
     }
 
     private static Dispatch Send(int tick) => new(tick, ExpeditionDraft, SmallSite.Id, ExpeditionOrder.Explore);

@@ -33,7 +33,7 @@ internal sealed partial class DungeonDelve
 
         if (lit || !site.LivingStatues) return;
         // Preview the stable room roll without reserving a special or revealing the room.
-        furnishing ??= DungeonFurnishing.Roll(room, town.CampaignSeed, furnishings, living: true);
+        furnishing ??= DungeonFurnishing.Roll(room, town.CampaignSeed, furnishings, living: true, roomSpecials: site.RoomSpecials);
         if (!DungeonContact.Regular.Meets(false, ref contactDice)) return;
         string detail = furnishing.Statue ? "We bumped against a figure on a plinth. It stood quite still." :
             furnishing.Picture ? "Our fingers brushed the rough paint of a picture on the wall." :
@@ -51,7 +51,7 @@ internal sealed partial class DungeonDelve
             // Independent, stable dice streams preserve the ordinary wandering
             // sequence when all a party does is witness an arrival. The named
             // special reservation itself is decided in actual arrival order.
-            furnishing = DungeonFurnishing.Roll(room, town.CampaignSeed, furnishings, site.LivingStatues);
+            furnishing = DungeonFurnishing.Roll(room, town.CampaignSeed, furnishings, site.LivingStatues, site.RoomSpecials);
             furnishings.Add(furnishing);
         }
         Witness(new(furnishing.DisplayId + "-cue", furnishing.ArrivalText(first)), force: true);
@@ -184,6 +184,10 @@ internal sealed partial class DungeonDelve
         {
             Observe("DungeonReport", furnishing.DisplayId + "-strip", "We lifted the crooked number strip.");
             ExposeFurnishingPocket(furnishing);
+        }
+        else if (furnishing.Special == 4)
+        {
+            Witness(new("ktt-service-reply-cue", furnishing.SpecialExaminationText()), force: true);
         }
         else if (furnishing.Special == 5)
         {

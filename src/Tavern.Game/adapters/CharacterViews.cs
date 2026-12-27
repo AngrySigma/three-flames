@@ -68,7 +68,8 @@ public partial class TownScreen
     {
         var button = ButtonFor(roster, DisplayName(hire.Person), () => Change(() => examinedPerson = hire.Person),
             examinedPerson == hire.Person);
-        if (Retainers.IsRetainer(hire.Person) || hire.Person.PortraitIndex != null) SetPortraitIcon(button, hire.Person);
+        if (hire.Volunteer || Retainers.IsRetainer(hire.Person) || hire.Person.PortraitIndex != null)
+            SetPortraitIcon(button, hire.Person);
     }
 
     private static VBoxContainer Indented(Control parent)
@@ -127,7 +128,8 @@ public partial class TownScreen
         if (applicant != null) Note(equipment, OfferPay(applicant.StandardOffer), true);
         if (hire != null)
         {
-            Note(equipment, $"{hire.Experience} XP · {hire.AgreedTerms} terms · {hire.WagesPaid} silver paid in wages", true);
+            Note(equipment, hire.Volunteer ? $"{hire.Experience} XP · {Introduction.Terms}" :
+                $"{hire.Experience} XP · {hire.AgreedTerms} terms · {hire.WagesPaid} silver paid in wages", true);
             DrawRetainerDetails(equipment, hire);
         }
         if (person.Spellbook.Length > 0) Note(equipment, $"Spellbook · {string.Join(", ", person.Spellbook.Select(tag => Words(tag)))}", true);
@@ -260,7 +262,7 @@ public partial class TownScreen
             if (!equipment.Carried.IsEmpty)
             {
                 Note(sheet, "Carried", true);
-                foreach (var item in equipment.Carried) EquipmentRow(sheet, item.Id, item.Name);
+                foreach (var item in equipment.Carried) EquipmentRow(sheet, item.ArtKey, item.Name);
             }
         }
         else
@@ -289,7 +291,12 @@ public partial class TownScreen
         if (assignments.Length == 0) return;
         RowTitle(sheet, "Assign retainer", true);
         foreach (var assignment in assignments)
-            ButtonFor(sheet, NameOf(assignment.EmployerId), async () => await Submit(assignment), paper: true);
+        {
+            var employer = view.Roster.First(h => h.Person.Id == assignment.EmployerId).Person;
+            var button = ButtonFor(sheet, $"{DisplayName(employer)} · {HireRole(employer)}",
+                async () => await Submit(assignment), paper: true);
+            SetPortraitIcon(button, employer);
+        }
     }
 
     private static GridContainer StatGrid(Control parent)

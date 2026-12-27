@@ -6,7 +6,11 @@ using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Town;
 
-public sealed record KeeperEvent(string Id, int Tick, string Title, string Text, bool Important);
+public sealed record KeeperEvent(string Id, int Tick, string Title, string Text, bool Important)
+{
+    // Old history has already been delivered. Only new important events enter the queue.
+    public bool AwaitingAcknowledgement { get; init; }
+}
 
 public static class KeeperDecisions
 {

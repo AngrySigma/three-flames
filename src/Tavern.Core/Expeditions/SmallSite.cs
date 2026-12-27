@@ -22,6 +22,7 @@ public static class SmallSite
     {
         string? torch = group.FindSupply("torch");
         bool lit = torch != null || group.FindSupply("lantern") != null;
+        if (!lit) lit = SpellPreparation.Illuminate(town, ref group, tick, Entrance, ref trip, ref dice) > 0;
         group = group.Observe(tick, "Entered", Entrance, mapped: lit);
         if (!lit) return Home(group.Observe(tick, "TurnedBackInDarkness", Entrance), tick);
         if (torch != null)
@@ -34,16 +35,31 @@ public static class SmallSite
         var previous = town.Expeditions.Where(e => e.Entry.Destination == Id)
             .SelectMany(e => e.Decisions).Select(d => d.Door).OfType<DoorResolution>().ToArray();
         bool opened = previous.Any(d => d.Outcome is BashOutcome.Opened or BashOutcome.OpenedWithSurprise);
+        opened |= town.Expeditions.Any(e => e.Entry.Destination == Id &&
+            e.Decisions.Any(d => d.Context == "ExpeditionSpell" && d.Selection.Action == SpellPreparation.Knock));
         if (opened) group = group.Observe(tick, "FoundDoorOpen", Door, mapped: true);
         else group = group.Observe(tick, "FoundStuckDoor", Door, mapped: true);
+        if (!opened && SpellPreparation.TryCast(town, group, SpellPreparation.Knock, tick,
+            new("AvoidNoise", 2), true, ref trip, ref dice) is { } caster)
+        {
+            group = group.Observe(tick, "CastKnock", Door, caster, mapped: true);
+            opened = true;
+        }
         bool alert = previous.Any(d => d.Outcome == BashOutcome.StayedClosed);
 
         // The small site allocates two turns to this obstruction before it turns home.
         for (int turn = 1; turn <= 2 && !opened; turn++)
         {
-            var tags = new ActionTags(group.Members.Where(m => m.Health.Mobile && town.Applicant(m.Id)!.Class == "Fighter")
-                .Select(m => new TaggedSource(m.Id, ["fighter", "favors-force"])).ToImmutableArray());
-            var approach = DoorPreferences.Choose(DoorCondition.Stuck, tags, ref dice, encounterChanceInSix: 1, retry: alert);
+            var options = PersonalChoices.Weigh(DoorPreferences.Options(DoorCondition.Stuck, new([])),
+                group.Members.Where(m => m.Health.Mobile && !m.Health.Retired).Select(m => m.Id), town, "SmallSiteDoor", lit);
+            var approach = DoorPreferences.Resolve(DoorCondition.Stuck, options, ref dice, encounterChanceInSix: 1, retry: alert);
+            if (approach.Bash is { } bash)
+            {
+                int ranks = group.Members.Where(m => m.Health.CanFight)
+                    .Select(m => town.Progress(m.Id).Person.SkillIncreases.TryGetValue(SpecialistSkill.Doors, out int r) ? r : 0)
+                    .DefaultIfEmpty().Max();
+                approach = approach with { Bash = bash with { ChanceInSix = System.Math.Min(5, bash.ChanceInSix + ranks) } };
+            }
             BashOutcome? outcome = approach.Bash?.AgainstOccupants(alert);
             if (approach.Decision.Action == "Lubricate") outcome = BashOutcome.Opened;
             var resolution = new DoorResolution(turn, approach.Bash, approach.EncounterRoll, approach.EncounterTriggered, outcome);
@@ -68,9 +84,9 @@ public static class SmallSite
             // The authored occupants yield the passage when approached.
             group = group.Observe(tick, "OccupantsYielded", Door)
                 .Observe(tick, "DiscoveredChamber", Chamber, mapped: true, briefingTag: Chamber);
-            group = Recover(group, new("small-site-coins", LootKind.Coins, 140), tick, tryRecover);
+            group = Recover(group, RecoveredLoot.SmallSiteCoins, tick, tryRecover);
             group = Recover(group, town.SmallSite.BookInsteadOfCup
-                ? new("small-site-book", LootKind.Book, 70) : new("small-site-cup", LootKind.Valuable, 70), tick, tryRecover);
+                ? new("small-site-book", LootKind.Book, 70) : RecoveredLoot.SmallSiteCup, tick, tryRecover);
         }
         return Home(group, tick, watches: trip.Fugitive == null ? 1 : 2);
     }

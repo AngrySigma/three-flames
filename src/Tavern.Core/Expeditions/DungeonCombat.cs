@@ -9,6 +9,8 @@ namespace Tavern.Core.Expeditions;
 
 public sealed record DungeonFight(string Id, int Rounds, bool Won, bool Wandering, int WoundsRemaining)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CombatOpening? Opening { get; init; }
     public string? Approach { get; init; }
     public int? OpeningFeet { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -26,6 +28,7 @@ internal sealed partial class DungeonDelve
     private readonly ImmutableArray<DungeonEmbrace>.Builder embraces = ImmutableArray.CreateBuilder<DungeonEmbrace>();
     private readonly HashSet<string> brokenReliefs;
     private int fightNumber;
+    private readonly Dictionary<string, int> asleepUntil = new();
     private readonly ImmutableArray<DungeonNoiseCheck>.Builder noiseTrace = ImmutableArray.CreateBuilder<DungeonNoiseCheck>();
     private string? wanderApproach;
 
@@ -71,19 +74,21 @@ internal sealed partial class DungeonDelve
         return target.ShieldReadied || person.Role != FormationRole.MagicUser ? 1 : 0;
     }
 
-    private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true, LivingStatue? statue = null, bool awardVictory = true)
+    private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true, LivingStatue? statue = null, bool awardVictory = true, bool intercept = false)
     {
         var participants = group.Members.Select(m => m.Id).ToImmutableArray();
         var existing = enemy.Persistent ? opponents.GetValueOrDefault(enemy.Id) : null;
         if (existing?.Displaced == true) return true;
-        int remaining = existing?.Remaining ?? enemy.Wounds + enemy.Stamina;
+        int remaining = existing?.Remaining ?? enemy.Total;
         if (remaining <= 0) return true;
         int? opening = light > 0 ? enemy.OpeningFeet : null;
         int round = 0, rangedDamage = 0, enemyAttacks = 0;
         bool won = false;
+        int sleeping = 0, wakeTurn = 0;
         var effects = new StatueEffects();
         int fight = ++fightNumber;
-        Observe("DungeonReport", enemy.Id, "We faced " + enemy.Name + ".");
+        var initiative = CombatOpening.Roll(ref openingDice);
+        Observe("DungeonReport", enemy.Id, "We faced " + enemy.Name + ". " + initiative.Account);
         if (opening is { } feet) Observe("DungeonReport", enemy.Id, "We faced it from about " + feet + " feet away before closing.");
         while (round++ < 15 && group.Members.FirstOrDefault(m => m.Health.Mobile) is { } lead)
         {
@@ -92,24 +97,52 @@ internal sealed partial class DungeonDelve
                 remaining++;
                 ObserveOnce("DungeonReport", enemy.Id + "-mend", "The cracks began to heal.");
             }
+            var openingGroup = group;
             int before = remaining;
             var fighting = effects.Fighters(group, round);
-            int afterRanged = ShootOpponent(enemy, remaining, out var shooters, fighting, statue, effects);
+            bool ambush = round == 1 && initiative.Ambush;
+            ImmutableArray<string> shooters = [];
+            int afterRanged = ambush ? remaining : ShootOpponent(enemy, remaining, out shooters, fighting, statue, effects);
             rangedDamage += remaining - afterRanged;
             remaining = afterRanged;
             if (remaining > 0)
             {
+                int committed = enemy.Standing(remaining);
+                // Both melee actions are committed before damage. Initiative decides
+                // who leads the exchange, never whether a lethal hit cancels a blow.
                 fighting = effects.Fighters(group, round);
-                remaining = QuarryWolfCombat.StrikeOpponent(fighting, town, light > 0, remaining, ref dice, out _,
-                    enemy.Defence + effects.DefenceBonus, enemy.Armour, shooters, statue);
+                if (!ambush)
+                    remaining = QuarryWolfCombat.StrikeOpponent(fighting, town, light > 0,
+                        remaining, ref dice, out _, enemy.Defence + effects.DefenceBonus, enemy.Armour, shooters, statue, enemy);
                 if (statue != null)
-                    enemyAttacks += StatueExchange(statue, effects, enemy, round);
-                else
+                    enemyAttacks += StatueExchange(statue, effects, enemy, round, ambush);
+                else enemyAttacks += EnemyBlows(enemy, committed, ambush, intercept && round == 1);
+                if (remaining > 0 && !ambush && !effects.Fled)
                 {
-                    enemyAttacks++;
-                    if (dice.Roll(20) + enemy.HitDice >= 10 + Defence(lead) && !lead.Armour(town).StopsHit(ref dice))
-                        Damage(lead, dice.Roll(enemy.DamageDie), false, enemy.Id, "{actor} was struck.");
+                    var casts = SpellPreparation.Combat(town, openingGroup, effects.Fighters(group, round), tick,
+                        light > 0, enemy.Armour > 0 || statue?.MagicOnly == true, statue != null || enemy.SleepImmune,
+                        enemy.HitDice, enemy.Standing(remaining), ref trip, ref dice);
+                    foreach (var cast in casts.Where(c => c.Damage > 0))
+                    {
+                        Observe("DungeonReport", enemy.Id, "{actor} cast Magic Missile at " + enemy.Name + ".", cast.Caster, value: cast.Damage);
+                        if (remaining > 0) remaining = enemy.AfterHit(remaining, cast.Damage);
+                    }
+                    // Put unwounded rear ranks to sleep first. The leading survivor keeps
+                    // its exact wounds. Restore sleepers to the world after the exchange.
+                    foreach (var cast in casts.Where(c => c.Duration > 0))
+                    {
+                        int count = Math.Min(enemy.Standing(remaining), cast.SleepCapacity);
+                        Observe("DungeonReport", enemy.Id, "{actor} cast Sleep. " + (count > 0 ?
+                            $"{count} fell asleep." : "No one fell asleep."), cast.Caster, value: cast.Duration);
+                        if (count == 0) continue;
+                        int pool = Math.Min(remaining, count * enemy.Endurance);
+                        sleeping += pool;
+                        remaining -= pool;
+                        wakeTurn = Math.Max(wakeTurn, turns.Count + cast.Duration);
+                    }
                 }
+                if (enemy.Count > 1 && enemy.Standing(remaining) < enemy.Standing(before))
+                    Observe("DungeonReport", enemy.Id, $"Of the original {enemy.Count}, {enemy.Standing(remaining)} remained standing.");
             }
             if (remaining <= 0)
             {
@@ -118,25 +151,38 @@ internal sealed partial class DungeonDelve
                 break;
             }
             if (effects.Fled) break;
-            won = before > enemy.Wounds / 2 && remaining <= enemy.Wounds / 2 &&
+            int moraleThreshold = enemy.Count == 1 ? enemy.Wounds / 2 : enemy.Total / 2;
+            won = before > moraleThreshold && remaining <= moraleThreshold &&
                 RollDice(2, 6) > enemy.Morale;
             if (won || Pace == 0) break;
 
             int ourDice = group.Members.Count(m => m.Health.CanFight && town.Applicant(m.Id)?.Role != FormationRole.Support);
-            var assessment = RetreatAssessment.For(round, enemy.HitDice, group.Members.Where(m => m.Health.CanFight).ToImmutableArray(), false);
+            var assessment = RetreatAssessment.For(round, enemy.HitDice * enemy.Standing(remaining), group.Members.Where(m => m.Health.CanFight).ToImmutableArray(), false);
             var actions = assessment.Actions();
             if (ourDice == 0 || Decide("DungeonFight:" + enemy.Id, actions) == "Retreat") break;
         }
 
+        bool bypass = sleeping > 0 && won;
+        remaining += sleeping;
+        if (bypass) asleepUntil[enemy.Id] = wakeTurn;
+        if (!enemy.CasualtyFlags.IsDefault)
+            for (int i = 0; i < enemy.Count - enemy.Standing(remaining); i++)
+                if (flags.Add(enemy.CasualtyFlags[i]))
+                    ClaimVacatedPlace(enemy.CasualtyFlags[i]);
         won &= Pace > 0;
         fights.Add(new(identity, Math.Min(15, round), won, resolvingWander, Math.Max(0, remaining))
-            { Approach = wanderApproach, OpeningFeet = opening, RangedDamage = rangedDamage, EnemyAttacks = enemyAttacks });
-        if (enemy.Persistent) opponents[enemy.Id] = new(enemy.Id, Math.Max(0, remaining), won && remaining > 0);
-        if (won)
+            { Opening = initiative, Approach = wanderApproach, OpeningFeet = opening, RangedDamage = rangedDamage, EnemyAttacks = enemyAttacks });
+        if (enemy.Persistent) opponents[enemy.Id] = new(enemy.Id, Math.Max(0, remaining), won && remaining > 0 && !bypass);
+        if (bypass)
+            Observe("DungeonReport", enemy.Id, "We slipped past while they slept.");
+        else if (won)
         {
             Observe("DungeonReport", enemy.Id, "We overcame " + enemy.Name + ".");
+            if (awardVictory)
+                group = group with { Log = group.Log.SetItem(group.Log.Length - 1,
+                    group.Log[^1] with { DefeatedHitDice = enemy.HitDice }) };
             if (awardVictory) group = group with { Victories = group.Victories.Add(new(site.Id + ":" + identity + ":" +
-                trip.Entry.DepartureTick + ":" + fight, participants, [enemy.HitDice])) };
+                trip.Entry.DepartureTick + ":" + fight, participants, [.. Enumerable.Repeat(enemy.HitDice, enemy.Count)])) };
         }
         else
         {
@@ -151,6 +197,47 @@ internal sealed partial class DungeonDelve
         if (noisy) NoiseCheck();
         if (statue?.Subject.Attack == StatueAttack.Goose) NoiseCheck();
         return won;
+    }
+
+    // A fallen diner cannot issue orders or hand out a second prize. Leave
+    // unclaimed silver at the original place, never in the doorway fight.
+    private void ClaimVacatedPlace(string casualty)
+    {
+        var seat = casualty switch
+        {
+            "ktt-lucan-fallen" => ("Lucan", "ktt-staged-bout-opened", "ktt-hall-wager"),
+            "ktt-aelia-fallen" => ("Aelia", "ktt-sing-verse-opened", "ktt-hall-pins"),
+            "ktt-gaius-fallen" => ("Gaius", "ktt-guest-chair-opened", "ktt-hall-gifts"),
+            "ktt-paulla-fallen" => ("Paulla", "", ""),
+            _ => default
+        };
+        if (seat.Item1 == null) return;
+        Observe("DungeonReport", casualty, $"{seat.Item1} crumbled beside the table.");
+        if (objects.TryGetValue(seat.Item3, out var item) && flags.Add(seat.Item2) && item.Claim == null)
+            objects[item.Id] = item with { Exposed = true, Bound = false };
+    }
+
+    // One shared attack roll. Identical attackers contribute equally. Front-rank
+    // targets stay fixed until the next round, including on simultaneous kills.
+    private int EnemyBlows(DungeonOpponent enemy, int committed, bool ambush, bool intercept)
+    {
+        var front = group.Members.Where(m => m.Health.CanFight).Take(enemy.Count == 1 ? 1 : 2).ToArray();
+        if (front.Length == 0) return 0;
+        int attack = dice.Roll(20) + committed * enemy.HitDice;
+        for (int i = 0; i < committed; i++, attack -= enemy.HitDice)
+        {
+            if (intercept && i == 0)
+            {
+                Observe("DungeonReport", enemy.Id, "The first bite closed on the folds wrapped round {actor}’s arm.", front[0].Id);
+                continue;
+            }
+            var target = group.Members.FirstOrDefault(m => m.Id == front[i % front.Length].Id && m.Health.CanFight)
+                ?? group.Members.FirstOrDefault(m => m.Health.CanFight && front.Any(f => f.Id == m.Id));
+            if (target == null || attack < 10 + Defence(target)) break;
+            if (target.Armour(town).StopsHit(ref dice)) continue;
+            Damage(target, HostileDamage.Roll(enemy.DamageDie, ref dice), ambush && i == 0, enemy.Id, "{actor} was struck.");
+        }
+        return committed;
     }
 
     private int ShootOpponent(DungeonOpponent enemy, int remaining, out ImmutableArray<string> acted,
@@ -183,7 +270,7 @@ internal sealed partial class DungeonDelve
                     "The missile flew back and struck {actor}.");
                 continue;
             }
-            remaining -= damage;
+            remaining = enemy.AfterHit(remaining, damage);
             Observe("DungeonReport", enemy.Id, "{actor} struck with a missile.", shooter.Id, value: damage);
         }
         return Math.Max(0, remaining);
@@ -218,7 +305,7 @@ internal sealed partial class DungeonDelve
             options.Add(target.Health.Mobile ? new("wrestle", 6, []) : new("held", 1, []));
             if (companion != null)
                 options.Add(new("rescue-blow", 3, held == 3 ? [new("LastHeldTurn", 4)] : []));
-            string choice = Decide("DungeonEmbrace:" + id, options.ToImmutable());
+            string choice = Decide("DungeonEmbrace:" + id, options.ToImmutable(), companion?.Id);
             BeforeTurn(emergency: true);
             EndTurn("embrace-" + choice, room, site.Rooms.First(r => r.Id == room).Wandering);
             if (group.Members.FirstOrDefault(m => m.Id == captive) is not { } stillHeld) return;

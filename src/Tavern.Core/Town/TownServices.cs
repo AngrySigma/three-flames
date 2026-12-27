@@ -121,15 +121,21 @@ public static class TownServices
             return "This service is unavailable at this site.";
         if (!ValidTerms(order, town.Tick)) return "Check the patients and treatment dates.";
         if (town.Tick >= int.MaxValue - offer.LeadWatches) return "The work would exceed the campaign clock.";
-        long total = Quote(offer.Silver, Discount(town, offer.SiteId));
         if (order.Service == TownService.Treatment)
         {
             if (order.Patients.Any(id => !Eligible(town, id))) return "Choose wounded, unbooked patients in town.";
-            total *= (long)order.Days * order.Patients.Length;
         }
         else if (Due(town, offer) != null) return "This order is already on the books.";
-        return town.TreasuryKreuzer() < total * PlaytestEconomy.KreuzerPerSechser
+        return town.SpendableKreuzer() < CostKreuzer(town, order)
             ? "The treasury cannot cover this order." : null;
+    }
+
+    public static long CostKreuzer(TownState town, ServiceOrder order)
+    {
+        var offer = Catalogue.Single(o => o.Service == order.Service);
+        long price = Quote(offer.Silver, Discount(town, offer.SiteId));
+        if (order.Service == TownService.Treatment) price *= (long)order.Days * order.Patients.Length;
+        return price * PlaytestEconomy.KreuzerPerSechser;
     }
 
     public static TownState Record(TownState town, bool conversation, ServiceOrder? order)

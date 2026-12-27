@@ -12,9 +12,24 @@ public enum LootKind { Coins, Jewels, Book, Equipment, Other, MagicSword, Journa
 public sealed record RecoveredLoot(string Id, LootKind Kind, int SilverValue, bool QualifiesForXp = true,
     bool UsedDuringRecovery = false)
 {
+    // These older sites record only the pickup event in the journal.
+    public static RecoveredLoot QuarryHoard { get; } = new("quarry-coin-hoard", LootKind.Coins, 140);
+    public static RecoveredLoot SmallSiteCoins { get; } = new("small-site-coins", LootKind.Coins, 140);
+    public static RecoveredLoot SmallSiteCup { get; } = new("small-site-cup", LootKind.Valuable, 70);
+
     public int? LibraryCreditSilver => Kind == LootKind.Book ? SilverValue : null;
     public bool Divisible => Kind is LootKind.Coins or LootKind.Jewels or LootKind.Valuable;
     public int TreasureXp => QualifiesForXp && !UsedDuringRecovery ? SilverValue : 0;
+
+    // Each recovery keeps its own source ID and value, even when it uses the same item definition.
+    public Item CarriedItem(TownState town)
+    {
+        if (!Divisible)
+            return town.RecoveredPersonalGear(Id) ?? town.DungeonProp(Id) ?? new Item(Id, Id, LoadKind.Ordinary);
+        if (town.FindPickup(Id) is (var site, var pickup) && site.IsTaskItem(pickup))
+            return new(Id, pickup.Name, LoadKind.Ordinary);
+        return TownFixtures.Treasure;
+    }
 }
 
 // Record only victories against eligible hostile threats, at resolution. All

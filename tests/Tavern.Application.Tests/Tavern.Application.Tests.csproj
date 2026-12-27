@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Tavern.Application/Tavern.Application.csproj" />
+    <None Include="../../docs/encounter-equipment.md" Link="encounter-equipment.md" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/pointcrawl-*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../content/dungeons/thuins-old-quarry.json" Link="thuins-old-quarry.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../content/equipment/vogelfrei.json" Link="vogelfrei.json" CopyToOutputDirectory="PreserveNewest" />

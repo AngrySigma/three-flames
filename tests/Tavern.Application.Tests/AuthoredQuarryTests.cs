@@ -130,7 +130,7 @@ public sealed class AuthoredQuarryTests : IDisposable
                 "We chose the right-hand passage.",
                 "We reached the loading bay.",
                 "The passage from the Cart Fork to the loading bay went on our map.",
-                "A dog was 20 feet from us.",
+                "A dog was 20 feet from us. Both sides moved at once.",
                 "The dog bit Christina Auer.",
                 "Christina Auer struck the dog.",
                 "The dog was dead.",

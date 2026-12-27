@@ -34,6 +34,102 @@ public sealed class KeeperDecisionTests : IDisposable
         return result.View;
     }
 
+    [Fact]
+    public async Task ReadingOnlyAcknowledgesDisplayedEventsAcrossReloadsInTheSameWatch()
+    {
+        var game = Start();
+        var first = await Accept(game, new StartRecruitment(0));
+        Assert.Null(GameSession.Load(Save).GetView().LastReadNotice);
+        string previous = first.Notices.Single().Id;
+        var hire = await Accept(game, new Offer(0, first.Applicants[0].Person.Id, OfferTerms.Improved));
+        var read = await game.ReadNoticesThroughAsync(previous);
+        Assert.Equal(0, read.Time.Tick);
+        Assert.Equal(previous, GameSession.Load(Save).GetView().LastReadNotice);
+        Assert.NotEqual(previous, hire.Notices[0].Id);
+        await game.ReadNoticesThroughAsync(hire.Notices[0].Id);
+        await game.ReadNoticesThroughAsync(previous);
+        Assert.Equal(hire.Notices[0].Id, GameSession.Load(Save).GetView().LastReadNotice);
+    }
+
+    [Fact]
+    public async Task ImportantEventsWaitInOrderThroughReadsDuplicateClicksAndReloads()
+    {
+        var game = Start();
+        var opening = await Accept(game, new StartRecruitment(0));
+        var call = Assert.IsType<KeeperNotice>(opening.BlockingNotice);
+        Assert.Equal("New applicants", call.Title);
+        Assert.Contains(opening.Applicants[0].Person.Name, call.Text);
+        var hired = await Accept(game, new Offer(0, opening.Applicants[0].Person.Id, OfferTerms.Improved));
+        var hire = Assert.Single(hired.Notices, n => n.Title == "New hire");
+        Assert.Equal(call, (await game.ReadNoticesThroughAsync(hire.Id)).BlockingNotice);
+        Assert.Equal(call, (await game.AcknowledgeNoticeAsync(hire.Id)).BlockingNotice);
+        game = GameSession.Load(Save);
+        await Task.WhenAll(game.AcknowledgeNoticeAsync(call.Id), game.AcknowledgeNoticeAsync(call.Id));
+        game = GameSession.Load(Save);
+        Assert.Equal(hire, game.GetView().BlockingNotice);
+        var acknowledged = await game.AcknowledgeNoticeAsync(hire.Id);
+        Assert.Null(GameSession.Load(Save).GetView().BlockingNotice);
+        Assert.Equal(hired.Notices.ToArray(), acknowledged.Notices.ToArray());
+        Assert.Equal(hired.TreasuryKreuzer, acknowledged.TreasuryKreuzer);
+        Assert.Equal(0, acknowledged.Time.Tick);
+        Assert.Equal(RecruitmentPhase.Bargaining, acknowledged.Recruitment);
+    }
+
+    [Fact]
+    public async Task ReadingAnOldSaveDoesNotReplayItsImportantHistory()
+    {
+        await Accept(Start(), new StartRecruitment(0));
+        var doc = JsonNode.Parse(File.ReadAllText(Save))!;
+        var entry = doc["state"]!["keeper_events"]![0]!.AsObject();
+        entry.Remove("awaiting_acknowledgement");
+        File.WriteAllText(Save, doc.ToJsonString());
+        var old = GameSession.Load(Save).GetView();
+        Assert.Null(old.BlockingNotice);
+        Assert.True(Assert.Single(old.Notices).Important);
+        entry["important"] = false;
+        entry["awaiting_acknowledgement"] = true;
+        File.WriteAllText(Save, doc.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+    }
+
+    [Fact]
+    public async Task DebtAlertsFireOnceAtEntryAndOnceWithADayRemaining()
+    {
+        Start();
+        var game = Balance(-1);
+        var first = await Accept(game, new Pass(0));
+        Assert.Equal("The inn entered debt", first.BlockingNotice!.Title);
+        var read = await game.AcknowledgeNoticeAsync(first.BlockingNotice.Id);
+        Assert.Contains(read.Notices, n => n.Pending && n.Id == "debt:13");
+        for (int tick = 1; tick < 8; tick++) Assert.Null((await Accept(game, new Pass(tick))).BlockingNotice);
+        var warning = await Accept(game, new Pass(8));
+        Assert.Equal("One day to clear the debt", warning.BlockingNotice!.Title);
+        game = GameSession.Load(Save);
+        Assert.Null((await game.AcknowledgeNoticeAsync(warning.BlockingNotice.Id)).BlockingNotice);
+        for (int tick = 9; tick < 13; tick++) Assert.Null((await Accept(game, new Pass(tick))).BlockingNotice);
+        Assert.NotNull(game.GetView().GameOverReason);
+    }
+
+    [Fact]
+    public async Task UnaffordableMorningSuppliesWarnBeforeTheActualPaymentChoice()
+    {
+        var game = Start();
+        await Accept(game, new StartTownVisit(0, "market"));
+        await Accept(game, new FinishTownVisit(0) { Service = new(TownService.Ale) });
+        game = Balance(-30000);
+        var first = await Accept(game, new Pass(1));
+        await game.AcknowledgeNoticeAsync(first.BlockingNotice!.Id);
+        var evening = await Accept(game, new Pass(2));
+        Assert.Equal("Payment exceeds available credit", evening.BlockingNotice!.Title);
+        Assert.Null((await game.AcknowledgeNoticeAsync(evening.BlockingNotice.Id)).BlockingNotice);
+        var pay = new Pass(3);
+        Assert.Contains("2 Sechser", (await game.CommitAsync(pay)).Confirmation);
+        Assert.Equal(3, GameSession.Load(Save).GetView().Time.Tick);
+        var morning = await Accept(game, pay with { Confirmed = true });
+        Assert.Equal(-29820, morning.TreasuryKreuzer);
+        Assert.Null(morning.GameOverReason);
+    }
+
     private async Task<GameSession> Recruit()
     {
         var game = Start();
@@ -57,6 +153,75 @@ public sealed class KeeperDecisionTests : IDisposable
         Assert.Equal(490, next.TreasurySilver);
         Assert.Equal(2, next.Notices.Length);
         Assert.DoesNotContain(next.Applicants, a => initial.Applicants.Any(b => b.Person.Id == a.Person.Id));
+    }
+
+    private async Task<TavernView> ConfirmCredit(GameSession game, TownCommand command)
+    {
+        Assert.Null(game.Validate(command));
+        byte[] before = File.ReadAllBytes(Save);
+        var prompt = await game.CommitAsync(command);
+        Assert.False(prompt.Committed);
+        Assert.Contains("credit", prompt.Confirmation);
+        Assert.Equal(before, File.ReadAllBytes(Save));
+        return await Accept(game, command with { Confirmed = true });
+    }
+
+    [Fact]
+    public async Task CampaignCreditCoversCallsAndConditionalOffersBeforeTheRoll()
+    {
+        Start();
+        var game = Balance(1);
+        var call = await ConfirmCredit(game, new StartRecruitment(0));
+        Assert.Equal(-299, call.TreasuryKreuzer);
+        var hire = await ConfirmCredit(game, new Offer(0, call.Applicants[0].Person.Id, OfferTerms.Improved));
+        Assert.Equal(-3299, hire.TreasuryKreuzer);
+        Assert.Single(hire.Roster);
+        Assert.DoesNotContain(hire.Notices, n => n.Id.StartsWith("debt:"));
+        var closed = await Accept(GameSession.Load(Save), new FinishRecruitment(0));
+        Assert.Contains(closed.Notices, n => n.Id == "debt:13");
+    }
+
+    [Fact]
+    public async Task CreditQuotesAndMarketPaymentsRespectTheLastKreuzer()
+    {
+        Start();
+        var game = Balance(-29820);
+        var shop = await Accept(game, new StartTownVisit(0, "market"));
+        Assert.Equal(180, shop.SpendableKreuzer);
+        Assert.Equal(1, shop.EquipmentSellers.SelectMany(s => s.Offers).Single(o => o.Equipment.Id == "rope").AffordableQuantity);
+        Assert.Equal(1, shop.MarketSupplies.Single(o => o.SupplyId == "rope").AffordableQuantity);
+        var buy = new FinishTownVisit(0) { MarketPurchase = new("rope", 1) };
+        var tooMuch = await Balance(-29821).CommitAsync(buy with { Confirmed = true });
+        Assert.False(tooMuch.Committed);
+        Assert.Null(tooMuch.Confirmation);
+        var paid = await ConfirmCredit(Balance(-29820), buy);
+        Assert.Equal(-30000, paid.TreasuryKreuzer);
+        Assert.Equal(0, paid.SpendableKreuzer);
+        Assert.Null(paid.GameOverReason);
+        Assert.Single(GameSession.Load(Save).GetView().MarketReceipts);
+    }
+
+    [Fact]
+    public async Task CreditCoversServiceOrdersAndPreparationWithAnExtension()
+    {
+        var game = Start();
+        await Accept(game, new StartTownVisit(0, "book-dealer"));
+        var order = await ConfirmCredit(game, new FinishTownVisit(0) { Service = new(TownService.Folio) });
+        Assert.Equal(-400, order.TreasurySilver);
+        Assert.Equal(900, order.ResearchLibrarySilver);
+
+        game = await Recruit();
+        for (int tick = 1; tick < 27; tick++) await Accept(game, new Pass(tick));
+        var view = await Accept(game, new StartExpeditionPreparation(27));
+        var draft = new PartyDraft([view.Roster[0].Person.Id], ["lantern"]);
+        var preview = game.PreviewParty(draft, "thuins-old-quarry");
+        Assert.Single(preview.ContractExtensions);
+        Assert.Single(preview.Purchases);
+        var send = new Dispatch(27, draft, "thuins-old-quarry", ExpeditionOrder.Explore);
+        Assert.NotNull(Balance(-30001 + preview.CostKreuzer).Validate(send));
+        var sent = await ConfirmCredit(Balance(-30000 + preview.CostKreuzer), send);
+        Assert.Equal(-30000, sent.TreasuryKreuzer);
+        Assert.Null(sent.GameOverReason);
     }
 
     [Theory]
@@ -168,7 +333,12 @@ public sealed class KeeperDecisionTests : IDisposable
         var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern"]);
         await Accept(game, new StartExpeditionPreparation(1));
         await Accept(game, new Dispatch(1, party, "thuins-old-quarry", ExpeditionOrder.Explore));
-        for (int tick = 2; tick < 29; tick++) await Accept(game, new Pass(tick));
+        for (int tick = 2; tick < 29; tick++)
+        {
+            if (game.GetView().Visitor is { } guest)
+                await Accept(game, new AnswerIntroduction(tick, guest.Id, false));
+            await Accept(game, new Pass(tick));
+        }
         var before = game.GetView();
         var names = before.Roster.ToDictionary(h => h.Person.Id, h => h.Person.Name);
         var entry = Assert.Single(before.Library);
@@ -201,7 +371,12 @@ public sealed class KeeperDecisionTests : IDisposable
         await Accept(game, new Pass(2));
         var before = await Accept(game, new Pass(3));
         Assert.DoesNotContain(before.Notices, n => n.Title == "New destination" || n.Title.StartsWith("Report from"));
+        while (game.GetView().BlockingNotice is { } prior)
+            await game.AcknowledgeNoticeAsync(prior.Id);
         var result = await Accept(game, new Pass(4));
+        Assert.StartsWith("Report from", result.BlockingNotice!.Title);
+        var next = await game.AcknowledgeNoticeAsync(result.BlockingNotice.Id);
+        Assert.Equal("New destination", next.BlockingNotice!.Title);
         Assert.Contains(result.Notices, n => n.Tick == 5 && n.Title == "New destination");
         Assert.Contains(result.Notices, n => n.Tick == 5 && n.Title.StartsWith("Report from"));
         Assert.Equal(result.Notices.Length, result.Notices.DistinctBy(n => n.Id).Count());

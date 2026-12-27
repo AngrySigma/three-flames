@@ -1,6 +1,24 @@
 # The Three Flames
 
-A desktop tavern-management game set in Sterzing in 1540. Recruit adventurers, manage the inn and send parties to explore two linked quarries. See [the playtest guide](EXPERIMENT.md) for the town services, exploration rules and automated campaign player.
+A desktop tavern-management game set in Sterzing in 1540. Recruit adventurers, manage the inn and send parties to explore two linked quarries and an icehouse above Wiesen. See [the playtest guide](EXPERIMENT.md) for the town services, exploration rules and automated campaign player.
+
+## Play a desktop archive
+
+Extract the entire archive and keep the files together. On Windows x64 double-click `ThreeFlames.exe`. On Linux x64 open a terminal in the extracted folder and run `./ThreeFlames.x86_64`. Both versions include Godot, .NET and the campaign. See `PLAY.txt` inside the folder for first steps and the save location.
+
+Launching the exported game normally creates or continues your town automatically. To start over, close the game and move both `town.json` and `town.json.bak` (if present) to a safe place.
+
+## Package the desktop playtest
+
+On Linux x64 install Python 3, Git, the .NET 8 SDK (8.0.4xx), the Godot 4.5.1 .NET editor and its matching .NET export templates. The first build needs NuGet access. From the repository root run
+
+```sh
+python3 tools/package-desktop.py --godot /path/to/Godot_v4.5.1-stable_mono_linux.x86_64 --out ../dist
+```
+
+The tool copies working versions of tracked sources to a temporary directory, imports assets and builds both release presets. Add any new game files to Git before packaging. The output directory receives `ThreeFlames-windows-x64.zip` and `ThreeFlames-linux-x64.tar.gz` once both builds succeed. Send the archive for the player's system. Each contains the launcher, resource pack, runtime, credits and play guide.
+
+The tool opens each exported resource pack and loads IM Fell English for dialogue and menus, Cabin Sketch Bold for dates and money, and TeX Gyre Pagella for missing glyphs. Both archives include the font licenses in `Licenses/`. IM Fell English and Cabin Sketch use the SIL Open Font License 1.1. [IM Fell English](https://github.com/google/fonts/tree/main/ofl/imfellenglish) · [Cabin Sketch](https://github.com/google/fonts/tree/main/ofl/cabinsketch)
 
 ## Open the projects
 
@@ -22,9 +40,20 @@ The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exe
 
 After the editor imports the project, run `godot --path src/Tavern.Game` from the repository root. Open **The Three Flames** from the city, recruit adventurers, then choose **Prepare expedition**. Fill the three draft pages, review the departure lineup, and confirm from the left pane. Use **Pass watch** and open the **Journal** to read accounts as they arrive. The **Library** catalogues published discoveries by location. In the **Graveyard**, select a name to open the memorial profile, then choose **Read expedition account** to read its source. The tavern rooms and graveyard are free to browse.
 
-Open **Hire retainers** at the tavern to see the standing Infantry, Marksman and Polearm contracts. Select a candidate to inspect their level, kit and terms. Choose an employer with an open retainer place before offering terms. These offers leave the current watch open. Classed recruitment still uses **Search for applicants** and **Finish recruitment**.
+Open **Hire retainers** in the tavern. For **Characters**, choose a class or **Any class**. For **Mercenaries**, choose the employer by portrait, then an occupation or **Any occupation**. This pool includes soldiers, linkboys and labourers. Each requires a search. Select the employer’s portrait again to change employers before confirming.
 
-In the campaign, opening a recruitment call costs 5 Sechser even if nobody is hired. Make one offer per applicant. A refused standing candidate gets a replacement next watch. Inspecting standing contracts is free.
+Each search costs one watch and 5 Sechser, or 25 total for an improved search. You pay even if nobody answers. If the opening search is **Any class**, four adventurers answer at the ordinary price. Otherwise general character searches find the first person on 5/6 and each additional one on 2/6. General mercenary searches find one, then each additional one on 3/6. Keep rolling until a miss. Improved search adds one to each threshold. General searches weight each role by its targeted chance.
+
+| Target | Ordinary | Improved |
+| --- | --- | --- |
+| Fighter | 4/6 | 5/6 |
+| Specialist | 3/6 | 4/6 |
+| Cleric | 2/6 | 3/6 |
+| Magic-User | 1/6 | 2/6 |
+| Infantry, Linkboy, Labourer | 5/6 | 6/6 |
+| Marksman, Polearm | 4/6 | 5/6 |
+
+In a targeted search a natural 1 brings a second applicant. Roll again for each 1, adding another person each time. Targeted Magic-User searches always stop at one. Click an applicant to inspect their kit and offer terms once. Improved hiring terms affect acceptance separately. **Finish recruitment** ends the watch and dismisses any remaining applicants.
 
 Open **Notices** with **N** in Godot, the **Notices** tab in the terminal or **Read keeper notices** in numbered mode. Active decisions and the last 100 events survive saves. Reading them takes no time. A normal departure or rescue that interrupts research asks for confirmation. Cancel to revise the party without losing progress.
 
@@ -36,7 +65,7 @@ Run `godot --path src/Tavern.Game -- --layout-fixture` to begin with the four na
 
 Select Market, Smithy, Armory or Builders’ yard to search that seller’s catalogue before committing a visit. Choose **Visit · 1 watch**, open the seller’s offers, and select an item and quantity. **Buy and finish visit** pays and closes the watch. **Order and finish visit** prepays a commission. Once it is ready, return to that seller, open **Outstanding orders**, and collect it. The tavern Armory shows your storage and other purchases. **Finish visit** advances the watch without placing an order.
 
-To persist a town, launch with `-- --save /absolute/path/to/town.json` after the Godot options. Resume with `-- --load /absolute/path/to/town.json`. A saved visit reopens at the same watch with its dialogue and service panel reset. Without a save path, the town stays in memory.
+To persist a town, launch with `-- --save /absolute/path/to/town.json` after the Godot options. Resume with `-- --load /absolute/path/to/town.json`. A saved visit reopens at the same watch with its dialogue and service panel reset. In the editor, a town without a save path stays in memory. Desktop exports launched with default settings use the automatic save described above.
 
 A saved search keeps its target when you reopen preparation. Select the party and supplies again. Use **Orders** to change the target or reselect it in a save made before targets were stored. The departure manifest warns about research that a departing wizard will lose.
 
@@ -44,13 +73,15 @@ Select collected fitted armour in supplies to send it on an expedition. The name
 
 Select **Rathaus** on the city map to review known petitions for free. Open a visit to **Ask about new petitions** or **Claim reward** for an eligible petition, then choose **Finish visit**. The notice reports the result and paid rewards stay on the petition record. A loaded visit starts with its committed petition record and no action selected.
 
-### Linked quarry campaign
+### Sterzing campaign
 
-The Godot build embeds the five standard campaign files listed in [CampaignContent.props](content/CampaignContent.props) in `Tavern.Application.dll`. Rebuild after editing their JSON. The built game can start the standard campaign without a separate checkout of `content/`.
+The Godot build embeds the standard campaign files listed in [CampaignContent.props](content/CampaignContent.props) in `Tavern.Application.dll`. Rebuild after editing their JSON. The built game can start the standard campaign without a separate checkout of `content/`.
 
-The normal Godot and terminal starts share generated recruits, the Sterzing market and the same two sites. A fresh game offers **Thuins Quarry** immediately. Send a lit expedition to the Cart Fork. When the marker comes back in a witness account, **Old Quarry (Split Block)** becomes available in Orders and the Library. This second entrance leads to *Keep Them at Table*. Both entrances share the regional approach.
+The normal Godot and terminal starts share generated recruits, the Sterzing market and the same three sites. Only **Thuins Quarry** is known at the start. Send a lit expedition to the Cart Fork. When the marker comes back in a witness account, **Old Quarry (Split Block)** becomes available in Orders and the Library. This second entrance leads to *Keep Them at Table*. Both entrances share the regional approach.
 
-A new campaign uses save version 28. Existing saves keep their original sites. Use a fresh save path to play the linked campaign. The `--content` and `--playtest` options still provide isolated test scenarios in the terminal.
+Use **Gather rumours** in the Great hall to hear about **The Icehouse of the Blue Wren**. The dairymaid’s account marks the lane above Wiesen on the Library map and makes the Icehouse available in Orders. A fresh game with seed 4 hears her on the first attempt. Allow one watch for preparation and three more for the round trip, including the delve.
+
+A new campaign uses save version 29. Existing saves keep their original sites. Use a fresh save path to play the linked campaign. The `--content` and `--playtest` options still provide isolated test scenarios in the terminal.
 
 In new Old Quarry campaigns the cloakroom, baths and laundry each roll once on their first lit visit. A d6 gives a picture on 1–2, a living statue on 3–5 or a special on 6. Only a returning account reveals the find to the keeper. A statue stays dormant until someone takes its treasure. A surviving statue can attack on a later expedition, with its wounds preserved. Older saves keep their original tables and silver loop rules.
 
@@ -64,7 +95,11 @@ From the repository root, run `dotnet run --project src/Tavern.Terminal` in an i
 
 To enter one menu number per line, run `dotnet run --project src/Tavern.Terminal -- --numbered`. Redirected input also opens the numbered menu. A new town opens on day 1, Morning, at tick 0.
 
-1. Choose **2. Search and bargain**, offer terms to applicants, then finish the search. **1. Inspect town** shows the hires and their current condition.
+Important notices pause play, including bargaining. Press **Enter** in full screen or **1. OK** in numbered mode to acknowledge each in order. Acknowledging takes no time. If you quit before OK, the notice returns when you load that save. Reread previous notices in **Notices**.
+
+The campaign shows the treasury balance and how much you can spend with credit. Check the projected balance before approving a payment on credit. Use **Y** to proceed or **Esc** to cancel in full screen, and **1** or **0** in numbered mode.
+
+1. Choose **2. Search for applicants**, then **Characters**, **Any class** and **Ordinary search**. Acknowledge the applicants, offer terms, acknowledge each new hire and finish the search. **1. Inspect town** shows the hires and their current condition.
 2. Choose **3. Prepare party**, select members and light, and check the destination shown above the draft. After the second entrance is known, **Choose destination** switches between the two quarries.
 3. Choose **Send to** followed by the destination and review the party. Use **0. Back to draft** to keep editing or **1. Confirm dispatch** to send them.
 4. Pass watches until the party returns. Open **7. Read expedition journals and receipts** for the account.
@@ -92,7 +127,7 @@ Run `dotnet run --project src/Tavern.Terminal -- --playtest --save playtest.json
 
 Run `dotnet run --project src/Tavern.Terminal -- --december-playtest --save december.json` from the repository root. Add `--numbered` for line input. Resume with `dotnet run --project src/Tavern.Terminal -- --load december.json`. Use a fresh filename when starting a campaign.
 
-1. **Search for applicants**, hire an adventurer, then **Finish search** to advance one watch. Open **Bargain with standing applicants** in town to compare mercenaries. Choose a hired adventurer as employer before making a Standard or Improved offer. Bargaining with standing applicants takes place in the current watch.
+1. **Search for applicants**, hire an adventurer, then **Finish search** to advance one watch. For a mercenary search, change the target to an occupation and select an employer with an open place before spending another watch.
 2. Visit **Market** and find **Rope**. In the full-screen terminal, type `rope` to filter, select Rope, and use **Increase quantity** to make it two. In the numbered terminal, choose **Buy or commission equipment** and enter item ID `rope` and quantity `2`. Confirm the 360-Kreuzer purchase to close the visit and advance one watch. Town inspection shows both instances and the receipt. For a commission, come back to the same seller once the receipt says it is ready, then choose **Collect**.
 3. In **Prepare expedition**, include any mercenary’s employer, pack a lantern and confirm the trip to **Thuins Quarry**. Read the returned account to learn about the split block.
 

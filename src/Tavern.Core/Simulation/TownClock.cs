@@ -103,6 +103,6 @@ public sealed class CompletedWatch
             next = next with { WagesPaid = payroll.ToImmutable() };
         }
         if (next.HolyWater is { } ritual) next = next with { HolyWater = ritual.AtBoundary(next) };
-        return KeeperDecisions.Settle(WizardResearch.CloseWatch(next));
+        return KeeperDecisions.Settle(SpellPreparation.CloseWatch(WizardResearch.CloseWatch(next)));
     }
 }

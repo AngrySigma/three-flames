@@ -32,7 +32,9 @@ public sealed class DungeonFurnishingTests : IDisposable
             if (kind == "hazard")
             {
                 Assert.NotNull(entry["stage"]);
-                Assert.False(entry["requires_light"]?.GetValue<bool>() ?? true, id);
+                // Wandering results do not have a light prerequisite in the schema.
+                if (entry["activation"] != null)
+                    Assert.False(entry["requires_light"]?.GetValue<bool>() ?? true, id);
             }
         }
         var kinds = entries.ToDictionary(t => t!["id"]!.GetValue<string>(), t => t!["contact"]!["kind"]!.GetValue<string>());
@@ -52,7 +54,7 @@ public sealed class DungeonFurnishingTests : IDisposable
         var game = await HireForPack(pack, seed);
         // The overflow grille into the laundry admits only parties carrying no loot.
         var checkpoint = await Outward(game, 2, avoidLoads: true);
-        game = await RunCourse(checkpoint, 3, 1317);
+        game = await RunCourse(checkpoint, 3, 267);
         var delve = game.GetDeveloperDungeonDelve(3)!;
         Assert.Equal(17, checkpoint["state"]!["dungeon"]!["rooms"]!.AsArray().Count);
         Assert.Equal(3, delve.World.Furnishings.Length);
@@ -195,13 +197,26 @@ public sealed class DungeonFurnishingTests : IDisposable
         Assert.Equal(0, view.Library.Single().Reports.Sum(r => r.TreasureSilver));
     }
 
+    private async Task<GameSession> AwakenForRevisit(ulong seed)
+    {
+        var checkpoint = await Outward(await Begin("cloakroom", seed, living: true), 2);
+        // The invulnerable astrologer survives. Use a course where the whole
+        // party can also travel again after its first exchange.
+        if (seed == 165)
+        {
+            var game = await RunCourse(checkpoint, 3, 1);
+            Assert.Equal(3, Assert.Single(game.GetDeveloperDungeonDelve(3)!.World.Furnishings).Claim);
+            return game;
+        }
+        return await FindCourse(checkpoint, 3, f => f.Claim != null && f.StatueWounds == 0);
+    }
+
     [Theory]
     [InlineData(165)] // survives
     [InlineData(1322)] // reassembles
     public async Task ReturningToAnAwakenedStatueCannotRepeatTheReward(ulong seed)
     {
-        var game = await Begin("cloakroom", seed, living: true);
-        game = await FindCourse(await Outward(game, 2), 3, f => f.Claim != null && (seed == 165 || f.StatueWounds == 0));
+        var game = await AwakenForRevisit(seed);
         var original = Assert.Single(game.GetDeveloperDungeonDelve(3)!.World.Furnishings);
         await PassTo(game, 6);
         var next = await Outward(GameSession.Load(Save), 6);
@@ -238,8 +253,7 @@ public sealed class DungeonFurnishingTests : IDisposable
     [InlineData(1322)]
     public async Task DarkReturnCanMeetOrMissAnAwakenedStatueEvenAfterReassembly(ulong seed)
     {
-        var game = await Begin("cloakroom", seed, living: true);
-        game = await FindCourse(await Outward(game, 2), 3, f => f.Claim != null && (seed == 165 || f.StatueWounds == 0));
+        var game = await AwakenForRevisit(seed);
         await PassTo(game, 6);
         var checkpoint = await Outward(GameSession.Load(Save), 6, lit: false);
         bool met = false, missed = false;
@@ -490,7 +504,7 @@ public sealed class DungeonFurnishingTests : IDisposable
         int warning = log.FindIndex(o => o.Subject == dormant.Id + "-guard");
         Assert.True(warning >= 0 && warning < log.FindIndex(o => o.Subject == dormant.Id + "-left"));
 
-        game = await RunCourse(await Outward(GameSession.Load(Save), 6), 7, victory ? 0UL : 26UL);
+        game = await RunCourse(await Outward(GameSession.Load(Save), 6), 7, victory ? 0UL : 6UL);
         var second = game.GetDeveloperDungeonDelve(7)!;
         var claimed = Assert.Single(second.World.Furnishings);
         Assert.Equal(7, claimed.Claim);
@@ -737,6 +751,8 @@ public sealed class DungeonFurnishingTests : IDisposable
         var hiring = JsonNode.Parse(File.ReadAllText(Save))!;
         hiring["state"]!["campaign_seed"] = seed;
         hiring["state"]!["town_random"] = 4;
+        // The lockpicking preference leaves the scripted furnishing choices neutral.
+        foreach (string id in Roster) hiring["state"]!["personalities"]![id] = (int)Personality.LightTouch;
         File.WriteAllText(Save, hiring.ToJsonString());
         game = GameSession.Load(Save);
         await Commit(game, new StartRecruitment(1));

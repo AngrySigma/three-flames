@@ -21,6 +21,7 @@ internal static class BoundaryFile
     private const string WanderingContent = "authored-quarry-wandering-1";
     private const string PointcrawlContent = "authored-pointcrawl-1";
     private const string CampaignContent = "sterzing-quarries-1";
+    private const string WiesenContent = "sterzing-wiesen-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
 
     private static readonly JsonSerializerOptions Options = new()
@@ -126,7 +127,8 @@ internal static class BoundaryFile
         bool december = save is { SaveVersion: DecemberVersion, RulesVersion: DecemberRules, ContentVersion: Content or AuthoredContent or WanderingContent };
         bool hiringNames = save is { SaveVersion: HiringNamesVersion, RulesVersion: HiringNamesRules, ContentVersion: AuthoredContent or WanderingContent };
         bool pointcrawl = save is { SaveVersion: 27, RulesVersion: PointcrawlContent, ContentVersion: PointcrawlContent }
-            or { SaveVersion: 28, RulesVersion: CampaignContent, ContentVersion: CampaignContent };
+            or { SaveVersion: 28, RulesVersion: CampaignContent, ContentVersion: CampaignContent }
+            or { SaveVersion: 29, RulesVersion: WiesenContent, ContentVersion: WiesenContent };
         bool current = rathausV24 || december || hiringNames || pointcrawl;
         if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || townVisitsV22 || preparationV23 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
@@ -152,11 +154,13 @@ internal static class BoundaryFile
             (hiringNames && (!save.State.GeneratedRecruitmentEnabled || save.State.HiringNames is not { IsValid: true })) ||
             (save.State.GeneratedRecruitmentEnabled && (!(december || hiringNames || pointcrawl) || !save.State.FirstPlayable)) ||
             !ValidApplicantProfiles(save.State) ||
+            save.State.Introductions == null || !save.State.Introductions.ValidFor(save.State) ||
             save.State.Negotiations.Any(pair => save.State.Applicant(pair.Key) == null ||
                 pair.Value?.Pay == null || pair.Value.Pay.Shares < 0 || pair.Value.Pay.DailyWageSilver < 0 ||
                 (save.State.GeneratedRecruitmentEnabled && pair.Value.Pay != Hiring.Quote(save.State,
                     save.State.Applicant(pair.Key)!, pair.Value.Terms).Pay) ||
-                (save.State.FirstPlayable && pair.Value.Hired != (pair.Value.PaidThroughTick is > 0)) ||
+                (save.State.FirstPlayable && pair.Value.Hired !=
+                    (pair.Value.PaidThroughTick is > 0 || save.State.IsVolunteer(pair.Key))) ||
                 (pair.Value.OfferTick is int offered && (offered < 0 || offered > save.State.Tick)) ||
                 (pair.Value.EndedTick is int ended && (!pair.Value.Hired || ended < 0 || ended > save.State.Tick)) ||
                 pair.Value.AcceptanceRoll is < 3 or > 18 ||
@@ -166,8 +170,10 @@ internal static class BoundaryFile
         if (save.SaveVersion < 13) save = save with { State = save.State with { HolyWater = new(new()) } };
         if (save.State.KeeperEvents.IsDefault || save.State.KeeperEvents.Length > KeeperDecisions.HistoryLimit ||
             save.State.KeeperEvents.Any(e => e == null || string.IsNullOrEmpty(e.Id) || e.Tick < 0 ||
-                e.Tick > save.State.Tick || string.IsNullOrEmpty(e.Title) || e.Text == null) ||
+                e.Tick > save.State.Tick || string.IsNullOrEmpty(e.Title) || e.Text == null ||
+                e.AwaitingAcknowledgement && !e.Important) ||
             save.State.KeeperEvents.Select(e => e.Id).Distinct().Count() != save.State.KeeperEvents.Length ||
+            save.State.FirstFuneralTick is <= 0 || save.State.FirstFuneralTick > save.State.Tick ||
             save.State.DebtDeadline is < 0 || save.State.DebtDeadline > (long)save.State.Tick + KeeperDecisions.DebtWatches)
             throw new InvalidDataException("Invalid keeper history or debt deadline.");
         if (!ValidRetainerAssignments(save.State)) throw new InvalidDataException("Invalid retainer assignment.");
@@ -176,6 +182,7 @@ internal static class BoundaryFile
             // Existing hires, private rolls and the already-spent watches survive.
             // The first new search uses the old fixture identities.
             return save.State with { Expeditions = [], Search = RecruitmentPhase.Unsearched, SearchNumber = 0,
+                Personalities = PersonalChoices.Assign(save.State, save.State.Negotiations.Keys),
                 Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal) };
         }
         var stateJson = document.RootElement.GetProperty("state");
@@ -185,8 +192,13 @@ internal static class BoundaryFile
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
             save.State.Expeditions.IsDefault || !ValidExpeditions(save.State) || !ValidResearch(save.State))
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
+        if (save.State.FirstFuneralTick != null && (!save.State.LinkedQuarries ||
+            !save.State.Negotiations.Keys.Any(id => save.State.Status(id) == Whereabouts.ConfirmedDead)))
+            throw new InvalidDataException("A funeral requires a confirmed expedition death.");
         if (save.State.PreparingSearchFor is int target && (!save.State.PreparingExpedition || !save.State.Searchable(target)))
             throw new InvalidDataException("Invalid rescue preparation target.");
+        if (!SpellPreparation.ValidLoadouts(save.State))
+            throw new InvalidDataException("Invalid prepared spell.");
         if (save.State.HolyWater == null || !save.State.HolyWater.ValidAt(save.State))
             throw new InvalidDataException("Invalid holy-water ritual.");
         if (TownServices.Treatment(save.State).GroupBy(day => (day.PatientId, day.StartTick)).Any(days => days.Count() > 1))
@@ -196,15 +208,38 @@ internal static class BoundaryFile
         // grace period at migration, but honour a breach of the hard floor now.
         if (!stateJson.TryGetProperty("keeper_events", out _))
             save = save with { State = KeeperDecisions.Settle(save.State) };
+        // A legacy request may still refer to the morning it was first made,
+        // even if the keeper has already reached another morning.
+        if (save.State.Introductions.Current != null)
+            save = save with { State = save.State with
+                { Introductions = save.State.Introductions.OpenMorning(save.State.Tick) } };
+        // Older volunteers may already have prepaid lodging. Keep the historical
+        // expense and retire the renewal date, including during a trip.
+        foreach (var id in save.State.Introductions.Shown)
+            if (save.State.IsVolunteer(id) && save.State.Negotiations.TryGetValue(id, out var agreement) &&
+                agreement.PaidThroughTick != null)
+                save = save with { State = save.State with
+                    { Negotiations = save.State.Negotiations.SetItem(id, agreement with { PaidThroughTick = null }) } };
         return save.State with { Market = save.State.Market is { } market ? MarketView.RestoreArmour(market) : null,
             Negotiations = save.State.Negotiations.WithComparers(StringComparer.Ordinal),
+            Personalities = PersonalChoices.Assign(save.State, save.State.ApplicantProfiles.Keys
+                .Concat(save.State.Negotiations.Keys).Concat(save.State.SearchApplicants().Select(a => a.Id))),
             ApplicantProfiles = save.State.ApplicantProfiles.WithComparers(StringComparer.Ordinal) };
     }
 
     private static bool ValidApplicantProfiles(TownState state)
     {
-        if (state.ApplicantProfiles == null) return false;
+        if (state.ApplicantProfiles == null || state.Personalities == null ||
+            state.Personalities.Any(p => string.IsNullOrWhiteSpace(p.Key) || !PersonalChoices.Valid(p.Value))) return false;
+        if (state.CallEmployer is string employer && (!state.GeneratedRecruitmentEnabled ||
+            state.Search != RecruitmentPhase.Bargaining || state.CallIds.IsDefault ||
+            !state.ActiveHire(employer) || state.Applicant(employer) is not { Kind: HireKind.Adventurer } ||
+            state.CallIds.Any(id => string.IsNullOrEmpty(id) || state.Applicant(id) is not { } person ||
+                !Retainers.IsRetainer(person)))) return false;
         if (!state.GeneratedRecruitmentEnabled) return state.ApplicantProfiles.IsEmpty;
+        if (!state.CallIds.IsDefault && (state.SearchNumber == 0 ||
+            state.CallIds.Any(string.IsNullOrWhiteSpace) || state.CallIds.Distinct().Count() != state.CallIds.Length ||
+            state.CallIds.Any(id => !state.ApplicantProfiles.ContainsKey(id)))) return false;
         if (state.Search == RecruitmentPhase.Bargaining && state.SearchApplicantIds().Any(id => !state.ApplicantProfiles.ContainsKey(id)))
             return false;
         var items = new HashSet<string>(StringComparer.Ordinal);
@@ -276,7 +311,11 @@ internal static class BoundaryFile
         bool dungeonAction = observation.Action is "DungeonCue" or "DungeonRoomMapped" or "DungeonPassageMapped" or
             "DungeonPickupSeen" or "DungeonPickupTaken" or "DungeonPickupPlaced" or "DungeonPickupSpent" or
             "DungeonReport" or "DungeonMissingWitness" or "DungeonDeathIdentified";
-        if (dungeonAction != (observation.DungeonText != null) ||
+        if (observation.DefeatedHitDice is < 0 or > 20 ||
+            observation.DefeatedHitDice > 0 && observation.Action != "DungeonReport" ||
+            observation.Opening is { } opening && (!opening.Valid ||
+                observation.Action != (opening.Ambush ? "DogSurprisedParty" : "MetBayDog")) ||
+            dungeonAction != (observation.DungeonText != null) ||
             dungeonAction && (string.IsNullOrWhiteSpace(observation.DungeonText) || string.IsNullOrWhiteSpace(observation.Subject) ||
                 observation.Actor != null && !entry.Roster.Contains(observation.Actor))) return false;
         if (observation.Action is "DungeonDeathIdentified" or "DungeonMissingWitness" && observation.Value is null or <= 0)
@@ -289,12 +328,27 @@ internal static class BoundaryFile
             (equipment.ReadiedSwordId == null || equipment.CarriedIds.Contains(equipment.ReadiedSwordId));
     }
 
+    internal static bool ValidWiesen(DungeonSite? site, AuthoredQuarry quarry, DungeonSite linked) =>
+        site is { Id: "wiesen",
+            Anchor: { Map: "sterzing-stage-a", X: 941, Y: 685, Width: 1769, Height: 1388 },
+            Approach: { Id: "wiesen-approach", To: "wiesen-1-door", OutwardWatches: 1, HomewardWatches: 1, EncountersInSix: 0 },
+            Rumours: [{ Id: "wiesen-dairymaid", Subject: "wiesen", Weight: 8, RepeatWeight: 1 }] } &&
+        site.IsValid() && site.Rumours[0].Grants.Length == 2 &&
+        !quarry.Rumours.Concat(linked.Rumours).Any(r => r.Id == site.Rumours[0].Id) &&
+        !site.Pickups.Select(p => p.Id).Intersect(linked.Pickups.Select(p => p.Id).Concat([quarry.Pay.Id, quarry.Stash.Id])).Any() &&
+        !site.Rooms.Select(r => r.Id).Intersect(linked.Rooms.Select(r => r.Id)
+            .Concat([quarry.Mouth.Id, quarry.Fork.Id, quarry.Recess.Id, quarry.Bay.Id])).Any() &&
+        !site.Edges.Select(e => e.Id).Intersect(linked.Edges.Select(e => e.Id).Concat(quarry.Passages.Select(p => p.Id))).Any() &&
+        !site.Objectives.Select(o => o.Id).Intersect(linked.Objectives.Select(o => o.Id)).Any();
+
     private static bool ValidAuthoredContent(TownState state, string contentVersion)
     {
-        if (contentVersion == CampaignContent)
+        if ((state.Wiesen != null) != (contentVersion == WiesenContent)) return false;
+        if (contentVersion is CampaignContent or WiesenContent)
         {
             if (state.AuthoredQuarry is not { Id: "thuins-old-quarry", WanderingTable: not null, RoadEncounters: not null } start ||
                 state.Dungeon is not { Id: "ktt-old-quarry" } next || !start.IsValid() || !next.IsValid() ||
+                state.Wiesen != null && !ValidWiesen(state.Wiesen, start, next) ||
                 !state.GeneratedRecruitmentEnabled || state.Market == null) return false;
         }
         else if (contentVersion == PointcrawlContent)
@@ -416,7 +470,7 @@ internal static class BoundaryFile
             world.Decoys.Select(d => d.Id).Distinct().Count() != world.Decoys.Length ||
             world.Opponents.IsDefault || world.Opponents.Select(o => o?.Id).Distinct().Count() != world.Opponents.Length ||
             world.Opponents.Any(o => o == null || !site.Opponents.Any(e => e.Id == o.Id && e.Persistent &&
-                o.Remaining >= 0 && o.Remaining <= e.Stamina + e.Wounds) || o.Displaced && o.Remaining == 0) ||
+                o.Remaining >= 0 && o.Remaining <= e.Total) || o.Displaced && o.Remaining == 0) ||
             world.ClearedSkeletons.IsDefault || world.ClearedSkeletons.Distinct().Count() != world.ClearedSkeletons.Length ||
             world.BrokenReliefs.IsDefault || world.BrokenReliefs.Distinct().Count() != world.BrokenReliefs.Length ||
             world.BrokenReliefs.Any(id => !site.Stages.SelectMany(s => s.Options).SelectMany(o =>
@@ -432,8 +486,8 @@ internal static class BoundaryFile
                     !site.Rooms.Any(r => r.Id == n.Location) && !site.Edges.Any(e => e.Id == n.Location) ||
                     n.Profile != null && !site.Wandering.Any(w => w.Id == n.Profile))) ||
             delve.Fights.IsDefault || delve.Fights.Any(f => f == null || !HasText(f.Id) || f.Rounds is < 1 or > 15 ||
-                f.WoundsRemaining < 0 || f.RangedDamage < 0 || f.EnemyAttacks < 0 || f.EnemyAttacks > f.Rounds *
-                (world.Furnishings.FirstOrDefault(x => x.Id == f.Id)?.Living?.MaxAttacks ?? 1) || f.OpeningFeet is < 1 or > 120 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
+                f.Opening is { Valid: false } || f.WoundsRemaining < 0 || f.RangedDamage < 0 || f.EnemyAttacks < 0 || f.EnemyAttacks > f.Rounds *
+                (world.Furnishings.FirstOrDefault(x => x.Id == f.Id)?.Living?.MaxAttacks ?? site.Opponents.FirstOrDefault(o => o.Id == f.Id)?.Count ?? 1) || f.OpeningFeet is < 1 or > 120 || f.Approach != null && (!f.Wandering || !site.Edges.Any(e => e.Id == f.Approach))) ||
             delve.Embraces.IsDefault || delve.Embraces.Any(e => e == null || !HasText(e.Id) || !entry.Roster.Contains(e.Captive) ||
                 e.Helper != null && (!entry.Roster.Contains(e.Helper) || e.Helper == e.Captive) || e.HeldTurns is < 1 or > 3 ||
                 (e.SharedDamage != null) != (e.Helper != null) || e.SharedDamage is <= 0 || e.Set && e.HeldTurns != 3) ||
@@ -460,6 +514,52 @@ internal static class BoundaryFile
                     : site.Rooms.Any(r => r.Id == turn.Location) || site.Edges.Any(e => e.Id == turn.Location))).All(valid => valid);
     }
 
+    private static bool ValidPointcrawlHistory(DungeonSite site, DungeonDelveRecord delve, DungeonWorld? previous, int departure)
+    {
+        var world = delve.World;
+        foreach (var enemy in site.Opponents.Where(o => o.Persistent))
+        {
+            var expected = previous?.Opponents.FirstOrDefault(o => o.Id == enemy.Id);
+            foreach (var fight in delve.Fights.Where(f => f.Id == enemy.Id))
+            {
+                if (expected is { Displaced: true } or { Remaining: 0 } ||
+                    fight.WoundsRemaining > (expected?.Remaining ?? enemy.Total))
+                    return false;
+                expected = new(enemy.Id, fight.WoundsRemaining, fight.Won && fight.WoundsRemaining > 0);
+            }
+            if (world.Opponents.FirstOrDefault(o => o.Id == enemy.Id) != expected) return false;
+        }
+
+        // A shared post opens both approaches through the victory effect on its inward gate.
+        foreach (var trigger in site.Triggers.Where(t => t.Activation == "approach"))
+        {
+            var gate = site.Edges.First(e => e.Id == trigger.Location).InwardFlag;
+            if (gate == null) continue;
+            foreach (var option in site.Stages.First(s => s.Id == trigger.Stage).Options)
+            {
+                if (option.Check is not { Kind: "combat", Subject: var guard } ||
+                    !site.Opponents.Any(o => o.Persistent && o.Id == guard) ||
+                    !option.Result.Effects.Any(e => e.Kind == "set-flag" && e.Id == gate)) continue;
+                bool open = world.Flags.Contains(gate);
+                var post = world.Opponents.FirstOrDefault(o => o.Id == guard);
+                if (open && post is not ({ Displaced: true } or { Remaining: 0 })) return false;
+                // A simultaneous incapacitation can leave a dead guard without a published victory.
+                if (!open && (post?.Displaced == true || previous?.Flags.Contains(gate) == true ||
+                    delve.Fights.Any(f => f.Id == guard && f.Won))) return false;
+            }
+        }
+
+        // Equipment may be reissued and placed back in a room. Finite prizes keep their first claim.
+        for (int i = 0; i < site.Pickups.Length; ++i)
+        {
+            if (site.Pickups[i].Kind == "equipment") continue;
+            int? prior = previous?.Objects[i].Claim;
+            if (world.Objects[i].Claim != prior && (prior != null || world.Objects[i].Claim != departure))
+                return false;
+        }
+        return true;
+    }
+
     private static bool ValidExpeditions(TownState state)
     {
         var ids = new System.Collections.Generic.HashSet<string>();
@@ -471,6 +571,7 @@ internal static class BoundaryFile
         var departures = new HashSet<int>();
         var active = new List<Expedition>();
         QuarryWorld? priorQuarry = null;
+        var latestWorlds = new Dictionary<string, DungeonWorld>(StringComparer.Ordinal);
         int lastDeparture = 0;
         Dictionary<string, Item>? marketStock = null;
         foreach (var trip in state.Expeditions)
@@ -502,11 +603,12 @@ internal static class BoundaryFile
                 }
             }
             else if (trip.AuthoredDelve != null) return false;
-            if (state.Dungeon is { } graph && entry.Destination == graph.Id)
+            var graph = state.SiteFor(entry.Destination);
+            if (graph != null)
             {
                 long delveTick = (long)entry.DepartureTick + graph.Approach.OutwardWatches + 1;
                 if (entry.ExpectedReturnTick != graph.ReturnTick(entry.DepartureTick) ||
-                    !(state.LinkedQuarries ? state.HasSplitBlockReport(entry.DepartureTick) :
+                    !(state.LinkedQuarries && graph == state.Dungeon ? state.HasSplitBlockReport(entry.DepartureTick) :
                         state.RumourHistory.Any(h => h.Tick < entry.DepartureTick &&
                             graph.Rumours.Any(r => r.Id == h.Id && r.Grants.Contains(graph.Approach.To)))) ||
                     (state.Tick >= delveTick) != (trip.DungeonDelve != null) ||
@@ -514,6 +616,11 @@ internal static class BoundaryFile
                         !ValidDungeonDelve(graph, delve, entry, state.CampaignSeed) || delve.World.StagedGear.Any(s =>
                             state.Applicant(s.OwnerId) is not { } owner || s.Personal && !owner.Equipped.Any(i => i.Id == s.Id)) ||
                         delve.World.Decoys.Any(d => state.Applicant(d.OwnerId) == null))) return false;
+                if (trip.DungeonDelve is { } visit)
+                {
+                    if (!ValidPointcrawlHistory(graph, visit, latestWorlds.GetValueOrDefault(graph.Id), entry.DepartureTick)) return false;
+                    latestWorlds[graph.Id] = visit.World;
+                }
                 if (trip.DungeonCaptivity is { } dungeonHeld &&
                     (graph.Supper == null || dungeonHeld.Task is not ("cup" or "encore" or "bout") ||
                         dungeonHeld.Room != graph.Supper.Hall || dungeonHeld.CaptureTick != delveTick ||
@@ -538,7 +645,7 @@ internal static class BoundaryFile
                 entry.SupplyPurchases.Select(p => p.SupplyId).Distinct().Count() != entry.SupplyPurchases.Length ||
                 entry.SupplyPurchases.Any(p => !entry.PackedSupplies.Any(q => q.SupplyId == p.SupplyId && q.Quantity >= p.Quantity))) return false;
             departures.Add(entry.DepartureTick);
-            bool graphTrip = state.Dungeon?.Id == entry.Destination;
+            bool graphTrip = graph != null;
             if (trip.MissingJournals.IsDefault || trip.MissingJournals.Any(id => !journals.Contains(id) || !recoveredItems.Add(id)) ||
                 (!graphTrip && !trip.MissingJournals.IsEmpty && trip.AwayGroups().Any())) return false;
             if (trip.Journal is { } journal &&
@@ -571,10 +678,10 @@ internal static class BoundaryFile
                 d.Tick > state.Tick || string.IsNullOrWhiteSpace(d.Context) || (d.Actor != null && !entry.Roster.Contains(d.Actor)) ||
                 (d.Context == "LightReturn" ? d.Light == null || !d.Light.IsValidReplay() || d.ExplorationTurn is null or < 0
                     : d.Light != null || d.ExplorationTurn != null &&
-                        (state.Dungeon?.Id != entry.Destination || !d.Context.StartsWith("Dungeon", StringComparison.Ordinal) || d.ExplorationTurn < 0)) ||
-                (d.DungeonLight is { } forecast && (state.Dungeon?.Id != entry.Destination || d.Context is not ("DungeonRoute" or "DungeonPassageLight") ||
-                    d.ExplorationTurn == null || !state.Dungeon.Rooms.Any(r => r.Id == forecast.Room) ||
-                    (d.Context == "DungeonPassageLight" ? !state.Dungeon.Edges.Any(e => e.Id == forecast.Passage &&
+                        (graph == null || !d.Context.StartsWith("Dungeon", StringComparison.Ordinal) || d.ExplorationTurn < 0)) ||
+                (d.DungeonLight is { } forecast && (graph == null || d.Context is not ("DungeonRoute" or "DungeonPassageLight") ||
+                    d.ExplorationTurn == null || !graph.Rooms.Any(r => r.Id == forecast.Room) ||
+                    (d.Context == "DungeonPassageLight" ? !graph.Edges.Any(e => e.Id == forecast.Passage &&
                         (e.From == forecast.Room || !e.OneWay && e.To == forecast.Room) && forecast.PassageFeet > 0 && forecast.PassageFeet < e.Feet) :
                         forecast.Passage != null || forecast.PassageFeet != null) ||
                     forecast.Available < 0 || !ValidBudget(forecast.ReturnNow) || !ValidBudget(forecast.ReturnLoaded) ||
@@ -625,11 +732,15 @@ internal static class BoundaryFile
                     settlement.CommonProperty.Any(item => !ValidLoot(item) || item.Divisible) ||
                     settlement.Awards.Any(a => a == null || a.Shares < 0 || a.Silver < 0 || a.CombatXp < 0 ||
                         a.TreasureXp < 0 || a.ExperienceAfter < 0 || !report.Returned.Any(m => m.Id == a.Id) || !ValidSkillIncreases(a))) return false;
+                if (graph != null && report.Returned.SelectMany(m => m.Loot).Any(item =>
+                    graph.Pickups.Any(p => p.Id == item.Id && p.Kind != "equipment") &&
+                    trip.DungeonDelve?.World.Objects.First(o => o.Id == item.Id).Claim != entry.DepartureTick))
+                    return false;
                 foreach (var sword in settlement.CommonProperty.Where(i => i.Kind == LootKind.MagicSword))
                     if (sword.Id == HolyWaterRitual.FinishedVial.Id || !report.Returned.SelectMany(m => m.Loot).Contains(sword) ||
                         TownFixtures.Supplies.Any(i => i.Id == sword.Id) || !issuedSwords.TryAdd(sword.Id, report.ReturnTick)) return false;
                 foreach (var prop in settlement.CommonProperty.Where(i => i.Kind == LootKind.Equipment &&
-                    (state.Dungeon?.Pickups.Any(p => p.Id == i.Id && p.Kind == "equipment") == true || state.RecoveredPersonalGear(i.Id) != null)))
+                    (graph?.Pickups.Any(p => p.Id == i.Id && p.Kind == "equipment") == true || state.RecoveredPersonalGear(i.Id) != null)))
                     if (prop.SilverValue != 0 || !report.Returned.SelectMany(m => m.Loot).Contains(prop) ||
                         !issuedProps.TryAdd(prop.Id, report.ReturnTick)) return false;
             }
@@ -657,7 +768,7 @@ internal static class BoundaryFile
                 door.EncounterTriggered != (door.NoiseRoll == 1)) return false;
             return decision.Selection.Action switch
             {
-                "Hinges" => door is { Bash: { ChanceInSix: 3, Roll: >= 1 and <= 6 } bash, NoiseRoll: not null } &&
+                "Hinges" => door is { Bash: { ChanceInSix: >= 3 and <= 5, Roll: >= 1 and <= 6 } bash, NoiseRoll: not null } &&
                     (door.Outcome == bash.AgainstOccupants(false) || door.Outcome == bash.AgainstOccupants(true)),
                 "Lubricate" => door is { Bash: null, NoiseRoll: not null, Outcome: BashOutcome.Opened },
                 "Leave" => door is { Bash: null, NoiseRoll: null, Outcome: null },
@@ -714,6 +825,12 @@ internal static class BoundaryFile
 
     private static bool ValidQuarryDelve(AuthoredQuarry site, QuarryDelveRecord record, QuarryWorld? prior, int tick, Expedition trip)
     {
+        bool WitnessedSleep() => !trip.Decisions.IsDefault && trip.Decisions.Any(d =>
+            d is { Context: "ExpeditionSpell", Selection.Action: SpellPreparation.Sleep, Actor: { } actor } &&
+            trip.AwayGroups().SelectMany(g => g.Log).Concat(trip.Entry.Reports.SelectMany(r => r.Log))
+                .Concat(trip.Journal?.Log ?? []).Any(o => o is { Action: "BayDogAsleep", Value: >= 1 and <= 4 } &&
+                    o.Actor == actor && o.Tick == d.Tick && o.Subject == site.Dog.Id && o.Location == site.Bay.Id));
+
         if (record.World is not { } world || world.ClaimedPickups.IsDefault ||
             world.ClaimedPickups.Any(id => id != site.Pay.Id && id != site.Stash.Id) ||
             world.ClaimedPickups.Distinct().Count() != world.ClaimedPickups.Length ||
@@ -722,6 +839,7 @@ internal static class BoundaryFile
             // the first claim needs proof. Subsequent trips inherit its custody.
             (world.ClaimedPickups.Contains(site.Pay.Id) && !world.BayCleared &&
                 prior?.ClaimedPickups.Contains(site.Pay.Id) != true &&
+                !WitnessedSleep() &&
                 (trip.Decisions.IsDefault || !trip.Decisions.Any(d => d is
                     { Context: "AuthoredQuarryDogOpening", Selection.Action: "OfferFood" }) ||
                  !trip.UsedSupplies.Any(id => id != null && PlaytestEconomy.SupplyKind(id) is
@@ -748,7 +866,7 @@ internal static class BoundaryFile
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                var contentVersion = state.LinkedQuarries ? CampaignContent : state.Dungeon != null ? PointcrawlContent : state.AuthoredQuarry switch
+                var contentVersion = state.Wiesen != null ? WiesenContent : state.LinkedQuarries ? CampaignContent : state.Dungeon != null ? PointcrawlContent : state.AuthoredQuarry switch
                 {
                     null => Content,
                     { WanderingTable: not null } => WanderingContent,
@@ -756,7 +874,7 @@ internal static class BoundaryFile
                 };
                 bool december = state.GeneratedRecruitmentEnabled || state.Market != null ||
                     state.AuthoredQuarry?.RoadEncounters != null || state.AuthoredQuarry?.WanderingTable != null;
-                var (version, rules) = state.LinkedQuarries ? (28, CampaignContent) : state.Dungeon != null ? (27, PointcrawlContent) :
+                var (version, rules) = state.Wiesen != null ? (29, WiesenContent) : state.LinkedQuarries ? (28, CampaignContent) : state.Dungeon != null ? (27, PointcrawlContent) :
                     state.HiringNames != null ? (HiringNamesVersion, HiringNamesRules) :
                     december ? (DecemberVersion, DecemberRules) : (24, "rathaus-visits-1");
                 var save = new Save(version, rules, contentVersion, state);

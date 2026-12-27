@@ -19,14 +19,19 @@ internal static class QuarryDelve
     {
         string? torch = group.FindSupply("torch");
         bool light = torch != null || group.FindSupply("lantern") != null;
+        int spellTurns = light ? 0 : SpellPreparation.Illuminate(opening, ref group, tick, Entrance, ref trip, ref dice);
+        light |= spellTurns > 0;
         if (torch != null)
         {
             group = ExpeditionTravel.UseSupply(group, torch, tick, Entrance);
             trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
         }
         if (opening.QuarryLightRoute is { } route)
+        {
+            if (spellTurns > 0) route = route with { LightTurns = spellTurns };
             return QuarryLightDelve.Resolve(group.Observe(tick, "Entered", Entrance, mapped: light && route.LightTurns > 0),
                 route, opening, light, tick, ref trip, ref dice);
+        }
         group = group.Observe(tick, "Entered", Entrance, mapped: light)
             .Observe(tick, "ReachedFork", Fork, mapped: light);
         group = LostJournal.PickUpAt(group, opening.Expeditions, Fork, tick, tryRecover);
@@ -52,12 +57,12 @@ internal static class QuarryDelve
             group = EncounterEquipment.Reconsider(group, opening, false, tick, Fork, ref trip, ref dice);
             // A single qualifying coin hoard is accessible once the den clears.
             // Its carrier owns the recovery until their group reaches town.
-            const string cache = "quarry-coin-hoard";
+            var cache = RecoveredLoot.QuarryHoard;
             var carrier = group.Members.FirstOrDefault(m => m.Health.Mobile && opening.Applicant(m.Id)!.Role != FormationRole.Support);
-            if (carrier != null && tryRecover(cache))
+            if (carrier != null && tryRecover(cache.Id))
                 group = group.Observe(tick, "RecoveredHoard", Fork, carrier.Id) with
                 {
-                    Members = group.Members.Replace(carrier, carrier with { Loot = carrier.Loot.Add(new(cache, LootKind.Coins, 140)) })
+                    Members = group.Members.Replace(carrier, carrier with { Loot = carrier.Loot.Add(cache) })
                 };
             if (light)
             {
@@ -187,7 +192,7 @@ internal static class QuarryDelve
         return crawlers.Length == 0 ? pace : crawlers.Any(m => Load(m) >= 5) ? 0 : Math.Min(30, pace);
     }
 
-    private static int TravellerLoad(Traveller m, TownState town, ImmutableArray<Item> marketGear, bool includeCoinPurses, bool carryDungeonLoot)
+    internal static int TravellerLoad(Traveller m, TownState town, ImmutableArray<Item> marketGear, bool includeCoinPurses, bool carryDungeonLoot)
     {
         var person = m.WithCurrentKit(town);
         var supplies = m.Supplies.Select(id => (marketGear.IsDefault ? null : marketGear.FirstOrDefault(item => item.Id == id))
@@ -197,7 +202,7 @@ internal static class QuarryDelve
             ?? (id == HolyWaterRitual.FinishedVial.Id ? HolyWaterRitual.FinishedVial : TownFixtures.RecoveredSword(id)));
         var loot = m.Loot.Where(i => i.Kind == LootKind.MagicSword || (includeCoinPurses && i.Kind == LootKind.Coins) ||
                 (carryDungeonLoot && i.Kind is LootKind.Equipment or LootKind.Valuable))
-            .Select(i => town.RecoveredPersonalGear(i.Id) ?? new Item(i.Id, i.Id, LoadKind.Ordinary));
+            .Select(i => i.CarriedItem(town));
         return PartyPreparation.LoadPoints(person, supplies.Concat(loot));
     }
 }

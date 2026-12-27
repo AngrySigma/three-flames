@@ -76,6 +76,7 @@ internal sealed partial class DungeonDelve
     private TravelGroup group;
     private Dice dice;
     private Dice contactDice;
+    private Dice openingDice;
     private string room;
     private int light;
     private int activeTurns;
@@ -108,12 +109,13 @@ internal sealed partial class DungeonDelve
         this.trip = trip;
         this.dice = dice;
         contactDice = DungeonContact.Stream(dice);
+        openingDice = CombatOpening.Stream(town.CampaignSeed, trip.Entry.DepartureTick);
         room = site.Approach.To;
         var previousWorld = town.Expeditions.Where(e => e.Entry.Destination == site.Id)
             .Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick).LastOrDefault()?.World;
         objects = (previousWorld?.Objects ?? site.Pickups.Select(p => new DungeonObject(p.Id, p.Room, !p.Hidden, null) { Bound = p.InitiallyBound })
             .ToImmutableArray()).ToDictionary(p => p.Id, StringComparer.Ordinal);
-        foreach (string id in group.Members.SelectMany(m => m.Supplies).Where(id => town.DungeonProp(id) != null))
+        foreach (string id in group.Members.SelectMany(m => m.Supplies).Where(id => objects.ContainsKey(id) && town.DungeonProp(id) != null))
             objects[id] = objects[id] with { Claim = trip.Entry.DepartureTick, Room = null, Bound = false, Exposed = false };
         flags = new(previousWorld?.Flags ?? [], StringComparer.Ordinal);
         stagedGear = [.. previousWorld?.StagedGear ?? []];
@@ -149,7 +151,7 @@ internal sealed partial class DungeonDelve
     private int Pace => PaceOf(MovingGroup);
     private int PaceOf(TravelGroup travellers) =>
         QuarryDelve.CarryPace(travellers, town, out _, includeCoinPurses: true, carryDungeonLoot: true);
-    private int LightRemaining => light + 6 * group.Members.Sum(m =>
+    private int LightRemaining => light + SpellPreparation.ReserveLight(town, group, tick, trip) + 6 * group.Members.Sum(m =>
         m.Supplies.Count(s => PlaytestEconomy.SupplyKind(s) == "torch"));
 
     private TravelGroup? Run()
@@ -325,8 +327,6 @@ internal sealed partial class DungeonDelve
             if (safe || (Briefing?.Caution == ExpeditionCaution.Cautious && cautionApplies))
                 contributions.Add(new("SafeReturn", 2));
             if (crossedBand && band is 1 or 2) contributions.Add(new("ProjectedLightMargin", 4 * band));
-            if (crossedBand && band == 3)
-                contributions.Add(new("LightForCurrentReturn", Math.Max(20, 4 * (int)choices.Sum(c => c.AdjustedWeight) - 2 - contributions.Sum(c => c.Weight))));
             // A fit party with a passage ahead needs a reason to turn back.
             // Keep the ordinary exit option if all that remains is local work.
             bool exploring = openEnded && hasPassage && contributions.Count == 0 &&
@@ -336,7 +336,16 @@ internal sealed partial class DungeonDelve
             if (baseWeight > 0 || contributions.Count > 0)
                 choices.Add(new("home", baseWeight, contributions.ToImmutable()));
         }
-        return choices.ToImmutable();
+        var route = PartyChoices(choices.ToImmutable(), "DungeonRoute");
+        // Include all votes before pricing the final warning. Home retains its four-to-one floor.
+        if (crossedBand && band == 3 && !route.IsEmpty && route[^1].Id == "home")
+        {
+            var home = route[^1];
+            int warning = checked((int)Math.Max(20, 4 * route.SkipLast(1).Sum(c => c.AdjustedWeight) - home.AdjustedWeight));
+            route = route.SetItem(route.Length - 1, home with
+                { Contributions = home.Contributions.Add(new("LightForCurrentReturn", warning)) });
+        }
+        return route;
     }
 
     private int NewHaulWeight()
@@ -461,9 +470,18 @@ internal sealed partial class DungeonDelve
         return contributions.ToImmutable();
     }
 
-    private string Decide(string context, ImmutableArray<WeightedAction> choices)
+    private ImmutableArray<WeightedAction> PartyChoices(ImmutableArray<WeightedAction> choices, string context) =>
+        PersonalChoices.Weigh(choices, group.Members.Where(m => m.Health.Mobile && !m.Health.Retired)
+            .Select(m => m.Id), town, context, light > 0);
+
+    private string Decide(string context, ImmutableArray<WeightedAction> choices, string? voter = null)
     {
-        var result = Expedition.Decide(ref trip, tick, context, group.Members.FirstOrDefault(m => m.Health.Mobile)?.Id,
+        if (voter != null)
+            choices = PersonalChoices.Weigh(choices, [voter], town, context, light > 0);
+        else if (context.StartsWith("DungeonFight:", StringComparison.Ordinal) ||
+            context.StartsWith("DungeonStage:", StringComparison.Ordinal) || context == "DungeonHomeDetour")
+            choices = PartyChoices(choices, context);
+        var result = Expedition.Decide(ref trip, tick, context, voter ?? group.Members.FirstOrDefault(m => m.Health.Mobile)?.Id,
             choices, ref dice);
         var decision = trip.Decisions[^1] with
         {

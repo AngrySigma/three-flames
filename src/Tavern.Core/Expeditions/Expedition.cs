@@ -77,6 +77,10 @@ public sealed record Observation(int Tick, string Action, string Location, strin
     public string? WanderingCue { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? DungeonText { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CombatOpening? Opening { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int DefeatedHitDice { get; init; }
 }
 public sealed record WitnessedEquipment(ImmutableArray<string> CarriedIds, bool ShieldReadied, string? ReadiedSwordId);
 public sealed record ExpeditionDecision(int Tick, string Context, string? Actor, WeightedDecision Selection)
@@ -209,8 +213,8 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
             PlannedReturnTick = state.EstimateReturn(destination, departure)
         };
         var site = state.AuthoredQuarry;
-        var graph = state.Dungeon;
-        int outward = graph?.Id == destination ? graph.Approach.OutwardWatches :
+        var graph = state.SiteFor(destination);
+        int outward = graph != null ? graph.Approach.OutwardWatches :
             site?.Id == destination ? site.Approach.OutwardWatches : RoadWatchesFor(destination);
         var main = new TravelGroup(Activity.OutboundRoad, outward, members, [])
             .Observe(departure, "Dispatched", "town");

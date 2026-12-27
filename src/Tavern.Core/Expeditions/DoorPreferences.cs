@@ -26,12 +26,12 @@ public sealed record DoorResolution(int Turn, BashCheck? Bash, int? NoiseRoll, b
 public static class DoorPreferences
 {
     public static WeightedAction BreakHinges(ActionTags tags) => new("Hinges", 3,
-        [.. tags.With("fighter", "favors-force").Each("FavorableFighter", 1),
+        [.. tags.With("favors-force").Each("FavorsForce", 1),
          .. tags.With("crowbar").Once("Crowbar", 1),
          .. tags.With("quiet-order").Each("QuietOrder", -2)]);
 
     public static WeightedAction PickLock(ActionTags tags, int baseWeight) => new("PickLock", baseWeight,
-        tags.With("specialist", "favors-picking").Each("FavorableSpecialist", 1));
+        tags.With("favors-picking").Each("FavorsPicking", 1));
 
     [Obsolete("Use PickLock(tags, baseWeight). Shared tools do not add preference weight.")]
     public static WeightedAction PickLock(ActionTags tags, int baseWeight, int toolsBonus) => PickLock(tags, baseWeight);
@@ -55,7 +55,12 @@ public static class DoorPreferences
         int encounterChanceInSix, int? pickLockBaseWeight = null, bool retry = false)
     {
         if (encounterChanceInSix is < 0 or > 6) throw new ArgumentOutOfRangeException(nameof(encounterChanceInSix));
-        var options = Options(door, tags, pickLockBaseWeight);
+        return Resolve(door, Options(door, tags, pickLockBaseWeight), ref dice, encounterChanceInSix, retry);
+    }
+
+    internal static DoorApproach Resolve(DoorCondition door, ImmutableArray<WeightedAction> options, ref Dice dice,
+        int encounterChanceInSix, bool retry)
+    {
         if (retry)
         {
             options = options.SetItem(0, options[0] with { BaseWeight = 2 });

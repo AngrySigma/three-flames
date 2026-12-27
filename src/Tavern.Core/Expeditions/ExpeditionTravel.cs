@@ -51,7 +51,7 @@ internal static class ExpeditionTravel
     {
         bool smallSite = trip.Entry.Destination == SmallSite.Id;
         var site = opening.AuthoredQuarry?.Id == trip.Entry.Destination ? opening.AuthoredQuarry : null;
-        var graph = opening.Dungeon?.Id == trip.Entry.Destination ? opening.Dungeon : null;
+        var graph = opening.SiteFor(trip.Entry.Destination);
         string road = graph?.Approach.Id ?? site?.Approach.Id ?? (smallSite ? SmallSite.Road : "quarry-road");
         string entrance = graph?.Approach.To ?? site?.Mouth.Id ?? (smallSite ? SmallSite.Entrance : "quarry-entrance");
         if (group.Activity is Activity.EntranceRest or Activity.HomewardRoad)

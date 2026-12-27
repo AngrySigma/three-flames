@@ -14,15 +14,17 @@ internal sealed class TownFonts
 
     public Font Body { get; }
     public Font Heading { get; }
-    public Font? Readout { get; }
+    public Font Readout { get; }
 
     public TownFonts()
     {
         var fallback = GD.Load<Font>("res://fonts/texgyrepagella-regular.otf");
-        string reviewDirectory = System.Environment.GetEnvironmentVariable("THREE_FLAMES_REVIEW_FONTS")
+        string? reviewDirectory = OS.HasFeature("template") ? null :
+            System.Environment.GetEnvironmentVariable("THREE_FLAMES_REVIEW_FONTS")
             ?? Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "..", ".review-fonts"));
         FontFile? Local(string filename)
         {
+            if (reviewDirectory == null) return null;
             string path = Path.Combine(reviewDirectory, filename);
             if (!System.IO.File.Exists(path)) return null;
             var face = new FontFile();
@@ -31,14 +33,10 @@ internal sealed class TownFonts
             return face;
         }
 
-        var jsl = Local("jsl-ancient.normal.ttf");
-        Body = jsl ?? fallback;
-        Heading = jsl == null ? GD.Load<Font>("res://fonts/texgyrepagella-bold.otf") :
-            new FontVariation { BaseFont = jsl, VariationEmbolden = 0.35f };
-        var eraser = Local("eraser-regular.ttf");
-        Readout = eraser;
-        if (OS.IsDebugBuild() && (jsl == null || eraser == null))
-            GD.PushWarning("Review typefaces unavailable. Set THREE_FLAMES_REVIEW_FONTS or populate .review-fonts for visual review.");
+        Body = Local("jsl-ancient.normal.ttf") ?? GD.Load<FontFile>("res://fonts/im-fell-english.ttf");
+        Body.Fallbacks = [fallback];
+        Heading = new FontVariation { BaseFont = Body, VariationEmbolden = 0.35f };
+        Readout = Local("eraser-regular.ttf") ?? GD.Load<FontFile>("res://fonts/cabin-sketch-bold.ttf");
 
         var isabella = GD.Load<Font>("res://fonts/isabella.ttf");
         Font?[] headings =
@@ -51,7 +49,7 @@ internal sealed class TownFonts
         var landRun = GD.Load<Font>("res://fonts/land-run-caption.ttf");
         recoveredHands = new Font?[]
         {
-            GD.Load<Font>("res://fonts/help-me.ttf"), eraser, GD.Load<Font>("res://fonts/scapholene.ttf"),
+            GD.Load<Font>("res://fonts/help-me.ttf"), Readout, GD.Load<Font>("res://fonts/scapholene.ttf"),
             Local("gincu.ttf"), GD.Load<Font>("res://fonts/grafipaint.ttf")
         }.OfType<Font>().ToArray();
         memorialHands = [.. new Font?[] { landRun, Local("Lingming.ttf") }.OfType<Font>(), .. recoveredHands];

@@ -9,24 +9,24 @@ namespace Tavern.Game;
 public partial class TownScreen
 {
     private Button noticesButton = null!;
-    private string? lastReadNotice;
     private Control? noticesOverlay;
-    private Control? confirmationOverlay;
-
-    private void MarkNoticesRead() => lastReadNotice = view.Notices.FirstOrDefault(item => !item.Pending)?.Id;
+    private Control? decisionOverlay;
+    private bool canCancelDecision;
+    private Control? priorFocus;
 
     private void RefreshNotices()
     {
         // Pending items can disappear independently of the chronological history.
         var pending = view.Notices.FirstOrDefault(item => item.Pending);
-        var unread = view.Notices.Where(item => !item.Pending).TakeWhile(item => item.Id != lastReadNotice).ToArray();
+        var unread = view.Notices.Where(item => !item.Pending).TakeWhile(item => item.Id != view.LastReadNotice).ToArray();
         var headline = unread.FirstOrDefault(item => item.Important) ?? pending;
         noticesButton.Disabled = false;
-        noticesButton.Text = noticesOverlay != null ? "Close notices · N" :
+        noticesButton.Text = noticesOverlay != null ? "Close · N" :
+            unread.Length >= 10 ? $"Notices · {unread.Length}" :
             unread.Length > 0 ? $"Notices · {unread.Length} new" : pending != null ? "Notices · Due" : "Notices · N";
         noticesButton.TooltipText = (headline ?? unread.FirstOrDefault())?.Text ?? "Read notices · N";
         noticesButton.AddThemeColorOverride("font_color", headline == null && unread.Length == 0 ? Cream : Gold);
-        notice.Text = headline == null ? status ?? "" : $"{status}  {headline.Title} · See notices (N)".Trim();
+        notice.Text = status ?? "";
         notice.Visible = notice.Text.Length > 0;
     }
 
@@ -50,10 +50,10 @@ public partial class TownScreen
         previous.Show();
     }
 
-    private void ToggleNotices()
+    private async void ToggleNotices()
     {
-        if (busy || view == null) return;
-        var previous = confirmationOverlay ?? townMapOverlay ?? dialogueOverlay ?? townChrome;
+        if (busy || view == null || decisionOverlay != null) return;
+        var previous = townMapOverlay ?? dialogueOverlay ?? townChrome;
         if (noticesOverlay != null)
         {
             CloseKeeperSheet(ref noticesOverlay, previous);
@@ -73,35 +73,137 @@ public partial class TownScreen
             sheet.AddChild(Text(item.Text, 18, Ink));
             sheet.AddChild(new HSeparator());
         }
-        MarkNoticesRead();
+        if (view.Notices.FirstOrDefault(n => !n.Pending)?.Id is string newest && newest != view.LastReadNotice)
+        {
+            busy = true;
+            try { view = await session.ReadNoticesThroughAsync(newest); }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                status = "Could not save reading position. " + ex.Message;
+            }
+            finally { busy = false; }
+        }
         RefreshNotices();
+    }
+
+    private VBoxContainer OpenDecision(string title, string? detail, string icon)
+    {
+        // Keep the town visible, including any unfinished draft. Only the card
+        // accepts pointer, keyboard focus and controller navigation.
+        priorFocus = GetViewport().GuiGetFocusOwner();
+        FocusBehaviorRecursive = FocusBehaviorRecursiveEnum.Disabled;
+        MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
+        decisionOverlay = new ColorRect
+        {
+            Color = new Color("#130c08ac"), ZIndex = ReadoutLayer + 2,
+            MouseFilter = MouseFilterEnum.Stop, MouseForcePassScrollEvents = false,
+            FocusBehaviorRecursive = FocusBehaviorRecursiveEnum.Enabled,
+            MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Enabled
+        };
+        Full(this, decisionOverlay);
+        var centerCard = new CenterContainer();
+        Full(decisionOverlay, centerCard);
+        var card = new PanelContainer { CustomMinimumSize = new Vector2(640, 0) };
+        card.AddThemeStyleboxOverride("panel", Frame(Wood, Gold, 2, 6));
+        centerCard.AddChild(card);
+        Surface(card, Paper, false);
+        var margin = new MarginContainer();
+        Insets(margin, 24, 16, 24, 22);
+        card.AddChild(margin);
+        var sheet = Column(12);
+        margin.AddChild(sheet);
+        Heading(sheet, title, detail, paper: true, icon: ItemIcon(icon, 80));
+        var scroll = new ScrollContainer
+        {
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            FollowFocus = true
+        };
+        sheet.AddChild(scroll);
+        var body = Column(12);
+        scroll.AddChild(body);
+        body.Resized += () => scroll.CustomMinimumSize = new Vector2(0, Mathf.Min(body.Size.Y, 510));
+        return body;
+    }
+
+    private void CloseDecision()
+    {
+        if (decisionOverlay == null) return;
+        RemoveChild(decisionOverlay);
+        decisionOverlay.QueueFree();
+        decisionOverlay = null;
+        canCancelDecision = false;
+        FocusBehaviorRecursive = FocusBehaviorRecursiveEnum.Inherited;
+        MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Inherited;
+        if (IsInstanceValid(priorFocus) && priorFocus!.IsVisibleInTree()) priorFocus.GrabFocus();
+        priorFocus = null;
+    }
+
+    private void ShowBlockingNotice(KeeperNotice item)
+    {
+        var sheet = OpenDecision(item.Title, Date(item.Tick), "expedition-journal");
+        sheet.AddChild(Text(item.Text, 22, Ink));
+        var error = Text("", 18, Ink);
+        error.Hide();
+        sheet.AddChild(error);
+        var ok = ButtonFor(sheet, "OK", async () =>
+        {
+            if (busy) return;
+            busy = true;
+            try
+            {
+                view = await session.AcknowledgeNoticeAsync(item.Id);
+                CloseDecision();
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                error.Text = $"Could not save this acknowledgement. {ex.Message} Press OK to retry.";
+                error.Show();
+            }
+            finally { busy = false; }
+            RenderTown();
+        }, paper: true, emphasized: true);
+        ok.CustomMinimumSize = new Vector2(140, 0);
+        ok.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        ok.Alignment = HorizontalAlignment.Center;
+        ok.GrabFocus();
     }
 
     private void AskForConfirmation(TownCommand command, string warning, Action? after)
     {
-        var sheet = OpenKeeperSheet(townChrome, out confirmationOverlay);
         bool departure = command is Dispatch or SearchExpedition;
-        Heading(sheet, departure ? "Before departure" : "Confirm payment", paper: true);
+        var sheet = OpenDecision(departure ? "Before departure" : "Confirm payment", Date(view.Time.Tick),
+            departure ? "expedition-journal" : "ktt-guest-purse");
+        canCancelDecision = true;
         sheet.AddChild(Text(warning, 20, Ink));
-        Gap(sheet);
-        ButtonFor(sheet, "Cancel", CloseConfirmation, paper: true).GrabFocus();
-        ButtonFor(sheet, departure ? "Proceed with departure" : "Authorize payment", async () =>
+        var choices = new HBoxContainer();
+        sheet.AddChild(choices);
+        var cancel = ButtonFor(choices, "Cancel", CancelDecision, paper: true);
+        cancel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        cancel.GrabFocus();
+        var confirm = ButtonFor(choices, departure ? "Proceed with departure" : "Authorize payment", async () =>
         {
-            CloseConfirmation();
+            CloseDecision();
             await Submit(command with { Confirmed = true }, after);
         }, paper: true, emphasized: true);
+        confirm.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     }
 
-    private void CloseConfirmation() => CloseKeeperSheet(ref confirmationOverlay, townChrome);
+    private void CancelDecision()
+    {
+        CloseDecision();
+        if (!view.ContractsDue.IsEmpty) DrawContractsDue();
+    }
 
     private void DrawContractsDue()
     {
-        var sheet = Sheet("Contracts due", "Decide each contract before continuing. This costs no time.", close: false);
+        var sheet = OpenDecision("Contracts due", "Decide each contract before continuing. This costs no time.", "ink");
+        if (status != null) Note(sheet, status, paper: true);
         long total = view.ContractsDue.Sum(due => (long)due.PriceSilver);
         long projected = view.TreasuryKreuzer - total * PlaytestEconomy.KreuzerPerSechser;
         string balance = projected % PlaytestEconomy.KreuzerPerSechser == 0
             ? $"{projected / PlaytestEconomy.KreuzerPerSechser} Sechser" : $"{projected} kr";
         RowTitle(sheet, $"Renewing all · {total} Sechser", paper: true);
+        Note(sheet, FundsLabel, paper: true);
         Note(sheet, $"Projected balance · {balance}", paper: true);
         foreach (var due in view.ContractsDue)
         {
@@ -115,14 +217,19 @@ public partial class TownScreen
             void Choice(string label, bool renew)
             {
                 var command = new ResolveContract(view.Time.Tick, due.MemberId, renew);
-                var button = ButtonFor(choices, label, async () => await Submit(command, () =>
+                var button = ButtonFor(choices, label, async () =>
                 {
-                    if (renew) return;
-                    if (examinedPerson?.Id == due.MemberId) examinedPerson = null;
-                    if (offerEmployer == due.MemberId) offerEmployer = null;
-                }), paper: true);
+                    CloseDecision();
+                    await Submit(command, () =>
+                    {
+                        if (renew) return;
+                        if (examinedPerson?.Id == due.MemberId) examinedPerson = null;
+                        if (offerEmployer == due.MemberId) offerEmployer = null;
+                    });
+                }, paper: true);
                 button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
                 button.TooltipText = $"{due.Name} · {label}";
+                if (renew && due == view.ContractsDue[0]) button.GrabFocus();
             }
             Choice(due.Overrun ? "Pay and keep" : "Renew for a week", true);
             Choice(due.Overrun ? "Pay and release" : "Let contract end", false);

@@ -1,12 +1,56 @@
 using System.Linq;
 using Tavern.Application;
 using Tavern.Core.Expeditions;
+using Tavern.Core.Simulation;
+using Tavern.Core.Town;
 using Xunit;
 
 namespace Tavern.Application.Tests;
 
 public sealed class JournalProseTests
 {
+    [Fact]
+    public void SurveyKeepsItsOutcomeAndDistinctIdenticalCuesRemainVisible()
+    {
+        const string text = "A shelf along the wall.";
+        var report = new ReturnReport(6, false, [], [],
+        [
+            new(5, "DungeonCue", "room", Subject: "edge-cue") { DungeonText = text },
+            new(5, "DungeonPassageMapped", "room", Subject: "edge") { DungeonText = text },
+            new(5, "DungeonCue", "room", Subject: "cup-a") { DungeonText = text },
+            new(5, "DungeonCue", "room", Subject: "cup-b") { DungeonText = text },
+            new(5, "DungeonPassageMapped", "room", Subject: "another") { DungeonText = text }
+        ]);
+        var view = GameSession.New().GetView() with
+        {
+            Library = [new(3, Expedition.Quarry, ExpeditionOrder.Explore, [], [report], [])]
+        };
+        var watch = JournalProse.Render(view, new(3, 0))!.Days.Single().Watches.Single();
+        Assert.Equal(new[] { text, "We marked the passage on our map.", text, text, text }, watch.Lines.ToArray());
+        Assert.Equal(text, report.Log[1].DungeonText);
+    }
+
+    [Fact]
+    public void TreasureLoadsKeepTheirIndividualValuesAndIgnoreUsableGoods()
+    {
+        var carrier = new Traveller("porter", new(4, 4, 0, 0, true), [])
+        {
+            Loot = [new("pool", LootKind.Valuable, 70), new("team", LootKind.Jewels, 202),
+                new("stairs", LootKind.Coins, 216), new("grimoire", LootKind.Book, 50),
+                new("tray", LootKind.Equipment, 0), new("sword", LootKind.MagicSword, 240),
+                new("journal", LootKind.Journal, 0)]
+        };
+        var town = TownState.New(1);
+        Assert.Equal("treasure", TreasureLoad.ArtKey);
+        Assert.Equal(LoadKind.Ordinary, TownFixtures.Treasure.Load);
+        Assert.All(carrier.Loot.Take(3), item => Assert.Same(TownFixtures.Treasure, item.CarriedItem(town)));
+        Assert.All(carrier.Loot.Skip(3), item => Assert.Equal(item.Id, item.CarriedItem(town).Id));
+        var loads = TreasureLoad.From(new(6, false, [carrier], [], [])).ToArray();
+        Assert.Equal(new[] { "pool", "team", "stairs" }, loads.Select(x => x.Id));
+        Assert.Equal(new[] { 70, 202, 216 }, loads.Select(x => x.Sechser));
+        Assert.Equal("Treasure · 216 Sechser", loads.Last().Label);
+    }
+
     [Theory]
     [InlineData("lantern@2", "We angled the lantern’s light across the scrape beneath the shelf.")]
     [InlineData("torch@2", "We angled the torchlight across the scrape beneath the shelf.")]

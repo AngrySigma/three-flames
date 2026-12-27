@@ -33,7 +33,7 @@ public sealed record BriefingOptions(ImmutableArray<BriefingGoalOption> Goals, I
                 GoalVariation.CollectTreasure, GoalVariation.ReturnSafely]),
             new(ExpeditionGoal.GetTheGold, "Get the Gold", [GoalVariation.Standard, GoalVariation.MaximumHaul]));
         var caution = ImmutableArray.Create(ExpeditionCaution.Cautious, ExpeditionCaution.Usual, ExpeditionCaution.Bold);
-        if (town.Dungeon is { } graph && graph.Id == destination && town.KnowsDestination(destination))
+        if (town.SiteFor(destination) is { } graph && town.KnowsDestination(destination))
         {
             var reports = town.Expeditions.Where(e => e.Entry.Destination == destination)
                 .Select(town.ReportedEntry).SelectMany(e => e.Reports)

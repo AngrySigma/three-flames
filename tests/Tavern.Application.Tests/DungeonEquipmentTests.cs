@@ -16,6 +16,56 @@ public sealed class DungeonEquipmentTests : IDisposable
     private const string Destination = "keep-them-at-table";
     private static readonly string[] Roster = ["fighter", "cleric", "archer", "specialist"];
 
+    [Fact]
+    public void PublishedActionsHaveAReviewAndUseKnownItems()
+    {
+        var review = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "encounter-equipment.md"));
+        JsonNode Read(string name) => JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, name)))!;
+        var catalogue = Read("vogelfrei.json")["items"]!.AsArray().Select(i => i!["id"]!.ToString()).ToHashSet();
+        var sites = new[] { Read("content/dungeons/keep-them-at-table.json"), Read("content/dungeons/wiesen.json") };
+        var contacts = sites.SelectMany(site => site["triggers"]!.AsArray().Concat(site["wandering"]!.AsArray()
+                .SelectMany(table => table!["results"]!.AsArray())))
+            .Concat(Read("thuins-old-quarry-wandering.json")["results"]!.AsArray())
+            .Concat(Read("basin-road-encounters.json")["tables"]!.AsObject().SelectMany(table => table.Value!.AsArray()));
+        foreach (var contact in contacts)
+        {
+            string key = contact!["id"]!.ToString();
+            string line = Assert.Single(review.Split('\n'), l => l.StartsWith($"`{key}` |", StringComparison.Ordinal));
+            foreach (var choice in (contact["choices"] ?? contact["responses"])?.AsArray() ?? new JsonArray())
+                Assert.Contains(choice!["id"]!.ToString(), line);
+        }
+        foreach (var stage in sites.SelectMany(site => site["stages"]!.AsArray()))
+        foreach (var option in stage!["options"]!.AsArray())
+        {
+            string key = stage["id"] + "/" + option!["id"];
+            string line = Assert.Single(review.Split('\n'), l => l.StartsWith($"`{key}` |", StringComparison.Ordinal));
+            foreach (var kits in new[] { option["requires"]?["equipment"], option["quick_with"] })
+            foreach (var kit in kits?.AsArray() ?? new JsonArray())
+            foreach (var need in kit!["all_of"]!.AsArray())
+            foreach (var item in need!["any_of"]!.AsArray())
+            {
+                string kind = item!.ToString();
+                Assert.True(catalogue.Contains(kind) || kind == "stuffed-coat", kind);
+                Assert.Contains(kind, line);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public async Task UsefulToolSavesATurnWithoutAddingAnotherTicket(bool packed, int turns)
+    {
+        var game = New("""
+            {"id":"work","weight":3,"turns":1,"quick_with":[{"all_of":[{"any_of":["pole","rope"]}]}],
+             "result":{"effects":[{"kind":"withdraw","id":"home"}]}}
+            """, withFallback: false);
+        await Start(game, new([.. Roster], packed ? ["lantern", "rope", "pole"] : ["lantern"]));
+        var selection = game.GetDeveloperDecisions(3).First(d => d.Context == "DungeonStage:equipment-stage");
+        Assert.Equal(3, Assert.Single(selection.Selection.EligibleActions).BaseWeight);
+        Assert.Equal(turns, game.GetDeveloperDungeonDelve(3)!.Turns.Count(t => t.Action == "work"));
+    }
+
     [Theory]
     [InlineData(1, false)]
     [InlineData(2, true)]

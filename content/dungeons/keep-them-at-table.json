@@ -9,6 +9,7 @@
     "slower_pace_penalty": 2
   },
   "living_statues": true,
+  "room_specials": true,
   "furnishing_slots": [
     "ktt-cloakroom",
     "ktt-baths",
@@ -458,7 +459,13 @@
     "ktt-crystal-cabinet-opened",
     "ktt-staged-bout-opened",
     "ktt-demo-water-tried",
-    "ktt-frame-dropped"
+    "ktt-frame-dropped",
+    "ktt-porter-hostile",
+    "ktt-porter-broken",
+    "ktt-paulla-fallen",
+    "ktt-lucan-fallen",
+    "ktt-aelia-fallen",
+    "ktt-gaius-fallen"
   ],
   "visit_flags": [
     "ktt-cover",
@@ -1064,6 +1071,10 @@
       "id": "ktt-staged-bout-open-cue",
       "text": "We staged a fall for Lucan’s champion. He called the verdict and pushed the stakes across the table.",
       "clears": "ktt-staged-bout-cue"
+    },
+    {
+      "id": "ktt-stolen-reply",
+      "text": "The lad taught us the answer to give at the black strip."
     }
   ],
   "triggers": [
@@ -1231,7 +1242,7 @@
       "stage": "ktt-porter-release-choice",
       "cue": {
         "id": "ktt-porter-cue",
-        "text": "The gold belt holds the porter. The receiving square and standing stripe are marked.",
+        "text": "The gold belt holds the porter. The receiving square and standing stripe are marked. His hands are as wide as shovels. A blow to the belt clasp would free him facing us, away from the cargo.",
         "kind": "treasure",
         "dark_text": "We brushed past a rigid figure with a broad belt."
       },
@@ -1239,7 +1250,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-porter-unbound"
+          "ktt-porter-unbound",
+          "ktt-porter-hostile"
         ]
       },
       "contact": {
@@ -1366,9 +1378,9 @@
       "stage": "ktt-ask-cover",
       "cue": {
         "id": "ktt-supper-admission-cue",
-        "text": "Felix stops visitors outside the black strip.",
+        "text": "Felix stops visitors outside the black strip. Beyond him the diners have crushed the bronze rims of their dishes between stone fingers. Felix steps aside when they rise.",
         "kind": "obstacle",
-        "dark_text": "A voice stopped us at the threshold and demanded our business."
+        "dark_text": "A voice stopped us at the threshold and demanded our business. Bronze crumpled under a grip like a vice."
       },
       "requires": {
         "set": [],
@@ -1394,7 +1406,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-cup-sound"
+          "ktt-cup-sound",
+          "ktt-aelia-fallen"
         ],
         "no_captive": true
       },
@@ -1417,7 +1430,9 @@
       },
       "requires": {
         "set": [],
-        "clear": [],
+        "clear": [
+          "ktt-aelia-fallen"
+        ],
         "captive_task": "cup"
       },
       "purpose": "rescue",
@@ -1825,7 +1840,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-guest-chair-opened"
+          "ktt-guest-chair-opened",
+          "ktt-gaius-fallen"
         ]
       },
       "contact": {
@@ -1848,7 +1864,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-sing-verse-opened"
+          "ktt-sing-verse-opened",
+          "ktt-aelia-fallen"
         ]
       },
       "contact": {
@@ -1895,7 +1912,8 @@
       "requires": {
         "set": [],
         "clear": [
-          "ktt-staged-bout-opened"
+          "ktt-staged-bout-opened",
+          "ktt-lucan-fallen"
         ]
       },
       "contact": {
@@ -1945,6 +1963,52 @@
       },
       "contact": {
         "kind": "regular"
+      }
+    },
+    {
+      "id": "ktt-porter-revenge",
+      "location": "ktt-carriers-arcade",
+      "activation": "entry",
+      "stage": "ktt-porter-rage",
+      "repeatable": true,
+      "requires_light": false,
+      "cue": {
+        "id": "ktt-porter-revenge-cue",
+        "text": "The wounded porter turned his bale towards us.",
+        "dark_text": "A great weight dragged across the floor towards us."
+      },
+      "requires": {
+        "set": [
+          "ktt-porter-hostile"
+        ],
+        "clear": [
+          "ktt-porter-broken"
+        ]
+      },
+      "contact": {
+        "kind": "creature"
+      }
+    },
+    {
+      "id": "ktt-freed-station",
+      "location": "ktt-supper-hall",
+      "activation": "entry",
+      "stage": "ktt-unbind-station",
+      "requires_light": false,
+      "cue": {
+        "id": "ktt-freed-station-cue",
+        "text": "The wine bearer stepped away from the broken chair.",
+        "dark_text": "A familiar voice called out from the wine station."
+      },
+      "requires": {
+        "set": [
+          "ktt-aelia-fallen"
+        ],
+        "clear": [],
+        "captive_task": "cup"
+      },
+      "contact": {
+        "kind": "creature"
       }
     }
   ],
@@ -2118,8 +2182,9 @@
                   {
                     "any_of": [
                       "crowbar",
+                      "pick",
                       "horsemans-pick",
-                      "pick"
+                      "silver-horsemans-pick"
                     ]
                   }
                 ]
@@ -2238,6 +2303,102 @@
             ]
           },
           "purpose": "safe"
+        },
+        {
+          "id": "offer-wrapped-arm",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-den-cleared"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-fox-room-cleared"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-fox-clear-cue"
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-fox",
+            "intercept": true
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "local-withdraw",
+                "id": "ktt-fox-withdraw"
+              }
+            ]
+          },
+          "purpose": "risk",
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "clothing-normal",
+                      "clothing-winter-travel",
+                      "clothing-poor",
+                      "clothing-extravagant",
+                      "bedroll",
+                      "tent-personal",
+                      "tent-regular",
+                      "tent-grand",
+                      "tent-pavilion",
+                      "buff-coat",
+                      "mail-shirt",
+                      "padded-doublet"
+                    ],
+                    "consume": false,
+                    "packed_only": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "try-holy-water",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-fox-aisle-stage-splash",
+                "value": "The vixen shook the drops from her muzzle. She still stood between us and the cubs."
+              }
+            ],
+            "next": "ktt-fox-fight-stage"
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "holy-water"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
+          },
+          "requires_light": true
         }
       ]
     },
@@ -2616,8 +2777,8 @@
             "local_object": "ktt-demo-blank"
           },
           "check": {
-            "kind": "skill",
-            "chance": 3
+            "kind": "tinkering",
+            "modifier": 2
           },
           "failure": {
             "effects": [
@@ -2679,8 +2840,8 @@
             "item": "ktt-demo-blank"
           },
           "check": {
-            "kind": "skill",
-            "chance": 3
+            "kind": "tinkering",
+            "modifier": 2
           },
           "failure": {
             "effects": [
@@ -2787,6 +2948,54 @@
               }
             ],
             "next": "ktt-porter-delivered"
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "strike-the-clasp",
+          "weight": 3,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-porter-unbound"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-porter-broken"
+              },
+              {
+                "kind": "clear-flag",
+                "id": "ktt-porter-hostile"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-porter-belt"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-porter-remains",
+                "value": "The porter broke at the knees. His gold belt came loose among the fragments."
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-bale-carrier",
+            "noisy": true
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-porter-hostile"
+              },
+              {
+                "kind": "withdraw",
+                "id": "ktt-strike-the-clasp-lost"
+              }
+            ]
           },
           "purpose": "risk"
         }
@@ -3073,7 +3282,9 @@
           },
           "requires": {
             "set": [],
-            "clear": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ],
             "item": "ktt-scullery-service-tray"
           }
         },
@@ -3095,7 +3306,9 @@
           },
           "requires": {
             "set": [],
-            "clear": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ],
             "known_cue": "ktt-service-reply-cue"
           }
         },
@@ -3126,6 +3339,12 @@
                 "id": "ktt-e21"
               }
             ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ]
           }
         },
         {
@@ -3140,7 +3359,13 @@
               }
             ]
           },
-          "purpose": "withdraw"
+          "purpose": "withdraw",
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ]
+          }
         },
         {
           "id": "offer-musician-service",
@@ -3183,7 +3408,9 @@
           },
           "requires": {
             "set": [],
-            "clear": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ],
             "equipment": [
               {
                 "all_of": [
@@ -3197,6 +3424,63 @@
             ]
           },
           "purpose": "safe"
+        },
+        {
+          "id": "attack-household",
+          "weight": 3,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-cover"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-chairs-empty",
+                "value": "The last stone diner fell. Felix let us pass in silence."
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-diners",
+            "noisy": true
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-attack-household-lost"
+              }
+            ]
+          },
+          "purpose": "risk",
+          "requires": {
+            "set": [],
+            "clear": [
+              "ktt-gaius-fallen"
+            ]
+          }
+        },
+        {
+          "id": "pass-empty-places",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-cover"
+              }
+            ]
+          },
+          "requires": {
+            "set": [
+              "ktt-gaius-fallen"
+            ],
+            "clear": []
+          }
         }
       ]
     },
@@ -3673,7 +3957,9 @@
                   {
                     "any_of": [
                       "crowbar",
-                      "pick"
+                      "pick",
+                      "horsemans-pick",
+                      "silver-horsemans-pick"
                     ]
                   },
                   {
@@ -3757,7 +4043,9 @@
                   {
                     "any_of": [
                       "crowbar",
-                      "pick"
+                      "pick",
+                      "horsemans-pick",
+                      "silver-horsemans-pick"
                     ]
                   }
                 ]
@@ -3769,6 +4057,7 @@
     },
     {
       "id": "ktt-numbered-cupboard-stage",
+      "knock_opens": "force-catch",
       "options": [
         {
           "id": "match-token",
@@ -3820,8 +4109,8 @@
             ]
           },
           "check": {
-            "kind": "strength",
-            "chance": 4
+            "kind": "doors",
+            "modifier": 3
           },
           "failure": {
             "effects": [
@@ -3831,12 +4120,28 @@
                 "value": "The catch held. The hinges groaned in the dark."
               }
             ]
-          }
+          },
+          "quick_with": [
+            {
+              "all_of": [
+                {
+                  "any_of": [
+                    "crowbar",
+                    "pick",
+                    "horsemans-pick",
+                    "silver-horsemans-pick"
+                  ],
+                  "consume": false
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     {
       "id": "ktt-dry-niche-stage",
+      "knock_opens": "work-foot-catch",
       "options": [
         {
           "id": "search",
@@ -3972,11 +4277,16 @@
                 "all_of": [
                   {
                     "any_of": [
-                      "grappling-hook",
                       "bill",
                       "silver-bill",
                       "halberd",
-                      "silver-halberd"
+                      "silver-halberd",
+                      "ranseur",
+                      "silver-ranseur",
+                      "military-fork",
+                      "silver-military-fork",
+                      "gun-halberd-2h",
+                      "grappling-hook"
                     ]
                   }
                 ]
@@ -4027,7 +4337,23 @@
                 "id": "ktt-pool-wager"
               }
             ]
-          }
+          },
+          "quick_with": [
+            {
+              "all_of": [
+                {
+                  "any_of": [
+                    "spike-iron",
+                    "crowbar",
+                    "pick",
+                    "horsemans-pick",
+                    "silver-horsemans-pick"
+                  ],
+                  "consume": false
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -4367,7 +4693,15 @@
                     "any_of": [
                       "pole",
                       "fishing-gear",
+                      "bill",
+                      "silver-bill",
                       "halberd",
+                      "silver-halberd",
+                      "ranseur",
+                      "silver-ranseur",
+                      "military-fork",
+                      "silver-military-fork",
+                      "gun-halberd-2h",
                       "grappling-hook"
                     ]
                   }
@@ -4456,8 +4790,35 @@
                       "dagger",
                       "silver-dagger",
                       "hunting-knife",
+                      "silver-hunting-knife",
+                      "bollock-dagger",
+                      "silver-bollock-dagger",
+                      "poniard",
+                      "silver-poniard",
+                      "hatchet",
+                      "silver-hatchet",
+                      "sailors-axe",
+                      "silver-sailors-axe",
+                      "short-sword",
+                      "silver-short-sword",
                       "sword",
-                      "hatchet"
+                      "silver-sword",
+                      "broadsword",
+                      "silver-broadsword",
+                      "cutlass",
+                      "silver-cutlass",
+                      "sabre",
+                      "silver-sabre",
+                      "hanger",
+                      "silver-hanger",
+                      "messer",
+                      "silver-messer",
+                      "tomahawk",
+                      "silver-tomahawk",
+                      "backsword",
+                      "silver-backsword",
+                      "falchion",
+                      "silver-falchion"
                     ]
                   }
                 ]
@@ -4551,7 +4912,9 @@
                   {
                     "any_of": [
                       "crowbar",
-                      "pick"
+                      "pick",
+                      "horsemans-pick",
+                      "silver-horsemans-pick"
                     ]
                   }
                 ]
@@ -4563,6 +4926,7 @@
     },
     {
       "id": "ktt-ledger-drawer-stage",
+      "knock_opens": "work-handle-stop",
       "options": [
         {
           "id": "search",
@@ -4664,6 +5028,7 @@
     },
     {
       "id": "ktt-strongbox-stage",
+      "knock_opens": "pick-front-lock",
       "options": [
         {
           "id": "pry-hinges",
@@ -4874,12 +5239,18 @@
                   {
                     "any_of": [
                       "hatchet",
-                      "great-axe",
-                      "horsemans-axe",
-                      "sailors-axe",
                       "silver-hatchet",
+                      "great-axe",
                       "silver-great-axe",
-                      "silver-horsemans-axe"
+                      "horsemans-axe",
+                      "silver-horsemans-axe",
+                      "sailors-axe",
+                      "silver-sailors-axe",
+                      "gun-axe-2h",
+                      "tomahawk",
+                      "silver-tomahawk",
+                      "poleaxe",
+                      "silver-poleaxe"
                     ]
                   }
                 ]
@@ -4948,6 +5319,37 @@
             ],
             "character_class": "Specialist"
           }
+        },
+        {
+          "id": "try-holy-water",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-strongbox-stage-splash",
+                "value": "The water ran off the iron strap. The lid stayed shut."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "holy-water"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
+          },
+          "requires_light": true
         }
       ]
     },
@@ -5023,10 +5425,17 @@
                       "silver-hunting-knife",
                       "bollock-dagger",
                       "silver-bollock-dagger",
-                      "stiletto",
-                      "silver-stiletto",
                       "poniard",
-                      "silver-poniard"
+                      "silver-poniard",
+                      "main-gauche",
+                      "short-sword",
+                      "silver-short-sword",
+                      "messer",
+                      "silver-messer",
+                      "cutlass",
+                      "silver-cutlass",
+                      "hanger",
+                      "silver-hanger"
                     ]
                   }
                 ]
@@ -5108,10 +5517,17 @@
                       "silver-hunting-knife",
                       "bollock-dagger",
                       "silver-bollock-dagger",
-                      "stiletto",
-                      "silver-stiletto",
                       "poniard",
-                      "silver-poniard"
+                      "silver-poniard",
+                      "main-gauche",
+                      "short-sword",
+                      "silver-short-sword",
+                      "messer",
+                      "silver-messer",
+                      "cutlass",
+                      "silver-cutlass",
+                      "hanger",
+                      "silver-hanger"
                     ]
                   }
                 ]
@@ -5143,7 +5559,20 @@
                 "id": "ktt-salt-cellar"
               }
             ]
-          }
+          },
+          "quick_with": [
+            {
+              "all_of": [
+                {
+                  "any_of": [
+                    "shovel",
+                    "cooking-pots"
+                  ],
+                  "consume": false
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -5171,8 +5600,8 @@
             ]
           },
           "check": {
-            "kind": "skill",
-            "chance": 3
+            "kind": "sleight-of-hand",
+            "modifier": 2
           },
           "failure": {
             "effects": [
@@ -5326,6 +5755,7 @@
     },
     {
       "id": "ktt-crystal-cabinet-stage",
+      "knock_opens": "pick-fish-lock",
       "options": [
         {
           "id": "search",
@@ -5660,6 +6090,733 @@
           }
         }
       ]
+    },
+    {
+      "id": "ktt-make-way",
+      "options": [
+        {
+          "id": "stand-in-recess",
+          "weight": 5,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-bier-clear",
+                "value": "We drew in our bellies. The brass rail took a button off a coat."
+              }
+            ]
+          },
+          "check": {
+            "kind": "device",
+            "modifier": 3
+          },
+          "failure": {
+            "effects": [],
+            "next": "ktt-bearer-fight"
+          },
+          "purpose": "safe"
+        },
+        {
+          "id": "retire-before-bier",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-make-way"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-bier-escape",
+                "value": "We hurried back the way we came, ahead of the funeral couch."
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        },
+        {
+          "id": "break-the-file",
+          "weight": 3,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-bearers",
+            "noisy": false
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-break-the-file-lost"
+              }
+            ]
+          },
+          "purpose": "risk"
+        }
+      ]
+    },
+    {
+      "id": "ktt-bearer-fight",
+      "options": [
+        {
+          "id": "drive-them-back",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-bearers",
+            "noisy": false
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-drive-them-back-lost"
+              }
+            ]
+          },
+          "purpose": "risk"
+        }
+      ]
+    },
+    {
+      "id": "ktt-porter-rage",
+      "options": [
+        {
+          "id": "finish-the-porter",
+          "weight": 5,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "ktt-porter-unbound"
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-porter-broken"
+              },
+              {
+                "kind": "clear-flag",
+                "id": "ktt-porter-hostile"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-porter-belt"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-porter-remains",
+                "value": "The porter broke at the knees. His gold belt came loose among the fragments."
+              }
+            ]
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-bale-carrier",
+            "noisy": true
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-finish-the-porter-lost"
+              }
+            ]
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "leave-the-arcade",
+          "weight": 4,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-porter-rage"
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        }
+      ]
+    },
+    {
+      "id": "ktt-unbind-station",
+      "options": [
+        {
+          "id": "lead-out",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "release-captive",
+                "id": "cup",
+                "value": "ktt-e21"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-loose-dogs",
+      "options": [
+        {
+          "id": "throw-meat",
+          "weight": 7,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-hounds-eat",
+                "value": "The dogs fought over the food while we slipped by."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "rations",
+                      "rations-iron-day",
+                      "lard"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
+          },
+          "purpose": "safe"
+        },
+        {
+          "id": "back-away",
+          "weight": 5,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-dogs-yield",
+                "value": "We edged round the dogs without turning our backs."
+              }
+            ]
+          },
+          "check": {
+            "kind": "leadership",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [],
+            "next": "ktt-hounds-fight"
+          },
+          "purpose": "safe"
+        },
+        {
+          "id": "drive-off",
+          "weight": 3,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-hounds",
+            "noisy": false
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-drive-off-lost"
+              }
+            ]
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "withdraw",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-hounds"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-hounds-retreat",
+                "value": "We turned back for the entrance."
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        },
+        {
+          "id": "offer-wrapped-arm",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-hounds",
+            "noisy": false,
+            "intercept": true
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-fight-dogs-lost"
+              }
+            ]
+          },
+          "purpose": "risk",
+          "requires_light": true,
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "clothing-normal",
+                      "clothing-winter-travel",
+                      "clothing-poor",
+                      "clothing-extravagant",
+                      "bedroll",
+                      "tent-personal",
+                      "tent-regular",
+                      "tent-grand",
+                      "tent-pavilion",
+                      "buff-coat",
+                      "mail-shirt",
+                      "padded-doublet"
+                    ],
+                    "consume": false,
+                    "packed_only": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-hounds-pass",
+      "options": [
+        {
+          "id": "give-room",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-dogs-clear",
+                "value": "One dog caught a scent and dragged the other after it."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-hounds-fight",
+      "options": [
+        {
+          "id": "fight-dogs",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-hounds",
+            "noisy": false
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-fight-dogs-lost"
+              }
+            ]
+          },
+          "purpose": "risk"
+        }
+      ]
+    },
+    {
+      "id": "ktt-runaway",
+      "options": [
+        {
+          "id": "pass-by",
+          "weight": 3,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-boy-passes",
+                "value": "He went on calling for help behind us."
+              }
+            ]
+          }
+        },
+        {
+          "id": "give-provisions",
+          "weight": 6,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "witness",
+                "id": "ktt-stolen-reply"
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "rations",
+                      "rations-iron-day"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "show-the-road",
+          "weight": 5,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "witness",
+                "id": "ktt-stolen-reply"
+              }
+            ]
+          },
+          "check": {
+            "kind": "leadership",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-boy-bolts",
+                "value": "At the sound of crockery he tore away downhill."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-cup-bearers",
+      "options": [
+        {
+          "id": "pour-wine",
+          "weight": 8,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-cups-paid",
+                "value": "Wine trickled straight through their jaws. They bowed and went on."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "bottle-of-wine-liquor-poor",
+                      "bottle-of-wine-liquor-decent",
+                      "bottle-of-wine-liquor-rich"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "sprinkle-holy-water",
+          "weight": 7,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-cups-scalded",
+                "value": "Steam rose from their bare knuckles. They dropped the cups and scattered."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "holy-water"
+                    ],
+                    "consume": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "promise-a-refill",
+          "weight": 4,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-cups-deceived",
+                "value": "They went looking for the cellarer."
+              }
+            ]
+          },
+          "check": {
+            "kind": "leadership",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [],
+            "next": "ktt-cup-fight"
+          }
+        },
+        {
+          "id": "attack-servants",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-thirsty",
+            "noisy": false
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-attack-servants-lost"
+              }
+            ]
+          },
+          "purpose": "risk"
+        },
+        {
+          "id": "withdraw",
+          "weight": 2,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-cups"
+              },
+              {
+                "kind": "report",
+                "id": "ktt-cups-retreat",
+                "value": "We turned back for the entrance."
+              }
+            ]
+          },
+          "purpose": "withdraw"
+        }
+      ]
+    },
+    {
+      "id": "ktt-cup-fight",
+      "options": [
+        {
+          "id": "fight-servants",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": []
+          },
+          "check": {
+            "kind": "combat",
+            "subject": "ktt-thirsty",
+            "noisy": false
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "withdraw",
+                "id": "ktt-fight-servants-lost"
+              }
+            ]
+          },
+          "purpose": "risk"
+        }
+      ]
+    },
+    {
+      "id": "ktt-polite-cups",
+      "options": [
+        {
+          "id": "let-them-pass",
+          "weight": 1,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-cups-pass",
+                "value": "They wished us good health and marched towards the scullery."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ktt-rockfall",
+      "options": [
+        {
+          "id": "take-cover",
+          "weight": 5,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-slabs-dodge",
+                "value": "We got under the arch just in time."
+              }
+            ]
+          },
+          "check": {
+            "kind": "device"
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "ktt-slabs-hit",
+                "value": "A slab struck {actor}.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 6
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "raise-shields",
+          "weight": 7,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-slabs-shields",
+                "value": "We crouched under a shield as the chips came down."
+              }
+            ]
+          },
+          "requires": {
+            "set": [],
+            "clear": [],
+            "equipment": [
+              {
+                "all_of": [
+                  {
+                    "any_of": [
+                      "shield",
+                      "target-of-proof"
+                    ],
+                    "consume": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "read-the-fault",
+          "weight": 6,
+          "turns": 0,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-slabs-safe",
+                "value": "We saw which joint would give and hugged the other wall."
+              }
+            ]
+          },
+          "requires_light": true,
+          "check": {
+            "kind": "architecture",
+            "modifier": 2
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "ktt-slabs-graze",
+                "value": "A sliver of stone caught {actor}.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 4
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "wandering": [
@@ -5698,6 +6855,43 @@
             "text": "A fox crosses the passage to safety.",
             "dark_text": "An animal hurried away."
           },
+          "contact": {
+            "kind": "creature"
+          }
+        },
+        {
+          "id": "ktt-chain",
+          "weight": 2,
+          "cue": {
+            "id": "ktt-chain-cue",
+            "text": "A broken trace links two yard dogs. The dogs have been gnawing at the harness.",
+            "dark_text": "Two dogs snarled and a chain dragged between them."
+          },
+          "stage": "ktt-loose-dogs",
+          "once": true,
+          "needs_approach": true,
+          "fallback": "ktt-shallow-small-sign",
+          "contact": {
+            "kind": "creature",
+            "reactions": {
+              "hostile": "ktt-hounds-fight",
+              "helpful": "ktt-hounds-pass",
+              "talkative": "ktt-hounds-pass"
+            }
+          }
+        },
+        {
+          "id": "ktt-deserter",
+          "weight": 1,
+          "cue": {
+            "id": "ktt-deserter-cue",
+            "text": "A barefoot kitchen lad in a ragged tunic is trying to scrub a wine stain off his hands.",
+            "dark_text": "Someone sobbed and asked for the way out."
+          },
+          "stage": "ktt-runaway",
+          "once": true,
+          "needs_approach": true,
+          "fallback": "ktt-shallow-small-sign",
           "contact": {
             "kind": "creature"
           }
@@ -5746,6 +6940,58 @@
           "contact": {
             "kind": "creature"
           }
+        },
+        {
+          "id": "ktt-bier",
+          "weight": 1,
+          "cue": {
+            "id": "ktt-bier-cue",
+            "text": "Four figures in lime-stiff funeral dress carry an empty couch from wall to wall. They are measuring us for it.",
+            "dark_text": "Four pairs of heels struck together. Something heavy scraped both walls."
+          },
+          "stage": "ktt-make-way",
+          "once": true,
+          "needs_approach": true,
+          "fallback": "ktt-deep-distant-sign",
+          "contact": {
+            "kind": "creature"
+          }
+        },
+        {
+          "id": "ktt-cups",
+          "weight": 2,
+          "cue": {
+            "id": "ktt-cups-cue",
+            "text": "Three skeletons in linen caps raised their cups for wine. One drew a carving knife.",
+            "dark_text": "Cups knocked together. Three dry voices demanded wine."
+          },
+          "stage": "ktt-cup-bearers",
+          "once": true,
+          "needs_approach": true,
+          "fallback": "ktt-deep-distant-sign",
+          "contact": {
+            "kind": "creature",
+            "reactions": {
+              "hostile": "ktt-cup-fight",
+              "helpful": "ktt-polite-cups"
+            }
+          }
+        },
+        {
+          "id": "ktt-shale",
+          "weight": 1,
+          "cue": {
+            "id": "ktt-shale-cue",
+            "text": "The ceiling split along a pale vein. Slabs began to fall.",
+            "dark_text": "A crack ran overhead. Grit stung our faces."
+          },
+          "stage": "ktt-rockfall",
+          "once": true,
+          "needs_approach": false,
+          "fallback": "ktt-deep-distant-sign",
+          "contact": {
+            "kind": "hazard"
+          }
         }
       ]
     }
@@ -5768,6 +7014,7 @@
     {
       "id": "ktt-skeleton",
       "name": "a skeleton",
+      "sleep_immune": true,
       "hit_dice": 1,
       "stamina": 0,
       "wounds": 4,
@@ -5775,6 +7022,81 @@
       "armour": 0,
       "damage_die": 6,
       "morale": 12
+    },
+    {
+      "id": "ktt-bearers",
+      "name": "the four bearers of the funeral couch",
+      "sleep_immune": true,
+      "hit_dice": 2,
+      "stamina": 0,
+      "wounds": 7,
+      "defence": 1,
+      "armour": 1,
+      "damage_die": 8,
+      "morale": 12,
+      "persistent": false,
+      "count": 4
+    },
+    {
+      "id": "ktt-bale-carrier",
+      "name": "the porter swinging his stone bale",
+      "sleep_immune": true,
+      "hit_dice": 4,
+      "stamina": 0,
+      "wounds": 15,
+      "defence": 1,
+      "armour": 2,
+      "damage_die": 10,
+      "morale": 12,
+      "persistent": true,
+      "count": 1
+    },
+    {
+      "id": "ktt-diners",
+      "name": "the stone diners of Marcella’s household",
+      "sleep_immune": true,
+      "hit_dice": 4,
+      "stamina": 0,
+      "wounds": 15,
+      "defence": 1,
+      "armour": 2,
+      "damage_die": 10,
+      "morale": 12,
+      "persistent": true,
+      "count": 4,
+      "casualty_flags": [
+        "ktt-paulla-fallen",
+        "ktt-lucan-fallen",
+        "ktt-aelia-fallen",
+        "ktt-gaius-fallen"
+      ]
+    },
+    {
+      "id": "ktt-hounds",
+      "name": "two shaggy yard dogs dragging a broken trace",
+      "hit_dice": 1,
+      "stamina": 0,
+      "wounds": 4,
+      "defence": 1,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 12,
+      "persistent": false,
+      "count": 2
+    },
+    {
+      "id": "ktt-thirsty",
+      "name": "three dead cupbearers",
+      "sleep_immune": true,
+      "hit_dice": 2,
+      "stamina": 0,
+      "wounds": 6,
+      "defence": 1,
+      "armour": 1,
+      "damage_die": 6,
+      "morale": 12,
+      "persistent": false,
+      "count": 3
     }
   ],
   "objectives": [

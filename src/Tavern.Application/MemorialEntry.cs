@@ -6,7 +6,10 @@ using Tavern.Core.Town;
 
 namespace Tavern.Application;
 
-public sealed record MemorialItem(string Id, string Name);
+public sealed record MemorialItem(string Id, string Name)
+{
+    public string ArtKey { get; init; } = Id;
+}
 public sealed record MemorialEquipment(ImmutableArray<MemorialItem> Equipped, ImmutableArray<MemorialItem> Carried,
     bool RecordedAtDeath);
 
@@ -20,7 +23,7 @@ public sealed record MemorialEntry(string AdventurerId, string Name, ReportRefer
     public int MaxStamina { get; init; }
 
     internal static MemorialEntry FromPublishedDeath(HireView hire, ImmutableArray<LibraryEntry> library,
-        Condition lastTownCondition, SterzingMarketState? market)
+        Condition lastTownCondition, SterzingMarketState? market, IEnumerable<DungeonSite> pointcrawls)
     {
         var catalogue = market?.Catalogue;
         var witness = (from entry in library.Reverse()
@@ -51,8 +54,10 @@ public sealed record MemorialEntry(string AdventurerId, string Name, ReportRefer
             if (armour.Target is { } target) equipped.Add(new(target.Id, target.Name));
         }
 
+        var dungeon = pointcrawls.FirstOrDefault(site => site.Id == witness.entry.Destination);
         var ids = equipment.CarriedIds.Concat(hire.Person.Equipped.Select(i => i.Id));
-        var carried = ids.Distinct().Where(id => !equipped.Any(i => i.Id == id)).Select(id => Label(id, hire.Person, catalogue));
+        var carried = ids.Distinct().Where(id => !equipped.Any(i => i.Id == id))
+            .Select(id => FindLabel(id, hire.Person.Id, witness.report, dungeon) ?? Label(id, hire.Person, catalogue));
         return new(hire.Person.Id, hire.Person.Name, new(witness.entry.DepartureTick, witness.index), hire.Person,
             new([.. equipped], [.. carried], RecordedAtDeath: witness.observation.Equipment != null))
         {
@@ -80,7 +85,7 @@ public sealed record MemorialEntry(string AdventurerId, string Name, ReportRefer
             }
             if (observation.Action == "RecoveredHoard")
             {
-                carried.Add("quarry-coin-hoard");
+                carried.Add(RecoveredLoot.QuarryHoard.Id);
                 continue;
             }
             if (observation.Subject is not { } item) continue;
@@ -117,11 +122,41 @@ public sealed record MemorialEntry(string AdventurerId, string Name, ReportRefer
                 case "PackedFoundSword":
                 case "RecoveredSmallSiteTreasure":
                 case "PackedCoins":
+                case "DungeonPickupTaken":
                     carried.Add(item);
+                    break;
+                case "DungeonPickupPlaced":
+                case "DungeonPickupSpent":
+                    carried.Remove(item);
                     break;
             }
         }
         return new([.. carried.Order()], shieldReadied, activeSword);
+    }
+
+    private static MemorialItem? FindLabel(string id, string actor, ReturnReport report, DungeonSite? dungeon)
+    {
+        MemorialItem Treasure(int silver) => new(id, new TreasureLoad(id, actor, silver).Label) { ArtKey = TreasureLoad.ArtKey };
+        if (id == RecoveredLoot.QuarryHoard.Id) return Treasure(RecoveredLoot.QuarryHoard.SilverValue);
+        if (id == RecoveredLoot.SmallSiteCoins.Id) return Treasure(RecoveredLoot.SmallSiteCoins.SilverValue);
+        if (id == RecoveredLoot.SmallSiteCup.Id) return Treasure(RecoveredLoot.SmallSiteCup.SilverValue);
+
+        // A death snapshot contains IDs only. Use its published account, never the private dungeon rolls.
+        var taken = report.Log.LastOrDefault(o => o.Subject == id && o.Action is "PackedCoins" or "DungeonPickupTaken");
+        if (taken is { Action: "PackedCoins", Value: int coins }) return Treasure(coins);
+        if (dungeon == null || taken == null) return null;
+        var find = dungeon.Pickups.FirstOrDefault(p => p.Id == id) ?? dungeon.ReportedFurnishingFind(taken);
+        if (find == null) return null;
+        if (LivingStatue.IsSwordOffering(find)) return new(id, find.Name) { ArtKey = "quarry-magic-sword" };
+        if (find.Kind == "equipment") return new(id, find.Name);
+        if (!dungeon.IsTaskItem(find)) return Treasure(taken.Value ?? find.Silver);
+
+        // Named valuables retain their identity even when they share the treasure illustration.
+        return new(id, find.Name)
+        {
+            ArtKey = id is "ktt-demo-blank" or "ktt-demo-silver-cuff" or "ktt-porter-belt" or "ktt-porter-sack"
+                ? id : TreasureLoad.ArtKey
+        };
     }
 
     private static MemorialItem Label(string id, Adventurer person, EquipmentCatalogue? catalogue)

@@ -29,16 +29,59 @@ public sealed class LinkedCampaignTests : IDisposable
         var result = await disk.CommitAsync(new GatherRumours(0));
         Assert.True(result.Committed);
         var heard = GameSession.Load(Save).GetView().Rumours;
-        Assert.Equal(new[] { "thuins-haulers-rumour", "sterzing-market-gossip" }, heard.Select(r => r.Hearing.Id));
+        Assert.Equal(new[] { "thuins-haulers-rumour", "wiesen-dairymaid" }, heard.Select(r => r.Hearing.Id));
         Assert.All(heard, r => Assert.Equal(1, r.Hearing.Tick));
+    }
+
+    [Fact]
+    public async Task OrdinaryFirstTripsUsuallyFightTheWarnedDogButCanStillPassPeacefully()
+    {
+        int visits = 0, fights = 0;
+        for (ulong seed = 1; seed <= 96; seed++)
+        {
+            var game = GameSession.NewBundledCampaign(seed: seed);
+            Assert.True((await game.CommitAsync(new StartRecruitment(0))).Committed);
+            foreach (var applicant in game.GetView().Applicants.Where(a => a.Person.Level == 1).Take(4))
+                Assert.True((await game.CommitAsync(new Offer(0, applicant.Person.Id, OfferTerms.Improved))).Committed);
+            var view = (await game.CommitAsync(new FinishRecruitment(0))).View;
+            if (view.Roster.Length < 3) continue;
+
+            var party = new PartyDraft([.. view.Roster.Select(h => h.Person.Id)], ["lantern", "rations"]);
+            var order = new ExpeditionBriefing(ExpeditionGoal.Explore);
+            Assert.True((await game.CommitAsync(new StartExpeditionPreparation(1))).Committed);
+            if (game.PreviewParty(party, Small, order).Party == null) continue;
+            Assert.True((await game.CommitAsync(new Dispatch(1, party, Small, ExpeditionOrder.Explore)
+                { Briefing = order })).Committed);
+            for (int tick = 2; tick <= 4; tick++) await PassOnJourney(game, tick);
+
+            var log = game.GetView().Library[0].Reports.SelectMany(report => report.Log).ToList();
+            Assert.Contains(log, o => o.Action == "ReadSplitBlockMarker");
+            int warning = log.FindIndex(o => o.Action == "HeardDogWarning");
+            Assert.True(warning >= 0);
+            int meeting = log.FindIndex(o => o.Opening != null);
+            if (meeting >= 0)
+            {
+                Assert.True(meeting > warning);
+                Assert.Equal("thuins-bay-dog", log[meeting].Subject);
+                fights++;
+            }
+            else
+                Assert.Contains(log, o => o.Action is "BayDogDistracted" or "ChoseRecess" or "TurnedBack");
+            visits++;
+        }
+        Assert.True(visits >= 30);
+        Assert.InRange((double)fights / visits, 0.80, 0.99);
     }
 
     [Fact]
     public async Task FoodUsesOneSupplyForOneOpeningAndLeavesTheDogAtHome()
     {
-        var game = await Recruit(2);
+        await Recruit(2);
+        var game = ScriptedCrew.LaterWatch(Save);
         async Task Commit(TownCommand command)
         {
+            if (game.GetView().Visitor is { } guest)
+                Assert.True((await game.CommitAsync(new AnswerIntroduction(command.ExpectedTick, guest.Id, false))).Committed);
             var result = await game.CommitAsync(command);
             Assert.True(result.Committed, result.Error);
             game = GameSession.Load(Save);
@@ -81,6 +124,8 @@ public sealed class LinkedCampaignTests : IDisposable
         var game = Start(5);
         async Task Commit(TownCommand command)
         {
+            if (game.GetView().Visitor is { } guest)
+                Assert.True((await game.CommitAsync(new AnswerIntroduction(command.ExpectedTick, guest.Id, false))).Committed);
             var result = await game.CommitAsync(command);
             Assert.True(result.Committed, result.Error);
         }
@@ -100,12 +145,35 @@ public sealed class LinkedCampaignTests : IDisposable
             await Commit(new StartExpeditionPreparation(tick));
             await Commit(new Dispatch(tick, party, destination, ExpeditionOrder.Explore)
                 { Briefing = new(ExpeditionGoal.Explore, Caution: ExpeditionCaution.Usual) });
-            for (int i = 1; i <= 3; i++) await Commit(new Pass(tick + i));
+            await Commit(new Pass(tick + 1));
+            if (destination == Large)
+            {
+                // Keep the witness test independent of the odds of meeting two rare
+                // hazards on the same route. Chain the real embrace to the failed
+                // service order in the test pack. Both victims and rolls remain live.
+                var checkpoint = JsonNode.Parse(File.ReadAllText(Save))!;
+                var state = checkpoint["state"]!;
+                state["expeditions"]!.AsArray().Last()!["random_state"] = tick == 9 ? 1 : 18179;
+                if (tick == 15)
+                {
+                    // Put the hall at the end of the first passage so earlier treasure
+                    // preferences cannot divert the party before the order.
+                    state["dungeon"]!["edges"]![0]!["to"] = "ktt-supper-hall";
+                    var order = state["dungeon"]!["stages"]!.AsArray()
+                        .Single(st => st!["id"]!.ToString() == "ktt-give-order")!;
+                    order["options"]![0]!["failure"]!["effects"]!.AsArray().Add(
+                        new JsonObject { ["kind"] = "embrace", ["id"] = "ktt-embrace" });
+                }
+                File.WriteAllText(Save, checkpoint.ToJsonString());
+                game = GameSession.Load(Save);
+            }
+            for (int i = 2; i <= 3; i++) await Commit(new Pass(tick + i));
             game = GameSession.Load(Save);
         }
         await Commit(new StartRecruitment(0));
         foreach (int i in new[] { 2, 3, 4, 1 }) await Commit(new Offer(0, $"recruit-{i}", OfferTerms.Standard));
         await Commit(new FinishRecruitment(0));
+        game = ScriptedCrew.LaterWatch(Save);
         await Buy(1, "lantern", 180);
         await Buy(2, "rope", 180);
         await Travel(3, Small);
@@ -119,7 +187,7 @@ public sealed class LinkedCampaignTests : IDisposable
         game = GameSession.Load(Save);
         var save = JsonNode.Parse(File.ReadAllText(Save))!;
         var trip = save["state"]!["expeditions"]![2]!;
-        var remains = trip["dungeon_remains"]!.AsArray();
+        var remains = Assert.IsType<JsonArray>(trip["dungeon_remains"]);
         Assert.Equal(2, remains.Count);
         var bearer = Assert.Single(remains, x => x!["journal"]!.GetValue<bool>())!;
         Assert.Equal("skeleton", bearer["kind"]!.GetValue<string>());
@@ -136,12 +204,14 @@ public sealed class LinkedCampaignTests : IDisposable
         for (int i = 0; i < 10; ++i)
         {
             var view = game.GetView();
-            Assert.Equal(Small, Assert.Single(view.Destinations).Id);
-            Assert.Equal(Small, Assert.Single(view.RegionalMap.Routes).DestinationId);
+            string[] expected = view.Rumours.Any(r => r.Hearing.Id == "wiesen-dairymaid")
+                ? [Small, "wiesen"] : [Small];
+            Assert.Equal(expected, view.Destinations.Select(d => d.Id).Order());
+            Assert.Equal(expected, view.RegionalMap.Routes.Select(r => r.DestinationId).Order());
             Assert.Contains("thuins-mouth", view.KnownLocations);
             Assert.DoesNotContain("ktt-mouth", view.KnownLocations);
             Assert.NotEmpty(view.EquipmentSellers);
-            Assert.NotEmpty(view.StandingApplicants);
+            Assert.Empty(view.Applicants);
             Assert.True((await game.CommitAsync(new GatherRumours(view.Time.Tick))).Committed);
             game = GameSession.Load(Save);
         }
@@ -171,6 +241,13 @@ public sealed class LinkedCampaignTests : IDisposable
         Assert.All(parcels.Values, silver => Assert.InRange(silver, 1, 490));
     }
 
+    private static async Task PassOnJourney(GameSession game, int tick)
+    {
+        if (game.GetView().Visitor is { } guest)
+            Assert.True((await game.CommitAsync(new AnswerIntroduction(tick, guest.Id, false))).Committed);
+        Assert.True((await game.CommitAsync(new Pass(tick))).Committed);
+    }
+
     [Fact]
     public async Task Seed41CloakroomTheftImmediatelyStartsOneStatueFight()
     {
@@ -185,7 +262,7 @@ public sealed class LinkedCampaignTests : IDisposable
             Assert.True((await game.CommitAsync(new Dispatch(tick, party, destination, ExpeditionOrder.Explore)
                 { Briefing = new(ExpeditionGoal.Explore) })).Committed);
             for (int i = 1; i <= 3; i++)
-                Assert.True((await game.CommitAsync(new Pass(tick + i))).Committed);
+                await PassOnJourney(game, tick + i);
             game = GameSession.Load(Save);
         }
 
@@ -211,7 +288,8 @@ public sealed class LinkedCampaignTests : IDisposable
     [Fact]
     public async Task BathScoreboardLeadsToOneSearchableDepositInAnExistingRoom()
     {
-        var game = await Recruit(269);
+        await Recruit(138);
+        var game = ScriptedCrew.LaterWatch(Save);
         for (int visit = 0; visit < 4; visit++)
         {
             var view = game.GetView();
@@ -222,7 +300,7 @@ public sealed class LinkedCampaignTests : IDisposable
             Assert.True((await game.CommitAsync(new Dispatch(tick, party, visit == 0 ? Small : Large, ExpeditionOrder.Explore)
                 { Briefing = new(ExpeditionGoal.Explore, Caution: ExpeditionCaution.Bold) })).Committed);
             for (int i = 0; i < 3; i++)
-                Assert.True((await game.CommitAsync(new Pass(game.GetView().Time.Tick))).Committed);
+                await PassOnJourney(game, tick + i + 1);
             game = GameSession.Load(Save);
         }
         var reports = game.GetView().Library.SelectMany(e => e.Reports).SelectMany(r => r.Log).ToList();
@@ -252,6 +330,8 @@ public sealed class LinkedCampaignTests : IDisposable
         int Tick() => game.GetView().Time.Tick;
         async Task Commit(TownCommand command)
         {
+            if (game.GetView().Visitor is { } guest)
+                Assert.True((await game.CommitAsync(new AnswerIntroduction(command.ExpectedTick, guest.Id, false))).Committed);
             var result = await game.CommitAsync(command);
             Assert.True(result.Committed, result.Error);
             game = GameSession.Load(Save);
