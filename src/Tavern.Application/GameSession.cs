@@ -178,26 +178,34 @@ public sealed class GameSession
 
     public static GameSession NewCampaign(string contentRoot, string? savePath = null, ulong seed = 4,
         string? roadProfile = null, bool fundedMarket = false) =>
-        CreateCampaign(path => File.OpenRead(Path.Combine(contentRoot, path)), savePath, seed, roadProfile, fundedMarket);
+        CreateCampaign(path => File.OpenRead(Path.Combine(contentRoot, path)), savePath, seed, roadProfile, fundedMarket,
+            includeWiesen: File.Exists(Path.Combine(contentRoot, "dungeons", "wiesen.json")));
 
     internal static Stream BundledFile(string path) =>
         typeof(GameSession).Assembly.GetManifestResourceStream("content/" + path) ??
         throw new InvalidDataException($"Missing bundled campaign file {path}.");
 
     public static GameSession NewBundledCampaign(string? savePath = null, ulong seed = 4, string? roadProfile = null) =>
-        CreateCampaign(BundledFile, savePath, seed, roadProfile, false);
+        CreateCampaign(BundledFile, savePath, seed, roadProfile, false, includeWiesen: true);
 
     private static GameSession CreateCampaign(System.Func<string, Stream> open, string? savePath, ulong seed,
-        string? roadProfile, bool fundedMarket)
+        string? roadProfile, bool fundedMarket, bool includeWiesen)
     {
         var (quarry, _) = BoundaryFile.ReadContent("dungeons/thuins-old-quarry.json",
             "dungeons/thuins-old-quarry-wandering.json", "region/basin-road-encounters.json", roadProfile, open);
         var (_, dungeon) = BoundaryFile.ReadContent("dungeons/keep-them-at-table.json", null, null, null, open);
         if (quarry?.Id != "thuins-old-quarry" || dungeon?.Id != "ktt-old-quarry")
             throw new InvalidDataException("Expected the two linked Sterzing quarries.");
+        DungeonSite? wiesen = null;
+        if (includeWiesen)
+        {
+            (_, wiesen) = BoundaryFile.ReadContent("dungeons/wiesen.json", null, null, null, open);
+            if (!BoundaryFile.ValidWiesen(wiesen, quarry, dungeon))
+                throw new InvalidDataException("Expected a distinct Wiesen pointcrawl with a quiet approach and dairymaid lead.");
+        }
         using var catalogue = open("equipment/vogelfrei.json");
         return Create(savePath, seed, firstPlayable: true, generatedRecruitment: true, authored: quarry, dungeon: dungeon,
-            market: new(MarketView.ReadCatalogue(catalogue), fundedMarket, []));
+            wiesen: wiesen, market: new(MarketView.ReadCatalogue(catalogue), fundedMarket, []));
     }
 
     public static GameSession NewWithMarket(string cataloguePath, string? savePath = null, ulong seed = 1555,
@@ -219,7 +227,8 @@ public sealed class GameSession
         QuarryLightRoute? quarryLightRoute = null, QuarryWithdrawal? quarryWithdrawal = null,
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
         AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null,
-        bool generatedRecruitment = false, HiringNamePack? hiringNames = null, DungeonSite? dungeon = null)
+        bool generatedRecruitment = false, HiringNamePack? hiringNames = null, DungeonSite? dungeon = null,
+        DungeonSite? wiesen = null)
     {
         generatedRecruitment |= hiringNames != null;
         if (research is { IsValid: false })
@@ -240,7 +249,8 @@ public sealed class GameSession
             QuarrySurrender = quarrySurrender, HolyWater = new(holyWater), FirstPlayable = firstPlayable || generatedRecruitment,
             GeneratedRecruitmentEnabled = generatedRecruitment, HiringNames = hiringNames,
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
-            AuthoredQuarry = authored, Dungeon = dungeon, RumourHistory = authored == null && dungeon == null ? default : [], Market = market };
+            AuthoredQuarry = authored, Dungeon = dungeon, Wiesen = wiesen,
+            RumourHistory = authored == null && dungeon == null ? default : [], Market = market };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);
@@ -327,9 +337,10 @@ public sealed class GameSession
                 };
             }).ToImmutableArray();
         var library = current.Expeditions.Select(current.ReportedEntry).ToImmutableArray();
-        var rumours = current.OpeningRumours.IsEmpty ? [] : current.RumourHistory.Select(h =>
+        var pool = current.OpeningRumours;
+        var rumours = pool.IsEmpty ? [] : current.RumourHistory.Select(h =>
         {
-            var rumour = current.OpeningRumours.First(r => r.Id == h.Id);
+            var rumour = pool.First(r => r.Id == h.Id);
             return new RumourView(h, rumour.Text, rumour.Subject, rumour.Grants);
         }).ToImmutableArray();
         var known = library.SelectMany(e => e.Reports).SelectMany(r => r.Log)
@@ -415,10 +426,10 @@ public sealed class GameSession
             destinations = [new(SmallSite.Id, "Small site", ExpeditionOrder.Explore,
                 Expedition.EstimateReturn(SmallSite.Id, (long)current.Tick + 1), smallSiteTags), quarry];
         }
-        if (current.Dungeon is { } graph && current.KnowsDestination(graph.Id))
+        foreach (var graph in current.Pointcrawls().Where(d => current.KnowsDestination(d.Id)))
         {
             var knowledge = DungeonKnowledgeView.Project(graph, library);
-            destinations = destinations.Add(new(graph.Id, current.LinkedQuarries ? "Old Quarry (Split Block)" : graph.Name, ExpeditionOrder.Explore,
+            destinations = destinations.Add(new(graph.Id, current.LinkedQuarries && graph == current.Dungeon ? "Old Quarry (Split Block)" : graph.Name, ExpeditionOrder.Explore,
                 current.EstimateReturn(graph.Id, (long)current.Tick + 1), knowledge.CueIds.Prepend(graph.Approach.Id)
                     .Prepend(graph.Approach.To).Distinct().ToImmutableArray())
                 { DungeonKnowledge = knowledge, Briefings = BriefingOptions.For(current, graph.Id),

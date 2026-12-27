@@ -378,6 +378,53 @@ public sealed class DungeonPointcrawlTests : IDisposable
     }
 
     [Fact]
+    public async Task HeldPassageMustAgreeWithTheFightAndThePersistentDefender()
+    {
+        var site = JsonNode.Parse(File.ReadAllText(Fixture))!;
+        string passage = site["edges"]![0]!["id"]!.GetValue<string>();
+        site["edges"]![0]!["inward_flag"] = "post-clear";
+        site["flags"]!.AsArray().Add("post-clear");
+        site["opponents"] = JsonNode.Parse("""
+            [{ "id":"guard", "name":"the guard", "hit_dice":2, "stamina":3, "wounds":30,
+               "defence":0, "armour":1, "damage_die":4, "morale":12, "persistent":true }]
+            """);
+        site["triggers"]!.AsArray().Add(JsonNode.Parse($$"""
+            { "id":"challenge", "location":"{{passage}}", "activation":"approach", "stage":"guard-stage",
+              "cue":{ "id":"guard-cue", "text":"Someone barred the way." },
+              "requires":{ "set":[], "clear":["post-clear"] } }
+            """));
+        site["stages"]!.AsArray().Add(JsonNode.Parse("""
+            { "id":"guard-stage", "options":[
+                { "id":"attack", "weight":1, "turns":0, "check":{ "kind":"combat", "subject":"guard" },
+                  "result":{ "effects":[{ "kind":"set-flag", "id":"post-clear" }] },
+                  "failure":{ "effects":[{ "kind":"withdraw", "id":"retreat" }] } }
+            ] }
+            """));
+        string pack = Path.Combine(directory.FullName, "guard.json");
+        string save = Path.Combine(directory.FullName, "guard-save.json");
+        File.WriteAllText(pack, site.ToJsonString());
+        var game = GameSession.NewWithContent(pack, save, seed: 4);
+        await Commit(game, new GatherRumours(0));
+        await Hire(game, 1);
+        await Commit(game, new StartExpeditionPreparation(2));
+        await Commit(game, Send(2, new([Roster[0]], ["lantern"])));
+        await PassTo(game, 5);
+        var fight = Assert.Single(GameSession.Load(save).GetDeveloperDungeonDelve(3)!.Fights);
+        Assert.False(fight.Won);
+        Assert.True(fight.WoundsRemaining > 0);
+        var clean = File.ReadAllBytes(save);
+        var edited = JsonNode.Parse(clean)!;
+        var world = edited["state"]!["expeditions"]![0]!["dungeon_delve"]!["world"]!;
+        world["flags"]!.AsArray().Add("post-clear");
+        File.WriteAllText(save, edited.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(save));
+        world["flags"]!.AsArray().RemoveAt(world["flags"]!.AsArray().Count - 1);
+        world["opponents"]![0]!["remaining"] = fight.WoundsRemaining - 1;
+        File.WriteAllText(save, edited.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(save));
+    }
+
+    [Fact]
     public async Task ADisplacedPersistentFoxDoesNotSpawnAnotherFightOnRevisit()
     {
         var fixture = JsonNode.Parse(File.ReadAllText(Fixture))!;

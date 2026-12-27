@@ -213,8 +213,8 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
             PlannedReturnTick = state.EstimateReturn(destination, departure)
         };
         var site = state.AuthoredQuarry;
-        var graph = state.Dungeon;
-        int outward = graph?.Id == destination ? graph.Approach.OutwardWatches :
+        var graph = state.SiteFor(destination);
+        int outward = graph != null ? graph.Approach.OutwardWatches :
             site?.Id == destination ? site.Approach.OutwardWatches : RoadWatchesFor(destination);
         var main = new TravelGroup(Activity.OutboundRoad, outward, members, [])
             .Observe(departure, "Dispatched", "town");
