@@ -73,6 +73,18 @@ internal sealed class FullScreenTown(GameSession game)
             while (!quit && !stop.IsCancellationRequested)
             {
                 var view = game.GetView();
+                if (view.BlockingNotice is { } notice)
+                {
+                    if (await Prompt(Program.NoticeLine(notice), acknowledgment: true))
+                    {
+                        try { await game.AcknowledgeNoticeAsync(notice.Id); }
+                        catch (Exception ex) when (Program.IsFileError(ex))
+                        {
+                            await Prompt("Could not save the acknowledgment. Check the file path and permissions.", acknowledgment: true);
+                        }
+                    }
+                    continue;
+                }
                 if (!Tabs(view).Contains(CurrentTab)) Open(Page.Town, Focus.Actions);
                 var screen = BuildScreen(view);
                 var size = TerminalFrame.Size();
@@ -110,7 +122,7 @@ internal sealed class FullScreenTown(GameSession game)
         return null;
     }
 
-    private async Task<bool> Confirm(string warning)
+    private async Task<bool> Prompt(string message, bool acknowledgment)
     {
         int offset = 0;
         while (!stopping.IsCancellationRequested)
@@ -121,15 +133,16 @@ internal sealed class FullScreenTown(GameSession game)
             if (!ControlsFit(size)) frame.Add($"Resize to {MinimumWidth} × {MinimumHeight} or larger.");
             else
             {
-                frame.Add("Confirm action", TerminalFrame.Emphasis);
-                (offset, rows) = frame.AddBody([], -1, false, warning.Split('\n').ToList(), offset, size.Height - 2);
-                frame.Add("Y Proceed   Esc Cancel", TerminalFrame.Selected);
+                frame.Add(acknowledgment ? "Keeper notice" : "Confirm action", TerminalFrame.Emphasis);
+                (offset, rows) = frame.AddBody([], -1, false, message.Split('\n').ToList(), offset, size.Height - 2);
+                frame.Add(acknowledgment ? "Enter OK" : "Y Proceed   Esc Cancel", TerminalFrame.Selected);
             }
             frame.Paint();
             switch ((await ReadKey(size))?.Key)
             {
-                case ConsoleKey.Y: return true;
-                case ConsoleKey.Escape or ConsoleKey.N or ConsoleKey.Enter: return false;
+                case ConsoleKey.Enter: return acknowledgment;
+                case ConsoleKey.Y when !acknowledgment: return true;
+                case ConsoleKey.Escape or ConsoleKey.N when !acknowledgment: return false;
                 case ConsoleKey.PageDown: offset += rows; break;
                 case ConsoleKey.PageUp: offset = Math.Max(0, offset - rows); break;
             }
@@ -156,7 +169,7 @@ internal sealed class FullScreenTown(GameSession game)
 
     private Screen Town(TavernView view)
     {
-        var details = Program.Alerts(view).Select(Program.NoticeLine).ToList();
+        var details = view.Notices.Where(n => n.Pending).Select(Program.NoticeLine).ToList();
         if (view.GameOverReason is { } reason)
             return new("Game over", [], [reason, "Open Notices or Journal to review the campaign.", .. details],
                 [new(Action.Quit, "Quit")]);
@@ -887,11 +900,10 @@ internal sealed class FullScreenTown(GameSession game)
     {
         try
         {
-            var previous = game.GetView();
             var result = await game.CommitAsync(command);
             if (!result.Committed && result.Confirmation is { } warning)
             {
-                if (!await Confirm(warning))
+                if (!await Prompt(warning, acknowledgment: false))
                 {
                     status = "Cancelled.";
                     return false;
@@ -921,11 +933,6 @@ internal sealed class FullScreenTown(GameSession game)
             };
             if (!result.Arrivals.IsEmpty)
                 status += " An expedition account arrived. Open Journal.";
-            if (result.Committed && Program.Alerts(result.View, previous).FirstOrDefault() is { } alert)
-            {
-                status = $"! {alert.Title} · See Notices. {status}";
-                detailOffset = 0;
-            }
             if (result.View.Visitor != null || result.View.GameOverReason != null || !result.View.ContractsDue.IsEmpty)
                 Open(Page.Town, Focus.Actions);
             return result.Committed;

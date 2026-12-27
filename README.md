@@ -95,7 +95,11 @@ From the repository root, run `dotnet run --project src/Tavern.Terminal` in an i
 
 To enter one menu number per line, run `dotnet run --project src/Tavern.Terminal -- --numbered`. Redirected input also opens the numbered menu. A new town opens on day 1, Morning, at tick 0.
 
-1. Choose **2. Search and bargain**, offer terms to applicants, then finish the search. **1. Inspect town** shows the hires and their current condition.
+Important notices pause play, including bargaining. Press **Enter** in full screen or **1. OK** in numbered mode to acknowledge each in order. Acknowledging takes no time. If you quit before OK, the notice returns when you load that save. Reread previous notices in **Notices**.
+
+The campaign shows the treasury balance and how much you can spend with credit. Check the projected balance before approving a payment on credit. Use **Y** to proceed or **Esc** to cancel in full screen, and **1** or **0** in numbered mode.
+
+1. Choose **2. Search for applicants**, then **Characters**, **Any class** and **Ordinary search**. Acknowledge the applicants, offer terms, acknowledge each new hire and finish the search. **1. Inspect town** shows the hires and their current condition.
 2. Choose **3. Prepare party**, select members and light, and check the destination shown above the draft. After the second entrance is known, **Choose destination** switches between the two quarries.
 3. Choose **Send to** followed by the destination and review the party. Use **0. Back to draft** to keep editing or **1. Confirm dispatch** to send them.
 4. Pass watches until the party returns. Open **7. Read expedition journals and receipts** for the account.
