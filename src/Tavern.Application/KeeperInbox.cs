@@ -34,8 +34,9 @@ internal static class KeeperInbox
 
     // A warning is a preview. Do not spend a watch, write history or roll anything
     // until the keeper sends the command again with explicit consent.
-    public static string? Confirm(TownState state, TownCommand command, PartyPreview? preview)
+    public static string? Confirm(TownState state, TownCommand command, PartyPreview? preview, out bool credit)
     {
+        credit = false;
         var warnings = new List<string>();
         var draft = command switch { Dispatch d => d.Draft, SearchExpedition s => s.Draft, _ => null };
         if (preview != null)
@@ -49,7 +50,8 @@ internal static class KeeperInbox
         {
             bool owed = KeeperDecisions.EarnedOverrun(state, contract.MemberId);
             long price = 60L * KeeperDecisions.WeeklyCost(state, contract.MemberId);
-            if (owed || contract.Renew && state.TreasuryKreuzer() < price)
+            credit = (owed || contract.Renew) && state.TreasuryKreuzer() < price;
+            if (owed || credit)
                 warnings.Add($"{Person(state, contract.MemberId)}{(owed ? " earned a week for late service, even on release" : " needs another week")}. " +
                     $"Pay {FromKreuzer(price)} and leave {FromKreuzer(state.TreasuryKreuzer() - price)} in the treasury?");
         }
@@ -65,6 +67,7 @@ internal static class KeeperInbox
         long balance = state.TreasuryKreuzer();
         if (priceKreuzer > 0 && priceKreuzer > balance)
         {
+            credit = true;
             string terms = command switch
             {
                 Offer => "If accepted, the first week",
@@ -78,10 +81,34 @@ internal static class KeeperInbox
         {
             long scheduled = ScheduledPayments(state, draft);
             if (scheduled > 0 && scheduled > balance - priceKreuzer)
+            {
+                credit = true;
                 warnings.Add($"Scheduled care and supplies may require credit. Pay {FromKreuzer(scheduled)} this watch?");
+            }
         }
         return warnings.Count == 0 ? null : string.Join("\n", warnings) +
             (draft == null ? "" : "\nSend this party anyway?");
+    }
+
+    // Retain the original wording, importance and ordering of historical receipts.
+    // Move the read marker only across obsolete entries, never past an unread event.
+    public static TownState RestoreHistory(TownState town)
+    {
+        var events = town.KeeperEvents.ToBuilder();
+        int read = -1;
+        for (int i = 0; i < events.Count; i++)
+            if (events[i].Id == town.LastReadNotice) read = i;
+        for (int i = 0; i < events.Count; i++)
+        {
+            var entry = events[i];
+            string kind = entry.Id.Split(':', 3).ElementAtOrDefault(1) ?? "";
+            if (kind is not ("call" or "hire" or "contract" or "answered")) continue;
+            if (entry.AwaitingAcknowledgement)
+                events[i] = entry with { AwaitingAcknowledgement = false };
+            if (i == read + 1) read = i;
+        }
+        return town with { KeeperEvents = events.ToImmutable(),
+            LastReadNotice = read >= 0 ? events[read].Id : town.LastReadNotice };
     }
 
     private static KeeperEvent? FirstWaiting(TownState town) =>
@@ -122,37 +149,18 @@ internal static class KeeperInbox
         return notes.ToImmutable();
     }
 
-    public static TownState Record(TownState before, TownState town, TownCommand command)
+    public static TownState Record(TownState before, TownState town, bool creditConfirmed)
     {
         int tick = town.Tick;
         var events = town.KeeperEvents.ToBuilder();
         void Add(string id, string title, string text, bool important = false) =>
             events.Add(new($"{tick}:{id}", tick, title, text, important) { AwaitingAcknowledgement = important });
 
-        if (command is AnswerIntroduction answer)
-            Add("answered:" + answer.Id, answer.Accept ? "Joined the company" : "Invitation declined",
-                Introductions.Find(answer.Id)!.Name + (answer.Accept ? " joined for a full share, with no upkeep." : " will stay behind."));
         if (before.FirstFuneralTick == null && town.FirstFuneralTick != null)
         {
             string names = string.Join(", ", town.Negotiations.Keys.Where(id =>
                 town.Status(id) == Whereabouts.ConfirmedDead).Select(id => Person(town, id)));
             Add("first-funeral", "A place left empty", $"At the first funeral we lit a candle in memory of {names}.");
-        }
-        if (command is StartRecruitment call && Hiring.CallFee(before, call.Advertise) > 0)
-        {
-            string applicants = string.Join(", ", town.CallIds.Select(id => Person(town, id)));
-            string cost = $"The call cost {FromSechser(Hiring.CallFee(before, call.Advertise))}.";
-            if (town.CallIds.IsEmpty) Add("call", "Nobody answered the call", cost);
-            else Add("call", "New applicants", $"{applicants}. {cost}", true);
-        }
-        if (command is Offer offer && town.IsHired(offer.ApplicantId))
-            Add($"hire:{offer.ApplicantId}", "New hire", $"{Person(town, offer.ApplicantId)} accepted {offer.Terms} terms.", true);
-        if (command is ResolveContract choice)
-        {
-            long cost = before.TreasuryKreuzer() - town.TreasuryKreuzer();
-            Add($"contract:{choice.MemberId}:{before.Negotiations[choice.MemberId].PaidThroughTick}",
-                choice.Renew ? "Contract renewed" : "Contract ended",
-                $"{Person(town, choice.MemberId)}. " + (cost == 0 ? "Released without further pay." : $"Paid {FromKreuzer(cost)}."));
         }
 
         foreach (var a in town.Research)
@@ -174,7 +182,7 @@ internal static class KeeperInbox
                     $"{Person(town, a.Period.WizardId)} began studying {a.Period.Subject} for {a.Period.CommittedDays} days.");
             if (town.DebtDeadline is int due && town.Bankruptcy == null)
             {
-                if (before.DebtDeadline == null)
+                if (before.DebtDeadline == null && !creditConfirmed)
                     Add("credit", "The inn entered debt",
                         $"The balance fell to {FromKreuzer(town.TreasuryKreuzer())}. Restore it to zero by {Date(due)} to keep the inn open.", true);
                 else if (due - tick == 4)
