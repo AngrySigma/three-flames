@@ -114,7 +114,7 @@ public static partial class JournalProse
             "DogBite" => person == null ? "The dog bit one of us." :
                 Choose($"{person} took a bite from the dog.", $"The dog bit {person}."),
             "ExposedStash" => value is >= 0 ?
-                Choose($"The tally stash held {value} Sechser.", $"We uncovered the tally stash and found {value} Sechser inside.") :
+                Choose($"The tally stash held {MoneyText.FromSechser(value.Value)}.", $"We uncovered the tally stash and found {MoneyText.FromSechser(value.Value)} inside.") :
                 "We uncovered the tally stash.",
             "PackedCoins" => PackedCoins(partyOrPerson, find, value),
             "ExpeditionGoalBlocked" => find == null ? "We couldn’t complete the aim of the expedition." : $"We couldn’t recover {find}.",
@@ -162,9 +162,9 @@ public static partial class JournalProse
 
     private static string PackedCoins(string carrier, string? find, int? value) => (find, value) switch
     {
-        ("the hauler’s pay pouch", >= 0) => $"{carrier} packed the hauler’s pay pouch, with {value} Sechser in it.",
-        ("the tally stash", >= 0) => $"{carrier} packed {value} Sechser from the tally stash.",
-        (_, >= 0) => $"{carrier} packed {value} Sechser in coins.",
+        ("the hauler’s pay pouch", >= 0) => $"{carrier} packed the hauler’s pay pouch, with {MoneyText.FromSechser(value.Value)} in it.",
+        ("the tally stash", >= 0) => $"{carrier} packed {MoneyText.FromSechser(value.Value)} from the tally stash.",
+        (_, >= 0) => $"{carrier} packed {MoneyText.FromSechser(value.Value)} in coins.",
         ("the hauler’s pay pouch", _) => $"{carrier} packed the pay pouch.",
         ("the tally stash", _) => $"{carrier} packed the coins from the stash.",
         _ => $"{carrier} packed the coins."

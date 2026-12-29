@@ -193,7 +193,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         var view = (await Commit(game, search, TownOutcome.SearchStarted)).View;
         Assert.Empty(view.Applicants);
         Assert.True(view.EmptySearch);
-        Assert.Contains("25 Sechser", view.Notices.Single().Text);
+        Assert.Contains("2 Gulden 5 Sechser", view.Notices.Single().Text);
         var loaded = GameSession.Load(Save);
         Assert.True(loaded.GetView().EmptySearch);
         Assert.False((await loaded.CommitAsync(search)).Committed);
