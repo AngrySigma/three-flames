@@ -974,6 +974,8 @@ internal static class Program
             TownOutcome.VisitFinished => "Town visit finished. One watch passed.",
             TownOutcome.RumoursGathered => RumourNotice(result.View),
             TownOutcome.Refused => "Offer refused.",
+            TownOutcome.Hired when command is AnswerIntroduction guest => $"{result.View.HireName(guest.Id)} joined the company.",
+            TownOutcome.IntroductionDeclined => "Invitation declined.",
             TownOutcome.Hired => "Applicant hired.",
             TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
             TownOutcome.PreparationFinished => "Finished without dispatching. One watch passed.",

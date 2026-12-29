@@ -586,6 +586,8 @@ internal sealed class FullScreenTown(GameSession game)
 
     private async Task HandleKey(ConsoleKeyInfo key, Screen screen, TavernView view, int listIndex, int detailPageRows)
     {
+        if (key.Key is not (ConsoleKey.PageUp or ConsoleKey.PageDown))
+            status = "";
         switch (key.Key)
         {
             case ConsoleKey.Escape:
@@ -902,6 +904,7 @@ internal sealed class FullScreenTown(GameSession game)
 
     private async Task<bool> Commit(TownCommand command)
     {
+        detailOffset = 0;
         try
         {
             var result = await game.CommitAsync(command);
@@ -920,6 +923,8 @@ internal sealed class FullScreenTown(GameSession game)
                     "Applicants are ready. Finish the search to spend the watch.",
                 TownOutcome.SearchFinished => "Search finished. One watch passed.",
                 TownOutcome.Hired when command is Offer hire => $"{MemberName(result.View, hire.ApplicantId)} hired on {hire.Terms} terms.",
+                TownOutcome.Hired when command is AnswerIntroduction guest => $"{MemberName(result.View, guest.Id)} joined the company.",
+                TownOutcome.IntroductionDeclined => "Invitation declined.",
                 TownOutcome.Refused when command is Offer offer => $"{MemberName(result.View, offer.ApplicantId)} refused {offer.Terms} terms.",
                 TownOutcome.InnWorked => $"Inn work · {FromSechser(TownServices.WorkSilver)} at dawn.",
                 TownOutcome.Passed => "One watch passed.",
@@ -994,12 +999,15 @@ internal sealed class FullScreenTown(GameSession game)
         var selected = focus == Focus.Actions ? screen.Controls[actionIndex] : null;
         if (selected != null && selected.Label.Length + 2 > frame.Width)
             screen.Details.Insert(0, selected.Label);
-        string feedback = selected?.Unavailable ?? status;
-        if (feedback.Length > 0 && size.Height >= 12)
-            foreach (string line in TerminalFrame.Wrap([feedback], frame.Width).Take(size.Height >= 16 ? 2 : 1))
-                frame.Add(line, TerminalFrame.Emphasis);
-        else if (page == Page.Town && feedback.Length > 0)
-            screen.Details.Insert(0, feedback);
+        // Keep the result readable even when the next action is unavailable or the receipt wraps.
+        if (status.Length > 0 || selected?.Unavailable != null)
+        {
+            int visible = size.Height >= 16 ? 2 : size.Height >= 12 ? 1 : 0;
+            var feedback = new[] { status, selected?.Unavailable ?? "" }.Where(s => s.Length > 0).Distinct();
+            var lines = TerminalFrame.Wrap(feedback, frame.Width).ToList();
+            foreach (string line in lines.Take(visible)) frame.Add(line, TerminalFrame.Emphasis);
+            screen.Details.InsertRange(0, lines.Skip(visible));
+        }
 
         int actionRows = screen.Controls.Count == 0 ? 0
             : Math.Min(screen.Controls.Count, Math.Max(1, (size.Height - frame.Count - 4) / 3));
