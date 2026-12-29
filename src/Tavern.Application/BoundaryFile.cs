@@ -22,7 +22,12 @@ internal static class BoundaryFile
     private const string PointcrawlContent = "authored-pointcrawl-1";
     private const string CampaignContent = "sterzing-quarries-1";
     private const string WiesenContent = "sterzing-wiesen-1";
-    private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State);
+    private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State)
+    {
+        // A paid offer or renewal can cross zero without advancing the watch.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool CreditConfirmedThisWatch { get; init; }
+    }
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -85,7 +90,7 @@ internal static class BoundaryFile
         }
     }
 
-    internal static TownState Read(string path)
+    internal static TownState Read(string path, out bool creditConfirmed)
     {
         using var stream = File.OpenRead(path);
         using var document = JsonDocument.Parse(stream);
@@ -176,6 +181,7 @@ internal static class BoundaryFile
             save.State.FirstFuneralTick is <= 0 || save.State.FirstFuneralTick > save.State.Tick ||
             save.State.DebtDeadline is < 0 || save.State.DebtDeadline > (long)save.State.Tick + KeeperDecisions.DebtWatches)
             throw new InvalidDataException("Invalid keeper history or debt deadline.");
+        creditConfirmed = save.CreditConfirmedThisWatch;
         if (!ValidRetainerAssignments(save.State)) throw new InvalidDataException("Invalid retainer assignment.");
         if (legacy)
         {
@@ -859,7 +865,7 @@ internal static class BoundaryFile
             record.MappedPassages.All(id => site.Passages.Any(p => p.Id == id));
     }
 
-    internal static void Write(string path, TownState state)
+    internal static void Write(string path, TownState state, bool creditConfirmed = false)
     {
         string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
@@ -877,7 +883,7 @@ internal static class BoundaryFile
                 var (version, rules) = state.Wiesen != null ? (29, WiesenContent) : state.LinkedQuarries ? (28, CampaignContent) : state.Dungeon != null ? (27, PointcrawlContent) :
                     state.HiringNames != null ? (HiringNamesVersion, HiringNamesRules) :
                     december ? (DecemberVersion, DecemberRules) : (24, "rathaus-visits-1");
-                var save = new Save(version, rules, contentVersion, state);
+                var save = new Save(version, rules, contentVersion, state) { CreditConfirmedThisWatch = creditConfirmed };
                 JsonSerializer.Serialize(stream, save, Options);
                 stream.Flush(flushToDisk: true);
             }

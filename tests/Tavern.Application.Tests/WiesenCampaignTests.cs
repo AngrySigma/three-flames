@@ -80,8 +80,8 @@ public sealed class WiesenCampaignTests : IDisposable
 
     [Theory]
     [InlineData("wiesen-tongs", "a pair of silver ice tongs")]
-    [InlineData("wiesen-offerings", "Treasure · 950 Sechser")]
-    [InlineData("wiesen-box", "Treasure · 1200 Sechser")]
+    [InlineData("wiesen-offerings", "Treasure · 95 Gulden")]
+    [InlineData("wiesen-box", "Treasure · 120 Gulden")]
     public async Task WiesenMemorialUsesTheWitnessedFindAndSharedArt(string id, string label)
     {
         // Put the find and a fatal trap on the threshold so the same party witnesses each case.

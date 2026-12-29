@@ -138,6 +138,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         var standard = new Offer(1, candidateId, OfferTerms.Standard) { EmployerId = "recruit-1" };
         await game.SaveCopyAsync(Copy);
         await Commit(game, standard, TownOutcome.Refused);
+        Assert.Empty(game.GetView().Notices);
         var refused = Read(Save).Negotiations[candidateId];
         Assert.Equal(10, refused.AcceptanceRoll);
         Assert.Equal(11, refused.MoraleRoll);
@@ -193,7 +194,8 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         var view = (await Commit(game, search, TownOutcome.SearchStarted)).View;
         Assert.Empty(view.Applicants);
         Assert.True(view.EmptySearch);
-        Assert.Contains("25 Sechser", view.Notices.Single().Text);
+        Assert.Empty(view.Notices);
+        Assert.Null(view.BlockingNotice);
         var loaded = GameSession.Load(Save);
         Assert.True(loaded.GetView().EmptySearch);
         Assert.False((await loaded.CommitAsync(search)).Committed);
@@ -374,7 +376,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
             .Concat(SoldierFixtures());
         var state = Read(Save) with
         {
-            Tick = 27,
+            Tick = 24,
             ApplicantProfiles = people.ToImmutableSortedDictionary(p => p.Id, p => p, StringComparer.Ordinal),
             RetainerAssignments = [new("infantry", "fighter"), new("marksman", "specialist"),
                 new("polearm", "scholar"), new("linkboy", "cleric")]
@@ -387,6 +389,17 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         }
         Write(state);
         var game = GameSession.Load(Save);
+        var warning = (await Commit(game, new Pass(24), TownOutcome.Passed)).View;
+        var reminder = Assert.Single(warning.Notices);
+        Assert.Equal("Contracts expiring", reminder.Title);
+        Assert.Equal(reminder, warning.BlockingNotice);
+        Assert.Equal(3, warning.Roster.Count(hire => Retainers.IsMercenary(hire.Person)));
+        foreach (var member in warning.Roster)
+            Assert.Contains($"{member.Person.Name} ({MoneyText.FromSechser(PlaytestEconomy.WeeklyPay(member.Person, OfferTerms.Standard))})", reminder.Text);
+        await game.AcknowledgeNoticeAsync(reminder.Id);
+        await Commit(game, new Pass(25), TownOutcome.Passed);
+        await Commit(game, new Pass(26), TownOutcome.Passed);
+        game = GameSession.Load(Save);
         Assert.NotNull(game.PreviewParty(new(["scholar", "infantry"], []), SmallSite.Id).Error);
         Assert.NotNull(game.Validate(new AssignRetainer(27, "polearm", "fighter")));
         await Commit(game, new AssignRetainer(27, "polearm", "scholar"), TownOutcome.RetainerAssigned);
@@ -412,11 +425,15 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         {
             var idle = await Commit(game, new Pass(tick), TownOutcome.Passed);
             Assert.Equal(tick == 27 ? 0 : ids.Length, idle.View.ContractsDue.Length);
+            Assert.Null(idle.View.BlockingNotice);
+            Assert.Equal(idle.View.ContractsDue.Length, idle.View.Notices.Count(n => n.Pending));
             foreach (var due in idle.View.ContractsDue)
             {
                 Assert.False(due.Overrun);
                 idle = await Commit(game, new ResolveContract(tick + 1, due.MemberId, true), TownOutcome.ContractRenewed);
             }
+            Assert.Empty(idle.View.ContractsDue);
+            Assert.Equal(reminder, Assert.Single(GameSession.Load(Save).GetView().Notices));
             foreach (var retainer in idle.View.Roster.Where(hire => Retainers.IsRetainer(hire.Person)))
             {
                 Assert.Equal(tick == 27 ? 28 : 56, retainer.PaidThroughTick);

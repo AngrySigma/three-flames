@@ -282,15 +282,14 @@ public sealed class ClassAdvanceTests : IDisposable
         Assert.False(warning.Committed);
         Assert.Contains("Shield", warning.Confirmation);
         Assert.Contains("12 watches", warning.Confirmation);
-        Assert.Contains("100 Sechser", warning.Confirmation);
+        Assert.Contains("10 Gulden", warning.Confirmation);
         Assert.Equal(before, File.ReadAllBytes(Save));
         while (game.GetView().BlockingNotice is { } prior)
             await game.AcknowledgeNoticeAsync(prior.Id);
         var dispatch = await game.CommitAsync(request with { Confirmed = true });
         Assert.Equal(TownOutcome.Dispatched, dispatch.Outcome);
-        Assert.Equal("Research interrupted", dispatch.View.BlockingNotice!.Title);
-        Assert.Contains("12 watches", dispatch.View.BlockingNotice.Text);
-        Assert.Contains("100 Sechser", dispatch.View.BlockingNotice.Text);
+        Assert.Null(dispatch.View.BlockingNotice);
+        Assert.DoesNotContain(dispatch.View.Notices, n => n.Title == "Research interrupted");
         Assert.Equal((16, TownActivity.Town), (dispatch.View.Time.Tick, dispatch.View.Activity));
         Assert.Equal(start.TreasuryKreuzer - 3180, dispatch.View.TreasuryKreuzer);
         Assert.Equal("rope", Assert.Single(Assert.Single(dispatch.View.Library.Last().DispatchPacking).SupplyIds));
