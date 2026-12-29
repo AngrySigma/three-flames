@@ -192,8 +192,12 @@ public sealed class GameSession
     public static GameSession NewBundledCampaign(string? savePath = null, ulong seed = 4, string? roadProfile = null) =>
         CreateCampaign(BundledFile, savePath, seed, roadProfile, false, includeWiesen: true);
 
+    // Review fixture only. The reports have no dates in the campaign calendar yet.
+    public static GameSession NewWorldNewsPreview(string? savePath = null, ulong seed = 4) =>
+        CreateCampaign(BundledFile, savePath, seed, null, false, includeWiesen: true, previewWorldNews: true);
+
     private static GameSession CreateCampaign(System.Func<string, Stream> open, string? savePath, ulong seed,
-        string? roadProfile, bool fundedMarket, bool includeWiesen)
+        string? roadProfile, bool fundedMarket, bool includeWiesen, bool previewWorldNews = false)
     {
         var (quarry, _) = BoundaryFile.ReadContent("dungeons/thuins-old-quarry.json",
             "dungeons/thuins-old-quarry-wandering.json", "region/basin-road-encounters.json", roadProfile, open);
@@ -209,7 +213,8 @@ public sealed class GameSession
         }
         using var catalogue = open("equipment/vogelfrei.json");
         return Create(savePath, seed, firstPlayable: true, generatedRecruitment: true, authored: quarry, dungeon: dungeon,
-            wiesen: wiesen, market: new(MarketView.ReadCatalogue(catalogue), fundedMarket, []));
+            wiesen: wiesen, market: new(MarketView.ReadCatalogue(catalogue), fundedMarket, []),
+            previewWorldNews: previewWorldNews);
     }
 
     public static GameSession NewWithMarket(string cataloguePath, string? savePath = null, ulong seed = 1555,
@@ -232,7 +237,7 @@ public sealed class GameSession
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
         AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null,
         bool generatedRecruitment = false, HiringNamePack? hiringNames = null, DungeonSite? dungeon = null,
-        DungeonSite? wiesen = null)
+        DungeonSite? wiesen = null, bool previewWorldNews = false)
     {
         generatedRecruitment |= hiringNames != null;
         if (research is { IsValid: false })
@@ -255,6 +260,7 @@ public sealed class GameSession
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
             AuthoredQuarry = authored, Dungeon = dungeon, Wiesen = wiesen,
             RumourHistory = authored == null && dungeon == null ? default : [], Market = market };
+        if (previewWorldNews) initial = initial with { KeeperEvents = KeeperInbox.WorldNewsPreview(initial.Tick) };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);

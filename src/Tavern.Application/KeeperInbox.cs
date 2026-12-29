@@ -149,12 +149,28 @@ internal static class KeeperInbox
         return notes.ToImmutable();
     }
 
+    private static KeeperEvent Entry(int tick, string id, string title, string text, bool important) =>
+        new($"{tick}:{id}", tick, title, text, important) { AwaitingAcknowledgement = important };
+
+    // Opening history only. Loading a save or advancing the clock never schedules a second copy.
+    public static ImmutableArray<KeeperEvent> WorldNewsPreview(int tick) =>
+    [
+        Entry(tick, "world:inquisitor-pass", "An Inquisitor in the Mountains",
+            "Muleteers coming down from the pass say they met an inquisitor on the road. " +
+            "She asked each of them the same question. Had they seen anyone coming down from the high pastures after dark? " +
+            "Nobody in Sterzing knows what brought her here, but the muleteers have taken to travelling together.", true),
+        Entry(tick, "world:avalanche-keep", "The Keep Beneath the Snow",
+            "An avalanche swept the far side of the mountain last night. At first light the shepherds saw a stone keep " +
+            "where the snow had been. One of them claims there was a light in the upper window.", true),
+        Entry(tick, "review:control", "Road conditions", "The lower road is muddy after last night's rain.", true)
+    ];
+
     public static TownState Record(TownState before, TownState town, bool creditConfirmed)
     {
         int tick = town.Tick;
         var events = town.KeeperEvents.ToBuilder();
         void Add(string id, string title, string text, bool important = false) =>
-            events.Add(new($"{tick}:{id}", tick, title, text, important) { AwaitingAcknowledgement = important });
+            events.Add(Entry(tick, id, title, text, important));
 
         if (before.FirstFuneralTick == null && town.FirstFuneralTick != null)
         {
