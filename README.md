@@ -55,7 +55,7 @@ Each search costs one watch and 5 Sechser, or 2 Gulden 5 Sechser total for an im
 
 In a targeted search a natural 1 brings a second applicant. Roll again for each 1, adding another person each time. Targeted Magic-User searches always stop at one. Click an applicant to inspect their kit and offer terms once. Improved hiring terms affect acceptance separately. **Finish recruitment** ends the watch and dismisses any remaining applicants.
 
-At the **Smithy**, open **View commissions** and select a weapon type before choosing an item. **In tavern stores** counts the pieces available at home. Select a weapon to see how many you can afford with credit. The seller keeps your receipt. When a commission is ready, a notice tells you where to collect it.
+At the **Smithy**, open **View commissions**. Choose a weapon type with a count to see its list, or select a priced weapon directly under **Individual weapons**. Each weapon shows how many you have in tavern stores. Select it to see how many you can afford with credit. The seller keeps your receipt. When a commission is ready, a notice tells you where to collect it.
 
 Prices use 10 Sechser per Gulden and 60 Kreuzer per Sechser. Narrow menus abbreviate these as G, S and kr. An amount of 16 G 6 S 40 kr is worth 10,000 Kreuzer.
 
