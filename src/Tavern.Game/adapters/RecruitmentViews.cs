@@ -219,6 +219,8 @@ public partial class TownScreen
                 examinedPerson = applicant.Person;
             }), selected);
             title.TooltipText = $"Inspect {name}";
+            title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            title.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
             title.AddThemeFontOverride("font", fonts.Heading);
             title.AddThemeFontSizeOverride("font_size", 20);
             SetPortraitIcon(title, applicant.Person);
