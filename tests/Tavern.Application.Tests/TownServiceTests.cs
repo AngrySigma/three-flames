@@ -90,19 +90,19 @@ public sealed class TownServiceTests : IDisposable
         await Commit(game, new FinishTownVisit(0) { Conversation = true });
         await Commit(game, new StartTownVisit(1, "market"));
         var agreement = await Commit(game, new FinishTownVisit(1) { Service = new(TownService.Ale) });
-        Assert.Equal(460, agreement.TreasurySilver);
+        Assert.Equal(110, agreement.TreasurySilver);
         Assert.Equal(5, agreement.Services!.Discounts["market"]);
         await Commit(game, new StartTownVisit(2, "market"));
         var purchase = await Commit(game, new FinishTownVisit(2) { MarketPurchase = new("rope", 1, 171) });
         Assert.Equal(171, Assert.Single(purchase.MarketReceipts).UnitPriceKreuzer);
         game = GameSession.Load(Save);
-        Assert.Equal(463 * 60 - 171, (await Commit(game, new Pass(3))).TreasuryKreuzer);
+        Assert.Equal(113 * 60 - 171, (await Commit(game, new Pass(3))).TreasuryKreuzer);
     }
 
     [Fact]
     public async Task PublishedMapUnlocksOneClaimAndTheSecondPairOfPetitions()
     {
-        var game = GameSession.NewCampaign(Content, Save, 318);
+        var game = ScriptedCrew.FundedCampaign(Save, seed: 318);
         Assert.True(game.GetView().Rathaus.HasNewPetitions);
         Assert.Empty(game.GetView().Rathaus.Petitions);
         await Commit(game, new StartRecruitment(0));

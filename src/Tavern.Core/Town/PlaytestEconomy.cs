@@ -24,7 +24,9 @@ public static class PlaytestEconomy
     public const int KreuzerPerSechser = 60;
     public const int SechserPerGulden = 10;
     public const int WeekWatches = 28;
-    public const int StartingSechser = 500;
+    // Provisional campaign purse. Review after balancing the opening watches.
+    public const int StartingSechser = 150;
+    public const int LegacyStartingSechser = 500;
 
     private static readonly ImmutableArray<MarketOffer> Offers =
     [

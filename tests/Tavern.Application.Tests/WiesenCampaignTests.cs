@@ -56,7 +56,7 @@ public sealed class WiesenCampaignTests : IDisposable
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(bundledSave));
     }
 
-    private GameSession Start() => GameSession.NewCampaign(directory.FullName, Save, 4);
+    private GameSession Start(bool funded = false) => GameSession.NewCampaign(directory.FullName, Save, 4, fundedMarket: funded);
 
     [Fact]
     public void OnlyTheUsableIceTongsKeepTheirOwnItemAmongWiesenFinds()
@@ -101,7 +101,7 @@ public sealed class WiesenCampaignTests : IDisposable
             """));
         File.WriteAllText(Candidate, site.ToJsonString());
 
-        var game = Start();
+        var game = Start(funded: true);
         await Commit(new GatherRumours(0));
         await Commit(new StartRecruitment(1));
         foreach (var applicant in game.GetView().Applicants.Where(a => a.Person.Level == 1).Take(4))
@@ -129,7 +129,7 @@ public sealed class WiesenCampaignTests : IDisposable
     [Fact]
     public async Task PrivateLeadTwoQuietTripsAndIndependentLinkedQuarriesSurviveReplay()
     {
-        var game = Start();
+        var game = Start(funded: true);
         Assert.Equal("thuins-old-quarry", Assert.Single(game.GetView().Destinations).Id);
         Assert.DoesNotContain("wiesen-1-door", game.GetView().KnownLocations);
         Assert.DoesNotContain("wiesen-site", game.GetView().RegionalMap.WaypointIds);

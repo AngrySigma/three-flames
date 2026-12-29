@@ -27,7 +27,7 @@ public sealed class TavernSceneTests : IDisposable
 
     private async Task<GameSession> ReturnFromQuarries(ulong seed, int count, params Personality[] quirks)
     {
-        var game = GameSession.NewBundledCampaign(seed: seed);
+        var game = ScriptedCrew.FundedCampaign(seed: seed);
         await Commit(game, new StartRecruitment(0));
         foreach (var a in game.GetView().Applicants.Where(a => a.Person.Level == 1).Take(4))
             await Commit(game, new Offer(0, a.Person.Id, OfferTerms.Improved));
@@ -56,7 +56,7 @@ public sealed class TavernSceneTests : IDisposable
     // search now produces at most one wizard, so supply this party as a fixture.
     private async Task<GameSession> CasterFixture()
     {
-        var game = GameSession.NewBundledCampaign(Save, seed: 37);
+        var game = ScriptedCrew.FundedCampaign(Save, seed: 37);
         await Commit(game, new StartRecruitment(0));
         var root = JsonNode.Parse(File.ReadAllText(Save))!;
         var profiles = root["state"]!["applicant_profiles"]!;

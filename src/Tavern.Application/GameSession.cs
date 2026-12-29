@@ -257,6 +257,7 @@ public sealed class GameSession
             QuarryLightRoute = quarryLightRoute, QuarryContact = quarryContact, QuarryWithdrawal = quarryWithdrawal,
             QuarrySurrender = quarrySurrender, HolyWater = new(holyWater), FirstPlayable = firstPlayable || generatedRecruitment,
             GeneratedRecruitmentEnabled = generatedRecruitment, HiringNames = hiringNames,
+            OpeningSechser = generatedRecruitment && market is not { Funded: true } ? PlaytestEconomy.StartingSechser : null,
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
             AuthoredQuarry = authored, Dungeon = dungeon, Wiesen = wiesen,
             RumourHistory = authored == null && dungeon == null ? default : [], Market = market };

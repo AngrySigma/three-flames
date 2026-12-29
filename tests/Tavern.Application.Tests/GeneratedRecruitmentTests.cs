@@ -152,7 +152,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         await game.SaveCopyAsync(Save);
         game = GameSession.Load(Save);
         var improved = await Commit(game, standard with { Terms = OfferTerms.Improved }, TownOutcome.Hired);
-        Assert.Equal((1, 436L), (improved.View.Time.Tick, improved.View.TreasurySilver));
+        Assert.Equal((1, 86L), (improved.View.Time.Tick, improved.View.TreasurySilver));
         var hire = improved.View.Roster.Single(h => h.Person.Id == candidateId);
         Assert.Equal(("recruit-1", 29L, 29), (hire.EmployerId, hire.WagesPaid, hire.PaidThroughTick));
         Assert.Equal(refused.MoraleRoll, Read(Save).Negotiations[candidateId].MoraleRoll);
@@ -190,7 +190,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         var game = GameSession.NewBundledCampaign(Save, seed: 37);
         var search = new StartRecruitment(0, "Magic-User") { Advertise = true };
         Assert.Null(game.Validate(search));
-        Assert.Equal(500, game.GetView().TreasurySilver);
+        Assert.Equal(150, game.GetView().TreasurySilver);
         var view = (await Commit(game, search, TownOutcome.SearchStarted)).View;
         Assert.Empty(view.Applicants);
         Assert.True(view.EmptySearch);
@@ -200,7 +200,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         Assert.True(loaded.GetView().EmptySearch);
         Assert.False((await loaded.CommitAsync(search)).Committed);
         var closed = (await Commit(loaded, new FinishRecruitment(0), TownOutcome.SearchFinished)).View;
-        Assert.Equal((1, 475L), (closed.Time.Tick, closed.TreasurySilver));
+        Assert.Equal((1, 125L), (closed.Time.Tick, closed.TreasurySilver));
         Assert.False(GameSession.Load(Save).GetView().OpeningRecruitment);
     }
 
@@ -284,7 +284,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         await Commit(game, new Pass(2), TownOutcome.Passed);
         Assert.Empty(game.GetView().Applicants);
         Assert.NotNull(game.Validate(new Offer(3, "marksman", OfferTerms.Standard) { EmployerId = "recruit-1" }));
-        Assert.Equal(465L, game.GetView().TreasurySilver);
+        Assert.Equal(115L, game.GetView().TreasurySilver);
     }
 
     [Fact]
@@ -317,7 +317,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
     {
         var game = GameSession.NewBundledCampaign(Save, seed: 4);
         var call = new StartRecruitment(0, "Fighter");
-        Write(Read(Save) with { TownCostsKreuzer = 493 * 60 });
+        Write(Read(Save) with { TownCostsKreuzer = 143 * 60 });
         game = GameSession.Load(Save);
         Assert.Null(game.Validate(call));
         Assert.False((await game.CommitAsync(call with { Advertise = true })).Committed);
@@ -376,6 +376,8 @@ public sealed class GeneratedRecruitmentTests : IDisposable
             .Concat(SoldierFixtures());
         var state = Read(Save) with
         {
+            // The original 500-Sechser fixture covers two weeks for all eight hires.
+            OpeningSechser = null,
             Tick = 24,
             ApplicantProfiles = people.ToImmutableSortedDictionary(p => p.Id, p => p, StringComparer.Ordinal),
             RetainerAssignments = [new("infantry", "fighter"), new("marksman", "specialist"),
@@ -469,7 +471,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
             state = state with { Negotiations = state.Negotiations.Add(id, new(14, 11, OfferTerms.Standard) { Pay = pay }) };
             state = PlaytestEconomy.PayWeek(state, id, late ? 0 : 4);
         }
-        Assert.Equal(368, state.TreasurySilver());
+        Assert.Equal(18, state.TreasurySilver());
         var party = PartyPreparation.Preview(state, new([.. ids], [])).Party!;
         var trip = Expedition.Start(state, party, ExpeditionOrder.BringEveryoneBack);
         var group = trip.Main! with { Activity = Activity.HomewardRoad, WatchesLeft = 1 };

@@ -17,7 +17,7 @@ public sealed class PersonalitySaveTests : IDisposable
     [Fact]
     public async Task CampaignRollsOnceAndPreservesLegacyAndFourQuirkProfilesAcrossHiring()
     {
-        var game = GameSession.NewBundledCampaign(Save, seed: 4);
+        var game = ScriptedCrew.FundedCampaign(Save);
         Assert.True((await game.CommitAsync(new StartRecruitment(0))).Committed);
         var applicants = game.GetView().Applicants;
         Assert.All(applicants, a => Assert.True(a.Personality != Personality.None && Enum.IsDefined(a.Personality)));

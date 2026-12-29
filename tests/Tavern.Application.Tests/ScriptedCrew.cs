@@ -7,6 +7,10 @@ namespace Tavern.Application.Tests;
 // Keep a scenario's route and combat dice independent of the growing personality pool.
 internal static class ScriptedCrew
 {
+    // Four improved offers plus supplies exceed the ordinary campaign purse.
+    internal static GameSession FundedCampaign(string? savePath = null, ulong seed = 4) =>
+        GameSession.NewCampaign(Path.Combine(System.AppContext.BaseDirectory, "content"), savePath, seed, fundedMarket: true);
+
     internal static GameSession WithQuirks(string path, params (string Id, Personality Quirk)[] crew)
     {
         var root = JsonNode.Parse(File.ReadAllText(path))!;

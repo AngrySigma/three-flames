@@ -150,9 +150,9 @@ public sealed class KeeperDecisionTests : IDisposable
 
     private async Task<GameSession> Recruit()
     {
-        var game = Start();
+        var game = ScriptedCrew.FundedCampaign(Save);
         var applicants = await Accept(game, new StartRecruitment(0));
-        Assert.Equal(495, applicants.TreasurySilver);
+        Assert.Equal(3995, applicants.TreasurySilver);
         foreach (var a in applicants.Applicants.Take(4))
             await Accept(game, new Offer(0, a.Person.Id, OfferTerms.Improved));
         Assert.Equal(4, (await Accept(game, new FinishRecruitment(0))).Roster.Length);
@@ -164,11 +164,12 @@ public sealed class KeeperDecisionTests : IDisposable
     {
         var game = Start();
         var initial = await Accept(game, new StartRecruitment(0));
+        Assert.Equal(145, initial.TreasurySilver);
         game = GameSession.Load(Save);
         Assert.False((await game.CommitAsync(new StartRecruitment(0))).Committed);
         Assert.Equal(initial.TreasuryKreuzer, (await Accept(game, new FinishRecruitment(0))).TreasuryKreuzer);
         var next = await Accept(game, new StartRecruitment(1));
-        Assert.Equal(490, next.TreasurySilver);
+        Assert.Equal(140, next.TreasurySilver);
         Assert.Empty(next.Notices);
         Assert.DoesNotContain(next.Applicants, a => initial.Applicants.Any(b => b.Person.Id == a.Person.Id));
     }
@@ -226,7 +227,8 @@ public sealed class KeeperDecisionTests : IDisposable
     [Fact]
     public async Task CreditCoversServiceOrdersAndPreparationWithAnExtension()
     {
-        var game = Start();
+        ScriptedCrew.FundedCampaign(Save);
+        var game = Balance(500 * 60);
         await Accept(game, new StartTownVisit(0, "book-dealer"));
         var order = await ConfirmCredit(game, new FinishTownVisit(0) { Service = new(TownService.Folio) });
         Assert.Equal(-400, order.TreasurySilver);
@@ -328,7 +330,7 @@ public sealed class KeeperDecisionTests : IDisposable
         var game = await Recruit();
         for (int tick = 1; tick <= 28; tick++) await Accept(game, new Pass(tick));
         var due = game.GetView();
-        Assert.Equal(295, due.TreasurySilver);
+        Assert.Equal(3795, due.TreasurySilver);
         Assert.Equal(4, due.ContractsDue.Length);
         Assert.Contains(due.Notices, n => n.Title == "Contracts expiring");
         Assert.False((await game.CommitAsync(new Pass(29))).Committed);

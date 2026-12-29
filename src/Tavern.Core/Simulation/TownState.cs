@@ -78,6 +78,9 @@ public sealed record TownState(
     public ImmutableArray<RathausPetitionProgress> RathausPetitions { get; init; } = [];
     public ImmutableArray<RetainerAssignment> RetainerAssignments { get; init; } = [];
     public bool FirstPlayable { get; init; }
+    // Older saves and fixed-cast playtests use the original opening balance.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? OpeningSechser { get; init; }
     public SmallSiteConditions SmallSite { get; init; } = new();
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AuthoredQuarry? AuthoredQuarry { get; init; }
@@ -163,13 +166,12 @@ public sealed record TownState(
     public long ResearchLibrarySilver() => (ResearchConditions?.StartingLibrarySilver ?? 0L) +
         LibraryBooks().Sum(book => (long)book.SilverValue) + TownServices.ResearchValue(this);
 
+    private long OpeningKreuzer() => Market is { Funded: true } ? SterzingMarketState.FundedStartingKreuzer :
+        FirstPlayable ? (OpeningSechser ?? PlaytestEconomy.LegacyStartingSechser) * PlaytestEconomy.KreuzerPerSechser : 0;
+
     public long TreasuryKreuzer() =>
-        ((FirstPlayable ? PlaytestEconomy.StartingSechser : 0L) + Settlements().Sum(s => (long)s.TavernSilver) +
-        Rathaus.RewardSilver(this) + TownServices.BalanceSilver(this) -
-        WagesPaid.Values.Sum()) * PlaytestEconomy.KreuzerPerSechser - TownCostsKreuzer +
-        (Market is { Funded: true }
-            ? SterzingMarketState.FundedStartingKreuzer - PlaytestEconomy.StartingSechser * PlaytestEconomy.KreuzerPerSechser
-            : 0);
+        OpeningKreuzer() + (Settlements().Sum(s => (long)s.TavernSilver) + Rathaus.RewardSilver(this) +
+        TownServices.BalanceSilver(this) - WagesPaid.Values.Sum()) * PlaytestEconomy.KreuzerPerSechser - TownCostsKreuzer;
 
     // Campaigns with watch-close debt settlement may draw on the inn's credit.
     public long SpendableKreuzer() => Math.Max(0, TreasuryKreuzer() -

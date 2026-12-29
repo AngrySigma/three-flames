@@ -57,6 +57,8 @@ In a targeted search a natural 1 brings a second applicant. Roll again for each 
 
 At the **Smithy**, open **View commissions**. Choose a weapon type with a count to see its list, or select a priced weapon directly under **Individual weapons**. Each weapon shows how many you have in tavern stores. Select it to see how many you can afford with credit. The seller keeps your receipt. When a commission is ready, a notice tells you where to collect it.
 
+New campaigns start with 15 Gulden (150 Sechser). This amount is provisional and will be reviewed during balance testing. Existing saves keep their treasury balances.
+
 Prices use 10 Sechser per Gulden and 60 Kreuzer per Sechser. Narrow menus abbreviate these as G, S and kr. An amount of 16 G 6 S 40 kr is worth 10,000 Kreuzer.
 
 Open **Notices** with **N** in Godot, the **Notices** tab in the terminal or **Read keeper notices** in numbered mode. Active decisions and the last 100 events survive saves. Reading them takes no time. A normal departure or rescue that interrupts research asks for confirmation. Cancel to revise the party without losing progress.

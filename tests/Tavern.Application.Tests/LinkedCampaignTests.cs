@@ -39,7 +39,7 @@ public sealed class LinkedCampaignTests : IDisposable
         int visits = 0, fights = 0;
         for (ulong seed = 1; seed <= 96; seed++)
         {
-            var game = GameSession.NewBundledCampaign(seed: seed);
+            var game = ScriptedCrew.FundedCampaign(seed: seed);
             Assert.True((await game.CommitAsync(new StartRecruitment(0))).Committed);
             foreach (var applicant in game.GetView().Applicants.Where(a => a.Person.Level == 1).Take(4))
                 Assert.True((await game.CommitAsync(new Offer(0, applicant.Person.Id, OfferTerms.Improved))).Committed);
@@ -220,7 +220,7 @@ public sealed class LinkedCampaignTests : IDisposable
 
     private async Task<GameSession> Recruit(ulong seed)
     {
-        var game = Start(seed);
+        var game = ScriptedCrew.FundedCampaign(Save, seed);
         Assert.True((await game.CommitAsync(new StartRecruitment(0))).Committed);
         foreach (var a in game.GetView().Applicants.Where(a => a.Person.Level == 1).Take(4))
             Assert.True((await game.CommitAsync(new Offer(0, a.Person.Id, OfferTerms.Improved))).Committed);
