@@ -137,9 +137,12 @@ public partial class TownScreen
     private VBoxContainer Flow(Control pane, int padding = 25)
     {
         var margin = new MarginContainer();
-        int leftInset = pane == right ? ShutterInnerInset : pane == left ? ShutterOuterInset : padding;
-        int rightInset = pane == left ? ShutterInnerInset : pane == right ? ShutterOuterInset : padding;
-        Insets(margin, leftInset, padding, rightInset, padding);
+        Insets(margin, padding, padding, padding, padding);
+        if (pane == left || pane == right)
+        {
+            var shutter = pane == left ? leftTimber : rightTimber;
+            InsetSideMenu(margin, shutter.GetChild<TextureRect>(0), pane == left);
+        }
         Full(pane, margin);
         var scroll = new ScrollContainer
         {

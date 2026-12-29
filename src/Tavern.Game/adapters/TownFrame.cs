@@ -11,7 +11,9 @@ public partial class TownScreen
     private const int BeamOverlap = 8;
     private const int ShutterTop = 73;
     private const int UprightOverlap = 12;
-    private const int ShutterInnerInset = 51;
+    // At native size the upright, its shadow and reading gap occupy the
+    // innermost 63 pixels of each 492 × 827 shutter. See art/town/chrome.
+    private const int ProtectedUprightWidth = 63;
     private const int ShutterOuterInset = 17;
     private const int ShutterLayer = 1;
     private const int CharacterPortraitLayer = 2;
@@ -135,11 +137,25 @@ public partial class TownScreen
             float scale = Mathf.Max(slot.Size.X / original.X, slot.Size.Y / original.Y);
             image.Size = original * scale;
             image.Position = new Vector2(leftSide ? slot.Size.X - image.Size.X : 0, (slot.Size.Y - image.Size.Y) / 2);
+            // A live resize can change the cover scale without rebuilding a menu.
+            foreach (var child in (leftSide ? left : right).GetChildren())
+                if (child is MarginContainer margin) InsetSideMenu(margin, image, leftSide);
         }
 
         slot.Resized += FitTimber;
         FitTimber();
         return slot;
+    }
+
+    private void InsetSideMenu(MarginContainer margin, TextureRect image, bool leftSide)
+    {
+        // The inner edge stays pinned while the outside is cropped. Only the
+        // portion of the protected strip inside the pane needs a margin.
+        float strip = ProtectedUprightWidth * image.Size.X / image.Texture.GetWidth();
+        // Anchors can produce 492.00006 at native size. Ignore subpixel noise before rounding inward.
+        int inner = Mathf.Max(0, Mathf.CeilToInt(strip - UprightOverlap * FrameScale - 0.001f));
+        margin.AddThemeConstantOverride("margin_left", leftSide ? ShutterOuterInset : inner);
+        margin.AddThemeConstantOverride("margin_right", leftSide ? inner : ShutterOuterInset);
     }
 
     private TextureRect Timber(Control parent, string art, int layer, float l, float t, float r, float b)
