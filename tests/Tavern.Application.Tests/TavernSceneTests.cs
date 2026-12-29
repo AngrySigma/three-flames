@@ -214,6 +214,30 @@ public sealed class TavernSceneTests : IDisposable
     }
 
     [Fact]
+    public async Task MorningAccountsPreserveVisitorAndReturnButCoverDiscovery()
+    {
+        var game = await ReturnFromQuarries(4, 1);
+        for (int i = 5; i < 8; i++) await Commit(game, new Pass(i));
+        game = GameSession.Load(Save);
+        var view = game.GetView();
+        var sheet = view.DailyAccounts[0];
+        Assert.True(sheet.Pending);
+        Assert.Equal(view.Library.Single().Reports.Sum(r => r.Settlement.TavernSilver) * 60, sheet.IncomeKreuzer);
+        Assert.Equal("visitor:specialist", sheet.MandatoryNotices[0].Id);
+        var report = Assert.Single(sheet.MandatoryNotices, n => n.Id.Contains(":report:"));
+        Assert.False(report.AcknowledgeTogether);
+        Assert.True(Assert.Single(sheet.MandatoryNotices, n => n.Id.EndsWith(":split-block")).AcknowledgeTogether);
+        var read = await game.AcknowledgeDailyAccountsAsync(2);
+        Assert.Equal(view.Visitor, read.Visitor);
+        Assert.Null(read.BlockingNotice);
+        game = GameSession.Load(Save);
+        await Commit(game, new AnswerIntroduction(8, view.Visitor!.Id, false));
+        Assert.Equal(report.Id, game.GetView().BlockingNotice!.Id);
+        Assert.Null((await game.AcknowledgeNoticeAsync(report.Id)).BlockingNotice);
+        Assert.Equal(8, GameSession.Load(Save).GetView().Time.Tick);
+    }
+
+    [Fact]
     public async Task JulianaWaitsForMorningAndJoinsWithoutARecruitmentCall()
     {
         var game = await ReturnFromQuarries(4, 1);

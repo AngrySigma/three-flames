@@ -100,6 +100,9 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public ImmutableArray<RecoveredLoot> LibraryBooks { get; init; } = [];
     public long ResearchLibrarySilver { get; init; }
     public Introduction? Visitor { get; init; }
+    public ImmutableArray<DailyAccount> DailyAccounts { get; init; } = [];
+    public long InnEarningsDueKreuzer => (Services?.WatchesWorkedToday ?? 0) *
+        (long)TownServices.WorkSilver * PlaytestEconomy.KreuzerPerSechser;
     public string? LastReadNotice { get; init; }
     public KeeperNotice? BlockingNotice { get; init; }
     public ImmutableArray<KeeperNotice> Notices { get; init; } = [];
@@ -285,12 +288,18 @@ public sealed class GameSession
         finally { commitGate.Release(); }
     }
 
-    public async Task<TavernView> AcknowledgeNoticeAsync(string id)
+    public Task<TavernView> AcknowledgeNoticeAsync(string id) =>
+        UpdateInboxAsync(town => KeeperInbox.Acknowledge(town, id));
+
+    public Task<TavernView> AcknowledgeDailyAccountsAsync(int day) =>
+        UpdateInboxAsync(town => MorningAccounts.Acknowledge(town, day));
+
+    private async Task<TavernView> UpdateInboxAsync(System.Func<TownState, TownState> update)
     {
         await commitGate.WaitAsync().ConfigureAwait(false);
         try
         {
-            var next = KeeperInbox.Acknowledge(state, id);
+            var next = update(state);
             if (next != state)
             {
                 if (savePath != null) BoundaryFile.Write(savePath, next, creditConfirmedThisWatch);
@@ -441,6 +450,7 @@ public sealed class GameSession
         };
         return view with
         {
+            DailyAccounts = current.DailyAccounts,
             Notices = KeeperInbox.Read(current, view),
             LastReadNotice = current.LastReadNotice,
             BlockingNotice = KeeperInbox.Blocking(current)
@@ -751,12 +761,14 @@ public sealed class GameSession
             // A release can still cause an unquoted research loss outside a watch close.
             bool credit = creditConfirmedThisWatch || usesCredit && (closeWatch || staged.TreasuryKreuzer() < current.TreasuryKreuzer());
             next = KeeperInbox.Record(closeWatch ? staged : current, next, credit);
+            var view = Project(next);
+            next = MorningAccounts.Record(current, next, view);
+            view = view with { DailyAccounts = next.DailyAccounts };
             bool carryCredit = !closeWatch && credit && next.DebtDeadline == null;
             if (savePath != null) BoundaryFile.Write(savePath, next, carryCredit);
             creditConfirmedThisWatch = carryCredit;
             state = next;
             if (closeWatch || command is ResolveContract or AnswerIntroduction) openWatch = BeginWatch(next);
-            var view = Project(next);
             var result = new CommandResult(outcome, null, view)
             {
                 MarketReceipt = command switch

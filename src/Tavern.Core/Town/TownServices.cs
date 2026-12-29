@@ -65,15 +65,27 @@ public static class TownServices
 
     public static long BalanceSilver(TownState town)
     {
-        if (town.TownReceipts.IsEmpty) return 0;
+        var (work, income, expenses) = TotalsSilver(town);
+        return work + income - expenses;
+    }
+
+    internal static (long Work, long Income, long Expenses) TotalsSilver(TownState town)
+    {
+        if (town.TownReceipts.IsEmpty) return default;
         int dawn = town.Tick / 4 * 4;
         long work = town.TownReceipts.Count(r => r.SiteId == "tavern" && r.Tick <= dawn);
-        var income = Catalogue.Where(o => o.DailyIncome > 0 && Due(town, o) < dawn)
-            .Sum(o => (long)(o.DailyIncome - o.DailyCost) * (dawn / 4 - Due(town, o)!.Value / 4));
+        long income = 0, supplies = 0;
+        foreach (var offer in Catalogue)
+        {
+            if (offer.DailyIncome <= 0 || Due(town, offer) is not int due || due >= dawn) continue;
+            long days = dawn / 4 - due / 4;
+            income += offer.DailyIncome * days;
+            supplies += offer.DailyCost * days;
+        }
         long purchases = town.TownReceipts.Where(r => r.Order?.Service != TownService.Treatment)
             .Sum(r => (long)r.UnitSilver);
         long care = Treatment(town).Where(day => day.StartTick <= town.Tick).Sum(day => (long)day.PriceSilver);
-        return work * WorkSilver + income - purchases - care;
+        return (work * WorkSilver, income, supplies + purchases + care);
     }
 
     public static long TreatmentStart(int openingTick) => (openingTick + 3L) / 4 * 4;

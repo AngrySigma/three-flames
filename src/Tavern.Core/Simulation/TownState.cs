@@ -33,6 +33,9 @@ public sealed record TownState(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LastReadNotice { get; init; }
     public ImmutableArray<KeeperEvent> KeeperEvents { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DayOpening? AccountOpening { get; init; }
+    public ImmutableArray<DailyAccount> DailyAccounts { get; init; } = [];
 
     public QuarrySwordConditions QuarrySword { get; init; } = new();
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -169,9 +172,16 @@ public sealed record TownState(
     private long OpeningKreuzer() => Market is { Funded: true } ? SterzingMarketState.FundedStartingKreuzer :
         FirstPlayable ? (OpeningSechser ?? PlaytestEconomy.LegacyStartingSechser) * PlaytestEconomy.KreuzerPerSechser : 0;
 
-    public long TreasuryKreuzer() =>
-        OpeningKreuzer() + (Settlements().Sum(s => (long)s.TavernSilver) + Rathaus.RewardSilver(this) +
-        TownServices.BalanceSilver(this) - WagesPaid.Values.Sum()) * PlaytestEconomy.KreuzerPerSechser - TownCostsKreuzer;
+    public TreasuryTotals TreasuryBooks()
+    {
+        const int unit = PlaytestEconomy.KreuzerPerSechser;
+        var (work, services, expenses) = TownServices.TotalsSilver(this);
+        long received = (Settlements().Sum(s => (long)s.TavernSilver) + Rathaus.RewardSilver(this) + work + services) * unit;
+        long spent = (expenses + WagesPaid.Values.Sum()) * unit + TownCostsKreuzer;
+        return new(OpeningKreuzer() + received - spent, received, work * unit, spent);
+    }
+
+    public long TreasuryKreuzer() => TreasuryBooks().Balance;
 
     // Campaigns with watch-close debt settlement may draw on the inn's credit.
     public long SpendableKreuzer() => Math.Max(0, TreasuryKreuzer() -

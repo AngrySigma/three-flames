@@ -212,6 +212,7 @@ internal static class BoundaryFile
         if (TownServices.Treatment(save.State).GroupBy(day => (day.PatientId, day.StartTick)).Any(days => days.Count() > 1))
             throw new InvalidDataException("Overlapping treatment.");
         if (!Rathaus.ValidProgress(save.State)) throw new InvalidDataException("Invalid Rathaus petition progress.");
+        if (!MorningAccounts.Valid(save.State)) throw new InvalidDataException("Invalid daily accounts.");
         // Older campaigns did not record the first negative watch. Start the
         // grace period at migration, but honour a breach of the hard floor now.
         if (!stateJson.TryGetProperty("keeper_events", out _))
