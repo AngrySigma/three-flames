@@ -165,7 +165,7 @@ public partial class TownScreen : Control
             }
             status = result.Error ?? result.Outcome switch
             {
-                TownOutcome.InnWorked => $"Inn work · {TownServices.WorkSilver} Sechser at dawn.",
+                TownOutcome.InnWorked => $"Inn work · {MoneyText.FromSechser(TownServices.WorkSilver)} at dawn.",
                 TownOutcome.VisitFinished when command is FinishTownVisit { Service: { } order } =>
                     $"{view.Services!.Offers.Single(q => q.Offer.Service == order.Service).Offer.Name} · Confirmed.",
                 TownOutcome.Hired when command is AnswerIntroduction accepted => $"{NameOf(accepted.Id)} joined the company.",

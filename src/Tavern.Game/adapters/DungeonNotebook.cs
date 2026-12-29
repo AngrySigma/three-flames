@@ -52,7 +52,7 @@ public partial class TownScreen
         foreach (var find in map.Finds)
         {
             string status = find.Spent ? "spent" : find.Collected ? "taken" : "reported present";
-            string value = find.Silver > 0 ? $" · {find.Silver} silver" : "";
+            string value = find.Silver > 0 ? $" · {MoneyText.FromSechser(find.Silver)}" : "";
             facts.Add(new(find.Room, NotebookFactKind.Treasure, $"{find.Name}{value} · {status}", find.Report, find.ObservedTick));
         }
         foreach (var rescue in map.Rescues)

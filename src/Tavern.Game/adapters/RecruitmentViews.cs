@@ -129,7 +129,7 @@ public partial class TownScreen
         else
         {
             Note(panel, SearchDescription(searchRole, advertise));
-            ButtonFor(panel, $"{(advertise ? "✓ " : "")}Improved search · {Hiring.ImprovedSearchFee} Sechser",
+            ButtonFor(panel, $"{(advertise ? "✓ " : "")}Improved search · {MoneyText.FromSechser(Hiring.ImprovedSearchFee)}",
                 () => Change(() => advertise = !advertise), advertise);
         }
         DrawSearchConfirmation(panel, new StartRecruitment(view.Time.Tick, searchRole)
@@ -155,7 +155,7 @@ public partial class TownScreen
         int total = call.Advertise ? Hiring.ImprovedSearchFee : view.RecruitmentFeeSilver;
         Gap(panel);
         panel.AddChild(new HSeparator());
-        RowTitle(panel, $"Total · {total} Sechser · 1 watch");
+        RowTitle(panel, $"Total · {MoneyText.FromSechser(total)} · 1 watch");
         Note(panel, FundsLabel);
         if (total > 0) Note(panel, "The fee is due even if you hire nobody.");
         string? blocked = session.Validate(call);
@@ -234,7 +234,7 @@ public partial class TownScreen
             }
 
             var quote = applicant.StandardOffer;
-            Note(card, quote.PrepaidWeekSechser == null ? OfferPay(quote) : ShareLabel(quote) + " · weekly pay in Sechser");
+            Note(card, quote.PrepaidWeekSechser == null ? OfferPay(quote) : ShareLabel(quote) + " · weekly pay");
             var actions = new HBoxContainer();
             actions.AddThemeConstantOverride("separation", 6);
             card.AddChild(actions);
@@ -245,10 +245,11 @@ public partial class TownScreen
                     { EmployerId = chooseHere ? offerEmployer : employer };
                 string? blocked = session.Validate(offer);
                 reason ??= blocked;
-                string caption = price.PrepaidWeekSechser is int cost ? $"{terms} · {cost}" : terms.ToString();
+                string caption = price.PrepaidWeekSechser is int cost ? $"{terms} · {MoneyText.FromSechser(cost, compact: true)}" : terms.ToString();
                 var button = ButtonFor(actions, caption, async () => await Submit(offer), disabled: blocked != null);
                 button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
                 button.Alignment = HorizontalAlignment.Center;
+                button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
                 button.TooltipText = $"{name} · {OfferPay(price)}" + (blocked == null ? "" : $" · {blocked}");
             }
             if (reason != null && actions.GetChildren().OfType<Button>().All(b => b.Disabled)) Note(card, reason);
@@ -264,8 +265,8 @@ public partial class TownScreen
 
     private static string OfferPay(HiringQuote quote)
     {
-        string pay = quote.PrepaidWeekSechser is int week ? $"{week} Sechser per week" :
-            quote.Pay.DailyWageSilver > 0 ? $"{quote.Pay.DailyWageSilver} silver per day" : "No fixed pay";
+        string pay = quote.PrepaidWeekSechser is int week ? $"{MoneyText.FromSechser(week)} per week" :
+            quote.Pay.DailyWageSilver > 0 ? $"{MoneyText.FromSechser(quote.Pay.DailyWageSilver)} per day" : "No fixed pay";
         return $"{ShareLabel(quote)} · {pay}";
     }
 }

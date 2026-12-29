@@ -48,29 +48,29 @@ public partial class TownScreen
                 continue;
             }
             if (offer.Beds > 0) Note(panel, $"+{offer.Beds} beds · {services.Beds} beds now");
-            if (offer.ResearchValue > 0) Note(panel, $"+{offer.ResearchValue} library value for new research");
+            if (offer.ResearchValue > 0) Note(panel, $"+{MoneyText.FromSechser(offer.ResearchValue)} library value for new research");
             if (offer.DailyIncome > 0)
             {
-                string cost = offer.DailyCost > 0 ? $" less {offer.DailyCost} for supplies" : "";
-                Note(panel, $"+{offer.DailyIncome} Sechser{cost} each morning after completion");
+                string cost = offer.DailyCost > 0 ? $" less {MoneyText.FromSechser(offer.DailyCost)} for supplies" : "";
+                Note(panel, $"+{MoneyText.FromSechser(offer.DailyIncome)}{cost} each morning after completion");
             }
             if (quote.CompletionTick is int ready)
             {
                 string state = ready > view.Time.Tick ? "Due" : "Completed";
-                Note(panel, $"Paid {quote.PriceSilver} Sechser · {state} {Date(ready)}");
+                Note(panel, $"Paid {MoneyText.FromSechser(quote.PriceSilver)} · {state} {Date(ready)}");
                 continue;
             }
             long due = view.Time.Tick + 1L + offer.LeadWatches;
-            if (due <= int.MaxValue) Note(panel, $"{quote.PriceSilver} Sechser · Ready {Date((int)due)}");
+            if (due <= int.MaxValue) Note(panel, $"{MoneyText.FromSechser(quote.PriceSilver)} · Ready {Date((int)due)}");
             if (visiting) FinishService(panel, new(offer.Service), "Order and finish visit");
         }
     }
 
     private void DrawTreatment(Control panel, TownServiceView services, int price, bool visiting)
     {
-        Note(panel, $"{price} Sechser per patient each morning · +1 Wound after a full day in town");
+        Note(panel, $"{MoneyText.FromSechser(price)} per patient each morning · +1 Wound after a full day in town");
         foreach (var day in services.Appointments)
-            Note(panel, $"{NameOf(day.PatientId)} · {Date(day.StartTick)} · {day.PriceSilver} Sechser");
+            Note(panel, $"{NameOf(day.PatientId)} · {Date(day.StartTick)} · {MoneyText.FromSechser(day.PriceSilver)}");
         if (services.EligiblePatients.IsEmpty)
         {
             Note(panel, "No wounded patients in town need a booking.");
@@ -96,7 +96,7 @@ public partial class TownScreen
         count.AutowrapMode = TextServer.AutowrapMode.Off;
         days.AddChild(count);
         QuantityButton(days, "+", () => Change(() => treatmentDays++), treatmentDays >= TownServices.MaxTreatmentDays);
-        Note(panel, $"Total · {price * treatmentDays * patients.Count} Sechser");
+        Note(panel, $"Total · {MoneyText.FromSechser((long)price * treatmentDays * patients.Count)}");
         Note(panel, "Leaving cancels future care. Today’s payment is kept once treatment starts.");
         if (patients.Count > 0)
             FinishService(panel, new(TownService.Treatment) { Patients = [.. patients.Order()], Days = treatmentDays },

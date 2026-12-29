@@ -65,7 +65,7 @@ public partial class TownScreen
             foreach (var quote in matches)
             {
                 var item = quote.Equipment;
-                string title = $"{item.Name} · {EquipmentPrice(item)}";
+                string title = $"{item.Name} · {EquipmentPrice(item, compact: true)}";
                 string stock = item.CanPack ? $"In tavern stores · {inStorage.GetValueOrDefault(item.Id)}"
                     : $"Town assets owned · {assets[item.Id].Count()}";
                 if (!visiting)
@@ -98,8 +98,8 @@ public partial class TownScreen
         item.Id.Contains(query, StringComparison.OrdinalIgnoreCase) ||
         item.Category.Contains(query, StringComparison.OrdinalIgnoreCase);
 
-    private static string EquipmentPrice(MarketEquipment item) =>
-        $"{(item.CityPriceIsMinimum ? "From " : "")}{item.CityPriceKreuzer} kr";
+    private static string EquipmentPrice(MarketEquipment item, bool compact = false) =>
+        $"{(item.CityPriceIsMinimum ? "From " : "")}{MoneyText.FromKreuzer(item.CityPriceKreuzer, compact)}";
 
     private void DrawMarketPurchase(EquipmentQuote quote)
     {
@@ -122,7 +122,7 @@ public partial class TownScreen
         quantity.AddChild(count);
         QuantityButton(quantity, "+", () => Change(() => marketQuantity++),
             marketQuantity >= quote.AffordableQuantity).TooltipText = "Buy one more";
-        Note(sheet, $"Total · {(long)marketQuantity * item.CityPriceKreuzer} kr", true);
+        Note(sheet, $"Total · {MoneyText.FromKreuzer((long)marketQuantity * item.CityPriceKreuzer)}", true);
 
         if (commission && item.Category == "armour")
         {
@@ -171,8 +171,8 @@ public partial class TownScreen
         string name = view.EquipmentSellers.SelectMany(seller => seller.Offers)
             .FirstOrDefault(quote => quote.Equipment.Id == receipt.ItemId)?.Equipment.Name ?? Words(receipt.ItemId);
         if (receipt.CollectionTick == null)
-            return $"Ordered {receipt.Quantity} × {name} for {receipt.CostKreuzer} kr · Ready {Date(receipt.ReadyTick)}";
+            return $"Ordered {receipt.Quantity} × {name} for {MoneyText.FromKreuzer(receipt.CostKreuzer)} · Ready {Date(receipt.ReadyTick)}";
         if (receipt.CollectionTick != receipt.PurchaseTick) return $"Collected {receipt.Quantity} × {name}.";
-        return $"Bought {receipt.Quantity} × {name} for {receipt.CostKreuzer} kr.";
+        return $"Bought {receipt.Quantity} × {name} for {MoneyText.FromKreuzer(receipt.CostKreuzer)}.";
     }
 }
