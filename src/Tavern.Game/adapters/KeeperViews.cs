@@ -86,7 +86,7 @@ public partial class TownScreen
         RefreshNotices();
     }
 
-    private VBoxContainer OpenDecision(string title, string? detail, string icon)
+    private VBoxContainer OpenDecisionCard(int width)
     {
         // Keep the town visible, including any unfinished draft. Only the card
         // accepts pointer, keyboard focus and controller navigation.
@@ -103,7 +103,7 @@ public partial class TownScreen
         Full(this, decisionOverlay);
         var centerCard = new CenterContainer();
         Full(decisionOverlay, centerCard);
-        var card = new PanelContainer { CustomMinimumSize = new Vector2(640, 0) };
+        var card = new PanelContainer { CustomMinimumSize = new Vector2(width, 0) };
         card.AddThemeStyleboxOverride("panel", Frame(Wood, Gold, 2, 6));
         centerCard.AddChild(card);
         Surface(card, Paper, false);
@@ -112,7 +112,18 @@ public partial class TownScreen
         card.AddChild(margin);
         var sheet = Column(12);
         margin.AddChild(sheet);
+        return sheet;
+    }
+
+    private VBoxContainer OpenDecision(string title, string? detail, string icon)
+    {
+        var sheet = OpenDecisionCard(640);
         Heading(sheet, title, detail, paper: true, icon: ItemIcon(icon, 80));
+        return DecisionBody(sheet, 510);
+    }
+
+    private static VBoxContainer DecisionBody(VBoxContainer sheet, int maxHeight)
+    {
         var scroll = new ScrollContainer
         {
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
@@ -120,7 +131,7 @@ public partial class TownScreen
         };
         sheet.AddChild(scroll);
         var body = ScrollBody(scroll, 12);
-        body.Resized += () => scroll.CustomMinimumSize = new Vector2(0, Mathf.Min(body.Size.Y, 510));
+        body.Resized += () => scroll.CustomMinimumSize = new Vector2(0, Mathf.Min(body.Size.Y, maxHeight));
         return body;
     }
 
@@ -130,6 +141,7 @@ public partial class TownScreen
         RemoveChild(decisionOverlay);
         decisionOverlay.QueueFree();
         decisionOverlay = null;
+        noticeMusic = null;
         canCancelDecision = false;
         FocusBehaviorRecursive = FocusBehaviorRecursiveEnum.Inherited;
         MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Inherited;
@@ -137,10 +149,48 @@ public partial class TownScreen
         priorFocus = null;
     }
 
+    private sealed record NewsPresentation(string Illustration, Cue? Music = null);
+
+    private static NewsPresentation? WorldNews(KeeperNotice item) => item.Id.Split(':') switch
+    {
+        [_, "world", "inquisitor-pass"] => new("inquisitor-pass", Cue.OldMansion),
+        [_, "world", "avalanche-keep"] => new("avalanche-keep", Cue.Ghost),
+        _ => null
+    };
+
+    private VBoxContainer OpenWorldNews(KeeperNotice item, NewsPresentation news)
+    {
+        // The card and paper margins leave 800 × 400 inside the picture frame.
+        var sheet = OpenDecisionCard(882);
+        var heading = Column(0);
+        sheet.AddChild(heading);
+        heading.AddChild(Text(item.Title, 40, Ink, title: true, align: HorizontalAlignment.Center));
+        heading.AddChild(Text(Date(item.Tick), 18, SoftInk, align: HorizontalAlignment.Center));
+
+        var frame = new PanelContainer { CustomMinimumSize = new Vector2(0, 406) };
+        var edge = Frame(Wood, Brass, 1);
+        edge.SetContentMarginAll(3);
+        frame.AddThemeStyleboxOverride("panel", edge);
+        sheet.AddChild(frame);
+        var picture = DisplayTexture(GD.Load<Texture2D>($"res://art/events/{news.Illustration}.png"));
+        picture.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        frame.AddChild(picture);
+
+        DecisionBody(sheet, 180).AddChild(Text(item.Text, 23, Ink));
+        if (news.Music is { } cue) PlayNoticeMusic(cue);
+        return sheet;
+    }
+
     private void ShowBlockingNotice(KeeperNotice item)
     {
-        var sheet = OpenDecision(item.Title, Date(item.Tick), "expedition-journal");
-        sheet.AddChild(Text(item.Text, 22, Ink));
+        VBoxContainer sheet;
+        if (WorldNews(item) is { } news)
+            sheet = OpenWorldNews(item, news);
+        else
+        {
+            sheet = OpenDecision(item.Title, Date(item.Tick), "expedition-journal");
+            sheet.AddChild(Text(item.Text, 22, Ink));
+        }
         var error = Text("", 18, Ink);
         error.Hide();
         sheet.AddChild(error);

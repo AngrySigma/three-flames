@@ -63,11 +63,14 @@ public partial class TownScreen : Control
             string? contentPath = LaunchOption(args, "--content");
             string? seedChoice = LaunchOption(args, "--seed");
             string? roadProfile = LaunchOption(args, "--road-profile");
+            bool newsPreview = args.Contains("--world-news-preview");
             ulong seed = seedChoice == null ? 4 : ulong.Parse(seedChoice, CultureInfo.InvariantCulture);
             string? mapReviewPath = LaunchOption(args, "--regional-map-review");
             if (mapReviewPath != null) regionalMapReview = ReadMapReview(mapReviewPath);
-            if (loadPath != null && (savePath != null || contentPath != null || seedChoice != null || roadProfile != null))
+            if (loadPath != null && (savePath != null || contentPath != null || seedChoice != null || roadProfile != null || newsPreview))
                 throw new ArgumentException("Use --load on its own to resume a town.");
+            if (newsPreview && (reviewCast || contentPath != null || roadProfile != null))
+                throw new ArgumentException("Use --world-news-preview with the standard campaign start.");
             if (roadProfile != null && (contentPath != null || reviewCast))
                 throw new ArgumentException("Use --road-profile with the standard campaign start.");
             if (savePath != null && System.IO.File.Exists(savePath))
@@ -75,6 +78,7 @@ public partial class TownScreen : Control
 
             if (args.Length == 0 && OS.HasFeature("template")) session = OpenDesktopTown();
             else if (loadPath != null) session = GameSession.Load(loadPath);
+            else if (newsPreview) session = GameSession.NewWorldNewsPreview(savePath, seed);
             else if (contentPath != null) session = GameSession.NewWithContent(contentPath, savePath, seed);
             else if (reviewCast) session = GameSession.New(savePath, seed: seedChoice == null ? 5UL : seed, firstPlayable: true);
             else session = GameSession.NewBundledCampaign(savePath, seed, roadProfile);

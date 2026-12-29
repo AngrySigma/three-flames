@@ -10,7 +10,7 @@ public partial class TownScreen
     private const float CrossfadeSeconds = 1.5f;
     private const float MusicLevel = 0.5f;
 
-    private enum Cue { Town, Night, Tavern, Memorial, Library, Region, Departure }
+    private enum Cue { Town, Night, Tavern, Memorial, Library, Region, Departure, OldMansion, Ghost }
 
     private sealed class Voice(AudioStreamPlayer player)
     {
@@ -20,6 +20,7 @@ public partial class TownScreen
 
     private readonly Dictionary<Cue, Voice> music = new();
     private Cue? departureLocation;
+    private Cue? noticeMusic;
 
     private Cue LocationMusic => place switch
     {
@@ -40,6 +41,8 @@ public partial class TownScreen
         AddMusic(Cue.Library, "mystery");
         AddMusic(Cue.Region, "harbor_after_dusk");
         AddMusic(Cue.Departure, "the_adventure_begins");
+        AddMusic(Cue.OldMansion, "old_mansion");
+        AddMusic(Cue.Ghost, "ghost");
         SetGain(LocationMusic, 1f);
     }
 
@@ -59,10 +62,22 @@ public partial class TownScreen
         music[Cue.Departure].Player.Play();
     }
 
+    private void PlayNoticeMusic(Cue cue)
+    {
+        // A report may arrive on the dispatch itself, before the first audio frame.
+        if (departureLocation != null && music[Cue.Departure].Gain == 0f)
+            music[Cue.Departure].Player.Stop();
+        departureLocation = null;
+        noticeMusic = cue;
+        var player = music[cue].Player;
+        player.StreamPaused = false;
+        player.Play();
+    }
+
     public override void _Process(double delta)
     {
         if (music.Count == 0) return;
-        var target = LocationMusic;
+        var target = noticeMusic ?? LocationMusic;
         if (departureLocation != null)
         {
             var departure = music[Cue.Departure].Player;

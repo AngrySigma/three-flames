@@ -4,7 +4,7 @@ extends SceneTree
 const FILES = {
     "Town": "the_wind_blows_softly", "Night": "midnight", "Tavern": "lively_tavern",
     "Memorial": "memories_of_the_hill", "Library": "mystery", "Region": "harbor_after_dusk",
-    "Departure": "the_adventure_begins"
+    "Departure": "the_adventure_begins", "OldMansion": "old_mansion", "Ghost": "ghost"
 }
 var town: Control
 var players := {}
@@ -53,7 +53,7 @@ func run():
     town = load("res://scenes/Town.tscn").instantiate()
     root.add_child(town)
     await process_frame
-    check(town.find_children("*", "AudioStreamPlayer", true, false).size() == 7, "Player count")
+    check(town.find_children("*", "AudioStreamPlayer", true, false).size() == FILES.size(), "Player count")
     for cue in FILES:
         var p: AudioStreamPlayer = town.get_node(cue + "Music")
         players[cue] = p
@@ -61,7 +61,13 @@ func run():
         check(p.stream.loop == (cue != "Departure") and p.stream.loop_offset == 0, "Loop setting " + cue)
         check(p.pitch_scale == 1.0, "Pitch changed")
     var args = OS.get_cmdline_user_args()
-    if "--load" in args:
+    if "--world-news-preview" in args:
+        await world_news()
+    elif "--check-news-save" in args:
+        await resume_news()
+    elif "--check-news-history" in args:
+        await check_history()
+    elif "--load" in args:
         if args[1].ends_with(".before"):
             await click("The Three Flames")
             await send()
@@ -77,6 +83,55 @@ func run():
     await create_timer(0.35).timeout
     print("PASS music")
     quit()
+
+func check_notice(title: String, art: String):
+    var labels = town.find_children("*", "Label", true, false)
+    check(labels.any(func(l): return l.is_visible_in_tree() and l.text == title), "Missing " + title)
+    var ok = root.gui_get_focus_owner()
+    check(ok is Button and ok.text == "OK", "Lost acknowledgement focus")
+    var pictures = town.find_children("*", "TextureRect", true, false).filter(
+        func(p): return p.is_visible_in_tree() and p.texture and p.texture.resource_path.begins_with("res://art/events/"))
+    if art.is_empty():
+        check(pictures.is_empty(), "Event art leaked into ordinary notice")
+    else:
+        check(pictures.size() == 1 and pictures[0].texture.resource_path == "res://art/events/" + art + ".png", "Wrong event artwork")
+
+func world_news():
+    await create_timer(0.45).timeout
+    check_notice("An Inquisitor in the Mountains", "inquisitor-pass")
+    check(players.OldMansion.volume_linear > 0.05 and players.Town.volume_linear > 0.2, "Missing opening fade")
+    await click("OK")
+    await create_timer(0.3).timeout
+    check_notice("The Keep Beneath the Snow", "avalanche-keep")
+    for p in [players.Town, players.OldMansion, players.Ghost]:
+        check(p.volume_linear > 0.01, "Mid-fade dismissal cut " + p.name)
+    await settled("Ghost")
+    # Quit with the second notice pending so --load must acknowledge it.
+
+func resume_news():
+    check_notice("The Keep Beneath the Snow", "avalanche-keep")
+    await settled("Ghost")
+    var ghost: AudioStreamPlayer = players.Ghost
+    check(ghost.get_playback_position() < 2.5, "Ghost did not start at zero")
+    ghost.seek(ghost.stream.get_length() - 0.3)
+    await create_timer(0.8).timeout
+    check(ghost.playing and ghost.get_playback_position() < 1.5, "Ghost did not loop")
+    await click("OK")
+    await settled("Town")
+    check_notice("Road conditions", "")
+    var town_loop = players.Town.get_stream_playback()
+    await click("OK")
+    check(players.Town.get_stream_playback() == town_loop, "Unscored notice restarted the location")
+
+func check_history():
+    await settled("Town")
+    check(not players.OldMansion.playing and not players.Ghost.playing, "Acknowledged cue replayed on load")
+    await click("Notices")
+    await settled("Town")
+    var labels = town.find_children("*", "Label", true, false)
+    for title in ["An Inquisitor in the Mountains", "The Keep Beneath the Snow", "Road conditions"]:
+        check(labels.filter(func(l): return l.is_visible_in_tree() and l.text == title).size() == 1, "History mismatch for " + title)
+    check(not players.OldMansion.playing and not players.Ghost.playing, "History started a cue")
 
 func daytime():
     await settled("Town")
