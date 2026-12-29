@@ -179,6 +179,7 @@ public partial class TownScreen : Control
                     .FirstOrDefault(item => !item.Important);
                 status ??= minor?.Title;
                 after?.Invoke();
+                if (result.Outcome == TownOutcome.Dispatched) PlayDeparture();
             }
         }
         catch (Exception exception)

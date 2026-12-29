@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using Godot;
+using Tavern.Application;
+using Tavern.Core.Simulation;
 
 namespace Tavern.Game;
 
@@ -7,44 +10,96 @@ public partial class TownScreen
     private const float CrossfadeSeconds = 1.5f;
     private const float MusicLevel = 0.5f;
 
-    private AudioStreamPlayer generalMusic = null!;
-    private AudioStreamPlayer tavernMusic = null!;
-    private float tavernMix;
-    private float MusicTarget => place == Place.Tavern ? 1f : 0f;
+    private enum Cue { Town, Night, Tavern, Memorial, Library, Region, Departure }
+
+    private sealed class Voice(AudioStreamPlayer player)
+    {
+        public AudioStreamPlayer Player { get; } = player;
+        public float Gain { get; set; }
+    }
+
+    private readonly Dictionary<Cue, Voice> music = new();
+    private Cue? departureLocation;
+
+    private Cue LocationMusic => place switch
+    {
+        Place.Memorial => Cue.Memorial,
+        Place.Tavern when view.Activity == TownActivity.ExpeditionPreparation => Cue.Tavern,
+        Place.Tavern when RegionalMapVisible => Cue.Region,
+        Place.Tavern when room == Room.Library => Cue.Library,
+        Place.Tavern => Cue.Tavern,
+        _ => view.Time.Watch == Watch.Night ? Cue.Night : Cue.Town
+    };
 
     private void StartMusic()
     {
-        generalMusic = MusicPlayer("GeneralMusic", "res://audio/general.ogg");
-        tavernMusic = MusicPlayer("TavernMusic", "res://audio/tavern.ogg");
-        tavernMix = MusicTarget;
-        MixMusic();
+        AddMusic(Cue.Town, "the_wind_blows_softly");
+        AddMusic(Cue.Night, "midnight");
+        AddMusic(Cue.Tavern, "lively_tavern");
+        AddMusic(Cue.Memorial, "memories_of_the_hill");
+        AddMusic(Cue.Library, "mystery");
+        AddMusic(Cue.Region, "harbor_after_dusk");
+        AddMusic(Cue.Departure, "the_adventure_begins");
+        SetGain(LocationMusic, 1f);
     }
 
-    private AudioStreamPlayer MusicPlayer(string name, string path)
+    private void AddMusic(Cue cue, string file)
     {
-        var player = new AudioStreamPlayer { Name = name, Stream = GD.Load<AudioStream>(path) };
+        var player = new AudioStreamPlayer
+        {
+            Name = $"{cue}Music", Stream = GD.Load<AudioStream>($"res://audio/{file}.ogg"), VolumeLinear = 0
+        };
         AddChild(player);
-        return player;
+        music.Add(cue, new Voice(player));
+    }
+
+    private void PlayDeparture()
+    {
+        departureLocation = LocationMusic;
+        music[Cue.Departure].Player.Play();
     }
 
     public override void _Process(double delta)
     {
-        if (tavernMix == MusicTarget) return;
-        tavernMix = Mathf.MoveToward(tavernMix, MusicTarget, (float)delta / CrossfadeSeconds);
-        MixMusic();
+        if (music.Count == 0) return;
+        var target = LocationMusic;
+        if (departureLocation != null)
+        {
+            var departure = music[Cue.Departure].Player;
+            if (target != departureLocation || !departure.Playing ||
+                departure.GetPlaybackPosition() >= departure.Stream.GetLength() - CrossfadeSeconds)
+                departureLocation = null;
+            else
+                target = Cue.Departure;
+        }
+
+        // Rotate the current mix towards the target. Keeping the ratios of all
+        // outgoing voices preserves power even when a third theme interrupts.
+        float outgoingPower = 0f;
+        foreach (var (cue, voice) in music)
+            if (cue != target) outgoingPower += voice.Gain * voice.Gain;
+        if (outgoingPower == 0f) return;
+        float outgoing = Mathf.Sqrt(outgoingPower);
+        float angle = Mathf.Atan2(outgoing, music[target].Gain);
+        float remaining = Mathf.Max(0f, angle - Mathf.Pi * 0.5f * (float)delta / CrossfadeSeconds);
+        float scale = Mathf.Sin(remaining) / outgoing;
+        foreach (var (cue, voice) in music)
+            SetGain(cue, cue == target ? Mathf.Cos(remaining) : voice.Gain * scale);
     }
 
-    private void MixMusic()
+    private void SetGain(Cue cue, float gain)
     {
-        // Equal power in both directions, including a reversal halfway through a fade.
-        SetMusicLevel(generalMusic, 1f - tavernMix);
-        SetMusicLevel(tavernMusic, tavernMix);
-    }
-
-    private static void SetMusicLevel(AudioStreamPlayer player, float share)
-    {
-        player.VolumeLinear = MusicLevel * Mathf.Sin(share * Mathf.Pi / 2f);
-        player.StreamPaused = share == 0f;
-        if (share > 0f && !player.Playing) player.Play();
+        var voice = music[cue];
+        if (voice.Gain == gain) return;
+        voice.Gain = gain;
+        var player = voice.Player;
+        player.VolumeLinear = MusicLevel * gain;
+        if (cue == Cue.Departure)
+        {
+            if (gain == 0f) player.Stop();
+            return;
+        }
+        player.StreamPaused = gain == 0f;
+        if (gain > 0f && !player.Playing) player.Play();
     }
 }
