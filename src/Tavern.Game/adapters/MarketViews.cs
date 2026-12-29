@@ -45,7 +45,6 @@ public partial class TownScreen
         if (latestReceipt != null)
             Note(details, $"Latest receipt · {MarketReceiptNotice(latestReceipt)}");
 
-        if (smithy && smithyType == null) RowTitle(details, "Weapon types");
         DrawSupplySearch(details, marketSearch, text => marketSearch = text, (rows, query) =>
         {
             var matches = seller.Offers.Where(quote =>
@@ -58,17 +57,27 @@ public partial class TownScreen
             })
                 .OrderBy(quote => quote.Equipment.Name).ToArray();
             if (matches.Length == 0) Note(rows, "No matching items.");
-            if (smithy && smithyType == null)
+            if (smithy && smithyType == null) matches = DrawWeaponGroups(rows, seller, matches);
+            if (selectedMarketItem != null && !matches.Any(q => q.Equipment.Id == selectedMarketItem)
+                && view.ActiveTownVisit is { } site)
             {
-                DrawWeaponTypes(rows, matches);
-                return;
+                // Search updates only the rows. Close a now-hidden quote without
+                // rebuilding the search field and losing its keyboard focus.
+                selectedMarketItem = null;
+                Clear(center);
+                DrawVisitBackdrop(site);
             }
             foreach (var quote in matches)
             {
                 var item = quote.Equipment;
                 string title = $"{item.Name} · {EquipmentPrice(item, compact: true)}";
-                string stock = item.CanPack ? $"In tavern stores · {inStorage.GetValueOrDefault(item.Id)}"
-                    : $"Town assets owned · {assets[item.Id].Count()}";
+                string stock = item.CanPack ? TavernStock(inStorage.GetValueOrDefault(item.Id))
+                    : assets[item.Id].Count() switch
+                    {
+                        0 => "No town assets owned",
+                        1 => "1 town asset owned",
+                        int count => $"{count} town assets owned"
+                    };
                 if (!visiting)
                 {
                     var panel = new PanelContainer();
@@ -93,6 +102,9 @@ public partial class TownScreen
         if (visiting && seller.Offers.FirstOrDefault(quote => quote.Equipment.Id == selectedMarketItem) is { } selected)
             DrawMarketPurchase(selected);
     }
+
+    private static string TavernStock(int count) =>
+        count == 0 ? "None in tavern stores" : $"{count} in tavern stores";
 
     private static bool MatchesEquipment(MarketEquipment item, string query) =>
         item.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||

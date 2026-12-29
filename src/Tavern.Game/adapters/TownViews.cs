@@ -137,10 +137,15 @@ public partial class TownScreen
         else if (choice.Id == "market") DrawMarketCatalogue(details);
     }
 
-    private void DrawCityVisit(VBoxContainer menu, CitySite site)
+    private void DrawVisitBackdrop(CitySite site)
     {
         DrawTownContactPortrait(site.Id);
         Plaque(center, site.Name);
+    }
+
+    private void DrawCityVisit(VBoxContainer menu, CitySite site)
+    {
+        DrawVisitBackdrop(site);
         Heading(menu, site.Name, WithWatchCost("Visit in progress", site));
         ContactGrade(menu, site.Id);
         ButtonFor(menu, "Talk", () => OpenDialogue(ContactDialogue(site.Id)), conversationHeld);

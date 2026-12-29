@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Tavern.Application;
@@ -51,17 +50,35 @@ public partial class TownScreen
 
     private string CatalogueHeading(string seller) => smithyType is { } type ? TypeName(type) : seller;
 
-    private void DrawWeaponTypes(Control rows, IEnumerable<EquipmentQuote> matches)
+    private EquipmentQuote[] DrawWeaponGroups(Control rows, EquipmentSellerView seller, EquipmentQuote[] matches)
     {
+        // A search can narrow a group to one result without changing its navigation.
+        var grouped = seller.Offers.GroupBy(q => SmithyType(q.Equipment.Id))
+            .Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
+        var groups = matches.GroupBy(q => SmithyType(q.Equipment.Id))
+            .Where(group => grouped.Contains(group.Key)).OrderBy(group => group.Key).ToArray();
+        if (groups.Length == 0) return matches;
+
+        RowTitle(rows, "Weapon types");
         var grid = new GridContainer { Columns = 2 };
         grid.AddThemeConstantOverride("h_separation", 8);
         grid.AddThemeConstantOverride("v_separation", 8);
         rows.AddChild(grid);
-        foreach (var group in matches.GroupBy(q => SmithyType(q.Equipment.Id)).OrderBy(g => g.Key))
+        foreach (var group in groups)
         {
-            var button = ButtonFor(grid, TypeName(group.Key), () => Change(() => smithyType = group.Key));
+            var name = TypeName(group.Key);
+            var label = name.Replace(" Weapons", "", StringComparison.Ordinal);
+            var button = ButtonFor(grid, $"{label} ({group.Count()})", () => Change(() =>
+            {
+                selectedMarketItem = null;
+                smithyType = group.Key;
+            }));
             button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            button.TooltipText = $"{TypeName(group.Key)} · {group.Count()}";
+            button.TooltipText = name;
+            button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         }
+        var singles = matches.Where(q => !grouped.Contains(SmithyType(q.Equipment.Id))).ToArray();
+        if (singles.Length > 0) RowTitle(rows, "Individual weapons");
+        return singles;
     }
 }

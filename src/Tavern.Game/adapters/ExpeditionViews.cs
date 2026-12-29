@@ -187,7 +187,7 @@ public partial class TownScreen
         item.SupplyId.Contains(query, StringComparison.OrdinalIgnoreCase);
 
     private static string SupplyAvailability(MarketOffer offer, int owned) =>
-        $"{MoneyText.FromKreuzer(offer.PriceKreuzer)} each · {owned} in storage · Can buy {offer.AffordableQuantity}";
+        $"{MoneyText.FromKreuzer(offer.PriceKreuzer)} each · {TavernStock(owned)} · Can buy {offer.AffordableQuantity}";
 
     private static SupplySection SectionFor(string id) => id switch
     {
