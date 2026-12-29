@@ -42,7 +42,7 @@ After the editor imports the project, run `godot --path src/Tavern.Game` from th
 
 Open **Hire retainers** in the tavern. For **Characters**, choose a class or **Any class**. For **Mercenaries**, choose the employer by portrait, then an occupation or **Any occupation**. This pool includes soldiers, linkboys and labourers. Each requires a search. Select the employer’s portrait again to change employers before confirming.
 
-Each search costs one watch and 5 Sechser, or 25 total for an improved search. You pay even if nobody answers. If the opening search is **Any class**, four adventurers answer at the ordinary price. Otherwise general character searches find the first person on 5/6 and each additional one on 2/6. General mercenary searches find one, then each additional one on 3/6. Keep rolling until a miss. Improved search adds one to each threshold. General searches weight each role by its targeted chance.
+Each search costs one watch and 5 Sechser, or 2 Gulden 5 Sechser total for an improved search. You pay even if nobody answers. If the opening search is **Any class**, four adventurers answer at the ordinary price. Otherwise general character searches find the first person on 5/6 and each additional one on 2/6. General mercenary searches find one, then each additional one on 3/6. Keep rolling until a miss. Improved search adds one to each threshold. General searches weight each role by its targeted chance.
 
 | Target | Ordinary | Improved |
 | --- | --- | --- |
@@ -55,9 +55,13 @@ Each search costs one watch and 5 Sechser, or 25 total for an improved search. Y
 
 In a targeted search a natural 1 brings a second applicant. Roll again for each 1, adding another person each time. Targeted Magic-User searches always stop at one. Click an applicant to inspect their kit and offer terms once. Improved hiring terms affect acceptance separately. **Finish recruitment** ends the watch and dismisses any remaining applicants.
 
+At the **Smithy**, open **View commissions** and select a weapon type before choosing an item. **In tavern stores** counts the pieces available at home. Select a weapon to see how many you can afford with credit. The seller keeps your receipt. When a commission is ready, a notice tells you where to collect it.
+
+Prices use 10 Sechser per Gulden and 60 Kreuzer per Sechser. Narrow menus abbreviate these as G, S and kr. An amount of 16 G 6 S 40 kr is worth 10,000 Kreuzer.
+
 Open **Notices** with **N** in Godot, the **Notices** tab in the terminal or **Read keeper notices** in numbered mode. Active decisions and the last 100 events survive saves. Reading them takes no time. A normal departure or rescue that interrupts research asks for confirmation. Cancel to revise the party without losing progress.
 
-Contracts show advance warning, then require a renewal or release decision at home after the last covered watch. A late return earns a week even on release. Ordinary renewal is optional. The inn closes if a watch ends below −500 Sechser or a negative balance persists to its deadline 12 watches later. A closing balance of zero clears the deadline. The older fixture scenarios have their own rules.
+Contracts show advance warning, then require a renewal or release decision at home after the last covered watch. A late return earns a week even on release. Ordinary renewal is optional. The inn closes if a watch ends below −50 Gulden or a negative balance persists to its deadline 12 watches later. A closing balance of zero clears the deadline. The older fixture scenarios have their own rules.
 
 In **Supplies**, use **−** and **+** to set how many of each regular supply to pack. The manifest shows the total packed, each carrier's load and the cost of buying any shortfall. Purchases happen when you confirm departure. Open the departure in the **Journal** to see what the party bought and carried.
 
@@ -95,11 +99,11 @@ From the repository root, run `dotnet run --project src/Tavern.Terminal` in an i
 
 To enter one menu number per line, run `dotnet run --project src/Tavern.Terminal -- --numbered`. Redirected input also opens the numbered menu. A new town opens on day 1, Morning, at tick 0.
 
-Important notices pause play, including bargaining. Press **Enter** in full screen or **1. OK** in numbered mode to acknowledge each in order. Acknowledging takes no time. If you quit before OK, the notice returns when you load that save. Reread previous notices in **Notices**.
+Applicants, offer outcomes, purchases and departures appear in their own menus. Important events such as a returning party or a completed order pause play, even during bargaining. Press **Enter** in full screen or **1. OK** in numbered mode to acknowledge each in order. Acknowledging takes no time. If you quit before OK, the notice returns when you load that save. Reread previous notices in **Notices**.
 
 The campaign shows the treasury balance and how much you can spend with credit. Check the projected balance before approving a payment on credit. Use **Y** to proceed or **Esc** to cancel in full screen, and **1** or **0** in numbered mode.
 
-1. Choose **2. Search for applicants**, then **Characters**, **Any class** and **Ordinary search**. Acknowledge the applicants, offer terms, acknowledge each new hire and finish the search. **1. Inspect town** shows the hires and their current condition.
+1. Choose **2. Search for applicants**, then **Characters**, **Any class** and **Ordinary search**. Choose an applicant, offer terms and read the result in the recruitment menu. Finish the search when ready. **1. Inspect town** shows the hires and their current condition.
 2. Choose **3. Prepare party**, select members and light, and check the destination shown above the draft. After the second entrance is known, **Choose destination** switches between the two quarries.
 3. Choose **Send to** followed by the destination and review the party. Use **0. Back to draft** to keep editing or **1. Confirm dispatch** to send them.
 4. Pass watches until the party returns. Open **7. Read expedition journals and receipts** for the account.
@@ -118,7 +122,7 @@ Choose **1. Inspect town** to see a Wizard's personal purse and research. A proj
 
 Run `dotnet run --project src/Tavern.Terminal -- --playtest --save playtest.json` in an interactive terminal, or add `--numbered` for line input. Use a fresh save filename. Relaunch with `dotnet run --project src/Tavern.Terminal -- --load playtest.json` to continue. Loading an open preparation starts at the same watch with a blank party draft.
 
-1. Hire the Fighter and Cleric on Improved terms in one search. Before each offer, compare the full treasure share and one week of prepaid lodging at 25 Sechser on Standard or 50 on Improved. Finish the search at tick 1 with 400 Sechser in the treasury.
+1. Hire the Fighter and Cleric on Improved terms in one search. Before each offer, compare the full treasure share and one week of prepaid lodging at 2 Gulden 5 Sechser on Standard or 5 Gulden on Improved. Finish the search at tick 1 with 40 Gulden in the treasury.
 2. Open preparation, select the Fighter first and the Cleric second, and select Rope and Torch from the market. Review **Send to Small site** to see **Explore**, the market total of 3 Sechser and 5 Kreuzer, and the estimated return at tick 5. **Back to draft** leaves the watch and packing intact.
 3. Confirm dispatch. At tick 2, **Journal** or numbered option **7** shows the committed formation, packing and estimated return.
 4. Pass three watches. The party returns at tick 5. Read the bash through the stuck door, the settlement, and the newly reported chamber tag in **Journal**.
@@ -128,7 +132,7 @@ Run `dotnet run --project src/Tavern.Terminal -- --playtest --save playtest.json
 Run `dotnet run --project src/Tavern.Terminal -- --december-playtest --save december.json` from the repository root. Add `--numbered` for line input. Resume with `dotnet run --project src/Tavern.Terminal -- --load december.json`. Use a fresh filename when starting a campaign.
 
 1. **Search for applicants**, hire an adventurer, then **Finish search** to advance one watch. For a mercenary search, change the target to an occupation and select an employer with an open place before spending another watch.
-2. Visit **Market** and find **Rope**. In the full-screen terminal, type `rope` to filter, select Rope, and use **Increase quantity** to make it two. In the numbered terminal, choose **Buy or commission equipment** and enter item ID `rope` and quantity `2`. Confirm the 360-Kreuzer purchase to close the visit and advance one watch. Town inspection shows both instances and the receipt. For a commission, come back to the same seller once the receipt says it is ready, then choose **Collect**.
+2. Visit **Market** and find **Rope**. In the full-screen terminal, type `rope` to filter, select Rope, and use **Increase quantity** to make it two. In the numbered terminal, choose **Buy or commission equipment** and enter item ID `rope` and quantity `2`. Confirm the purchase for 6 Sechser to close the visit and advance one watch. Town inspection shows both instances and the receipt. For a commission, come back to the same seller once the receipt says it is ready, then choose **Collect**.
 3. In **Prepare expedition**, include any mercenary’s employer, pack a lantern and confirm the trip to **Thuins Quarry**. Read the returned account to learn about the split block.
 
 The default Thuins route is quiet. To exercise authored road encounters, start a fresh December campaign with `--seed 8 --road-profile thuins-terraces`. Use `--funded-market` for the large-commission fixture. Developer traces are available with `dotnet run --project src/Tavern.Cli -- decisions december.json <departure-tick>`. The command prints JSON from the saved expedition and leaves the save untouched.
