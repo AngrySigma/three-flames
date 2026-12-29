@@ -9,7 +9,7 @@ namespace Tavern.Application;
 public sealed record TreasureLoad(string Id, string CarrierId, int Sechser)
 {
     public static string ArtKey => TownFixtures.Treasure.Id;
-    public string Label => $"{TownFixtures.Treasure.Name} · {Sechser} Sechser";
+    public string Label => $"{TownFixtures.Treasure.Name} · {MoneyText.FromSechser(Sechser)}";
 
     public static IEnumerable<TreasureLoad> From(ReturnReport report) =>
         from member in report.Returned

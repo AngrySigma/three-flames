@@ -1604,7 +1604,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
             {
                 var memorial = Assert.Single(game.GetView().Memorial, m => m.AdventurerId == victim);
                 var pendant = Assert.Single(memorial.Equipment.Carried, i => i.Id == "test-pendant");
-                Assert.Equal(("treasure", "Treasure · 216 Sechser"), (pendant.ArtKey, pendant.Name));
+                Assert.Equal(("treasure", "Treasure · 21 Gulden 6 Sechser"), (pendant.ArtKey, pendant.Name));
                 Assert.Empty(TreasureLoad.From(report));
             }
         }

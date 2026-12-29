@@ -48,7 +48,7 @@ public sealed class JournalProseTests
         var loads = TreasureLoad.From(new(6, false, [carrier], [], [])).ToArray();
         Assert.Equal(new[] { "pool", "team", "stairs" }, loads.Select(x => x.Id));
         Assert.Equal(new[] { 70, 202, 216 }, loads.Select(x => x.Sechser));
-        Assert.Equal("Treasure · 216 Sechser", loads.Last().Label);
+        Assert.Equal("Treasure · 21 Gulden 6 Sechser", loads.Last().Label);
     }
 
     [Theory]
@@ -110,7 +110,7 @@ public sealed class JournalProseTests
         Assert.DoesNotMatch("[0-9]", watch.Lines[3]);
         Assert.Equal("An entry for this watch is unavailable.", watch.Lines[4]);
         Assert.Contains("torch", watch.Lines[5]);
-        Assert.Equal("We packed 12 Sechser in coins.", watch.Lines[6]);
+        Assert.Equal("We packed 1 Gulden 2 Sechser in coins.", watch.Lines[6]);
         Assert.Contains("Day 1, Afternoon", watch.Lines[7]);
         Assert.Equal("They called out their terms. “Lay down arms!”", watch.Lines[8]);
         Assert.Contains("captive", watch.Lines[9]);

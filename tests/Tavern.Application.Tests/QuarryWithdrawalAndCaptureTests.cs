@@ -184,7 +184,8 @@ public sealed class QuarryWithdrawalAndCaptureTests : IDisposable
         Assert.Equal(before, File.ReadAllBytes(Save));
         var sent = await Commit(GameSession.Load(Save), rescue with { Confirmed = true });
         Assert.Equal(ResearchStatus.Interrupted, sent.View.Roster.Single(h => h.Person.Id == "scholar").Research.Single().Status);
-        Assert.Single(sent.View.Notices, n => n.Text.Contains("stopped studying"));
+        Assert.DoesNotContain(sent.View.Notices, n => n.Text.Contains("stopped studying"));
+        Assert.Equal(warning.View.BlockingNotice, sent.View.BlockingNotice);
     }
 
     private async Task<GameSession> AtCapture(string terms = "Lay down arms")

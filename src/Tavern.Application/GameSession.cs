@@ -147,6 +147,7 @@ public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernVie
 public sealed class GameSession
 {
     private volatile TownState state;
+    private bool creditConfirmedThisWatch;
     private readonly string? savePath;
     private readonly SemaphoreSlim commitGate = new(1, 1);
     private Task<CompletedWatch> openWatch;
@@ -265,14 +266,15 @@ public sealed class GameSession
     public static GameSession Load(string path)
     {
         path = Path.GetFullPath(path);
-        return new(BoundaryFile.Read(path), path);
+        var saved = BoundaryFile.Read(path, out bool confirmed);
+        return new(KeeperInbox.RestoreHistory(saved), path) { creditConfirmedThisWatch = confirmed };
     }
 
     // Export the committed boundary, including from an in-memory session.
     public async Task SaveCopyAsync(string path)
     {
         await commitGate.WaitAsync().ConfigureAwait(false);
-        try { BoundaryFile.Write(path, state); }
+        try { BoundaryFile.Write(path, state, creditConfirmedThisWatch); }
         finally { commitGate.Release(); }
     }
 
@@ -284,7 +286,7 @@ public sealed class GameSession
             var next = KeeperInbox.Acknowledge(state, id);
             if (next != state)
             {
-                if (savePath != null) BoundaryFile.Write(savePath, next);
+                if (savePath != null) BoundaryFile.Write(savePath, next, creditConfirmedThisWatch);
                 state = next;
             }
             return Project(state);
@@ -303,7 +305,7 @@ public sealed class GameSession
             if (newest?.Id == id && id != state.LastReadNotice)
             {
                 var next = state with { LastReadNotice = id };
-                if (savePath != null) BoundaryFile.Write(savePath, next);
+                if (savePath != null) BoundaryFile.Write(savePath, next, creditConfirmedThisWatch);
                 state = next;
             }
             return Project(state);
@@ -629,7 +631,8 @@ public sealed class GameSession
             var error = Validate(command, current, out var preview);
             if (error != null) return new(TownOutcome.Rejected, error, Project(current));
 
-            if (!command.Confirmed && KeeperInbox.Confirm(current, command, preview) is { } question)
+            var question = KeeperInbox.Confirm(current, command, preview, out bool usesCredit);
+            if (!command.Confirmed && question != null)
                 return new(TownOutcome.Rejected, question, Project(current)) { Confirmation = question };
 
             var staged = current;
@@ -737,8 +740,13 @@ public sealed class GameSession
                 }
             }
             if (closeWatch) next = Introductions.AtBoundary(next);
-            next = KeeperInbox.Record(current, next, command);
-            if (savePath != null) BoundaryFile.Write(savePath, next);
+            // Compare with the accepted action, so only independent watch results enter history.
+            // A release can still cause an unquoted research loss outside a watch close.
+            bool credit = creditConfirmedThisWatch || usesCredit && (closeWatch || staged.TreasuryKreuzer() < current.TreasuryKreuzer());
+            next = KeeperInbox.Record(closeWatch ? staged : current, next, credit);
+            bool carryCredit = !closeWatch && credit && next.DebtDeadline == null;
+            if (savePath != null) BoundaryFile.Write(savePath, next, carryCredit);
+            creditConfirmedThisWatch = carryCredit;
             state = next;
             if (closeWatch || command is ResolveContract or AnswerIntroduction) openWatch = BeginWatch(next);
             var view = Project(next);

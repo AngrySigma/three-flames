@@ -55,7 +55,7 @@ public static class KeeperDecisions
         long balance = town.TreasuryKreuzer();
         int? deadline = balance < 0 ? town.DebtDeadline ?? (int)Math.Min(int.MaxValue, (long)town.Tick + DebtWatches) : null;
         return town with { DebtDeadline = deadline,
-            Bankruptcy = balance < FloorKreuzer ? "The inn closed the watch below the debt limit of −500 Sechser."
+            Bankruptcy = balance < FloorKreuzer ? "The inn closed the watch below the debt limit of −50 Gulden."
                 : deadline <= town.Tick ? "The inn remained in debt at the end of the three-day grace period." : null };
     }
 }
