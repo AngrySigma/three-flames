@@ -129,7 +129,7 @@ public partial class TownScreen
         if (hire != null)
         {
             Note(equipment, hire.Volunteer ? $"{hire.Experience} XP · {Introduction.Terms}" :
-                $"{hire.Experience} XP · {hire.AgreedTerms} terms · {hire.WagesPaid} silver paid in wages", true);
+                $"{hire.Experience} XP · {hire.AgreedTerms} terms · {MoneyText.FromSechser(hire.WagesPaid)} paid in wages", true);
             DrawRetainerDetails(equipment, hire);
         }
         if (person.Spellbook.Length > 0) Note(equipment, $"Spellbook · {string.Join(", ", person.Spellbook.Select(tag => Words(tag)))}", true);

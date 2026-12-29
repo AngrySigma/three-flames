@@ -200,16 +200,14 @@ public partial class TownScreen
         if (status != null) Note(sheet, status, paper: true);
         long total = view.ContractsDue.Sum(due => (long)due.PriceSilver);
         long projected = view.TreasuryKreuzer - total * PlaytestEconomy.KreuzerPerSechser;
-        string balance = projected % PlaytestEconomy.KreuzerPerSechser == 0
-            ? $"{projected / PlaytestEconomy.KreuzerPerSechser} Sechser" : $"{projected} kr";
-        RowTitle(sheet, $"Renewing all · {total} Sechser", paper: true);
+        RowTitle(sheet, $"Renewing all · {MoneyText.FromSechser(total)}", paper: true);
         Note(sheet, FundsLabel, paper: true);
-        Note(sheet, $"Projected balance · {balance}", paper: true);
+        Note(sheet, $"Projected balance · {MoneyText.FromKreuzer(projected)}", paper: true);
         foreach (var due in view.ContractsDue)
         {
             sheet.AddChild(new HSeparator());
             RowTitle(sheet, due.Name, paper: true);
-            Note(sheet, $"Paid through {Date(due.PaidThroughTick)} · {due.PriceSilver} Sechser a week", paper: true);
+            Note(sheet, $"Paid through {Date(due.PaidThroughTick)} · {MoneyText.FromSechser(due.PriceSilver)} a week", paper: true);
             if (due.Overrun)
                 Note(sheet, "Late return. Pay for the extra week is owed even if the contract ends.", paper: true);
             var choices = new HBoxContainer();

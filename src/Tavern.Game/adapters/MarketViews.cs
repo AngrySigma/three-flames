@@ -23,6 +23,7 @@ public partial class TownScreen
 
     private void ResetMarket()
     {
+        smithyType = null;
         marketSearch = "";
         selectedMarketItem = null;
         marketWearer = null;
@@ -32,36 +33,62 @@ public partial class TownScreen
 
     private void DrawSellerCatalogue(Control details, EquipmentSellerView seller, bool visiting)
     {
+        bool smithy = seller.SiteId == "smithy";
+        if (smithyType != null)
+            ButtonFor(details, "‹  Back to weapon types", () => Change(ResetMarket));
         Gap(details);
         Note(details, FundsLabel);
-        var owned = view.MarketInventory.ToLookup(unit => unit.ItemId);
+        var assets = view.MarketInventory.Where(unit => !unit.CanPack).ToLookup(unit => unit.ItemId);
         var inStorage = view.StockQuantities.ToDictionary(supply => supply.SupplyId, supply => supply.Quantity);
-        var latestReceipt = view.MarketReceipts.LastOrDefault(receipt => receipt.SellerId == seller.SiteId);
+        var latestReceipt = view.MarketReceipts.Where(receipt => receipt.SellerId == seller.SiteId)
+            .MaxBy(receipt => receipt.CollectionTick ?? receipt.PurchaseTick);
         if (latestReceipt != null)
             Note(details, $"Latest receipt · {MarketReceiptNotice(latestReceipt)}");
 
+        if (smithy && smithyType == null) RowTitle(details, "Weapon types");
         DrawSupplySearch(details, marketSearch, text => marketSearch = text, (rows, query) =>
         {
-            var matches = seller.Offers.Where(quote => MatchesEquipment(quote.Equipment, query))
+            var matches = seller.Offers.Where(quote =>
+            {
+                var item = quote.Equipment;
+                if (!smithy) return MatchesEquipment(item, query);
+                var type = SmithyType(item.Id);
+                return (smithyType == null || smithyType == type) &&
+                    (MatchesEquipment(item, query) || TypeName(type).Contains(query, StringComparison.OrdinalIgnoreCase));
+            })
                 .OrderBy(quote => quote.Equipment.Name).ToArray();
-            if (matches.Length == 0) Note(rows, "No supplies match your search.");
+            if (matches.Length == 0) Note(rows, "No matching items.");
+            if (smithy && smithyType == null)
+            {
+                DrawWeaponTypes(rows, matches);
+                return;
+            }
             foreach (var quote in matches)
             {
                 var item = quote.Equipment;
-                string price = EquipmentPrice(item);
-                if (visiting)
-                    ButtonFor(rows, $"{item.Name} · {price}", () => Change(() =>
-                    {
-                        selectedMarketItem = item.Id;
-                        marketQuantity = 1;
-                        marketWearer = null;
-                    }), item.Id == selectedMarketItem);
-                else RowTitle(rows, $"{item.Name} · {price}");
-                int count = item.CanPack ? inStorage.GetValueOrDefault(item.Id, owned[item.Id].Count(unit => unit.AvailableInTown))
-                    : owned[item.Id].Count();
-                Note(rows, $"{count} in town · Can afford {quote.AffordableQuantity}");
+                string title = $"{item.Name} · {EquipmentPrice(item, compact: true)}";
+                string stock = item.CanPack ? $"In tavern stores · {inStorage.GetValueOrDefault(item.Id)}"
+                    : $"Town assets owned · {assets[item.Id].Count()}";
+                if (!visiting)
+                {
+                    var panel = new PanelContainer();
+                    panel.AddThemeStyleboxOverride("panel", Frame(new("#301e16ee"), Brass, 1, 4));
+                    rows.AddChild(panel);
+                    var card = Column(3);
+                    panel.AddChild(card);
+                    RowTitle(card, title);
+                    Note(card, stock);
+                    continue;
+                }
+                var button = ButtonFor(rows, $"{title}\n{stock}", () => Change(() =>
+                {
+                    selectedMarketItem = item.Id;
+                    marketQuantity = 1;
+                    marketWearer = null;
+                }), item.Id == selectedMarketItem);
+                button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             }
-        });
+        }, placeholder: smithy ? "Find a weapon or type" : "Find supplies");
 
         if (visiting && seller.Offers.FirstOrDefault(quote => quote.Equipment.Id == selectedMarketItem) is { } selected)
             DrawMarketPurchase(selected);
@@ -72,8 +99,8 @@ public partial class TownScreen
         item.Id.Contains(query, StringComparison.OrdinalIgnoreCase) ||
         item.Category.Contains(query, StringComparison.OrdinalIgnoreCase);
 
-    private static string EquipmentPrice(MarketEquipment item) =>
-        $"{(item.CityPriceIsMinimum ? "From " : "")}{item.CityPriceKreuzer} kr";
+    private static string EquipmentPrice(MarketEquipment item, bool compact = false) =>
+        $"{(item.CityPriceIsMinimum ? "From " : "")}{MoneyText.FromKreuzer(item.CityPriceKreuzer, compact)}";
 
     private void DrawMarketPurchase(EquipmentQuote quote)
     {
@@ -81,10 +108,12 @@ public partial class TownScreen
         bool commission = item.PurchaseKind == MarketPurchaseKind.Commission;
         var sheet = Sheet(item.Name, $"{Words(item.Category)} · {(commission ? "Commission" : "In stock")}", close: false,
             icon: ItemIcon(item.Id, 150));
-        ButtonFor(sheet, "‹  Close", () => Change(() => selectedMarketItem = null), paper: true);
+        ButtonFor(sheet, "‹  Back to list", () => Change(() => selectedMarketItem = null), paper: true);
         Note(sheet, $"{EquipmentPrice(item)} · {item.Unit}", true);
         Note(sheet, item.CanPack ? $"Packable · {Words(item.Load)} load" : "Town asset", true);
         if (commission) Note(sheet, $"Ready {SterzingMarketState.CommissionWatches} watches after placing the order.", true);
+        string credit = view.SpendableKreuzer > view.TreasuryKreuzer ? " including remaining credit" : "";
+        Note(sheet, $"Can afford up to {quote.AffordableQuantity}{credit}.", true);
 
         var quantity = new HBoxContainer();
         sheet.AddChild(quantity);
@@ -94,7 +123,7 @@ public partial class TownScreen
         quantity.AddChild(count);
         QuantityButton(quantity, "+", () => Change(() => marketQuantity++),
             marketQuantity >= quote.AffordableQuantity).TooltipText = "Buy one more";
-        Note(sheet, $"Total · {(long)marketQuantity * item.CityPriceKreuzer} kr", true);
+        Note(sheet, $"Total · {MoneyText.FromKreuzer((long)marketQuantity * item.CityPriceKreuzer)}", true);
 
         if (commission && item.Category == "armour")
         {
@@ -143,8 +172,8 @@ public partial class TownScreen
         string name = view.EquipmentSellers.SelectMany(seller => seller.Offers)
             .FirstOrDefault(quote => quote.Equipment.Id == receipt.ItemId)?.Equipment.Name ?? Words(receipt.ItemId);
         if (receipt.CollectionTick == null)
-            return $"Ordered {receipt.Quantity} × {name} for {receipt.CostKreuzer} kr · Ready {Date(receipt.ReadyTick)}";
+            return $"Ordered {receipt.Quantity} × {name} for {MoneyText.FromKreuzer(receipt.CostKreuzer)} · Ready {Date(receipt.ReadyTick)}";
         if (receipt.CollectionTick != receipt.PurchaseTick) return $"Collected {receipt.Quantity} × {name}.";
-        return $"Bought {receipt.Quantity} × {name} for {receipt.CostKreuzer} kr.";
+        return $"Bought {receipt.Quantity} × {name} for {MoneyText.FromKreuzer(receipt.CostKreuzer)}.";
     }
 }

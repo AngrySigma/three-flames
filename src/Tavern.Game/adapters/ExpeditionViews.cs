@@ -153,12 +153,12 @@ public partial class TownScreen
     }
 
     private void DrawSupplySearch(Control panel, string current, Action<string> remember,
-        Action<VBoxContainer, string> draw, bool paper = false)
+        Action<VBoxContainer, string> draw, bool paper = false, string placeholder = "Find supplies")
     {
         var field = new LineEdit
         {
             Text = current,
-            PlaceholderText = "Find supplies",
+            PlaceholderText = placeholder,
             ClearButtonEnabled = true,
             CustomMinimumSize = new Vector2(0, 38)
         };
@@ -187,7 +187,7 @@ public partial class TownScreen
         item.SupplyId.Contains(query, StringComparison.OrdinalIgnoreCase);
 
     private static string SupplyAvailability(MarketOffer offer, int owned) =>
-        $"{offer.PriceKreuzer} kr each · {owned} in storage · Can buy {offer.AffordableQuantity}";
+        $"{MoneyText.FromKreuzer(offer.PriceKreuzer)} each · {owned} in storage · Can buy {offer.AffordableQuantity}";
 
     private static SupplySection SectionFor(string id) => id switch
     {
@@ -313,7 +313,7 @@ public partial class TownScreen
             foreach (var loss in preview.ResearchInterruptions)
             {
                 string duration = loss.WatchesLost == 1 ? "1 watch" : $"{loss.WatchesLost} watches";
-                string cost = loss.SilverAlreadySpent == 0 ? "" : $" · {loss.SilverAlreadySpent} Sechser already spent";
+                string cost = loss.SilverAlreadySpent == 0 ? "" : $" · {MoneyText.FromSechser(loss.SilverAlreadySpent)} already spent";
                 details.AddChild(Text($"{NameOf(loss.WizardId)} will lose {duration} of work on {loss.Subject}{cost}.", 18, Cream));
             }
             details.AddChild(new HSeparator());
@@ -323,10 +323,10 @@ public partial class TownScreen
         else Note(details, Words(order));
         if (preview.Party is not { } party) return;
         Note(details, $"{party.FeetPerTurn} feet per turn · Expected back {Date((int)preview.ExpectedReturnTick)}");
-        if (preview.CostKreuzer != 0) Note(details, $"Departure cost · {preview.CostKreuzer} kr");
+        if (preview.CostKreuzer != 0) Note(details, $"Departure cost · {MoneyText.FromKreuzer(preview.CostKreuzer)}");
         DrawSupplyTotals(details, party.PackedSupplies, preview.SupplyPurchases);
         foreach (var extension in preview.ContractExtensions)
-            Note(details, $"{NameOf(extension.MemberId)} · extra week {extension.PriceSechser} Sechser");
+            Note(details, $"{NameOf(extension.MemberId)} · extra week {MoneyText.FromSechser(extension.PriceSechser)}");
 
         foreach (var group in party.EmployerGroups)
         {
@@ -373,8 +373,8 @@ public partial class TownScreen
     {
         if (packed.Count > 0) Note(panel, $"Packed · {SupplyList(packed)}", receipt);
         foreach (var purchase in purchases)
-            Note(panel, $"{(receipt ? "Bought" : "Buy")} {purchase.Quantity} × {SupplyName(purchase.SupplyId)} · {purchase.CostKreuzer} kr", receipt);
-        if (purchases.Count > 1) Note(panel, $"Supply cost · {purchases.Sum(purchase => purchase.CostKreuzer)} kr", receipt);
+            Note(panel, $"{(receipt ? "Bought" : "Buy")} {purchase.Quantity} × {SupplyName(purchase.SupplyId)} · {MoneyText.FromKreuzer(purchase.CostKreuzer)}", receipt);
+        if (purchases.Count > 1) Note(panel, $"Supply cost · {MoneyText.FromKreuzer(purchases.Sum(purchase => purchase.CostKreuzer))}", receipt);
     }
 
     private void DrawLineup()

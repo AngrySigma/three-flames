@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Tavern.Application;
 using Tavern.Core.Expeditions;
 
 namespace Tavern.Game;
@@ -61,10 +62,10 @@ public partial class TownScreen
     {
         var catalogue = Flow(right);
         Heading(catalogue, "Library");
-        Note(catalogue, $"Research value · {view.ResearchLibrarySilver} silver");
+        Note(catalogue, $"Research value · {MoneyText.FromSechser(view.ResearchLibrarySilver)}");
         if (view.Services is { } services)
             foreach (var book in services.Offers.Where(q => q.Offer.ResearchValue > 0 && q.OrderedTick != null))
-                Note(catalogue, $"{book.Offer.Name} · +{book.Offer.ResearchValue}");
+                Note(catalogue, $"{book.Offer.Name} · +{MoneyText.FromSechser(book.Offer.ResearchValue)}");
 
         ButtonFor(catalogue, "Regional map", () => Change(() => OpenRegionalMap()));
         var destinations = view.Destinations.Select(destination => destination.Id).ToHashSet();

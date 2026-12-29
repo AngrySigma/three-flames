@@ -12,8 +12,8 @@ namespace Tavern.Game;
 public partial class TownScreen
 {
     private string FundsLabel => view.SpendableKreuzer == view.TreasuryKreuzer
-        ? $"Available funds · {view.TreasuryKreuzer} kr"
-        : $"Balance · {view.TreasuryKreuzer} kr\nAvailable with credit · {view.SpendableKreuzer} kr";
+        ? $"Available funds · {MoneyText.FromKreuzer(view.TreasuryKreuzer)}"
+        : $"Balance · {MoneyText.FromKreuzer(view.TreasuryKreuzer)}\nAvailable with credit · {MoneyText.FromKreuzer(view.SpendableKreuzer)}";
 
     private void RenderTown()
     {
@@ -122,7 +122,7 @@ public partial class TownScreen
         if (selectedSite is not { } choice) return;
 
         var details = Flow(right);
-        Heading(details, choice.Name, SiteArtwork.GetValueOrDefault(choice.Id)?.Description);
+        Heading(details, CatalogueHeading(choice.Name), SiteArtwork.GetValueOrDefault(choice.Id)?.Description);
         ButtonFor(details, WithWatchCost("Visit", choice), async () =>
             await Submit(new StartTownVisit(view.Time.Tick, choice.Id), () =>
             {
@@ -167,9 +167,9 @@ public partial class TownScreen
         if (seller != null && MarketOrders(seller).Any())
             ButtonFor(menu, "Outstanding orders", () => Change(() =>
             {
+                ResetMarket();
                 siteBusiness = true;
                 marketOrdersOpen = true;
-                selectedMarketItem = null;
             }), marketOrdersOpen);
         Gap(menu);
         ButtonFor(menu, "Finish visit", async () =>
@@ -181,7 +181,7 @@ public partial class TownScreen
         }
 
         var details = Flow(right);
-        Heading(details, site.Name);
+        Heading(details, CatalogueHeading(site.Name));
         if (seller != null)
         {
             if (marketOrdersOpen) DrawMarketOrders(details, seller);
@@ -260,11 +260,11 @@ public partial class TownScreen
         Note(panel, $"Learned {Date(record.LearnedTick)}");
         if (record.Reward is { } paid && record.ClaimedTick is int claimed)
         {
-            Note(panel, $"Paid {paid.Silver} Sechser · {Date(claimed)}");
+            Note(panel, $"Paid {MoneyText.FromSechser(paid.Silver)} · {Date(claimed)}");
             return;
         }
 
-        Note(panel, $"{petition.RewardSilver} Sechser · {(record.CanClaim ? "Ready to claim" : "Requirement pending")}");
+        Note(panel, $"{MoneyText.FromSechser(petition.RewardSilver)} · {(record.CanClaim ? "Ready to claim" : "Requirement pending")}");
         if (visiting && record.CanClaim)
         {
             var action = new ClaimRathausReward(petition.Id);
@@ -276,7 +276,7 @@ public partial class TownScreen
 
     private static string RathausVisitNotice(RathausVisitResult visit)
     {
-        if (visit.Claimed is { } claimed) return $"Rathaus reward collected · {claimed.RewardSilver} Sechser.";
+        if (visit.Claimed is { } claimed) return $"Rathaus reward collected · {MoneyText.FromSechser(claimed.RewardSilver)}.";
         if (visit.NoNewPetitions) return "No new petitions at the Rathaus.";
         return visit.Learned.Length == 1 ? "A new petition is on record." : $"{visit.Learned.Length} new petitions are on record.";
     }
@@ -340,11 +340,11 @@ public partial class TownScreen
                 if (view.Services is { } inn)
                 {
                     Note(hall, $"{inn.Beds} beds · {inn.WatchesWorkedToday} watches worked today");
-                    Note(hall, $"Each watch worked pays {TownServices.WorkSilver} Sechser at dawn.");
+                    Note(hall, $"Each watch worked pays {MoneyText.FromSechser(TownServices.WorkSilver)} at dawn.");
                     foreach (var order in inn.Offers.Where(q => q.OrderedTick != null && q.Offer.DailyIncome > 0))
                         Note(hall, order.CompletionTick > view.Time.Tick
                             ? $"{order.Offer.Name} · Due {Date(order.CompletionTick.Value)}"
-                            : $"{order.Offer.Name} · +{order.Offer.DailyIncome - order.Offer.DailyCost} Sechser per day");
+                            : $"{order.Offer.Name} · +{MoneyText.FromSechser(order.Offer.DailyIncome - order.Offer.DailyCost)} per day");
                 }
                 if (session.Validate(new GatherRumours(view.Time.Tick)) == null)
                 {
@@ -525,8 +525,8 @@ public partial class TownScreen
             foreach (var load in TreasureLoad.From(account))
                 EquipmentRow(sheet, TreasureLoad.ArtKey, $"{load.Label} · {NameOf(load.CarrierId)}");
             foreach (var award in account.Settlement.Awards)
-                Note(sheet, $"{NameOf(award.Id)} · {award.Silver} silver · {award.TreasureXp} treasure XP · {award.CombatXp} combat XP", true);
-            Note(sheet, $"Tavern proceeds · {account.Settlement.TavernSilver} silver", true);
+                Note(sheet, $"{NameOf(award.Id)} · {MoneyText.FromSechser(award.Silver)} · {award.TreasureXp} treasure XP · {award.CombatXp} combat XP", true);
+            Note(sheet, $"Tavern proceeds · {MoneyText.FromSechser(account.Settlement.TavernSilver)}", true);
             foreach (var property in account.Settlement.CommonProperty)
                 Note(sheet, $"Recovered property · {Words(property.Id)}", true);
         }
