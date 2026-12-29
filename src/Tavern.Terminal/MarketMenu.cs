@@ -4,6 +4,7 @@ using System.Linq;
 using Tavern.Application;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Town;
+using static Tavern.Application.MoneyText;
 
 namespace Tavern.Terminal;
 
@@ -18,7 +19,7 @@ internal static class MarketMenu
     internal static string Quote(EquipmentQuote quote)
     {
         var item = quote.Equipment;
-        string price = $"{item.CityPriceKreuzer} Kreuzer";
+        string price = FromKreuzer(item.CityPriceKreuzer);
         if (item.CityPriceIsMinimum) price = $"from {price}";
         string type = item.PurchaseKind == MarketPurchaseKind.Commission ? " · commission" : "";
         return $"{item.Name} · {price} per {item.Unit}{type}";
@@ -55,7 +56,7 @@ internal static class MarketMenu
             ? $"received at tick {collected} · {string.Join(", ", receipt.InstanceIds)}"
             : receipt.ReadyTick <= view.Time.Tick ? "ready to collect" : $"ready at tick {receipt.ReadyTick}";
         string wearer = receipt.AdventurerId is string id ? $" · fitted for {Program.MemberLabel(view, id)}" : "";
-        return $"{ItemName(view, receipt)} ×{receipt.Quantity} · {receipt.CostKreuzer} Kreuzer · order tick {receipt.PurchaseTick} · {delivery}{wearer}";
+        return $"{ItemName(view, receipt)} ×{receipt.Quantity} · {FromKreuzer(receipt.CostKreuzer)} · order tick {receipt.PurchaseTick} · {delivery}{wearer}";
     }
 
     internal static IEnumerable<string> TownDetails(TavernView view)

@@ -9,6 +9,7 @@ using Tavern.Application;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
+using static Tavern.Application.MoneyText;
 
 namespace Tavern.Terminal;
 
@@ -168,7 +169,7 @@ internal static class Program
             {
                 string preparation = view.Activity == TownActivity.ExpeditionPreparation ? "Resume expedition preparation" : "Prepare party";
                 string recruit = view.Recruitment == RecruitmentPhase.Bargaining ? "Resume bargaining"
-                    : $"Search for applicants · {view.RecruitmentFeeSilver} Sechser · 1 watch";
+                    : $"Search for applicants · {FromSechser(view.RecruitmentFeeSilver)} · 1 watch";
                 Console.WriteLine($"2. {recruit}\n3. {preparation}\n4. Pass one watch");
             }
             if (view.Rathaus.CanInquire) Console.WriteLine("3. Inquire about petitions (one watch)");
@@ -307,12 +308,12 @@ internal static class Program
         foreach (var due in view.ContractsDue)
         {
             string terms = due.Overrun ? "for late work, even on release" : "to renew";
-            yield return $"{due.Name} · paid through tick {due.PaidThroughTick} · {due.PriceSilver} Sechser {terms}";
+            yield return $"{due.Name} · paid through tick {due.PaidThroughTick} · {FromSechser(due.PriceSilver)} {terms}";
         }
     }
 
     internal static string ReleaseLabel(ContractDue due) => due.Overrun
-        ? $"Pay {due.PriceSilver} Sechser and release {due.Name}" : $"Release {due.Name}";
+        ? $"Pay {FromSechser(due.PriceSilver)} and release {due.Name}" : $"Release {due.Name}";
 
     private static async Task<bool> KeeperDecision(GameSession game, TavernView view)
     {
@@ -323,7 +324,7 @@ internal static class Program
         {
             foreach (var line in ContractLines(view)) Console.WriteLine(line);
             var due = view.ContractsDue[0];
-            Console.WriteLine($"3. Renew {due.Name} for {due.PriceSilver} Sechser\n4. {ReleaseLabel(due)}");
+            Console.WriteLine($"3. Renew {due.Name} for {FromSechser(due.PriceSilver)}\n4. {ReleaseLabel(due)}");
         }
         Console.WriteLine("1. Read keeper notices\n2. Read expedition journals and receipts\n0. Quit");
         int choice = ReadChoice(view.GameOverReason == null ? 4 : 2);
@@ -387,7 +388,7 @@ internal static class Program
             if (wearer == null) return null;
         }
         long cost = (long)quote.Equipment.CityPriceKreuzer * quantity;
-        Console.WriteLine($"1. Confirm {quote.Equipment.Name} ×{quantity} · {cost} Kreuzer (one watch)\n0. Cancel");
+        Console.WriteLine($"1. Confirm {quote.Equipment.Name} ×{quantity} · {FromKreuzer(cost)} (one watch)\n0. Cancel");
         return ReadChoice(1) == 1 ? MarketMenu.Buy(view, quote, quantity, wearer) : null;
     }
 
@@ -401,24 +402,15 @@ internal static class Program
     internal static string Items(IEnumerable<Item> items) =>
         string.Join(", ", items.Select(item => item.Name).DefaultIfEmpty("none"));
 
-    internal static string Funds(TavernView view)
+    internal static string Funds(TavernView view, bool compact = false)
     {
-        string treasury = $"Treasury {Money(view.TreasuryKreuzer)}";
+        string treasury = $"Treasury {FromKreuzer(view.TreasuryKreuzer, compact)}";
         return view.SpendableKreuzer > view.TreasuryKreuzer
-            ? $"{treasury} · Spendable with credit {Money(view.SpendableKreuzer)}"
+            ? $"{treasury} · Spendable with credit {FromKreuzer(view.SpendableKreuzer, compact)}"
             : treasury;
     }
 
-    internal static string Money(long kreuzer)
-    {
-        string sign = kreuzer < 0 ? "−" : "";
-        long sechser = Math.Abs(kreuzer / PlaytestEconomy.KreuzerPerSechser);
-        long remainder = Math.Abs(kreuzer % PlaytestEconomy.KreuzerPerSechser);
-        if (remainder == 0) return $"{sign}{sechser} Sechser";
-        return sechser == 0 ? $"{sign}{remainder} Kreuzer" : $"{sign}{sechser} Sechser, {remainder} Kreuzer";
-    }
-
-    internal static string RathausClaimLabel(RathausPetition petition) => $"Claim {petition.RewardSilver} Sechser · {petition.Title}";
+    internal static string RathausClaimLabel(RathausPetition petition) => $"Claim {FromSechser(petition.RewardSilver)} · {petition.Title}";
 
     internal static IEnumerable<string> RathausDetails(RathausView rathaus)
     {
@@ -427,9 +419,9 @@ internal static class Program
         if (rathaus.HasNewPetitions) yield return "  New petitions may be available. Ask at the Rathaus.";
         foreach (var entry in rathaus.Petitions)
         {
-            string progress = entry.Reward is { } receipt ? $"{receipt.Silver} Sechser paid at tick {entry.ClaimedTick}"
-                : entry.CanClaim ? $"{entry.Petition.RewardSilver} Sechser ready to claim"
-                : $"Requirement pending · {entry.Petition.RewardSilver} Sechser reward";
+            string progress = entry.Reward is { } receipt ? $"{FromSechser(receipt.Silver)} paid at tick {entry.ClaimedTick}"
+                : entry.CanClaim ? $"{FromSechser(entry.Petition.RewardSilver)} ready to claim"
+                : $"Requirement pending · {FromSechser(entry.Petition.RewardSilver)} reward";
             yield return $"  {entry.Petition.Title} · {entry.Status} · {progress}";
             yield return $"    Learned at tick {entry.LearnedTick}";
             yield return $"    {entry.Petition.Requirement}";
@@ -437,7 +429,7 @@ internal static class Program
     }
 
     internal static string RathausOutcome(RathausVisitResult outcome) =>
-        outcome.Claimed is { } claimed ? $"Claimed {claimed.RewardSilver} Sechser for {claimed.Title}. One watch passed."
+        outcome.Claimed is { } claimed ? $"Claimed {FromSechser(claimed.RewardSilver)} for {claimed.Title}. One watch passed."
             : outcome.NoNewPetitions ? "No new Rathaus petitions. One watch passed."
             : outcome.Learned.Length == 1 ? "Learned a new Rathaus petition. One watch passed."
             : $"Learned {outcome.Learned.Length} new Rathaus petitions. One watch passed.";
@@ -463,7 +455,7 @@ internal static class Program
         internal string DraftLabel(PartyDraft draft)
         {
             int quantity = Quantity(draft);
-            return Market != null && quantity > 0 ? $"{Item.Name} ×{quantity} to pack (market · {Money(Market.PriceKreuzer)} each)" : Label;
+            return Market != null && quantity > 0 ? $"{Item.Name} ×{quantity} to pack (market · {FromKreuzer(Market.PriceKreuzer)} each)" : Label;
         }
         internal bool Selected(PartyDraft draft) => draft.SupplyIds.Contains(Item.Id) || Market != null && Quantity(draft) > 0;
     }
@@ -478,7 +470,7 @@ internal static class Program
             else yield return new(item, recoveredSword || item.Id != item.SupplyId ? $"{item.Name} ({item.Id})" : item.Name);
         }
         foreach (var offer in view.MarketSupplies)
-            yield return new(offer.Item, $"{offer.Item.Name} (market · {Money(offer.PriceKreuzer)})", offer);
+            yield return new(offer.Item, $"{offer.Item.Name} (market · {FromKreuzer(offer.PriceKreuzer)})", offer);
     }
 
     internal static PartyDraft ToggleDraftSupply(PartyDraft draft, DraftSupply supply) =>
@@ -518,7 +510,7 @@ internal static class Program
         foreach (var purchase in purchases)
         {
             string count = purchase.Quantity > 1 ? $" ×{purchase.Quantity}" : "";
-            yield return $"Buy {SupplyName(view, purchase.SupplyId)}{count} · {Money(purchase.CostKreuzer)}";
+            yield return $"Buy {SupplyName(view, purchase.SupplyId)}{count} · {FromKreuzer(purchase.CostKreuzer)}";
         }
     }
 
@@ -526,26 +518,26 @@ internal static class Program
     {
         foreach (var loss in preview.ResearchInterruptions)
         {
-            string spent = loss.SilverAlreadySpent > 0 ? $" and {loss.SilverAlreadySpent} Sechser already paid" : "";
+            string spent = loss.SilverAlreadySpent > 0 ? $" and {FromSechser(loss.SilverAlreadySpent)} already paid" : "";
             yield return $"{MemberLabel(view, loss.WizardId)} would lose {loss.WatchesLost} watches of research on {loss.Subject}{spent}.";
         }
         foreach (string purchase in PurchaseLines(view, preview.SupplyPurchases)) yield return purchase;
         foreach (var extension in preview.ContractExtensions)
-            yield return $"Extend {MemberLabel(view, extension.MemberId)} for one week · {extension.PriceSechser} Sechser";
+            yield return $"Extend {MemberLabel(view, extension.MemberId)} for one week · {FromSechser(extension.PriceSechser)}";
         if (preview.Party != null)
             foreach (var carrier in preview.Party.Formation)
             {
                 if (carrier.Armour.Worn is { } body) yield return $"{carrier.Member.Name} wears {body.Name}";
                 if (carrier.Armour.Target is { } target) yield return $"{carrier.Member.Name} readies {target.Name}";
             }
-        yield return $"Total preparation cost · {Money(preview.CostKreuzer)}";
+        yield return $"Total preparation cost · {FromKreuzer(preview.CostKreuzer)}";
     }
 
     internal static IEnumerable<string> SupplySummary(TavernView view)
     {
         yield return $"Town supplies — {Items(view.Stock)}";
         if (!view.MarketSupplies.IsEmpty)
-            yield return $"Market supplies — {string.Join(", ", view.MarketSupplies.Select(offer => $"{offer.Item.Name} ({Money(offer.PriceKreuzer)})"))}";
+            yield return $"Market supplies — {string.Join(", ", view.MarketSupplies.Select(offer => $"{offer.Item.Name} ({FromKreuzer(offer.PriceKreuzer)})"))}";
     }
 
     internal static IEnumerable<string> MemorialSummary(TavernView view)
@@ -602,9 +594,9 @@ internal static class Program
     private static string? OfferPayment(HiringQuote quote, Adventurer person)
     {
         if (quote.PrepaidWeekSechser is int cost)
-            return !Retainers.IsRetainer(person) ? $"{cost} Sechser prepaid lodging for one week"
-                : $"{cost} Sechser in prepaid wages for one week";
-        return quote.Pay.DailyWageSilver > 0 ? $"{quote.Pay.DailyWageSilver} silver per day" : null;
+            return !Retainers.IsRetainer(person) ? $"{FromSechser(cost)} prepaid lodging for one week"
+                : $"{FromSechser(cost)} in prepaid wages for one week";
+        return quote.Pay.DailyWageSilver > 0 ? $"{FromSechser(quote.Pay.DailyWageSilver)} per day" : null;
     }
 
     internal static string DescribeOffer(OfferTerms terms, HiringQuote quote, Adventurer person) =>
@@ -633,9 +625,9 @@ internal static class Program
             if (hire.PaidThroughTick is int paidThrough)
                 Console.WriteLine($"    Paid through tick {paidThrough}");
             if (hire.PersonalSilver is long balance)
-                Console.WriteLine($"    Personal purse — {balance} silver");
+                Console.WriteLine($"    Personal purse — {FromSechser(balance)}");
             if (hire.Pay.DailyWageSilver > 0)
-                Console.WriteLine($"    Daily wage — {hire.Pay.DailyWageSilver} silver. Wages paid — {hire.WagesPaid} silver.");
+                Console.WriteLine($"    Daily wage — {FromSechser(hire.Pay.DailyWageSilver)}. Wages paid — {FromSechser(hire.WagesPaid)}.");
             if (hire.HolyWater is { } ritual)
             {
                 string last = ritual.LastBasinTick is int tick ? $", last at tick {tick}" : "";
@@ -648,7 +640,7 @@ internal static class Program
             foreach (var subject in grants[hire.Person.Id])
                 Console.WriteLine($"    Research subject granted — {subject}");
             if (hire.PendingResearch is { } plan)
-                Console.WriteLine($"    {plan.Subject} — waiting for funds, {StudyDays(plan.CommittedDays)} planned, total cost {plan.CostSilver} silver");
+                Console.WriteLine($"    {plan.Subject} — waiting for funds, {StudyDays(plan.CommittedDays)} planned, total cost {FromSechser(plan.CostSilver)}");
             foreach (var period in hire.Research)
             {
                 string status = period.Status switch
@@ -660,16 +652,16 @@ internal static class Program
                     _ => period.Status.ToString()
                 };
                 string end = period.EndTick is int tick ? $", ended at tick {tick}" : "";
-                string fee = period.CostSilver == 0 ? "free research" : $"{period.CostSilver} silver paid at start";
+                string fee = period.CostSilver == 0 ? "free research" : $"{FromSechser(period.CostSilver)} paid at start";
                 Console.WriteLine($"    {period.Subject} — {status}, {StudyDays(period.CommittedDays)} starting at tick {period.StartTick}{end}, {fee}");
             }
         }
         foreach (string line in SupplySummary(view)) Console.WriteLine(line);
         foreach (string line in MarketMenu.TownDetails(view)) Console.WriteLine(line);
-        Console.WriteLine($"Treasury after payroll — {Money(view.TreasuryKreuzer)}");
+        Console.WriteLine($"Treasury after payroll — {FromKreuzer(view.TreasuryKreuzer)}");
         ShowProperty(Console.Out, "Common property", view.CommonProperty);
         ShowProperty(Console.Out, "Library catalogue", view.LibraryBooks);
-        Console.WriteLine($"Research library value — {view.ResearchLibrarySilver} silver");
+        Console.WriteLine($"Research library value — {FromSechser(view.ResearchLibrarySilver)}");
         foreach (string line in MemorialSummary(view)) Console.WriteLine(line);
     }
 
@@ -682,11 +674,11 @@ internal static class Program
         {
             string detail = item.Kind switch
             {
-                LootKind.Book => item.LibraryCreditSilver is int credit ? $", library credit {credit} Sechser" : "",
+                LootKind.Book => item.LibraryCreditSilver is int credit ? $", library credit {FromSechser(credit)}" : "",
                 LootKind.MagicSword => $", {item.TreasureXp} treasure XP on recovery",
                 _ => ""
             };
-            output.WriteLine($"  {item.Id} ({item.Kind}) — treasure value {item.SilverValue} Sechser{detail}");
+            output.WriteLine($"  {item.Id} ({item.Kind}) — treasure value {FromSechser(item.SilverValue)}{detail}");
         }
     }
 
@@ -771,7 +763,7 @@ internal static class Program
         foreach (var find in knowledge.Finds)
         {
             string status = find.Spent ? "spent" : find.Collected ? "collected" : "seen";
-            string value = find.Silver > 0 ? $" · {find.Silver} Sechser" : "";
+            string value = find.Silver > 0 ? $" · {FromSechser(find.Silver)}" : "";
             yield return $"Find — {find.Name} at {RoomName(find.Room)} · {status}{value}";
         }
         foreach (var rescue in knowledge.Rescues)
@@ -838,17 +830,17 @@ internal static class Program
                     output.WriteLine($"  Missing at return — {string.Join(", ", report.Missing.Select(id => MemberLabel(view, id)))}");
                 foreach (var load in TreasureLoad.From(report))
                     output.WriteLine($"  {load.Label} · {MemberLabel(view, load.CarrierId)}");
-                if (report.TreasureSilver > 0) output.WriteLine($"Cash to divide — {report.TreasureSilver} Sechser");
+                if (report.TreasureSilver > 0) output.WriteLine($"Cash to divide — {FromSechser(report.TreasureSilver)}");
                 foreach (var award in receipt.Awards)
                 {
                     var name = MemberLabel(view, award.Id);
-                    output.WriteLine($"  {name} — {award.TreasureXp} treasure XP, {award.CombatXp} combat XP, {award.Silver} Sechser paid");
+                    output.WriteLine($"  {name} — {award.TreasureXp} treasure XP, {award.CombatXp} combat XP, {FromSechser(award.Silver)} paid");
                     if (!award.SkillIncreases.IsEmpty)
                         output.WriteLine($"    {DescribeIncreases(award.SkillIncreases)}");
                     if (award.ResearchSubject is string subject)
                         output.WriteLine($"    Research subject granted — {subject}");
                 }
-                output.WriteLine($"Tavern cash share — {receipt.TavernSilver} Sechser");
+                output.WriteLine($"Tavern cash share — {FromSechser(receipt.TavernSilver)}");
                 ShowProperty(output, "Returned common property", receipt.CommonProperty);
             }
         }
@@ -885,9 +877,9 @@ internal static class Program
                 string? target = SelectOption(roles, name => name);
                 if (target == null) return false;
                 bool opening = town.OpeningRecruitment && target == GeneratedRecruitment.AnyClass;
-                Console.WriteLine($"1. Ordinary search · {town.RecruitmentFeeSilver} Sechser · 1 watch");
+                Console.WriteLine($"1. Ordinary search · {FromSechser(town.RecruitmentFeeSilver)} · 1 watch");
                 Console.WriteLine(opening ? "Four adventurers answer the first general call." :
-                    $"2. Improved search · {Hiring.ImprovedSearchFee} Sechser · 1 watch");
+                    $"2. Improved search · {FromSechser(Hiring.ImprovedSearchFee)} · 1 watch");
                 Console.WriteLine("0. Back");
                 int price = ReadChoice(opening ? 1 : 2);
                 if (price == 0) return false;
@@ -974,7 +966,7 @@ internal static class Program
         {
             TownOutcome.SearchStarted => result.View.EmptySearch ? "The call went out." : "The applicants are ready to bargain.",
             TownOutcome.SearchFinished => "Search finished. One watch passed.",
-            TownOutcome.InnWorked => $"Inn work · {TownServices.WorkSilver} Sechser at dawn.",
+            TownOutcome.InnWorked => $"Inn work · {FromSechser(TownServices.WorkSilver)} at dawn.",
             TownOutcome.Passed => "Watch passed.",
             TownOutcome.VisitStarted => $"{result.View.ActiveTownVisit!.Name} visit opened. The watch has not advanced.",
             TownOutcome.VisitFinished when result.RathausVisit is { } rathaus => RathausOutcome(rathaus),

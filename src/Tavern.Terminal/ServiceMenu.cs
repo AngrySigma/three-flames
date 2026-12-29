@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Tavern.Application;
 using Tavern.Core.Town;
+using static Tavern.Application.MoneyText;
 
 namespace Tavern.Terminal;
 
@@ -14,10 +15,10 @@ internal static class ServiceMenu
         foreach (var order in services.Offers.Where(o => o.OrderedTick != null))
         {
             string status = order.CompletionTick > view.Time.Tick ? $"due at tick {order.CompletionTick}" : "complete";
-            yield return $"{order.Offer.Name} · {order.PriceSilver} Sechser paid · {status}";
+            yield return $"{order.Offer.Name} · {FromSechser(order.PriceSilver)} paid · {status}";
         }
         foreach (var day in services.Appointments)
-            yield return $"Treatment · {Program.MemberLabel(view, day.PatientId)} · tick {day.StartTick} · {day.PriceSilver} Sechser";
+            yield return $"Treatment · {Program.MemberLabel(view, day.PatientId)} · tick {day.StartTick} · {FromSechser(day.PriceSilver)}";
     }
 
     internal static IEnumerable<(string Label, TownCommand Command)> Choices(TavernView view, bool includeSellers = true)
@@ -26,7 +27,7 @@ internal static class ServiceMenu
         int tick = view.Time.Tick;
         if (view.Activity == TownActivity.Town)
         {
-            yield return ($"Run the inn · 1 watch · {TownServices.WorkSilver} Sechser at dawn", new RunInn(tick));
+            yield return ($"Run the inn · 1 watch · {FromSechser(TownServices.WorkSilver)} at dawn", new RunInn(tick));
             foreach (var site in services.Offers.Select(o => o.Offer.SiteId).Distinct())
             {
                 if (!includeSellers && view.EquipmentSellers.Any(s => s.SiteId == site)) continue;
@@ -41,14 +42,14 @@ internal static class ServiceMenu
             if (offer.Service == TownService.Treatment)
             {
                 foreach (string id in services.EligiblePatients)
-                    yield return ($"Treat {Program.MemberLabel(view, id)} for one day from tick {services.TreatmentStartTick} · {quote.PriceSilver} Sechser · finish visit",
+                    yield return ($"Treat {Program.MemberLabel(view, id)} for one day from tick {services.TreatmentStartTick} · {FromSechser(quote.PriceSilver)} · finish visit",
                         new FinishTownVisit(tick) { Service = new(TownService.Treatment) { Patients = [id], Days = 1 } });
                 continue;
             }
-            string benefit = offer.ResearchValue > 0 ? $"+{offer.ResearchValue} library value" :
-                $"+{offer.DailyIncome - offer.DailyCost} Sechser/day";
+            string benefit = offer.ResearchValue > 0 ? $"+{FromSechser(offer.ResearchValue)} library value" :
+                $"+{FromSechser(offer.DailyIncome - offer.DailyCost)}/day";
             if (offer.Beds > 0) benefit += $" · +{offer.Beds} beds";
-            yield return ($"{offer.Name} · {quote.PriceSilver} Sechser · {benefit} · ready tick {tick + 1L + offer.LeadWatches} · finish visit",
+            yield return ($"{offer.Name} · {FromSechser(quote.PriceSilver)} · {benefit} · ready tick {tick + 1L + offer.LeadWatches} · finish visit",
                 new FinishTownVisit(tick) { Service = new(offer.Service) });
         }
     }
