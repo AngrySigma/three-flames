@@ -153,12 +153,12 @@ public partial class TownScreen
     }
 
     private void DrawSupplySearch(Control panel, string current, Action<string> remember,
-        Action<VBoxContainer, string> draw, bool paper = false)
+        Action<VBoxContainer, string> draw, bool paper = false, string placeholder = "Find supplies")
     {
         var field = new LineEdit
         {
             Text = current,
-            PlaceholderText = "Find supplies",
+            PlaceholderText = placeholder,
             ClearButtonEnabled = true,
             CustomMinimumSize = new Vector2(0, 38)
         };

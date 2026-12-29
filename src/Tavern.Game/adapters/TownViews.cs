@@ -122,7 +122,7 @@ public partial class TownScreen
         if (selectedSite is not { } choice) return;
 
         var details = Flow(right);
-        Heading(details, choice.Name, SiteArtwork.GetValueOrDefault(choice.Id)?.Description);
+        Heading(details, CatalogueHeading(choice.Name), SiteArtwork.GetValueOrDefault(choice.Id)?.Description);
         ButtonFor(details, WithWatchCost("Visit", choice), async () =>
             await Submit(new StartTownVisit(view.Time.Tick, choice.Id), () =>
             {
@@ -167,9 +167,9 @@ public partial class TownScreen
         if (seller != null && MarketOrders(seller).Any())
             ButtonFor(menu, "Outstanding orders", () => Change(() =>
             {
+                ResetMarket();
                 siteBusiness = true;
                 marketOrdersOpen = true;
-                selectedMarketItem = null;
             }), marketOrdersOpen);
         Gap(menu);
         ButtonFor(menu, "Finish visit", async () =>
@@ -181,7 +181,7 @@ public partial class TownScreen
         }
 
         var details = Flow(right);
-        Heading(details, site.Name);
+        Heading(details, CatalogueHeading(site.Name));
         if (seller != null)
         {
             if (marketOrdersOpen) DrawMarketOrders(details, seller);

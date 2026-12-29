@@ -387,6 +387,8 @@ public partial class TownScreen : Control
         }
         if (key.Keycode != Key.Escape) return;
         if (dialogue != null) Change(() => dialogue = null);
+        else if (selectedMarketItem != null) Change(() => selectedMarketItem = null);
+        else if (smithyType != null) Change(ResetMarket);
         else if (showReview) Change(() => showReview = false);
         else if (RegionalMapVisible) Change(() => regionalMapOpen = false);
         else if (examinedPerson != null || examinedItem != null || examinedDeparture != null ||
