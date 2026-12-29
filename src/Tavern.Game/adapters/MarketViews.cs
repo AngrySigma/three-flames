@@ -40,7 +40,8 @@ public partial class TownScreen
         Note(details, FundsLabel);
         var assets = view.MarketInventory.Where(unit => !unit.CanPack).ToLookup(unit => unit.ItemId);
         var inStorage = view.StockQuantities.ToDictionary(supply => supply.SupplyId, supply => supply.Quantity);
-        var latestReceipt = view.MarketReceipts.LastOrDefault(receipt => receipt.SellerId == seller.SiteId);
+        var latestReceipt = view.MarketReceipts.Where(receipt => receipt.SellerId == seller.SiteId)
+            .MaxBy(receipt => receipt.CollectionTick ?? receipt.PurchaseTick);
         if (latestReceipt != null)
             Note(details, $"Latest receipt · {MarketReceiptNotice(latestReceipt)}");
 

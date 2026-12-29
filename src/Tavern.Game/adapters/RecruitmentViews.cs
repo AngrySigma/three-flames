@@ -15,6 +15,7 @@ public partial class TownScreen
     private string? searchEmployer;
     private string? searchRole;
     private bool advertise;
+    private string? acceptedOffer;
 
     private void ResetHiring(HiringPage page = HiringPage.Choose)
     {
@@ -22,6 +23,7 @@ public partial class TownScreen
         searchEmployer = null;
         searchRole = null;
         advertise = false;
+        acceptedOffer = null;
     }
 
     private int FreePlaces(HireView hire) => (hire.RetainerAllowance ?? 0) -
@@ -196,6 +198,7 @@ public partial class TownScreen
         var applicants = Flow(right);
         string? employer = view.RecruitmentEmployerId;
         Heading(applicants, "Applicants", employer == null ? null : $"For {NameOf(employer)}");
+        if (acceptedOffer != null) Note(applicants, acceptedOffer);
         if (listings.IsEmpty) Note(applicants, view.EmptySearch ? "Nobody answered the call this watch." : "No applicants left.");
 
         if (examinedPerson != null)
@@ -246,7 +249,12 @@ public partial class TownScreen
                 string? blocked = session.Validate(offer);
                 reason ??= blocked;
                 string caption = price.PrepaidWeekSechser is int cost ? $"{terms} · {MoneyText.FromSechser(cost, compact: true)}" : terms.ToString();
-                var button = ButtonFor(actions, caption, async () => await Submit(offer), disabled: blocked != null);
+                var button = ButtonFor(actions, caption, async () => await Submit(offer, () =>
+                {
+                    // A refusal stays on the applicant card. A hire leaves the list.
+                    var hire = view.Roster.FirstOrDefault(h => h.Person.Id == applicant.Person.Id);
+                    acceptedOffer = hire == null ? null : $"{name} accepted {hire.AgreedTerms} terms.";
+                }), disabled: blocked != null);
                 button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
                 button.Alignment = HorizontalAlignment.Center;
                 button.AutowrapMode = TextServer.AutowrapMode.WordSmart;

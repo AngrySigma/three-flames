@@ -166,19 +166,11 @@ public partial class TownScreen : Control
             status = result.Error ?? result.Outcome switch
             {
                 TownOutcome.InnWorked => $"Inn work · {MoneyText.FromSechser(TownServices.WorkSilver)} at dawn.",
-                TownOutcome.VisitFinished when command is FinishTownVisit { Service: { } order } =>
-                    $"{view.Services!.Offers.Single(q => q.Offer.Service == order.Service).Offer.Name} · Confirmed.",
                 TownOutcome.Hired when command is AnswerIntroduction accepted => $"{NameOf(accepted.Id)} joined the company.",
-                TownOutcome.Hired => "Offer accepted.",
-                TownOutcome.Refused => "Offer refused.",
-                TownOutcome.ContractRenewed => "Contract renewed.",
-                TownOutcome.ContractEnded => "Contract ended.",
                 TownOutcome.RetainerAssigned => "Retainer assigned.",
-                TownOutcome.Dispatched => "The expedition has departed.",
                 TownOutcome.RumoursGathered when result.View.Rumours.LastOrDefault()?.Hearing.Tick == view.Time.Tick => null,
                 TownOutcome.RumoursGathered => "No new rumours this watch.",
                 TownOutcome.VisitFinished when result.RathausVisit is { } visit => RathausVisitNotice(visit),
-                TownOutcome.VisitFinished when result.MarketReceipt is { } receipt => MarketReceiptNotice(receipt),
                 _ => null
             };
             if (result.Committed)
