@@ -64,6 +64,8 @@ public partial class TownScreen
         var sheet = OpenKeeperSheet(previous, out noticesOverlay);
         ButtonFor(sheet, "‹  Close notices", ToggleNotices, paper: true).GrabFocus();
         Heading(sheet, "Keeper’s notices", "Most recent first · Reading costs no time.", paper: true);
+        if (!view.DailyAccounts.IsEmpty)
+            ButtonFor(sheet, "Daily accounts", () => ShowDailyAccount(view.DailyAccounts[0]), paper: true);
         if (view.Notices.IsEmpty) Note(sheet, "No notices yet.", paper: true);
         foreach (var item in view.Notices)
         {
@@ -119,10 +121,10 @@ public partial class TownScreen
     {
         var sheet = OpenDecisionCard(640);
         Heading(sheet, title, detail, paper: true, icon: ItemIcon(icon, 80));
-        return DecisionBody(sheet, 510);
+        return DecisionBody(sheet, 510, out _);
     }
 
-    private static VBoxContainer DecisionBody(VBoxContainer sheet, int maxHeight)
+    private static VBoxContainer DecisionBody(VBoxContainer sheet, int maxHeight, out ScrollContainer viewport)
     {
         var scroll = new ScrollContainer
         {
@@ -130,6 +132,7 @@ public partial class TownScreen
             FollowFocus = true
         };
         sheet.AddChild(scroll);
+        viewport = scroll;
         var body = ScrollBody(scroll, 12);
         body.Resized += () => scroll.CustomMinimumSize = new Vector2(0, Mathf.Min(body.Size.Y, maxHeight));
         return body;
@@ -176,7 +179,7 @@ public partial class TownScreen
         picture.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         frame.AddChild(picture);
 
-        DecisionBody(sheet, 180).AddChild(Text(item.Text, 23, Ink));
+        DecisionBody(sheet, 180, out _).AddChild(Text(item.Text, 23, Ink));
         if (news.Music is { } cue) PlayNoticeMusic(cue);
         return sheet;
     }

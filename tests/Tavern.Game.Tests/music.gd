@@ -35,6 +35,8 @@ func click(prefix: String, disabled := false):
                 b.pressed.emit()
                 await process_frame
                 await process_frame
+                while town.has_node("WatchTransition"):
+                    await process_frame
                 return
         await process_frame
     check(false, "Missing button " + prefix + " among " + str(town.find_children("*", "Button", true, false).map(func(b): return b.text)))
@@ -225,6 +227,7 @@ func night():
     await settled("Night")
     await click("Finish visit")
     await settled("Town")
+    await click("Continue")
     await click("Rathaus")
     await click("Visit ·")
     await settled("Town")

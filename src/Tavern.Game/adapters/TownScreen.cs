@@ -100,6 +100,7 @@ public partial class TownScreen : Control
             if (view.Activity == TownActivity.ExpeditionPreparation)
                 SetDraftDestination(view.PreparingSearchFor);
             StartMusic();
+            PrepareWatchEffects();
             RenderTown();
         }
         catch (Exception exception)
@@ -161,6 +162,11 @@ public partial class TownScreen : Control
         {
             var latest = view.Notices.FirstOrDefault(item => !item.Pending)?.Id;
             var result = await session.CommitAsync(command);
+            if (result.Committed && result.View.Time.Tick > view.Time.Tick)
+            {
+                await AnimateWatch(command, result.View.Time);
+                highlightEarnings = view.InnEarningsDueKreuzer != result.View.InnEarningsDueKreuzer;
+            }
             view = result.View;
             if (!result.Committed && result.Confirmation is { } warning)
             {
@@ -169,7 +175,6 @@ public partial class TownScreen : Control
             }
             status = result.Error ?? result.Outcome switch
             {
-                TownOutcome.InnWorked => $"Inn work · {MoneyText.FromSechser(TownServices.WorkSilver)} at dawn.",
                 TownOutcome.Hired when command is AnswerIntroduction accepted => $"{NameOf(accepted.Id)} joined the company.",
                 TownOutcome.RetainerAssigned => "Retainer assigned.",
                 TownOutcome.RumoursGathered when result.View.Rumours.LastOrDefault()?.Hearing.Tick == view.Time.Tick => null,
@@ -195,7 +200,15 @@ public partial class TownScreen : Control
         {
             busy = false;
             RenderTown();
+            highlightEarnings = false;
         }
+    }
+
+    // Consume presses and releases before Godot routes them to controls, shortcuts
+    // or the focused button. Never queue another action behind a pending commit.
+    public override void _Input(InputEvent input)
+    {
+        if (busy) GetViewport().SetInputAsHandled();
     }
 
     private void Navigate(Place next, Room nextRoom = Room.Hall, CitySite? inspectSite = null)

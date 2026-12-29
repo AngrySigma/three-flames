@@ -18,7 +18,8 @@ public partial class TownScreen
     private void RenderTown()
     {
         if (decisionOverlay != null || busy) return;
-        if (view.Visitor is { } visitor && dialogue == null)
+        var dawn = view.GameOverReason == null ? view.DailyAccounts.FirstOrDefault(a => a.Pending) : null;
+        if (dawn == null && view.Visitor is { } visitor && dialogue == null)
         {
             CloseInspection();
             ResetVisit();
@@ -57,7 +58,7 @@ public partial class TownScreen
         bool departureReview = view.Activity == TownActivity.ExpeditionPreparation && showReview;
         left.Visible = !departureReview;
         right.Visible = !RegionalMapVisible;
-        panorama.Texture = Picture(place == Place.Tavern ? "tavern" : "sterzing");
+        panorama.Texture = Landscape(place, view.Time.Watch);
         // Apply the panorama bounds before projecting the city pins.
         center.SizeFlagsStretchRatio = departureReview || RegionalMapVisible ? 7f : 4f;
         RefreshTownFrame(departureReview);
@@ -69,7 +70,7 @@ public partial class TownScreen
             RowTitle(sheet, "Campaign ended", paper: true);
             sheet.AddChild(Text(reason, 19, Ink));
         }
-        else if (view.Visitor == null && !view.ContractsDue.IsEmpty)
+        else if (dawn == null && view.Visitor == null && !view.ContractsDue.IsEmpty)
         {
             if (view.BlockingNotice is { } first) ShowBlockingNotice(first);
             else DrawContractsDue();
@@ -99,7 +100,8 @@ public partial class TownScreen
                     button.Text.TrimStart('✓', '+', '▾', '▸', ' ') == focusedText && button.TooltipText == focusedTooltip);
             replacement?.GrabFocus();
         }
-        if (view.BlockingNotice is { } item) ShowBlockingNotice(item);
+        if (dawn != null) ShowDailyAccount(dawn);
+        else if (view.BlockingNotice is { } item) ShowBlockingNotice(item);
     }
 
     private static (ScrollContainer? Scroll, string? Title) ScrollState(Control pane)
@@ -360,7 +362,7 @@ public partial class TownScreen
                             Note(hall, rumour.Text);
                 }
                 if (view.Services != null)
-                    ButtonFor(hall, "Run the inn · 1 watch", async () => await Submit(new RunInn(view.Time.Tick)));
+                    DrawInnWork(hall);
                 ButtonFor(hall, "Pass watch", async () => await Submit(new Pass(view.Time.Tick)));
                 break;
             case Room.Rooms:

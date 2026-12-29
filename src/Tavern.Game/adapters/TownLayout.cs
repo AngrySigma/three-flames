@@ -250,7 +250,10 @@ public partial class TownScreen
     {
         var button = ActionButton(caption, selected, paper, emphasized);
         button.Disabled = disabled;
-        button.Pressed += action;
+        button.Pressed += () =>
+        {
+            if (!busy) action();
+        };
         parent.AddChild(button);
         return button;
     }
@@ -355,7 +358,7 @@ public partial class TownScreen
         Full(townMapOverlay, scroll);
         var canvas = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
         scroll.AddChild(canvas);
-        var map = Illustration("sterzing", cover: true);
+        var map = DisplayTexture(Landscape(Place.City, view.Time.Watch), cover: true);
         Full(canvas, map);
         MapPins(canvas, map);
         void SizeCanvas()
