@@ -134,6 +134,21 @@ public partial class TownScreen
         pane.AddChild(surface);
     }
 
+    private static VBoxContainer ScrollBody(ScrollContainer scroll, int spacing)
+    {
+        // The scroll container reserves the track width but leaves no space
+        // between the track and the last pixel of a focused button.
+        var gutter = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        scroll.AddChild(gutter);
+        var body = Column(spacing);
+        gutter.AddChild(body);
+        var bar = scroll.GetVScrollBar();
+        void UpdateGutter() => gutter.AddThemeConstantOverride("margin_right", bar.Visible ? 14 : 0);
+        bar.VisibilityChanged += UpdateGutter;
+        UpdateGutter();
+        return body;
+    }
+
     private VBoxContainer Flow(Control pane, int padding = 25)
     {
         var margin = new MarginContainer();
@@ -150,9 +165,7 @@ public partial class TownScreen
             FollowFocus = true
         };
         margin.AddChild(scroll);
-        var body = Column(9);
-        scroll.AddChild(body);
-        return body;
+        return ScrollBody(scroll, 9);
     }
 
     private Label Text(string text, int size, Color color, bool title = false,

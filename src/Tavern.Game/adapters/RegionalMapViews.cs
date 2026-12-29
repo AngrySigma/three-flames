@@ -96,7 +96,7 @@ public partial class TownScreen
             Name = "RegionalMapCanvas",
             MouseFilter = MouseFilterEnum.Ignore
         };
-        var scroll = (ScrollContainer)sheet.GetParent();
+        var scroll = sheet.GetParent().GetParent<ScrollContainer>();
         sheet.AddChild(chart);
         scroll.Resized += FitHeight;
         Callable.From(FitHeight).CallDeferred();

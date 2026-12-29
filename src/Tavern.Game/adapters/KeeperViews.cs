@@ -119,8 +119,7 @@ public partial class TownScreen
             FollowFocus = true
         };
         sheet.AddChild(scroll);
-        var body = Column(12);
-        scroll.AddChild(body);
+        var body = ScrollBody(scroll, 12);
         body.Resized += () => scroll.CustomMinimumSize = new Vector2(0, Mathf.Min(body.Size.Y, 510));
         return body;
     }

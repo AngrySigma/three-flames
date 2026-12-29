@@ -38,3 +38,13 @@ When replacing art, measure its inner rail including the shadow, update
 rectangles against both projected rails at 16∶9 and 16∶10. For vertically
 scrolling content check the visible slice, including the horizontal extent
 of the content. Verify with a clean background and again with live controls.
+
+## Scrollbar clearance
+
+The scroll track stays within the panel bounds. A visible vertical bar also
+reserves 14 logical pixels on its content side, leaving at least 12 clear
+pixels even with a two-pixel focus outline. Hidden bars release that space.
+Measure visible rows, card borders, wrapped labels and the search field
+against the actual track separately from the artwork test. Repeat after
+filtering the list down to one item, clearing the filter and scrolling to
+the final row.

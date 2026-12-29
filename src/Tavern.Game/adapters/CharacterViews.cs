@@ -122,8 +122,7 @@ public partial class TownScreen
             FollowFocus = true
         };
         sheet.AddChild(equipmentScroll);
-        var equipment = Column(6);
-        equipmentScroll.AddChild(equipment);
+        var equipment = ScrollBody(equipmentScroll, 6);
         DrawCharacterEquipment(equipment, person, memorial);
         if (applicant != null) Note(equipment, OfferPay(applicant.StandardOffer), true);
         if (hire != null)

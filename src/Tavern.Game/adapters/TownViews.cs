@@ -105,7 +105,8 @@ public partial class TownScreen
     private static (ScrollContainer? Scroll, string? Title) ScrollState(Control pane)
     {
         var scroll = pane.GetChildren().OfType<MarginContainer>().FirstOrDefault()?.GetChildOrNull<ScrollContainer>(0);
-        var title = scroll?.GetChildOrNull<VBoxContainer>(0)?.GetChildren().OfType<Label>().FirstOrDefault()?.Text;
+        var body = scroll?.GetChild<MarginContainer>(0).GetChild<VBoxContainer>(0);
+        var title = body?.GetChildren().OfType<Label>().FirstOrDefault()?.Text;
         return (scroll, title);
     }
 
