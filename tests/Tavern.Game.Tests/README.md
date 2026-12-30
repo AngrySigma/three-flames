@@ -22,9 +22,15 @@ Both runs should print `PASS watch`. The first checks preparation, cumulative
 inn earnings, repeated pointer, keyboard and controller input, and the first
 dawn payment. It closes with the ledger pending. The second resumes the
 ledger, checks a visit, rumours and recruitment, then pages through two days
-in Notices → Daily accounts. Each transition checks its three sound players
-and their timing. The [music regression](../../src/Tavern.Game/audio/README.md)
+in Notices → Daily accounts. Each transition checks its three sound players,
+the chalk shader and vignette timing. The [music regression](../../src/Tavern.Game/audio/README.md)
 also exercises dispatch, rejection and the separate illustrated news queue.
+
+The wipe starts at 0.20 seconds. The chalk animation, dust and both chalk
+sounds run at half speed. The new text starts at 0.84 seconds and controls
+unlock when the lettering finishes around 1.64 seconds. The action sound,
+tray bounce, vignette and landscape keep their original pace. The vignette
+fades out by 1 second while writing continues.
 
 For visual review, open The Three Flames in a fresh campaign. Run the inn
 twice and watch the tray settle and the chalk lettering change. The second

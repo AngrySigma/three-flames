@@ -82,9 +82,16 @@ public partial class TownScreen
             dust[i] = fleck;
         }
 
-        void Sound(string effect)
+        // The shader and dust use the original chalk timeline. Only slow it after the wipe starts.
+        const float wipeStart = 0.20f, chalkSpeed = 0.5f;
+        const float finish = wipeStart + (0.92f - wipeStart) / chalkSpeed;
+
+        void Sound(string effect, float speed = 1f)
         {
-            var player = new AudioStreamPlayer { Name = effect + "Sound", Stream = watchSounds[effect] };
+            var player = new AudioStreamPlayer
+            {
+                Name = effect + "Sound", Stream = watchSounds[effect], PitchScale = speed
+            };
             overlay.AddChild(player);
             player.Play();
         }
@@ -93,24 +100,25 @@ public partial class TownScreen
         bool wiping = false, writing = false;
         try
         {
-            for (float t = 0; t < 1f; t += (float)GetProcessDeltaTime())
+            for (float t = 0; t < finish; t += (float)GetProcessDeltaTime())
             {
-                if (!wiping && t >= 0.20f)
+                float chalkTime = t < wipeStart ? t : wipeStart + (t - wipeStart) * chalkSpeed;
+                if (!wiping && chalkTime >= wipeStart)
                 {
                     wiping = true;
-                    Sound("wipe");
+                    Sound("wipe", chalkSpeed);
                 }
-                if (!writing && t >= 0.52f)
+                if (!writing && chalkTime >= 0.52f)
                 {
                     writing = true;
                     dateLabel.Text = Date(next.Tick).Replace(" · ", "\n");
-                    Sound("write");
+                    Sound("write", chalkSpeed);
                 }
                 chalk.SetShaderParameter("clock_size", dateLabel.Size);
-                chalk.SetShaderParameter("elapsed", t);
+                chalk.SetShaderParameter("elapsed", chalkTime);
                 if (incoming != null) incoming.Modulate = new Color(1, 1, 1, Mathf.SmoothStep(0.08f, 0.94f, t));
                 MoveVignette(vignette, key, t);
-                ScatterChalk(dust, t, dawn);
+                ScatterChalk(dust, chalkTime, dawn);
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 if (!IsInsideTree()) return;
             }

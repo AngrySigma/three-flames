@@ -64,6 +64,13 @@ func watch(action: String, key: String, clock: String):
         check(false, "No transition on " + action)
         return
     check(layer.has_node(key), "Wrong painting for " + action)
+    var painting: Control = layer.get_node(key)
+    var date: Label
+    for l in town.find_children("*", "Label", true, false):
+        if l.material is ShaderMaterial and l.material.shader.resource_path == "res://art/watch/chalk.gdshader":
+            date = l
+            break
+    check(date != null, "Missing chalk shader")
     var effects := {}
     var elapsed := 0.0
     while town.has_node("WatchTransition"):
@@ -71,15 +78,24 @@ func watch(action: String, key: String, clock: String):
             var file: String = p.stream.resource_path.get_file().get_basename()
             if not effects.has(file):
                 effects[file] = elapsed
+            check(is_equal_approx(p.pitch_scale, 1.0 if file == key else 0.5), "Wrong sound speed for " + file)
             check(p.stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, "Looping effect")
         check(effects.size() == layer.find_children("*", "AudioStreamPlayer", true, false).size(), "Duplicated effect")
-        if key == "inn" and elapsed < 0.75:
+        if elapsed > 0.25:
+            var chalk_time: float = date.material.get_shader_parameter("elapsed")
+            check(abs(chalk_time - (0.20 + (elapsed - 0.20) * 0.5)) < 0.04, "Chalk speed")
+            check((date.text == clock) == effects.has("write"), "Clock and writing out of sync")
+        if elapsed > 0.25 and elapsed < 0.72:
+            check(painting.modulate.a > 0.99, "Painting faded early")
+        if elapsed > 1.05:
+            check(painting.modulate.a < 0.01, "Painting lingered through lettering")
+        if key == "inn" and elapsed < 1.55:
             send_repeats()
         await process_frame
         elapsed += town.get_process_delta_time()
-    check(transitions == before + 1 and elapsed >= 0.8 and elapsed <= 1.2, "Watch duration or duplicate")
+    check(transitions == before + 1 and elapsed >= 1.60 and elapsed <= 1.72, "Watch duration or duplicate")
     check(effects.keys() == [key, "wipe", "write"], "Missing effect or wrong order")
-    check(abs(effects.wipe - 0.20) < 0.10 and abs(effects.write - 0.52) < 0.10, "Effect timing")
+    check(abs(effects.wipe - 0.20) < 0.06 and abs(effects.write - 0.84) < 0.06, "Effect timing")
     check(label(clock), "Unexpected clock after " + action)
     print(key, " ", elapsed, " s ", effects)
 
