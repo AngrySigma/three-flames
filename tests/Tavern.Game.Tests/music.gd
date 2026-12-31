@@ -35,6 +35,12 @@ func click(prefix: String, disabled := false):
                 b.pressed.emit()
                 await process_frame
                 await process_frame
+                if prefix == "OK":
+                    for i in 240:
+                        if not is_instance_valid(b) or not b.is_inside_tree():
+                            return
+                        await process_frame
+                    check(false, "Notice did not close")
                 while town.has_node("WatchTransition"):
                     await process_frame
                 return
@@ -137,6 +143,9 @@ func check_history():
 
 func daytime():
     await settled("Town")
+    var town_loop = players.Town.get_stream_playback()
+    await click("OK") # Inheritance
+    check(players.Town.get_stream_playback() == town_loop, "Opening restarted the town music")
     await click("The Three Flames")
     await create_timer(0.65).timeout
     var mid: float = players.Tavern.volume_linear
