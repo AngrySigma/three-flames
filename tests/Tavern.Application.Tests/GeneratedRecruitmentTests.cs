@@ -188,13 +188,14 @@ public sealed class GeneratedRecruitmentTests : IDisposable
     public async Task FailedSearchCostsOneWatchAndReloadDoesNotRerollOrChargeAgain()
     {
         var game = GameSession.NewBundledCampaign(Save, seed: 37);
+        await game.AcknowledgeNoticeAsync("0:inn:inheritance");
         var search = new StartRecruitment(0, "Magic-User") { Advertise = true };
         Assert.Null(game.Validate(search));
         Assert.Equal(150, game.GetView().TreasurySilver);
         var view = (await Commit(game, search, TownOutcome.SearchStarted)).View;
         Assert.Empty(view.Applicants);
         Assert.True(view.EmptySearch);
-        Assert.Empty(view.Notices);
+        Assert.Equal("0:inn:inheritance", Assert.Single(view.Notices).Id);
         Assert.Null(view.BlockingNotice);
         var loaded = GameSession.Load(Save);
         Assert.True(loaded.GetView().EmptySearch);

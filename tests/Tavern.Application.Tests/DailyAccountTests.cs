@@ -180,9 +180,9 @@ public sealed class DailyAccountTests : IDisposable
         await game.SaveCopyAsync(Save);
         game = GameSession.Load(Save);
         var sheet = game.GetView().DailyAccounts[0];
-        Assert.Equal(new[] { "28:pay", $"due:{id}:31" }, sheet.MandatoryNotices.Select(n => n.Id));
+        Assert.Equal(new[] { "0:inn:inheritance", "28:pay", $"due:{id}:31" }, sheet.MandatoryNotices.Select(n => n.Id));
         var read = await game.AcknowledgeDailyAccountsAsync(8);
-        Assert.Null(read.BlockingNotice);
+        Assert.Equal("0:inn:inheritance", read.BlockingNotice!.Id);
         Assert.Equal(id, Assert.Single(read.ContractsDue).MemberId);
         Assert.False((await game.CommitAsync(new Pass(32))).Committed);
         Assert.Single(GameSession.Load(Save).GetView().ContractsDue);
