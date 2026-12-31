@@ -113,28 +113,81 @@ public partial class TownScreen
         overview.AddChild(condition);
         DrawCharacterCondition(condition, person, hire, memorial, applicant);
 
-        var equipmentScroll = new ScrollContainer
+        var detailsScroll = new ScrollContainer
         {
+            Name = "CharacterDetails",
             CustomMinimumSize = new Vector2(216, 0),
             SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
             SizeFlagsVertical = SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             FollowFocus = true
         };
-        sheet.AddChild(equipmentScroll);
-        var equipment = ScrollBody(equipmentScroll, 6);
-        DrawCharacterEquipment(equipment, person, memorial);
-        if (applicant != null) Note(equipment, OfferPay(applicant.StandardOffer), true);
+        sheet.AddChild(detailsScroll);
+        var details = ScrollBody(detailsScroll, 6);
+        var traits = applicant?.Personality ?? hire?.Personality ??
+            view.Roster.FirstOrDefault(member => member.Person.Id == person.Id)?.Personality;
+        if (traits is { } known && known != Personality.None) DrawTraits(details, known);
+        DrawCharacterEquipment(details, person, memorial);
+        if (applicant != null) Note(details, OfferPay(applicant.StandardOffer), true);
         if (hire != null)
         {
-            Note(equipment, hire.Volunteer ? $"{hire.Experience} XP · {Introduction.Terms}" :
+            Note(details, hire.Volunteer ? $"{hire.Experience} XP · {Introduction.Terms}" :
                 $"{hire.Experience} XP · {hire.AgreedTerms} terms · {MoneyText.FromSechser(hire.WagesPaid)} paid in wages", true);
-            DrawRetainerDetails(equipment, hire);
+            DrawRetainerDetails(details, hire);
         }
-        if (person.Spellbook.Length > 0) Note(equipment, $"Spellbook · {string.Join(", ", person.Spellbook.Select(tag => Words(tag)))}", true);
-        foreach (var skill in person.SkillIncreases) Note(equipment, $"{Words(skill.Key)} +{skill.Value}", true);
+        if (person.Spellbook.Length > 0) Note(details, $"Spellbook · {string.Join(", ", person.Spellbook.Select(tag => Words(tag)))}", true);
+        foreach (var skill in person.SkillIncreases) Note(details, $"{Words(skill.Key)} +{skill.Value}", true);
         DrawCharacterPortrait(person, faded: memorial != null);
     }
+
+    private void DrawTraits(Control details, Personality traits)
+    {
+        RowTitle(details, "Traits", true);
+        foreach (var trait in System.Enum.GetValues<Personality>())
+        {
+            if ((traits & trait) == 0) continue;
+            var entry = Column(1);
+            details.AddChild(entry);
+            string title = trait == Personality.AfraidOfTheDark ? "Afraid of the Dark" : Words(trait);
+            entry.AddChild(Text(title, 18, Ink, true));
+            if (TraitEffect(trait) is { } effect) Note(entry, effect, true);
+        }
+        details.AddChild(new HSeparator());
+    }
+
+    // Describe inclinations from content/traits/quirks.json without revealing encounter details.
+    private static string? TraitEffect(Personality trait) => trait switch
+    {
+        Personality.Curious => "Likes to inspect finds and search again.",
+        Personality.Loyal => "Tries to free companions and recover their journals.",
+        Personality.Greedy => "Is keen to take valuables, even at a risk.",
+        Personality.Timid => "Prefers to back away from danger.",
+        Personality.Resolute => "Prefers to stand firm.",
+        Personality.Zoophobia => "Tends to give animals a wide berth.",
+        Personality.NightOwl => "At night, favours pressing on and searching again.",
+        Personality.Photomania => "In the light, favours staying to investigate.",
+        Personality.AfraidOfTheDark => "In darkness, prefers to turn back or head home.",
+        Personality.DawnChaser => "In the morning, favours searching and pressing on.",
+        Personality.AnimalFriend => "Tries to coax animals with food.",
+        Personality.GraveDread => "Tends to retreat from the walking dead.",
+        Personality.Strongarm => "Favours forcing hinges and catches.",
+        Personality.LightTouch => "Prefers to pick locks when possible.",
+        Personality.Rummager => "Likes to open things and search thoroughly.",
+        Personality.LightPacker => "Prefers to leave finds behind.",
+        Personality.Peacemaker => "Tries to talk things over or give way.",
+        Personality.Pugnacious => "Favours a fight over giving way.",
+        Personality.Generous => "Readily shares food and drink.",
+        Personality.Gregarious => "Likes to strike up a conversation or join a song.",
+        Personality.Taciturn => "Prefers to pass by without talking.",
+        Personality.Superstitious => "Favours trying holy water or leaving things alone.",
+        Personality.SureFooted => "Readily attempts climbs and crossings.",
+        Personality.Vertigo => "Prefers ropes and hoists at heights.",
+        Personality.Hasty => "Favours cutting things loose and casting spells early.",
+        Personality.Thrifty => "Prefers to undo fastenings and save spells for later.",
+        Personality.Methodical => "Likes to study the masonry and plan each step.",
+        Personality.ShieldHugger => "Favours raising shields or taking cover.",
+        _ => null
+    };
 
     private void DrawCharacterPortrait(Adventurer person, bool faded)
     {
