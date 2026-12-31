@@ -109,6 +109,45 @@
           "reifenstein-foot--reifenstein"
         ]
       }
+    ],
+    "trestle-adit": [
+      {
+        "profile": "valley-road",
+        "anchor_connection": "parish--gasteig",
+        "connections": [
+          "sterzing--parish",
+          "parish--gasteig"
+        ]
+      },
+      {
+        "profile": "stange-footslope",
+        "anchor_connection": "trestle-fork--trestle-adit",
+        "connections": [
+          "gasteig--gravel-fork",
+          "gravel-fork--trestle-fork",
+          "trestle-fork--trestle-adit"
+        ]
+      }
+    ],
+    "reed-mouth": [
+      {
+        "profile": "safe-road",
+        "anchor_connection": "town-east-fork--wiesen",
+        "connections": [
+          "town-east-fork--sterzing",
+          "town-east-fork--wiesen"
+        ]
+      },
+      {
+        "profile": "wiesen-margin",
+        "anchor_connection": "reed-bank--reed-mouth",
+        "connections": [
+          "wiesen--wiesen-bridge-fork",
+          "wiesen-bridge-fork--wiesen-south-bank",
+          "wiesen-south-bank--reed-bank",
+          "reed-bank--reed-mouth"
+        ]
+      }
     ]
   },
   "profiles": {
@@ -584,7 +623,7 @@
             "result": {
               "report": "We spoke with the woodcutters about the old cut benches along the hillside."
             },
-            "rumour_table": "road-talk-common"
+            "rumour_table": "road-talk-stange-timber"
           }
         ]
       },
@@ -939,7 +978,7 @@
             "result": {
               "report": "We spoke with the ditch workers about the firm side of the fields."
             },
-            "rumour_table": "road-talk-common"
+            "rumour_table": "road-talk-wiesen-drains"
           }
         ]
       },
@@ -1142,6 +1181,48 @@
           {
             "kind": "learn_connection",
             "connection": "moos-margin--moos-site"
+          }
+        ]
+      }
+    ],
+    "road-talk-stange-timber": [
+      {
+        "id": "road-talk-stange-timber-quiet",
+        "weight": 6
+      },
+      {
+        "id": "road-rumour-reed-mouth",
+        "weight": 4,
+        "report": "One cutter used to float poles down from Wiesen. He told us to cross to the south bank at the village bridge and follow the reeds to a cleft exposed by the low water.",
+        "effects": [
+          {
+            "kind": "learn_waypoint",
+            "waypoint": "reed-mouth"
+          },
+          {
+            "kind": "learn_connection",
+            "connection": "reed-bank--reed-mouth"
+          }
+        ]
+      }
+    ],
+    "road-talk-wiesen-drains": [
+      {
+        "id": "road-talk-wiesen-drains-quiet",
+        "weight": 6
+      },
+      {
+        "id": "road-rumour-trestle-adit",
+        "weight": 4,
+        "report": "A ditch worker who buys props at Stange told us where the track forks beyond Gasteig. The uphill track ends at an open cut behind the old timber trestle.",
+        "effects": [
+          {
+            "kind": "learn_waypoint",
+            "waypoint": "trestle-adit"
+          },
+          {
+            "kind": "learn_connection",
+            "connection": "trestle-fork--trestle-adit"
           }
         ]
       }

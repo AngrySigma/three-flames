@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Linq;
 using Tavern.Core.Expeditions;
+using Tavern.Core.World;
 
 namespace Tavern.Application;
 
@@ -30,7 +31,7 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
 
     internal static RegionalMapView Opening { get; } = new("sterzing-basin", [Sterzing], [], [], []);
 
-    internal static RegionalMapView Project(ImmutableArray<DestinationView> destinations,
+    public static RegionalMapView Project(ImmutableArray<DestinationView> destinations,
         ImmutableArray<LibraryEntry> library)
     {
         // The authored Thuins approach is one travel unit spanning these two map connections.
@@ -46,19 +47,18 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
         {
             bool visited = library.Where(e => e.Destination == wiesen.Id).SelectMany(e => e.Reports)
                 .SelectMany(r => r.Log).Any(o => o is { Action: "ReachedEntrance", Mapped: true, Location: "wiesen-1-door" });
-            var status = visited ? RegionalConnectionKnowledge.Witnessed : RegionalConnectionKnowledge.Rumoured;
-            known = known with
-            {
-                WaypointIds = [Sterzing, "town-east-fork", "wiesen", "wiesen-site"],
-                Connections =
-                [
-                    new("town-east-fork--sterzing", "town-east-fork", Sterzing, status),
-                    new("town-east-fork--wiesen", "town-east-fork", "wiesen", status, "town-bridge"),
-                    new("wiesen--wiesen-site", "wiesen", "wiesen-site", status)
-                ],
-                Destinations = [new(wiesen.Id, wiesen.Name, "wiesen-site")],
-                Routes = [new("wiesen-approach", wiesen.Id, ["town-east-fork--sterzing", "town-east-fork--wiesen", "wiesen--wiesen-site"])]
-            };
+            known = known.AddApproach(wiesen, "wiesen-site", "wiesen-approach",
+                ["town-east-fork--sterzing", "town-east-fork--wiesen", "wiesen--wiesen-site"], visited);
+        }
+        foreach (var entrance in MegadungeonEntrances.All)
+        {
+            var destination = destinations.FirstOrDefault(d => d.Id == entrance.DestinationId);
+            if (destination == null) continue;
+            bool visited = library.Where(e => e.Destination == destination.Id).SelectMany(e => e.Reports)
+                .SelectMany(r => r.Log).Any(o => o is { Action: "ReachedEntrance", Mapped: true } &&
+                    (o.Location == destination.Id || o.Location == entrance.RegionId));
+            known = known.AddApproach(destination, destination.Id, entrance.ApproachId,
+                [.. entrance.Outbound.SelectMany(stretch => stretch.Connections)], visited);
         }
         if (quarries.Length == 0) return PublishRoadLeads(known, library);
 
@@ -82,6 +82,43 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
         return PublishRoadLeads(known, library);
     }
 
+    private RegionalMapView AddApproach(DestinationView destination, string waypointId, string approachId,
+        ImmutableArray<string> ids, bool visited)
+    {
+        var knowledge = visited ? RegionalConnectionKnowledge.Witnessed : RegionalConnectionKnowledge.Rumoured;
+        var connections = Connections.ToBuilder();
+        var waypoints = WaypointIds.ToBuilder();
+        foreach (string id in ids)
+        {
+            // Reed Mouth and the Wiesen site share the road as far as the village.
+            var shared = connections.FirstOrDefault(edge => edge.Id == id);
+            if (shared != null)
+            {
+                if (visited) connections[connections.IndexOf(shared)] = shared with { Knowledge = knowledge };
+                continue;
+            }
+            var ends = id.Split("--");
+            if (!waypoints.Contains(ends[0])) waypoints.Add(ends[0]);
+            if (!waypoints.Contains(ends[1])) waypoints.Add(ends[1]);
+            connections.Add(new(id, ends[0], ends[1], knowledge, Crossing(id)));
+        }
+        return this with
+        {
+            WaypointIds = waypoints.ToImmutable(),
+            Connections = connections.ToImmutable(),
+            Destinations = [.. Destinations, new(destination.Id, destination.Name, waypointId)],
+            Routes = [.. Routes, new(approachId, destination.Id, ids)]
+        };
+    }
+
+    private static string? Crossing(string connectionId) => connectionId switch
+    {
+        "town-east-fork--wiesen" => "town-bridge",
+        "parish--gasteig" => "gasteig-bridge",
+        "wiesen-bridge-fork--wiesen-south-bank" => "wiesen-bridge",
+        _ => null
+    };
+
     private static RegionalMapView PublishRoadLeads(RegionalMapView map, ImmutableArray<LibraryEntry> library)
     {
         var reports = library.SelectMany(entry => entry.Reports).SelectMany(report => report.Log)
@@ -99,7 +136,7 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
                 if (id.Split("--") is not [string from, string to] || connections.Any(edge => edge.Id == id)) continue;
                 if (!waypoints.Contains(from)) waypoints.Add(from);
                 if (!waypoints.Contains(to)) waypoints.Add(to);
-                connections.Add(new(id, from, to, RegionalConnectionKnowledge.Rumoured));
+                connections.Add(new(id, from, to, RegionalConnectionKnowledge.Rumoured, Crossing(id)));
             }
         }
         return map with { WaypointIds = waypoints.ToImmutable(), Connections = connections.ToImmutable() };
