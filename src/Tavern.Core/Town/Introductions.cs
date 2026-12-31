@@ -116,8 +116,9 @@ public sealed record Introductions
         town = town with { Introductions = town.Introductions with { Current = null } };
         if (!accept) return town;
         var id = scene.Id;
-        var template = TownFixtures.ForSearch(1, town.CampaignSeed).Single(p => p.Id == id);
-        var person = template with
+        // Keep Lorenzo's seeded spellbook. Juliana already has her four points.
+        var template = TownFixtures.FindApplicant(id, id == "scholar" ? town.CampaignSeed : null)!;
+        var person = NamedStartingProfile.Volunteer(id).ApplyTo(template) with
         {
             Name = scene.Name,
             PortraitVariant = id is "specialist" or "fighter" ? RecruitPortraitVariant.Female : RecruitPortraitVariant.Male,

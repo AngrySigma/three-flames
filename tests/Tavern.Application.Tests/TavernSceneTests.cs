@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Text.Json.Nodes;
 using Tavern.Application;
@@ -238,6 +239,30 @@ public sealed class TavernSceneTests : IDisposable
         Assert.Equal(8, GameSession.Load(Save).GetView().Time.Tick);
     }
 
+    [Theory]
+    [InlineData("fighter", 4, 0)]
+    [InlineData("scholar", 1555, 1)]
+    public async Task AcceptanceAfterReloadPersistsNamedScores(string id, int seed, int allowance)
+    {
+        var game = GameSession.NewBundledCampaign(Save, (ulong)seed);
+        for (int tick = 0; tick < 4; tick++) await Commit(game, new Pass(tick));
+        // Supply just the scheduled request. Qualification is a separate campaign rule.
+        var file = JsonNode.Parse(File.ReadAllText(Save))!;
+        file["state"]!["introductions"] = new JsonObject
+        {
+            ["waiting"] = new JsonArray(), ["shown"] = new JsonArray(id), ["current"] = id, ["last_morning"] = 4
+        };
+        File.WriteAllText(Save, file.ToJsonString());
+        game = GameSession.Load(Save);
+        Assert.Equal(id, game.GetView().Visitor!.Id);
+        await Commit(game, new AnswerIntroduction(4, id, true));
+        var hire = Assert.Single(GameSession.Load(Save).GetView().Roster);
+        Assert.Equal(id, hire.Person.Id);
+        Assert.Equal(allowance, hire.RetainerAllowance);
+        Assert.Equal(id == "fighter" ? new AbilityScores(16, 10, 13, 12, 14, 8) :
+            new AbilityScores(8, 16, 13, 14, 10, 12), hire.Person.Abilities);
+    }
+
     [Fact]
     public async Task JulianaWaitsForMorningAndJoinsWithoutARecruitmentCall()
     {
@@ -260,6 +285,11 @@ public sealed class TavernSceneTests : IDisposable
         Assert.Equal(8, game.GetView().Time.Tick);
         var volunteer = Assert.Single(game.GetView().Roster, h => h.Person.Name == visitor.Name && h.Person.AuthoredPersona);
         Assert.True(volunteer.Volunteer);
+        Assert.Equal(new AbilityScores(10, 14, 8, 16, 12, 13), volunteer.Person.Abilities);
+        Assert.Equal(2, volunteer.RetainerAllowance);
+        Assert.Equal(2, volunteer.Person.SkillIncreases[SpecialistSkill.Tinkering]);
+        Assert.Equal(1, volunteer.Person.SkillIncreases[SpecialistSkill.Search]);
+        Assert.Equal(1, volunteer.Person.SkillIncreases[SpecialistSkill.Stealth]);
         Assert.Equal(queued, game.GetView().BlockingNotice);
         Assert.DoesNotContain(game.GetView().Notices, n => n.Important && n.Id.Contains("answered:"));
         Assert.Equal(cash, game.GetView().TreasuryKreuzer);
@@ -309,12 +339,21 @@ public sealed class TavernSceneTests : IDisposable
         var old = JsonNode.Parse(File.ReadAllText(Save))!;
         var state = old["state"]!;
         state["negotiations"]!["specialist"]!["paid_through_tick"] = 36;
+        // Accepted volunteers in older saves keep their original fixture scores and seeded training.
+        var legacy = TownFixtures.FindApplicant("specialist", 4)!;
+        var profile = state["applicant_profiles"]!["specialist"]!;
+        profile["abilities"] = JsonSerializer.SerializeToNode(legacy.Abilities,
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower });
+        profile["skill_increases"] = JsonSerializer.SerializeToNode(legacy.SkillIncreases);
         state["town_costs_kreuzer"] = state["town_costs_kreuzer"]!.GetValue<long>() + 60;
         File.WriteAllText(Save, old.ToJsonString());
 
         game = GameSession.Load(Save);
         Assert.Equal(before - 60, game.GetView().TreasuryKreuzer);
         var specialist = Assert.Single(game.GetView().Roster, h => h.Volunteer);
+        Assert.Equal(legacy.Abilities, specialist.Person.Abilities);
+        Assert.Equal(legacy.SkillIncreases.ToArray(), specialist.Person.SkillIncreases.ToArray());
+        Assert.Equal(1, specialist.RetainerAllowance);
         Assert.Null(specialist.PaidThroughTick);
         await Commit(game, new Pass(8));
         Assert.Null(JsonNode.Parse(File.ReadAllText(Save))!["state"]!["negotiations"]!["specialist"]!["paid_through_tick"]);
@@ -362,6 +401,8 @@ public sealed class TavernSceneTests : IDisposable
         Assert.Equal(48, view.Time.Tick);
         Assert.Single(view.Notices, n => n.Title == "A place left empty");
         var brewer = Assert.Single(view.Roster, h => h.Volunteer);
+        Assert.Equal(new AbilityScores(12, 10, 16, 8, 14, 13), brewer.Person.Abilities);
+        Assert.Equal(2, brewer.RetainerAllowance);
         Assert.Null(brewer.PaidThroughTick);
         Assert.Equal(0, brewer.WagesPaid);
         var draft = new PartyDraft(["cleric"], []);
