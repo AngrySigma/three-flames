@@ -1981,23 +1981,27 @@
         },
         {
           "speaker": "narrator",
-          "text": "You ring. Juliana walks straight past you and kisses the old woman shelling peas by the window."
+          "text": "You ring. Juliana walks straight past you. The old woman shelling peas by the window begins to laugh."
         },
         {
           "speaker": "keeper",
-          "text": "What was that for?"
+          "text": "Did I miss something?"
         },
         {
           "speaker": "specialist",
-          "text": "She bet me you’d ring it three times before you twigged."
+          "text": "She bet me a plum I couldn’t get the mistress of the house to do my bidding."
         },
         {
           "speaker": "keeper",
-          "text": "And what did you bet her?"
+          "text": "I haven’t done a thing for you."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Juliana points at the bell in your hand. A ripe plum rolls across the table towards her."
         },
         {
           "speaker": "specialist",
-          "text": "A kiss. I’m going to lose on purpose."
+          "text": "I’ll give you half. You did all the work."
         }
       ]
     },
