@@ -14,8 +14,11 @@ public sealed class SpellSessionTests : IDisposable
     private readonly DirectoryInfo dir = Directory.CreateTempSubdirectory("spell-session-");
     public void Dispose() => dir.Delete(true);
 
-    [Fact]
-    public async Task StartingPairStudiesDispatchesAndReportsOnlyOnReturnAcrossReload()
+    [Theory]
+    [InlineData(2, null)]
+    [InlineData(5, "Detect Magic")]
+    [InlineData(9, "Enlarge")]
+    public async Task StartingPairStudiesDispatchesAndReportsOnlyOnReturnAcrossReload(int start, string? prepared)
     {
         string save = Path.Combine(dir.FullName, "save.json");
         string pack = Path.Combine(dir.FullName, "site.json");
@@ -48,27 +51,32 @@ public sealed class SpellSessionTests : IDisposable
         Assert.Equal(new[] { "Detect Magic", "Enlarge" }, Wizard().Spells.Select(s => s.Name).Order());
         Assert.All(Wizard().Spells, s => Assert.Equal(0, s.PreparedCopies));
         await Commit(new GatherRumours(1));
-        for (int tick = 2; tick < 5; tick++) await Commit(new Pass(tick));
+        for (int tick = 2; tick < start; tick++) await Commit(new Pass(tick));
         game = GameSession.Load(save);
-        var ready = Assert.Single(Wizard().Spells, s => s.PreparedCopies == 1);
-        await Commit(new StartExpeditionPreparation(5));
+        Assert.All(Wizard().Spells, s => Assert.Equal(s.Name == prepared ? 1 : 0, s.PreparedCopies));
+        await Commit(new StartExpeditionPreparation(start));
         var draft = new PartyDraft(["recruit-3"], ["torch"]);
-        Assert.Null(Assert.Single(game.PreviewSpells(draft, site.Id, "recruit-3"),
-            s => s.Name == ready.Name).BlockedReason);
-        await Commit(new Dispatch(5, draft, site.Id, ExpeditionOrder.Explore));
-        await Commit(new Pass(6));
+        var preview = game.PreviewSpells(draft, site.Id, "recruit-3");
+        Assert.Equal(2, preview.Length);
+        Assert.All(preview, s => Assert.Equal(s.Name == prepared, s.BlockedReason == null));
+        await Commit(new Dispatch(start, draft, site.Id, ExpeditionOrder.Explore));
+        await Commit(new Pass(start + 1));
         string before = File.ReadAllText(save);
         async Task<string> Return()
         {
             game = GameSession.Load(save);
-            await Commit(new Pass(7));
+            await Commit(new Pass(start + 2));
             game = GameSession.Load(save);
             Assert.All(Wizard().Spells, s => Assert.Null(s.PreparedCopies));
             Assert.Empty(game.GetView().Library.Single().Reports);
-            Assert.Single(game.GetDeveloperDecisions(6), d => d.Selection.Action == ready.Name);
-            await Commit(new Pass(8));
+            var decisions = game.GetDeveloperDecisions(start + 1);
+            if (prepared == null) Assert.DoesNotContain(decisions, d => d.Context == "ExpeditionSpell");
+            else Assert.Single(decisions, d => d.Selection.Action == prepared);
+            await Commit(new Pass(start + 3));
             game = GameSession.Load(save);
-            Assert.Contains(game.GetView().Library.Single().Reports.Single().Log, o => o.DungeonText?.Contains(ready.Name) == true);
+            var log = game.GetView().Library.Single().Reports.Single().Log;
+            if (prepared == null) Assert.DoesNotContain(log, o => o.Actor == "recruit-3" && o.Action == "DungeonReport");
+            else Assert.Contains(log, o => o.DungeonText?.Contains(prepared) == true);
             Assert.All(Wizard().Spells, s => Assert.Equal(0, s.PreparedCopies));
             return File.ReadAllText(save);
         }
