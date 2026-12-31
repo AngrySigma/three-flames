@@ -8,12 +8,42 @@ using Tavern.Core.Town;
 
 namespace Tavern.Application;
 
-public sealed record TalkTo(int ExpectedTick, string MemberId) : TownCommand(ExpectedTick);
-public sealed record SpendWatchTogether(int ExpectedTick, string MemberId) : TownCommand(ExpectedTick);
+public abstract record PersonaCommand(int ExpectedTick, string MemberId) : TownCommand(ExpectedTick)
+{
+    public string? SceneId { get; init; }
+    public int? HistoryLength { get; init; }
+    public string? Reply { get; init; }
+}
+public sealed record TalkTo(int ExpectedTick, string MemberId) : PersonaCommand(ExpectedTick, MemberId);
+public sealed record SpendWatchTogether(int ExpectedTick, string MemberId) : PersonaCommand(ExpectedTick, MemberId);
+
+public sealed class PersonaPreview
+{
+    private readonly PersonaCommand command;
+    public string Id => command.SceneId!;
+    public ImmutableArray<PersonaLineView> Lines { get; }
+    public ImmutableArray<string> Choices { get; }
+
+    internal PersonaPreview(PersonaCommand request, PersonaDialogue scene, int historyLength)
+    {
+        command = request with { SceneId = scene.Id, HistoryLength = historyLength };
+        Lines = [.. scene.Lines.Select(PersonaContent.Line)];
+        Choices = scene.Choices.IsDefault ? [] : [.. scene.Choices.Select(c => c.Text)];
+    }
+
+    public TownCommand Command(string? reply = null) => command with { Reply = reply };
+}
 
 public sealed record PersonaView(string MemberId, string Name, int Level, bool CanTalk,
-    bool CanSpendWatch, string Benefit);
-public sealed record PersonaLineView(string Speaker, string Name, string Text);
+    bool CanSpendWatch, string Benefit)
+{
+    public PersonaPreview? Talk { get; init; }
+    public PersonaPreview? Watch { get; init; }
+}
+public sealed record PersonaLineView(string Speaker, string Name, string Text)
+{
+    public bool IsNarration => Speaker == "narrator";
+}
 public sealed record PersonaSceneView(string Id, string Type, string Trigger, string Status, int Tick,
     string Effect, ImmutableArray<PersonaLineView> Lines);
 
@@ -22,6 +52,13 @@ internal static class PersonaContent
     internal const string Path = "dialogue/personas.json";
 
     public const string Benefit = "+1 to all d20 saving throws";
+
+    public static PersonaLineView Line(PersonaLine line) => new(line.Speaker, line.Speaker switch
+    {
+        "narrator" => "",
+        "keeper" => "Elsbeth Leitner",
+        _ => Introductions.Find(line.Speaker)!.Name
+    }, line.Text);
 
     public static ImmutableArray<PersonaSceneView> History(PersonaJournal? journal)
     {
@@ -39,8 +76,7 @@ internal static class PersonaContent
                 _ => ""
             };
             return new PersonaSceneView(scene.Id, scene.Type, scene.Trigger, scene.Status, receipt.Tick, effect,
-                [.. scene.Lines.Select(l => new PersonaLineView(l.Speaker,
-                    l.Speaker == "keeper" ? "Elsbeth Leitner" : Introductions.Find(l.Speaker)!.Name, l.Text))]);
+                [.. scene.Heard(receipt.Reply).Select(Line)]);
         })];
     }
 

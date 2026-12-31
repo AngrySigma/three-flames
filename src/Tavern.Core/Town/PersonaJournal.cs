@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Town;
 
-public sealed record PlayedScene(int Tick, string Id);
+public sealed record PlayedScene(int Tick, string Id,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Reply = null);
 
 // The campaign owns its edition of the writing. History stores only what was
 // actually heard. Both the keeper level and the pair effects follow from it.
@@ -42,12 +44,13 @@ public sealed record PersonaJournal(PersonaBook Book, ImmutableArray<PlayedScene
         return slot.Length == 0 ? null : slot[History.Count(h => slot.Any(d => d.Id == h.Id)) % slot.Length];
     }
 
-    public static TownState Play(TownState town, string member, bool spend)
+    public static TownState Play(TownState town, string member, bool spend, string? reply = null)
     {
         var journal = town.Conversations!;
-        var scene = journal.Next(town, member, spend)!;
+        var scene = journal.Next(town, member, spend);
+        if (scene == null || !scene.Accepts(reply)) throw new InvalidOperationException("Invalid conversation.");
         return town with { Conversations = journal with {
-            History = journal.History.Add(new(town.Tick, scene.Id)) } };
+            History = journal.History.Add(new(town.Tick, scene.Id, reply)) } };
     }
 
     private static bool Together(Expedition trip, ReturnReport report, PersonaDialogue pair) =>
@@ -94,6 +97,7 @@ public sealed record PersonaJournal(PersonaBook Book, ImmutableArray<PlayedScene
         {
             if (receipt == null || receipt.Tick < previous || receipt.Tick > town.Tick ||
                 Book.Dialogues.FirstOrDefault(d => d.Id == receipt.Id) is not { } scene ||
+                !scene.Accepts(receipt.Reply) ||
                 !scene.Members.All(id => town.IsVolunteer(id) && town.Negotiations[id].OfferTick <= receipt.Tick))
                 return false;
             previous = receipt.Tick;

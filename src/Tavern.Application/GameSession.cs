@@ -433,11 +433,8 @@ public sealed class GameSession
         var view = new TavernView(new TownClock(current.Tick), applicants.ToImmutableArray(), roster,
             stock, current.Search, library, known)
         {
-            Personas = current.Conversations is not { } journal ? [] : [.. roster.Where(h => h.Volunteer)
-                .Select(h => new PersonaView(h.Person.Id, h.Person.Name, journal.Level(h.Person.Id),
-                    Validate(new TalkTo(current.Tick, h.Person.Id), current, out _) == null,
-                    Validate(new SpendWatchTogether(current.Tick, h.Person.Id), current, out _) == null,
-                    PersonaContent.Benefit))],
+            Personas = current.Conversations == null ? [] : [.. roster.Where(h => h.Volunteer)
+                .Select(h => Resident(current, h.Person.Id, h.Person.Name))],
             SceneHistory = PersonaContent.History(current.Conversations),
             FormerHireNames = current.Negotiations.Where(n => n.Value.EndedTick != null)
                 .ToImmutableDictionary(n => n.Key, n => current.Applicant(n.Key)!.Name),
@@ -569,9 +566,36 @@ public sealed class GameSession
 
     public string? Validate(TownCommand command) => Validate(command, state, out _);
 
-    private static string? Validate(TownCommand command, TownState current, out PartyPreview? preview)
+    private static PersonaView Resident(TownState current, string member, string name)
     {
-        preview = null;
+        var journal = current.Conversations!;
+        PersonaPreview? Preview(PersonaCommand request) =>
+            CheckWatch(request, current) == null &&
+            journal.Next(current, member, request is SpendWatchTogether) is { } scene
+                ? new(request, scene, journal.History.Length) : null;
+        var talk = Preview(new TalkTo(current.Tick, member));
+        var watch = Preview(new SpendWatchTogether(current.Tick, member));
+        return new(member, name, journal.Level(member), talk != null, watch != null, PersonaContent.Benefit)
+            { Talk = talk, Watch = watch };
+    }
+
+    private static string? CheckConversation(PersonaCommand command, TownState current)
+    {
+        bool spend = command is SpendWatchTogether;
+        if (current.Conversations is not { } journal ||
+            journal.Next(current, command.MemberId, spend) is not { } scene)
+            return spend ? "No further watch together is available with this resident." :
+                "No conversation is available with this resident.";
+        // Old clients can still request a linear scene without a preview.
+        if (scene.Choices.IsDefault && command.SceneId == null && command.HistoryLength == null &&
+            command.Reply == null) return null;
+        if (command.SceneId != scene.Id || command.HistoryLength != journal.History.Length)
+            return "This conversation has changed. Open it again.";
+        return scene.Accepts(command.Reply) ? null : "Choose one of the offered replies.";
+    }
+
+    private static string? CheckWatch(TownCommand command, TownState current)
+    {
         if (command is null || command.ExpectedTick != current.Tick)
             return "This action does not belong to the current watch.";
         if (current.Bankruptcy != null) return current.Bankruptcy;
@@ -592,12 +616,18 @@ public sealed class GameSession
             return "Finish expedition preparation to close this watch.";
         if (current.ActiveTownVisit != null && command is not FinishTownVisit)
             return "Finish the town visit to close this watch.";
+        return null;
+    }
+
+    private static string? Validate(TownCommand command, TownState current, out PartyPreview? preview)
+    {
+        preview = null;
+        var error = CheckWatch(command, current);
+        if (error != null || command is AnswerIntroduction or ResolveContract) return error;
         return command switch
         {
-            TalkTo talk => current.Conversations?.Next(current, talk.MemberId, false) != null
-                ? null : "No conversation is available with this resident.",
-            SpendWatchTogether watch => current.Conversations?.Next(current, watch.MemberId, true) != null
-                ? null : "No further watch together is available with this resident.",
+            TalkTo talk => CheckConversation(talk, current),
+            SpendWatchTogether watch => CheckConversation(watch, current),
             Pass => null,
             RunInn => current.FirstPlayable ? null : "The inn is not open for business.",
             GatherRumours => !current.OpeningRumours.IsEmpty ? null : "No town rumour pool is loaded.",
@@ -719,12 +749,12 @@ public sealed class GameSession
             switch (command)
             {
                 case TalkTo talk:
-                    staged = PersonaJournal.Play(current, talk.MemberId, false);
+                    staged = PersonaJournal.Play(current, talk.MemberId, false, talk.Reply);
                     outcome = TownOutcome.Talked;
                     closeWatch = false;
                     break;
                 case SpendWatchTogether watch:
-                    staged = PersonaJournal.Play(current, watch.MemberId, true);
+                    staged = PersonaJournal.Play(current, watch.MemberId, true, watch.Reply);
                     outcome = TownOutcome.SpentWatchTogether;
                     break;
                 case ResolveContract contract:
