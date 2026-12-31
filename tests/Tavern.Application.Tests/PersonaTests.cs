@@ -88,7 +88,7 @@ public sealed class PersonaTests : IDisposable
 
     [Theory]
     [InlineData("fighter", "Katryne Blome", 13)]
-    [InlineData("specialist", "Juliana Schlosser", 14)]
+    [InlineData("specialist", "Juliana Schlosser", 13)]
     public async Task TalkRotatesWithoutTimeOrMoneyAndFiveWatchesGiveExactlyOneSaveBonus(
         string member, string name, int device)
     {

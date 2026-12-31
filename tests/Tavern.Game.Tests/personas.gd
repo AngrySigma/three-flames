@@ -177,7 +177,12 @@ func relationship():
     await click("Rooms")
     await click(MAID)
     check(label("Relationship · 0/5") and label(BONUS), "Missing progression")
-    device_save("14", "(+0)")
+    # Older roster fixtures retain Juliana's original Intelligence of 12.
+    var profile: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save)).state.applicant_profiles.specialist
+    var intelligence := int(profile.abilities.intelligence)
+    check(intelligence in [12, 14], "Unexpected Juliana profile")
+    var intellect := 1 if intelligence == 14 else 0
+    device_save(str(14 - intellect), "(+%d)" % intellect)
     capture("sheet")
     for i in 2:
         await click("Talk · free")
@@ -200,7 +205,7 @@ func relationship():
             await dawn()
         check(transitions == level and label("Relationship · %d/5" % level), "Watch or level out of step")
     check(button("At maximum", true) != null and label("Active · " + BONUS), "Cap not active")
-    device_save("13", "(+1)")
+    device_save(str(13 - intellect), "(+%d)" % (intellect + 1))
     capture("cap")
     await click("Talk · free")
     await finish("juliana-washing", "")

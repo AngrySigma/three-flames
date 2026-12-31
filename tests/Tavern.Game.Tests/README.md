@@ -238,7 +238,8 @@ departures, conversations and returns use application commands.
 
 - **roster** opens Rooms → Juliana. Talk twice on the same morning,
   spend five watches together and talk freely at the cap. Device changes
-  from 14 (+0) to 13 (+1). Read the last shared watch under Journal →
+  from 13 (+1) to 12 (+2) for the new Juliana profile. Older rosters with
+  Intelligence 12 retain 14 (+0) to 13 (+1). Read the last shared watch under Journal →
   Conversations. Check that the eight entries survive reload.
 - **pair** checks that Juliana is unavailable while away. Run the inn
   for a watch. Mogens and Juliana return with a friendship exchange.
