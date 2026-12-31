@@ -3,6 +3,7 @@ extends SceneTree
 # Use disposable normal campaign saves. See README.md.
 const PRIMARY := "Trestle Adit"
 const SECONDARY := "Reed Mouth"
+const TARGET := "Kiln Bank"
 var town: Control
 
 func _initialize():
@@ -84,12 +85,15 @@ func discover():
     unknown()
 
 func pack():
-    await click("+  ")
+    check(button("+  ") != null, "No mobile adventurer")
+    for member in 2:
+        if button("+  "):
+            await click("+  ")
     await click("Supplies")
     await click("Pack one more Lantern")
-    for i in 6:
+    for i in 7:
         await click("Pack one more Torch")
-    for i in 4:
+    for i in 8:
         await click("Pack one more Rations")
 
 func depart(entrance: String):
@@ -105,7 +109,8 @@ func depart(entrance: String):
     for i in 4:
         await process_frame
     await click("Confirm search")
-    await click("Improved")
+    for applicant in 2:
+        await click("Improved")
     await click("Finish recruitment")
     await clear_notices()
     await click("Library")
@@ -127,6 +132,7 @@ func revisit(entrance: String):
     await click("Library")
     await click(entrance)
     unknown()
+    var exploration_watches := 0
     for watch in range(1, 25):
         await click("Great hall")
         await click("Pass watch")
@@ -134,40 +140,40 @@ func revisit(entrance: String):
         await click("Library")
         await click(entrance)
         if label("Expedition accounts"):
+            exploration_watches = watch
             print("Account after ", watch, " watches")
             break
         unknown()
     check(label("Reported regions") and label("Reported routes"), "Missing delivered routes")
     await click(entrance + " · Day")
-    check(label("Arrived") and label("New knowledge"), "Missing report")
+    check(label("Arrived") and label("New knowledge") and label("Engine Cradle"), "Missing deep exploration report")
     await click("View routes in Library")
     await click("Prepare via " + entrance)
     await click("Orders")
     check(label("Known targets from this entrance"), "Missing known targets")
     var start := "Bellwater" if entrance == SECONDARY else "Split Workings"
-    var target := ""
-    for name in ["Engine Cradle", "White Shore", "Kiln Bank", "Blue Larder", "Hanging Pasture", "Bellwater", "Split Workings"]:
-        if name != start and button(name):
-            target = name
-            break
-    check(not target.is_empty(), "No onward target")
-    await click(target)
-    check(label("Target · " + target), "Missing manifest target")
-    print("Selected ", target, " via ", entrance)
+    check(label("First region · " + start), "Wrong first region")
+    check(button("Engine Cradle") != null, "Deep exploration missing from reported targets")
+    check(button(TARGET) != null, "No onward route to " + TARGET)
+    await click(TARGET)
+    check(label("Target · " + TARGET), "Missing manifest target")
+    print("Selected ", TARGET, " via ", entrance)
     await click("Party")
     await pack()
     await click("Review departure")
-    check(label("Target · " + target), "Lost review target")
+    check(label("Target · " + TARGET), "Lost review target")
     await click("Back to preparation")
     await click("Orders")
     await click("Explore")
     check(not label("Target · "), "Clearing target failed")
-    await click(target)
+    await click(TARGET)
     await click("Review departure")
     await click("Confirm departure")
     if button("Proceed with departure"):
         await click("Proceed with departure")
-    check(label("Target · " + target) and label("No account has reached"), "Lost target at dispatch")
+    check(label("Target · " + TARGET) and label("No account has reached"), "Lost target at dispatch")
+    # Reed Mouth's second departure crosses dawn and opens the daily account.
+    await clear_notices()
     for watch in range(1, 25):
         await click("Great hall")
         await click("Pass watch")
@@ -175,9 +181,10 @@ func revisit(entrance: String):
         await click("Journal")
         await click(entrance + " · Day")
         if label("Arrived"):
+            check(watch < exploration_watches, "Directed visit took as long as exploration")
             print("Revisit after ", watch, " watches")
             break
-    check(label("followed the reported route to " + target), "Missing directed arrival")
+    check(label("followed the reported route to " + TARGET), "Missing directed arrival")
 
 func other_entrance(known: String, other: String):
     await click("Library")
@@ -195,10 +202,10 @@ func other_entrance(known: String, other: String):
     check(not label("Known targets"), "Untraversed entrance offered underground targets")
     await click(known)
     check(label("Known targets"), "First entrance lost its targets")
-    await click("Kiln Bank")
-    check(label("Target · Kiln Bank"), "Missing known target")
+    await click(TARGET)
+    check(label("Target · " + TARGET), "Missing known target")
     await click(other)
-    check(not label("Target · ") and not button("Kiln Bank"), "Target leaked across entrances")
+    check(not label("Target · ") and not button(TARGET), "Target leaked across entrances")
 
 func run():
     town = load("res://scenes/Town.tscn").instantiate()

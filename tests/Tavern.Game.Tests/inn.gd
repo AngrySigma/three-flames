@@ -107,6 +107,9 @@ func run():
                 check(transitions == tick, "Wrong watch count at tick " + str(tick))
             await history()
     town.queue_free()
-    await create_timer(0.35).timeout
+    # Fixed frames can finish a scene timer before the Dummy audio thread drains.
+    for i in 15:
+        OS.delay_msec(20)
+        await process_frame
     print("PASS inn ", transitions, " watches")
     quit()

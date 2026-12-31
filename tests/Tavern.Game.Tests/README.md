@@ -139,7 +139,7 @@ beneath_sterzing_check() {
         --fixed-fps 20 --script "$PWD/tests/Tavern.Game.Tests/beneath.gd" -- "$@"
 }
 beneath_sterzing_check --seed 6 --save "$scratch/rumours.json"
-beneath_sterzing_check --seed 6 --save "$scratch/adit.json" --expedition
+beneath_sterzing_check --seed 47 --save "$scratch/adit.json" --expedition
 beneath_sterzing_check --load "$scratch/adit.json"
 beneath_sterzing_check --load "$scratch/adit.json" --crossing
 beneath_sterzing_check --seed 10 --save "$scratch/reed.json" --expedition --reed
@@ -149,10 +149,13 @@ beneath_sterzing_check --load "$scratch/reed.json" --reed
 Expect six `PASS Beneath Sterzing` lines. The first run gathers rumours until
 both entrances appear in the Library and regional map. Neither discloses
 underground geography. Each expedition run starts over with one rumour,
-hires the first applicant on improved terms, packs a lantern, six torches and
-four rations, and saves after departure. Reloading waits for the account,
-opens the reported routes and sends the same adventurer back with a target.
-The journal must record travel to the selected region. The crossing check
+offers improved terms to the first two applicants, sends the mobile hires
+with a lantern, seven torches and eight rations, and saves after departure.
+Reloading waits for the account and opens the reported routes. Both parties
+should have reached Engine Cradle. Each then follows a reported route to
+Kiln Bank in fewer watches. Expect 15 then 8 watches via Trestle Adit and
+12 then 6 via Reed Mouth. The latter dispatch crosses dawn, so dismiss the
+daily account before passing another watch. The crossing check
 uses the returned Trestle Adit party's save. Reed Mouth shares its reports
 but offers no onward target until the connection is known. Switching there
 must clear a Kiln Bank order.

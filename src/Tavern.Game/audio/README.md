@@ -12,7 +12,7 @@ start of the file. The departure cue plays once.
 | Library | mystery.ogg |
 | Regional map in the Library | harbor_after_dusk.ogg |
 | Committed expedition departure | the_adventure_begins.ogg |
-| An Inquisitor in the Mountains | old_mansion.ogg |
+| A Stranger on the Pass | old_mansion.ogg |
 | The Keep Beneath the Snow | ghost.ogg |
 
 [TownMusic.cs](../adapters/TownMusic.cs) plays at the original speed and a
@@ -38,9 +38,12 @@ pending notice starts its cue again.
 
 For a local walkthrough after import and build, run
 `"$GODOT" --path src/Tavern.Game -- --world-news-preview`. Acknowledge
-the traveller, the keep and an ordinary road notice in order. Press N
-to review all three. No watch is spent and the preview adds no campaign
-dates. To test persistence, add `--save /path/to/fresh.json`, dismiss the
+A Stranger on the Pass, The Keep Beneath the Snow and an ordinary road
+notice in order. Press N to review all three. Both the opening report and
+its history entry keep the stranger’s name, profession and destination
+private. The original pass illustration and Old Mansion still use the same
+event key. No watch is spent and the preview adds no campaign dates.
+To test persistence, add `--save /path/to/fresh.json`, dismiss the
 first notice, quit and launch with just `--load /path/to/fresh.json`
 after the separator.
 

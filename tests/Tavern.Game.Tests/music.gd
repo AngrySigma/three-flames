@@ -1,6 +1,8 @@
 extends SceneTree
 
 # Run with temporary saves only. See src/Tavern.Game/audio/README.md.
+const PASS_TITLE := "A Stranger on the Pass"
+const PASS_REPORT := "The muleteers say a stranger has been stopping travellers above the last pasture. Three mornings running now, in the same bend of the road."
 const FILES = {
     "Town": "the_wind_blows_softly", "Night": "midnight", "Tavern": "lively_tavern",
     "Memorial": "memories_of_the_hill", "Library": "mystery", "Region": "harbor_after_dusk",
@@ -104,9 +106,23 @@ func check_notice(title: String, art: String):
     else:
         check(pictures.size() == 1 and pictures[0].texture.resource_path == "res://art/events/" + art + ".png", "Wrong event artwork")
 
+func check_anonymous_report():
+    var labels = town.find_children("*", "Label", true, false)
+    check(labels.filter(func(l): return l.is_visible_in_tree() and l.text == PASS_REPORT).size() == 1,
+        "Expected the anonymous pass report exactly once")
+    for control in town.find_children("*", "Control", true, false):
+        if not control.is_visible_in_tree():
+            continue
+        var visible_text: String = control.tooltip_text
+        if control is Label or control is Button or control is RichTextLabel:
+            visible_text += " " + control.text
+        for word in ["Ingrid", "Kerner", "inquisitor", "witch hunter", "witch-hunter", "witch huntress"]:
+            check(visible_text.findn(word) == -1, "Pass notice revealed " + word)
+
 func world_news():
     await create_timer(0.45).timeout
-    check_notice("An Inquisitor in the Mountains", "inquisitor-pass")
+    check_notice(PASS_TITLE, "inquisitor-pass")
+    check_anonymous_report()
     check(players.OldMansion.volume_linear > 0.05 and players.Town.volume_linear > 0.2, "Missing opening fade")
     await click("OK")
     await create_timer(0.3).timeout
@@ -137,7 +153,8 @@ func check_history():
     await click("Notices")
     await settled("Town")
     var labels = town.find_children("*", "Label", true, false)
-    for title in ["An Inquisitor in the Mountains", "The Keep Beneath the Snow", "Road conditions"]:
+    check_anonymous_report()
+    for title in [PASS_TITLE, "The Keep Beneath the Snow", "Road conditions"]:
         check(labels.filter(func(l): return l.is_visible_in_tree() and l.text == title).size() == 1, "History mismatch for " + title)
     check(not players.OldMansion.playing and not players.Ghost.playing, "History started a cue")
 
