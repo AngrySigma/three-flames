@@ -106,6 +106,8 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public ImmutableArray<SupplyQuantity> StockQuantities => PlaytestEconomy.CountSupplies(Stock.Select(item => item.Id));
     public ImmutableArray<RecoveredLoot> LibraryBooks { get; init; } = [];
     public long ResearchLibrarySilver { get; init; }
+    public ImmutableArray<PersonaView> Personas { get; init; } = [];
+    public ImmutableArray<PersonaSceneView> SceneHistory { get; init; } = [];
     public Introduction? Visitor { get; init; }
     public ImmutableArray<DailyAccount> DailyAccounts { get; init; } = [];
     public long InnEarningsDueKreuzer => (Services?.WatchesWorkedToday ?? 0) *
@@ -143,10 +145,11 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public RathausView Rathaus { get; init; } = new(false, []);
 }
 public enum TownOutcome { Rejected, Passed, Refused, Hired, SearchStarted, SearchFinished, Dispatched, ResearchStarted,
-    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned, InnWorked, ContractRenewed, ContractEnded, IntroductionDeclined }
+    PreparationStarted, PreparationFinished, RumoursGathered, VisitStarted, VisitFinished, RetainerAssigned, InnWorked, ContractRenewed, ContractEnded, IntroductionDeclined, Talked, SpentWatchTogether }
 public sealed record ArrivalNotice(int DepartureTick, TownClock ReturnedAt, bool SideReport, ImmutableArray<string> MemberIds);
 public sealed record CommandResult(TownOutcome Outcome, string? Error, TavernView View)
 {
+    public ImmutableArray<PersonaSceneView> Scenes { get; init; } = [];
     public string? Confirmation { get; init; }
     public ImmutableArray<ArrivalNotice> Arrivals { get; init; } = [];
     public RathausVisitResult? RathausVisit { get; init; }
