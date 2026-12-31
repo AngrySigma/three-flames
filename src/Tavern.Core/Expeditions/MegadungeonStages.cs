@@ -8,7 +8,13 @@ namespace Tavern.Core.Expeditions;
 
 public static class RegionalFind
 {
-    // Provisional silver per pip of 2d6. Repeated finds have no finite site claim.
+    // Embedded sites keep their own rates. Changing the campaign file must not
+    // change the value of an existing expedition or invalidate an old receipt.
+    public static int Rate(DungeonSite site, string region) =>
+        site.Rooms.FirstOrDefault(r => r.Id == region) is { FindRate: > 0 } room
+            ? room.FindRate : Rate(region);
+
+    // Rates for saves made before they were authored on individual regions.
     public static int Rate(string region) => region switch
     {
         "split-workings" => 3,
@@ -122,7 +128,7 @@ internal sealed partial class MegadungeonWatch
                         "We took " + item.Name + ".");
                     break;
                 case "regional-find":
-                    int silver = (dice.Roll(6) + dice.Roll(6)) * RegionalFind.Rate(journey.Region);
+                    int silver = (dice.Roll(6) + dice.Roll(6)) * RegionalFind.Rate(site, journey.Region);
                     string find = RegionalFind.Id(trip.Entry.DepartureTick, tick, group.Log.Length, effect.Id);
                     Take(new(find, LootKind.Valuable, silver), $"{effect.Value} It was worth {silver} Sechser.");
                     break;

@@ -11,7 +11,12 @@ namespace Tavern.Core.Expeditions;
 
 public sealed record DungeonCue(string Id, string Text, string? DarkText = null,
     string Kind = "other", string? Clears = null);
-public sealed record DungeonRoom(string Id, string Name, DungeonCue Cue, string? Wandering = null);
+public sealed record DungeonRoom(string Id, string Name, DungeonCue Cue, string? Wandering = null)
+{
+    // Zero retains the original campaign's silver per pip of 2d6.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int FindRate { get; init; }
+}
 public sealed record DungeonEdge(string Id, string From, string To, int Feet, DungeonCue Cue,
     bool OneWay = false, string? Access = null, string? InwardFlag = null, string? Purpose = null,
     int? EstimatedFeet = null)
@@ -145,7 +150,8 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             Wandering.IsDefault || Objectives.IsDefault || VisitFlags.IsDefault || Opponents.IsDefault || Cues.IsDefault || FurnishingSlots.IsDefault)
             return false;
 
-        if (Rooms.Any(r => r == null || string.IsNullOrWhiteSpace(r.Name) || !PrimaryCue(r.Id, r.Cue)) ||
+        if (Rooms.Any(r => r == null || string.IsNullOrWhiteSpace(r.Name) || !PrimaryCue(r.Id, r.Cue) ||
+                r.FindRate != 0 && (Id != MegadungeonEntrances.SiteId || r.FindRate is < 1 or > 100)) ||
             Edges.Any(e => e == null || e.Feet is < 1 or > 1000 || e.From == e.To || !PrimaryCue(e.Id, e.Cue) ||
                 e.EstimatedFeet is < 1 or > 1000 ||
                 e.Access is not (null or "no-casualty" or "empty-pack" or "small-load") ||

@@ -197,14 +197,18 @@ public sealed class MegadungeonTests : IDisposable
         Assert.Null(JournalProse.Render(view, new(3, 0)));
     }
 
-    [Fact]
-    public async Task RepeatedFindsSettleAndReplayAcrossLoadWithoutClaimingFinitePrizes()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RepeatedFindsSettleAndReplayAcrossLoadWithoutClaimingFinitePrizes(bool legacy)
     {
         var game = GameSession.NewBundledCampaign(Save, seed: 6);
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
         var doc = JsonNode.Parse(File.ReadAllText(Save))!;
         var site = doc["state"]!["beneath"]!;
+        if (legacy)
+            foreach (var room in site["rooms"]!.AsArray()) room!.AsObject().Remove("find_rate");
         site["triggers"] = new JsonArray();
         site["stages"] = JsonNode.Parse("""
             [{"id":"loose-silver","options":[{"id":"collect","weight":1,"turns":1,"purpose":"treasure",
@@ -227,7 +231,8 @@ public sealed class MegadungeonTests : IDisposable
         Assert.All(loot, item =>
         {
             var pickup = Assert.Single(report.Log, o => o.Subject == item.Id);
-            int rate = RegionalFind.Rate(pickup.Location);
+            int rate = legacy ? RegionalFind.Rate(pickup.Location)
+                : site["rooms"]!.AsArray().Single(r => (string?)r!["id"] == pickup.Location)!["find_rate"]!.GetValue<int>();
             Assert.Equal(0, item.SilverValue % rate);
             Assert.InRange(item.SilverValue / rate, 2, 12);
             Assert.Equal(item.SilverValue, pickup.Value);

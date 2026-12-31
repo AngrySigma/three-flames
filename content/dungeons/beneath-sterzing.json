@@ -32,7 +32,8 @@
         "text": "Two carts stand nose to nose at the end of the rails. Below the trestle, something tears up grass by the mouthful. A bell rings in the other cutting.",
         "dark_text": "The air smells of pine pitch. Chewing below, bells farther off."
       },
-      "wandering": "split-workings-watch"
+      "wandering": "split-workings-watch",
+      "find_rate": 4
     },
     {
       "id": "hanging-pasture",
@@ -42,7 +43,8 @@
         "text": "A meadow grows on the ceiling. Broad white snails graze among the roots. A girl with a bell walks backwards under the herd, watching for something to fall.",
         "dark_text": "A small bell moves over the soft ground. Drops of warm milk spatter our faces."
       },
-      "wandering": "hanging-pasture-watch"
+      "wandering": "hanging-pasture-watch",
+      "find_rate": 8
     },
     {
       "id": "bellwater",
@@ -52,7 +54,8 @@
         "text": "Pebbles dance in the bowls of a stone stair as the river pours over it. The lowest bowl falls silent first when the water rises. A cut reed spins against the current.",
         "dark_text": "The pebbles ring like little bells. One note after another dies below us."
       },
-      "wandering": "bellwater-watch"
+      "wandering": "bellwater-watch",
+      "find_rate": 8
     },
     {
       "id": "blue-larder",
@@ -62,7 +65,8 @@
         "text": "Milk skins hang on hooks in the blue ice. Farther down, a man sits very straight at a table set for twelve. Frost has grown over his eyes.",
         "dark_text": "Cold air pours down the steps. We brush against a row of sweating skins."
       },
-      "wandering": "blue-larder-watch"
+      "wandering": "blue-larder-watch",
+      "find_rate": 24
     },
     {
       "id": "kiln-bank",
@@ -72,7 +76,8 @@
         "text": "At Widows’ Landing houses stand on rings of fired clay above steaming fish ponds. A woman knocks the head off a white saint to make it fit a hole in her stove.",
         "dark_text": "Paddles slap the mud. Someone calls out the price of fish above the hiss of a spring."
       },
-      "wandering": "kiln-bank-watch"
+      "wandering": "kiln-bank-watch",
+      "find_rate": 19
     },
     {
       "id": "white-shore",
@@ -82,7 +87,8 @@
         "text": "A bank of white shards slopes up to a black wall without joints. Hundreds of little saints lie in the drift. Each lacks the same left foot.",
         "dark_text": "Crockery grinds underfoot. Something heavy slides to a stop far overhead."
       },
-      "wandering": "white-shore-watch"
+      "wandering": "white-shore-watch",
+      "find_rate": 30
     },
     {
       "id": "engine-cradle",
@@ -92,7 +98,8 @@
         "text": "A wheel as wide as Sterzing hangs inside a cage of ribs. Long brass arms fit another piece to its rim. Across the gulf a patch of night sky turns in broad daylight.",
         "dark_text": "The floor shivers each time a great weight settles in its socket. Water runs between the ribs."
       },
-      "wandering": "engine-cradle-watch"
+      "wandering": "engine-cradle-watch",
+      "find_rate": 40
     }
   ],
   "edges": [

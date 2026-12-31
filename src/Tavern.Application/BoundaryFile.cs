@@ -647,7 +647,7 @@ internal static class BoundaryFile
                 finite.Add(note.Subject);
                 continue;
             }
-            int rate = RegionalFind.Rate(note.Location);
+            int rate = RegionalFind.Rate(site, note.Location);
             if (rate == 0 || note.Value is not int amount || amount % rate != 0 || amount / rate is < 2 or > 12 ||
                 !site.Stages.SelectMany(s => s.Options).SelectMany(o =>
                     o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? []))

@@ -283,7 +283,11 @@ public sealed record TownState(
         var health = report.Returned.First(m => m.Id == id).Health;
         int nights = Tick / 4 - report.ReturnTick / 4;
         int wounds = Math.Min(health.MaxWounds, health.Wounds + nights + TownServices.Healing(this, id, report.ReturnTick));
-        bool mobile = Tick > report.ReturnTick ? health.MobileAfterRest : health.Mobile && !health.Retired;
+        // A rescued casualty at -3 needs more than a watch's rest. Once healed
+        // above zero in town they can travel again. Retirement stays permanent.
+        bool mobile = Tick > report.ReturnTick
+            ? health.MobileAfterRest || (health.Wounds == -3 && wounds > 0 && !health.Retired)
+            : health.Mobile && !health.Retired;
         int stamina = health.Stamina;
         if (FirstPlayable && stamina < health.MaxStamina && Tick > report.ReturnTick)
         {
