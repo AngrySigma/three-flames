@@ -1,0 +1,2407 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "beneath-sterzing",
+  "name": "Beneath Sterzing",
+  "route_weights": {
+    "cautious_silver_per_share": 50,
+    "retrace_for_gold": true,
+    "slower_pace_penalty": 2
+  },
+  "anchor": {
+    "map": "sterzing-stage-a",
+    "x": 754,
+    "y": 773,
+    "width": 1769,
+    "height": 1388
+  },
+  "approach": {
+    "id": "trestle-adit-approach",
+    "from": "sterzing",
+    "to": "split-workings",
+    "outward_watches": 2,
+    "homeward_watches": 2,
+    "encounters_in_six": 0
+  },
+  "rooms": [
+    {
+      "id": "split-workings",
+      "name": "Split Workings",
+      "cue": {
+        "id": "split-workings-cue",
+        "text": "Two carts stand nose to nose at the end of the rails. Below the trestle, something tears up grass by the mouthful. A bell rings in the other cutting.",
+        "dark_text": "The air smells of pine pitch. Chewing below, bells farther off."
+      },
+      "wandering": "split-workings-watch"
+    },
+    {
+      "id": "hanging-pasture",
+      "name": "Hanging Pasture",
+      "cue": {
+        "id": "hanging-pasture-cue",
+        "text": "A meadow grows on the ceiling. Broad white snails graze among the roots. A girl with a bell walks backwards under the herd, watching for something to fall.",
+        "dark_text": "A small bell moves over the soft ground. Drops of warm milk spatter our faces."
+      },
+      "wandering": "hanging-pasture-watch"
+    },
+    {
+      "id": "bellwater",
+      "name": "Bellwater",
+      "cue": {
+        "id": "bellwater-cue",
+        "text": "Pebbles dance in the bowls of a stone stair as the river pours over it. The lowest bowl falls silent first when the water rises. A cut reed spins against the current.",
+        "dark_text": "The pebbles ring like little bells. One note after another dies below us."
+      },
+      "wandering": "bellwater-watch"
+    },
+    {
+      "id": "blue-larder",
+      "name": "Blue Larder",
+      "cue": {
+        "id": "blue-larder-cue",
+        "text": "Milk skins hang on hooks in the blue ice. Farther down, a man sits very straight at a table set for twelve. Frost has grown over his eyes.",
+        "dark_text": "Cold air pours down the steps. We brush against a row of sweating skins."
+      },
+      "wandering": "blue-larder-watch"
+    },
+    {
+      "id": "kiln-bank",
+      "name": "Kiln Bank",
+      "cue": {
+        "id": "kiln-bank-cue",
+        "text": "At Widows’ Landing houses stand on rings of fired clay above steaming fish ponds. A woman knocks the head off a white saint to make it fit a hole in her stove.",
+        "dark_text": "Paddles slap the mud. Someone calls out the price of fish above the hiss of a spring."
+      },
+      "wandering": "kiln-bank-watch"
+    },
+    {
+      "id": "white-shore",
+      "name": "White Shore",
+      "cue": {
+        "id": "white-shore-cue",
+        "text": "A bank of white shards slopes up to a black wall without joints. Hundreds of little saints lie in the drift. Each lacks the same left foot.",
+        "dark_text": "Crockery grinds underfoot. Something heavy slides to a stop far overhead."
+      },
+      "wandering": "white-shore-watch"
+    },
+    {
+      "id": "engine-cradle",
+      "name": "Engine Cradle",
+      "cue": {
+        "id": "engine-cradle-cue",
+        "text": "A wheel as wide as Sterzing hangs inside a cage of ribs. Long brass arms fit another piece to its rim. Across the gulf a patch of night sky turns in broad daylight.",
+        "dark_text": "The floor shivers each time a great weight settles in its socket. Water runs between the ribs."
+      },
+      "wandering": "engine-cradle-watch"
+    }
+  ],
+  "edges": [
+    {
+      "id": "last-trestle",
+      "from": "split-workings",
+      "to": "hanging-pasture",
+      "feet": 150,
+      "estimated_feet": 150,
+      "cue": {
+        "id": "last-trestle-cue",
+        "text": "Boot marks run along a beam to the pasture. The last span is scarcely a stride wide.",
+        "dark_text": "We feel our way along a beam above the sound of grazing."
+      }
+    },
+    {
+      "id": "haulage-steps",
+      "from": "split-workings",
+      "to": "bellwater",
+      "feet": 180,
+      "estimated_feet": 180,
+      "cue": {
+        "id": "haulage-steps-cue",
+        "text": "The old haulage steps run from the rails to a stair of ringing stone bowls.",
+        "dark_text": "The risers have deep grooves worn by a rope. The steps count out the notes of the river."
+      }
+    },
+    {
+      "id": "river-shelf",
+      "from": "bellwater",
+      "to": "kiln-bank",
+      "feet": 210,
+      "estimated_feet": 210,
+      "cue": {
+        "id": "river-shelf-cue",
+        "text": "Above the ford a line of fish bowls hangs from pegs. A narrow shelf follows the pegs to Widows’ Landing.",
+        "dark_text": "We follow the pegs along a lip of rock above the ford."
+      }
+    },
+    {
+      "id": "milk-traverse",
+      "from": "hanging-pasture",
+      "to": "kiln-bank",
+      "feet": 160,
+      "estimated_feet": 160,
+      "cue": {
+        "id": "milk-traverse-cue",
+        "text": "Empty milk skins go up on a rope beside a high path between the herd and the kilns.",
+        "dark_text": "A wet hauling rope slaps the cliff beside the high path."
+      }
+    },
+    {
+      "id": "milk-hooks",
+      "from": "hanging-pasture",
+      "to": "blue-larder",
+      "feet": 120,
+      "estimated_feet": 120,
+      "cue": {
+        "id": "milk-hooks-cue",
+        "text": "An icy trickle runs between the pasture and a line of iron hooks laden with milk skins.",
+        "dark_text": "Our hands follow the hooks one by one beside an icy trickle."
+      }
+    },
+    {
+      "id": "ice-seam",
+      "from": "blue-larder",
+      "to": "white-shore",
+      "feet": 90,
+      "estimated_feet": 90,
+      "cue": {
+        "id": "ice-seam-cue",
+        "text": "Through a split in the cellar ice we can step straight onto a bank of white fragments.",
+        "dark_text": "The opening smells of sour milk on one side and hot clay on the other."
+      },
+      "inward_flag": "seam-open"
+    },
+    {
+      "id": "shrine-stair",
+      "from": "kiln-bank",
+      "to": "white-shore",
+      "feet": 170,
+      "estimated_feet": 170,
+      "cue": {
+        "id": "shrine-stair-cue",
+        "text": "The shrine stair zigzags between the last kiln and a terrace buried in broken saints. Alcoves shelter the climbers.",
+        "dark_text": "The stair doubles back at every landing. Shards patter on the stone hoods."
+      }
+    },
+    {
+      "id": "casting-line",
+      "from": "white-shore",
+      "to": "engine-cradle",
+      "feet": 150,
+      "estimated_feet": 150,
+      "cue": {
+        "id": "casting-line-cue",
+        "text": "A moving strip carries rows of little white feet through the black wall. Between loads there is time to cross onto a high iron walk.",
+        "dark_text": "We cross in the long hush between two rattling loads. The walk rings hollow."
+      }
+    },
+    {
+      "id": "warm-gutter",
+      "from": "bellwater",
+      "to": "engine-cradle",
+      "feet": 240,
+      "estimated_feet": 240,
+      "cue": {
+        "id": "warm-gutter-cue",
+        "text": "A tributary cuts through the back of a stone bowl. A ledge inside the channel runs to the foot of the great wheel.",
+        "dark_text": "We edge along the gutter with water round our ankles. A beat travels through the rock."
+      },
+      "inward_flag": "gutter-found"
+    }
+  ],
+  "rumours": [
+    {
+      "id": "trestle-timberman",
+      "subject": "trestle-adit",
+      "weight": 3,
+      "repeat_weight": 1,
+      "text": "At the fork below Stange, turn uphill by the old trestle. There’s an open cut behind the uprights.",
+      "grants": [
+        "split-workings",
+        "trestle-adit-approach"
+      ]
+    }
+  ],
+  "pickups": [
+    {
+      "id": "miners-purse",
+      "room": "split-workings",
+      "name": "the miners’ unclaimed pay",
+      "silver": 72,
+      "kind": "coins",
+      "hidden": true
+    },
+    {
+      "id": "bell-clapper",
+      "room": "hanging-pasture",
+      "name": "a silver clapper wrapped in felt",
+      "silver": 145,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "boat-toll",
+      "room": "bellwater",
+      "name": "the ferryman’s lost toll money",
+      "silver": 95,
+      "kind": "coins",
+      "hidden": true
+    },
+    {
+      "id": "supper-silver",
+      "room": "blue-larder",
+      "name": "twelve silver spoons on a chain",
+      "silver": 840,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "kiln-wages",
+      "room": "kiln-bank",
+      "name": "a string of square silver fish",
+      "silver": 235,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "mourners-fee",
+      "room": "kiln-bank",
+      "name": "a chased cup with a swallow on the rim",
+      "silver": 460,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "white-crucible",
+      "room": "white-shore",
+      "name": "a white crucible lined with gold",
+      "silver": 560,
+      "kind": "valuable",
+      "hidden": true
+    },
+    {
+      "id": "star-lens",
+      "room": "engine-cradle",
+      "name": "a cut blue lens with a star inside",
+      "silver": 3200,
+      "kind": "valuable",
+      "hidden": true
+    }
+  ],
+  "flags": [
+    "tally-found",
+    "plank-laid",
+    "chute-emptied",
+    "sling-raised",
+    "bell-given",
+    "bed-dug",
+    "shelf-marked",
+    "gutter-found",
+    "fish-returned",
+    "swallow-copied",
+    "seam-open",
+    "silver-cut",
+    "pond-saved",
+    "family-paid",
+    "chain-claimed",
+    "pin-impression",
+    "pin-hung",
+    "pin-marked",
+    "pot-freed",
+    "ring-timed",
+    "course-seen",
+    "pin-returned",
+    "lens-prised",
+    "child-safe",
+    "glaze-lifted"
+  ],
+  "visit_flags": [],
+  "cues": [],
+  "triggers": [
+    {
+      "id": "wage-chest",
+      "location": "split-workings",
+      "activation": "optional",
+      "cue": {
+        "id": "wage-chest-cue",
+        "text": "A split tally sticks out of a tool chest beneath the rails. Each notch ends in a nail hole."
+      },
+      "stage": "wage-chest-stage",
+      "weight": 5,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "tally-found"
+        ]
+      }
+    },
+    {
+      "id": "plank-gang",
+      "location": "split-workings",
+      "activation": "optional",
+      "cue": {
+        "id": "plank-gang-cue",
+        "text": "A gang is stacking boards. Their foreman holds a finger to his lips. A tuft of grass comes up between his boots."
+      },
+      "stage": "plank-gang-stage",
+      "weight": 5,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "plank-laid"
+        ]
+      }
+    },
+    {
+      "id": "copper-gleam",
+      "location": "split-workings",
+      "activation": "optional",
+      "cue": {
+        "id": "copper-gleam-cue",
+        "text": "Something round shines at the bottom of a rotten ore chute. The boards move under a boot."
+      },
+      "stage": "copper-gleam-stage",
+      "weight": 2,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "chute-emptied"
+        ]
+      }
+    },
+    {
+      "id": "miners-signal",
+      "location": "hanging-pasture",
+      "activation": "optional",
+      "cue": {
+        "id": "miners-signal-cue",
+        "text": "Three copper nails stick out of a plank on the pasture side. The girl answers two knocks with two strokes of her bell."
+      },
+      "stage": "miners-signal-stage",
+      "weight": 8,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "plank-laid"
+        ],
+        "clear": [
+          "sling-raised"
+        ]
+      }
+    },
+    {
+      "id": "herders-line",
+      "location": "hanging-pasture",
+      "activation": "optional",
+      "cue": {
+        "id": "herders-line-cue",
+        "text": "A wet rope runs from a stake to a net under a heavy snail. The herders need another pair of hands."
+      },
+      "stage": "herders-line-stage",
+      "weight": 5,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "sling-raised",
+          "plank-laid"
+        ]
+      }
+    },
+    {
+      "id": "calf-bell",
+      "location": "hanging-pasture",
+      "activation": "optional",
+      "cue": {
+        "id": "calf-bell-cue",
+        "text": "The girl cuts a calf loose from the sling. Its first bell is too heavy for it."
+      },
+      "stage": "calf-bell-stage",
+      "weight": 5,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "sling-raised"
+        ],
+        "clear": [
+          "bell-given"
+        ]
+      }
+    },
+    {
+      "id": "hollow-bed",
+      "location": "hanging-pasture",
+      "activation": "optional",
+      "cue": {
+        "id": "hollow-bed-cue",
+        "text": "The roots bulge over a boot sticking out of the dung. Above it a shell rocks on a single strand."
+      },
+      "stage": "hollow-bed-stage",
+      "weight": 3,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "bed-dug"
+        ]
+      }
+    },
+    {
+      "id": "high-water",
+      "location": "bellwater",
+      "activation": "optional",
+      "cue": {
+        "id": "high-water-cue",
+        "text": "The ford is under water. A fish bowl rises on a cord and disappears behind a lip of rock."
+      },
+      "stage": "high-water-stage",
+      "weight": 7,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "shelf-marked"
+        ]
+      }
+    },
+    {
+      "id": "warm-reed",
+      "location": "bellwater",
+      "activation": "optional",
+      "cue": {
+        "id": "warm-reed-cue",
+        "text": "A cut reed drifts sideways out of a crack. Water there runs hot for three heartbeats in every twelve."
+      },
+      "stage": "warm-reed-stage",
+      "weight": 2,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "gutter-found",
+          "pin-returned"
+        ]
+      }
+    },
+    {
+      "id": "ring-at-rest",
+      "location": "bellwater",
+      "activation": "optional",
+      "cue": {
+        "id": "ring-at-rest-cue",
+        "text": "A dozen little fish shelter in a cold spring under the lowest bowl."
+      },
+      "stage": "ring-at-rest-stage",
+      "weight": 9,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "pin-returned"
+        ],
+        "clear": [
+          "fish-returned"
+        ]
+      }
+    },
+    {
+      "id": "cold-peg",
+      "location": "bellwater",
+      "activation": "optional",
+      "cue": {
+        "id": "cold-peg-cue",
+        "text": "A line of small fish swims through a split behind the lowest bowl."
+      },
+      "stage": "cold-peg-stage",
+      "weight": 4,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "pin-returned"
+        ],
+        "clear": [
+          "gutter-found"
+        ]
+      }
+    },
+    {
+      "id": "swallow-table",
+      "location": "blue-larder",
+      "activation": "optional",
+      "cue": {
+        "id": "swallow-table-cue",
+        "text": "A swallow with a split tail is stamped on every place at the dead man’s table. The last bowl is upside down."
+      },
+      "stage": "swallow-table-stage",
+      "weight": 7,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "swallow-copied",
+          "seam-open"
+        ]
+      }
+    },
+    {
+      "id": "thawed-swallow",
+      "location": "blue-larder",
+      "activation": "optional",
+      "cue": {
+        "id": "thawed-swallow-cue",
+        "text": "Meltwater has washed the food off a dozen plates. The last bowl has fallen to the floor, broken across a swallow’s tail."
+      },
+      "stage": "thawed-swallow-stage",
+      "weight": 7,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "seam-open"
+        ],
+        "clear": [
+          "swallow-copied"
+        ]
+      }
+    },
+    {
+      "id": "cellar-split",
+      "location": "blue-larder",
+      "activation": "optional",
+      "cue": {
+        "id": "cellar-split-cue",
+        "text": "A line of white chips shows through the ice. Warm air blows through a hole the width of a finger."
+      },
+      "stage": "cellar-split-stage",
+      "weight": 6,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "seam-open"
+        ]
+      }
+    },
+    {
+      "id": "chained-spoons",
+      "location": "blue-larder",
+      "activation": "optional",
+      "cue": {
+        "id": "chained-spoons-cue",
+        "text": "A chain runs through twelve silver spoons into the ice beneath a cracked lintel. An extra loop lies in the dead man’s hand."
+      },
+      "stage": "chained-spoons-stage",
+      "weight": 4,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "silver-cut",
+          "family-paid",
+          "seam-open"
+        ]
+      }
+    },
+    {
+      "id": "loose-service",
+      "location": "blue-larder",
+      "activation": "optional",
+      "cue": {
+        "id": "loose-service-cue",
+        "text": "Warm air has freed the spoons. A single loop still lies in the dead man’s hand."
+      },
+      "stage": "loose-service-stage",
+      "weight": 3,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "seam-open"
+        ],
+        "clear": [
+          "silver-cut",
+          "family-paid"
+        ]
+      }
+    },
+    {
+      "id": "pond-sluice",
+      "location": "kiln-bank",
+      "activation": "optional",
+      "cue": {
+        "id": "pond-sluice-cue",
+        "text": "A potter bails his fish pond into a trough. A vent has opened under the spawning bed and the water is draining away."
+      },
+      "stage": "pond-sluice-stage",
+      "weight": 6,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "pond-saved"
+        ]
+      }
+    },
+    {
+      "id": "widows-mark",
+      "location": "kiln-bank",
+      "activation": "optional",
+      "cue": {
+        "id": "widows-mark-cue",
+        "text": "A woman at the landing is holding a rubbing against a cup. The swallow on each has the same split tail."
+      },
+      "stage": "widows-mark-stage",
+      "weight": 9,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "swallow-copied"
+        ],
+        "clear": [
+          "family-paid",
+          "silver-cut"
+        ]
+      }
+    },
+    {
+      "id": "sold-service",
+      "location": "kiln-bank",
+      "activation": "optional",
+      "cue": {
+        "id": "sold-service-cue",
+        "text": "A potter taps a broken link against a bowl bearing a swallow with a split tail."
+      },
+      "stage": "sold-service-stage",
+      "weight": 5,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "silver-cut"
+        ],
+        "clear": [
+          "chain-claimed"
+        ]
+      }
+    },
+    {
+      "id": "first-potter",
+      "location": "kiln-bank",
+      "activation": "optional",
+      "cue": {
+        "id": "first-potter-cue",
+        "text": "An old woman tries a white figure against a slot in the shrine. It drops clean through. “Same as the first.”"
+      },
+      "stage": "first-potter-stage",
+      "weight": 7,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "pin-impression"
+        ]
+      }
+    },
+    {
+      "id": "buried-basket",
+      "location": "white-shore",
+      "activation": "optional",
+      "cue": {
+        "id": "buried-basket-cue",
+        "text": "A digging basket is caught in the black wall. One strap disappears under the chips."
+      },
+      "stage": "buried-basket-stage",
+      "weight": 7,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "pin-hung"
+        ]
+      }
+    },
+    {
+      "id": "pin-match",
+      "location": "white-shore",
+      "activation": "optional",
+      "cue": {
+        "id": "pin-match-cue",
+        "text": "A clay mould lies on the sill wrapped in a potter’s apron. The three wheels on the pin fit it exactly."
+      },
+      "stage": "pin-match-stage",
+      "weight": 9,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "pin-hung",
+          "pin-impression"
+        ],
+        "clear": [
+          "pin-marked",
+          "pin-returned"
+        ]
+      }
+    },
+    {
+      "id": "shard-cut",
+      "location": "white-shore",
+      "activation": "optional",
+      "cue": {
+        "id": "shard-cut-cue",
+        "text": "A warm draught whistles between white chips at the back of the terrace. The rock beyond is blue ice."
+      },
+      "stage": "shard-cut-stage",
+      "weight": 4,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "seam-open"
+        ]
+      }
+    },
+    {
+      "id": "gold-pot",
+      "location": "white-shore",
+      "activation": "optional",
+      "cue": {
+        "id": "gold-pot-cue",
+        "text": "A white cup lined with gold rides the moving strip. A row of flat teeth closes on each cup in turn."
+      },
+      "stage": "gold-pot-stage",
+      "weight": 5,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "pot-freed"
+        ]
+      }
+    },
+    {
+      "id": "test-ring",
+      "location": "engine-cradle",
+      "activation": "optional",
+      "cue": {
+        "id": "test-ring-cue",
+        "text": "A ring of light runs along the rim. The reflection in the gutter can be watched without pain."
+      },
+      "stage": "test-ring-stage",
+      "weight": 8,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "ring-timed"
+        ]
+      }
+    },
+    {
+      "id": "star-table",
+      "location": "engine-cradle",
+      "activation": "optional",
+      "cue": {
+        "id": "star-table-cue",
+        "text": "Above the walk, one star stays fixed as all the others wheel past. A row of brass hands points at it."
+      },
+      "stage": "star-table-stage",
+      "weight": 6,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "course-seen"
+        ]
+      }
+    },
+    {
+      "id": "stop-test",
+      "location": "engine-cradle",
+      "activation": "optional",
+      "cue": {
+        "id": "stop-test-cue",
+        "text": "An arrow on the hanging pin matches a nick in the socket. Twelve cuts in the rail mark the pause between flashes."
+      },
+      "stage": "stop-test-stage",
+      "weight": 10,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "ring-timed",
+          "pin-marked"
+        ],
+        "clear": [
+          "pin-returned"
+        ]
+      }
+    },
+    {
+      "id": "unmarked-pin",
+      "location": "engine-cradle",
+      "activation": "optional",
+      "cue": {
+        "id": "unmarked-pin-cue",
+        "text": "A pin hangs from a basket thong above the iron walk. It fits the socket three ways. One lip of the socket is scorched."
+      },
+      "stage": "unmarked-pin-stage",
+      "weight": 6,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "ring-timed",
+          "pin-hung"
+        ],
+        "clear": [
+          "pin-returned",
+          "pin-marked"
+        ]
+      }
+    },
+    {
+      "id": "blue-eye",
+      "location": "engine-cradle",
+      "activation": "optional",
+      "cue": {
+        "id": "blue-eye-cue",
+        "text": "A blue lens the size of a saucer hangs above an open shaft. A brass hand sweeps across its face, shaving curls off the rail."
+      },
+      "stage": "blue-eye-stage",
+      "weight": 4,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "lens-prised"
+        ]
+      }
+    },
+    {
+      "id": "drowned-ford",
+      "location": "bellwater",
+      "activation": "optional",
+      "cue": {
+        "id": "drowned-ford-cue",
+        "text": "The lowest bell falls silent. A child is stranded on a rock in the ford. The water is already over her knees."
+      },
+      "stage": "drowned-ford-stage",
+      "weight": 3,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "child-safe",
+          "shelf-marked"
+        ]
+      }
+    },
+    {
+      "id": "high-rescue",
+      "location": "bellwater",
+      "activation": "optional",
+      "cue": {
+        "id": "high-rescue-cue",
+        "text": "A child waves from a rock in the ford. A rope hangs from a peg by the hand mark on the shelf."
+      },
+      "stage": "high-rescue-stage",
+      "weight": 4,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "shelf-marked"
+        ],
+        "clear": [
+          "child-safe"
+        ]
+      }
+    },
+    {
+      "id": "spring-gold",
+      "location": "kiln-bank",
+      "activation": "optional",
+      "cue": {
+        "id": "spring-gold-cue",
+        "text": "The water clears in the spring. A gold ring winks at the bottom. Three bubbles break, then a jet of steam."
+      },
+      "stage": "spring-gold-stage",
+      "weight": 3,
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "glaze-lifted",
+          "pin-returned"
+        ]
+      }
+    },
+    {
+      "id": "cold-spring",
+      "location": "kiln-bank",
+      "activation": "optional",
+      "cue": {
+        "id": "cold-spring-cue",
+        "text": "The potters have taken to wading in the spring. The steam holes are full of minnows."
+      },
+      "stage": "cold-spring-stage",
+      "weight": 5,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "pin-returned"
+        ],
+        "clear": [
+          "glaze-lifted"
+        ]
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "wage-chest-stage",
+      "options": [
+        {
+          "id": "wage-chest-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "wage-chest-account",
+                "value": "We matched the holes to the nails under the lid. The false bottom slid out with the last man’s pay."
+              },
+              {
+                "kind": "set-flag",
+                "id": "tally-found"
+              },
+              {
+                "kind": "expose",
+                "id": "miners-purse"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "plank-gang-stage",
+      "options": [
+        {
+          "id": "plank-gang-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "plank-gang-account",
+                "value": "We helped lay a plank across the break. The foreman drove in three copper nails. “Two taps on those and the girl with the bell will know you’re ours.”"
+              },
+              {
+                "kind": "set-flag",
+                "id": "plank-laid"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "copper-gleam-stage",
+      "options": [
+        {
+          "id": "dislodge-disc",
+          "weight": 4,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "chute-emptied"
+              },
+              {
+                "kind": "report",
+                "id": "chute-disc",
+                "value": "A stone knocked it loose. It was the brass lid of a snuff box. Empty."
+              }
+            ]
+          }
+        },
+        {
+          "id": "reach-disc",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "chute-emptied"
+              },
+              {
+                "kind": "report",
+                "id": "chute-lid",
+                "value": "We climbed out with a dented snuff box lid."
+              }
+            ]
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "chute-emptied"
+              },
+              {
+                "kind": "damage",
+                "id": "chute-fall",
+                "value": "A board broke underfoot. The brass lid rolled away as we fell.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 4
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "miners-signal-stage",
+      "options": [
+        {
+          "id": "miners-signal-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "miners-signal-account",
+                "value": "She showed us how to run a catching sling between the root beds. “Stay well back. They’re born with a shell.”"
+              },
+              {
+                "kind": "set-flag",
+                "id": "sling-raised"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "herders-line-stage",
+      "options": [
+        {
+          "id": "herders-line-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "herders-line-account",
+                "value": "We helped hoist the net. A calf the weight of a pig landed in it before we could let go."
+              },
+              {
+                "kind": "set-flag",
+                "id": "sling-raised"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "calf-bell-stage",
+      "options": [
+        {
+          "id": "calf-bell-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "calf-bell-account",
+                "value": "“Take the tongue for your trouble. It gave him a headache.” She wrapped the silver in felt."
+              },
+              {
+                "kind": "set-flag",
+                "id": "bell-given"
+              },
+              {
+                "kind": "expose",
+                "id": "bell-clapper"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "hollow-bed-stage",
+      "options": [
+        {
+          "id": "hook-boot",
+          "weight": 4,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "bed-dug"
+              },
+              {
+                "kind": "report",
+                "id": "empty-boot",
+                "value": "We fished out a boot with a crook. A snail had eaten all the leather except the sole."
+              }
+            ]
+          }
+        },
+        {
+          "id": "rush-boot",
+          "weight": 2,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "bed-dug"
+              },
+              {
+                "kind": "report",
+                "id": "bed-boot",
+                "value": "We pulled the boot free and ducked. A snail had eaten the upper."
+              }
+            ]
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "bed-dug"
+              },
+              {
+                "kind": "damage",
+                "id": "falling-shell",
+                "value": "A shell broke loose and knocked us flat in the dung.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 4
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-water-stage",
+      "options": [
+        {
+          "id": "high-water-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "high-water-account",
+                "value": "We cut a hand mark by the first peg above flood level. The shelf led dry to the ferry steps. A little bag of toll money hung on the last peg."
+              },
+              {
+                "kind": "set-flag",
+                "id": "shelf-marked"
+              },
+              {
+                "kind": "expose",
+                "id": "boat-toll"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "warm-reed-stage",
+      "options": [
+        {
+          "id": "warm-reed-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "warm-reed-account",
+                "value": "We followed the warm pulse behind the lowest bowl. There is a ledge the whole way up the gutter. We drove a peg where it turns."
+              },
+              {
+                "kind": "set-flag",
+                "id": "gutter-found"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ring-at-rest-stage",
+      "options": [
+        {
+          "id": "ring-at-rest-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ring-at-rest-account",
+                "value": "We counted twelve beats, then twelve more. The scalding pulse never came. The smallest fish were already laying eggs."
+              },
+              {
+                "kind": "set-flag",
+                "id": "fish-returned"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cold-peg-stage",
+      "options": [
+        {
+          "id": "cold-peg-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "cold-peg-account",
+                "value": "We followed the fish into a gutter. A ledge ran along its side all the way up. We drove a peg where it turns."
+              },
+              {
+                "kind": "set-flag",
+                "id": "gutter-found"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "swallow-table-stage",
+      "options": [
+        {
+          "id": "swallow-table-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "swallow-table-account",
+                "value": "Under the bowl we found an order scratched in the clay. “Veit, deliver this supper to my wife.” We sent a rubbing down with the milk skins."
+              },
+              {
+                "kind": "set-flag",
+                "id": "swallow-copied"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "thawed-swallow-stage",
+      "options": [
+        {
+          "id": "thawed-swallow-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "thawed-swallow-account",
+                "value": "We fitted the pieces together. “Veit, deliver this supper to my wife.” A milk carrier took a rubbing downriver."
+              },
+              {
+                "kind": "set-flag",
+                "id": "swallow-copied"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cellar-split-stage",
+      "options": [
+        {
+          "id": "cellar-split-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "cellar-split-account",
+                "value": "We cut along the bubbles. A whole plate of ice slid away. White shards poured in. Behind us the butter on the dead man’s plate began to run."
+              },
+              {
+                "kind": "set-flag",
+                "id": "seam-open"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "chained-spoons-stage",
+      "options": [
+        {
+          "id": "leave-service",
+          "weight": 4,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "leave-silver",
+                "value": "We left the dead man his place setting. The ice above him creaked all the way out."
+              }
+            ]
+          }
+        },
+        {
+          "id": "cut-chain",
+          "weight": 2,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "silver-cut"
+              },
+              {
+                "kind": "report",
+                "id": "loose-spoons",
+                "value": "We freed the chain a link at a time. The old man kept hold of the last loop."
+              },
+              {
+                "kind": "expose",
+                "id": "supper-silver"
+              }
+            ]
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "ice-fall",
+                "value": "The lintel shed a sheet of ice onto our hands. The chain held.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 6
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "loose-service-stage",
+      "options": [
+        {
+          "id": "loose-service-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "loose-service-account",
+                "value": "The chain slipped out of the ice. We bundled the spoons in a wet napkin. The old man kept his loop."
+              },
+              {
+                "kind": "set-flag",
+                "id": "silver-cut"
+              },
+              {
+                "kind": "expose",
+                "id": "supper-silver"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pond-sluice-stage",
+      "options": [
+        {
+          "id": "pond-sluice-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "pond-sluice-account",
+                "value": "We sunk a kiln ring round the hole and packed the outside with clay. He paid us in little silver fish threaded through the gills."
+              },
+              {
+                "kind": "set-flag",
+                "id": "pond-saved"
+              },
+              {
+                "kind": "expose",
+                "id": "kiln-wages"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "widows-mark-stage",
+      "options": [
+        {
+          "id": "widows-mark-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "widows-mark-account",
+                "value": "“Veit went to fetch his father home. He took the wrong turn in the ice.” She gave us the cup for our inn and sent her sons for the service."
+              },
+              {
+                "kind": "set-flag",
+                "id": "family-paid"
+              },
+              {
+                "kind": "expose",
+                "id": "mourners-fee"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sold-service-stage",
+      "options": [
+        {
+          "id": "sold-service-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "sold-service-account",
+                "value": "“Twelve spoons on one chain. My mother could count them by touch.” The ferry put off while we were still speaking."
+              },
+              {
+                "kind": "set-flag",
+                "id": "chain-claimed"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-potter-stage",
+      "options": [
+        {
+          "id": "first-potter-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "first-potter-account",
+                "value": "“We wanted white clay. My son pulled out a three-sided pin. The hill shook. By morning we had a hundred saints and the spring had cooked our eels.” She sent a boy up the shrine stair with a clay mould of the pin."
+              },
+              {
+                "kind": "set-flag",
+                "id": "pin-impression"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "buried-basket-stage",
+      "options": [
+        {
+          "id": "buried-basket-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "buried-basket-account",
+                "value": "We freed a three-sided pin stamped with three wheels. Its thong was caught in the basket. We hung it through the opening, within reach of the iron walk on the other side."
+              },
+              {
+                "kind": "set-flag",
+                "id": "pin-hung"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pin-match-stage",
+      "options": [
+        {
+          "id": "pin-match-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "pin-match-account",
+                "value": "We turned the pin to match a thumbprint in the clay. The long face goes uppermost. We scratched an arrow on it and lowered it back through the opening."
+              },
+              {
+                "kind": "set-flag",
+                "id": "pin-marked"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "shard-cut-stage",
+      "options": [
+        {
+          "id": "shard-cut-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "shard-cut-account",
+                "value": "A push with a broken kiln tile sent a slab of ice sliding into a cellar. Warm air followed it. A smell of old butter came back."
+              },
+              {
+                "kind": "set-flag",
+                "id": "seam-open"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold-pot-stage",
+      "options": [
+        {
+          "id": "wait-for-reject",
+          "weight": 4,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "pot-freed"
+              },
+              {
+                "kind": "report",
+                "id": "cold-pot",
+                "value": "We waited by the heap until the teeth spat out a cracked cup. Its gold lining came out whole."
+              },
+              {
+                "kind": "expose",
+                "id": "white-crucible"
+              }
+            ]
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 2
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "no-reject",
+                "value": "Forty sound cups went by. Nothing fell but a little white dust."
+              }
+            ]
+          }
+        },
+        {
+          "id": "snatch-pot",
+          "weight": 2,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "pot-freed"
+              },
+              {
+                "kind": "report",
+                "id": "hot-pot",
+                "value": "We lifted a cup clear of the teeth. Its handle was cool."
+              },
+              {
+                "kind": "expose",
+                "id": "white-crucible"
+              }
+            ]
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "strip-bite",
+                "value": "The teeth closed on a sleeve and dragged an arm over the hot strip.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 6
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "test-ring-stage",
+      "options": [
+        {
+          "id": "test-ring-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "test-ring-account",
+                "value": "Three beats of light in every twelve. Hot water roared down the gutter with every flash. We cut the count into the rail beside a three-cornered socket on the high walk."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ring-timed"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "star-table-stage",
+      "options": [
+        {
+          "id": "star-table-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "star-table-account",
+                "value": "We cleaned the glass. It showed the mountain in section, the wheel slung under a long black hull. Then the hull rose out of the rock and dwindled to a point against that one star. The picture began again."
+              },
+              {
+                "kind": "set-flag",
+                "id": "course-seen"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stop-test-stage",
+      "options": [
+        {
+          "id": "stop-test-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "stop-test-account",
+                "value": "We slid the pin home, arrow up. The bright ring went out. Water still ran, cold to the wrist. Overhead the brass arms went on fitting pieces to the wheel."
+              },
+              {
+                "kind": "set-flag",
+                "id": "pin-returned"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unmarked-pin-stage",
+      "options": [
+        {
+          "id": "study-socket",
+          "weight": 5,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "wait-potter",
+                "value": "We left the pin on its thong. A potter’s thumbprint in the clay on the shaft might tell us which way it goes."
+              }
+            ]
+          }
+        },
+        {
+          "id": "try-pin",
+          "weight": 2,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "pin-returned"
+              },
+              {
+                "kind": "report",
+                "id": "test-off",
+                "value": "The pin seated with a click. The bright ring died and the water ran cold. The work above us went on."
+              }
+            ]
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 2
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "hot-lip",
+                "value": "A white flash burnt our fingers and knocked the pin back against its thong.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 6
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "blue-eye-stage",
+      "options": [
+        {
+          "id": "stand-clear",
+          "weight": 5,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "leave-lens",
+                "value": "We watched a curl of brass fall out of sight. Nobody heard it land."
+              }
+            ]
+          }
+        },
+        {
+          "id": "lift-lens",
+          "weight": 2,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "lens-prised"
+              },
+              {
+                "kind": "report",
+                "id": "free-lens",
+                "value": "We got the lens free just before the hand swept past. A single blue star still burned in the glass."
+              },
+              {
+                "kind": "expose",
+                "id": "star-lens"
+              }
+            ]
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 2
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "brass-hand",
+                "value": "The hand caught us against the rail. Brass tore like cloth.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 10
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "drowned-ford-stage",
+      "options": [
+        {
+          "id": "float-bowl",
+          "weight": 4,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "child-safe"
+              },
+              {
+                "kind": "report",
+                "id": "fish-tub",
+                "value": "We pushed an empty fish tub out on a cord. She climbed in and we pulled her ashore."
+              }
+            ]
+          }
+        },
+        {
+          "id": "wade-out",
+          "weight": 2,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "child-safe"
+              },
+              {
+                "kind": "report",
+                "id": "strong-swimmer",
+                "value": "We got her up on our shoulders just as the river rose over the rock."
+              }
+            ]
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 4
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "child-safe"
+              },
+              {
+                "kind": "report",
+                "id": "boat-hook",
+                "value": "A boatman dragged her out by the belt."
+              },
+              {
+                "kind": "damage",
+                "id": "river-stones",
+                "value": "The ford swept our feet out from under us. We hit the stones hard.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 4
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-rescue-stage",
+      "options": [
+        {
+          "id": "high-rescue-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "high-rescue-account",
+                "value": "We lowered a fish basket from the shelf and hauled her up dry. As soon as she could speak, she asked for the fish."
+              },
+              {
+                "kind": "set-flag",
+                "id": "child-safe"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "spring-gold-stage",
+      "options": [
+        {
+          "id": "fish-with-stick",
+          "weight": 4,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "glaze-lifted"
+              },
+              {
+                "kind": "report",
+                "id": "ring-shape",
+                "value": "We fished it out with a willow switch. Just the gilded lip of a little pot."
+              }
+            ]
+          }
+        },
+        {
+          "id": "dip-hand",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "set-flag",
+                "id": "glaze-lifted"
+              },
+              {
+                "kind": "report",
+                "id": "glaze-only",
+                "value": "The gold came off on a thumb. There was red clay underneath."
+              }
+            ]
+          },
+          "check": {
+            "kind": "skill",
+            "chance": 3
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "damage",
+                "id": "spring-burn",
+                "value": "Another jet broke under our hands. The ring disappeared in steam.",
+                "damage": {
+                  "dice": 1,
+                  "faces": 6
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cold-spring-stage",
+      "options": [
+        {
+          "id": "cold-spring-inspect",
+          "weight": 1,
+          "turns": 1,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "cold-spring-account",
+                "value": "A boy picked a gold ring off the bottom and bit into it. “Another pot!” His mother made him spit the glaze out."
+              },
+              {
+                "kind": "set-flag",
+                "id": "glaze-lifted"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "wandering": [
+    {
+      "id": "split-workings-watch",
+      "results": [
+        {
+          "id": "adit-draft",
+          "weight": 3,
+          "cue": {
+            "id": "adit-draft-cue",
+            "text": "A draught rolls a twist of paper down the rails. Blank on both sides.",
+            "dark_text": "Paper scrapes along the rails."
+          }
+        },
+        {
+          "id": "candle-ends",
+          "weight": 2,
+          "cue": {
+            "id": "candle-ends-cue",
+            "text": "A miner cuts half an inch off each man’s candle before he issues them. His own lamp burns very brightly.",
+            "dark_text": "A man counts out candles. A little knife taps the bench."
+          }
+        },
+        {
+          "id": "salt-lick",
+          "weight": 2,
+          "cue": {
+            "id": "salt-lick-cue",
+            "text": "A broad tongue has licked the salt off every handle in the rack.",
+            "dark_text": "A wet rasp runs down the row of picks."
+          }
+        },
+        {
+          "id": "pit-prop",
+          "weight": 1,
+          "cue": {
+            "id": "pit-prop-cue",
+            "text": "A prop bows under the load. We wait for the dust to settle before going on.",
+            "dark_text": "A timber groans. Dust fills our mouths."
+          }
+        },
+        {
+          "id": "loaned-boots",
+          "weight": 1,
+          "cue": {
+            "id": "loaned-boots-cue",
+            "text": "A boy comes down the steps barefoot with two fine boots round his neck. “I only hired the soles for Sunday.”",
+            "dark_text": "Someone pads by barefoot. Hobnails jingle at his neck."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hanging-pasture-watch",
+      "results": [
+        {
+          "id": "silver-trails",
+          "weight": 3,
+          "cue": {
+            "id": "silver-trails-cue",
+            "text": "Tracks of slime cross the roof from one root bed to another.",
+            "dark_text": "A long, slow sucking noise moves overhead."
+          }
+        },
+        {
+          "id": "bell-lesson",
+          "weight": 2,
+          "cue": {
+            "id": "bell-lesson-cue",
+            "text": "A child rings twice. Twenty pairs of horns draw in at once.",
+            "dark_text": "Two small peals. All the chewing stops."
+          }
+        },
+        {
+          "id": "root-bread",
+          "weight": 2,
+          "cue": {
+            "id": "root-bread-cue",
+            "text": "Herders roast a white root in hot dung and pass it round by the slice.",
+            "dark_text": "A roast smells richly of chestnuts."
+          }
+        },
+        {
+          "id": "empty-shell",
+          "weight": 1,
+          "cue": {
+            "id": "empty-shell-cue",
+            "text": "A shell the size of a bread oven lies on its lip. A family has put a door in it.",
+            "dark_text": "A door shuts with a deep, hollow note."
+          }
+        },
+        {
+          "id": "rain-hats",
+          "weight": 1,
+          "cue": {
+            "id": "rain-hats-cue",
+            "text": "Every herder turns a felt hat upside down. A minute later it rains sweet milk.",
+            "dark_text": "A shower of warm milk patters on felt."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bellwater-watch",
+      "results": [
+        {
+          "id": "blind-shoal",
+          "weight": 3,
+          "cue": {
+            "id": "blind-shoal-cue",
+            "text": "Pale fish pick the crumbs out of a scrap of bread caught on a root.",
+            "dark_text": "Little mouths nibble our bootlaces."
+          }
+        },
+        {
+          "id": "toll-reed",
+          "weight": 2,
+          "cue": {
+            "id": "toll-reed-cue",
+            "text": "A girl counts the cut reeds coming downstream. She scratches a line for every bundle of ten.",
+            "dark_text": "We hear counting and a knife scratching wood."
+          }
+        },
+        {
+          "id": "low-note",
+          "weight": 2,
+          "cue": {
+            "id": "low-note-cue",
+            "text": "With the lowest bowl under water the river loses its bass voice.",
+            "dark_text": "One deep note cuts out under the splash of the ford."
+          }
+        },
+        {
+          "id": "crayfish-pot",
+          "weight": 1,
+          "cue": {
+            "id": "crayfish-pot-cue",
+            "text": "A crayfish drags a fish trap upstream with a tiny tin bell attached.",
+            "dark_text": "A tin bell rings in short, angry bursts."
+          }
+        },
+        {
+          "id": "sunken-apple",
+          "weight": 1,
+          "cue": {
+            "id": "sunken-apple-cue",
+            "text": "A green apple comes up from the bottom. It has a bite out of it.",
+            "dark_text": "Something bobs against a boot and floats away."
+          }
+        }
+      ]
+    },
+    {
+      "id": "blue-larder-watch",
+      "results": [
+        {
+          "id": "rime-beards",
+          "weight": 3,
+          "cue": {
+            "id": "rime-beards-cue",
+            "text": "Frost hangs from the empty hooks like old men’s beards.",
+            "dark_text": "Rime crumbles off the hooks."
+          }
+        },
+        {
+          "id": "ice-saw",
+          "weight": 2,
+          "cue": {
+            "id": "ice-saw-cue",
+            "text": "Two boys saw a step out of the ice. Their grandfather follows with a bucket of sand.",
+            "dark_text": "A saw sings. Sand crunches on the steps."
+          }
+        },
+        {
+          "id": "blue-thread",
+          "weight": 2,
+          "cue": {
+            "id": "blue-thread-cue",
+            "text": "A thread of blue wool runs through six feet of clear ice.",
+            "dark_text": "Water ticks into a skin and echoes in the cold."
+          }
+        },
+        {
+          "id": "frozen-shout",
+          "weight": 1,
+          "cue": {
+            "id": "frozen-shout-cue",
+            "text": "A bubble bursts in the ice with a sound like a woman calling for Hans.",
+            "dark_text": "We hear a sharp crack, then what sounds like “Hans!”"
+          }
+        },
+        {
+          "id": "sleeping-moths",
+          "weight": 1,
+          "cue": {
+            "id": "sleeping-moths-cue",
+            "text": "A moth thaws in the warmth of a palm. It flies straight back into the frost.",
+            "dark_text": "There is a flutter against our hands."
+          }
+        }
+      ]
+    },
+    {
+      "id": "kiln-bank-watch",
+      "results": [
+        {
+          "id": "fish-auction",
+          "weight": 3,
+          "cue": {
+            "id": "fish-auction-cue",
+            "text": "The fishwife sells her catch live by the bowl. Boiled costs half as much.",
+            "dark_text": "A woman calls two prices for the same fish."
+          }
+        },
+        {
+          "id": "chimney-song",
+          "weight": 2,
+          "cue": {
+            "id": "chimney-song-cue",
+            "text": "Each chimney sings a different note when the spring lets off steam.",
+            "dark_text": "Low flutes sound above the bubbling."
+          }
+        },
+        {
+          "id": "clay-chairs",
+          "weight": 2,
+          "cue": {
+            "id": "clay-chairs-cue",
+            "text": "At every table one guest sits perfectly still. A child dusts a crumb from a clay cheek.",
+            "dark_text": "A child whispers to Grandfather. A spoon taps something hollow."
+          }
+        },
+        {
+          "id": "shrine-foot",
+          "weight": 1,
+          "cue": {
+            "id": "shrine-foot-cue",
+            "text": "A potter models a left foot for a little white saint. It takes him three tries.",
+            "dark_text": "A man grumbles about the number of toes."
+          }
+        },
+        {
+          "id": "gold-glaze",
+          "weight": 1,
+          "cue": {
+            "id": "gold-glaze-cue",
+            "text": "A rack of yellow bowls shines like gold until the potter turns them over.",
+            "dark_text": "The bowls squeak against one another as a rack turns."
+          }
+        }
+      ]
+    },
+    {
+      "id": "white-shore-watch",
+      "results": [
+        {
+          "id": "potsherd-tide",
+          "weight": 3,
+          "cue": {
+            "id": "potsherd-tide-cue",
+            "text": "Fresh chips slide over the terrace in a long white wave.",
+            "dark_text": "A wave of shards comes rattling down."
+          }
+        },
+        {
+          "id": "round-shadow",
+          "weight": 2,
+          "cue": {
+            "id": "round-shadow-cue",
+            "text": "A round shadow travels up the wall against the fall of the light.",
+            "dark_text": "A tremendous wheel ticks twice, high up."
+          }
+        },
+        {
+          "id": "marching-feet",
+          "weight": 2,
+          "cue": {
+            "id": "marching-feet-cue",
+            "text": "A procession of left feet goes by overhead, each with a little curl on the big toe.",
+            "dark_text": "There is a patter of feet, all with the same limp."
+          }
+        },
+        {
+          "id": "kiln-test",
+          "weight": 1,
+          "cue": {
+            "id": "kiln-test-cue",
+            "text": "One white cup holds a pool of red-hot metal. The handle is cool to the touch.",
+            "dark_text": "Something sizzles in a cup."
+          }
+        },
+        {
+          "id": "new-saint",
+          "weight": 1,
+          "cue": {
+            "id": "new-saint-cue",
+            "text": "A white figure falls into the drift with a soft sigh. Its face is still warm.",
+            "dark_text": "A small weight lands in the drift and hisses."
+          }
+        }
+      ]
+    },
+    {
+      "id": "engine-cradle-watch",
+      "results": [
+        {
+          "id": "rivet-stars",
+          "weight": 3,
+          "cue": {
+            "id": "rivet-stars-cue",
+            "text": "A spray of sparks drifts upwards. Each spark stops in a square hole in the sky.",
+            "dark_text": "A thousand pinpricks of sound pass overhead."
+          }
+        },
+        {
+          "id": "spare-hand",
+          "weight": 2,
+          "cue": {
+            "id": "spare-hand-cue",
+            "text": "A brass hand takes its own thumb off, tries three others and puts the first one back.",
+            "dark_text": "Four crisp clicks, then a soft scrape of metal."
+          }
+        },
+        {
+          "id": "false-window",
+          "weight": 2,
+          "cue": {
+            "id": "false-window-cue",
+            "text": "Stars run backwards across the glass. For a moment a black hull hangs among them. Then the glass goes dark.",
+            "dark_text": "Something hums against the glass."
+          }
+        },
+        {
+          "id": "tool-shadow",
+          "weight": 1,
+          "cue": {
+            "id": "tool-shadow-cue",
+            "text": "A tool with a hundred teeth passes over our shadows. It stops at the last empty place on the rim.",
+            "dark_text": "A saw whines above us and stops."
+          }
+        },
+        {
+          "id": "glass-rain",
+          "weight": 1,
+          "cue": {
+            "id": "glass-rain-cue",
+            "text": "Cold drops rise from the gutter in strings of beads. They vanish between the ribs.",
+            "dark_text": "Water patters on the undersides of our sleeves."
+          }
+        }
+      ]
+    }
+  ],
+  "opponents": [],
+  "objectives": []
+}
