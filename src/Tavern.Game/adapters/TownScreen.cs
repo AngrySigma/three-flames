@@ -199,6 +199,8 @@ public partial class TownScreen : Control
         }
         finally
         {
+            // A payment confirmation retains the same question and the original command.
+            if (replyPreview != null && decisionOverlay == null) FinishReply();
             busy = false;
             RenderTown();
             highlightEarnings = false;
@@ -377,6 +379,12 @@ public partial class TownScreen : Control
         if (decisionOverlay != null)
         {
             if (key.Keycode == Key.Escape && canCancelDecision) CancelDecision();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (replyPreview != null)
+        {
+            if (key.Keycode == Key.Escape) CancelReply();
             GetViewport().SetInputAsHandled();
             return;
         }

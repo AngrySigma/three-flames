@@ -18,6 +18,11 @@ public partial class TownScreen
     private void RenderTown()
     {
         if (decisionOverlay != null || busy) return;
+        if (replyPreview is { } preview)
+        {
+            DrawReplyPreview(preview);
+            return;
+        }
         // Finish the delivered exchanges before drawing the next mandatory decision.
         if (pendingScenes.TryPeek(out var scene))
         {
