@@ -37,3 +37,38 @@ twice and watch the tray settle and the chalk lettering change. The second
 watch also brings the evening light. Pass twice and read the first day's
 ledger before continuing. Opening notices and reading past accounts leaves
 the clock unchanged.
+
+## Adventurer traits
+
+Use the editor and build above. These checks use the seed 5 layout fixture
+in a fresh temporary directory. The first inspects Katryne's assigned
+trait. The second loads a copy with four traits, checks the wrapped effects,
+scrolls to the last row below equipment and closes the sheet. No player
+save is needed.
+
+```sh
+set -eu
+game="$PWD/src/Tavern.Game"
+testfile="$PWD/tests/Tavern.Game.Tests/traits.gd"
+scratch="$(mktemp -d)"
+"$GODOT" --path "$game" --headless --audio-driver Dummy --max-fps 60 \
+    --script "$testfile" -- --layout-fixture --save "$scratch/base.json"
+python3 - "$scratch" <<'PY'
+import json
+from pathlib import Path
+import sys
+folder = Path(sys.argv[1])
+save = json.loads((folder / "base.json").read_text())
+save["state"]["personalities"]["fighter"] = (1 << 6) | (1 << 8) | (1 << 21) | (1 << 25)
+(folder / "four.json").write_text(json.dumps(save))
+PY
+"$GODOT" --path "$game" --headless --audio-driver Dummy --max-fps 60 \
+    --script "$testfile" -- --layout-fixture --load "$scratch/four.json"
+```
+
+Both runs should print `PASS traits`. For visual review, launch with
+`-- --layout-fixture --load "$scratch/four.json"` and open The Three Flames
+→ Rooms → Katryne Blome. Check Night Owl, Afraid of the Dark, Superstitious
+and Thrifty, then scroll through equipment and wages. The portrait,
+attributes and Close and Talk buttons stay fixed. A taller window or
+shorter typeface can fit the details without a scrollbar.
