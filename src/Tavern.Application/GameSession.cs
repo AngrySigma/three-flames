@@ -234,7 +234,7 @@ public sealed class GameSession
         using var catalogue = open("equipment/vogelfrei.json");
         return Create(savePath, seed, firstPlayable: true, generatedRecruitment: true, authored: quarry, dungeon: dungeon,
             wiesen: wiesen, beneath: beneath, market: new(MarketView.ReadCatalogue(catalogue), fundedMarket, []),
-            previewWorldNews: previewWorldNews);
+            openingNotices: previewWorldNews ? KeeperInbox.WorldNewsPreview(0) : [InnOpening.Welcome]);
     }
 
     public static GameSession NewWithMarket(string cataloguePath, string? savePath = null, ulong seed = 1555,
@@ -257,7 +257,7 @@ public sealed class GameSession
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
         AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null,
         bool generatedRecruitment = false, HiringNamePack? hiringNames = null, DungeonSite? dungeon = null,
-        DungeonSite? wiesen = null, DungeonSite? beneath = null, bool previewWorldNews = false)
+        DungeonSite? wiesen = null, DungeonSite? beneath = null, ImmutableArray<KeeperEvent> openingNotices = default)
     {
         generatedRecruitment |= hiringNames != null;
         if (research is { IsValid: false })
@@ -281,7 +281,7 @@ public sealed class GameSession
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
             AuthoredQuarry = authored, Dungeon = dungeon, Wiesen = wiesen, Beneath = beneath,
             RumourHistory = authored == null && dungeon == null ? default : [], Market = market };
-        if (previewWorldNews) initial = initial with { KeeperEvents = KeeperInbox.WorldNewsPreview(initial.Tick) };
+        if (!openingNotices.IsDefault) initial = initial with { KeeperEvents = openingNotices };
         if (savePath != null)
         {
             savePath = Path.GetFullPath(savePath);

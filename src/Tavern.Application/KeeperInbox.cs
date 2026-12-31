@@ -112,9 +112,18 @@ internal static class KeeperInbox
             LastReadNotice = read >= 0 ? events[read].Id : town.LastReadNotice };
     }
 
-    private static KeeperEvent? FirstWaiting(TownState town) =>
-        town.Bankruptcy != null || town.Introductions.Scheduled(town.Tick) != null
-            ? null : town.KeeperEvents.FirstOrDefault(e => e.AwaitingAcknowledgement);
+    private static KeeperEvent? FirstWaiting(TownState town)
+    {
+        if (town.Bankruptcy != null || town.Introductions.Scheduled(town.Tick) != null) return null;
+        KeeperEvent? scene = null;
+        foreach (var e in town.KeeperEvents)
+        {
+            if (!e.AwaitingAcknowledgement) continue;
+            if (!InnOpening.IsScene(e)) return e;
+            scene ??= e;
+        }
+        return scene;
+    }
 
     private static KeeperNotice Notice(KeeperEvent e) => new(e.Id, e.Tick, e.Title, e.Text, e.Important);
 
@@ -124,10 +133,9 @@ internal static class KeeperInbox
     public static TownState Acknowledge(TownState town, string id)
     {
         if (FirstWaiting(town) is not { } first || first.Id != id) return town;
-        return town with
-        {
-            KeeperEvents = town.KeeperEvents.Replace(first, first with { AwaitingAcknowledgement = false })
-        };
+        var events = town.KeeperEvents.ToBuilder();
+        events[events.IndexOf(first)] = first with { AwaitingAcknowledgement = false };
+        return Store(town, events);
     }
 
     public static ImmutableArray<KeeperNotice> Read(TownState town, TavernView view)
@@ -150,7 +158,7 @@ internal static class KeeperInbox
         return notes.ToImmutable();
     }
 
-    private static KeeperEvent Entry(int tick, string id, string title, string text, bool important) =>
+    internal static KeeperEvent Entry(int tick, string id, string title, string text, bool important) =>
         new($"{tick}:{id}", tick, title, text, important) { AwaitingAcknowledgement = important };
 
     // Opening history only. Loading a save or advancing the clock never schedules a second copy.
@@ -275,8 +283,20 @@ internal static class KeeperInbox
                 !previous.Petitions.Any(old => old.Petition.Id == p.Petition.Id && old.CanClaim)))
                 Add($"reward:{p.Petition.Id}", "Payment available", $"Claim {FromSechser(p.Petition.RewardSilver)} for {p.Petition.Title} at the Rathaus.");
         }
+        return Store(town, events);
+    }
+
+    private static TownState Store(TownState town, ImmutableArray<KeeperEvent>.Builder events)
+    {
+        if (town.Bankruptcy == null) InnOpening.Schedule(events, town.Tick);
         if (events.Count > KeeperDecisions.HistoryLimit)
-            events.RemoveRange(0, events.Count - KeeperDecisions.HistoryLimit);
+        {
+            // Keep the cursor even if an unattended client fills the history
+            // before acknowledging the welcome. Older scenes age out normally.
+            var last = events.LastOrDefault(InnOpening.IsScene);
+            while (events.Count > KeeperDecisions.HistoryLimit)
+                events.RemoveAt(events[0] == last && !InnOpening.Complete(last) ? 1 : 0);
+        }
         return town with { KeeperEvents = events.ToImmutable() };
     }
 }

@@ -233,7 +233,8 @@ public sealed class TavernSceneTests : IDisposable
         game = GameSession.Load(Save);
         await Commit(game, new AnswerIntroduction(8, view.Visitor!.Id, false));
         Assert.Equal(report.Id, game.GetView().BlockingNotice!.Id);
-        Assert.Null((await game.AcknowledgeNoticeAsync(report.Id)).BlockingNotice);
+        Assert.Equal("0:inn:inheritance", (await game.AcknowledgeNoticeAsync(report.Id)).BlockingNotice!.Id);
+        Assert.Equal("8:inn:raber", (await game.AcknowledgeNoticeAsync("0:inn:inheritance")).BlockingNotice!.Id);
         Assert.Equal(8, GameSession.Load(Save).GetView().Time.Tick);
     }
 
@@ -246,7 +247,7 @@ public sealed class TavernSceneTests : IDisposable
         game = GameSession.Load(Save);
         var visitor = game.GetView().Visitor!;
         Assert.Equal("Juliana Schlosser", visitor.Name);
-        var queued = game.GetView().Notices.Last(n => n.Important);
+        var queued = Assert.Single(game.GetView().Notices, n => n.Important && n.Id.Contains(":report:"));
         Assert.Null(game.GetView().BlockingNotice);
         Assert.Null((await game.AcknowledgeNoticeAsync(queued.Id)).BlockingNotice);
         Assert.NotNull(game.Validate(new Pass(8)));

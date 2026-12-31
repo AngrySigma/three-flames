@@ -14,7 +14,12 @@ public sealed class KeeperDecisionTests : IDisposable
 {
     private readonly DirectoryInfo dir = Directory.CreateTempSubdirectory("keeper-");
     private string Save => Path.Combine(dir.FullName, "game.json");
-    private GameSession Start() => GameSession.NewCampaign(Path.Combine(AppContext.BaseDirectory, "content"), Save);
+    private async Task<GameSession> Start()
+    {
+        var game = GameSession.NewCampaign(Path.Combine(AppContext.BaseDirectory, "content"), Save);
+        Assert.Null((await game.AcknowledgeNoticeAsync("0:inn:inheritance")).BlockingNotice);
+        return game;
+    }
     public void Dispose() => dir.Delete(true);
 
     private GameSession Balance(long kreuzer)
@@ -37,23 +42,23 @@ public sealed class KeeperDecisionTests : IDisposable
     [Fact]
     public async Task RecruitmentShowsResultsWithoutAddingHistoryOrAnAlert()
     {
-        var game = Start();
+        var game = await Start();
         var first = await Accept(game, new StartRecruitment(0));
         Assert.NotEmpty(first.Applicants);
-        Assert.Empty(first.Notices);
+        Assert.Equal("0:inn:inheritance", Assert.Single(first.Notices).Id);
         var hire = await Accept(game, new Offer(0, first.Applicants[0].Person.Id, OfferTerms.Improved));
         Assert.Single(hire.Roster);
-        Assert.Empty(hire.Notices);
+        Assert.Equal("0:inn:inheritance", Assert.Single(hire.Notices).Id);
         var saved = GameSession.Load(Save).GetView();
         Assert.Null(saved.LastReadNotice);
         Assert.Null(saved.BlockingNotice);
-        Assert.Empty(saved.Notices);
+        Assert.Equal("0:inn:inheritance", Assert.Single(saved.Notices).Id);
     }
 
     [Fact]
     public async Task OldReceiptsStayInHistoryWithoutReplayingOrMaskingAnIndependentAlert()
     {
-        await Accept(Start(), new StartRecruitment(0));
+        await Accept(await Start(), new StartRecruitment(0));
         var doc = JsonNode.Parse(File.ReadAllText(Save))!;
         doc["state"]!["keeper_events"] = JsonNode.Parse("""
             [
@@ -85,41 +90,47 @@ public sealed class KeeperDecisionTests : IDisposable
     [Fact]
     public async Task CommissionAndCollectionAreQuietButReadinessInterruptsBargainingAtWatchClose()
     {
-        var game = Start();
+        var game = await Start();
         await Accept(game, new StartTownVisit(0, "builders-yard"));
         var order = await game.CommitAsync(new FinishTownVisit(0) { MarketPurchase = new("handcart", 1) });
         Assert.True(order.Committed, order.Error);
         var cart = Assert.IsType<MarketPurchaseReceipt>(order.MarketReceipt);
-        Assert.Empty(order.View.Notices);
+        Assert.Equal("0:inn:inheritance", Assert.Single(order.View.Notices).Id);
         for (int tick = 1; tick < cart.ReadyTick - 1; tick++) await Accept(game, new Pass(tick));
         int opening = cart.ReadyTick - 1;
-        Assert.Empty((await Accept(game, new StartRecruitment(opening))).Notices);
+        Assert.Equal("0:inn:inheritance", Assert.Single((await Accept(game, new StartRecruitment(opening))).Notices).Id);
         var ready = await Accept(game, new FinishRecruitment(opening));
-        var notice = Assert.Single(ready.Notices);
+        var notice = Assert.Single(ready.Notices, n => n.Id == "5:order:1");
         Assert.Equal("Order ready", notice.Title);
         Assert.Equal(cart.ReadyTick, notice.Tick);
         Assert.Equal(notice, GameSession.Load(Save).GetView().BlockingNotice);
-        await game.AcknowledgeNoticeAsync(notice.Id);
+        Assert.Equal("5:inn:raber", (await game.AcknowledgeNoticeAsync(notice.Id)).BlockingNotice!.Id);
+        await game.AcknowledgeNoticeAsync("5:inn:raber");
         await game.ReadNoticesThroughAsync(notice.Id);
         await Accept(game, new StartTownVisit(cart.ReadyTick, "builders-yard"));
         var collected = await game.CommitAsync(new FinishTownVisit(cart.ReadyTick) { MarketCollection = new(cart.PurchaseTick) });
         Assert.Equal(cart.ReadyTick + 1, collected.MarketReceipt!.CollectionTick);
         var after = GameSession.Load(Save).GetView();
         Assert.Null(after.BlockingNotice);
-        Assert.Equal(notice, Assert.Single(after.Notices));
+        Assert.Equal(ready.Notices.ToArray(), after.Notices.ToArray());
         Assert.Equal(notice.Id, after.LastReadNotice);
     }
 
     [Fact]
     public async Task DebtAlertsFireOnceAtEntryAndOnceWithADayRemaining()
     {
-        Start();
+        await Start();
         var game = Balance(-1);
         var first = await Accept(game, new Pass(0));
         Assert.Equal("The inn entered debt", first.BlockingNotice!.Title);
         var read = await game.AcknowledgeNoticeAsync(first.BlockingNotice.Id);
         Assert.Contains(read.Notices, n => n.Pending && n.Id == "debt:13");
-        for (int tick = 1; tick < 8; tick++) Assert.Null((await Accept(game, new Pass(tick))).BlockingNotice);
+        for (int tick = 1; tick < 8; tick++)
+        {
+            var view = await Accept(game, new Pass(tick));
+            if (tick == 4) view = await game.AcknowledgeNoticeAsync("5:inn:raber");
+            Assert.Null(view.BlockingNotice);
+        }
         var warning = await Accept(game, new Pass(8));
         Assert.Equal("One day to clear the debt", warning.BlockingNotice!.Title);
         game = GameSession.Load(Save);
@@ -131,7 +142,7 @@ public sealed class KeeperDecisionTests : IDisposable
     [Fact]
     public async Task UnaffordableMorningSuppliesWarnBeforeTheActualPaymentChoice()
     {
-        var game = Start();
+        var game = await Start();
         await Accept(game, new StartTownVisit(0, "market"));
         await Accept(game, new FinishTownVisit(0) { Service = new(TownService.Ale) });
         game = Balance(-30000);
@@ -162,7 +173,7 @@ public sealed class KeeperDecisionTests : IDisposable
     [Fact]
     public async Task PaidCallCannotBeChargedTwiceOrBargainedAfterReload()
     {
-        var game = Start();
+        var game = await Start();
         var initial = await Accept(game, new StartRecruitment(0));
         Assert.Equal(145, initial.TreasurySilver);
         game = GameSession.Load(Save);
@@ -170,7 +181,7 @@ public sealed class KeeperDecisionTests : IDisposable
         Assert.Equal(initial.TreasuryKreuzer, (await Accept(game, new FinishRecruitment(0))).TreasuryKreuzer);
         var next = await Accept(game, new StartRecruitment(1));
         Assert.Equal(140, next.TreasurySilver);
-        Assert.Empty(next.Notices);
+        Assert.Equal("0:inn:inheritance", Assert.Single(next.Notices).Id);
         Assert.DoesNotContain(next.Applicants, a => initial.Applicants.Any(b => b.Person.Id == a.Person.Id));
     }
 
@@ -188,7 +199,7 @@ public sealed class KeeperDecisionTests : IDisposable
     [Fact]
     public async Task CampaignCreditCoversCallsAndConditionalOffersBeforeTheRoll()
     {
-        Start();
+        await Start();
         var game = Balance(1);
         var call = await ConfirmCredit(game, new StartRecruitment(0));
         Assert.Equal(-299, call.TreasuryKreuzer);
@@ -197,7 +208,7 @@ public sealed class KeeperDecisionTests : IDisposable
         Assert.Single(hire.Roster);
         Assert.DoesNotContain(hire.Notices, n => n.Id.StartsWith("debt:"));
         var closed = await Accept(GameSession.Load(Save), new FinishRecruitment(0));
-        Assert.Equal("debt:13", Assert.Single(closed.Notices).Id);
+        Assert.Equal("debt:13", Assert.Single(closed.Notices, n => n.Id != "0:inn:inheritance").Id);
         Assert.Null(closed.BlockingNotice);
         Assert.Null(GameSession.Load(Save).GetView().BlockingNotice);
     }
@@ -205,7 +216,7 @@ public sealed class KeeperDecisionTests : IDisposable
     [Fact]
     public async Task CreditQuotesAndMarketPaymentsRespectTheLastKreuzer()
     {
-        Start();
+        await Start();
         var game = Balance(-29820);
         var shop = await Accept(game, new StartTownVisit(0, "market"));
         Assert.Equal(180, shop.SpendableKreuzer);
@@ -220,7 +231,7 @@ public sealed class KeeperDecisionTests : IDisposable
         Assert.Equal(0, paid.SpendableKreuzer);
         Assert.Null(paid.GameOverReason);
         Assert.Null(paid.BlockingNotice);
-        Assert.Contains("−50 Gulden", Assert.Single(paid.Notices).Text);
+        Assert.Contains("−50 Gulden", Assert.Single(paid.Notices, n => n.Id != "0:inn:inheritance").Text);
         Assert.Single(GameSession.Load(Save).GetView().MarketReceipts);
     }
 
@@ -255,7 +266,7 @@ public sealed class KeeperDecisionTests : IDisposable
     [InlineData(-42000, true)]
     public async Task DebtUsesExactWatchCloseBalanceAndPersists(long balance, bool lost)
     {
-        Start();
+        await Start();
         var game = Balance(balance);
         var after = await Accept(game, new Pass(0));
         Assert.Equal(lost, after.GameOverReason != null);
@@ -267,7 +278,7 @@ public sealed class KeeperDecisionTests : IDisposable
     [Fact]
     public async Task LegacySaveBelowFloorEndsOnLoad()
     {
-        Start();
+        await Start();
         Balance(-42000);
         var doc = JsonNode.Parse(File.ReadAllText(Save))!;
         foreach (var key in new[] { "keeper_events", "debt_deadline", "bankruptcy" })
@@ -281,7 +292,7 @@ public sealed class KeeperDecisionTests : IDisposable
     [Fact]
     public async Task WatchIncomeCanCoverACrossingOfTheHardFloor()
     {
-        var game = Start();
+        var game = await Start();
         for (int tick = 0; tick < 3; tick++) await Accept(game, new Pass(tick));
         var morning = await Accept(Balance(-30540), new RunInn(3));
         Assert.Equal(-29940, morning.TreasuryKreuzer);
@@ -315,7 +326,7 @@ public sealed class KeeperDecisionTests : IDisposable
     [InlineData(false)]
     public async Task IncomeOnDeadlineCountsAndPartialRepaymentDoesNotResetDeadline(bool clear)
     {
-        Start();
+        await Start();
         var game = Balance(clear ? -600 : -601);
         for (int tick = 0; tick < 12; ++tick)
             await Accept(game, tick == 10 ? new RunInn(tick) : new Pass(tick));
@@ -394,7 +405,7 @@ public sealed class KeeperDecisionTests : IDisposable
         await Accept(game, new Dispatch(1, party, "thuins-old-quarry", ExpeditionOrder.Explore));
         await Accept(game, new Pass(2));
         var before = await Accept(game, new Pass(3));
-        Assert.Empty(before.Notices);
+        Assert.Equal("0:inn:inheritance", Assert.Single(before.Notices).Id);
         await Accept(game, new StartTownVisit(4, "market"));
         var purchase = await game.CommitAsync(new FinishTownVisit(4) { MarketPurchase = new("rope", 1) });
         Assert.NotNull(purchase.MarketReceipt);
@@ -413,7 +424,7 @@ public sealed class KeeperDecisionTests : IDisposable
         game = GameSession.Load(Save);
         Assert.Equal(second, game.GetView().BlockingNotice);
         var acknowledged = await game.AcknowledgeNoticeAsync(second.Id);
-        Assert.Null(GameSession.Load(Save).GetView().BlockingNotice);
+        Assert.Equal("0:inn:inheritance", GameSession.Load(Save).GetView().BlockingNotice!.Id);
         Assert.Equal(result.TreasuryKreuzer, acknowledged.TreasuryKreuzer);
         Assert.Contains(result.Notices, n => n.Tick == 5 && n.Title == "New destination");
         Assert.Contains(result.Notices, n => n.Tick == 5 && n.Title.StartsWith("Report from"));

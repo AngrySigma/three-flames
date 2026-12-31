@@ -67,10 +67,11 @@ public sealed class WorldNewsTests : IDisposable
     {
         var normal = Path.Combine(dir.FullName, "normal.json");
         var preview = Path.Combine(dir.FullName, "preview.json");
-        Assert.Empty(GameSession.NewBundledCampaign(normal).GetView().Notices);
+        Assert.Equal("0:inn:inheritance", Assert.Single(GameSession.NewBundledCampaign(normal).GetView().Notices).Id);
         GameSession.NewWorldNewsPreview(preview);
         var campaign = JsonNode.Parse(File.ReadAllText(normal))!;
         var review = JsonNode.Parse(File.ReadAllText(preview))!;
+        campaign["state"]!["keeper_events"] = new JsonArray();
         review["state"]!["keeper_events"] = new JsonArray();
         Assert.True(JsonNode.DeepEquals(campaign, review));
     }
