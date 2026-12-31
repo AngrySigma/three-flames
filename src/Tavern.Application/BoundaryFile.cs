@@ -357,11 +357,25 @@ internal static class BoundaryFile
         site is { Id: MegadungeonEntrances.SiteId, Rooms.Length: 7 } && site.IsValid() &&
         site.Approach.Id == MegadungeonEntrances.All[0].ApproachId && site.Approach.To == MegadungeonEntrances.All[0].RegionId &&
         MegadungeonEntrances.All.All(e => site.Rooms.Any(r => r.Id == e.RegionId)) &&
-        site.Rooms.All(r => site.Wandering.Any(w => w.Id == r.Wandering)) &&
-        site.Edges.All(e => !e.OneWay) && site.Pickups.All(p => p.Kind is "coins" or "valuable") &&
-        site.Triggers.All(t => t.Activation == "optional") &&
-        site.Stages.All(s => s.Options.All(o => o.Check is null or { Kind: "skill" } &&
-            o.Result.Effects.Concat(o.Failure?.Effects ?? []).All(e => e.Kind is "set-flag" or "report" or "damage" or "expose")));
+        site.Rooms.All(r => RegionalFind.Rate(r.Id) > 0 && site.Wandering.Any(w => w.Id == r.Wandering)) &&
+        site.Edges.All(e => !e.OneWay && e.Access == null) && site.Pickups.All(p => p.Kind is "coins" or "valuable") &&
+        site.Wandering.All(w => w.Results.All(r => r is { Once: false, NeedsApproach: false, Contact: null, Fallback: null }
+            && r.Cue.DarkText != null)) &&
+        site.Triggers.All(t => t is { Activation: "optional", Contact: null } && RegionalRequirement(t.Requires)) &&
+        site.Stages.All(s => s.KnockOpens == null && s.Inspections.IsDefaultOrEmpty &&
+            s.Options.Any(o => o.Requires == null && o.Spell == null) &&
+            s.Options.All(o => o.QuickWith.IsDefault && !o.Emergency && RegionalRequirement(o.Requires) &&
+                (o.Spell == null || SpellPreparation.CanStudy(o.Spell)) &&
+                o.Check is null or { Kind: "skill" or "climb" or "architecture" or "doors" or "tinkering" or
+                    "sleight-of-hand" or "search" or "leadership" or "strength" } &&
+                RegionalOutcome(o.Result) && RegionalOutcome(o.Failure) && RegionalOutcome(o.OnNaturalSix)));
+
+    private static bool RegionalRequirement(DungeonRequirement? rule) =>
+        rule is null or { CaptiveTask: null, NoCaptive: false, LocalObject: null };
+
+    private static bool RegionalOutcome(DungeonOutcome? outcome) => outcome == null ||
+        outcome.Next == null && !outcome.Effects.IsEmpty &&
+        outcome.Effects.All(e => e.Kind is "set-flag" or "report" or "damage" or "expose" or "regional-find");
 
     private static bool ValidAuthoredContent(TownState state, string contentVersion)
     {
@@ -620,9 +634,28 @@ internal static class BoundaryFile
         var log = trip.Main?.Log ?? entry.Reports.FirstOrDefault()?.Log ?? trip.Journal?.Log;
         if (log == null) return !entry.Disappeared.IsEmpty;
         var notes = log.Value;
-        if (notes.Any(o => o.Tick < entry.DepartureTick || o.Tick > state.Tick) ||
-            !visit.Claimed.SequenceEqual(notes.Where(o => o.Action == "DungeonPickupTaken").Select(o => o.Subject!)))
-            return false;
+        var finds = new Dictionary<string, int>();
+        var finite = new List<string>();
+        for (int index = 0; index < notes.Length; index++)
+        {
+            var note = notes[index];
+            if (note.Tick < entry.DepartureTick || note.Tick > state.Tick) return false;
+            if (note.Action != "DungeonPickupTaken") continue;
+            if (note.Subject == null) return false;
+            if (!note.Subject.StartsWith("regional:", StringComparison.Ordinal))
+            {
+                finite.Add(note.Subject);
+                continue;
+            }
+            int rate = RegionalFind.Rate(note.Location);
+            if (rate == 0 || note.Value is not int amount || amount % rate != 0 || amount / rate is < 2 or > 12 ||
+                !site.Stages.SelectMany(s => s.Options).SelectMany(o =>
+                    o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? []))
+                    .Any(e => e.Kind == "regional-find" &&
+                        note.Subject == RegionalFind.Id(entry.DepartureTick, note.Tick, index, e.Id)) ||
+                !finds.TryAdd(note.Subject, amount)) return false;
+        }
+        if (!visit.Claimed.SequenceEqual(finite)) return false;
         var mapped = notes.Where(o => o.Action == "DungeonPassageMapped").ToArray();
         if (!visit.Trail.SequenceEqual(mapped.Take(visit.Trail.Length).Select(o => o.Subject!))) return false;
         string last = mouth.RegionId;
@@ -638,7 +671,9 @@ internal static class BoundaryFile
                 path.Length <= visit.Trail.Length && here != target || !visit.Trail.SequenceEqual(path.Take(visit.Trail.Length))))
             return false;
         return (trip.Main?.Members ?? entry.Reports.FirstOrDefault()?.Returned ?? []).SelectMany(m => m.Loot)
-            .All(i => visit.Claimed.Contains(i.Id) && site.Pickups.Any(p => p.Id == i.Id && p.Silver == i.SilverValue &&
+            .All(i => finds.TryGetValue(i.Id, out int amount)
+                ? i.Kind == LootKind.Valuable && amount == i.SilverValue && i.QualifiesForXp
+                : visit.Claimed.Contains(i.Id) && site.Pickups.Any(p => p.Id == i.Id && p.Silver == i.SilverValue &&
                 i.Kind == (p.Kind == "coins" ? LootKind.Coins : LootKind.Valuable)));
     }
 

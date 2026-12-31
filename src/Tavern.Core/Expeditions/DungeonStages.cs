@@ -28,11 +28,16 @@ internal sealed partial class DungeonDelve
             requirement.CaptiveTask is { } task && SearchCaptive()?.Task != task ||
             requirement.NoCaptive && SearchCaptive() != null)
             return false;
-        var mobile = group.Members.Where(m => m.Health.Mobile);
+        return PartyMeets(town, group, requirement);
+    }
+
+    internal static bool PartyMeets(TownState town, TravelGroup group, DungeonRequirement requirement)
+    {
+        var mobile = group.Members.Where(m => m.Health.Mobile && !m.Health.Retired);
         return (requirement.CharacterClass == null || mobile.Any(m => town.Progress(m.Id).Person.Class == requirement.CharacterClass)) &&
             (requirement.Item == null || mobile.Any(m => m.Supplies.Any(s => s == requirement.Item ||
                 PlaytestEconomy.SupplyKind(s) == requirement.Item) || m.Loot.Any(i => i.Id == requirement.Item))) &&
-            !MatchEquipment(requirement).IsDefault;
+            !MatchEquipment(town, group, requirement.Equipment).IsDefault;
     }
 
     // Called only on an actual crossing, never while scoring options or planning a route.
@@ -204,6 +209,14 @@ internal sealed partial class DungeonDelve
             return (won, 0);
         }
 
+        return ResolveFieldCheck(town, group, check, requirement, ref dice, BlessCheck, action);
+    }
+
+    internal static (bool Passed, int Roll) ResolveFieldCheck(TownState town, TravelGroup group,
+        DungeonCheck check, DungeonRequirement? requirement, ref Dice dice,
+        Func<string, int, int>? bless = null, string? action = null)
+    {
+        int Adjust(string id, int chance) => bless?.Invoke(id, chance) ?? chance;
         SpecialistSkill? specialistSkill = check.Kind switch
         {
             "tinkering" => SpecialistSkill.Tinkering,
@@ -227,9 +240,9 @@ internal sealed partial class DungeonDelve
                 .Where(p => requirement?.CharacterClass == null || p.Class == requirement.CharacterClass)
                 .OrderByDescending(Chance).FirstOrDefault();
             if (actor == null) return (false, 0);
-            int target = BlessCheck(actor.Id, Chance(actor) + check.Modifier);
+            int target = Adjust(actor.Id, Chance(actor) + check.Modifier);
             int natural = dice.Roll(6);
-            return (SkillPass(natural, target), natural);
+            return (SkillPass(natural, target, ref dice), natural);
         }
 
         bool passed = false;
@@ -253,15 +266,17 @@ internal sealed partial class DungeonDelve
                 _ => check.Chance
             };
             int threshold = check.Kind is "search" or "skill" or "strength" or "leadership"
-                ? BlessCheck(member.Id, chance + check.Modifier) : chance + check.Modifier;
+                ? Adjust(member.Id, chance + check.Modifier) : chance + check.Modifier;
             roll = dice.Roll(6);
-            passed |= SkillPass(roll, threshold);
+            passed |= SkillPass(roll, threshold, ref dice);
             if (check.Kind != "search") break;
         }
         return (passed, roll);
     }
 
-    private bool SkillPass(int roll, int chance) =>
+    private bool SkillPass(int roll, int chance) => SkillPass(roll, chance, ref dice);
+
+    private static bool SkillPass(int roll, int chance, ref Dice dice) =>
         roll <= Math.Min(5, chance) || (chance == 0 && roll == 1 && dice.Roll(6) == 1) ||
         (chance >= 6 && dice.Roll(6) < 6);
 
