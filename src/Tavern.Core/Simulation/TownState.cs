@@ -47,6 +47,7 @@ public sealed record TownState(
     public QuarrySurrender? QuarrySurrender { get; init; }
     public HolyWaterRitual? HolyWater { get; init; }
 
+    public ImmutableArray<Identification> Identifications { get; init; } = [];
     public ulong? ResearchPlanRandom { get; init; }
     public ulong? ResearchRandom { get; init; }
     public ResearchConditions? ResearchConditions { get; init; }
@@ -195,7 +196,7 @@ public sealed record TownState(
         WagesPaid.TryGetValue(person.Id, out long wages);
         var awards = Settlements().SelectMany(s => s.Awards).Where(a => a.Id == person.Id);
         long costs = Research.Where(a => a.Period.WizardId == person.Id).Sum(a => (long)a.Period.CostSilver);
-        return checked(wages + awards.Sum(a => (long)a.Silver) - costs);
+        return checked(wages + awards.Sum(a => (long)a.Silver) - costs - 100L * Identifications.Count(job => job.Wizard == person.Id));
     }
 
     public static TownState New(ulong seed) => new(0, seed, seed,
@@ -293,8 +294,9 @@ public sealed record TownState(
 
     public ImmutableArray<Item> TownStock()
     {
-        var unavailable = Expeditions.SelectMany(e => e.UsedSupplies.Concat(
-            e.AwayGroups().SelectMany(g => g.Members).SelectMany(m => m.Supplies)));
+        var unavailable = Identifications.Where(job => job.End == null).Select(job => job.Item).Concat(
+            Expeditions.SelectMany(e => e.UsedSupplies.Concat(
+            e.AwayGroups().SelectMany(g => g.Members).SelectMany(m => m.Supplies))));
         foreach (var world in Expeditions.Where(e => e.DungeonDelve != null).GroupBy(e => e.Entry.Destination)
             .Select(trips => trips.MaxBy(e => e.DungeonDelve!.Tick)!.DungeonDelve!.World))
             unavailable = unavailable.Concat(world.StagedGear.Where(s => !s.Personal).Select(s => s.Id))

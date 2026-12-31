@@ -156,6 +156,7 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
     public ImmutableArray<string> MissingJournals { get; init; } = [];
     public LostJournal? Journal { get; init; }
     public FoundSwordChoice? SwordChoice { get; init; }
+    public ImmutableArray<Devotion> Prayers { get; init; } = [];
     public ImmutableArray<ExpeditionDecision> Decisions { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CaptiveParty? Captivity { get; init; }

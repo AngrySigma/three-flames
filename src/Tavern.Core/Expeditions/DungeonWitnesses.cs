@@ -197,6 +197,7 @@ internal sealed partial class DungeonDelve
         goingHome = true;
         while (strandedPassage == null && turns.Count - primaryTurns < 100 && room != site.Approach.To && Pace > 0 &&
             FindRoute(site.Approach.To) is { } home && TryMoveHome(home)) { }
+        LandDiscs(exiting: true);
         branches.Add(new(branch.Group.Members[0].Id, turns.Skip(primaryTurns)
             .Select((t, i) => t with { Number = i + 1 }).ToImmutableArray(), room));
         turns.Count = primaryTurns;

@@ -119,6 +119,7 @@ internal sealed partial class DungeonDelve
             if (statue.Enchantment == StatueEnchantment.Fire) damage += dice.Roll(4);
             if (kind == StatueAttack.Venom && dice.Roll(20) < target.WithCurrentKit(town).SavingThrows.Poison)
                 damage += HostileDamage.Roll(6, ref dice);
+            if (magic.Shields.Contains(target.Id) && --damage == 0) continue;
             Damage(target, damage, ambush && i == 0, enemy.Id, $"The {statue.Subject.Name} struck {{actor}} with its {statue.Subject.Weapon}.");
             if (kind is StatueAttack.Stair or StatueAttack.Grapple && group.Members.Any(m => m.Id == target.Id && m.Health.CanFight))
             {

@@ -524,7 +524,15 @@ internal sealed partial class DungeonDelve
             lightSource = SpellPreparation.Light;
             return;
         }
-        if (group.FindSupply("torch") is not { } torch) return;
+        if (group.FindSupply("torch") is not { } torch)
+        {
+            if (SpellPreparation.TryCast(town, group, "Faerie Fire", tick, new("Darkness", 2),
+                false, ref trip, ref dice) is not { } caster) return;
+            light = 1;
+            lightSource = "Faerie Fire";
+            Observe("DungeonReport", "faerie-light", "{actor} cast Faerie Fire for a turn of light.", caster);
+            return;
+        }
         lightSource = torch;
         group = ExpeditionTravel.UseSupply(group, torch, tick, room, "LitTorch");
         trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
@@ -541,6 +549,7 @@ internal sealed partial class DungeonDelve
                 CrossingOrder = action is "move" or "backtrack" && walking == location &&
                     site.Edges.Any(e => e.Id == walking && e.Access == "empty-pack")
                     ? MovingGroup.Members.Where(m => m.Health.Mobile).Select(m => m.Id).ToImmutableArray() : default });
+        LandDiscs();
         Wander(profile);
     }
 

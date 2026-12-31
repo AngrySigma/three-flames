@@ -47,7 +47,10 @@ public static class PartyPreparation
         [.. state.Research.Select(a => a.Period)
             .Where(p => p.Status == ResearchStatus.InProgress && draft.MemberIds.Contains(p.WizardId))
             .Select(p => new ResearchInterruption(p.WizardId, p.Subject, state.Tick - p.StartTick)
-                { SilverAlreadySpent = p.CostSilver })];
+                { SilverAlreadySpent = p.CostSilver })
+            .Concat(state.Identifications.Where(job => job.End == null && draft.MemberIds.Contains(job.Wizard))
+                .Select(job => new ResearchInterruption(job.Wizard, "Identify", state.Tick - job.Start)
+                    { SilverAlreadySpent = 100 }))];
 
     public static PartyPreview Preview(TownState state, PartyDraft draft, string destination = Expedition.Quarry)
     {

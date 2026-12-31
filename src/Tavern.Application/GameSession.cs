@@ -77,6 +77,11 @@ public sealed record HireView(Adventurer Person, OfferTerms AgreedTerms, Whereab
     public int Experience { get; init; }
     public ImmutableArray<ResearchPeriod> Research { get; init; } = [];
     public ResearchPlan? PendingResearch { get; init; }
+    public ImmutableArray<SpellView> Spells { get; init; } = [];
+    public ImmutableArray<Identification> Identifications { get; init; } = [];
+    public string? Blessing { get; init; }
+    public int? BlessPoints { get; init; }
+    public bool? PrayerLocked { get; init; }
     public HolyWaterRitual? HolyWater { get; init; }
     public long? PersonalSilver { get; init; }
     public int? PaidThroughTick { get; init; }
@@ -358,10 +363,16 @@ public sealed class GameSession
                 var status = current.Status(a.Id);
                 var agreement = current.Negotiations[a.Id];
                 current.WagesPaid.TryGetValue(a.Id, out long wages);
+                var devotion = status == Whereabouts.InTown ? Devotion.AtBoundary(current, a.Id) : null;
                 return new HireView(a, agreement.Terms, status,
                     status == Whereabouts.InTown ? current.TownCondition(a.Id) : null)
                 {
                     Personality = PersonalChoices.For(current, a.Id),
+                    Spells = SpellView.For(current, a, status),
+                    Blessing = Devotion.Blessing(current, a.Id),
+                    BlessPoints = devotion?.Points,
+                    PrayerLocked = a.Class == "Cleric" ? devotion?.Locked : null,
+                    Identifications = [.. current.Identifications.Where(job => job.Wizard == a.Id)],
                     Pay = agreement.Pay,
                     WagesPaid = wages,
                     HolyWater = current.HolyWater?.Conditions.ClericId == a.Id ? current.HolyWater : null,
@@ -504,6 +515,18 @@ public sealed class GameSession
         if (briefing != null && !BriefingOptions.For(current, destination).Supports(briefing))
             return new(null, "Choose an available goal and briefing for this destination.");
         return PartyPreparation.Preview(current, draft, destination) with { Briefing = briefing };
+    }
+
+    public ImmutableArray<SpellView> PreviewSpells(PartyDraft draft, string destination, string memberId)
+    {
+        if (PreviewParty(draft, destination).Party is not { } party ||
+            party.Formation.FirstOrDefault(c => c.Member.Id == memberId) is not { } carrier) return [];
+        bool symbol = party.Formation.Any(c => c.Member.Equipped.Concat(c.Supplies).Any(i => SpellPreparation.IsSymbol(i.Id)));
+        return [.. SpellView.For(state, carrier.Member, Whereabouts.InTown).Select(s => s.PreparedCopies is not > 0
+            ? s : s with { BlockedReason = carrier.LoadPoints > 2 ? "Too heavily loaded to cast." :
+                carrier.Member.Class == "Cleric" && Devotion.AtBoundary(state, memberId).Locked ? "Prayer blocked until dawn." :
+                carrier.Member.Class == "Cleric" && !symbol ? "Needs a holy symbol in the party." :
+                s.Name == "Identify" ? "Town study only." : null })];
     }
 
     private static Task<CompletedWatch> BeginWatch(TownState opening) =>

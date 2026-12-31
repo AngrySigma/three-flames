@@ -61,15 +61,17 @@ internal sealed partial class DungeonDelve
         KnockTarget(stage) != null && SpellPreparation.Caster(town, group, SpellPreparation.Knock, tick, trip) != null;
 
     private bool CanChoose(DungeonOption option) => Meets(option.Requires) &&
-        (!option.RequiresLight || LightRemaining > 0);
+        (!option.RequiresLight || LightRemaining > 0) &&
+        (option.Spell == null || light > 0 && SpellPreparation.Caster(town, group, option.Spell, tick, trip) != null);
 
     private static bool Guarded(DungeonOption option) =>
-        !option.QuickWith.IsDefault || option.RequiresLight || option.Requires is { Equipment.IsDefault: false } ||
+        option.Spell != null || !option.QuickWith.IsDefault || option.RequiresLight || option.Requires is { Equipment.IsDefault: false } ||
         option.Check?.Kind is "tinkering" or "climb" or "architecture" or "doors" or "sleight-of-hand";
 
     private bool UsesGuardedActions(DungeonTrigger trigger) =>
         trigger.Requires is { Equipment.IsDefault: false } ||
-        site.Stages.First(s => s.Id == trigger.Stage).Options.Any(Guarded);
+        site.Stages.First(s => s.Id == trigger.Stage).Options.Any(o => Guarded(o) &&
+            (o.Spell == null || SpellPreparation.Caster(town, group, o.Spell, tick, trip) != null));
 
     // A faster tool changes the duration of this ticket, never its probability.
     private int ActionTurns(DungeonOption option) =>
@@ -126,6 +128,7 @@ internal sealed partial class DungeonDelve
         while (id != null && Pace > 0)
         {
             var stage = site.Stages.First(s => s.Id == id);
+            Inspect(stage);
             var options = stage.Options.Where(CanChoose).ToArray();
             if (TryKnock(stage, options)) return true;
             if (options.Length == 0) return true;
@@ -143,13 +146,21 @@ internal sealed partial class DungeonDelve
             {
                 BeforeTurn(deferredRest || option.Emergency);
                 if (room != at || Pace == 0 || !returning && goingHome) return !guarded;
-                if (guarded && (!Meets(option.Requires) || option.RequiresLight && light == 0)) return false;
+                if (guarded && (!Meets(option.Requires) || (option.RequiresLight || option.Spell != null) && light == 0))
+                    return false;
                 EndTurn(option.Id, room, profile);
                 if (room != at || Pace == 0 || !returning && goingHome) return !guarded;
             }
             var consumption = MatchEquipment(option.Requires);
             if (guarded && (!Meets(option.Requires) || consumption.IsDefault ||
                 option.RequiresLight && duration == 0 && light == 0)) return false;
+            if (option.Spell is { } spell)
+            {
+                // The last lit turn counts, even when it consumes the light.
+                if (duration == 0 && light == 0 || SpellPreparation.TryCast(town, group, spell, tick, new("Opportunity", 1),
+                    false, ref trip, ref dice) is not { } caster) return false;
+                Observe("DungeonReport", option.Id, "{actor} cast " + spell + ".", caster);
+            }
             foreach (string supply in consumption)
             {
                 group = ExpeditionTravel.UseSupply(group, supply, tick, room);
@@ -216,8 +227,9 @@ internal sealed partial class DungeonDelve
                 .Where(p => requirement?.CharacterClass == null || p.Class == requirement.CharacterClass)
                 .OrderByDescending(Chance).FirstOrDefault();
             if (actor == null) return (false, 0);
+            int target = BlessCheck(actor.Id, Chance(actor) + check.Modifier);
             int natural = dice.Roll(6);
-            return (SkillPass(natural, Chance(actor) + check.Modifier), natural);
+            return (SkillPass(natural, target), natural);
         }
 
         bool passed = false;
@@ -240,8 +252,10 @@ internal sealed partial class DungeonDelve
                 "leadership" => check.Chance + adventurer.LeadershipModifier,
                 _ => check.Chance
             };
+            int threshold = check.Kind is "search" or "skill" or "strength" or "leadership"
+                ? BlessCheck(member.Id, chance + check.Modifier) : chance + check.Modifier;
             roll = dice.Roll(6);
-            passed |= SkillPass(roll, chance + check.Modifier);
+            passed |= SkillPass(roll, threshold);
             if (check.Kind != "search") break;
         }
         return (passed, roll);
@@ -307,6 +321,8 @@ internal sealed partial class DungeonDelve
                         }
                     }
                     Damage(target, RollDice(damage.Dice, damage.Faces), damage.DirectWounds, effect.Id, effect.Value!);
+                    if (group.Members.FirstOrDefault(m => m.Id == target.Id)?.Health.Wounds < target.Health.Wounds)
+                        TendWounds();
                 }
                 break;
             case "embrace": Embrace(effect.Id, effect.Value != "journal-hidden"); break;
@@ -335,7 +351,7 @@ internal sealed partial class DungeonDelve
     }, item.Silver);
 
     // Use the same best attainable group pace as the light forecast. Break ties in roster order.
-    private Traveller? PickupCarrier(DungeonPickup item, bool mustReachHome = false)
+    private Traveller? PickupCarrier(DungeonPickup item, bool mustReachHome = false, bool allowDisc = true)
     {
         var loot = PickupLoot(item);
         var party = MovingGroup;
@@ -350,6 +366,10 @@ internal sealed partial class DungeonDelve
             best = member;
             bestPace = pace;
         }
+        if (allowDisc && bestPace < Pace && town.DungeonProp(item.Id) == null &&
+            SpellPreparation.Caster(town, group, "Floating Disc", tick, trip) is { } caster &&
+            !discs.ContainsKey(caster) && (!mustReachHome || Route(site.Approach.To, room, Pace, added: true).Turns <= 5))
+            return group.Members.First(m => m.Id == caster);
         return best;
     }
 
@@ -367,6 +387,14 @@ internal sealed partial class DungeonDelve
         // return that same property to gear custody without awarding it again.
         bool alreadyOwned = prop && town.Settlements().Any(s => s.CommonProperty.Any(i => i.Id == id));
         var carrying = alreadyOwned ? bearer with { Supplies = bearer.Supplies.Add(id) } : bearer with { Loot = bearer.Loot.Add(recovered) };
+        if (!prop && !discs.ContainsKey(bearer.Id) &&
+            PaceOf(MovingGroup with { Members = MovingGroup.Members.Replace(bearer, carrying) }) < Pace &&
+            SpellPreparation.Caster(town, group, "Floating Disc", tick, trip) == bearer.Id &&
+            SpellPreparation.TryCast(town, group, "Floating Disc", tick, new("HeavyFind", 3), false, ref trip, ref dice) != null)
+        {
+            discs.Add(bearer.Id, (id, turns.Count + 6));
+            Observe("DungeonReport", id, "{actor} put " + item.Name + " on a Floating Disc.", bearer.Id);
+        }
         group = group with { Members = group.Members.Replace(bearer, carrying) };
         objects[id] = objects[id] with { Room = null, Claim = trip.Entry.DepartureTick, Bound = false };
         Observe("DungeonPickupTaken", id, "{actor} took " + item.Name + ".", bearer.Id, value: item.Silver);
@@ -402,6 +430,7 @@ internal sealed partial class DungeonDelve
         var bearer = group.Members.FirstOrDefault(m => m.Loot.Any(i => i.Id == id) ||
             town.DungeonProp(id) != null && m.Supplies.Contains(id));
         if (bearer == null) return false;
+        if (discs.TryGetValue(bearer.Id, out var disc) && disc.Item == id) discs.Remove(bearer.Id);
         group = group with { Members = group.Members.Replace(bearer, bearer with
             { Loot = bearer.Loot.RemoveAll(i => i.Id == id), Supplies = bearer.Supplies.Remove(id) }) };
         return true;

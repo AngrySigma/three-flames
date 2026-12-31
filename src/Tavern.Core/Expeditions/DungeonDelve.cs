@@ -150,8 +150,8 @@ internal sealed partial class DungeonDelve
         ? group with { Members = group.Members.Add(guest.Captivity.Group.Members[0]) } : group;
     private int Pace => PaceOf(MovingGroup);
     private int PaceOf(TravelGroup travellers) =>
-        QuarryDelve.CarryPace(travellers, town, out _, includeCoinPurses: true, carryDungeonLoot: true);
-    private int LightRemaining => light + SpellPreparation.ReserveLight(town, group, tick, trip) + 6 * group.Members.Sum(m =>
+        QuarryDelve.CarryPace(WithoutDiscCargo(travellers), town, out _, includeCoinPurses: true, carryDungeonLoot: true);
+    private int LightRemaining => light + SpellPreparation.ReserveLight(town, group, tick, trip, includeGlow: true) + 6 * group.Members.Sum(m =>
         m.Supplies.Count(s => PlaytestEconomy.SupplyKind(s) == "torch"));
 
     private TravelGroup? Run()
@@ -207,6 +207,7 @@ internal sealed partial class DungeonDelve
             while (strandedPassage == null && turns.Count < 240 && room != site.Approach.To && Pace > 0 &&
                 FindRoute(site.Approach.To) is { } home && TryMoveHome(home)) { }
         }
+        LandDiscs(exiting: true);
         bool reachedSurface = strandedPassage == null && room == site.Approach.To && Pace > 0;
         bool restAtEntrance = reachedSurface && MovingGroup.Members.Any(m => !m.Health.Mobile && m.Health.Wounds is -1 or -2) &&
             Decide("DungeonEntranceRest", [new("home", 4, []), new("rest", 1, [])]) == "rest";
@@ -411,6 +412,9 @@ internal sealed partial class DungeonDelve
             var loaded = carrier with { Loot = carrier.Loot.Add(PickupLoot(item)) };
             var party = MovingGroup;
             int loadedPace = PaceOf(party with { Members = party.Members.Replace(carrier, loaded) });
+            if (loadedPace < Pace && !discs.ContainsKey(carrier.Id) &&
+                SpellPreparation.Caster(town, group, "Floating Disc", tick, trip) == carrier.Id &&
+                Route(site.Approach.To, room, Pace, added: true).Turns <= 5) loadedPace = Pace;
             if (loadedPace < Pace)
                 choice = Discourage(choice, "SlowerReturn", weights.SlowerPacePenalty * ((Pace - loadedPace) / 30));
         }

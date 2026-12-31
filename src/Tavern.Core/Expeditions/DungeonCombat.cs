@@ -68,10 +68,14 @@ internal sealed partial class DungeonDelve
         trip = trip with { UsedSupplies = trip.UsedSupplies.AddRange(struck.Supplies) };
     }
 
+    private SpellPreparation.CombatEffects magic = new();
+
     private int Defence(Traveller target)
     {
         var person = town.Progress(target.Id).Person;
-        return target.ShieldReadied || person.Role != FormationRole.MagicUser ? 1 : 0;
+        return (target.ShieldReadied || person.Role != FormationRole.MagicUser ? 1 : 0) +
+            magic.Defence(target.Id) +
+            (group.Members.Any(m => Devotion.Blessing(town, m.Id) == "Protection") ? 1 : 0);
     }
 
     private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true, LivingStatue? statue = null, bool awardVictory = true, bool intercept = false)
@@ -85,6 +89,7 @@ internal sealed partial class DungeonDelve
         int round = 0, rangedDamage = 0, enemyAttacks = 0;
         bool won = false;
         int sleeping = 0, wakeTurn = 0;
+        var initial = group;
         var effects = new StatueEffects();
         int fight = ++fightNumber;
         var initiative = CombatOpening.Roll(ref openingDice);
@@ -112,8 +117,9 @@ internal sealed partial class DungeonDelve
                 // who leads the exchange, never whether a lethal hit cancels a blow.
                 fighting = effects.Fighters(group, round);
                 if (!ambush)
-                    remaining = QuarryWolfCombat.StrikeOpponent(fighting, town, light > 0,
-                        remaining, ref dice, out _, enemy.Defence + effects.DefenceBonus, enemy.Armour, shooters, statue, enemy);
+                    remaining = QuarryWolfCombat.StrikeOpponent(fighting, town, light > 0 || magic.Glowing(round),
+                        remaining, ref dice, out _, enemy.Defence + effects.DefenceBonus - (magic.Glowing(round) ? 2 : 0),
+                        enemy.Armour, shooters, statue, enemy, magic.Enlarged);
                 if (statue != null)
                     enemyAttacks += StatueExchange(statue, effects, enemy, round, ambush);
                 else enemyAttacks += EnemyBlows(enemy, committed, ambush, intercept && round == 1);
@@ -121,7 +127,12 @@ internal sealed partial class DungeonDelve
                 {
                     var casts = SpellPreparation.Combat(town, openingGroup, effects.Fighters(group, round), tick,
                         light > 0, enemy.Armour > 0 || statue?.MagicOnly == true, statue != null || enemy.SleepImmune,
-                        enemy.HitDice, enemy.Standing(remaining), ref trip, ref dice);
+                        enemy.HitDice, enemy.Standing(remaining), ref trip, ref dice, magic, round);
+                    foreach (var cast in casts.Where(c => c.Effect != null))
+                    {
+                        magic.Apply(cast, town, group, round);
+                        Observe("DungeonReport", enemy.Id, "{actor} cast " + cast.Effect + ".", cast.Caster);
+                    }
                     foreach (var cast in casts.Where(c => c.Damage > 0))
                     {
                         Observe("DungeonReport", enemy.Id, "{actor} cast Magic Missile at " + enemy.Name + ".", cast.Caster, value: cast.Damage);
@@ -194,6 +205,9 @@ internal sealed partial class DungeonDelve
             }
         }
 
+        magic = new();
+        if (group.Members.Any(m => initial.Members.Any(a => a.Id == m.Id && m.Health.Wounds < a.Health.Wounds)))
+            TendWounds();
         if (noisy) NoiseCheck();
         if (statue?.Subject.Attack == StatueAttack.Goose) NoiseCheck();
         return won;
@@ -235,7 +249,8 @@ internal sealed partial class DungeonDelve
                 ?? group.Members.FirstOrDefault(m => m.Health.CanFight && front.Any(f => f.Id == m.Id));
             if (target == null || attack < 10 + Defence(target)) break;
             if (target.Armour(town).StopsHit(ref dice)) continue;
-            Damage(target, HostileDamage.Roll(enemy.DamageDie, ref dice), ambush && i == 0, enemy.Id, "{actor} was struck.");
+            int damage = HostileDamage.Roll(enemy.DamageDie, ref dice) - (magic.Shields.Contains(target.Id) ? 1 : 0);
+            if (damage > 0) Damage(target, damage, ambush && i == 0, enemy.Id, "{actor} was struck.");
         }
         return committed;
     }

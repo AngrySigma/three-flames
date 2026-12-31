@@ -198,7 +198,7 @@ internal static class BoundaryFile
             !stateJson.TryGetProperty("search_number", out _) || !Enum.IsDefined(save.State.Search) ||
             save.State.SearchNumber < 0 || (save.State.SearchNumber == 0) != (save.State.Search == RecruitmentPhase.Unsearched) ||
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
-            save.State.Expeditions.IsDefault || !ValidExpeditions(save.State) || !ValidResearch(save.State))
+            save.State.Expeditions.IsDefault || !ValidExpeditions(save.State) || !ValidResearch(save.State) || !Identification.Valid(save.State))
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
         if (save.State.FirstFuneralTick != null && (!save.State.LinkedQuarries ||
             !save.State.Negotiations.Keys.Any(id => save.State.Status(id) == Whereabouts.ConfirmedDead)))
@@ -683,6 +683,10 @@ internal static class BoundaryFile
             }
             lastDeparture = entry.DepartureTick;
             marketStock = state.Market?.PackableStock(lastDeparture - 1).ToDictionary(item => item.Id, StringComparer.Ordinal);
+            if (trip.Prayers.IsDefault || trip.Prayers.Any(p => p == null || !entry.Roster.Contains(p.Person) ||
+                p.Tick < lastDeparture || p.Tick > state.Tick || p.Points is < 0 or > 12 ||
+                !p.Granted && p.Points != 0 || p.Locked && state.Applicant(p.Person)?.Class != "Cleric") ||
+                trip.Prayers.DistinctBy(p => p.Person).Count() != trip.Prayers.Length) return false;
             if (trip.Decisions.IsDefault || trip.Decisions.Any(d => d == null || d.Tick < lastDeparture ||
                 d.Tick > state.Tick || string.IsNullOrWhiteSpace(d.Context) || (d.Actor != null && !entry.Roster.Contains(d.Actor)) ||
                 (d.Context == "LightReturn" ? d.Light == null || !d.Light.IsValidReplay() || d.ExplorationTurn is null or < 0

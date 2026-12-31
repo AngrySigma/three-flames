@@ -315,7 +315,19 @@ internal sealed class AuthoredQuarryDelve
         if (result.Outcome == "picker")
         {
             // The picker can decline conversation. The party can always walk past.
-            var attitude = DungeonContact.RollReaction(light > 0, 0, ref contactDice);
+            bool charmed = false;
+            if (light > 0 && SpellPreparation.TryCast(town, group, "Charm Person", tick,
+                new("Conversation", 1), true, ref trip, ref dice) is { } caster)
+            {
+                charmed = dice.Roll(20) < 14;
+                group = group with { Log = group.Log.Add(new(tick, "DungeonReport", location, caster, Subject: result.Id)
+                    { DungeonText = charmed ? "{actor} cast Charm Person. The picker warmed to us." :
+                        "{actor} cast Charm Person, but the picker resisted." }) };
+                if (charmed)
+                    for (int i = 0; i < actions.Length; i++)
+                        if (actions[i].Id == "ExchangeWords") actions[i] = AddWeight(actions[i], "Charmed", 8);
+            }
+            var attitude = DungeonContact.RollReaction(light > 0, charmed ? 4 : 0, ref contactDice);
             int adjustment = attitude switch
             {
                 EncounterReaction.Hostile => -3, EncounterReaction.Unfriendly => -2,
@@ -488,6 +500,7 @@ internal sealed class AuthoredQuarryDelve
             return;
         }
         group = group with { Log = group.Log.SetItem(meeting, group.Log[meeting] with { Opening = opening }) };
+        var magic = new SpellPreparation.CombatEffects();
         for (int round = 1; Pace > 0; round++)
         {
             var openingGroup = group;
@@ -501,19 +514,26 @@ internal sealed class AuthoredQuarryDelve
             if (!openingSurprise)
             {
                 int pool = stamina + wounds;
-                int left = QuarryWolfCombat.StrikeOpponent(group, town, light > 0, pool, ref dice, out attacks);
+                int left = QuarryWolfCombat.StrikeOpponent(group, town, light > 0 || magic.Glowing(round),
+                    pool, ref dice, out attacks, defence: magic.Glowing(round) ? -2 : 0, enlarged: magic.Enlarged);
                 wounds -= Math.Max(0, pool - left - stamina);
                 stamina = Math.Max(0, stamina - (pool - left));
             }
-            if (dogFirst) DogBite(target, false);
+            if (dogFirst) DogBite(target, false, magic);
             foreach (string attacker in attacks)
                 Observe("StruckBayDog", attacker, subject: site.Dog.Id);
-            if (!dogFirst) DogBite(target, openingSurprise);
+            if (!dogFirst) DogBite(target, openingSurprise, magic);
 
             if (!openingSurprise && wounds > 0)
             {
                 var casts = SpellPreparation.Combat(town, openingGroup, group, tick, light > 0,
-                    false, false, site.Dog.HitDice, 1, ref trip, ref dice);
+                    false, false, site.Dog.HitDice, 1, ref trip, ref dice, magic, round);
+                foreach (var cast in casts.Where(c => c.Effect != null))
+                {
+                    magic.Apply(cast, town, group, round);
+                    group = group with { Log = group.Log.Add(new(tick, "DungeonReport", location, cast.Caster,
+                        Subject: site.Dog.Id) { DungeonText = "{actor} cast " + cast.Effect + "." }) };
+                }
                 foreach (var cast in casts.Where(c => c.Damage > 0))
                 {
                     Observe("CastMagicMissile", cast.Caster, subject: site.Dog.Id, value: cast.Damage);
@@ -565,15 +585,18 @@ internal sealed class AuthoredQuarryDelve
         CheckWandering(chased: fleeingDog);
     }
 
-    private void DogBite(Traveller target, bool surprise)
+    private void DogBite(Traveller target, bool surprise, SpellPreparation.CombatEffects magic)
     {
         var person = town.Progress(target.Id).Person;
         int protection = surprise || person.Role != FormationRole.Melee ? 10 : 11;
+        protection += magic.Defence(target.Id);
+        if (group.Members.Any(m => Devotion.Blessing(town, m.Id) == "Protection")) protection++;
         if (dice.Roll(20) + site.Dog.HitDice < protection ||
             ((target.ShieldReadied || person.Kind == HireKind.Infantry) && dice.Roll(6) == 1) ||
             target.Armour(town).StopsHit(ref dice)) return;
         var health = target.Health;
-        int damage = HostileDamage.Roll(site.Dog.BiteDie, ref dice);
+        int damage = HostileDamage.Roll(site.Dog.BiteDie, ref dice) - (magic.Shields.Contains(target.Id) ? 1 : 0);
+        if (damage <= 0) return;
         int wounds = health.Wounds - (surprise ? damage : Math.Max(0, damage - health.Stamina));
         Observe("DogBite", target.Id, subject: site.Dog.Id, value: wounds);
         if (wounds <= -4)
