@@ -22,6 +22,16 @@ public sealed class MegadungeonTests : IDisposable
         return result.View;
     }
 
+    private static async Task PassWhileAway(GameSession game, int tick)
+    {
+        if (game.GetView().Visitor is { } visitor)
+        {
+            Assert.Equal("scholar", visitor.Id);
+            await Accept(game, new AnswerIntroduction(tick, visitor.Id, false));
+        }
+        await Accept(game, new Pass(tick));
+    }
+
     private static async Task Recruit(GameSession game)
     {
         int tick = game.GetView().Time.Tick;
@@ -107,7 +117,7 @@ public sealed class MegadungeonTests : IDisposable
         Assert.False((await game.CommitAsync(send with { Briefing = invalid })).Committed);
         Assert.Equal(before, File.ReadAllBytes(Save));
         await Accept(game, send);
-        for (int tick = 3; tick < 8; tick++) await Accept(game, new Pass(tick));
+        for (int tick = 3; tick < 8; tick++) await PassWhileAway(game, tick);
         var away = GameSession.Load(Save).GetView();
         Assert.Empty(Map(away, id).Routes);
         Assert.Empty(Map(away, id).Regions);
@@ -247,7 +257,7 @@ public sealed class MegadungeonTests : IDisposable
         File.WriteAllText(Save, doc.ToJsonString());
         game = GameSession.Load(Save);
         await Send(game, "trestle-adit");
-        for (int tick = 3; tick < 7; tick++) await Accept(game, new Pass(tick));
+        for (int tick = 3; tick < 7; tick++) await PassWhileAway(game, tick);
         var copy = Path.Combine(dir.FullName, "copy.json");
         await game.SaveCopyAsync(copy);
         var report = await Return(game);
@@ -284,7 +294,7 @@ public sealed class MegadungeonTests : IDisposable
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
         await Send(game, "trestle-adit");
-        for (int tick = 3; tick < 7; tick++) await Accept(game, new Pass(tick));
+        for (int tick = 3; tick < 7; tick++) await PassWhileAway(game, tick);
         var doc = JsonNode.Parse(File.ReadAllText(Save))!;
         Assert.Equal(31, doc["save_version"]!.GetValue<int>());
         var state = doc["state"]!;
@@ -332,7 +342,7 @@ public sealed class MegadungeonTests : IDisposable
         await Recruit(game);
         const string mouth = "trestle-adit";
         await Send(game, mouth);
-        for (int tick = 3; tick < 7; tick++) await Accept(game, new Pass(tick));
+        for (int tick = 3; tick < 7; tick++) await PassWhileAway(game, tick);
         var away = Map(GameSession.Load(Save).GetView(), mouth);
         Assert.Equal(0, away.DepthOf("split-workings"));
         Assert.Empty(away.FieldNotes);
@@ -384,7 +394,7 @@ public sealed class MegadungeonTests : IDisposable
         await Accept(game, new StartExpeditionPreparation(2));
         await Accept(game, new Dispatch(2, party, id, ExpeditionOrder.Explore));
         await Accept(game, new Pass(3));
-        await Accept(game, new Pass(4));
+        await PassWhileAway(game, 4);
         game = GameSession.Load(Save);
         Assert.DoesNotContain(game.GetView().Destinations, d => d.Id == other);
         var report = await Return(game);

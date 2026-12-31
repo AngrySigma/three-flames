@@ -45,7 +45,7 @@ async Task Prepare(GameSession game, bool combined)
     if (combined)
     {
         // Match TavernSceneTests.FirstConfirmedDeathQueuesTheBrewerAutomaticallyBehindOtherVisitors.
-        // Only this route fixes the recruits' traits so three volunteers join by day five.
+        // Only this route fixes the recruits' traits so the queue includes Katryne and Mogens.
         string crew = Save("crew");
         await game.SaveCopyAsync(crew);
         var file = JsonNode.Parse(File.ReadAllText(crew))!;
@@ -56,25 +56,26 @@ async Task Prepare(GameSession game, bool combined)
         game = GameSession.Load(crew);
     }
 
+    int departure = combined ? 20 : 16;
     while (true)
     {
         await ClearDecisions();
         int tick = Tick();
-        if (tick == 19) break;
-        if (tick is 1 or 5 or 16)
+        if (tick == departure + 3) break;
+        if (tick is 1 or 5 || tick == departure)
         {
             var members = View().Roster.Where(h => h.Condition?.Mobile == true && h.Status == Whereabouts.InTown)
                 .Select(h => h.Person.Id).ToArray();
-            if (tick == 16)
+            if (tick == departure)
             {
                 if (!combined) await game.SaveCopyAsync(Save("roster"));
                 members = [combined ? "fighter" : "cleric", "specialist"];
             }
             await Act(new StartExpeditionPreparation(tick));
-            var party = new PartyDraft([.. members], combined && tick == 16 ? [] : ["lantern"]);
+            var party = new PartyDraft([.. members], combined && tick == departure ? [] : ["lantern"]);
             await Act(new Dispatch(tick, party, tick == 5 ? "ktt-old-quarry" : "thuins-old-quarry", ExpeditionOrder.Explore));
         }
-        else if (tick > 16 && !combined) await Act(new RunInn(tick));
+        else if (tick > departure && !combined) await Act(new RunInn(tick));
         else await Act(new Pass(tick));
     }
     await game.SaveCopyAsync(Save(combined ? "combined" : "pair"));

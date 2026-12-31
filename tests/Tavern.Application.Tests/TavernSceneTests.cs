@@ -372,21 +372,24 @@ public sealed class TavernSceneTests : IDisposable
         Assert.DoesNotContain(game.GetView().Roster, h => h.Volunteer);
         for (int i = 9; i < 12; i++) await Commit(game, new Pass(i));
         game = GameSession.Load(Save);
-        Assert.Equal("fighter", game.GetView().Visitor!.Id);
-        await Commit(game, new AnswerIntroduction(12, "fighter", false));
-        Assert.Null(GameSession.Load(Save).GetView().Visitor);
-        game = GameSession.Load(Save);
-        for (int i = 12; i < 16; i++)
+        // The first report qualified Lorenzo before the second qualified Katryne and Mogens.
+        foreach (var (morning, guest) in new[] { (12, "scholar"), (16, "fighter") })
         {
-            Assert.Null(game.GetView().Visitor);
-            await Commit(game, new Pass(i));
+            Assert.Equal(guest, game.GetView().Visitor!.Id);
+            await Commit(game, new AnswerIntroduction(morning, guest, false));
+            game = GameSession.Load(Save);
+            for (int i = morning; i < morning + 4; i++)
+            {
+                Assert.Null(game.GetView().Visitor);
+                await Commit(game, new Pass(i));
+            }
+            game = GameSession.Load(Save);
         }
-        game = GameSession.Load(Save);
         Assert.Equal("cleric", game.GetView().Visitor!.Id);
-        Assert.NotNull(game.Validate(new AnswerIntroduction(16, "fighter", true)));
-        await Commit(game, new AnswerIntroduction(16, "cleric", true));
+        Assert.NotNull(game.Validate(new AnswerIntroduction(20, "fighter", true)));
+        await Commit(game, new AnswerIntroduction(20, "cleric", true));
         Assert.Null(game.GetView().Visitor);
-        for (int tick = 16; tick < 48; tick++)
+        for (int tick = 20; tick < 48; tick++)
         {
             foreach (var due in game.GetView().ContractsDue)
             {

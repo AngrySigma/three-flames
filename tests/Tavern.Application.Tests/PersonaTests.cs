@@ -64,7 +64,9 @@ public sealed class PersonaTests : IDisposable
         town = town with { Tick = 4, RumourHistory = [.. MegadungeonEntrances.All.Select((e, i) =>
             new RumourHearing(i, e.Rumour.Id, false, false))] };
         Assert.All(MegadungeonEntrances.All, e => Assert.True(town.KnowsDestination(e.DestinationId)));
-        Assert.Null(Introductions.AtBoundary(town).Introductions.Current);
+        // The known castle is a third site alongside Thuins and the two mouths of Beneath.
+        Assert.Null(Introductions.AtBoundary(town with { Reifenstein = null }).Introductions.Current);
+        Assert.Equal("scholar", Introductions.AtBoundary(town).Introductions.Current);
         Assert.Equal("scholar", new Introductions().Qualify(false, false, 2, 2, false).OpenMorning(4).Current);
     }
 

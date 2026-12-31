@@ -271,7 +271,7 @@ Expect twelve `PASS conversations` lines. The watch counts for the six
 plays are 5, 1, 1, 2, 2 and 1. Each reread uses zero. The roster and pair
 checkpoints use ordinary bundled seed 36. The combined checkpoint uses
 funded seed 88 and the four fixed recruit traits from
-`TavernSceneTests` to make three volunteers available. All introductions,
+`TavernSceneTests` to queue all four volunteers across successive mornings. All introductions,
 departures, conversations and returns use application commands.
 
 - **roster** opens Rooms → Juliana. Talk twice on the same morning,

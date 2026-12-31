@@ -111,6 +111,8 @@ public sealed class WiesenCampaignTests : IDisposable
         var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern"]);
         await Commit(new Dispatch(2, party, "wiesen", ExpeditionOrder.Explore));
         await Commit(new Pass(3));
+        Assert.Equal("scholar", game.GetView().Visitor?.Id);
+        await Commit(new AnswerIntroduction(4, "scholar", false));
         await Commit(new Pass(4));
         Assert.Empty(game.GetView().Memorial);
         await Commit(new Pass(5));
