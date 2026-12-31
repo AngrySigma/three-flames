@@ -74,6 +74,9 @@ public sealed class MegadungeonTests : IDisposable
             foreach (string key in new[] { "sections", "surface", "depth" }) room!.AsObject().Remove(key);
             room!["find_rate"] = rates[i++];
         }
+        int[] prizes = [72, 145, 95, 840, 235, 460, 560, 3200];
+        i = 0;
+        foreach (var pickup in site["pickups"]!.AsArray()) pickup!["silver"] = prizes[i++];
         site["opponents"] = new JsonArray();
         site["triggers"]!.AsArray().Single(t => (string?)t!["id"] == "blue-eye")!["requires"]!["set"] = new JsonArray();
         File.WriteAllText(Save, doc.ToJsonString());
