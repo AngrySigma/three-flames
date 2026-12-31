@@ -26,6 +26,8 @@ public sealed record TownState(
     // Retain the single-slot field for existing saves. Promote the next copy on expenditure.
     public ImmutableSortedDictionary<string, ImmutableArray<string>> AdditionalPreparedSpells { get; init; } =
         ImmutableSortedDictionary.Create<string, ImmutableArray<string>>(StringComparer.Ordinal);
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PersonaJournal? Conversations { get; init; }
     public Introductions Introductions { get; init; } = new();
     public bool IsVolunteer(string id) => LinkedQuarries && Introductions.Shown.Contains(id) &&
         ApplicantProfiles.TryGetValue(id, out var person) && person.AuthoredPersona;
@@ -156,6 +158,8 @@ public sealed record TownState(
     public (Adventurer Person, int Experience) Progress(string id)
     {
         var applicant = Applicant(id)!;
+        if (applicant.AuthoredPersona && Conversations?.Level(id) == PersonaJournal.Maximum)
+            applicant = applicant with { RelationshipBonus = 1 };
         var kit = Expeditions.SelectMany(e => e.Entry.Reports).SelectMany(r => r.Returned).LastOrDefault(m => m.Id == id)?.PersonalKit;
         if (kit is { IsDefault: false } retained)
             applicant = applicant with { Equipped = applicant.Equipped.Where(i => retained.Contains(i.Id)).ToImmutableArray() };

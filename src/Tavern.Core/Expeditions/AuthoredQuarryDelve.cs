@@ -569,7 +569,7 @@ internal sealed class AuthoredQuarryDelve
             var fighters = group.Members.Where(m => m.Health.CanFight && town.Progress(m.Id).Person.Role != FormationRole.Support)
                 .ToImmutableArray();
             var assessment = RetreatAssessment.For(round, site.Dog.HitDice, fighters, false);
-            var actions = assessment.Actions();
+            var actions = assessment.Actions(town.Conversations, trip.Entry.DepartureTick);
             if (Briefing?.Caution == ExpeditionCaution.Cautious)
                 actions = [.. actions.Select(a => a.Id == "Retreat" ? AddWeight(a, "Cautious", 4) : a)];
             if (Briefing?.Caution == ExpeditionCaution.Bold)

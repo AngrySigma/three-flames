@@ -199,7 +199,8 @@ public sealed class GameSession
         string? roadProfile = null, bool fundedMarket = false) =>
         CreateCampaign(path => File.OpenRead(Path.Combine(contentRoot, path)), savePath, seed, roadProfile, fundedMarket,
             includeWiesen: File.Exists(Path.Combine(contentRoot, "dungeons", "wiesen.json")),
-            includeBeneath: File.Exists(Path.Combine(contentRoot, "dungeons", "beneath-sterzing.json")));
+            includeBeneath: File.Exists(Path.Combine(contentRoot, "dungeons", "beneath-sterzing.json")),
+            includePersonas: File.Exists(Path.Combine(contentRoot, PersonaContent.Path)));
 
     internal static Stream BundledFile(string path) =>
         typeof(GameSession).Assembly.GetManifestResourceStream("content/" + path) ??
@@ -213,7 +214,8 @@ public sealed class GameSession
         CreateCampaign(BundledFile, savePath, seed, null, false, includeWiesen: true, previewWorldNews: true);
 
     private static GameSession CreateCampaign(System.Func<string, Stream> open, string? savePath, ulong seed,
-        string? roadProfile, bool fundedMarket, bool includeWiesen, bool includeBeneath = true, bool previewWorldNews = false)
+        string? roadProfile, bool fundedMarket, bool includeWiesen, bool includeBeneath = true, bool previewWorldNews = false,
+        bool includePersonas = true)
     {
         var (quarry, _) = BoundaryFile.ReadContent("dungeons/thuins-old-quarry.json",
             "dungeons/thuins-old-quarry-wandering.json", "region/basin-road-encounters.json", roadProfile, open);
@@ -237,6 +239,7 @@ public sealed class GameSession
         using var catalogue = open("equipment/vogelfrei.json");
         return Create(savePath, seed, firstPlayable: true, generatedRecruitment: true, authored: quarry, dungeon: dungeon,
             wiesen: wiesen, beneath: beneath, market: new(MarketView.ReadCatalogue(catalogue), fundedMarket, []),
+            personas: includePersonas ? PersonaContent.Read(open(PersonaContent.Path)) : null,
             openingNotices: previewWorldNews ? KeeperInbox.WorldNewsPreview(0) : [InnOpening.Welcome]);
     }
 
@@ -260,7 +263,8 @@ public sealed class GameSession
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
         AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null,
         bool generatedRecruitment = false, HiringNamePack? hiringNames = null, DungeonSite? dungeon = null,
-        DungeonSite? wiesen = null, DungeonSite? beneath = null, ImmutableArray<KeeperEvent> openingNotices = default)
+        DungeonSite? wiesen = null, DungeonSite? beneath = null, ImmutableArray<KeeperEvent> openingNotices = default,
+        PersonaBook? personas = null)
     {
         generatedRecruitment |= hiringNames != null;
         if (research is { IsValid: false })
@@ -282,6 +286,7 @@ public sealed class GameSession
             GeneratedRecruitmentEnabled = generatedRecruitment, HiringNames = hiringNames,
             OpeningSechser = generatedRecruitment && market is not { Funded: true } ? PlaytestEconomy.StartingSechser : null,
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
+            Conversations = personas == null ? null : new(personas, []),
             AuthoredQuarry = authored, Dungeon = dungeon, Wiesen = wiesen, Beneath = beneath,
             RumourHistory = authored == null && dungeon == null ? default : [], Market = market };
         if (!openingNotices.IsDefault) initial = initial with { KeeperEvents = openingNotices };
@@ -428,6 +433,12 @@ public sealed class GameSession
         var view = new TavernView(new TownClock(current.Tick), applicants.ToImmutableArray(), roster,
             stock, current.Search, library, known)
         {
+            Personas = current.Conversations is not { } journal ? [] : [.. roster.Where(h => h.Volunteer)
+                .Select(h => new PersonaView(h.Person.Id, h.Person.Name, journal.Level(h.Person.Id),
+                    Validate(new TalkTo(current.Tick, h.Person.Id), current, out _) == null,
+                    Validate(new SpendWatchTogether(current.Tick, h.Person.Id), current, out _) == null,
+                    PersonaContent.Benefit))],
+            SceneHistory = PersonaContent.History(current.Conversations),
             FormerHireNames = current.Negotiations.Where(n => n.Value.EndedTick != null)
                 .ToImmutableDictionary(n => n.Key, n => current.Applicant(n.Key)!.Name),
             GameOverReason = current.Bankruptcy,
@@ -583,6 +594,10 @@ public sealed class GameSession
             return "Finish the town visit to close this watch.";
         return command switch
         {
+            TalkTo talk => current.Conversations?.Next(current, talk.MemberId, false) != null
+                ? null : "No conversation is available with this resident.",
+            SpendWatchTogether watch => current.Conversations?.Next(current, watch.MemberId, true) != null
+                ? null : "No further watch together is available with this resident.",
             Pass => null,
             RunInn => current.FirstPlayable ? null : "The inn is not open for business.",
             GatherRumours => !current.OpeningRumours.IsEmpty ? null : "No town rumour pool is loaded.",
@@ -703,6 +718,15 @@ public sealed class GameSession
             bool closeWatch = true;
             switch (command)
             {
+                case TalkTo talk:
+                    staged = PersonaJournal.Play(current, talk.MemberId, false);
+                    outcome = TownOutcome.Talked;
+                    closeWatch = false;
+                    break;
+                case SpendWatchTogether watch:
+                    staged = PersonaJournal.Play(current, watch.MemberId, true);
+                    outcome = TownOutcome.SpentWatchTogether;
+                    break;
                 case ResolveContract contract:
                     staged = KeeperDecisions.Resolve(current, contract.MemberId, contract.Renew);
                     outcome = contract.Renew ? TownOutcome.ContractRenewed : TownOutcome.ContractEnded;
@@ -817,6 +841,7 @@ public sealed class GameSession
             if (closeWatch || command is ResolveContract or AnswerIntroduction) openWatch = BeginWatch(next);
             var result = new CommandResult(outcome, null, view)
             {
+                Scenes = view.SceneHistory[(current.Conversations?.History.Length ?? 0)..],
                 MarketReceipt = command switch
                 {
                     FinishTownVisit { MarketPurchase: { } } => view.MarketReceipts[^1],
