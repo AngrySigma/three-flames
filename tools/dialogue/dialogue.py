@@ -31,18 +31,54 @@ def fields(obj, keys, where):
 
 
 def speakers(scene):
-    return frozenset(line["speaker"] for line in scene["lines"])
+    return frozenset(line["speaker"] for line in scene["lines"] if line["speaker"] != "narrator")
+
+
+def check_text(text, where):
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError(f"{where} needs text")
+    text.encode("utf-8")
+
+
+def check_lines(lines, allowed, where):
+    if not isinstance(lines, list) or not lines:
+        raise ValueError(f"{where} needs a nonempty array of lines")
+    for j, line in enumerate(lines, 1):
+        label = f"{where} line {j}"
+        fields(line, "speaker text", label)
+        if not isinstance(line["speaker"], str) or line["speaker"] not in allowed:
+            raise ValueError(f"{label} has an unexpected speaker")
+        check_text(line["text"], label)
+
+
+def check_choices(scene, cast):
+    key, choices = scene["id"], scene["choices"]
+    if scene["type"] == "pair" or not isinstance(choices, list) or len(choices) < 2:
+        raise ValueError(f"{key} needs at least two keeper replies and cannot be a pair")
+    seen = set()
+    for i, choice in enumerate(choices, 1):
+        label = f"{key} reply {i}"
+        fields(choice, "text lines", label)
+        check_text(choice["text"], label)
+        text = choice["text"].strip()
+        if text in seen:
+            raise ValueError(f"{label} repeats a reply")
+        seen.add(text)
+        check_lines(choice["lines"], cast | {"narrator"}, label)
 
 
 def validate(book):
     fields(book, "version dialogues", "file")
-    if type(book["version"]) is not int or book["version"] != 1:
-        raise ValueError("version must be the integer 1")
+    if type(book["version"]) is not int or book["version"] not in (1, 2):
+        raise ValueError("version must be the integer 1 or 2")
     if not isinstance(book["dialogues"], list) or not book["dialogues"]:
         raise ValueError("dialogues must be a nonempty array")
     ids, pairs = set(), set()
     for i, scene in enumerate(book["dialogues"], 1):
-        fields(scene, "id status type trigger lines", f"dialogue {i}")
+        keys = "id status type trigger lines"
+        if book["version"] == 2 and isinstance(scene, dict) and "choices" in scene:
+            keys += " choices"
+        fields(scene, keys, f"dialogue {i}")
         key, kind = scene["id"], scene["type"]
         if not isinstance(key, str) or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", key):
             raise ValueError(f"dialogue {i} needs a lowercase slug as id")
@@ -53,20 +89,13 @@ def validate(book):
             raise ValueError(f"{key} needs status unfinished or approved")
         if not isinstance(kind, str) or kind not in TRIGGERS or scene["trigger"] not in TRIGGERS[kind]:
             raise ValueError(f"{key} has an unknown type or incompatible trigger")
-        if not isinstance(scene["lines"], list):
-            raise ValueError(f"{key} needs an array of lines")
-        for j, line in enumerate(scene["lines"], 1):
-            where = f"{key} line {j}"
-            fields(line, "speaker text", where)
-            if not isinstance(line["speaker"], str) or line["speaker"] not in NAMES:
-                raise ValueError(f"{where} has an unknown speaker")
-            text = line["text"]
-            if not isinstance(text, str) or not text.strip():
-                raise ValueError(f"{where} needs spoken text")
-            text.encode("utf-8")
+        allowed = set(NAMES) | ({"narrator"} if book["version"] == 2 else set())
+        check_lines(scene["lines"], allowed, key)
         cast = speakers(scene)
         if len(cast) != 2 or ("keeper" in cast) != (kind != "pair"):
             raise ValueError(f"{key} needs two adventurers for pair or keeper and one adventurer otherwise")
+        if "choices" in scene:
+            check_choices(scene, cast)
         if kind == "pair":
             if cast in pairs:
                 raise ValueError(f"{key} repeats a pair already in this file")
@@ -82,7 +111,7 @@ def read(path):
 
 
 def encode(scenes):
-    doc = {"version": 1, "dialogues": scenes}
+    doc = {"version": 2, "dialogues": scenes}
     validate(doc)
     return json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
 
@@ -109,7 +138,7 @@ def merge(current, incoming, replace=False, reviewed=False):
         else:
             changed += 1
     result = list(by_id.values())
-    validate({"version": 1, "dialogues": result})
+    validate({"version": 2, "dialogues": result})
     return result, added, changed
 
 
@@ -136,13 +165,28 @@ def warn_alternatives(rows):
                       file=sys.stderr)
 
 
+def line_count(scenes):
+    return sum(len(s["lines"]) + sum(1 + len(c["lines"]) for c in s.get("choices", []))
+               for s in scenes)
+
+
+def formatted(line):
+    if line["speaker"] == "narrator":
+        return f"*{line['text']}*"
+    return f"**{NAMES[line['speaker']]}** — {line['text']}"
+
+
 def transcript(scenes):
     rows = ["# The Three Flames · Persona conversations", ""]
     for scene in scenes:
         rows.extend([f"## {scene['id']}", "",
                      f"{scene['status']} · {scene['type']} · {scene['trigger']}", ""])
         for line in scene["lines"]:
-            rows.extend([f"**{NAMES[line['speaker']]}** — {line['text']}", ""])
+            rows.extend([formatted(line), ""])
+        for i, choice in enumerate(scene.get("choices", []), 1):
+            rows.extend([f"### Reply {i}", "", f"**Elsbeth** — {choice['text']}", ""])
+            for line in choice["lines"]:
+                rows.extend([formatted(line), ""])
     return "\n".join(rows)
 
 
@@ -168,7 +212,7 @@ def main(argv=None):
     if args.action == "check":
         rows = read(args.file or args.book)
         warn_alternatives(rows)
-        print(f"Valid: {len(rows)} exchanges, {sum(len(s['lines']) for s in rows)} lines")
+        print(f"Valid: {len(rows)} exchanges, {line_count(rows)} lines including all branches")
         return
     rows = read(args.book)
     if args.action == "export":

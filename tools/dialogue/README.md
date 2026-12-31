@@ -52,6 +52,12 @@ python3 tools/dialogue/dialogue.py import juliana.json --replace
 | `plot` | `level-1` through `level-5` | Spend a watch with Elsbeth to reach that level. The first matching entry plays. Edit that ID to change the playable scene. Additional drafts for that slot produce a warning. |
 | `pair` | `friendship` or `rivalry` | Two adventurers talk after a shared dungeon trip. One entry per unordered pair. The trigger sets the kind of bond. |
 
-Use lowercase letters, digits and single hyphens between words in each unique ID. Every exchange has exactly two distinct speakers. Either can start. List each line in speaking order with just `speaker` and `text`. Keep names out of the spoken text unless someone says them aloud. Version 1 covers linear exchanges for these five speakers. New trigger conditions, branching replies, recruitment and town services need separate game support.
+Use lowercase letters, digits and single hyphens between words in each unique ID. Every exchange has exactly two distinct speakers. Either can start. List each line in speaking order with just `speaker` and `text`. Keep names out of the spoken text unless someone says them aloud. Version 2 accepts narration and optional keeper choices. The importer can still read a version 1 linear file. It writes version 2 on export or a changed merge.
+
+## Narration and answers
+
+The template is Juliana’s complete dance invitation. For a linear scene remove the entire `choices` field. For a choice, put all the lines leading up to it in the opening `lines` array, including speech from both participants. Give each option a different `text` for Elsbeth to say and a nonempty `lines` array for the rest of that path. Elsbeth’s selected reply becomes part of the transcript automatically. Each option ends the conversation. Replies change the scene, with the same time and level outcome on either path. Pair scenes play autonomously.
+
+Insert an action anywhere in a lines array as `{"speaker":"narrator","text":"…"}`. Narration appears in italics where available. Leave out markup and speaker labels. The narrator is separate from the two participants. Markdown export shows every continuation for review.
 
 Run the exchange checks with `python3 -B tools/dialogue/test_dialogue.py`.
