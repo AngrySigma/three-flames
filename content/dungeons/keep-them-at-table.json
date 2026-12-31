@@ -472,7 +472,8 @@
     "ktt-diversion",
     "ktt-den-inspected",
     "ktt-fox-feeding",
-    "ktt-lock-lubricated"
+    "ktt-lock-lubricated",
+    "ktt-dispel-tried"
   ],
   "pickups": [
     {
@@ -1715,7 +1716,7 @@
       "stage": "ktt-ledger-drawer-stage",
       "cue": {
         "id": "ktt-ledger-drawer-cue",
-        "text": "The pay desk has two rows of handles and only one row of drawers.",
+        "text": "The pay desk has two rows of handles and only one row of drawers. A line of faded Latin runs along the lower rail.",
         "kind": "treasure",
         "dark_text": "We felt a row of handles along the desk."
       },
@@ -2553,6 +2554,24 @@
     },
     {
       "id": "ktt-demo-open-choice",
+      "inspections": [
+        {
+          "id": "ktt-shoed-figure",
+          "name": "the figure tugging at its shoe",
+          "magic": true,
+          "chaos": true
+        },
+        {
+          "id": "ktt-still-figure",
+          "name": "the still figure",
+          "magic": true,
+          "chaos": true
+        },
+        {
+          "id": "ktt-closed-fitting",
+          "name": "the closed fitting"
+        }
+      ],
       "options": [
         {
           "id": "leave-bound",
@@ -2706,6 +2725,14 @@
     },
     {
       "id": "ktt-demo-refit-choice",
+      "inspections": [
+        {
+          "id": "ktt-moving-figure",
+          "name": "the figure moving without its fitting",
+          "magic": true,
+          "chaos": true
+        }
+      ],
       "options": [
         {
           "id": "leave-open",
@@ -2909,11 +2936,51 @@
             ]
           },
           "purpose": "safe"
+        },
+        {
+          "id": "still-the-figure",
+          "spell": "Dispel Magic",
+          "weight": 1,
+          "turns": 0,
+          "requires_light": true,
+          "requires": {
+            "set": [
+              "ktt-demo-open"
+            ],
+            "clear": [
+              "ktt-dispel-tried"
+            ]
+          },
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "still-the-figure-report",
+                "value": "The stone wrist kept turning. We could still hear the scrape of the shoe."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-dispel-tried"
+              }
+            ]
+          }
         }
       ]
     },
     {
       "id": "ktt-porter-release-choice",
+      "inspections": [
+        {
+          "id": "ktt-belted-porter",
+          "name": "the porter in the gold belt",
+          "magic": true,
+          "chaos": true
+        },
+        {
+          "id": "ktt-gold-belt",
+          "name": "the gold belt"
+        }
+      ],
       "options": [
         {
           "id": "leave-bound",
@@ -3049,6 +3116,14 @@
     },
     {
       "id": "ktt-embrace-stage",
+      "inspections": [
+        {
+          "id": "ktt-projecting-arm",
+          "name": "the outstretched stone arm",
+          "magic": true,
+          "chaos": true
+        }
+      ],
       "options": [
         {
           "id": "cross",
@@ -3117,6 +3192,14 @@
     },
     {
       "id": "ktt-ossuary-survey",
+      "inspections": [
+        {
+          "id": "ktt-projecting-arm",
+          "name": "the outstretched stone arm",
+          "magic": true,
+          "chaos": true
+        }
+      ],
       "options": [
         {
           "id": "survey",
@@ -3139,6 +3222,12 @@
     },
     {
       "id": "ktt-take-tray",
+      "inspections": [
+        {
+          "id": "ktt-marked-tray",
+          "name": "the tray on the peg"
+        }
+      ],
       "options": [
         {
           "id": "take-tray",
@@ -3978,6 +4067,12 @@
     },
     {
       "id": "ktt-dog-collar-stage",
+      "inspections": [
+        {
+          "id": "ktt-painted-collar",
+          "name": "the painted collar"
+        }
+      ],
       "options": [
         {
           "id": "lift-panel",
@@ -4058,6 +4153,12 @@
     {
       "id": "ktt-numbered-cupboard-stage",
       "knock_opens": "force-catch",
+      "inspections": [
+        {
+          "id": "ktt-cupboard-token",
+          "name": "the token in the bedding"
+        }
+      ],
       "options": [
         {
           "id": "match-token",
@@ -4142,6 +4243,12 @@
     {
       "id": "ktt-dry-niche-stage",
       "knock_opens": "work-foot-catch",
+      "inspections": [
+        {
+          "id": "ktt-painted-chest",
+          "name": "the painted chest"
+        }
+      ],
       "options": [
         {
           "id": "search",
@@ -4464,6 +4571,12 @@
     },
     {
       "id": "ktt-drying-frame-stage",
+      "inspections": [
+        {
+          "id": "ktt-outlined-shirt",
+          "name": "the shirt marked with white grit"
+        }
+      ],
       "options": [
         {
           "id": "wind-frame",
@@ -4842,6 +4955,38 @@
               }
             ]
           }
+        },
+        {
+          "id": "climb-wall-to-frame",
+          "spell": "Spider Climb",
+          "weight": 1,
+          "turns": 0,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "climb-wall-to-frame-report",
+                "value": "One of us crawled down the wall, wrapped the loose washing in the shirt and tucked the bundle under a belt for the climb back."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
+              }
+            ]
+          }
         }
       ]
     },
@@ -5024,12 +5169,50 @@
             ],
             "character_class": "Specialist"
           }
+        },
+        {
+          "id": "read-pay-desk",
+          "spell": "Comprehend Languages",
+          "weight": 1,
+          "turns": 0,
+          "requires_light": true,
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "read-pay-desk-report",
+                "value": "A finger on the lettering made the clerk’s note plain. “Slide the stop and turn the lower handle together.” We tried it."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-ledger-drawer-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-ledger-drawer-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-cutters-pay"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-carters-pay"
+              }
+            ]
+          }
         }
       ]
     },
     {
       "id": "ktt-strongbox-stage",
       "knock_opens": "pick-front-lock",
+      "inspections": [
+        {
+          "id": "ktt-closed-strongbox",
+          "name": "the locked strongbox"
+        }
+      ],
       "options": [
         {
           "id": "pry-hinges",
@@ -5579,6 +5762,19 @@
     },
     {
       "id": "ktt-guest-chair-stage",
+      "inspections": [
+        {
+          "id": "ktt-seated-gaius",
+          "name": "Gaius",
+          "magic": true,
+          "chaos": true
+        },
+        {
+          "id": "ktt-gaius-seat",
+          "name": "the chair beneath Gaius",
+          "magic": true
+        }
+      ],
       "options": [
         {
           "id": "clear-gifts",
@@ -5657,11 +5853,64 @@
               }
             ]
           }
+        },
+        {
+          "id": "unloop-unseen",
+          "spell": "Invisibility",
+          "weight": 1,
+          "turns": 0,
+          "requires_light": true,
+          "check": {
+            "kind": "sleight-of-hand",
+            "modifier": 2
+          },
+          "failure": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "ktt-rustling-ribbons",
+                "value": "One ribbon rasped against the stone. Gaius turned at the sound and we left the parcels tied."
+              }
+            ]
+          },
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "unloop-unseen-report",
+                "value": "Gaius looked straight through the one who slipped behind his chair and eased the ribbons free."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-guest-chair-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-guest-chair-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-hall-gifts"
+              }
+            ]
+          }
         }
       ]
     },
     {
       "id": "ktt-sing-verse-stage",
+      "inspections": [
+        {
+          "id": "ktt-seated-aelia",
+          "name": "Aelia",
+          "magic": true,
+          "chaos": true
+        },
+        {
+          "id": "ktt-verse-pin",
+          "name": "the jewelled pin"
+        }
+      ],
       "options": [
         {
           "id": "sing",
@@ -5757,6 +6006,12 @@
     {
       "id": "ktt-crystal-cabinet-stage",
       "knock_opens": "pick-fish-lock",
+      "inspections": [
+        {
+          "id": "ktt-fish-cabinet",
+          "name": "the fish-carved cabinet"
+        }
+      ],
       "options": [
         {
           "id": "search",
@@ -5850,6 +6105,14 @@
     },
     {
       "id": "ktt-staged-bout-stage",
+      "inspections": [
+        {
+          "id": "ktt-seated-lucan",
+          "name": "Lucan",
+          "magic": true,
+          "chaos": true
+        }
+      ],
       "options": [
         {
           "id": "stage-fall",
@@ -6086,6 +6349,46 @@
                     ]
                   }
                 ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "fly-to-laundry",
+          "spell": "Fly",
+          "weight": 1,
+          "turns": 0,
+          "requires_light": true,
+          "requires": {
+            "set": [
+              "ktt-frame-dropped"
+            ],
+            "clear": [
+              "ktt-drying-frame-opened"
+            ]
+          },
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "fly-to-laundry-report",
+                "value": "Our wizard flew down to the rubble and brought the fallen washing back to the rim."
+              },
+              {
+                "kind": "set-flag",
+                "id": "ktt-drying-frame-opened"
+              },
+              {
+                "kind": "witness",
+                "id": "ktt-drying-frame-open-cue"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-edging"
+              },
+              {
+                "kind": "expose",
+                "id": "ktt-laundry-brooches"
               }
             ]
           }
@@ -6421,6 +6724,23 @@
               }
             ]
           }
+        },
+        {
+          "id": "web-the-trace",
+          "spell": "Web",
+          "weight": 1,
+          "turns": 0,
+          "requires_light": true,
+          "purpose": "safe",
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "web-the-trace-report",
+                "value": "The web caught the dogs by their broken trace. We edged past while they tore at the strands."
+              }
+            ]
+          }
         }
       ]
     },
@@ -6547,6 +6867,14 @@
     },
     {
       "id": "ktt-cup-bearers",
+      "inspections": [
+        {
+          "id": "ktt-knife-bearer",
+          "name": "the skeleton with the carving knife",
+          "magic": true,
+          "chaos": true
+        }
+      ],
       "options": [
         {
           "id": "pour-wine",

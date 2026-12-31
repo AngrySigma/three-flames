@@ -728,7 +728,7 @@
       "activation": "optional",
       "cue": {
         "id": "wiesen-beam-cue",
-        "text": "The beam rolls against the ice lip. A packing board lies beside it.",
+        "text": "The beam rolls against the ice lip. A loose packing board lies beside it, just too short to wedge between beam and bank.",
         "kind": "other"
       },
       "stage": "wiesen-beam-stage",
@@ -1323,6 +1323,12 @@
     {
       "id": "wiesen-lid-stage",
       "knock_opens": "wiesen-lift-lid",
+      "inspections": [
+        {
+          "id": "wiesen-painted-lid",
+          "name": "the painted lid"
+        }
+      ],
       "options": [
         {
           "id": "wiesen-lift-lid",
@@ -1589,6 +1595,37 @@
             ]
           },
           "purpose": "safe"
+        },
+        {
+          "id": "wiesen-enlarge-board",
+          "spell": "Enlarge",
+          "weight": 1,
+          "turns": 1,
+          "requires_light": true,
+          "whole_target": "object",
+          "requires": {
+            "set": [],
+            "clear": [
+              "wiesen-rope-ready"
+            ]
+          },
+          "result": {
+            "effects": [
+              {
+                "kind": "report",
+                "id": "wiesen-enlarge-board-report",
+                "value": "The packing board grew long enough to wedge against the bank. We pinned the beam and pulled the board free."
+              },
+              {
+                "kind": "set-flag",
+                "id": "wiesen-beam-safe"
+              },
+              {
+                "kind": "witness",
+                "id": "wiesen-braced-cue"
+              }
+            ]
+          }
         }
       ]
     },
@@ -2005,6 +2042,12 @@
     {
       "id": "wiesen-grille-stage",
       "knock_opens": "wiesen-turn-grille",
+      "inspections": [
+        {
+          "id": "wiesen-cut-wren",
+          "name": "the wren cut into the grille"
+        }
+      ],
       "options": [
         {
           "id": "wiesen-turn-grille",
@@ -2067,6 +2110,12 @@
     },
     {
       "id": "wiesen-desk-stage",
+      "inspections": [
+        {
+          "id": "wiesen-ice-coins",
+          "name": "the coins under the ice"
+        }
+      ],
       "options": [
         {
           "id": "wiesen-inspect-decoys",
@@ -2095,6 +2144,12 @@
     {
       "id": "wiesen-base-stage",
       "knock_opens": "wiesen-open-base",
+      "inspections": [
+        {
+          "id": "wiesen-brass-reliquary",
+          "name": "the brass reliquary"
+        }
+      ],
       "options": [
         {
           "id": "wiesen-open-base",
