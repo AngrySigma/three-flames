@@ -59,11 +59,19 @@ public sealed record DungeonOption(string Id, int Weight, int Turns, DungeonOutc
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RequiresLight { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Spell { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WholeTarget { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<DungeonEquipmentKit> QuickWith { get; init; }
 }
+public sealed record DungeonInspection(string Id, string Name, bool Magic = false, bool Chaos = false);
 public sealed record DungeonStage(string Id, ImmutableArray<DungeonOption> Options)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<DungeonInspection> Inspections { get; init; }
+
     // Reference the existing opening outcome so key, force and spell cannot diverge.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? KnockOpens { get; init; }
@@ -152,7 +160,14 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                 (t.DarkOnly || t.DarkContactInSix > 0) && (t.RequiresLight || t.Activation == "optional") ||
                 !ValidWeight(t.Weight) || !ValidPurpose(t.Purpose) || !ValidRequirement(t.Requires, allowConsumption: false)) ||
             Stages.Length > 100 || Stages.Any(s => s == null || s.Options.IsDefaultOrEmpty ||
-                s.Options.Any(o => o == null || !ValidWeight(o.Weight) || !ValidId(o.Id) ||
+                !s.Inspections.IsDefault && (s.Inspections.Length > 30 ||
+                    s.Inspections.Any(i => i == null || !ValidId(i.Id) || string.IsNullOrWhiteSpace(i.Name)) ||
+                    s.Inspections.DistinctBy(i => i.Id).Count() != s.Inspections.Length) ||
+                s.Options.Any(o => o == null ||
+                    o.Spell is not (null or "Comprehend Languages" or "Spider Climb" or "Enlarge" or "Web" or
+                        "Invisibility" or "Dispel Magic" or "Fly" or "Water Breathing") ||
+                    (o.Spell == "Enlarge" ? o.WholeTarget is not ("object" or "creature") : o.WholeTarget != null) ||
+                    !ValidWeight(o.Weight) || !ValidId(o.Id) ||
                     o.Turns is < 0 or > 6 || !ValidPurpose(o.Purpose) || !ValidRequirement(o.Requires, allowConsumption: true) ||
                     !ValidOutcome(o.Result) ||
                     !o.QuickWith.IsDefault && (o.Turns != 1 || !ValidEquipment(o.QuickWith, false) ||
@@ -167,6 +182,8 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                     o.Turns != 1 && o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? [])
                         .Any(e => e.Kind is "deliver-load" or "stage-decoy")) ||
                 s.Options.DistinctBy(o => o.Id).Count() != s.Options.Length) ||
+            Stages.Where(s => !s.Inspections.IsDefaultOrEmpty).SelectMany(s => s.Inspections)
+                .GroupBy(i => i.Id).Any(g => g.Distinct().Count() > 1) ||
             Stages.Any(s => s.KnockOpens != null && (OpeningOption(s, s.KnockOpens) is not { } opening ||
                 opening.Result.Next != null || !opening.Result.Effects.Any(e => e.Kind == "set-flag") ||
                 opening.Result.Effects.Any(e => e.Kind is not ("set-flag" or "expose" or "witness" or "report")))) ||
