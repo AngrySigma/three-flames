@@ -25,7 +25,9 @@ public sealed class WorldNewsTests : IDisposable
         var second = history[1];
         var control = history[0];
         Assert.Equal("0:world:inquisitor-pass", first.Id);
-        Assert.Equal("An Inquisitor in the Mountains", first.Title);
+        Assert.Equal("A Stranger on the Pass", first.Title);
+        Assert.Equal("The muleteers say a stranger has been stopping travellers above the last pasture. " +
+            "Three mornings running now, in the same bend of the road.", first.Text);
         Assert.Equal("0:world:avalanche-keep", second.Id);
         Assert.Equal("The Keep Beneath the Snow", second.Title);
         Assert.Equal("0:review:control", control.Id);
@@ -60,6 +62,46 @@ public sealed class WorldNewsTests : IDisposable
         var nextDay = GameSession.Load(copy).GetView();
         Assert.Null(nextDay.BlockingNotice);
         Assert.Equal(history, nextDay.Notices.ToArray());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EarlierPreviewHidesIdentityInBothHistoriesWithoutChangingReceipts(bool acknowledged)
+    {
+        var path = Path.Combine(dir.FullName, "earlier.json");
+        var game = GameSession.NewWorldNewsPreview(path);
+        for (int tick = 0; tick < 4; tick++)
+            Assert.True((await game.CommitAsync(new Pass(tick))).Committed);
+        if (acknowledged)
+        {
+            await game.AcknowledgeDailyAccountsAsync(1);
+            await game.AcknowledgeNoticeAsync("0:world:inquisitor-pass");
+        }
+        var expected = game.GetView();
+        var doc = JsonNode.Parse(File.ReadAllText(path))!;
+        var state = doc["state"]!;
+        var daily = state["daily_accounts"]![0]!["mandatory_notices"]!;
+        foreach (var list in new[] { state["keeper_events"]!, daily })
+        {
+            var report = list.AsArray().Single(n => n!["id"]!.GetValue<string>() == "0:world:inquisitor-pass")!;
+            report["title"] = "An Inquisitor in the Mountains";
+            report["text"] = "Muleteers coming down from the pass say they met an inquisitor on the road.";
+        }
+        File.WriteAllText(path, doc.ToJsonString());
+
+        game = GameSession.Load(path);
+        var copy = Path.Combine(dir.FullName, "restored.json");
+        await game.SaveCopyAsync(copy);
+        foreach (var view in new[] { game.GetView(), GameSession.Load(copy).GetView() })
+        {
+            Assert.Equal(expected.Notices.ToArray(), view.Notices.ToArray());
+            Assert.Equal(expected.BlockingNotice, view.BlockingNotice);
+            Assert.Equal(expected.LastReadNotice, view.LastReadNotice);
+            var sheet = Assert.Single(view.DailyAccounts);
+            Assert.Equal(!acknowledged, sheet.Pending);
+            Assert.Equal(expected.DailyAccounts[0].MandatoryNotices.ToArray(), sheet.MandatoryNotices.ToArray());
+        }
     }
 
     [Fact]

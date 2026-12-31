@@ -91,7 +91,25 @@ internal static class KeeperInbox
             (draft == null ? "" : "\nSend this party anyway?");
     }
 
-    // Retain the original wording, importance and ordering of historical receipts.
+    private const string PassKey = "world:inquisitor-pass";
+    private const string PassTitle = "A Stranger on the Pass";
+    private const string PassText = "The muleteers say a stranger has been stopping travellers above the last pasture. " +
+        "Three mornings running now, in the same bend of the road.";
+
+    // Older previews identified the stranger in both the inbox and archived
+    // daily accounts. Replace only this report's copy, keeping its receipt.
+    private static bool IsPassReport(string id) => id.AsSpan(id.IndexOf(':') + 1).SequenceEqual(PassKey);
+
+    private static DailyAccount RestoreAccount(DailyAccount sheet)
+    {
+        if (!sheet.MandatoryNotices.Any(n => IsPassReport(n.Id))) return sheet;
+        return sheet with
+        {
+            MandatoryNotices = [.. sheet.MandatoryNotices.Select(n => IsPassReport(n.Id)
+                ? n with { Title = PassTitle, Text = PassText } : n)]
+        };
+    }
+
     // Move the read marker only across obsolete entries, never past an unread event.
     public static TownState RestoreHistory(TownState town)
     {
@@ -102,13 +120,15 @@ internal static class KeeperInbox
         for (int i = 0; i < events.Count; i++)
         {
             var entry = events[i];
+            if (IsPassReport(entry.Id))
+                events[i] = entry with { Title = PassTitle, Text = PassText };
             string kind = entry.Id.Split(':', 3).ElementAtOrDefault(1) ?? "";
             if (kind is not ("call" or "hire" or "contract" or "answered")) continue;
             if (entry.AwaitingAcknowledgement)
                 events[i] = entry with { AwaitingAcknowledgement = false };
             if (i == read + 1) read = i;
         }
-        return town with { KeeperEvents = events.ToImmutable(),
+        return town with { KeeperEvents = events.ToImmutable(), DailyAccounts = [.. town.DailyAccounts.Select(RestoreAccount)],
             LastReadNotice = read >= 0 ? events[read].Id : town.LastReadNotice };
     }
 
@@ -164,10 +184,7 @@ internal static class KeeperInbox
     // Opening history only. Loading a save or advancing the clock never schedules a second copy.
     public static ImmutableArray<KeeperEvent> WorldNewsPreview(int tick) =>
     [
-        Entry(tick, "world:inquisitor-pass", "An Inquisitor in the Mountains",
-            "Muleteers coming down from the pass say they met an inquisitor on the road. " +
-            "She asked each of them the same question. Had they seen anyone coming down from the high pastures after dark? " +
-            "Nobody in Sterzing knows what brought her here, but the muleteers have taken to travelling together.", true),
+        Entry(tick, PassKey, PassTitle, PassText, true),
         Entry(tick, "world:avalanche-keep", "The Keep Beneath the Snow",
             "An avalanche swept the far side of the mountain last night. At first light the shepherds saw a stone keep " +
             "where the snow had been. One of them claims there was a light in the upper window.", true),
