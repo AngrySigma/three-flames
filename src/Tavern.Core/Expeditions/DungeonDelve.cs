@@ -464,13 +464,16 @@ internal sealed partial class DungeonDelve
         return true;
     }
 
-    private ImmutableArray<ActionContribution> Preference(string? purpose)
+    private ImmutableArray<ActionContribution> Preference(string? purpose) =>
+        Preference(purpose, Briefing, trip.SearchTarget != null);
+
+    internal static ImmutableArray<ActionContribution> Preference(string? purpose, ExpeditionBriefing? briefing, bool search)
     {
         var contributions = ImmutableArray.CreateBuilder<ActionContribution>();
-        if (purpose == "treasure" && Briefing?.Goal == ExpeditionGoal.GetTheGold) contributions.Add(new("GetTheGold", 8));
-        if (purpose == "rescue" && trip.SearchTarget != null) contributions.Add(new("SearchExpedition", 8));
-        if (purpose is "safe" or "withdraw" && Briefing?.Caution == ExpeditionCaution.Cautious) contributions.Add(new("KeeperCaution", 2));
-        if (purpose == "risk" && Briefing?.Caution == ExpeditionCaution.Bold) contributions.Add(new("KeeperBoldness", 2));
+        if (purpose == "treasure" && briefing?.Goal == ExpeditionGoal.GetTheGold) contributions.Add(new("GetTheGold", 8));
+        if (purpose == "rescue" && search) contributions.Add(new("SearchExpedition", 8));
+        if (purpose is "safe" or "withdraw" && briefing?.Caution == ExpeditionCaution.Cautious) contributions.Add(new("KeeperCaution", 2));
+        if (purpose == "risk" && briefing?.Caution == ExpeditionCaution.Bold) contributions.Add(new("KeeperBoldness", 2));
         return contributions.ToImmutable();
     }
 

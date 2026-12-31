@@ -43,7 +43,7 @@ internal sealed class FullScreenTown(GameSession game)
     private readonly Dictionary<Page, string> selections = [];
     private PartyDraft draft = new([], []);
     private string? destinationId;
-    private ExpeditionBriefing? briefing;
+    private BriefingMenu.Choice? briefing;
     private TownCommand? reviewedDeparture;
     private string? employerId;
     private string marketFilter = "";
@@ -194,6 +194,7 @@ internal sealed class FullScreenTown(GameSession game)
         if (view.ActiveTownVisit == null || view.Rathaus.CanInquire)
             details.AddRange(Program.RathausDetails(view.Rathaus));
         if (details.Count > 0) details.Add("");
+        details.AddRange(BeneathMenu.Town(view));
         details.Add("Hired roster");
         if (view.Roster.IsEmpty) details.Add("No hires yet.");
         foreach (var hire in view.Roster)
@@ -258,7 +259,7 @@ internal sealed class FullScreenTown(GameSession game)
                 view.Activity == TownActivity.ExpeditionPreparation ? null : game.Validate(new StartExpeditionPreparation(view.Time.Tick)))
         };
         if (game.Validate(new GatherRumours(view.Time.Tick)) == null)
-            controls.Add(new(Action.GatherRumours, "Gather rumours · 1 watch"));
+            controls.Add(new(Action.GatherRumours, "Gather rumours · 1 watch · Look for new destinations"));
         if (game.Validate(new StartTownVisit(view.Time.Tick, Rathaus.SiteId)) == null)
             controls.Add(new(Action.VisitRathaus, "Visit the Rathaus · 1 watch"));
         if (view.Activity == TownActivity.Town)
@@ -423,7 +424,7 @@ internal sealed class FullScreenTown(GameSession game)
         var search = page == Page.Review ? reviewedDeparture as SearchExpedition :
             view.PreparingSearchFor is int target ? new SearchExpedition(view.Time.Tick, target, draft) : null;
         var destination = search == null ? Program.Destination(view, destinationId) : Program.SearchDestination(view, search.DepartureTick);
-        var departureBriefing = search != null ? null : page == Page.Review ? (reviewedDeparture as Dispatch)?.Briefing : briefing;
+        var departureBriefing = search != null ? null : page == Page.Review ? (reviewedDeparture as Dispatch)?.Briefing : briefing?.Value;
         var preview = game.PreviewParty(draft, destination.Id, departureBriefing);
         var available = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition is { Mobile: true })
             .OrderBy(h => h.Person.Role).ToList();
@@ -431,13 +432,14 @@ internal sealed class FullScreenTown(GameSession game)
         var choices = new List<Choice>();
         var controls = new List<Control>();
 
-        details.Add(search == null ? $"Destination · {destination.Name} · {Program.OrderName(destination.DefaultOrder)}"
+        details.Add(search == null ? $"Destination · {destination.Name} · {Program.OrderName(briefing?.Order ?? destination.DefaultOrder)}"
             : $"Search {destination.Name} · {Program.SearchTargetLabel(view, search.DepartureTick)}");
+        if (destination.Megadungeon != null) details.Add(BeneathMenu.Entrance(destination));
         details.AddRange(BriefingMenu.Summary(destination.Briefings, preview.Briefing));
         if (preview.Party is { } party)
         {
             details.Add($"Party pace · {party.FeetPerTurn} feet per turn");
-            details.Add($"Estimated return tick {preview.ExpectedReturnTick}");
+            details.Add(BeneathMenu.Estimate(destination, view.Time.Tick, preview.ExpectedReturnTick));
             details.AddRange(Program.PreparationCosts(view, preview));
         }
         if (page != Page.Review && preview.Error is { } error)
@@ -511,16 +513,24 @@ internal sealed class FullScreenTown(GameSession game)
         if (search != null)
             controls.Add(new(Action.ReviewSearch, "Review search", game.Validate(search), search.DepartureTick));
         else controls.Add(new(Action.ReviewDispatch, Program.SendLabel(destination)));
-        if (search == null && !destination.Briefings.Goals.IsEmpty) controls.Add(new(Action.ChooseBriefing, "Set expedition briefing"));
+        if (search == null && !destination.Briefings.Goals.IsEmpty) controls.Add(new(Action.ChooseBriefing, BriefingMenu.ActionLabel(destination)));
         return new("Party formation", choices, details, controls);
     }
 
     private Screen Briefing(TavernView view)
     {
         var destination = Program.Destination(view, destinationId);
-        var fields = BriefingMenu.Fields(destination.Briefings, briefing);
-        var details = BriefingMenu.Summary(destination.Briefings, briefing).ToList();
-        if (briefing == null) details.Add("Using destination orders until you set a briefing.");
+        var fields = BriefingMenu.Fields(destination, briefing);
+        var details = BriefingMenu.Summary(destination.Briefings, briefing?.Value).ToList();
+        if (destination.Megadungeon is { } map)
+        {
+            if (briefing?.Value == null)
+                details.Add($"Order · {Program.OrderName(briefing?.Order ?? destination.DefaultOrder)}");
+            details.Add(BeneathMenu.Entrance(destination));
+            details.Add(BeneathMenu.Targets(destination));
+            details.AddRange(BeneathMenu.Routes(map));
+        }
+        else if (briefing == null) details.Add("Using destination orders until you set a briefing.");
         if (page == Page.BriefingChoices)
         {
             var field = fields[int.Parse(selections[Page.Briefing])];
@@ -537,8 +547,19 @@ internal sealed class FullScreenTown(GameSession game)
     {
         var selected = Program.Destination(view, selections.GetValueOrDefault(page) ?? destinationId);
         var choices = view.Destinations.Select(destination => new Choice(destination.Id, destination.Name)).ToList();
-        var details = new List<string> { $"Order · {Program.OrderName(selected.DefaultOrder)}",
-            $"Known tags · {string.Join(", ", selected.KnownTags.DefaultIfEmpty("none"))}" };
+        var details = new List<string>();
+        if (selected.Megadungeon is { } map)
+        {
+            details.Add($"Beneath Sterzing · {BeneathMenu.Entrance(selected)}");
+            details.Add(BeneathMenu.Estimate(selected, view.Time.Tick, selected.ExpectedReturnTick));
+            details.Add(BeneathMenu.Targets(selected));
+            details.AddRange(BeneathMenu.Routes(map));
+        }
+        else
+        {
+            details.Add($"Order · {Program.OrderName(selected.DefaultOrder)}");
+            details.Add($"Known tags · {string.Join(", ", selected.KnownTags.DefaultIfEmpty("none"))}");
+        }
         details.AddRange(Program.DungeonKnowledgeLines(view, selected));
         return new("Choose destination", choices, details,
             [new(Action.SelectDestination, "Use destination"), new(Action.Back, "Back to draft")]);
@@ -660,8 +681,8 @@ internal sealed class FullScreenTown(GameSession game)
                 }
                 else if (focus == Focus.List && page == Page.BriefingChoices)
                 {
-                    var fields = BriefingMenu.Fields(Program.Destination(view, destinationId).Briefings, briefing);
-                    briefing = fields[int.Parse(selections[Page.Briefing])].Choices[listIndex].Value;
+                    var fields = BriefingMenu.Fields(Program.Destination(view, destinationId), briefing);
+                    briefing = fields[int.Parse(selections[Page.Briefing])].Choices[listIndex];
                     Open(Page.Briefing, Focus.List);
                 }
                 else
@@ -733,7 +754,7 @@ internal sealed class FullScreenTown(GameSession game)
             return;
         }
         var destination = Program.Destination(view, destinationId);
-        OpenReview(new Dispatch(view.Time.Tick, draft, destination.Id, destination.DefaultOrder) { Briefing = briefing });
+        OpenReview(new Dispatch(view.Time.Tick, draft, destination.Id, briefing?.Order ?? destination.DefaultOrder) { Briefing = briefing?.Value });
     }
 
     private async Task OpenPreparation(TavernView view)

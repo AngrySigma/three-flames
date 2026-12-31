@@ -5,12 +5,18 @@ using System.Linq;
 using System.Text.Json.Serialization;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
+using Tavern.Core.World;
 
 namespace Tavern.Core.Expeditions;
 
 public sealed record DungeonCue(string Id, string Text, string? DarkText = null,
     string Kind = "other", string? Clears = null);
-public sealed record DungeonRoom(string Id, string Name, DungeonCue Cue, string? Wandering = null);
+public sealed record DungeonRoom(string Id, string Name, DungeonCue Cue, string? Wandering = null)
+{
+    // Zero retains the original campaign's silver per pip of 2d6.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int FindRate { get; init; }
+}
 public sealed record DungeonEdge(string Id, string From, string To, int Feet, DungeonCue Cue,
     bool OneWay = false, string? Access = null, string? InwardFlag = null, string? Purpose = null,
     int? EstimatedFeet = null)
@@ -144,7 +150,8 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             Wandering.IsDefault || Objectives.IsDefault || VisitFlags.IsDefault || Opponents.IsDefault || Cues.IsDefault || FurnishingSlots.IsDefault)
             return false;
 
-        if (Rooms.Any(r => r == null || string.IsNullOrWhiteSpace(r.Name) || !PrimaryCue(r.Id, r.Cue)) ||
+        if (Rooms.Any(r => r == null || string.IsNullOrWhiteSpace(r.Name) || !PrimaryCue(r.Id, r.Cue) ||
+                r.FindRate != 0 && (Id != MegadungeonEntrances.SiteId || r.FindRate is < 1 or > 100)) ||
             Edges.Any(e => e == null || e.Feet is < 1 or > 1000 || e.From == e.To || !PrimaryCue(e.Id, e.Cue) ||
                 e.EstimatedFeet is < 1 or > 1000 ||
                 e.Access is not (null or "no-casualty" or "empty-pack" or "small-load") ||
@@ -159,13 +166,14 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
                 t.DarkContactInSix is < 0 or > 6 ||
                 (t.DarkOnly || t.DarkContactInSix > 0) && (t.RequiresLight || t.Activation == "optional") ||
                 !ValidWeight(t.Weight) || !ValidPurpose(t.Purpose) || !ValidRequirement(t.Requires, allowConsumption: false)) ||
-            Stages.Length > 100 || Stages.Any(s => s == null || s.Options.IsDefaultOrEmpty ||
+            Stages.Length > (Id == MegadungeonEntrances.SiteId ? 800 : 100) || Stages.Any(s => s == null || s.Options.IsDefaultOrEmpty ||
                 !s.Inspections.IsDefault && (s.Inspections.Length > 30 ||
                     s.Inspections.Any(i => i == null || !ValidId(i.Id) || string.IsNullOrWhiteSpace(i.Name)) ||
                     s.Inspections.DistinctBy(i => i.Id).Count() != s.Inspections.Length) ||
                 s.Options.Any(o => o == null ||
                     o.Spell is not (null or "Comprehend Languages" or "Spider Climb" or "Enlarge" or "Web" or
-                        "Invisibility" or "Dispel Magic" or "Fly" or "Water Breathing") ||
+                        "Invisibility" or "Dispel Magic" or "Fly" or "Water Breathing") &&
+                        !(Id == MegadungeonEntrances.SiteId && o.Spell is "Knock" or "Feather Fall" or "Shield") ||
                     (o.Spell == "Enlarge" ? o.WholeTarget is not ("object" or "creature") : o.WholeTarget != null) ||
                     !ValidWeight(o.Weight) || !ValidId(o.Id) ||
                     o.Turns is < 0 or > 6 || !ValidPurpose(o.Purpose) || !ValidRequirement(o.Requires, allowConsumption: true) ||
@@ -286,6 +294,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             "expose" or "take" or "restore" or "bind" or "remove" or "consume" or "place-loose" => e.Value == null && Pickups.Any(p => p.Id == e.Id),
             "move-item" or "deliver-load" => Pickups.Any(p => p.Id == e.Id) && Rooms.Any(r => r.Id == e.Value),
             "witness" => e.Value == null && AllCues().Any(c => c.Id == e.Id),
+            "regional-find" when Id == MegadungeonEntrances.SiteId => ValidId(e.Id) && !string.IsNullOrWhiteSpace(e.Value),
             "report" => ValidId(e.Id) && !string.IsNullOrWhiteSpace(e.Value),
             "avoid-passage" => e.Value == null && Edges.Any(edge => edge.Id == e.Id),
             "withdraw" or "local-withdraw" or "noise-check" or "consume-supply" => e.Value == null && ValidId(e.Id),

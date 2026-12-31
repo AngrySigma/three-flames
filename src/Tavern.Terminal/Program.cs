@@ -111,7 +111,7 @@ internal static class Program
     {
         var draft = new PartyDraft([], []);
         string? destinationId = null;
-        ExpeditionBriefing? briefing = null;
+        BriefingMenu.Choice? briefing = null;
         bool resumePreparation = game.GetView().Activity == TownActivity.ExpeditionPreparation;
         Console.WriteLine("THE THREE FLAMES — STERZING");
         bool bargaining = false;
@@ -161,6 +161,7 @@ internal static class Program
             var visit = view.ActiveTownVisit;
             if (visit != null) Console.WriteLine($"Active town visit — {visit.Name}");
             Console.WriteLine(Funds(view));
+            foreach (string line in BeneathMenu.Town(view)) Console.WriteLine(line);
             if (view.Rathaus.CanInquire)
                 foreach (string line in RathausDetails(view.Rathaus)) Console.WriteLine(line);
             Console.WriteLine("1. Inspect town");
@@ -183,7 +184,7 @@ internal static class Program
             int lastChoice = canSearch ? 8 : 7;
             if (canSearch) Console.WriteLine("8. Search for overdue expedition");
             int gatherChoice = game.Validate(new GatherRumours(view.Time.Tick)) == null ? ++lastChoice : -1;
-            if (gatherChoice >= 0) Console.WriteLine($"{gatherChoice}. Gather rumours (one watch)");
+            if (gatherChoice >= 0) Console.WriteLine($"{gatherChoice}. Gather rumours (one watch) · Look for new destinations");
             var openRathaus = new StartTownVisit(view.Time.Tick, Rathaus.SiteId);
             int rathausChoice = game.Validate(openRathaus) == null ? ++lastChoice : -1;
             if (rathausChoice >= 0) Console.WriteLine($"{rathausChoice}. Visit the Rathaus (one watch)");
@@ -709,7 +710,18 @@ internal static class Program
 
     internal static void ShowJournal(TextWriter output, TavernView view)
     {
-        foreach (var destination in view.Destinations)
+        var entrances = view.Destinations.Where(d => d.Megadungeon != null).ToArray();
+        if (entrances.Length > 0)
+        {
+            output.WriteLine("Beneath Sterzing · Entrances and reported routes");
+            foreach (var entrance in entrances)
+            {
+                output.WriteLine($"  {BeneathMenu.Entrance(entrance)}");
+                output.WriteLine($"  {BeneathMenu.Targets(entrance)}");
+            }
+            foreach (string line in BeneathMenu.Routes(entrances[0].Megadungeon!)) output.WriteLine($"  {line}");
+        }
+        foreach (var destination in view.Destinations.Where(d => d.Megadungeon == null))
         {
             output.WriteLine($"{destination.Name} · Known destination tags: {string.Join(", ", destination.KnownTags.DefaultIfEmpty("none"))}");
             foreach (string line in DungeonKnowledgeLines(view, destination)) output.WriteLine($"  {line}");
@@ -1020,7 +1032,7 @@ internal static class Program
 
         string review = command is SearchExpedition search
             ? $"Review search — {destination.Name} · {SearchTargetLabel(view, search.DepartureTick)}"
-            : $"Review dispatch — {destination.Name} · {OrderName(destination.DefaultOrder)} (tick {view.Time.Tick})";
+            : $"Review dispatch — {destination.Name} · {OrderName(((Dispatch)command).Order)} (tick {view.Time.Tick})";
         Console.WriteLine(review);
         ShowPartyPreview(game.PreviewParty(draft, destination.Id, (command as Dispatch)?.Briefing), view, destination);
         Console.WriteLine(command is SearchExpedition
@@ -1029,8 +1041,8 @@ internal static class Program
         return ReadChoice(1) == 1 && await Commit(game, command);
     }
 
-    private static async Task<(PartyDraft Draft, string? DestinationId, ExpeditionBriefing? Briefing)> Prepare(
-        GameSession game, TavernView view, PartyDraft draft, string? destinationId, ExpeditionBriefing? briefing)
+    private static async Task<(PartyDraft Draft, string? DestinationId, BriefingMenu.Choice? Briefing)> Prepare(
+        GameSession game, TavernView view, PartyDraft draft, string? destinationId, BriefingMenu.Choice? briefing)
     {
         var available = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition is { Mobile: true }).ToImmutableArray();
         var supplies = DraftSupplies(view).ToArray();
@@ -1050,7 +1062,8 @@ internal static class Program
             Console.WriteLine($"\nExpedition preparation · tick {view.Time.Tick}");
             Console.WriteLine(Funds(view));
             Console.WriteLine(rescue is int search ? $"Search — {SearchTargetLabel(view, search)}"
-                : $"Destination — {destination.Name} · {OrderName(destination.DefaultOrder)}");
+                : $"Destination — {destination.Name} · {OrderName(briefing?.Order ?? destination.DefaultOrder)}");
+            if (destination.Megadungeon != null) Console.WriteLine(BeneathMenu.Entrance(destination));
             if (available.IsEmpty) Console.WriteLine("No mobile hire is available in town.");
             for (int i = 0; i < available.Length; i++)
             {
@@ -1067,16 +1080,16 @@ internal static class Program
             if (destinationChoice != 0) Console.WriteLine($"{destinationChoice}. Choose destination");
             if (quantityChoice != 0) Console.WriteLine($"{quantityChoice}. Set supply quantity");
             if (clearSearchChoice != 0) Console.WriteLine($"{clearSearchChoice}. Return to ordinary expedition");
-            if (briefingChoice != 0) Console.WriteLine($"{briefingChoice}. Set expedition briefing");
+            if (briefingChoice != 0) Console.WriteLine($"{briefingChoice}. {BriefingMenu.ActionLabel(destination)}");
             Console.WriteLine("0. Back to menu");
-            ShowPartyPreview(game.PreviewParty(draft, destination.Id, briefing), view, destination);
+            ShowPartyPreview(game.PreviewParty(draft, destination.Id, briefing?.Value), view, destination);
 
             int choice = ReadChoice(lastChoice);
             if (choice == 0) return (draft, destination.Id, briefing);
             if (choice == sendChoice)
             {
                 TownCommand dispatch = rescue is int origin ? new SearchExpedition(view.Time.Tick, origin, draft)
-                    : new Dispatch(view.Time.Tick, draft, destination.Id, destination.DefaultOrder) { Briefing = briefing };
+                    : new Dispatch(view.Time.Tick, draft, destination.Id, briefing?.Order ?? destination.DefaultOrder) { Briefing = briefing?.Value };
                 if (await ReviewDeparture(game, view, draft, dispatch, destination)) return (new([], []), null, null);
             }
             else if (choice == finishChoice)
@@ -1090,7 +1103,12 @@ internal static class Program
             else if (choice == destinationChoice)
             {
                 for (int i = 0; i < view.Destinations.Length; i++)
-                    Console.WriteLine($"{i + 1}. {view.Destinations[i].Name} · {OrderName(view.Destinations[i].DefaultOrder)}");
+                {
+                    var option = view.Destinations[i];
+                    string label = option.Megadungeon == null ? $"{option.Name} · {OrderName(option.DefaultOrder)}"
+                        : $"Beneath Sterzing · {BeneathMenu.Entrance(option)}";
+                    Console.WriteLine($"{i + 1}. {label}");
+                }
                 Console.WriteLine("0. Back to draft");
                 int selected = ReadChoice(view.Destinations.Length);
                 if (selected > 0 && view.Destinations[selected - 1].Id != destination.Id)
@@ -1102,7 +1120,7 @@ internal static class Program
             else if (choice == quantityChoice)
                 draft = ReadSupplyQuantity(view, draft);
             else if (choice == briefingChoice)
-                briefing = ReadBriefing(destination.Briefings, briefing);
+                briefing = ReadBriefing(destination, briefing);
             else if (choice <= available.Length)
                 draft = draft with { MemberIds = Toggle(draft.MemberIds, available[choice - 1].Person.Id) };
             else
@@ -1139,9 +1157,15 @@ internal static class Program
         }
     }
 
-    private static ExpeditionBriefing? ReadBriefing(BriefingOptions options, ExpeditionBriefing? briefing)
+    private static BriefingMenu.Choice? ReadBriefing(DestinationView destination, BriefingMenu.Choice? briefing)
     {
-        var fields = BriefingMenu.Fields(options, briefing);
+        if (destination.Megadungeon is { } map)
+        {
+            Console.WriteLine(BeneathMenu.Entrance(destination));
+            foreach (string line in BeneathMenu.Routes(map)) Console.WriteLine(line);
+            Console.WriteLine(BeneathMenu.Targets(destination));
+        }
+        var fields = BriefingMenu.Fields(destination, briefing);
         for (int i = 0; i < fields.Count; i++) Console.WriteLine($"{i + 1}. {fields[i].Label}");
         Console.WriteLine("0. Back to draft");
         int field = ReadChoice(fields.Count);
@@ -1151,7 +1175,7 @@ internal static class Program
         for (int i = 0; i < choices.Count; i++) Console.WriteLine($"{i + 1}. {choices[i].Label}");
         Console.WriteLine("0. Cancel change");
         int choice = ReadChoice(choices.Count);
-        return choice == 0 ? briefing : choices[choice - 1].Value;
+        return choice == 0 ? briefing : choices[choice - 1];
     }
 
     private static void ShowPartyPreview(PartyPreview preview, TavernView view, DestinationView destination)
@@ -1171,7 +1195,7 @@ internal static class Program
             Console.WriteLine($"  Supplies — {PackedItems(carrier.PackedOnly)}. Load {carrier.LoadPoints}, pace {carrier.FeetPerTurn} feet per turn.");
         }
         if (!party.PackedSupplies.IsEmpty) Console.WriteLine($"Packed · {PackedSummary(view, party.PackedSupplies)}");
-        Console.WriteLine($"Estimated return tick {preview.ExpectedReturnTick}");
+        Console.WriteLine(BeneathMenu.Estimate(destination, view.Time.Tick, preview.ExpectedReturnTick));
         foreach (string cost in PreparationCosts(view, preview)) Console.WriteLine(cost);
         if (preview.Error is { } error) Console.WriteLine(error);
     }

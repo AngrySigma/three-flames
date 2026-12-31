@@ -77,7 +77,8 @@ public static class PersonalChoices
     }
 
     public static ImmutableArray<WeightedAction> Weigh(ImmutableArray<WeightedAction> choices,
-        IEnumerable<string> participants, TownState town, string? context = null, bool? lit = null)
+        IEnumerable<string> participants, TownState town, string? context = null, bool? lit = null,
+        Func<string, IEnumerable<string>>? additionalActions = null)
     {
         if (choices.Count(a => a.AdjustedWeight > 0) < 2) return choices;
         var people = participants.Distinct().Select(id => (Id: id, Tags: For(town, id))).ToArray();
@@ -88,7 +89,10 @@ public static class PersonalChoices
         WeightedAction Influence(WeightedAction choice)
         {
             if (choice.AdjustedWeight == 0) return choice;
-            foreach (var rule in ByAction[ActionKey(choice.Id, context)])
+            var rules = ByAction[ActionKey(choice.Id, context)];
+            if (additionalActions != null)
+                rules = rules.Concat(additionalActions(choice.Id).SelectMany(key => ByAction[key])).Distinct();
+            foreach (var rule in rules)
             {
                 if (rule.Watch.HasValue && rule.Watch != watch || rule.Lit.HasValue && rule.Lit != lit ||
                     rule.Contexts != null && !rule.Contexts.Contains(context)) continue;

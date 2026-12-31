@@ -62,8 +62,8 @@ public sealed class MegadungeonTests : IDisposable
         view.Destinations.Single(d => d.Id == id).Megadungeon!;
 
     [Theory]
-    [InlineData(6, "trestle-adit", "split-workings", 18, true)]
-    [InlineData(97, "reed-mouth", "bellwater", 15, false)]
+    [InlineData(47, "trestle-adit", "split-workings", 18, true)]
+    [InlineData(10, "reed-mouth", "bellwater", 15, false)]
     public async Task WatchTravelKeepsDirectionsPrivateUntilReportAndReplaysAcrossLoad(
         int seed, string id, string start, int arrival, bool bundled)
     {
@@ -96,6 +96,15 @@ public sealed class MegadungeonTests : IDisposable
         await Return(GameSession.Load(path));
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(path));
         Assert.Equal(arrival, report.ReturnTick);
+        var incidents = game.GetDeveloperDecisions(3).Where(d => d.Context.EndsWith("-watch")).ToArray();
+        Assert.NotEmpty(incidents);
+        Assert.All(incidents, d =>
+        {
+            Assert.True(d.Selection.IsValidReplay());
+            Assert.Equal(100, d.Selection.EligibleActions.Length);
+            Assert.All(d.Selection.EligibleActions, a => Assert.Equal(1, a.BaseWeight));
+        });
+        Assert.Contains(report.Returned.SelectMany(m => m.Loot), loot => loot.Id.StartsWith("regional:"));
         Assert.Equal(2, report.Log.Count(o => o.Action == "TravelOut"));
         Assert.Equal(2, report.Log.Count(o => o.Action == "TravelHome"));
         var route = report.Log.Where(o => o.Action == "DungeonPassageMapped").ToArray();
@@ -134,13 +143,13 @@ public sealed class MegadungeonTests : IDisposable
     public async Task SecondEntranceSharesKilnWagesButNeedsItsOwnDirections()
     {
         const string adit = "trestle-adit", mouth = "reed-mouth";
-        var game = GameSession.NewBundledCampaign(Save, seed: 114);
+        var game = GameSession.NewBundledCampaign(Save, seed: 47);
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
         await Send(game, adit);
         var first = await Return(game);
         Assert.Single(first.Returned.SelectMany(m => m.Loot), p => p.Id == "kiln-wages");
-        for (int tick = first.ReturnTick; tick < 26; tick++)
+        for (int tick = first.ReturnTick; tick < 28; tick++)
         {
             if (game.GetView().Visitor is { } v) await Accept(game, new AnswerIntroduction(tick, v.Id, false));
             await Accept(game, new GatherRumours(tick));
@@ -166,9 +175,84 @@ public sealed class MegadungeonTests : IDisposable
     }
 
     [Fact]
-    public async Task RejectsMissingEmbeddedSiteAndDisconnectedPrivateTrail()
+    public async Task MissingPartyCannotPublishPrivateFindsOrTeachRoutesOnReload()
+    {
+        const string adit = "trestle-adit";
+        var game = GameSession.NewBundledCampaign(Save, seed: 6);
+        await Accept(game, new GatherRumours(0));
+        await Recruit(game);
+        await Send(game, adit);
+        for (int tick = 3; tick < 30; tick++)
+        {
+            if (game.GetView().Visitor is { } v) await Accept(game, new AnswerIntroduction(tick, v.Id, false));
+            await Accept(game, new Pass(tick));
+            if (tick == 19) game = GameSession.Load(Save);
+        }
+        var view = GameSession.Load(Save).GetView();
+        var entry = Assert.Single(view.Library);
+        Assert.Empty(entry.Reports);
+        Assert.Equal(entry.Roster.ToArray(), entry.Disappeared.ToArray());
+        Assert.Empty(Map(view, adit).Routes);
+        Assert.Empty(Map(view, adit).Targets);
+        Assert.Null(JournalProse.Render(view, new(3, 0)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RepeatedFindsSettleAndReplayAcrossLoadWithoutClaimingFinitePrizes(bool legacy)
     {
         var game = GameSession.NewBundledCampaign(Save, seed: 6);
+        await Accept(game, new GatherRumours(0));
+        await Recruit(game);
+        var doc = JsonNode.Parse(File.ReadAllText(Save))!;
+        var site = doc["state"]!["beneath"]!;
+        if (legacy)
+            foreach (var room in site["rooms"]!.AsArray()) room!.AsObject().Remove("find_rate");
+        site["triggers"] = new JsonArray();
+        site["stages"] = JsonNode.Parse("""
+            [{"id":"loose-silver","options":[{"id":"collect","weight":1,"turns":1,"purpose":"treasure",
+              "result":{"effects":[{"kind":"regional-find","id":"seam","value":"We chipped out the silver."}]}}]}]
+            """);
+        foreach (var table in site["wandering"]!.AsArray())
+            foreach (var result in table!["results"]!.AsArray()) result!["stage"] = "loose-silver";
+        File.WriteAllText(Save, doc.ToJsonString());
+        game = GameSession.Load(Save);
+        await Send(game, "trestle-adit");
+        for (int tick = 3; tick < 7; tick++) await Accept(game, new Pass(tick));
+        var copy = Path.Combine(dir.FullName, "copy.json");
+        await game.SaveCopyAsync(copy);
+        var report = await Return(game);
+        await Return(GameSession.Load(copy));
+        Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(copy));
+        var loot = report.Returned.SelectMany(m => m.Loot).ToArray();
+        Assert.True(loot.Length >= 2);
+        Assert.Equal(loot.Length, loot.DistinctBy(i => i.Id).Count());
+        Assert.All(loot, item =>
+        {
+            var pickup = Assert.Single(report.Log, o => o.Subject == item.Id);
+            int rate = legacy ? RegionalFind.Rate(pickup.Location)
+                : site["rooms"]!.AsArray().Single(r => (string?)r!["id"] == pickup.Location)!["find_rate"]!.GetValue<int>();
+            Assert.Equal(0, item.SilverValue % rate);
+            Assert.InRange(item.SilverValue / rate, 2, 12);
+            Assert.Equal(item.SilverValue, pickup.Value);
+        });
+        Assert.True(report.Settlement.TavernSilver > 0);
+        Assert.Contains(report.Settlement.Awards, award => award.TreasureXp > 0);
+        GameSession.Load(Save);
+        doc = JsonNode.Parse(File.ReadAllText(Save))!;
+        var trip = doc["state"]!["expeditions"]![0]!;
+        Assert.Empty(trip["beneath"]!["claimed"]!.AsArray());
+        var first = trip["entry"]!["reports"]![0]!["returned"]!.AsArray().SelectMany(m => m!["loot"]!.AsArray()).First();
+        first!["silver_value"] = 9999;
+        File.WriteAllText(Save, doc.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+    }
+
+    [Fact]
+    public async Task RejectsMissingEmbeddedSiteAndDisconnectedPrivateTrail()
+    {
+        var game = GameSession.NewBundledCampaign(Save, seed: 47);
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
         await Send(game, "trestle-adit");

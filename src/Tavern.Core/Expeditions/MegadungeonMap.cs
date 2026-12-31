@@ -50,12 +50,16 @@ public sealed record MegadungeonMap(string? EntranceRegionId, ImmutableArray<Dun
         return paths;
     }
 
-    internal BriefingOptions Goals()
+    internal BriefingOptions Goals(DungeonSite site)
     {
         var paths = Paths();
         return new([new(ExpeditionGoal.Explore, "Explore", [GoalVariation.Standard]),
+            .. site.Stages.Any(s => s.Options.Any(o => o.Purpose == "treasure"))
+                ? new BriefingGoalOption[] { new(ExpeditionGoal.GetTheGold, "Get the Gold", [GoalVariation.Standard]) } : [],
             .. Regions.Where(r => paths.ContainsKey(r.Id)).Select(r => new BriefingGoalOption(
                 ExpeditionGoal.RecoverKnownTarget, "Explore " + r.Name, [GoalVariation.Standard], r.Id))],
-            [ExpeditionCaution.Usual], [], []);
+            site.Stages.Any(s => s.Options.Any(o => o.Purpose is "safe" or "withdraw" or "risk"))
+                ? [ExpeditionCaution.Cautious, ExpeditionCaution.Usual, ExpeditionCaution.Bold]
+                : [ExpeditionCaution.Usual], [], []);
     }
 }

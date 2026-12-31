@@ -31,7 +31,7 @@ public sealed record BriefingOptions(ImmutableArray<BriefingGoalOption> Goals, I
     {
         if (MegadungeonEntrances.For(destination) is { } entrance)
             return MegadungeonMap.Known(town, entrance, beforeTick)
-                ? MegadungeonMap.Reported(town, entrance, beforeTick).Goals() : Empty;
+                ? MegadungeonMap.Reported(town, entrance, beforeTick).Goals(town.Beneath!) : Empty;
         var goals = ImmutableArray.Create<BriefingGoalOption>(
             new(ExpeditionGoal.Explore, "Explore", [GoalVariation.Standard, GoalVariation.AvoidAddedLoads,
                 GoalVariation.CollectTreasure, GoalVariation.ReturnSafely]),

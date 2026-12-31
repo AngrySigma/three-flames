@@ -20,7 +20,7 @@ internal sealed partial class DungeonDelve
         return separator < 0 ? item : item[..separator];
     }
 
-    private string PackedToolKind(string item)
+    private static string PackedToolKind(TownState town, string item)
     {
         if (town.RecoveredPersonalGear(item) != null)
         {
@@ -34,7 +34,11 @@ internal sealed partial class DungeonDelve
     private ImmutableArray<string> MatchEquipment(DungeonRequirement? requirement) =>
         MatchEquipment(requirement?.Equipment ?? default);
 
-    private ImmutableArray<string> MatchEquipment(ImmutableArray<DungeonEquipmentKit> kits)
+    private ImmutableArray<string> MatchEquipment(ImmutableArray<DungeonEquipmentKit> kits) =>
+        MatchEquipment(town, group, kits);
+
+    internal static ImmutableArray<string> MatchEquipment(TownState town, TravelGroup group,
+        ImmutableArray<DungeonEquipmentKit> kits)
     {
         if (kits.IsDefault) return [];
         var tools = new List<AvailableTool>();
@@ -42,7 +46,7 @@ internal sealed partial class DungeonDelve
         foreach (var member in group.Members.Where(m => m.Health.Mobile && !m.Health.Retired))
         {
             foreach (string id in member.Supplies)
-                if (physicalIds.Add(id)) tools.Add(new(id, PackedToolKind(id), true));
+                if (physicalIds.Add(id)) tools.Add(new(id, PackedToolKind(town, id), true));
             foreach (var item in member.WithCurrentKit(town).Equipped)
                 if (physicalIds.Add(TownState.PersonalGearId(member.Id, item.Id)))
                     tools.Add(new(item.Id, PersonalToolKind(member.Id, item.Id), false));

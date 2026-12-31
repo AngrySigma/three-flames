@@ -20,7 +20,7 @@ public sealed record MegadungeonJourney(string Region)
     public int LanternWatches { get; init; }
 }
 
-internal sealed class MegadungeonWatch
+internal sealed partial class MegadungeonWatch
 {
     private readonly TownState town;
     private readonly MegadungeonEntrance entrance;
@@ -100,12 +100,14 @@ internal sealed class MegadungeonWatch
         {
             var path = MegadungeonMap.Reported(town, entrance, trip.Entry.DepartureTick).Paths()[target];
             Traverse(site.Edges.Single(e => e.Id == path[journey.Trail.Length]), true);
-            if (target != journey.Region) return;
+            if (group.Activity == Activity.Stranded || target != journey.Region) return;
         }
 
         // A watch of searching draws from this region's incident pool and
         // landmarks, then offers a way onward. Following directions skips that search.
-        if (dice.Roll(6) <= 3) Incident();
+        // The original five-face sensory tables used a half-chance of an incident.
+        if (Sustained || dice.Roll(6) <= 3) Incident();
+        if (group.Activity == Activity.Stranded) return;
         if (lit) Landmark();
         if (group.Activity == Activity.Stranded) return;
         int limit = trip.Entry.Order == ExpeditionOrder.BringEveryoneBack ? 1 : 4;
@@ -154,7 +156,7 @@ internal sealed class MegadungeonWatch
             edge.Cue.Text, "DungeonPassageMapped", mapped: true);
         journey = journey with { Region = next, Trail = journey.Trail.Add(edge.Id) };
         MapRegion();
-        if (directed && dice.Roll(6) == 1) Incident();
+        if (directed && (!Sustained || trip.Entry.Briefing?.TargetId != next) && dice.Roll(6) == 1) Incident();
     }
 
     private void TurnBack()
@@ -171,68 +173,39 @@ internal sealed class MegadungeonWatch
         journey = journey with { Region = edge.FromRoom(journey.Region)!, Trail = journey.Trail.RemoveAt(journey.Trail.Length - 1) };
         Note(edge.Id, lit ? $"We retraced our steps to {Here.Name}." : $"We felt our way back to {Here.Name} in the dark.");
         if (dice.Roll(6) <= (lit ? 1 : 2)) Incident();
-        if (journey.Trail.IsEmpty) Leave();
+        if (journey.Trail.IsEmpty && group.Activity != Activity.Stranded) Leave();
     }
 
     private void Leave() => group = group.Observe(tick, "ReturnedToEntrance", entrance.DestinationId) with
         { Activity = Activity.HomewardRoad, WatchesLeft = entrance.HomewardWatches, SurfaceExit = entrance.DestinationId };
 
+    private DungeonWandering Incidents => site.Wandering.Single(w => w.Id == Here.Wandering);
+    private bool Sustained => Incidents.Results.Length >= 20 || Incidents.Results.Any(r => r.Stage != null);
+
     private void Incident()
     {
-        var pool = site.Wandering.Single(w => w.Id == Here.Wandering);
+        var pool = Incidents;
         string id = Draw(pool.Id, pool.Results.Select(r => new WeightedAction(r.Id, r.Weight, [])));
-        var cue = pool.Results.Single(r => r.Id == id).Cue;
-        Note(cue.Id, lit ? cue.Text : cue.DarkText ?? cue.Text, "DungeonCue");
+        var incident = pool.Results.Single(r => r.Id == id);
+        var cue = incident.Cue;
+        Note(cue.Id, lit ? cue.Text : cue.DarkText ?? "We heard movement in the dark.", "DungeonCue");
+        if (lit && incident.Stage != null) ResolveStage(incident.Stage);
     }
-
-    private bool Available(DungeonRequirement? rule) => rule == null ||
-        rule.Set.All(flags.Contains) && !rule.Clear.Any(flags.Contains);
 
     private void Landmark()
     {
         var pool = site.Triggers.Where(t => t.Location == journey.Region && Available(t.Requires) &&
             (t.Repeatable || !group.Log.Any(o => o.Subject == t.Cue.Id))).ToArray();
         if (pool.Length == 0) return;
-        var id = Draw("RegionalLandmark", pool.Select(t => new WeightedAction(t.Id, t.Weight, [])));
+        var id = Draw("RegionalLandmark", pool.Select(t => new WeightedAction(t.Id, t.Weight, Preference(t.Purpose))));
         var trigger = pool.Single(t => t.Id == id);
         Note(trigger.Cue.Id, trigger.Cue.Text, "DungeonCue");
-        var stage = site.Stages.Single(s => s.Id == trigger.Stage);
-        var options = stage.Options.Where(o => Available(o.Requires)).ToArray();
-        if (options.Length == 0) return;
-        var selected = Draw(stage.Id, options.Select(o => new WeightedAction(o.Id, o.Weight, [])));
-        var option = options.Single(o => o.Id == selected);
-        var outcome = option.Check != null && dice.Roll(6) > option.Check.Chance ? option.Failure! : option.Result;
-        foreach (var effect in outcome.Effects)
-        {
-            switch (effect.Kind)
-            {
-                case "set-flag":
-                    if (flags.Add(effect.Id)) journey = journey with { Flags = journey.Flags.Add(effect.Id) };
-                    break;
-                case "report":
-                    Note(effect.Id, effect.Value!);
-                    break;
-                case "expose" when claimed.Add(effect.Id):
-                    var item = site.Pickups.Single(p => p.Id == effect.Id);
-                    var carrier = group.Members.First(m => m.Health.Mobile);
-                    var loot = new RecoveredLoot(item.Id, item.Kind == "coins" ? LootKind.Coins : LootKind.Valuable, item.Silver);
-                    group = group with { Members = group.Members.Replace(carrier, carrier with { Loot = carrier.Loot.Add(loot) }) };
-                    journey = journey with { Claimed = journey.Claimed.Add(item.Id) };
-                    Note(item.Id, "We took " + item.Name + ".", "DungeonPickupTaken", carrier.Id, item.Silver);
-                    break;
-                case "damage":
-                    int damage = 0;
-                    for (int i = 0; i < effect.Damage!.Dice; i++) damage += dice.Roll(effect.Damage.Faces);
-                    Hurt(group.Members.First(m => m.Health.Mobile), damage, effect.Id, effect.Value!);
-                    if (group.Activity == Activity.Stranded) return;
-                    break;
-            }
-        }
+        ResolveStage(trigger.Stage);
     }
 
-    private void Hurt(Traveller target, int damage, string id, string text)
+    private void Hurt(Traveller target, int damage, string id, string text, bool direct = false)
     {
-        var health = DungeonDelve.TakeDamage(target.Health, damage, false);
+        var health = DungeonDelve.TakeDamage(target.Health, damage, direct);
         if (health.Wounds == -4 && town.Applicant(target.Id)!.AuthoredPersona) health = health with { Retired = true };
         Note(id, text, actor: target.Id, value: damage);
         if (health.Wounds <= -4 && !health.Retired)
