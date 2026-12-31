@@ -47,8 +47,11 @@ def write_licenses(editor, stage):
         shutil.copyfile(path, licenses / path.name)
     shutil.copyfile(stage / GAME / "art/town/regional-terrain-ATTRIBUTION.txt",
                     licenses / "regional-terrain-ATTRIBUTION.txt")
-    credits = (stage / GAME / "audio/README.md").read_text().split("To replace either track")[0]
-    (licenses / "Music.txt").write_text(credits.strip() + "\n")
+    audio = stage / GAME / "audio"
+    # Keep the track list and CC0 source credits, omitting editor walkthroughs.
+    tracks = (audio / "README.md").read_text().split("[TownMusic.cs]", 1)[0]
+    effects = (audio / "watch/README.md").read_text()
+    (licenses / "Music.txt").write_text(tracks.rstrip() + "\n\n" + effects)
 
     # Use the exact engine's built-in license and library credits.
     script = stage / "credits.gd"
