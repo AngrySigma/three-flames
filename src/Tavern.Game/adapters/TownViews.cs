@@ -66,9 +66,9 @@ public partial class TownScreen
 
         if (view.GameOverReason is { } reason)
         {
-            var sheet = Sheet("The tavern is bankrupt", Date(view.Time.Tick), close: false);
-            RowTitle(sheet, "Campaign ended", paper: true);
+            var sheet = Sheet("Campaign ended", Date(view.Time.Tick), close: false);
             sheet.AddChild(Text(reason, 19, Ink));
+            return;
         }
         else if (dawn == null && view.Visitor == null && !view.ContractsDue.IsEmpty)
         {
@@ -480,6 +480,8 @@ public partial class TownScreen
     {
         var sheet = Sheet(DestinationName(entry.Destination), $"Departed {Date(entry.DepartureTick)}");
         Note(sheet, string.Join(" · ", entry.Roster.Select(NameOf)), true);
+        if (entry.Destination == CastleId)
+            DrawCastlePlan(sheet, entry.DepartureTick, entry.Briefing, entry.ExpectedReturnTick);
         if (entry.Briefing is { } briefing) DrawBriefingSummary(sheet, entry.Destination, briefing, paper: true);
         else Note(sheet, $"Orders · {Words(entry.Order)}", true);
         DrawSupplyTotals(sheet, entry.PackedSupplies, entry.SupplyPurchases, receipt: true);
@@ -494,7 +496,7 @@ public partial class TownScreen
                 paper: true, emphasized: true);
         }
         if (entry.Reports.IsEmpty) Note(sheet, "No account has reached the tavern.", true);
-        else if (reportIndex == null && IsRegionEntrance(entry.Destination))
+        else if (reportIndex == null && (IsRegionEntrance(entry.Destination) || entry.Destination == CastleId))
             ButtonFor(sheet, "View routes in Library", () => Change(() =>
             {
                 CloseInspection();

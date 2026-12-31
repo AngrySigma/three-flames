@@ -281,7 +281,8 @@ public partial class TownScreen
             DrawRegionOrders(sheet, selected, regions);
             return;
         }
-        if (!selected.Briefings.Goals.IsEmpty) DrawBriefingChoices(sheet, selected.Briefings);
+        if (selected.Briefings.CanChooseEntry) DrawCastleOrders(sheet, selected);
+        else if (!selected.Briefings.Goals.IsEmpty) DrawBriefingChoices(sheet, selected.Briefings);
         else
         {
             RowTitle(sheet, "Objective", true);
@@ -346,6 +347,8 @@ public partial class TownScreen
             details.AddChild(new HSeparator());
         }
         RowTitle(details, DestinationName(destinationId!));
+        bool castle = destinationId == CastleId && searchTarget == null;
+        if (castle) DrawCastlePlan(details, view.Time.Tick + 1, draftBriefing);
         if (preview.Briefing is { } briefing) DrawBriefingSummary(details, destinationId!, briefing);
         else Note(details, Words(order));
         if (preview.Party is not { } party)
@@ -354,7 +357,8 @@ public partial class TownScreen
                 Note(details, "Casting preview unavailable until the party and supplies are valid.");
             return;
         }
-        Note(details, $"{party.FeetPerTurn} feet per turn · Expected back {Date((int)preview.ExpectedReturnTick)}");
+        string speed = $"{party.FeetPerTurn} feet per turn";
+        Note(details, castle ? speed : $"{speed} · Expected back {Date((int)preview.ExpectedReturnTick)}");
         if (preview.CostKreuzer != 0) Note(details, $"Departure cost · {MoneyText.FromKreuzer(preview.CostKreuzer)}");
         DrawSupplyTotals(details, party.PackedSupplies, preview.SupplyPurchases);
         foreach (var extension in preview.ContractExtensions)

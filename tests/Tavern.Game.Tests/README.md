@@ -193,3 +193,41 @@ button. Reading and acknowledging leave the date unchanged. After the
 second performance, N opens the five entries in reverse order alongside
 any other notices. Scroll back to the beginning and check the exchange
 about the linen. None of these five scenes should offer a hire.
+
+## Reifenstein
+
+After importing and building the game, run both steps in order from the
+repository root under the shared job queue. The second step advances the
+disposable save and finishes with an ordinary quarry dispatch.
+
+```sh
+set -eu
+scratch="$(mktemp -d)"
+reifenstein_check() {
+    "$GODOT" --path "$PWD/src/Tavern.Game" --headless --audio-driver Dummy \
+        --fixed-fps 20 --script "$PWD/tests/Tavern.Game.Tests/reifenstein.gd" -- "$@"
+}
+reifenstein_check --seed 6 --save "$scratch/town.json"
+reifenstein_check --load "$scratch/town.json"
+```
+
+Look for two `PASS Reifenstein` lines. The first run opens the Library road,
+hires at improved terms and reviews immediate entry and each chosen watch.
+It checks the timed order across changes of goal, rejects premature disclosure
+and dispatches for a morning entry. The second reads the saved forecast and
+waits for the dated account, checks the witnessed camp and entry, reopens
+Orders via the notebook, then sends a party to Thuins without castle orders.
+
+On a graphical run, add `--output /path/to/prefix` to each step with a distinct
+prefix to capture the reviewed screens. Use a disposable save with a delivered
+warning, available hire and supplies for the optional `--load SAVE --warning`
+check. It exercises explicit authorization, withdrawal, destination reset and
+a second dispatch. `--warned` on a copy of the first pending departure stops
+the second step after the Library if the scenario is set up to deliver that
+warning.
+
+For controlled fixtures only, add `--lead` to `--warning` when the report
+also named the Lime yard. Use `--load SAVE --ending` on a pending authorized
+departure set up to trigger the final release on entry. These options check
+the UI for a reported goal and campaign closure. They do not generate or
+alter the fixture.

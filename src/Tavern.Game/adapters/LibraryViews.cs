@@ -51,7 +51,7 @@ public partial class TownScreen
             var oldObservations = earlier.Select(WitnessKey).ToHashSet();
             return current.Log.Where(item => item.DungeonText != null && item.Action is
                     "DungeonRoomMapped" or "DungeonPassageMapped" or "DungeonCue" or "DungeonPickupSeen" or "DungeonReport")
-                .Where(item => oldObservations.Add(WitnessKey(item)))
+                .Where(item => item.Subject is not ("rf-camp" or "rf-entry") && oldObservations.Add(WitnessKey(item)))
                 .Select(item => WitnessText(item.DungeonText!, new(entry.DepartureTick, index), item.Tick, item.Location))
                 .Distinct();
         }
@@ -133,6 +133,7 @@ public partial class TownScreen
         }
         if (metadata?.DungeonKnowledge is { } dungeon)
         {
+            if (metadata.Id == CastleId) DrawCastleApproach(sheet, metadata);
             if (view.RegionalMap.Destinations.Any(site => site.Id == selected))
                 ButtonFor(sheet, "Open regional map", () => Change(() => OpenRegionalMap(selected)), paper: true);
             DrawDungeonNotebook(sheet, catalogue, PublishedNotebook(dungeon));

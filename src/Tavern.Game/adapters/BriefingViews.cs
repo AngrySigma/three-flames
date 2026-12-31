@@ -24,10 +24,22 @@ public partial class TownScreen
         }
 
         var defaults = BriefingRow(sheet);
-        ButtonFor(defaults, "Use default orders", () => Change(() => SelectDestination(destinationId!, ExpeditionOrder.Explore)),
+        ButtonFor(defaults, "Use default orders", () => Change(() => SetOrders(ExpeditionOrder.Explore)),
             draftBriefing == null && order == ExpeditionOrder.Explore, paper: true).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        ButtonFor(defaults, "Bring everyone back", () => Change(() => SelectDestination(destinationId!, ExpeditionOrder.BringEveryoneBack)),
+        ButtonFor(defaults, "Bring everyone back", () => Change(() => SetOrders(ExpeditionOrder.BringEveryoneBack)),
             draftBriefing == null && order == ExpeditionOrder.BringEveryoneBack, paper: true).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+
+        void SetOrders(ExpeditionOrder choice)
+        {
+            if (!options.CanChooseEntry)
+            {
+                SelectDestination(destinationId!, choice);
+                return;
+            }
+            // Timed expeditions require a briefing. Carry the watch through both shortcuts.
+            var approach = choice == ExpeditionOrder.BringEveryoneBack ? GoalVariation.ReturnSafely : GoalVariation.Standard;
+            draftBriefing = new ExpeditionBriefing(ExpeditionGoal.Explore, approach) { EntryWatch = current.EntryWatch };
+        }
 
         if (draftBriefing == null && order == ExpeditionOrder.BringEveryoneBack) return;
         RowTitle(sheet, "Approach", true);
