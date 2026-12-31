@@ -1,0 +1,220 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Tavern.Core.Expeditions;
+using Tavern.Core.Town;
+using Xunit;
+
+namespace Tavern.Application.Tests;
+
+public sealed class MegadungeonTests : IDisposable
+{
+    private readonly DirectoryInfo dir = Directory.CreateTempSubdirectory("beneath-");
+    private string Save => Path.Combine(dir.FullName, "game.json");
+    public void Dispose() => dir.Delete(true);
+
+    private static async Task<TavernView> Accept(GameSession game, TownCommand command)
+    {
+        var result = await game.CommitAsync(command);
+        Assert.True(result.Committed, $"{command}: {result.Error} {result.Confirmation}");
+        return result.View;
+    }
+
+    private static async Task Recruit(GameSession game)
+    {
+        int tick = game.GetView().Time.Tick;
+        var call = await Accept(game, new StartRecruitment(tick));
+        foreach (var a in call.Applicants.Where(a => a.Person.Level == 1).Take(2))
+            await Accept(game, new Offer(tick, a.Person.Id, OfferTerms.Improved));
+        await Accept(game, new FinishRecruitment(tick));
+    }
+
+    private static PartyDraft Pack(TavernView view) =>
+        new([.. view.Roster.Where(h => h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"])
+        { SupplyQuantities = [new("torch", 7), new("rations", 8)] };
+
+    private static async Task Send(GameSession game, string id, string? target = null)
+    {
+        var view = game.GetView();
+        int tick = view.Time.Tick;
+        var draft = Pack(view);
+        var briefing = target == null ? null : new ExpeditionBriefing(ExpeditionGoal.RecoverKnownTarget, TargetId: target);
+        Assert.Null(game.PreviewParty(draft, id, briefing).Error);
+        await Accept(game, new StartExpeditionPreparation(tick));
+        await Accept(game, new Dispatch(tick, draft, id, ExpeditionOrder.Explore) { Confirmed = true, Briefing = briefing });
+    }
+
+    private static async Task<ReturnReport> Return(GameSession game)
+    {
+        while (game.GetView().Library[^1].Reports.IsEmpty)
+        {
+            var view = game.GetView();
+            Assert.True(view.Time.Tick < view.Library[^1].DepartureTick + 20);
+            if (view.Visitor is { } v) await Accept(game, new AnswerIntroduction(view.Time.Tick, v.Id, false));
+            await Accept(game, new Pass(view.Time.Tick));
+        }
+        return Assert.Single(game.GetView().Library[^1].Reports);
+    }
+
+    private static MegadungeonView Map(TavernView view, string id) =>
+        view.Destinations.Single(d => d.Id == id).Megadungeon!;
+
+    [Theory]
+    [InlineData(6, "trestle-adit", "split-workings", 18, true)]
+    [InlineData(97, "reed-mouth", "bellwater", 15, false)]
+    public async Task WatchTravelKeepsDirectionsPrivateUntilReportAndReplaysAcrossLoad(
+        int seed, string id, string start, int arrival, bool bundled)
+    {
+        var game = bundled ? GameSession.NewBundledCampaign(Save, (ulong)seed) :
+            GameSession.NewCampaign(Path.Combine(AppContext.BaseDirectory, "content"), Save, (ulong)seed);
+        Assert.DoesNotContain(game.GetView().Destinations, d => d.Megadungeon != null);
+        var heard = await Accept(game, new GatherRumours(0));
+        Assert.Null(Map(heard, id).EntranceRegionId);
+        Assert.Empty(Map(heard, id).Targets);
+        Assert.DoesNotContain(start, heard.KnownLocations);
+        await Recruit(game);
+        var draft = Pack(game.GetView());
+        var invalid = new ExpeditionBriefing(ExpeditionGoal.RecoverKnownTarget, TargetId: "kiln-bank");
+        Assert.NotNull(game.PreviewParty(draft, id, invalid).Error);
+        await Accept(game, new StartExpeditionPreparation(2));
+        var send = new Dispatch(2, draft, id, ExpeditionOrder.Explore);
+        var before = File.ReadAllBytes(Save);
+        Assert.False((await game.CommitAsync(send with { Briefing = invalid })).Committed);
+        Assert.Equal(before, File.ReadAllBytes(Save));
+        await Accept(game, send);
+        for (int tick = 3; tick < 8; tick++) await Accept(game, new Pass(tick));
+        var away = GameSession.Load(Save).GetView();
+        Assert.Empty(Map(away, id).Routes);
+        Assert.Empty(Map(away, id).Regions);
+        Assert.Empty(Assert.Single(away.Library).Reports);
+        Assert.Null(JournalProse.Render(away, new(3, 0)));
+        var path = Path.Combine(dir.FullName, "copy.json");
+        await game.SaveCopyAsync(path);
+        var report = await Return(game);
+        await Return(GameSession.Load(path));
+        Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(path));
+        Assert.Equal(arrival, report.ReturnTick);
+        Assert.Equal(2, report.Log.Count(o => o.Action == "TravelOut"));
+        Assert.Equal(2, report.Log.Count(o => o.Action == "TravelHome"));
+        var route = report.Log.Where(o => o.Action == "DungeonPassageMapped").ToArray();
+        Assert.Equal(route.Length, route.Select(o => o.Tick).Distinct().Count());
+        Assert.Contains(report.Log, o => o.Action == "LitTorch");
+        Assert.Contains(report.Log, o => o.Subject == "night-meal" && o.Tick == 4);
+        game = GameSession.Load(Save);
+        var view = game.GetView();
+        Assert.Contains(view.Notices, n => n.Title == "Report from " + view.Destinations.Single(d => d.Id == id).Name);
+        var map = Map(view, id);
+        Assert.Equal(start, map.EntranceRegionId);
+        Assert.Equal(route.Length, map.Routes.Length);
+        Assert.All(map.Routes, r => Assert.Equal(1, r.TravelWatches));
+        Assert.Contains(map.Targets, r => r.Id == "engine-cradle");
+        Assert.DoesNotContain(map.Routes, r => r.Id == "warm-gutter");
+        var lines = JournalProse.Render(view, new(3, 0))!.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines);
+        Assert.Contains(lines, line => line.Contains(map.Regions.Single(r => r.Id == "engine-cradle").Name));
+        Assert.DoesNotContain(lines, line => line.Contains("river-shelf"));
+
+        await Send(game, id, "kiln-bank");
+        int departure = arrival + 1;
+        for (int tick = departure; tick < departure + 3; tick++)
+        {
+            if (game.GetView().Visitor is { } v) await Accept(game, new AnswerIntroduction(tick, v.Id, false));
+            await Accept(game, new Pass(tick));
+        }
+        game = GameSession.Load(Save);
+        var revisit = await Return(game);
+        Assert.Contains(revisit.Log, o => o.Action == "DungeonRoomMapped" && o.Subject == "kiln-bank");
+        Assert.DoesNotContain(game.GetDeveloperDecisions(departure), d => d.Context == "RegionalExploration");
+        Assert.True(revisit.ReturnTick - departure < arrival - 3);
+        Assert.Equal("kiln-bank", GameSession.Load(Save).GetView().Library[^1].Briefing!.TargetId);
+    }
+
+    [Fact]
+    public async Task SecondEntranceSharesKilnWagesButNeedsItsOwnDirections()
+    {
+        const string adit = "trestle-adit", mouth = "reed-mouth";
+        var game = GameSession.NewBundledCampaign(Save, seed: 114);
+        await Accept(game, new GatherRumours(0));
+        await Recruit(game);
+        await Send(game, adit);
+        var first = await Return(game);
+        Assert.Single(first.Returned.SelectMany(m => m.Loot), p => p.Id == "kiln-wages");
+        for (int tick = first.ReturnTick; tick < 26; tick++)
+        {
+            if (game.GetView().Visitor is { } v) await Accept(game, new AnswerIntroduction(tick, v.Id, false));
+            await Accept(game, new GatherRumours(tick));
+        }
+        game = GameSession.Load(Save);
+        var view = game.GetView();
+        Assert.Null(Map(view, mouth).EntranceRegionId);
+        Assert.Empty(Map(view, mouth).Targets);
+        Assert.Equal(Map(view, adit).Routes.ToArray(), Map(view, mouth).Routes.ToArray());
+        var kiln = new ExpeditionBriefing(ExpeditionGoal.RecoverKnownTarget, TargetId: "kiln-bank");
+        Assert.Null(game.PreviewParty(Pack(view), adit, kiln).Error);
+        Assert.NotNull(game.PreviewParty(Pack(view), mouth, kiln).Error);
+        await Send(game, mouth);
+        var second = await Return(game);
+        Assert.Contains(second.Log, o => o.Action == "DungeonRoomMapped" && o.Location == "kiln-bank");
+        Assert.DoesNotContain(second.Log, o => o.Subject is "kiln-wages" or "pond-sluice-cue");
+        var done = GameSession.Load(Save).GetView();
+        Assert.Single(done.Library.SelectMany(e => e.Reports).SelectMany(r => r.Returned)
+            .SelectMany(m => m.Loot), p => p.Id == "kiln-wages");
+        Assert.Contains(Map(done, mouth).Targets, r => r.Id == "kiln-bank");
+        Assert.Contains(Map(done, mouth).Targets, r => r.Id == "split-workings");
+        Assert.Equal(Map(done, adit).Routes.ToArray(), Map(done, mouth).Routes.ToArray());
+    }
+
+    [Fact]
+    public async Task RejectsMissingEmbeddedSiteAndDisconnectedPrivateTrail()
+    {
+        var game = GameSession.NewBundledCampaign(Save, seed: 6);
+        await Accept(game, new GatherRumours(0));
+        await Recruit(game);
+        await Send(game, "trestle-adit");
+        for (int tick = 3; tick < 7; tick++) await Accept(game, new Pass(tick));
+        var doc = JsonNode.Parse(File.ReadAllText(Save))!;
+        Assert.Equal(30, doc["save_version"]!.GetValue<int>());
+        var state = doc["state"]!;
+        var malformed = doc.DeepClone();
+        malformed["state"]!.AsObject().Remove("beneath");
+        File.WriteAllText(Save, malformed.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+        state["expeditions"]![0]!["beneath"]!["trail"]![0] = "casting-line";
+        File.WriteAllText(Save, doc.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+    }
+
+    [Fact]
+    public void StandalonePointcrawlCannotBypassRegionalTravel()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "content", "dungeons", "beneath-sterzing.json");
+        Assert.Throws<InvalidDataException>(() => GameSession.NewWithContent(path, Save));
+        Assert.False(File.Exists(Save));
+    }
+
+    [Theory]
+    [InlineData(4811, "trestle-adit", "reed-mouth")]
+    [InlineData(11867, "reed-mouth", "trestle-adit")]
+    public async Task RoadConversationOnlyGivesDirectionsToTheOtherMouthOnReturn(int seed, string id, string other)
+    {
+        var game = GameSession.NewBundledCampaign(Save, seed: (ulong)seed);
+        var opening = await Accept(game, new GatherRumours(0));
+        Assert.Equal(id, Assert.Single(opening.Destinations, d => d.Megadungeon != null).Id);
+        await Recruit(game);
+        var traveller = game.GetView().Roster.First().Person.Id;
+        var party = new PartyDraft([traveller], ["lantern"]) { SupplyQuantities = [new("rations", 2)] };
+        await Accept(game, new StartExpeditionPreparation(2));
+        await Accept(game, new Dispatch(2, party, id, ExpeditionOrder.Explore));
+        await Accept(game, new Pass(3));
+        await Accept(game, new Pass(4));
+        game = GameSession.Load(Save);
+        Assert.DoesNotContain(game.GetView().Destinations, d => d.Id == other);
+        var report = await Return(game);
+        Assert.Contains(report.Log, o => o.Action == "RoadRumourHeard" && o.Tick == 5 && o.Subject == "road-rumour-" + other);
+        var view = GameSession.Load(Save).GetView();
+        Assert.Contains(view.RegionalMap.Routes, r => r.DestinationId == other);
+        Assert.Empty(Map(view, other).Targets);
+        Assert.Null(Map(view, other).EntranceRegionId);
+    }
+}

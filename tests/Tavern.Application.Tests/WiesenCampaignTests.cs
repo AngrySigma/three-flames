@@ -268,6 +268,7 @@ public sealed class WiesenCampaignTests : IDisposable
     [Fact]
     public void EmbeddedSiteIsRequiredByItsSaveAndLegacyCampaignKeepsItsOriginalPool()
     {
+        File.Delete(Path.Combine(directory.FullName, "dungeons", "beneath-sterzing.json"));
         _ = Start();
         var candidate = JsonNode.Parse(File.ReadAllText(Save))!;
         Assert.Equal(29, candidate["save_version"]!.GetValue<int>());

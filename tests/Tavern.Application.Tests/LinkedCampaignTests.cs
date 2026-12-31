@@ -21,8 +21,8 @@ public sealed class LinkedCampaignTests : IDisposable
     [Fact]
     public async Task BundledCampaignMatchesDiskAndPreservesBothRumoursFromOneWatch()
     {
-        var disk = Start(36);
-        var embedded = GameSession.NewBundledCampaign(seed: 36);
+        var disk = Start(59);
+        var embedded = GameSession.NewBundledCampaign(seed: 59);
         var path = Path.Combine(directory.FullName, "embedded.json");
         await embedded.SaveCopyAsync(path);
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(path));
@@ -204,8 +204,8 @@ public sealed class LinkedCampaignTests : IDisposable
         for (int i = 0; i < 10; ++i)
         {
             var view = game.GetView();
-            string[] expected = view.Rumours.Any(r => r.Hearing.Id == "wiesen-dairymaid")
-                ? [Small, "wiesen"] : [Small];
+            var expected = view.Rumours.Where(r => r.Hearing.Id is "wiesen-dairymaid" or "trestle-timberman"
+                or "reed-bank-fisher").Select(r => r.Subject).Append(Small).Distinct().Order().ToArray();
             Assert.Equal(expected, view.Destinations.Select(d => d.Id).Order());
             Assert.Equal(expected, view.RegionalMap.Routes.Select(r => r.DestinationId).Order());
             Assert.Contains("thuins-mouth", view.KnownLocations);
