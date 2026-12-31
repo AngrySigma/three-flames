@@ -180,6 +180,8 @@ public sealed class MegadungeonTests : IDisposable
         }
         game = GameSession.Load(Save);
         var view = game.GetView();
+        if (view.Visitor is { } visitor)
+            view = await Accept(game, new AnswerIntroduction(view.Time.Tick, visitor.Id, false));
         Assert.Null(Map(view, mouth).EntranceRegionId);
         Assert.Empty(Map(view, mouth).Targets);
         Assert.Equal(Map(view, adit).Routes.ToArray(), Map(view, mouth).Routes.ToArray());

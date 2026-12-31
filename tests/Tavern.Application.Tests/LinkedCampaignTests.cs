@@ -212,6 +212,11 @@ public sealed class LinkedCampaignTests : IDisposable
             Assert.DoesNotContain("ktt-mouth", view.KnownLocations);
             Assert.NotEmpty(view.EquipmentSellers);
             Assert.Empty(view.Applicants);
+            if (view.Visitor is { } visitor)
+            {
+                Assert.Equal("scholar", visitor.Id);
+                Assert.True((await game.CommitAsync(new AnswerIntroduction(view.Time.Tick, visitor.Id, false))).Committed);
+            }
             Assert.True((await game.CommitAsync(new GatherRumours(view.Time.Tick))).Committed);
             game = GameSession.Load(Save);
         }

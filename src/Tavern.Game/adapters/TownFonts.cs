@@ -14,6 +14,7 @@ internal sealed class TownFonts
 
     public Font Body { get; }
     public Font Heading { get; }
+    public Font Italic { get; }
     public Font Readout { get; }
 
     public TownFonts()
@@ -36,6 +37,11 @@ internal sealed class TownFonts
         Body = Local("jsl-ancient.normal.ttf") ?? GD.Load<FontFile>("res://fonts/im-fell-english.ttf");
         Body.Fallbacks = [fallback];
         Heading = new FontVariation { BaseFont = Body, VariationEmbolden = 0.35f };
+        Italic = new FontVariation
+        {
+            BaseFont = Body,
+            VariationTransform = new Transform2D(new(1, 0), new(0.23f, 1), Vector2.Zero)
+        };
         Readout = Local("eraser-regular.ttf") ?? GD.Load<FontFile>("res://fonts/cabin-sketch-bold.ttf");
 
         var isabella = GD.Load<Font>("res://fonts/isabella.ttf");

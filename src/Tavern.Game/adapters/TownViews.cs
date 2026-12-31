@@ -18,6 +18,17 @@ public partial class TownScreen
     private void RenderTown()
     {
         if (decisionOverlay != null || busy) return;
+        if (replyPreview is { } preview)
+        {
+            DrawReplyPreview(preview);
+            return;
+        }
+        // Finish the delivered exchanges before drawing the next mandatory decision.
+        if (pendingScenes.TryPeek(out var scene))
+        {
+            DrawPersonaScene(scene);
+            return;
+        }
         var dawn = view.GameOverReason == null ? view.DailyAccounts.FirstOrDefault(a => a.Pending) : null;
         if (dawn == null && view.Visitor is { } visitor && dialogue == null)
         {
@@ -45,14 +56,7 @@ public partial class TownScreen
         var focusPane = focused == null ? null : panes.FirstOrDefault(pane => pane.IsAncestorOf(focused));
         string? focusedText = focused?.Text.TrimStart('✓', '+', '▾', '▸', ' ');
         string? focusedTooltip = focused?.TooltipText;
-        if (dialogueOverlay != null)
-        {
-            RemoveChild(dialogueOverlay);
-            dialogueOverlay.QueueFree();
-            dialogueOverlay = null;
-            dialogueCard = null;
-            townChrome.Show();
-        }
+        CloseDialogueStage();
         foreach (var pane in panes) Clear(pane);
         center.ClipContents = true;
         bool departureReview = view.Activity == TownActivity.ExpeditionPreparation && showReview;
@@ -332,7 +336,7 @@ public partial class TownScreen
         ButtonFor(menu, "Great hall", () => ChooseRoom(Room.Hall), room == Room.Hall);
         ButtonFor(menu, "Rooms", () => ChooseRoom(Room.Rooms), room == Room.Rooms);
         ButtonFor(menu, "Armory", () => ChooseRoom(Room.Armory), room == Room.Armory);
-        ButtonFor(menu, "Journal", () => ChooseRoom(Room.Journal), room == Room.Journal);
+        ButtonFor(menu, "Journal", () => ChooseRoom(Room.Journal), room is Room.Journal or Room.Conversations);
         ButtonFor(menu, "Library", () => ChooseRoom(Room.Library), room == Room.Library);
         ButtonFor(menu, "Hire retainers", () => ChooseRoom(Room.Retainers), room == Room.Retainers);
         Gap(menu);
@@ -373,6 +377,9 @@ public partial class TownScreen
                 break;
             case Room.Journal:
                 DrawJournal();
+                break;
+            case Room.Conversations:
+                DrawConversationHistory();
                 break;
             case Room.Library:
                 DrawLibrary();
@@ -439,6 +446,12 @@ public partial class TownScreen
     {
         var journal = Flow(right);
         Heading(journal, "Expedition journal");
+        if (!view.SceneHistory.IsEmpty)
+            ButtonFor(journal, $"Conversations · {view.SceneHistory.Length}", () =>
+            {
+                historyIndex = view.SceneHistory.Length - 1;
+                ChooseRoom(Room.Conversations);
+            });
         if (view.Library.IsEmpty) Note(journal, "No expeditions have departed.");
         foreach (var entry in view.Library.Reverse())
         {

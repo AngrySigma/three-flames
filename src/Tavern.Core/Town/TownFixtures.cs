@@ -36,13 +36,15 @@ public sealed record Adventurer(string Id, string Name, string Class, int Level,
     public int IntelligenceModifier => AbilityScores.Modifier(Abilities.Intelligence);
     public int WillpowerModifier => AbilityScores.Modifier(Abilities.Willpower);
     public int LeadershipModifier => AbilityScores.Modifier(Abilities.Leadership);
+    [JsonIgnore] public int RelationshipBonus { get; internal init; }
     public SavingThrows BaseSavingThrows => SavingThrows.Base(Class, Level);
     // Magic and Device usually describe magical effects. Other categories
     // can also be magical, such as a spell resolved against Paralyse.
-    public SavingThrows SavingThrows => BaseSavingThrows.WithModifiers(WillpowerModifier, IntelligenceModifier);
+    public SavingThrows SavingThrows => BaseSavingThrows.WithModifiers(
+        WillpowerModifier + RelationshipBonus, IntelligenceModifier + RelationshipBonus);
     public SavingThrows SavingThrowsAgainst(bool magical)
     {
-        int modifier = magical ? IntelligenceModifier : WillpowerModifier;
+        int modifier = (magical ? IntelligenceModifier : WillpowerModifier) + RelationshipBonus;
         return BaseSavingThrows.WithModifiers(modifier, modifier);
     }
 

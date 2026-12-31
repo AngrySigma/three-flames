@@ -100,7 +100,7 @@ internal static class QuarryWolfCombat
             }
             bool companionFled = !fleeing.IsEmpty || (!sideGroup && (trip.Fugitive != null || trip.SecondFugitive != null));
             var assessment = RetreatAssessment.For(round, WolfHitDice, staying, companionFled);
-            var choice = Expedition.Decide(ref trip, tick, "WolfRetreat", null, assessment.Actions(), ref dice, assessment);
+            var choice = Expedition.Decide(ref trip, tick, "WolfRetreat", null, assessment.Actions(town.Conversations, trip.Entry.DepartureTick), ref dice, assessment);
 
             // The surprise round's end is the party's first chance to act.
             // Declare all flight before anyone rolls an action in the next round.

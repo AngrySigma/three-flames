@@ -89,7 +89,7 @@ internal sealed partial class MegadungeonWatch
 
     private string Respond(DungeonOpponent enemy, ImmutableArray<Traveller> fighters, bool hostile, EncounterReaction? mood)
     {
-        var choices = RetreatAssessment.For(1, enemy.HitDice * enemy.Count, fighters, false).Actions();
+        var choices = RetreatAssessment.For(1, enemy.HitDice * enemy.Count, fighters, false).Actions(town.Conversations, trip.Entry.DepartureTick);
         if (!hostile)
         {
             choices = choices.Add(new("give-room", 8, []));

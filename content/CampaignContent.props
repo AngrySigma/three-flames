@@ -5,6 +5,7 @@
           Link="content/dungeons/%(Filename)%(Extension)" />
     <CampaignFile Include="$(MSBuildThisFileDirectory)equipment/vogelfrei.json" Link="content/equipment/vogelfrei.json" />
     <CampaignFile Include="$(MSBuildThisFileDirectory)region/basin-road-encounters.json" Link="content/region/basin-road-encounters.json" />
+    <CampaignFile Include="$(MSBuildThisFileDirectory)dialogue/personas.json" Link="content/dialogue/personas.json" />
     <EmbeddedResource Condition="'$(EmbedCampaign)' == 'true'" Include="@(CampaignFile)" LogicalName="%(Link)" />
     <None Condition="'$(EmbedCampaign)' != 'true'" Include="@(CampaignFile)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

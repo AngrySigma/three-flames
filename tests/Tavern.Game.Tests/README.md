@@ -231,3 +231,76 @@ also named the Lime yard. Use `--load SAVE --ending` on a pending authorized
 departure set up to trigger the final release on entry. These options check
 the UI for a reported goal and campaign closure. They do not generate or
 alter the fixture.
+
+## A watch at The Three Flames
+
+Use the import and build steps above, then run from the repository root.
+Generate the checkpoints in a fresh temporary directory. Each first play
+overwrites its own checkpoint and the reread starts a new Godot process.
+
+```sh
+set -eu
+game="$PWD/src/Tavern.Game"
+tests="$PWD/tests/Tavern.Game.Tests"
+saves="$(mktemp -d)"
+dotnet run --project "$tests/PersonaFixtures" -- "$saves"
+conversation_check() {
+    checkpoint="$saves/$1.json"
+    shift
+    "$GODOT" --headless --path "$game" --audio-driver Dummy --fixed-fps 20 \
+        --script "$tests/personas.gd" -- --load "$checkpoint" "$@"
+}
+cp "$saves/roster.json" "$saves/dance.json"
+cp "$saves/roster.json" "$saves/kitchen.json"
+cp "$saves/combined.json" "$saves/bench.json"
+conversation_check roster
+conversation_check roster --reread
+conversation_check pair --pair
+conversation_check pair --pair --reread
+conversation_check combined --combined
+conversation_check combined --combined --reread
+conversation_check dance --dance
+conversation_check dance --dance --reread
+conversation_check kitchen --dance --alternate
+conversation_check kitchen --dance --alternate --reread
+conversation_check bench --combined --alternate
+conversation_check bench --combined --alternate --reread
+```
+
+Expect twelve `PASS conversations` lines. The watch counts for the six
+plays are 5, 1, 1, 2, 2 and 1. Each reread uses zero. The roster and pair
+checkpoints use ordinary bundled seed 36. The combined checkpoint uses
+funded seed 88 and the four fixed recruit traits from
+`TavernSceneTests` to make three volunteers available. All introductions,
+departures, conversations and returns use application commands.
+
+- **roster** opens Rooms → Juliana. Talk twice on the same morning,
+  spend five watches together and talk freely at the cap. Device changes
+  from 13 (+1) to 12 (+2) for the new Juliana profile. Older rosters with
+  Intelligence 12 retain 14 (+0) to 13 (+1). Read the last shared watch under Journal →
+  Conversations. Check that the eight entries survive reload.
+- **pair** checks that Juliana is unavailable while away. Run the inn
+  for a watch. Mogens and Juliana return with a friendship exchange.
+  Their effect should precede the dawn accounts and return report.
+- **combined** spends one watch with Mogens while Katryne and Juliana
+  return. The last line leads straight to the rivalry through Next
+  conversation. Both exchanges should be available on reload.
+- **dance** and **kitchen** start from roster, pass two watches,
+  acknowledge The Judge’s Donkey and talk to Juliana in the evening.
+  Check both reply buttons, cancel
+  with Cancel or Escape and try a stale answer before reopening. The
+  first path dances in the hall. The alternate path goes to the kitchen.
+  Each costs zero extra watches. Only the chosen path appears in history.
+- **bench** takes the second reply to Mogens in the combined case.
+  The two replies each grant one level before the same pair scene.
+
+The test reads the expected lines from the checkpoint's own book. It
+compares opening, selected answer and continuation in order and checks
+for italic narration in play and in the Journal. To check a v1 campaign,
+use fresh roster, pair and combined checkpoints from `cea443c` with
+the first six calls. Those saves play linear dialogue without a menu.
+
+For private visual review use a fresh checkpoint, omit `--headless`,
+set `--resolution 2560x1440`, `2880x1800` or `1280x960` and append
+`--output /path/to/existing/directory/prefix` to the play arguments.
+The script saves JPEGs at the sheet, dialogue, effect and history steps.

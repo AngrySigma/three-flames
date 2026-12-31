@@ -173,7 +173,7 @@ internal sealed partial class DungeonDelve
 
             int ourDice = group.Members.Count(m => m.Health.CanFight && town.Applicant(m.Id)?.Role != FormationRole.Support);
             var assessment = RetreatAssessment.For(round, enemy.HitDice * enemy.Standing(remaining), group.Members.Where(m => m.Health.CanFight).ToImmutableArray(), false);
-            var actions = assessment.Actions();
+            var actions = assessment.Actions(town.Conversations, trip.Entry.DepartureTick);
             if (ourDice == 0 || Decide("DungeonFight:" + enemy.Id, actions) == "Retreat") break;
         }
 

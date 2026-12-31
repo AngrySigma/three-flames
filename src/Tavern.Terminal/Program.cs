@@ -201,6 +201,8 @@ internal static class Program
                 Console.WriteLine($"{++lastChoice}. {service.Label}");
             int noticesChoice = ++lastChoice;
             Console.WriteLine($"{noticesChoice}. Read keeper notices ({view.Notices.Length})");
+            int talkChoice = PersonaMenu.Visible(view) ? ++lastChoice : -1;
+            if (talkChoice >= 0) Console.WriteLine($"{talkChoice}. Conversations · Talk, spend a watch or read history");
             Console.WriteLine("0. Quit");
             var choice = ReadChoice(lastChoice);
             try
@@ -273,6 +275,9 @@ internal static class Program
                     case var _ when choice == noticesChoice:
                         foreach (var line in NoticeLines(view)) Console.WriteLine(line);
                         break;
+                    case var _ when choice == talkChoice:
+                        await Conversations(game, view);
+                        break;
                     case var _ when choice >= firstServiceChoice:
                         await Commit(game, services[choice - firstServiceChoice].Command);
                         break;
@@ -327,14 +332,66 @@ internal static class Program
             var due = view.ContractsDue[0];
             Console.WriteLine($"3. Renew {due.Name} for {FromSechser(due.PriceSilver)}\n4. {ReleaseLabel(due)}");
         }
-        Console.WriteLine("1. Read keeper notices\n2. Read expedition journals and receipts\n0. Quit");
-        int choice = ReadChoice(view.GameOverReason == null ? 4 : 2);
+        Console.WriteLine("1. Read keeper notices\n2. Read expedition journals and receipts");
+        int last = view.GameOverReason == null ? 4 : 2;
+        if (!view.SceneHistory.IsEmpty) Console.WriteLine($"{++last}. {PersonaMenu.History}");
+        Console.WriteLine("0. Quit");
+        int choice = ReadChoice(last);
         if (choice == 0) return false;
         if (choice == 1)
             foreach (var line in NoticeLines(view)) Console.WriteLine(line);
         else if (choice == 2) ShowJournal(Console.Out, view);
+        else if (!view.SceneHistory.IsEmpty && choice == last) ReadConversation(view);
         else await Commit(game, new ResolveContract(view.Time.Tick, view.ContractsDue[0].MemberId, choice == 3));
         return true;
+    }
+
+    private static async Task Conversations(GameSession game, TavernView view)
+    {
+        int count = view.Personas.Length;
+        for (int i = 0; i < count; i++)
+            Console.WriteLine($"{i + 1}. {PersonaMenu.Label(view.Personas[i])}");
+        Console.WriteLine($"{count + 1}. {PersonaMenu.History} ({view.SceneHistory.Length})\n0. Back");
+        int selection = ReadChoice(count + 1);
+        if (selection == 0) return;
+        if (selection > count)
+        {
+            ReadConversation(view);
+            return;
+        }
+
+        var person = view.Personas[selection - 1];
+        Console.WriteLine($"{PersonaMenu.Label(person)}\n{PersonaMenu.Benefit(person)}");
+        Console.WriteLine($"1. {PersonaMenu.Talk}{(person.CanTalk ? "" : " (unavailable)")}");
+        Console.WriteLine($"2. {PersonaMenu.Spend(person)}{(person.CanSpendWatch ? "" : " (unavailable)")}\n0. Back");
+        int action = ReadChoice(2);
+        if (action == 0) return;
+        var preview = action == 1 ? person.Talk : person.Watch;
+        if (preview == null)
+        {
+            Console.WriteLine("Unavailable. No watch passed.");
+            return;
+        }
+        if (preview.Choices.IsEmpty)
+        {
+            await Commit(game, preview.Command());
+            return;
+        }
+
+        foreach (var line in preview.Lines) Console.WriteLine(PersonaMenu.Line(line));
+        Console.WriteLine(action == 1 ? "Elsbeth’s reply · free" : "Elsbeth’s reply · 1 watch");
+        for (int i = 0; i < preview.Choices.Length; i++)
+            Console.WriteLine($"{i + 1}. {TerminalFrame.Clean(preview.Choices[i])}");
+        Console.WriteLine("0. Cancel");
+        int reply = ReadChoice(preview.Choices.Length);
+        if (reply > 0) await Commit(game, preview.Command(preview.Choices[reply - 1]), preview);
+    }
+
+    private static void ReadConversation(TavernView view)
+    {
+        if (view.SceneHistory.IsEmpty) Console.WriteLine("No conversations yet.");
+        else if (SelectOption(view.SceneHistory, s => $"{PersonaMenu.Title(s)} · {PersonaMenu.Speakers(s)}") is { } scene)
+            foreach (string line in PersonaMenu.Lines(scene)) Console.WriteLine(line);
     }
 
     private static int ReadChoice(int last)
@@ -618,6 +675,8 @@ internal static class Program
         foreach (var hire in view.Roster)
         {
             Console.WriteLine($"  {Describe(hire.Person)} ({hire.AgreedTerms} terms, {hire.Status})");
+            if (view.Personas.FirstOrDefault(p => p.MemberId == hire.Person.Id) is { } person)
+                Console.WriteLine($"    {PersonaMenu.Relationship(person)}");
             if (hire.Condition is { } health)
                 Console.WriteLine($"    {Health(health)} · {TreasureShare(hire.Pay)}");
             if (hire.EmployerId is string employer)
@@ -976,7 +1035,7 @@ internal static class Program
         return employer == null ? null : offer with { EmployerId = employer.Person.Id };
     }
 
-    private static async Task<bool> Commit(GameSession game, TownCommand command)
+    private static async Task<bool> Commit(GameSession game, TownCommand command, PersonaPreview? opening = null)
     {
         CommandResult result;
         try
@@ -1000,6 +1059,8 @@ internal static class Program
             TownOutcome.SearchFinished => "Search finished. One watch passed.",
             TownOutcome.InnWorked => $"Inn work · {FromSechser(TownServices.WorkSilver)} at dawn.",
             TownOutcome.Passed => "Watch passed.",
+            TownOutcome.Talked => "Free conversation. No watch passed.",
+            TownOutcome.SpentWatchTogether => "Spent one watch together.",
             TownOutcome.VisitStarted => $"{result.View.ActiveTownVisit!.Name} visit opened. The watch has not advanced.",
             TownOutcome.VisitFinished when result.RathausVisit is { } rathaus => RathausOutcome(rathaus),
             TownOutcome.VisitFinished when result.MarketReceipt is { } receipt => MarketMenu.Receipt(result.View, receipt),
@@ -1022,6 +1083,8 @@ internal static class Program
         if (result.Outcome == TownOutcome.RumoursGathered)
             ShowRumours(Console.Out, result.View.Rumours.Where(rumour => rumour.Hearing.Tick == result.View.Time.Tick));
         if (!result.Arrivals.IsEmpty) ShowLibrary(Console.Out, result.View, result.View.Time.Tick);
+        foreach (var scene in PersonaMenu.Delivered(result, opening))
+            foreach (string line in PersonaMenu.Lines(scene)) Console.WriteLine(line);
         return result.Committed;
     }
 

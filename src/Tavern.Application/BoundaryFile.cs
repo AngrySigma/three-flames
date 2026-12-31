@@ -165,6 +165,8 @@ internal static class BoundaryFile
             (pointcrawl && save.State.HiringNames is { IsValid: false }) ||
             (hiringNames && (!save.State.GeneratedRecruitmentEnabled || save.State.HiringNames is not { IsValid: true })) ||
             (save.State.GeneratedRecruitmentEnabled && (!(december || hiringNames || pointcrawl) || !save.State.FirstPlayable)) ||
+            save.State.Conversations is { } journal && (journal.Book == null || !journal.Book.Valid() ||
+                journal.History.IsDefault || journal.History.Any(h => h == null)) ||
             !ValidApplicantProfiles(save.State) ||
             save.State.Introductions == null || !save.State.Introductions.ValidFor(save.State) ||
             save.State.Negotiations.Any(pair => save.State.Applicant(pair.Key) == null ||
@@ -205,6 +207,8 @@ internal static class BoundaryFile
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
             save.State.Expeditions.IsDefault || !ValidExpeditions(save.State) || !ValidResearch(save.State) || !Identification.Valid(save.State))
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
+        if (save.State.Conversations != null && !save.State.Conversations.ValidFor(save.State))
+            throw new InvalidDataException("Invalid persona scene history.");
         if (save.State.FirstFuneralTick != null && (!save.State.LinkedQuarries ||
             !save.State.Negotiations.Keys.Any(id => save.State.Status(id) == Whereabouts.ConfirmedDead)))
             throw new InvalidDataException("A funeral requires a confirmed expedition death.");
@@ -865,7 +869,7 @@ internal static class BoundaryFile
                     forecast.Advance.Any(p => p == null || string.IsNullOrWhiteSpace(p.Choice) || !ValidBudget(p.Current) ||
                         !ValidBudget(p.Loaded) || !ValidBudget(p.Casualty)))) ||
                 d.Selection == null || !d.Selection.IsValidReplay() ||
-                (d.Retreat != null && (d.Context != "WolfRetreat" || !d.Retreat.Matches(d.Selection, entry.Roster))) ||
+                (d.Retreat != null && (d.Context != "WolfRetreat" || !d.Retreat.Matches(d.Selection, entry.Roster, state.Conversations, entry.DepartureTick))) ||
                 (d.Context == "SmallSiteDoor" ? entry.Destination != SmallSite.Id || !ValidDoor(d) : d.Door != null))) return false;
             if (trip.Pursuit.IsDefault || (!trip.Pursuit.IsEmpty && state.QuarryWithdrawal == null) ||
                 trip.Pursuit.Any(p => p == null || p.Tick < entry.DepartureTick || p.Tick > state.Tick ||

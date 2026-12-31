@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
+using Tavern.Core.World;
 
 namespace Tavern.Core.Town;
 
@@ -85,9 +86,13 @@ public sealed record Introductions
         var reports = town.Expeditions.Select(town.ReportedEntry).SelectMany(e => e.Reports).ToArray();
         // Only published evidence counts. Each victory records one opponent’s
         // HD, never the sum of an enemy file. Neither quarry is the castle.
+        // The mouths are separate destinations but share one underground site.
+        bool beneath = MegadungeonEntrances.All.Any(e => town.KnowsDestination(e.DestinationId));
+        int knownSites = 1 + town.Pointcrawls().Count(site => town.KnowsDestination(site.Id)) + (beneath ? 1 : 0);
+        int majorDungeons = (town.HasSplitBlockReport() ? 1 : 0) + (beneath ? 1 : 0);
         var ready = queue.Qualify(reports.Any(r => !r.Returned.IsEmpty),
             reports.Any(r => r.Log.Any(o => o.DefeatedHitDice >= 3)),
-            town.HasSplitBlockReport() ? 2 : 1, town.HasSplitBlockReport() ? 1 : 0,
+            knownSites, majorDungeons,
             town.FirstFuneralTick != null);
         return town with { Introductions = ready.OpenMorning(town.Tick) };
     }
@@ -116,8 +121,9 @@ public sealed record Introductions
         town = town with { Introductions = town.Introductions with { Current = null } };
         if (!accept) return town;
         var id = scene.Id;
-        var template = TownFixtures.ForSearch(1, town.CampaignSeed).Single(p => p.Id == id);
-        var person = template with
+        // Keep Lorenzo's seeded spellbook. Juliana already has her four points.
+        var template = TownFixtures.FindApplicant(id, id == "scholar" ? town.CampaignSeed : null)!;
+        var person = NamedStartingProfile.Volunteer(id).ApplyTo(template) with
         {
             Name = scene.Name,
             PortraitVariant = id is "specialist" or "fighter" ? RecruitPortraitVariant.Female : RecruitPortraitVariant.Male,
