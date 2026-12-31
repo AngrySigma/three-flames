@@ -78,8 +78,12 @@ internal sealed partial class DungeonDelve
             (group.Members.Any(m => Devotion.Blessing(town, m.Id) == "Protection") ? 1 : 0);
     }
 
-    private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true, LivingStatue? statue = null, bool awardVictory = true, bool intercept = false)
+    private bool Fight(DungeonOpponent enemy, string identity, bool noisy = true, LivingStatue? statue = null, bool awardVictory = true,
+        bool intercept = false, CombatOpening? encounterOpening = null)
     {
+        // A regional watch returns by its own travel rules. A lone crawler
+        // cannot win the encounter on the strength of a simultaneous last hit.
+        bool CanContinue() => trip.Beneath == null ? Pace > 0 : group.Members.Any(m => m.Health.CanFight);
         var participants = group.Members.Select(m => m.Id).ToImmutableArray();
         var existing = enemy.Persistent ? opponents.GetValueOrDefault(enemy.Id) : null;
         if (existing?.Displaced == true) return true;
@@ -92,7 +96,7 @@ internal sealed partial class DungeonDelve
         var initial = group;
         var effects = new StatueEffects();
         int fight = ++fightNumber;
-        var initiative = CombatOpening.Roll(ref openingDice);
+        var initiative = encounterOpening ?? CombatOpening.Roll(ref openingDice);
         Observe("DungeonReport", enemy.Id, "We faced " + enemy.Name + ". " + initiative.Account);
         if (opening is { } feet) Observe("DungeonReport", enemy.Id, "We faced it from about " + feet + " feet away before closing.");
         while (round++ < 15 && group.Members.FirstOrDefault(m => m.Health.Mobile) is { } lead)
@@ -165,7 +169,7 @@ internal sealed partial class DungeonDelve
             int moraleThreshold = enemy.Count == 1 ? enemy.Wounds / 2 : enemy.Total / 2;
             won = before > moraleThreshold && remaining <= moraleThreshold &&
                 RollDice(2, 6) > enemy.Morale;
-            if (won || Pace == 0) break;
+            if (won || !CanContinue()) break;
 
             int ourDice = group.Members.Count(m => m.Health.CanFight && town.Applicant(m.Id)?.Role != FormationRole.Support);
             var assessment = RetreatAssessment.For(round, enemy.HitDice * enemy.Standing(remaining), group.Members.Where(m => m.Health.CanFight).ToImmutableArray(), false);
@@ -180,7 +184,7 @@ internal sealed partial class DungeonDelve
             for (int i = 0; i < enemy.Count - enemy.Standing(remaining); i++)
                 if (flags.Add(enemy.CasualtyFlags[i]))
                     ClaimVacatedPlace(enemy.CasualtyFlags[i]);
-        won &= Pace > 0;
+        won &= CanContinue();
         fights.Add(new(identity, Math.Min(15, round), won, resolvingWander, Math.Max(0, remaining))
             { Opening = initiative, Approach = wanderApproach, OpeningFeet = opening, RangedDamage = rangedDamage, EnemyAttacks = enemyAttacks });
         if (enemy.Persistent) opponents[enemy.Id] = new(enemy.Id, Math.Max(0, remaining), won && remaining > 0 && !bypass);
@@ -248,6 +252,7 @@ internal sealed partial class DungeonDelve
             var target = group.Members.FirstOrDefault(m => m.Id == front[i % front.Length].Id && m.Health.CanFight)
                 ?? group.Members.FirstOrDefault(m => m.Health.CanFight && front.Any(f => f.Id == m.Id));
             if (target == null || attack < 10 + Defence(target)) break;
+            if (trip.Beneath != null && target.ShieldReadied && dice.Roll(6) == 1) continue;
             if (target.Armour(town).StopsHit(ref dice)) continue;
             int damage = HostileDamage.Roll(enemy.DamageDie, ref dice) - (magic.Shields.Contains(target.Id) ? 1 : 0);
             if (damage > 0) Damage(target, damage, ambush && i == 0, enemy.Id, "{actor} was struck.");

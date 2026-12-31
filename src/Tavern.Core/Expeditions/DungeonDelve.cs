@@ -490,6 +490,7 @@ internal sealed partial class DungeonDelve
             choices = PartyChoices(choices, context);
         var result = Expedition.Decide(ref trip, tick, context, voter ?? group.Members.FirstOrDefault(m => m.Health.Mobile)?.Id,
             choices, ref dice);
+        if (trip.Beneath != null) return result.Action; // Watch encounters have no pointcrawl turn.
         var decision = trip.Decisions[^1] with
         {
             ExplorationTurn = turns.Count,
