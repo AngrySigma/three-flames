@@ -87,3 +87,41 @@ Both runs should print `PASS traits`. For visual review, launch with
 and Thrifty, then scroll through equipment and wages. The portrait,
 attributes and Close and Talk buttons stay fixed. A taller window or
 shorter typeface can fit the details without a scrollbar.
+
+## Spell availability
+
+After the Godot import and build above, run from the repository root.
+Use a fresh scratch directory each time. Entering preparation changes the
+study save. SpellFixtures uses the public session commands, the shallow
+pointcrawl fixture, a funded market and seed 357.
+
+```sh
+set -eu
+game="$PWD/src/Tavern.Game"
+testfile="$PWD/tests/Tavern.Game.Tests/spells.gd"
+scratch="$(mktemp -d)"
+dotnet run --project tests/Tavern.Game.Tests/SpellFixtures -- "$scratch"
+for stage in known study away
+do
+    "$GODOT" --path "$game" --headless --audio-driver Dummy --max-fps 60 \
+        --script "$testfile" -- --load "$scratch/$stage.json"
+done
+"$GODOT" --path "$game" --headless --audio-driver Dummy --max-fps 60 \
+    --script "$testfile" -- --layout-fixture --save "$scratch/cleric.json"
+```
+
+Expect four `PASS spells` lines. To inspect fresh copies at either
+2560 × 1440 or 2880 × 1800, launch with `-- --load "$scratch/known.json"`
+or the corresponding study or away file. Open The Three Flames → Rooms →
+Lucia Zetl. Both spells are known at tick 2. At tick 5 Detect Magic has one
+copy ready and Enlarge is unprepared. At tick 7 the sheet awaits a report
+and omits copy counts and readiness. Scroll from traits to equipment and
+wages. The attributes, portrait and Close button should stay fixed.
+
+From the tick 5 tavern, prepare an expedition with Lucia alone. In Supplies,
+add Long poles. The manifest shows Detect Magic ready with two, blocked by
+load with three or four, and an unavailable casting preview with five.
+Remove three and review departure to see readiness restored. For the
+cleric check use `-- --layout-fixture` and open Mogens Pedersen in Rooms.
+Check Protection, the Bless balance, holy water and the level requirement
+for miracles.

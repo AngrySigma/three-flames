@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Linq;
 using Godot;
 using Tavern.Application;
@@ -127,6 +128,7 @@ public partial class TownScreen
         var traits = applicant?.Personality ?? hire?.Personality ??
             view.Roster.FirstOrDefault(member => member.Person.Id == person.Id)?.Personality;
         if (traits is { } known && known != Personality.None) DrawTraits(details, known);
+        if (hire != null) DrawSpellStatus(details, hire, hire.Spells, paper: true);
         DrawCharacterEquipment(details, person, memorial);
         if (applicant != null) Note(details, OfferPay(applicant.StandardOffer), true);
         if (hire != null)
@@ -135,9 +137,62 @@ public partial class TownScreen
                 $"{hire.Experience} XP · {hire.AgreedTerms} terms · {MoneyText.FromSechser(hire.WagesPaid)} paid in wages", true);
             DrawRetainerDetails(details, hire);
         }
-        if (person.Spellbook.Length > 0) Note(details, $"Spellbook · {string.Join(", ", person.Spellbook.Select(tag => Words(tag)))}", true);
+        if (hire == null && person.Spellbook.Length > 0)
+            Note(details, $"Spellbook · {string.Join(", ", person.Spellbook.Select(tag => Words(tag)))}", true);
         foreach (var skill in person.SkillIncreases) Note(details, $"{Words(skill.Key)} +{skill.Value}", true);
         DrawCharacterPortrait(person, faded: memorial != null);
+    }
+
+    private void DrawSpellStatus(Control details, HireView hire, ImmutableArray<SpellView> spells, bool paper)
+    {
+        bool here = hire.Status == Whereabouts.InTown;
+        if (hire.Blessing is { } gift)
+        {
+            string kind = gift switch { "Healing" => "Active gift", "Protection" => "Passive gift", _ => "Gift" };
+            RowTitle(details, $"{kind} · {gift}", paper);
+            if (here && hire.PrayerLocked == true) Note(details, "Prayer blocked until dawn.", paper);
+        }
+        if (here && hire.BlessPoints is int points && (points > 0 || hire.Blessing != null))
+            Note(details, $"Bless · {points} {(points == 1 ? "point" : "points")} left", paper);
+        if (here && paper && hire.HolyWater is { } ritual)
+            Note(details, ritual.VialBlessedTick is int tick ? $"Holy water · Vial blessed {Date(tick)}"
+                : $"Holy water · {ritual.BasinCastings} basin castings", paper);
+        if (here && paper)
+        {
+            foreach (var job in hire.Identifications.Where(job => job.End == null))
+            {
+                var item = view.Stock.FirstOrDefault(i => i.Id == job.Item)?.Name ??
+                    view.OtherRecoveredProperty.FirstOrDefault(i => i.Id == job.Item)?.Name ?? "a returned item";
+                RowTitle(details, "Identify", paper);
+                Note(details, $"Examining {item} since {Date(job.Start)}", paper);
+            }
+        }
+
+        if (spells.IsEmpty)
+        {
+            if (!hire.Spells.IsEmpty) Note(details, "Casting preview unavailable.", paper);
+            return;
+        }
+        RowTitle(details, hire.Blessing == null ? $"Spellbook · {spells.Length} known" : "Miracles", paper);
+        if (!here) Note(details, "Awaiting a report.", paper);
+        foreach (var spell in spells)
+        {
+            var row = Column(1);
+            details.AddChild(row);
+            string tier = spell.Tier > 0 ? $" · Tier {spell.Tier}" : "";
+            row.AddChild(Text(spell.Name + tier, 18, paper ? Ink : Cream, true));
+            if (!here || spell.PreparedCopies is not int copies)
+            {
+                Note(row, spell.Context, paper);
+                continue;
+            }
+            string preparation = copies == 0 ? "Not prepared" : $"{copies} prepared";
+            if (copies > 0 && spell.BlockedReason == null) preparation += " · Ready";
+            Note(row, spell.Context + (paper ? "\n" : " · ") + preparation, paper);
+            if (spell.BlockedReason is { } reason && reason != "Not prepared." &&
+                !(hire.PrayerLocked == true && reason == "Prayer blocked until dawn."))
+                Note(row, reason, paper);
+        }
     }
 
     private void DrawTraits(Control details, Personality traits)

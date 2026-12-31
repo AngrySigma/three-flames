@@ -17,11 +17,12 @@ public partial class TownScreen
 
     private void DrawPreparation(VBoxContainer menu)
     {
-        var preview = session.PreviewParty(Draft(), destinationId!, draftBriefing);
+        var draft = Draft();
+        var preview = session.PreviewParty(draft, destinationId!, draftBriefing);
         string? blocked = session.Validate(DepartureCommand()) ?? preview.Error;
         string title = searchTarget == null ? "Expedition" : "Search expedition";
         var details = Flow(right);
-        DrawManifest(details, preview);
+        DrawManifest(details, draft, preview);
 
         if (showReview)
         {
@@ -300,7 +301,7 @@ public partial class TownScreen
         }
     }
 
-    private void DrawManifest(Control details, PartyPreview preview)
+    private void DrawManifest(Control details, PartyDraft draft, PartyPreview preview)
     {
         var leaders = SelectedAdventurers().ToArray();
         var support = SelectedRetainers().ToArray();
@@ -309,19 +310,25 @@ public partial class TownScreen
         Heading(details, "Manifest", $"{leaders.Length + support.Length} travelling · {leaders.Length} {adventurers} · {support.Length} {retainers}");
         if (!preview.ResearchInterruptions.IsEmpty)
         {
-            details.AddChild(Text("Dispatch will interrupt research", 20, Gold, true));
+            details.AddChild(Text("Work lost on departure", 20, Gold, true));
             foreach (var loss in preview.ResearchInterruptions)
             {
                 string duration = loss.WatchesLost == 1 ? "1 watch" : $"{loss.WatchesLost} watches";
                 string cost = loss.SilverAlreadySpent == 0 ? "" : $" · {MoneyText.FromSechser(loss.SilverAlreadySpent)} already spent";
-                details.AddChild(Text($"{NameOf(loss.WizardId)} will lose {duration} of work on {loss.Subject}{cost}.", 18, Cream));
+                string work = loss.Subject == "Identify" ? "Identify" : $"Research on {loss.Subject}";
+                details.AddChild(Text($"{NameOf(loss.WizardId)} · {work} · {duration} lost{cost}", 18, Cream));
             }
             details.AddChild(new HSeparator());
         }
         RowTitle(details, DestinationName(destinationId!));
         if (preview.Briefing is { } briefing) DrawBriefingSummary(details, destinationId!, briefing);
         else Note(details, Words(order));
-        if (preview.Party is not { } party) return;
+        if (preview.Party is not { } party)
+        {
+            if (view.Roster.Any(h => draft.MemberIds.Contains(h.Person.Id) && !h.Spells.IsEmpty))
+                Note(details, "Casting preview unavailable until the party and supplies are valid.");
+            return;
+        }
         Note(details, $"{party.FeetPerTurn} feet per turn · Expected back {Date((int)preview.ExpectedReturnTick)}");
         if (preview.CostKreuzer != 0) Note(details, $"Departure cost · {MoneyText.FromKreuzer(preview.CostKreuzer)}");
         DrawSupplyTotals(details, party.PackedSupplies, preview.SupplyPurchases);
@@ -340,6 +347,17 @@ public partial class TownScreen
                 Note(retainersList, $"{DisplayName(carrier.Member)} · {HireRole(carrier.Member)}");
                 DrawPackedGear(retainersList, carrier);
             }
+        }
+
+        foreach (var carrier in party.Formation)
+        {
+            var hire = view.Roster.First(h => h.Person.Id == carrier.Member.Id);
+            if (hire.Spells.IsEmpty && hire.Blessing == null && hire.BlessPoints is not > 0) continue;
+            Gap(details);
+            details.AddChild(new HSeparator());
+            RowTitle(details, $"Casting · {DisplayName(hire.Person)}");
+            var spells = session.PreviewSpells(draft, destinationId!, hire.Person.Id);
+            DrawSpellStatus(details, hire, spells, paper: false);
         }
     }
 
