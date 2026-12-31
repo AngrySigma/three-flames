@@ -21,6 +21,30 @@ public sealed class GeneratedRecruitmentTests : IDisposable
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
 
     [Fact]
+    public async Task OrdinaryRecruitsKeepSixOrderedRollsAndIndependentSpecialistTraining()
+    {
+        var training = new System.Collections.Generic.HashSet<string>();
+        for (ulong seed = 1; seed <= 16; seed++)
+        {
+            var game = GameSession.New(seed: seed, generatedRecruitment: true);
+            await Commit(game, new StartRecruitment(0), TownOutcome.SearchStarted);
+            var applicants = game.GetView().Applicants;
+            for (int slot = 0; slot < GeneratedRecruitment.ClassedApplicants; slot++)
+            {
+                var recruit = applicants[slot].Person;
+                var dice = new Dice(seed ^ unchecked(0xD6E8FEB86659FD93UL + (ulong)(slot + 1) * 0xA0761D6478BD642FUL));
+                int Score() => dice.Roll(6) + dice.Roll(6) + dice.Roll(6);
+                Assert.Equal(new AbilityScores(Score(), Score(), Score(), Score(), Score(), Score()), recruit.Abilities);
+                Assert.False(recruit.AuthoredPersona);
+                if (recruit.Class != "Specialist") continue;
+                Assert.Equal(4, recruit.SkillIncreases.Values.Sum());
+                training.Add(string.Join(",", recruit.SkillIncreases));
+            }
+        }
+        Assert.True(training.Count > 1);
+    }
+
+    [Fact]
     public async Task ThirdPortraitsUseSupportedVariantsAndStaminaIsRolledPerIdentity()
     {
         var game = GameSession.New(Save, seed: 4, generatedRecruitment: true);
