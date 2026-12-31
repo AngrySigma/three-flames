@@ -199,7 +199,7 @@ internal sealed partial class DungeonDelve
             if (awardVictory) group = group with { Victories = group.Victories.Add(new(site.Id + ":" + identity + ":" +
                 trip.Entry.DepartureTick + ":" + fight, participants, [.. Enumerable.Repeat(enemy.HitDice, enemy.Count)])) };
         }
-        else
+        else if (trip.Beneath == null || group.Members.Any(m => m.Health.Mobile))
         {
             Observe("DungeonReport", enemy.Id, "We pulled back from " + enemy.Name + ".");
             if (!enemy.StaysAtEncounter)

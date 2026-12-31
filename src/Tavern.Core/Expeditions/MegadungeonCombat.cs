@@ -55,7 +55,7 @@ internal sealed partial class MegadungeonWatch
             var choice = Respond(enemy, fighters, hostile, mood);
             if (choice == "Retreat")
             {
-                Note(id, "We withdrew before " + enemy.Name + " could close with us.");
+                Note(id, lit ? $"We withdrew before {enemy.Name} could close with us." : "We backed away from the voices.");
                 TurnBack();
                 return;
             }
