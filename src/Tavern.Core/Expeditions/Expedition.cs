@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using System.Text.Json.Serialization;
 using Tavern.Core.Simulation;
+using Tavern.Core.World;
 using Tavern.Core.Town;
 
 namespace Tavern.Core.Expeditions;
@@ -21,6 +22,8 @@ public sealed record Condition(int Wounds, int MaxWounds, int Stamina, int MaxSt
     public bool CanFight => Mobile && Wounds > 0 && !Retired;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Retired { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int ToughnessLost { get; init; }
 
     internal bool MobileAfterRest => !Retired && (Mobile || Wounds >= -2);
 
@@ -168,6 +171,8 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DungeonDelveRecord? DungeonDelve { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MegadungeonJourney? Beneath { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DungeonCaptivity? DungeonCaptivity { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<DungeonRemains> DungeonRemains { get; init; }
@@ -215,7 +220,8 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
         };
         var site = state.AuthoredQuarry;
         var graph = state.SiteFor(destination);
-        int outward = graph != null ? graph.Approach.OutwardWatches :
+        var entrance = MegadungeonEntrances.For(destination);
+        int outward = entrance != null ? entrance.OutwardWatches : graph != null ? graph.Approach.OutwardWatches :
             site?.Id == destination ? site.Approach.OutwardWatches : RoadWatchesFor(destination);
         var main = new TravelGroup(Activity.OutboundRoad, outward, members, [])
             .Observe(departure, "Dispatched", "town");
@@ -231,6 +237,6 @@ public sealed record Expedition(LibraryEntry Entry, TravelGroup? Main, TravelGro
                     { Members = main.Members.Replace(member, member.EquipSword(issued)) };
         }
         return new(entry, main, null, state.CampaignSeed ^ unchecked((ulong)departure * 0xD1B54A32D192ED03UL), [])
-            { SearchTarget = searchTarget };
+            { SearchTarget = searchTarget, Beneath = entrance == null ? null : new(entrance.RegionId) };
     }
 }

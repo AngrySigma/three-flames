@@ -39,7 +39,7 @@ internal sealed partial class DungeonDelve
         return total;
     }
 
-    private static Condition TakeDamage(Condition condition, int damage, bool direct)
+    internal static Condition TakeDamage(Condition condition, int damage, bool direct)
     {
         int wounds = condition.Wounds - (direct ? damage : Math.Max(0, damage - condition.Stamina));
         return condition with

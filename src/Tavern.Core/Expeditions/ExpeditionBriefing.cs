@@ -2,6 +2,7 @@ using System;
 using System.Collections.Immutable;
 using System.Linq;
 using Tavern.Core.Simulation;
+using Tavern.Core.World;
 
 namespace Tavern.Core.Expeditions;
 
@@ -28,6 +29,9 @@ public sealed record BriefingOptions(ImmutableArray<BriefingGoalOption> Goals, I
 
     public static BriefingOptions For(TownState town, string destination, int? beforeTick = null)
     {
+        if (MegadungeonEntrances.For(destination) is { } entrance)
+            return MegadungeonMap.Known(town, entrance, beforeTick)
+                ? MegadungeonMap.Reported(town, entrance, beforeTick).Goals() : Empty;
         var goals = ImmutableArray.Create<BriefingGoalOption>(
             new(ExpeditionGoal.Explore, "Explore", [GoalVariation.Standard, GoalVariation.AvoidAddedLoads,
                 GoalVariation.CollectTreasure, GoalVariation.ReturnSafely]),

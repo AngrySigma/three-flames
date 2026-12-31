@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
+using Tavern.Core.World;
 using Tavern.Core.Town;
 
 namespace Tavern.Application;
@@ -63,6 +64,7 @@ public sealed record DestinationView(string Id, string Name, ExpeditionOrder Def
     ImmutableArray<string> KnownTags)
 {
     public QuarrySiteKnowledge? SiteKnowledge { get; init; }
+    public MegadungeonView? Megadungeon { get; init; }
     public DungeonKnowledgeView? DungeonKnowledge { get; init; }
     public BriefingOptions Briefings { get; init; } = BriefingOptions.Empty;
     public BriefingOptions RecordedBriefings { get; init; } = BriefingOptions.Empty;
@@ -183,6 +185,8 @@ public sealed class GameSession
         bool generatedRecruitment = false, string? hiringNamesPath = null)
     {
         var (quarry, dungeon) = BoundaryFile.ReadContent(contentPath, wanderingPath, roadEncountersPath, roadProfileOverride);
+        if (dungeon?.Id == MegadungeonEntrances.SiteId)
+            throw new InvalidDataException("Beneath Sterzing requires a campaign with its two surface approaches.");
         return Create(savePath, seed, firstPlayable: true, authored: quarry, dungeon: dungeon,
             market: ReadMarket(marketCataloguePath, fundedMarket), generatedRecruitment: generatedRecruitment,
             hiringNames: ReadHiringNames(hiringNamesPath));
@@ -191,7 +195,8 @@ public sealed class GameSession
     public static GameSession NewCampaign(string contentRoot, string? savePath = null, ulong seed = 4,
         string? roadProfile = null, bool fundedMarket = false) =>
         CreateCampaign(path => File.OpenRead(Path.Combine(contentRoot, path)), savePath, seed, roadProfile, fundedMarket,
-            includeWiesen: File.Exists(Path.Combine(contentRoot, "dungeons", "wiesen.json")));
+            includeWiesen: File.Exists(Path.Combine(contentRoot, "dungeons", "wiesen.json")),
+            includeBeneath: File.Exists(Path.Combine(contentRoot, "dungeons", "beneath-sterzing.json")));
 
     internal static Stream BundledFile(string path) =>
         typeof(GameSession).Assembly.GetManifestResourceStream("content/" + path) ??
@@ -205,7 +210,7 @@ public sealed class GameSession
         CreateCampaign(BundledFile, savePath, seed, null, false, includeWiesen: true, previewWorldNews: true);
 
     private static GameSession CreateCampaign(System.Func<string, Stream> open, string? savePath, ulong seed,
-        string? roadProfile, bool fundedMarket, bool includeWiesen, bool previewWorldNews = false)
+        string? roadProfile, bool fundedMarket, bool includeWiesen, bool includeBeneath = true, bool previewWorldNews = false)
     {
         var (quarry, _) = BoundaryFile.ReadContent("dungeons/thuins-old-quarry.json",
             "dungeons/thuins-old-quarry-wandering.json", "region/basin-road-encounters.json", roadProfile, open);
@@ -219,9 +224,16 @@ public sealed class GameSession
             if (!BoundaryFile.ValidWiesen(wiesen, quarry, dungeon))
                 throw new InvalidDataException("Expected a distinct Wiesen pointcrawl with a quiet approach and dairymaid lead.");
         }
+        DungeonSite? beneath = null;
+        if (includeWiesen && includeBeneath)
+        {
+            (_, beneath) = BoundaryFile.ReadContent("dungeons/beneath-sterzing.json", null, null, null, open);
+            if (!BoundaryFile.ValidBeneath(beneath))
+                throw new InvalidDataException("Expected the seven regions of Beneath Sterzing.");
+        }
         using var catalogue = open("equipment/vogelfrei.json");
         return Create(savePath, seed, firstPlayable: true, generatedRecruitment: true, authored: quarry, dungeon: dungeon,
-            wiesen: wiesen, market: new(MarketView.ReadCatalogue(catalogue), fundedMarket, []),
+            wiesen: wiesen, beneath: beneath, market: new(MarketView.ReadCatalogue(catalogue), fundedMarket, []),
             previewWorldNews: previewWorldNews);
     }
 
@@ -245,7 +257,7 @@ public sealed class GameSession
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
         AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null,
         bool generatedRecruitment = false, HiringNamePack? hiringNames = null, DungeonSite? dungeon = null,
-        DungeonSite? wiesen = null, bool previewWorldNews = false)
+        DungeonSite? wiesen = null, DungeonSite? beneath = null, bool previewWorldNews = false)
     {
         generatedRecruitment |= hiringNames != null;
         if (research is { IsValid: false })
@@ -267,7 +279,7 @@ public sealed class GameSession
             GeneratedRecruitmentEnabled = generatedRecruitment, HiringNames = hiringNames,
             OpeningSechser = generatedRecruitment && market is not { Funded: true } ? PlaytestEconomy.StartingSechser : null,
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
-            AuthoredQuarry = authored, Dungeon = dungeon, Wiesen = wiesen,
+            AuthoredQuarry = authored, Dungeon = dungeon, Wiesen = wiesen, Beneath = beneath,
             RumourHistory = authored == null && dungeon == null ? default : [], Market = market };
         if (previewWorldNews) initial = initial with { KeeperEvents = KeeperInbox.WorldNewsPreview(initial.Tick) };
         if (savePath != null)
@@ -490,6 +502,14 @@ public sealed class GameSession
                     .Prepend(graph.Approach.To).Distinct().ToImmutableArray())
                 { DungeonKnowledge = knowledge, Briefings = BriefingOptions.For(current, graph.Id),
                     RecordedBriefings = BriefingOptions.For(current, graph.Id, int.MaxValue) });
+        }
+        foreach (var entrance in MegadungeonEntrances.All.Where(e => current.KnowsDestination(e.DestinationId)))
+        {
+            var map = MegadungeonMap.Reported(current, entrance);
+            var options = BriefingOptions.For(current, entrance.DestinationId);
+            destinations = destinations.Add(new(entrance.DestinationId, entrance.Name, ExpeditionOrder.Explore,
+                current.EstimateReturn(entrance.DestinationId, (long)current.Tick + 1), [entrance.ApproachId])
+                { Megadungeon = MegadungeonView.Project(map), Briefings = options, RecordedBriefings = options });
         }
         if (current.AuthoredQuarry is not { } site || !current.KnowsDestination(site.Id)) return destinations;
         var tags = library.Where(e => e.Destination == site.Id).SelectMany(e => e.Reports)

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json.Serialization;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Town;
+using Tavern.Core.World;
 using SmallSiteRuntime = Tavern.Core.Expeditions.SmallSite;
 
 namespace Tavern.Core.Simulation;
@@ -92,6 +93,9 @@ public sealed record TownState(
     public DungeonSite? Dungeon { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DungeonSite? Wiesen { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonSite? Beneath { get; init; }
 
     public IEnumerable<DungeonSite> Pointcrawls()
     {
@@ -210,7 +214,9 @@ public sealed record TownState(
     public LibraryEntry ReportedEntry(Expedition trip) => trip.Journal?.PublishedEntry(trip, this) ?? trip.Entry;
 
     [JsonIgnore]
-    public ImmutableArray<OpeningRumour> OpeningRumours => Wiesen == null
+    public ImmutableArray<OpeningRumour> OpeningRumours => Beneath == null
+        ? OrdinaryRumours : OrdinaryRumours.AddRange(MegadungeonEntrances.Rumours);
+    private ImmutableArray<OpeningRumour> OrdinaryRumours => Wiesen == null
         ? AuthoredQuarry?.Rumours ?? Dungeon?.Rumours ?? []
         : AuthoredQuarry!.Rumours.AddRange(Wiesen.Rumours);
 
@@ -228,19 +234,24 @@ public sealed record TownState(
     public bool KnowsDestination(string destination) =>
         (!LinkedQuarries && (destination == Expedition.Quarry || (FirstPlayable && destination == SmallSiteRuntime.Id))) ||
         (AuthoredQuarry is { } site && destination == site.Id && site.IsKnown(this)) ||
-        (SiteFor(destination) is { } graph && graph.IsKnown(this));
+        (SiteFor(destination) is { } graph && graph.IsKnown(this)) ||
+        (MegadungeonEntrances.For(destination) is { } entrance && MegadungeonMap.Known(this, entrance));
 
     public bool SupportsOrder(string destination, ExpeditionOrder order) =>
         order == ExpeditionOrder.BringEveryoneBack ||
-        (order == ExpeditionOrder.Explore && (destination == SmallSiteRuntime.Id || destination == AuthoredQuarry?.Id || SiteFor(destination) != null));
+        (order == ExpeditionOrder.Explore && (destination == SmallSiteRuntime.Id || destination == AuthoredQuarry?.Id || SiteFor(destination) != null ||
+            Beneath != null && MegadungeonEntrances.For(destination) != null));
 
     public long EstimateReturn(string destination, long departure) =>
+        Beneath != null && MegadungeonEntrances.For(destination) is { } entrance
+            ? departure + entrance.OutwardWatches + entrance.HomewardWatches + 11 :
         SiteFor(destination) is { } graph ? graph.ReturnTick(departure) :
         AuthoredQuarry is { } site && destination == site.Id ? site.ReturnTick(departure) :
             Expedition.EstimateReturn(destination, departure);
 
     public bool CanSearchFor(Expedition trip)
     {
+        if (MegadungeonEntrances.For(trip.Entry.Destination) != null) return false;
         var entry = ReportedEntry(trip);
         if (Tick < entry.ExpectedReturnTick && entry.Reports.IsEmpty) return false;
         return entry.Roster.Any(id => !entry.Reports.Any(r => r.Returned.Any(m => m.Id == id) ||
@@ -287,7 +298,8 @@ public sealed record TownState(
             for (int tick = report.ReturnTick; die > 0 && tick < Tick && stamina < health.MaxStamina; tick++)
                 stamina = Math.Min(health.MaxStamina, stamina + Math.Max(1, dice.Roll(die) + bonus));
         }
-        return health with { Wounds = wounds, Mobile = mobile, Stamina = stamina };
+        return health with { Wounds = wounds, Mobile = mobile, Stamina = stamina,
+            ToughnessLost = Math.Max(0, health.ToughnessLost - 2 * ((Tick - report.ReturnTick) / 4)) };
     }
 
     public bool CanDepart(string id) => ActiveHire(id) && Status(id) == Whereabouts.InTown && TownCondition(id) is { Mobile: true, Retired: false };

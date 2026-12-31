@@ -2,6 +2,7 @@ using System;
 using System.Collections.Immutable;
 using System.Linq;
 using Tavern.Core.Simulation;
+using Tavern.Core.World;
 using Tavern.Core.Town;
 
 namespace Tavern.Core.Expeditions;
@@ -20,6 +21,8 @@ internal static class ExpeditionTravel
         if (trip.Main is { } main)
         {
             var advanced = Step(ref trip, main, false, tick, opening, tryRecover, visit, release, ref dice);
+            if (advanced != null && trip.Beneath != null && tick % 4 == 0)
+                advanced = MegadungeonWatch.Feed(opening, advanced, tick, ref trip, ref dice);
             trip = trip with { Main = advanced };
         }
         if (existingFugitive != null)
@@ -52,8 +55,9 @@ internal static class ExpeditionTravel
         bool smallSite = trip.Entry.Destination == SmallSite.Id;
         var site = opening.AuthoredQuarry?.Id == trip.Entry.Destination ? opening.AuthoredQuarry : null;
         var graph = opening.SiteFor(trip.Entry.Destination);
-        string road = graph?.Approach.Id ?? site?.Approach.Id ?? (smallSite ? SmallSite.Road : "quarry-road");
-        string entrance = graph?.Approach.To ?? site?.Mouth.Id ?? (smallSite ? SmallSite.Entrance : "quarry-entrance");
+        var mouth = MegadungeonEntrances.For(trip.Entry.Destination);
+        string road = mouth?.ApproachId ?? graph?.Approach.Id ?? site?.Approach.Id ?? (smallSite ? SmallSite.Road : "quarry-road");
+        string entrance = mouth?.RegionId ?? graph?.Approach.To ?? site?.Mouth.Id ?? (smallSite ? SmallSite.Entrance : "quarry-entrance");
         if (group.Activity is Activity.EntranceRest or Activity.HomewardRoad)
         {
             // Pack newly tried weapons for travel. Settlement still sees the first use.
@@ -67,13 +71,14 @@ internal static class ExpeditionTravel
         switch (group.Activity)
         {
             case Activity.OutboundRoad:
-                group = RoadWatch(ref trip, group, site, tick, road, outbound: true, smallSite || graph != null, ref dice);
+                group = RoadWatch(ref trip, group, site, tick, road, true, smallSite || graph != null, opening, mouth, ref dice);
                 if (group.RoadDelay != null || group.Activity == Activity.Stranded) break;
                 if (group.WatchesLeft == 0)
                     group = group.Observe(tick, "ReachedEntrance", entrance, mapped: true)
                         with { Activity = Activity.Delve, WatchesLeft = 1 };
                 break;
             case Activity.Delve:
+                if (mouth != null) return MegadungeonWatch.Resolve(opening, mouth, group, tick, ref trip, ref dice);
                 if (graph != null) return DungeonDelve.Resolve(graph, group, opening, tick, tryRecover, release, ref trip, ref dice);
                 if (site != null) return AuthoredQuarryDelve.Resolve(site, group, opening, tick, tryRecover, ref trip, ref dice);
                 return smallSite ? SmallSite.Delve(group, opening, tick, tryRecover, ref trip, ref dice)
@@ -109,7 +114,7 @@ internal static class ExpeditionTravel
                     group = group with { Activity = Activity.HomewardRoad, WatchesLeft = Expedition.RoadWatches };
                 break;
             case Activity.HomewardRoad:
-                group = RoadWatch(ref trip, group, site, tick, road, outbound: false, smallSite || graph != null, ref dice);
+                group = RoadWatch(ref trip, group, site, tick, road, false, smallSite || graph != null, opening, mouth, ref dice);
                 if (group.RoadDelay != null || group.Activity == Activity.Stranded) break;
                 if (group.WatchesLeft == 0)
                 {
@@ -130,14 +135,20 @@ internal static class ExpeditionTravel
     }
 
     private static TravelGroup RoadWatch(ref Expedition trip, TravelGroup group, AuthoredQuarry? site,
-        int tick, string road, bool outbound, bool smallSite, ref Dice dice)
+        int tick, string road, bool outbound, bool smallSite, TownState town, MegadungeonEntrance? mouth, ref Dice dice)
     {
-        var pack = site?.RoadEncounters;
+        var pack = (mouth == null ? site : town.AuthoredQuarry)?.RoadEncounters;
         if (group.RoadDelay != null)
             return RoadEncounterResolution.ContinueWork(ref trip, group, pack!, tick);
 
         group = group.Observe(tick, outbound ? "TravelOut" : "TravelHome", road,
-            mapped: outbound && (smallSite || site != null)) with { WatchesLeft = group.WatchesLeft - 1 };
+            mapped: outbound && (smallSite || site != null || mouth != null)) with { WatchesLeft = group.WatchesLeft - 1 };
+        if (mouth != null && pack != null)
+        {
+            var route = outbound ? mouth.Outbound : mouth.Homeward;
+            return RoadEncounterResolution.AfterTravel(ref trip, group, pack, route[route.Length - group.WatchesLeft - 1],
+                null, tick, ref dice);
+        }
         if (site == null || pack == null) return group;
 
         var stretches = pack.MvpOutboundWatches[site.Id];

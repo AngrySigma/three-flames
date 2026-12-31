@@ -5,6 +5,7 @@ using System.Linq;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
+using Tavern.Core.World;
 using static Tavern.Application.MoneyText;
 
 namespace Tavern.Application;
@@ -230,7 +231,8 @@ internal static class KeeperInbox
             foreach (var trip in town.Expeditions)
             {
                 var entry = town.ReportedEntry(trip);
-                var site = town.SiteFor(entry.Destination) is { } graph ? graph.Name :
+                var mouth = MegadungeonEntrances.For(entry.Destination);
+                var site = mouth != null ? mouth.Name : town.SiteFor(entry.Destination) is { } graph ? graph.Name :
                     entry.Destination == town.AuthoredQuarry?.Id ? town.AuthoredQuarry.Name : "the quarry";
                 for (int i = 0; i < entry.Reports.Length; ++i)
                 {
@@ -243,7 +245,9 @@ internal static class KeeperInbox
                     Add($"report:{entry.DepartureTick}:{i}", $"Report from {site}", summary + " See the journal.", true);
                 }
                 if (entry.ExpectedReturnTick == tick && entry.Reports.IsEmpty)
-                    Add($"late:{entry.DepartureTick}", "Party overdue", $"No word from {site}. Check the expedition journal for search options.", true);
+                    Add($"late:{entry.DepartureTick}", "Party overdue", mouth == null
+                        ? $"No word from {site}. Check the expedition journal for search options."
+                        : $"No word from {site}.", true);
             }
             foreach (string id in town.Negotiations.Keys.Where(town.ActiveHire))
             {

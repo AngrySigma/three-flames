@@ -1,6 +1,6 @@
 <Project>
   <ItemGroup>
-    <CampaignFile Include="$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry.json;$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry-wandering.json;$(MSBuildThisFileDirectory)dungeons/keep-them-at-table.json;$(MSBuildThisFileDirectory)dungeons/wiesen.json"
+    <CampaignFile Include="$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry.json;$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry-wandering.json;$(MSBuildThisFileDirectory)dungeons/keep-them-at-table.json;$(MSBuildThisFileDirectory)dungeons/wiesen.json;$(MSBuildThisFileDirectory)dungeons/beneath-sterzing.json"
           Link="content/dungeons/%(Filename)%(Extension)" />
     <CampaignFile Include="$(MSBuildThisFileDirectory)equipment/vogelfrei.json" Link="content/equipment/vogelfrei.json" />
     <CampaignFile Include="$(MSBuildThisFileDirectory)region/basin-road-encounters.json" Link="content/region/basin-road-encounters.json" />
