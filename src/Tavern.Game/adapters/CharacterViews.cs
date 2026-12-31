@@ -52,7 +52,7 @@ public partial class TownScreen
         }
 
         if (examinedPerson is { } examined && dialogue == null)
-            {
+        {
             var hire = view.Roster.First(member => member.Person.Id == examined.Id);
             DrawCharacter(hire.Person, hire);
         }
@@ -68,7 +68,7 @@ public partial class TownScreen
     private void RosterButton(Control roster, HireView hire)
     {
         var button = ButtonFor(roster, DisplayName(hire.Person), () => Change(() => examinedPerson = hire.Person),
-            examinedPerson == hire.Person);
+            examinedPerson?.Id == hire.Person.Id);
         if (hire.Volunteer || Retainers.IsRetainer(hire.Person) || hire.Person.PortraitIndex != null)
             SetPortraitIcon(button, hire.Person);
     }
@@ -318,7 +318,12 @@ public partial class TownScreen
                 paper: true, emphasized: true);
             accountButton.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
-        else if (hire?.Status == Whereabouts.InTown && FixturePersona(person) is { } persona)
+        else if (hire != null && view.Personas.FirstOrDefault(p => p.MemberId == person.Id) is { } resident)
+        {
+            memorialDetails.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            DrawConversationActions(actions, memorialDetails, resident);
+        }
+        else if (reviewCast && hire?.Status == Whereabouts.InTown && FixturePersona(person) is { } persona)
         {
             var talk = ButtonFor(actions, $"Talk to {persona.Name.Split(' ')[0]}", () => OpenDialogue(persona),
                 paper: true, emphasized: true);
@@ -345,13 +350,15 @@ public partial class TownScreen
     {
         RowTitle(details, "Saving throws", true);
         var saves = StatGrid(details);
-        saves.TooltipText = "Adjusted target, with the usual roll modifier in parentheses.";
+        saves.TooltipText = "Adjusted target, with the roll modifier in parentheses.";
         var targets = person.SavingThrows;
-        Stat(saves, "Paralyse", targets.Paralyse, person.WillpowerModifier);
-        Stat(saves, "Poison", targets.Poison, person.WillpowerModifier);
-        Stat(saves, "Breath", targets.Breath, person.WillpowerModifier);
-        Stat(saves, "Device", targets.Device, person.IntelligenceModifier);
-        Stat(saves, "Magic", targets.Magic, person.IntelligenceModifier);
+        int will = person.WillpowerModifier + person.RelationshipBonus;
+        int intellect = person.IntelligenceModifier + person.RelationshipBonus;
+        Stat(saves, "Paralyse", targets.Paralyse, will);
+        Stat(saves, "Poison", targets.Poison, will);
+        Stat(saves, "Breath", targets.Breath, will);
+        Stat(saves, "Device", targets.Device, intellect);
+        Stat(saves, "Magic", targets.Magic, intellect);
     }
 
     private void DrawCharacterEquipment(Control sheet, Adventurer person, MemorialEntry? memorial)

@@ -16,7 +16,7 @@ namespace Tavern.Game;
 public partial class TownScreen : Control
 {
     private enum Place { City, Tavern, Memorial }
-    private enum Room { Hall, Rooms, Armory, Journal, Library, Retainers }
+    private enum Room { Hall, Rooms, Armory, Journal, Conversations, Library, Retainers }
     private enum DraftPage { Party, Supplies, Orders }
 
     private GameSession session = null!;
@@ -155,7 +155,7 @@ public partial class TownScreen : Control
 
     private async Task Submit(TownCommand command, Action? after = null)
     {
-        if (busy) return;
+        if (busy || pendingScenes.Count > 0) return;
 
         busy = true;
         try
@@ -187,6 +187,7 @@ public partial class TownScreen : Control
                 var minor = view.Notices.Where(item => !item.Pending).TakeWhile(item => item.Id != latest)
                     .FirstOrDefault(item => !item.Important);
                 status ??= minor?.Title;
+                foreach (var scene in result.Scenes) pendingScenes.Enqueue(scene);
                 after?.Invoke();
                 if (result.Outcome == TownOutcome.Dispatched) PlayDeparture();
             }
@@ -379,7 +380,7 @@ public partial class TownScreen : Control
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (view.Visitor != null) return;
+        if (view.Visitor != null || pendingScenes.Count > 0) return;
         if (key.Keycode == Key.N || key.Keycode == Key.Escape && noticesOverlay != null)
         {
             ToggleNotices();
@@ -404,6 +405,7 @@ public partial class TownScreen : Control
         else if (RegionalMapVisible) Change(() => regionalMapOpen = false);
         else if (examinedPerson != null || examinedItem != null || examinedDeparture != null ||
             examinedMemorial != null || examinedLocation != null) Change(CloseSheet);
+        else if (place == Place.Tavern && InTown && room == Room.Conversations) ChooseRoom(Room.Journal);
         else if (place == Place.Tavern && InTown && room == Room.Retainers) ChooseRoom(Room.Hall);
         else if (place != Place.City && InTown) Navigate(Place.City);
         else if (selectedSite != null && place == Place.City && InTown) Change(() => selectedSite = null);
@@ -430,5 +432,5 @@ public partial class TownScreen : Control
     private string NameOf(string id) => KnownName(id) ?? Words(id);
 
     private string DisplayName(Adventurer person) =>
-        FixturePersona(person)?.Name ?? person.Name;
+        reviewCast && FixturePersona(person) is { } fixture ? fixture.Name : person.Name;
 }

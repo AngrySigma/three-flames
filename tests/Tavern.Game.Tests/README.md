@@ -193,3 +193,51 @@ button. Reading and acknowledging leave the date unchanged. After the
 second performance, N opens the five entries in reverse order alongside
 any other notices. Scroll back to the beginning and check the exchange
 about the linen. None of these five scenes should offer a hire.
+
+## A watch at The Three Flames
+
+Use the import and build steps above, then run from the repository root.
+Generate the checkpoints in a fresh temporary directory. Each first play
+overwrites its own checkpoint and the reread starts a new Godot process.
+
+```sh
+set -eu
+game="$PWD/src/Tavern.Game"
+tests="$PWD/tests/Tavern.Game.Tests"
+saves="$(mktemp -d)"
+dotnet run --project "$tests/PersonaFixtures" -- "$saves"
+conversation_check() {
+    checkpoint="$saves/$1.json"
+    shift
+    "$GODOT" --headless --path "$game" --audio-driver Dummy --fixed-fps 20 \
+        --script "$tests/personas.gd" -- --load "$checkpoint" "$@"
+}
+conversation_check roster
+conversation_check roster --reread
+conversation_check pair --pair
+conversation_check pair --pair --reread
+conversation_check combined --combined
+conversation_check combined --combined --reread
+```
+
+Expect six `PASS conversations` lines with 5, 0, 1, 0, 1 and 0 watch
+transitions. The first two checkpoints use ordinary bundled seed 36.
+The last uses funded seed 88 and the four fixed recruit traits from
+`TavernSceneTests` to make three volunteers available. All introductions,
+departures, conversations and returns use application commands.
+
+- **roster** opens Rooms → Juliana. Talk twice on the same morning,
+  spend five watches together and talk freely at the cap. Device changes
+  from 14 (+0) to 13 (+1). Read the last shared watch under Journal →
+  Conversations. Check that the eight entries survive reload.
+- **pair** checks that Juliana is unavailable while away. Run the inn
+  for a watch. Mogens and Juliana return with a friendship exchange.
+  Their effect should precede the dawn accounts and return report.
+- **combined** spends one watch with Mogens while Katryne and Juliana
+  return. The last line leads straight to the rivalry through Next
+  conversation. Both exchanges should be available on reload.
+
+For private visual review use a fresh checkpoint, omit `--headless`,
+set `--resolution 2560x1440`, `2880x1800` or `1280x960` and append
+`--output /path/to/existing/directory/prefix` to the play arguments.
+The script saves JPEGs at the sheet, dialogue, effect and history steps.

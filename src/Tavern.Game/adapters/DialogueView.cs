@@ -12,13 +12,31 @@ public partial class TownScreen
 
     private void DrawDialogue(Dialogue conversation)
     {
+        OpenDialogueStage("tavern_keeper", "Elsbeth", conversation.Portrait ?? "smith", conversation.Name);
+        DrawDialogueLine(conversation);
+    }
+
+    private void CloseDialogueStage()
+    {
+        if (dialogueOverlay != null)
+        {
+            RemoveChild(dialogueOverlay);
+            dialogueOverlay.QueueFree();
+            dialogueOverlay = null;
+            dialogueCard = null;
+            townChrome.Show();
+        }
+    }
+
+    private void OpenDialogueStage(string? leftArt, string leftName, string? rightArt, string rightName)
+    {
         townChrome.Hide();
         dialogueOverlay = new Control { MouseFilter = MouseFilterEnum.Stop, ClipContents = true };
         Full(this, dialogueOverlay);
         MoveChild(noticesButton, -1);
         const float portraitTop = 0.19f;
-        PlaceSprite(dialogueOverlay, "tavern_keeper", "Elsbeth", 0.02f, portraitTop, 0.40f, 1f);
-        PlaceSprite(dialogueOverlay, conversation.Portrait ?? "smith", conversation.Name, 0.60f, portraitTop, 0.98f, 1f);
+        PlaceSprite(dialogueOverlay, leftArt, leftName, 0.02f, portraitTop, 0.40f, 1f);
+        PlaceSprite(dialogueOverlay, rightArt, rightName, 0.60f, portraitTop, 0.98f, 1f);
 
         var card = new PanelContainer();
         dialogueCard = card;
@@ -31,8 +49,6 @@ public partial class TownScreen
         card.GrowVertical = GrowDirection.Begin;
         dialogueText = Column(7);
         margin.AddChild(dialogueText);
-
-        DrawDialogueLine(conversation);
     }
 
     private void DrawDialogueLine(Dialogue conversation)
