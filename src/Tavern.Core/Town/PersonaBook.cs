@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
-using System.Text.Json.Serialization;
 
 namespace Tavern.Core.Town;
 
@@ -10,7 +9,7 @@ public sealed record PersonaLine(string Speaker, string Text);
 
 public sealed record PersonaDialogue(string Id, string Status, string Type, string Trigger, ImmutableArray<PersonaLine> Lines)
 {
-    [JsonIgnore] public IEnumerable<string> Members => Lines.Select(l => l.Speaker)
+    internal IEnumerable<string> Members => Lines.Select(l => l.Speaker)
         .Where(id => id != "keeper").Distinct().Order(StringComparer.Ordinal);
 
     private static bool Slug(string id) => !string.IsNullOrEmpty(id) && id.Split('-').All(part =>

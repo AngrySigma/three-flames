@@ -15,8 +15,6 @@ public sealed record PersonaJournal(PersonaBook Book, ImmutableArray<PlayedScene
 {
     public const int Maximum = 5;
 
-    public PersonaDialogue Scene(string id) => Book.Dialogues.Single(d => d.Id == id);
-
     public int Level(string member) => Book.Dialogues.Count(d => d.Type == "plot" &&
         d.Members.Contains(member) && History.Any(h => h.Id == d.Id));
 
@@ -25,7 +23,7 @@ public sealed record PersonaJournal(PersonaBook Book, ImmutableArray<PlayedScene
         if (string.IsNullOrEmpty(member) || !town.IsVolunteer(member) || !town.ActiveHire(member) ||
             town.Status(member) != Whereabouts.InTown) return null;
         var health = town.TownCondition(member);
-        if (spend ? !health.Mobile || health.Retired : !health.Mobile && !health.Retired) return null;
+        if (health.Retired ? spend : !health.Mobile) return null;
         var available = Book.Dialogues.Where(d => d.Type != "pair" && d.Members.Contains(member));
         if (spend)
         {
@@ -56,23 +54,31 @@ public sealed record PersonaJournal(PersonaBook Book, ImmutableArray<PlayedScene
         report.JournalDelivery == null && report.Log.Any(o => o.Action is "Entered" or "CrossedEntrance" or "DungeonRoomMapped") &&
         pair.Members.All(id => trip.Entry.Roster.Contains(id) && report.Returned.Any(m => m.Id == id));
 
-    public static TownState AtBoundary(TownState town)
+    // Use the same chronology for the live return and save validation. A
+    // group gets one exchange, even when it brings all four adventurers.
+    private IEnumerable<PlayedScene> PairScenes(TownState town)
     {
-        if (town.Conversations is not { } journal) return town;
-        var history = journal.History;
-        var arrivals = town.Expeditions.SelectMany(e => e.Entry.Reports.Where(r => r.ReturnTick == town.Tick)
-            .Select(r => (Trip: e, Report: r))).ToArray();
-        if (arrivals.Length == 0) return town;
-        // A whole crew can return together. Leave other possible exchanges
-        // for later trips instead of playing every pairing at the door.
-        var pairs = journal.Book.Dialogues.Where(d => d.Type == "pair" && d.Members.All(town.IsVolunteer))
-            .OrderBy(d => string.Join("/", d.Members), StringComparer.Ordinal).ToArray();
+        var pairs = Book.Dialogues.Where(d => d.Type == "pair" && d.Members.All(town.IsVolunteer))
+            .OrderBy(d => string.Join("/", d.Members), StringComparer.Ordinal).ToList();
+        if (pairs.Count == 0) yield break;
+        var arrivals = town.Expeditions.SelectMany(e => e.Entry.Reports.Select(r => (Trip: e, Report: r)))
+            .OrderBy(a => a.Report.ReturnTick);
         foreach (var (trip, report) in arrivals)
         {
-            var next = pairs.FirstOrDefault(d => !history.Any(h => h.Id == d.Id) && Together(trip, report, d));
-            if (next != null) history = history.Add(new(town.Tick, next.Id));
+            var next = pairs.FirstOrDefault(d => Together(trip, report, d));
+            if (next == null) continue;
+            yield return new(report.ReturnTick, next.Id);
+            pairs.Remove(next);
+            if (pairs.Count == 0) yield break;
         }
-        return town with { Conversations = journal with { History = history } };
+    }
+
+    public static TownState AtBoundary(TownState town)
+    {
+        if (town.Conversations is not { } journal ||
+            !town.Expeditions.Any(e => e.Entry.Reports.Any(r => r.ReturnTick == town.Tick))) return town;
+        var additions = journal.PairScenes(town).Where(s => s.Tick == town.Tick && !journal.History.Contains(s));
+        return town with { Conversations = journal with { History = journal.History.AddRange(additions) } };
     }
 
     public IEnumerable<PersonaDialogue> BondsBefore(int departure) => Book.Dialogues.Where(d =>
@@ -83,7 +89,7 @@ public sealed record PersonaJournal(PersonaBook Book, ImmutableArray<PlayedScene
         if (!town.LinkedQuarries || Book == null || !Book.Valid() || History.IsDefault) return false;
         int previous = 0;
         var levels = new Dictionary<string, int>();
-        var pairs = new HashSet<string>();
+        var pairs = new List<PlayedScene>();
         foreach (var receipt in History)
         {
             if (receipt == null || receipt.Tick < previous || receipt.Tick > town.Tick ||
@@ -101,9 +107,8 @@ public sealed record PersonaJournal(PersonaBook Book, ImmutableArray<PlayedScene
             }
             if (scene.Type == "situational" &&
                 scene.Trigger != new TownClock(receipt.Tick).Watch.ToString().ToLowerInvariant()) return false;
-            if (scene.Type == "pair" && (!pairs.Add(scene.Id) || !town.Expeditions.Any(e =>
-                e.Entry.Reports.Any(r => r.ReturnTick == receipt.Tick && Together(e, r, scene))))) return false;
+            if (scene.Type == "pair") pairs.Add(receipt);
         }
-        return true;
+        return pairs.SequenceEqual(PairScenes(town));
     }
 }
