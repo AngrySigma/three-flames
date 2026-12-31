@@ -212,7 +212,7 @@ internal sealed partial class MegadungeonWatch
             var grade = RegionalFind.Grade(dice.Roll(100));
             value = grade.Multiple * (source == RegionalFind.Surface ? RegionalFind.SurfaceRate : Here.FindRate);
             kind = grade.Kind;
-            account += $" The haul appraised as {grade.Name}.";
+            account += $" Our share came to {grade.Name}.";
         }
         string id = RegionalFind.Id(trip.Entry.DepartureTick, tick, group.Log.Length, source);
         Take(new(id, kind, value), $"{account} It was worth {value} Sechser.");

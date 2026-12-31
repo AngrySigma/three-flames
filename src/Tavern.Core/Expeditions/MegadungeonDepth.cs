@@ -65,7 +65,10 @@ internal sealed partial class MegadungeonWatch
         var section = Here.Sections[index];
         string key = "field-" + region;
         string errand = $"commission-{region}-{week}";
-        if (market && known.Contains(errand))
+        // Even a party still on the road can have emptied this week's lot.
+        if (market && town.Expeditions.Any(e => e.Beneath != null &&
+            (e.Main?.Log.Any(o => o.Subject == errand) == true ||
+             town.ReportedEntry(e).Reports.Any(r => r.Log.Any(o => o.Subject == errand)))))
         {
             Note(key, $"{Here.Name} · The next buyer wants salvage from {Here.Sections[(index + 1) % 3].Name} in week {week + 2}.");
             return;
@@ -109,6 +112,11 @@ internal sealed partial class MegadungeonWatch
         }
         Note(market ? errand : $"opened-{region}-{index}", section.Success);
         AwardFind(RegionalFind.Section, market ? "We filled the buyer’s order." : "We brought back the find.");
+        if (Here.Depth == 5)
+        {
+            AwardFind(RegionalFind.Section, "We stripped the precious metal from the casing.");
+            AwardFind(RegionalFind.Section, "We pried out the bearings and sold them separately.");
+        }
         if (market)
         {
             AwardFind(RegionalFind.Section, "The buyer paid a second share for delivery.");

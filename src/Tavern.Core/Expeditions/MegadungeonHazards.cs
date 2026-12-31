@@ -12,6 +12,7 @@ internal sealed partial class MegadungeonWatch
         if (Here.Depth >= 4)
         {
             Machine(Here.Depth == 5);
+            if (group.Activity == Activity.Delve && !journey.Returning) ShipCycle();
             return;
         }
         if (dice.Roll(20) > 2 + Here.Depth * 2) return;
@@ -42,6 +43,39 @@ internal sealed partial class MegadungeonWatch
         else Hurt(first, dice.Roll(damage), "crossing-hit", "{actor} " + effect + ".");
     }
 
+    // A warning about the door does not stop the arms behind it. The ring
+    // controls the coolant alone. Its timing is carved on the Cradle rail.
+    private void ShipCycle()
+    {
+        bool cradle = Here.Depth == 5;
+        int roll = dice.Roll(20);
+        if (roll > (cradle ? 12 : 7)) return;
+        bool sweep = roll <= (cradle ? 5 : 2);
+        if (!sweep && cradle && flags.Contains("pin-returned")) return;
+        Note("cycle", !lit ? "The floor shook. We heard a click overhead." : sweep
+            ? "A row of hooks snapped upright. A brass arm swept down the aisle, feeding everything in its path into a cutter."
+            : "The gutter flashed white. A wave of scalding water rose over the lip.");
+        if (!sweep && lit && cradle && flags.Contains("ring-timed"))
+        {
+            Note("cycle-count", "We followed the count cut into the rail and crossed between flashes.");
+            return;
+        }
+        if (lit && Cautious)
+        {
+            Note("cycle-retreat", "We held back in the doorway and let the machine pass. We gave up the search.");
+            TurnBack();
+            return;
+        }
+        var crew = group.Members.Where(m => m.Health.Mobile).ToArray();
+        var exposed = crew[dice.Roll(crew.Length) - 1];
+        if (dice.Roll(20) >= exposed.WithCurrentKit(town).SavingThrows.Device)
+            Note("cycle-save", "{actor} scrambled into a recess in time.", actor: exposed.Id);
+        else if (sweep)
+            Hurt(exposed, exposed.Health.Wounds + 5, "cutter", "The hooks caught {actor}. The cutter left only scraps.", direct: true);
+        else Hurt(exposed, dice.Roll(6) + dice.Roll(6) + (cradle ? dice.Roll(6) : 0),
+            "scalded", "The boiling surge struck {actor}.");
+    }
+
     private void Machine(bool disposal)
     {
         // White Shore has a second lethal machine. The Cradle always requires
@@ -49,8 +83,8 @@ internal sealed partial class MegadungeonWatch
         if (!disposal && dice.Roll(6) > 3) return;
         string key = disposal ? "field-waste" : "field-press";
         string directions = disposal
-            ? "Engine Cradle · Hold down the crossed bars until the waste lock goes cold. Use the side hatch."
-            : "White Shore · Pull the red cord twice to stop the mould press before crossing.";
+            ? "Engine Cradle · Hold down the crossed bars until the waste lock goes cold. Use the side hatch. Watch for moving hooks beyond it."
+            : "White Shore · Pull the red cord twice to stop the mould press before crossing. Watch for moving hooks beyond it.";
         Note(disposal ? "waste-lock" : "mould-press", !lit ? "A rising whine came from the floor." :
             disposal ? "A white room opens ahead. A boot ends in a straight line at the sill. Two crossed bars blink on the wall."
                 : "A white figure slides under a stone cheek. The cheek comes down. A red cord jerks twice.");
