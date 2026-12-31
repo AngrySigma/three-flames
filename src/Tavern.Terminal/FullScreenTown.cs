@@ -524,6 +524,8 @@ internal sealed class FullScreenTown(GameSession game)
         var details = BriefingMenu.Summary(destination.Briefings, briefing?.Value).ToList();
         if (destination.Megadungeon is { } map)
         {
+            if (briefing?.Value == null)
+                details.Add($"Order · {Program.OrderName(briefing?.Order ?? destination.DefaultOrder)}");
             details.Add(BeneathMenu.Entrance(destination));
             details.Add(BeneathMenu.Targets(destination));
             details.AddRange(BeneathMenu.Routes(map));
