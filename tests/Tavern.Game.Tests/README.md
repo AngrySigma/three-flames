@@ -47,7 +47,7 @@ For a stress check, repeat save and load with a fresh path and replace
 `--max-fps 60` with `--max-fps 90 --time-scale 1.4` to outrun the audio
 driver and exercise consecutive stops.
 
-For visual review, open The Three Flames in a fresh campaign. Run the inn
+For visual review, acknowledge the opening and enter The Three Flames. Run the inn
 twice and watch the tray settle and the chalk lettering change. The second
 watch also brings the evening light. Pass twice and read the first day's
 ledger before continuing. Opening notices and reading past accounts leaves
@@ -156,3 +156,37 @@ The journal must record travel to the selected region. The crossing check
 uses the returned Trestle Adit party's save. Reed Mouth shares its reports
 but offers no onward target until the connection is known. Switching there
 must clear a Kiln Bank order.
+
+## The inherited inn
+
+Use the combined campaign build with the five Keeper notices. Follow
+the import and build steps above, then run from the repository root.
+
+```sh
+set -eu
+game="$PWD/src/Tavern.Game"
+testfile="$PWD/tests/Tavern.Game.Tests/inn.gd"
+save="$(mktemp -d)/inn.json"
+inn_check() {
+    "$GODOT" --path "$game" --headless --audio-driver Dummy --fixed-fps 20 \
+        --script "$testfile" -- "$@"
+}
+inn_check --save "$save"
+inn_check --load "$save"
+inn_check --load "$save" --history
+```
+
+Expect three `PASS inn` lines. The first run leaves the welcome pending.
+The second reloads it and passes 34 watches in the Great hall, continuing
+through each morning account. The last reload checks the history after
+acknowledgement. No cast member is recruited by this route.
+
+To inspect the trial dates at 2560 × 1440 and 2880 × 1800, start a fresh
+campaign. Check the opening before the first watch and enter The Three
+Flames. Pass watches until Raber visits on day 2 in the afternoon and
+Paracelsus on day 4 in the afternoon. The plays arrive in the evenings
+of days 5 and 9. Each card should open at its first line with one OK
+button. Reading and acknowledging leave the date unchanged. After the
+second performance, N opens the five entries in reverse order alongside
+any other notices. Scroll back to the beginning and check the exchange
+about the linen. None of these five scenes should offer a hire.

@@ -35,6 +35,12 @@ func click(prefix: String):
             b.pressed.emit()
             await process_frame
             await process_frame
+            if prefix == "OK":
+                for i in 600:
+                    if not is_instance_valid(b) or not b.is_inside_tree():
+                        return
+                    await process_frame
+                check(false, "Notice did not close")
             return
         await process_frame
     check(false, "Missing " + prefix)
@@ -167,6 +173,9 @@ func run():
             transitions += 1)
     root.add_child(town)
     await process_frame
+    if "--save" in OS.get_cmdline_user_args():
+        await click("OK") # Inheritance
+        check(transitions == 0, "Opening spent time")
     if "--delayed" in OS.get_cmdline_user_args():
         await click("The Three Flames")
         await watch("Run the inn", "inn", "Day 1\nAfternoon", true)
@@ -195,6 +204,7 @@ func run():
         await click("Visit ·")
         check(transitions == 0, "Navigation spent time")
         await watch("Finish visit", "visit", "Day 2\nAfternoon")
+        await click("OK") # Raber
         await click("The Three Flames")
         await watch("Gather rumours", "rumours", "Day 2\nEvening")
         await click("Hire retainers")

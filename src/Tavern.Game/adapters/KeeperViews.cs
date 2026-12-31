@@ -24,7 +24,8 @@ public partial class TownScreen
         noticesButton.Text = noticesOverlay != null ? "Close · N" :
             unread.Length >= 10 ? $"Notices · {unread.Length}" :
             unread.Length > 0 ? $"Notices · {unread.Length} new" : pending != null ? "Notices · Due" : "Notices · N";
-        noticesButton.TooltipText = (headline ?? unread.FirstOrDefault())?.Text ?? "Read notices · N";
+        var first = headline ?? unread.FirstOrDefault();
+        noticesButton.TooltipText = first == null ? "Read notices · N" : IsInnNotice(first) ? first.Title : first.Text;
         noticesButton.AddThemeColorOverride("font_color", headline == null && unread.Length == 0 ? Cream : Gold);
         notice.Text = status ?? "";
         notice.Visible = notice.Text.Length > 0;
@@ -161,14 +162,33 @@ public partial class TownScreen
         _ => null
     };
 
+    private static bool IsInnNotice(KeeperNotice item) => item.Id.Split(':') is
+        [_, "inn", "inheritance" or "raber" or "paracelsus" or "play-one" or "play-two"];
+
+    private VBoxContainer OpenDatedNotice(KeeperNotice item, int width, int titleSize)
+    {
+        var sheet = OpenDecisionCard(width);
+        var heading = Column(0);
+        sheet.AddChild(heading);
+        heading.AddChild(Text(item.Title, titleSize, Ink, title: true, align: HorizontalAlignment.Center));
+        heading.AddChild(Text(Date(item.Tick), 18, SoftInk, align: HorizontalAlignment.Center));
+        return sheet;
+    }
+
+    private VBoxContainer OpenInnNotice(KeeperNotice item)
+    {
+        var sheet = OpenDatedNotice(item, item.Id.Contains(":inn:play-") ? 670 : 960, 34);
+        sheet.AddChild(new HSeparator());
+        // Keep the first line in view when OK receives focus. Only the text scrolls.
+        var body = DecisionBody(sheet, 590, out _);
+        body.AddChild(Text(item.Text, 22, Ink));
+        return sheet;
+    }
+
     private VBoxContainer OpenWorldNews(KeeperNotice item, NewsPresentation news)
     {
         // The card and paper margins leave 800 × 400 inside the picture frame.
-        var sheet = OpenDecisionCard(882);
-        var heading = Column(0);
-        sheet.AddChild(heading);
-        heading.AddChild(Text(item.Title, 40, Ink, title: true, align: HorizontalAlignment.Center));
-        heading.AddChild(Text(Date(item.Tick), 18, SoftInk, align: HorizontalAlignment.Center));
+        var sheet = OpenDatedNotice(item, 882, 40);
 
         var frame = new PanelContainer { CustomMinimumSize = new Vector2(0, 406) };
         var edge = Frame(Wood, Brass, 1);
@@ -189,6 +209,8 @@ public partial class TownScreen
         VBoxContainer sheet;
         if (WorldNews(item) is { } news)
             sheet = OpenWorldNews(item, news);
+        else if (IsInnNotice(item))
+            sheet = OpenInnNotice(item);
         else
         {
             sheet = OpenDecision(item.Title, Date(item.Tick), "expedition-journal");
