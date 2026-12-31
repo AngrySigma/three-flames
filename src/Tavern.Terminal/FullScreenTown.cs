@@ -435,12 +435,14 @@ internal sealed class FullScreenTown(GameSession game)
         details.Add(search == null ? $"Destination · {destination.Name} · {BriefingMenu.OrderLabel(destination, briefing?.Order ?? destination.DefaultOrder, departureBriefing)}"
             : $"Search {destination.Name} · {Program.SearchTargetLabel(view, search.DepartureTick)}");
         if (destination.Megadungeon != null) details.Add(BeneathMenu.Entrance(destination));
-        details.AddRange(BriefingMenu.Summary(destination.Briefings, preview.Briefing));
+        details.AddRange(BriefingMenu.Summary(destination.Briefings, departureBriefing));
+        details.AddRange(CastleMenu.Forecast(destination, view.Time.Tick, departureBriefing));
         if (search == null) details.AddRange(BeneathMenu.Preview(destination, preview));
         if (preview.Party is { } party)
         {
             details.Add($"Party pace · {party.FeetPerTurn} feet per turn");
-            details.Add(BeneathMenu.Estimate(destination, view.Time.Tick, preview.ExpectedReturnTick));
+            if (!CastleMenu.Applies(destination))
+                details.Add(BeneathMenu.Estimate(destination, view.Time.Tick, preview.ExpectedReturnTick));
             details.AddRange(Program.PreparationCosts(view, preview));
         }
         if (page != Page.Review && preview.Error is { } error)
@@ -523,6 +525,8 @@ internal sealed class FullScreenTown(GameSession game)
         var destination = Program.Destination(view, destinationId);
         var fields = BriefingMenu.Fields(destination, briefing);
         var details = BriefingMenu.Summary(destination.Briefings, briefing?.Value).ToList();
+        details.AddRange(CastleMenu.Forecast(destination, view.Time.Tick, briefing?.Value));
+        details.AddRange(CastleMenu.Opportunities(destination));
         if (destination.Megadungeon is { } map)
         {
             if (briefing?.Value == null)
@@ -560,8 +564,10 @@ internal sealed class FullScreenTown(GameSession game)
         }
         else
         {
-            details.Add($"Order · {Program.OrderName(selected.DefaultOrder)}");
-            details.Add($"Known tags · {string.Join(", ", selected.KnownTags.DefaultIfEmpty("none"))}");
+            var current = selected.Id == Program.Destination(view, destinationId).Id ? briefing : null;
+            details.Add($"Order · {BriefingMenu.OrderLabel(selected, current?.Order ?? selected.DefaultOrder, current?.Value)}");
+            details.AddRange(CastleMenu.Forecast(selected, view.Time.Tick, current?.Value));
+            if (!CastleMenu.Applies(selected)) details.Add($"Known tags · {string.Join(", ", selected.KnownTags.DefaultIfEmpty("none"))}");
         }
         details.AddRange(Program.DungeonKnowledgeLines(view, selected));
         return new("Choose destination", choices, details,

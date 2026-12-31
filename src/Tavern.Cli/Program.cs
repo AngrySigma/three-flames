@@ -4,16 +4,25 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Tavern.Application;
-
-if (args is not ["decisions", var savePath, var departure] ||
-    !int.TryParse(departure, out int tick) || tick < 0)
-{
-    Console.Error.WriteLine("Usage: Tavern.Cli decisions <town save> <departure tick>");
-    return 2;
-}
+using Tavern.Cli;
 
 try
 {
+    if (args is ["orders", var town]) return ExpeditionOrders.List(GameSession.Load(town).GetView());
+    if (args is ["preview", var source, var draft]) return await ExpeditionOrders.Run(source, draft, null);
+    if (args is ["dispatch", var input, var request, var output]) return await ExpeditionOrders.Run(input, request, output);
+    if (args is not ["decisions", var savePath, var departure] ||
+        !int.TryParse(departure, out int tick) || tick < 0)
+    {
+        Console.Error.WriteLine("""
+            Usage: Tavern.Cli decisions <town save> <departure tick>
+                   Tavern.Cli orders <town save>
+                   Tavern.Cli preview <town save> <orders.json>
+                   Tavern.Cli dispatch <town save> <orders.json> <new save>
+            """);
+        return 2;
+    }
+
     var session = GameSession.Load(savePath);
     if (!session.GetView().Library.Any(entry => entry.DepartureTick == tick))
     {
@@ -37,6 +46,6 @@ try
 catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
     or ArgumentException or JsonException or NotSupportedException)
 {
-    Console.Error.WriteLine("Could not load this town. Check the file and save version.");
+    Console.Error.WriteLine("Could not process town files. Check paths, permissions and save version.");
     return 1;
 }

@@ -723,7 +723,8 @@ internal static class Program
         }
         foreach (var destination in view.Destinations.Where(d => d.Megadungeon == null))
         {
-            output.WriteLine($"{destination.Name} · Known destination tags: {string.Join(", ", destination.KnownTags.DefaultIfEmpty("none"))}");
+            if (CastleMenu.Applies(destination)) output.WriteLine($"{destination.Name} · {CastleMenu.Route}");
+            else output.WriteLine($"{destination.Name} · Known destination tags: {string.Join(", ", destination.KnownTags.DefaultIfEmpty("none"))}");
             foreach (string line in DungeonKnowledgeLines(view, destination)) output.WriteLine($"  {line}");
         }
         ShowRumours(output, view.Rumours);
@@ -732,6 +733,7 @@ internal static class Program
         {
             var destination = Destination(view, entry.Destination);
             output.WriteLine($"Departure tick {entry.DepartureTick} — {destination.Name} · {BriefingMenu.OrderLabel(destination, entry.Order, entry.Briefing)} · estimated return tick {entry.ExpectedReturnTick}");
+            if (CastleMenu.Applies(destination)) output.WriteLine($"  {CastleMenu.Order(entry.Briefing)}");
             foreach (string line in BriefingMenu.Summary(destination.RecordedBriefings, entry.Briefing)) output.WriteLine($"  {line}");
             foreach (string purchase in PurchaseLines(view, entry.SupplyPurchases)) output.WriteLine($"  {purchase}");
             if (!entry.PackedSupplies.IsEmpty) output.WriteLine($"  Packed · {PackedSummary(view, entry.PackedSupplies)}");
@@ -747,10 +749,27 @@ internal static class Program
 
     internal static IEnumerable<string> DungeonKnowledgeLines(TavernView view, DestinationView destination)
     {
+        foreach (var line in CastleMenu.Opportunities(destination)) yield return line;
         if (destination.DungeonKnowledge is not { } knowledge) yield break;
 
         string RoomName(string id) => knowledge.Rooms.FirstOrDefault(room => room.Id == id)?.Name ??
-            (id == knowledge.EntranceId ? knowledge.EntranceName : id);
+            (id == knowledge.EntranceId ? knowledge.EntranceName : destination.Name);
+
+        string Location(string id)
+        {
+            var passage = knowledge.Passages.FirstOrDefault(p => p.Id == id);
+            return passage == null ? RoomName(id) : $"Passage between {RoomName(passage.From)} and {RoomName(passage.To)}";
+        }
+
+        string FactText(DungeonKnownFact fact)
+        {
+            if (!fact.Text.Contains('{')) return fact.Text;
+            var entry = view.Library.First(e => e.DepartureTick == fact.Report.DepartureTick);
+            var witness = entry.Reports[fact.Report.ReportIndex].Log.LastOrDefault(o =>
+                o.Tick == fact.ObservedTick && o.Subject == fact.Id && o.Location == fact.Location && o.DungeonText == fact.Text);
+            return fact.Text.Replace("{actor}", view.HireName(witness?.Actor) ?? "One of us")
+                .Replace("{person}", view.HireName(witness?.Subject) ?? "one of the missing");
+        }
 
         yield return $"Known entrance — {knowledge.EntranceName}";
         if (knowledge.Rooms.IsEmpty && knowledge.Passages.IsEmpty && knowledge.CueIds.IsEmpty && knowledge.UnresolvedExits.IsEmpty &&
@@ -770,7 +789,7 @@ internal static class Program
                 DungeonFactKind.TreasureLead => "Treasure lead at ",
                 _ => ""
             };
-            yield return $"{kind}{RoomName(fact.Location)} — {fact.Text}{(fact.Cleared ? " (cleared)" : "")}";
+            yield return $"{kind}{Location(fact.Location)} — {FactText(fact)}{(fact.Cleared ? " (cleared)" : "")}";
         }
         foreach (var find in knowledge.Finds)
         {
@@ -816,6 +835,7 @@ internal static class Program
                 shown = true;
                 string arrival = account.Recovery == null ? "Returned" : "Delivered";
                 output.WriteLine($"{account.Heading} · {account.Destination} · departure tick {entry.DepartureTick}");
+                if (entry.Destination == CastleForecast.SiteId) output.WriteLine(CastleMenu.Order(entry.Briefing));
                 output.WriteLine($"{arrival} {JournalProse.Date(account.Arrival)} (tick {account.Arrival.Tick})");
                 if (account.Recovery is { } recovery)
                 {
@@ -1036,7 +1056,7 @@ internal static class Program
             : $"Review dispatch — {destination.Name} · {BriefingMenu.OrderLabel(destination, dispatch!.Order, dispatch.Briefing)} (tick {view.Time.Tick})";
         Console.WriteLine(review);
         if (destination.Megadungeon != null) Console.WriteLine(BeneathMenu.Entrance(destination));
-        ShowPartyPreview(game.PreviewParty(draft, destination.Id, dispatch?.Briefing), view, destination);
+        ShowPartyPreview(game, draft, view, destination, dispatch?.Briefing);
         Console.WriteLine(command is SearchExpedition
             ? "1. Confirm search (one watch)\n0. Back to town"
             : "1. Confirm dispatch (one watch)\n0. Back to draft");
@@ -1084,7 +1104,7 @@ internal static class Program
             if (clearSearchChoice != 0) Console.WriteLine($"{clearSearchChoice}. Return to ordinary expedition");
             if (briefingChoice != 0) Console.WriteLine($"{briefingChoice}. {BriefingMenu.ActionLabel(destination)}");
             Console.WriteLine("0. Back to menu");
-            ShowPartyPreview(game.PreviewParty(draft, destination.Id, briefing?.Value), view, destination);
+            ShowPartyPreview(game, draft, view, destination, briefing?.Value);
 
             int choice = ReadChoice(lastChoice);
             if (choice == 0) return (draft, destination.Id, briefing);
@@ -1107,9 +1127,12 @@ internal static class Program
                 for (int i = 0; i < view.Destinations.Length; i++)
                 {
                     var option = view.Destinations[i];
-                    string label = option.Megadungeon == null ? $"{option.Name} · {OrderName(option.DefaultOrder)}"
+                    var current = option.Id == destination.Id ? briefing : null;
+                    string label = option.Megadungeon == null ? $"{option.Name} · {BriefingMenu.OrderLabel(option, current?.Order ?? option.DefaultOrder, current?.Value)}"
                         : $"Beneath Sterzing · {BeneathMenu.Entrance(option)}";
                     Console.WriteLine($"{i + 1}. {label}");
+                    foreach (var line in CastleMenu.Forecast(option, view.Time.Tick, current?.Value))
+                        Console.WriteLine($"  {line}");
                 }
                 Console.WriteLine("0. Back to draft");
                 int selected = ReadChoice(view.Destinations.Length);
@@ -1161,6 +1184,8 @@ internal static class Program
 
     private static BriefingMenu.Choice? ReadBriefing(DestinationView destination, BriefingMenu.Choice? briefing, int tick)
     {
+        foreach (string line in CastleMenu.Forecast(destination, tick, briefing?.Value)) Console.WriteLine(line);
+        foreach (string line in CastleMenu.Opportunities(destination)) Console.WriteLine(line);
         if (destination.Megadungeon is { } map)
         {
             Console.WriteLine(BeneathMenu.Entrance(destination));
@@ -1181,9 +1206,12 @@ internal static class Program
         return choice == 0 ? briefing : choices[choice - 1];
     }
 
-    private static void ShowPartyPreview(PartyPreview preview, TavernView view, DestinationView destination)
+    private static void ShowPartyPreview(GameSession game, PartyDraft draft, TavernView view, DestinationView destination,
+        ExpeditionBriefing? briefing)
     {
-        foreach (string line in BriefingMenu.Summary(destination.Briefings, preview.Briefing)) Console.WriteLine(line);
+        var preview = game.PreviewParty(draft, destination.Id, briefing);
+        foreach (string line in BriefingMenu.Summary(destination.Briefings, briefing)) Console.WriteLine(line);
+        foreach (string line in CastleMenu.Forecast(destination, view.Time.Tick, briefing)) Console.WriteLine(line);
         foreach (string line in BeneathMenu.Preview(destination, preview)) Console.WriteLine(line);
         if (preview.Party is not { } party)
         {
@@ -1199,7 +1227,8 @@ internal static class Program
             Console.WriteLine($"  Supplies — {PackedItems(carrier.PackedOnly)}. Load {carrier.LoadPoints}, pace {carrier.FeetPerTurn} feet per turn.");
         }
         if (!party.PackedSupplies.IsEmpty) Console.WriteLine($"Packed · {PackedSummary(view, party.PackedSupplies)}");
-        Console.WriteLine(BeneathMenu.Estimate(destination, view.Time.Tick, preview.ExpectedReturnTick));
+        if (!CastleMenu.Applies(destination))
+            Console.WriteLine(BeneathMenu.Estimate(destination, view.Time.Tick, preview.ExpectedReturnTick));
         foreach (string cost in PreparationCosts(view, preview)) Console.WriteLine(cost);
         if (preview.Error is { } error) Console.WriteLine(error);
     }

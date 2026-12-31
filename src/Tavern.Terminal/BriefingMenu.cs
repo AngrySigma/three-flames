@@ -12,11 +12,13 @@ internal static class BriefingMenu
     internal sealed record Field(string Label, IReadOnlyList<Choice> Choices);
 
     internal static string ActionLabel(DestinationView destination) =>
+        CastleMenu.Applies(destination) ? "Set expedition briefing and entry watch" :
         destination.Megadungeon == null ? "Set expedition briefing" : "Choose order or region target";
 
     internal static string OrderLabel(DestinationView destination, ExpeditionOrder order, ExpeditionBriefing? briefing)
     {
-        if (destination.Megadungeon != null && briefing != null)
+        if (briefing?.AuthorizeRelease == true) return "Final release authorized";
+        if ((destination.Megadungeon != null || CastleMenu.Applies(destination)) && briefing != null)
             return destination.Briefings.Goals.FirstOrDefault(g =>
                 g.Goal == briefing.Goal && g.TargetId == briefing.TargetId)?.Name ?? Program.OrderName(order);
         return Program.OrderName(order);
@@ -43,28 +45,31 @@ internal static class BriefingMenu
                     .Select(c => new Choice(c.ToString(), current with { Caution = c })).ToArray()));
             return regional;
         }
+        // A release order replaces all other objectives. Changing the goal or approach withdraws it.
+        var ordinary = current with { AuthorizeRelease = false };
         List<Field> fields =
         [
-            new($"Goal · {goal.Name}", options.Goals.Select(g => new Choice(g.Name, g == goal ? current : current with
+            new($"Goal · {goal.Name}", options.Goals.Select(g => new Choice(g.Name, g == goal ? ordinary : ordinary with
                 { Goal = g.Goal, TargetId = g.TargetId, Variation = g.Variations[0] })).ToArray()),
             new($"Approach · {Variation(current.Variation)}", goal.Variations
-                .Select(v => new Choice(Variation(v), current with { Variation = v })).ToArray()),
+                .Select(v => new Choice(Variation(v), ordinary with { Variation = v })).ToArray()),
             new($"Caution · {current.Caution}", options.Caution
                 .Select(c => new Choice(c.ToString(), current with { Caution = c })).ToArray())
         ];
+        if (CastleMenu.Applies(destination)) fields.AddRange(CastleMenu.Orders(destination, current));
         foreach (var instruction in options.IndividualInstructions)
         {
             var existing = current.IndividualInstructions.FirstOrDefault(i => i.SubjectId == instruction.SubjectId);
             var other = current.IndividualInstructions.RemoveAll(i => i.SubjectId == instruction.SubjectId);
             fields.Add(new($"{instruction.Name} · {Instruction(existing?.Choice)}",
-                [new("No individual instruction", current with { IndividualInstructions = other }), .. instruction.Choices
-                    .Select(c => new Choice(Instruction(c), current with
+                [new("No individual instruction", ordinary with { IndividualInstructions = other }), .. instruction.Choices
+                    .Select(c => new Choice(Instruction(c), ordinary with
                     { IndividualInstructions = other.Add(new(instruction.SubjectId, c)) }))]));
         }
         if (!options.ConditionalReturns.IsEmpty)
             fields.Add(new($"Conditional return · {ReturnLabel(options, current.ReturnWhenSeenId)}",
-                [new("No condition", current with { ReturnWhenSeenId = null }), .. options.ConditionalReturns
-                    .Select(r => new Choice(r.Name, current with { ReturnWhenSeenId = r.TargetId }))]));
+                [new("No condition", ordinary with { ReturnWhenSeenId = null }), .. options.ConditionalReturns
+                    .Select(r => new Choice(r.Name, ordinary with { ReturnWhenSeenId = r.TargetId }))]));
         if (selected != null)
             fields.Add(new("Clear briefing", [new("Use destination orders", null)]));
         return fields;
