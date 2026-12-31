@@ -25,6 +25,9 @@ public sealed class PersonaTests : IDisposable
         return result;
     }
 
+    private static TownCommand Answer(PersonaPreview preview, int index = 0) =>
+        preview.Command(preview.Choices.IsEmpty ? null : preview.Choices[index]);
+
     // Isolate conversation eligibility from the expedition milestones for
     // opening each introduction. The actual hire uses the normal command.
     private async Task<GameSession> Join(GameSession game, string member)
@@ -54,7 +57,7 @@ public sealed class PersonaTests : IDisposable
         Assert.Empty(first.SceneHistory);
         Assert.Equal(0, Assert.Single(first.Personas).Level);
         Assert.False((await game.CommitAsync(new TalkTo(4, "recruit-1"))).Committed);
-        var morning = await Accept(game, new TalkTo(4, member));
+        var morning = await Accept(game, Answer(first.Personas.Single().Talk!));
         var scene = Assert.Single(morning.Scenes);
         Assert.Equal("morning", scene.Trigger);
         Assert.Equal("unfinished", scene.Status);
@@ -66,7 +69,7 @@ public sealed class PersonaTests : IDisposable
         Assert.Equal(first.Time, minor.View.Time);
         Assert.Equal(first.TreasuryKreuzer, minor.View.TreasuryKreuzer);
         Assert.Equal(0, minor.View.Personas.Single().Level);
-        await Accept(game, new TalkTo(4, member));
+        await Accept(game, Answer(game.GetView().Personas.Single().Talk!));
         Assert.NotEqual(minor.Scenes.Single().Id, (await Accept(game, new TalkTo(4, member))).Scenes.Single().Id);
         var before = first.Roster.Single().Person;
         Assert.Equal(device, before.SavingThrows.Device);
@@ -74,7 +77,7 @@ public sealed class PersonaTests : IDisposable
         for (int i = 0; i < 5; i++)
         {
             if (i == 4) await game.SaveCopyAsync(copy);
-            var watch = new SpendWatchTogether(4 + i, member);
+            var watch = Answer(game.GetView().Personas.Single().Watch!);
             var result = await Accept(game, watch);
             Assert.Equal(5 + i, result.View.Time.Tick);
             Assert.Equal($"level-{i + 1}", Assert.Single(result.Scenes).Trigger);
@@ -82,7 +85,8 @@ public sealed class PersonaTests : IDisposable
             Assert.Equal(i == 4 ? 1 : 0, result.View.Roster.Single().Person.RelationshipBonus);
             Assert.False((await game.CommitAsync(watch)).Committed);
         }
-        await Accept(GameSession.Load(copy), new SpendWatchTogether(8, member));
+        var replay = GameSession.Load(copy);
+        await Accept(replay, Answer(replay.GetView().Personas.Single().Watch!));
         var bytes = File.ReadAllBytes(Save);
         Assert.Equal(bytes, File.ReadAllBytes(copy));
         game = GameSession.Load(Save);
@@ -98,13 +102,89 @@ public sealed class PersonaTests : IDisposable
         Assert.Equal(before.SavingThrowsAgainst(false).Poison - 1, after.SavingThrowsAgainst(false).Poison);
         Assert.False((await game.CommitAsync(new SpendWatchTogether(9, member))).Committed);
         Assert.Equal(bytes, File.ReadAllBytes(Save));
-        Assert.Equal(1, (await Accept(game, new TalkTo(9, member))).View.Roster.Single().Person.RelationshipBonus);
+        Assert.Equal(1, (await Accept(game, Answer(view.Personas.Single().Talk!))).View.Roster.Single().Person.RelationshipBonus);
 
         var root = JsonNode.Parse(File.ReadAllText(Save))!;
         var history = root["state"]!["conversations"]!["history"]!.AsArray();
         history.Add(history[^2]!.DeepClone());
         File.WriteAllText(Save, root.ToJsonString());
         Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public async Task DanceAndRelationshipFollowOnlyTheChosenReplies(int index)
+    {
+        var game = await Join(GameSession.NewBundledCampaign(Save), "specialist");
+        await Accept(game, new Pass(4));
+        await Accept(game, new Pass(5));
+        var before = game.GetView();
+        var saved = File.ReadAllBytes(Save);
+        var dance = before.Personas.Single().Talk!;
+        Assert.Equal("juliana-one-dance", dance.Id);
+        Assert.Equal(2, dance.Choices.Length);
+        Assert.Equal(dance.Id, GameSession.Load(Save).GetView().Personas.Single().Talk!.Id);
+        var reply = Assert.IsType<TalkTo>(Answer(dance, index));
+        var oldWatch = Answer(before.Personas.Single().Watch!, index);
+        foreach (var invalid in new TownCommand[] { new TalkTo(6, "specialist"), dance.Command(),
+            dance.Command("A different answer."), reply with { SceneId = "juliana-breakfast" },
+            reply with { MemberId = "fighter" }, before.Personas.Single().Watch!.Command("Wrong.") })
+        {
+            Assert.NotNull(game.Validate(invalid));
+            Assert.False((await game.CommitAsync(invalid)).Committed);
+        }
+        Assert.Empty(game.GetView().SceneHistory);
+        Assert.Equal(saved, File.ReadAllBytes(Save));
+        var free = await Accept(game, reply);
+        Assert.Equal(before.Time, free.View.Time);
+        Assert.Equal(before.TreasuryKreuzer, free.View.TreasuryKreuzer);
+        Assert.Equal(0, free.View.Personas.Single().Level);
+        var danced = Assert.Single(free.Scenes);
+        CheckBranch(dance, index, danced);
+        Assert.Contains(danced.Lines, l => l.IsNarration && l.Name == "");
+        var minor = free.View.Personas.Single().Talk!;
+        Assert.Empty(minor.Choices);
+        Assert.False((await game.CommitAsync(minor.Command(dance.Choices[index]))).Committed);
+        await Accept(game, minor.Command());
+        Assert.Equal(dance.Id, game.GetView().Personas.Single().Talk!.Id);
+        // Same watch and same scene again. An old answer must still expire.
+        Assert.False((await game.CommitAsync(reply)).Committed);
+        Assert.False((await game.CommitAsync(oldWatch)).Committed);
+
+        var watch = game.GetView().Personas.Single().Watch!;
+        Assert.Equal(2, watch.Choices.Length);
+        var command = Answer(watch, index);
+        var paid = await Accept(game, command);
+        var plot = Assert.Single(paid.Scenes);
+        CheckBranch(watch, index, plot);
+        Assert.False((await game.CommitAsync(command)).Committed);
+        var loaded = GameSession.Load(Save).GetView();
+        Assert.Equal(7, loaded.Time.Tick);
+        Assert.Equal(1, loaded.Personas.Single().Level);
+        Assert.Equal(3, loaded.SceneHistory.Length);
+        Assert.Equal(danced.Lines.ToArray(), loaded.SceneHistory[0].Lines.ToArray());
+        Assert.Equal(plot.Lines.ToArray(), loaded.SceneHistory[2].Lines.ToArray());
+
+        var root = JsonNode.Parse(File.ReadAllText(Save))!;
+        var history = root["state"]!["conversations"]!["history"]!;
+        history[0]!["reply"] = "An invented reply.";
+        File.WriteAllText(Save, root.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+    }
+
+    private static void CheckBranch(PersonaPreview preview, int index, PersonaSceneView played)
+    {
+        var book = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "content",
+            "dialogue", "personas.json")))!;
+        var scene = book["dialogues"]!.AsArray().Single(d => (string?)d!["id"] == preview.Id)!;
+        var branch = scene["choices"]![index]!;
+        Assert.Equal(preview.Id, played.Id);
+        Assert.Equal(preview.Lines.ToArray(), played.Lines.Take(preview.Lines.Length));
+        Assert.Equal(new PersonaLineView("keeper", "Elsbeth Leitner", (string)branch["text"]!),
+            played.Lines[preview.Lines.Length]);
+        Assert.Equal(branch["lines"]!.AsArray().Select(l => ((string)l!["speaker"]!, (string)l["text"]!)),
+            played.Lines.Skip(preview.Lines.Length + 1).Select(l => (l.Speaker, l.Text)));
     }
 
     [Fact]
@@ -131,6 +211,31 @@ public sealed class PersonaTests : IDisposable
         await Accept(GameSession.Load(copy), new Pass(11));
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(copy));
         Assert.Equal(pair.Id, GameSession.Load(Save).GetView().SceneHistory.Single().Id);
+    }
+
+    [Fact]
+    public async Task AnswerPrecedesSimultaneousPairAndKeepsReturnNotices()
+    {
+        var game = await Join(await Join(await Join(GameSession.NewBundledCampaign(Save),
+            "specialist"), "fighter"), "scholar");
+        await Accept(game, new StartExpeditionPreparation(12));
+        await Accept(game, new Dispatch(12, new PartyDraft(["fighter", "specialist"], ["lantern"]),
+            "thuins-old-quarry", ExpeditionOrder.Explore) { Confirmed = true });
+        await Accept(game, new Pass(13));
+        await Accept(game, new Pass(14));
+        var watch = game.GetView().Personas.Single(p => p.MemberId == "scholar").Watch!;
+        var copy = Path.Combine(dir.FullName, "return.json");
+        await game.SaveCopyAsync(copy);
+        var control = await Accept(GameSession.Load(copy), new Pass(15));
+        var pair = Assert.Single(control.Scenes);
+        Assert.Equal("pair", pair.Type);
+        var result = await Accept(game, Answer(watch, 1));
+        Assert.Equal(new[] { watch.Id, pair.Id }, result.Scenes.Select(s => s.Id));
+        Assert.Equal(new[] { 15, 16 }, result.Scenes.Select(s => s.Tick));
+        Assert.Equal(control.View.Notices.Select(n => n.Id), result.View.Notices.Select(n => n.Id));
+        Assert.Equal(control.View.TreasuryKreuzer, result.View.TreasuryKreuzer);
+        Assert.Equal(result.Scenes.SelectMany(s => s.Lines),
+            GameSession.Load(Save).GetView().SceneHistory.SelectMany(s => s.Lines));
     }
 
     private static TownState Crew(string path)
@@ -214,8 +319,7 @@ public sealed class PersonaTests : IDisposable
         Assert.Equal((5L, 6L), Odds(new RetreatAssessment(2, 2, [lorenzo], false).Actions(journal, 25)));
     }
 
-    [Fact]
-    public async Task ExternalDialogueIsValidatedBeforeSavingAndMissingLevelsDoNotConsumeTime()
+    private string CopyContent()
     {
         var content = Path.Combine(AppContext.BaseDirectory, "content");
         foreach (var file in Directory.EnumerateFiles(content, "*.json", SearchOption.AllDirectories))
@@ -224,7 +328,79 @@ public sealed class PersonaTests : IDisposable
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(file, target);
         }
-        var book = Path.Combine(dir.FullName, "dialogue", "personas.json");
+        return Path.Combine(dir.FullName, "dialogue", "personas.json");
+    }
+
+    [Fact]
+    public async Task LegacyBookAndSaveStayLinearWhenInstalledWritingChanges()
+    {
+        var book = CopyContent();
+        File.WriteAllText(book, """
+            {"version":1,"dialogues":[
+                {"id":"legacy","status":"unfinished","type":"plot","trigger":"level-1",
+                 "lines":[{"speaker":"specialist","text":"Hello."},{"speaker":"keeper","text":"Hello!"}]},
+                {"id":"again","status":"unfinished","type":"minor","trigger":"any",
+                 "lines":[{"speaker":"specialist","text":"Again?"},{"speaker":"keeper","text":"Again!"}]}]}
+            """);
+        var game = await Join(GameSession.NewCampaign(dir.FullName, Save), "specialist");
+        Assert.Empty(game.GetView().Personas.Single().Watch!.Choices);
+        await Accept(game, new SpendWatchTogether(4, "specialist"));
+        var legacy = JsonNode.Parse(File.ReadAllText(Save))!["state"]!["conversations"]!;
+        Assert.All(legacy["book"]!["dialogues"]!.AsArray(), scene =>
+            Assert.False(scene!.AsObject().ContainsKey("choices")));
+        Assert.False(legacy["history"]![0]!.AsObject().ContainsKey("reply"));
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "content", "dialogue", "personas.json"), book, true);
+        game = GameSession.Load(Save);
+        var resident = game.GetView().Personas.Single();
+        Assert.Equal(1, resident.Level);
+        Assert.Empty(resident.Talk!.Choices);
+        Assert.Null(resident.Watch);
+        var result = await Accept(game, new TalkTo(5, "specialist"));
+        Assert.Equal(new[] { "legacy", "again" }, result.View.SceneHistory.Select(s => s.Id));
+    }
+
+    [Fact]
+    public void InvalidChoicesAndSpeakersAreRejectedAtImport()
+    {
+        var book = CopyContent();
+        var source = JsonNode.Parse(File.ReadAllText(book))!;
+        var rows = source["dialogues"]!.AsArray();
+        var dance = rows.Single(d => (string?)d!["id"] == "juliana-one-dance")!;
+        var pair = rows.First(d => (string?)d!["type"] == "pair")!;
+        void Reject(Action<JsonNode> edit, int version = 2)
+        {
+            var scene = dance.DeepClone();
+            edit(scene);
+            var root = new JsonObject { ["version"] = version, ["dialogues"] = new JsonArray(scene) };
+            File.WriteAllText(book, root.ToJsonString());
+            Assert.Throws<InvalidDataException>(() => GameSession.NewCampaign(dir.FullName, Save));
+            Assert.False(File.Exists(Save));
+        }
+        Reject(_ => { }, 1);
+        Reject(d => d["choices"] = null);
+        Reject(d => d["choices"] = new JsonArray());
+        Reject(d => d["choices"]!.AsArray().RemoveAt(1));
+        Reject(d => d["choices"]![0]!["text"] = d["choices"]![1]!["text"]!.DeepClone());
+        Reject(d => d["choices"]![0]!["lines"] = new JsonArray());
+        Reject(d => d["choices"]![0]!["lines"]![0]!["speaker"] = "fighter");
+        Reject(d => d["choices"]![0]!["choices"] = new JsonArray());
+        Reject(d =>
+        {
+            foreach (var line in d["lines"]!.AsArray())
+                if ((string?)line!["speaker"] == "keeper") line["speaker"] = "narrator";
+        });
+        Reject(d =>
+        {
+            d["type"] = "pair";
+            d["trigger"] = "friendship";
+            d["lines"] = pair["lines"]!.DeepClone();
+        });
+    }
+
+    [Fact]
+    public async Task ExternalDialogueIsValidatedBeforeSavingAndMissingLevelsDoNotConsumeTime()
+    {
+        var book = CopyContent();
         var root = JsonNode.Parse(File.ReadAllText(book))!;
         var rows = root["dialogues"]!.AsArray();
         var pair = rows.First(d => (string?)d!["type"] == "pair")!.DeepClone();
