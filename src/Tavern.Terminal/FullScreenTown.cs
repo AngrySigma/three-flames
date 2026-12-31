@@ -432,10 +432,11 @@ internal sealed class FullScreenTown(GameSession game)
         var choices = new List<Choice>();
         var controls = new List<Control>();
 
-        details.Add(search == null ? $"Destination · {destination.Name} · {Program.OrderName(briefing?.Order ?? destination.DefaultOrder)}"
+        details.Add(search == null ? $"Destination · {destination.Name} · {BriefingMenu.OrderLabel(destination, briefing?.Order ?? destination.DefaultOrder, departureBriefing)}"
             : $"Search {destination.Name} · {Program.SearchTargetLabel(view, search.DepartureTick)}");
         if (destination.Megadungeon != null) details.Add(BeneathMenu.Entrance(destination));
         details.AddRange(BriefingMenu.Summary(destination.Briefings, preview.Briefing));
+        if (search == null) details.AddRange(BeneathMenu.Preview(destination, preview));
         if (preview.Party is { } party)
         {
             details.Add($"Party pace · {party.FeetPerTurn} feet per turn");
@@ -527,8 +528,9 @@ internal sealed class FullScreenTown(GameSession game)
             if (briefing?.Value == null)
                 details.Add($"Order · {Program.OrderName(briefing?.Order ?? destination.DefaultOrder)}");
             details.Add(BeneathMenu.Entrance(destination));
+            details.AddRange(BeneathMenu.Guidance(destination));
             details.Add(BeneathMenu.Targets(destination));
-            details.AddRange(BeneathMenu.Routes(map));
+            details.AddRange(BeneathMenu.Routes(map, view.Time.Tick));
         }
         else if (briefing == null) details.Add("Using destination orders until you set a briefing.");
         if (page == Page.BriefingChoices)
@@ -552,8 +554,9 @@ internal sealed class FullScreenTown(GameSession game)
         {
             details.Add($"Beneath Sterzing · {BeneathMenu.Entrance(selected)}");
             details.Add(BeneathMenu.Estimate(selected, view.Time.Tick, selected.ExpectedReturnTick));
+            details.AddRange(BeneathMenu.Guidance(selected));
             details.Add(BeneathMenu.Targets(selected));
-            details.AddRange(BeneathMenu.Routes(map));
+            details.AddRange(BeneathMenu.Routes(map, view.Time.Tick));
         }
         else
         {

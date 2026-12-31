@@ -719,7 +719,7 @@ internal static class Program
                 output.WriteLine($"  {BeneathMenu.Entrance(entrance)}");
                 output.WriteLine($"  {BeneathMenu.Targets(entrance)}");
             }
-            foreach (string line in BeneathMenu.Routes(entrances[0].Megadungeon!)) output.WriteLine($"  {line}");
+            foreach (string line in BeneathMenu.Routes(entrances[0].Megadungeon!, view.Time.Tick)) output.WriteLine($"  {line}");
         }
         foreach (var destination in view.Destinations.Where(d => d.Megadungeon == null))
         {
@@ -731,7 +731,7 @@ internal static class Program
         foreach (var entry in view.Library)
         {
             var destination = Destination(view, entry.Destination);
-            output.WriteLine($"Departure tick {entry.DepartureTick} — {destination.Name} · {OrderName(entry.Order)} · estimated return tick {entry.ExpectedReturnTick}");
+            output.WriteLine($"Departure tick {entry.DepartureTick} — {destination.Name} · {BriefingMenu.OrderLabel(destination, entry.Order, entry.Briefing)} · estimated return tick {entry.ExpectedReturnTick}");
             foreach (string line in BriefingMenu.Summary(destination.RecordedBriefings, entry.Briefing)) output.WriteLine($"  {line}");
             foreach (string purchase in PurchaseLines(view, entry.SupplyPurchases)) output.WriteLine($"  {purchase}");
             if (!entry.PackedSupplies.IsEmpty) output.WriteLine($"  Packed · {PackedSummary(view, entry.PackedSupplies)}");
@@ -1030,11 +1030,13 @@ internal static class Program
             return false;
         }
 
+        var dispatch = command as Dispatch;
         string review = command is SearchExpedition search
             ? $"Review search — {destination.Name} · {SearchTargetLabel(view, search.DepartureTick)}"
-            : $"Review dispatch — {destination.Name} · {OrderName(((Dispatch)command).Order)} (tick {view.Time.Tick})";
+            : $"Review dispatch — {destination.Name} · {BriefingMenu.OrderLabel(destination, dispatch!.Order, dispatch.Briefing)} (tick {view.Time.Tick})";
         Console.WriteLine(review);
-        ShowPartyPreview(game.PreviewParty(draft, destination.Id, (command as Dispatch)?.Briefing), view, destination);
+        if (destination.Megadungeon != null) Console.WriteLine(BeneathMenu.Entrance(destination));
+        ShowPartyPreview(game.PreviewParty(draft, destination.Id, dispatch?.Briefing), view, destination);
         Console.WriteLine(command is SearchExpedition
             ? "1. Confirm search (one watch)\n0. Back to town"
             : "1. Confirm dispatch (one watch)\n0. Back to draft");
@@ -1062,7 +1064,7 @@ internal static class Program
             Console.WriteLine($"\nExpedition preparation · tick {view.Time.Tick}");
             Console.WriteLine(Funds(view));
             Console.WriteLine(rescue is int search ? $"Search — {SearchTargetLabel(view, search)}"
-                : $"Destination — {destination.Name} · {OrderName(briefing?.Order ?? destination.DefaultOrder)}");
+                : $"Destination — {destination.Name} · {BriefingMenu.OrderLabel(destination, briefing?.Order ?? destination.DefaultOrder, briefing?.Value)}");
             if (destination.Megadungeon != null) Console.WriteLine(BeneathMenu.Entrance(destination));
             if (available.IsEmpty) Console.WriteLine("No mobile hire is available in town.");
             for (int i = 0; i < available.Length; i++)
@@ -1120,7 +1122,7 @@ internal static class Program
             else if (choice == quantityChoice)
                 draft = ReadSupplyQuantity(view, draft);
             else if (choice == briefingChoice)
-                briefing = ReadBriefing(destination, briefing);
+                briefing = ReadBriefing(destination, briefing, view.Time.Tick);
             else if (choice <= available.Length)
                 draft = draft with { MemberIds = Toggle(draft.MemberIds, available[choice - 1].Person.Id) };
             else
@@ -1157,12 +1159,13 @@ internal static class Program
         }
     }
 
-    private static BriefingMenu.Choice? ReadBriefing(DestinationView destination, BriefingMenu.Choice? briefing)
+    private static BriefingMenu.Choice? ReadBriefing(DestinationView destination, BriefingMenu.Choice? briefing, int tick)
     {
         if (destination.Megadungeon is { } map)
         {
             Console.WriteLine(BeneathMenu.Entrance(destination));
-            foreach (string line in BeneathMenu.Routes(map)) Console.WriteLine(line);
+            foreach (string line in BeneathMenu.Guidance(destination)) Console.WriteLine(line);
+            foreach (string line in BeneathMenu.Routes(map, tick)) Console.WriteLine(line);
             Console.WriteLine(BeneathMenu.Targets(destination));
         }
         var fields = BriefingMenu.Fields(destination, briefing);
@@ -1181,6 +1184,7 @@ internal static class Program
     private static void ShowPartyPreview(PartyPreview preview, TavernView view, DestinationView destination)
     {
         foreach (string line in BriefingMenu.Summary(destination.Briefings, preview.Briefing)) Console.WriteLine(line);
+        foreach (string line in BeneathMenu.Preview(destination, preview)) Console.WriteLine(line);
         if (preview.Party is not { } party)
         {
             Console.WriteLine(preview.Error);

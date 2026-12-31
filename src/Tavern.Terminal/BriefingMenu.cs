@@ -14,6 +14,14 @@ internal static class BriefingMenu
     internal static string ActionLabel(DestinationView destination) =>
         destination.Megadungeon == null ? "Set expedition briefing" : "Choose order or region target";
 
+    internal static string OrderLabel(DestinationView destination, ExpeditionOrder order, ExpeditionBriefing? briefing)
+    {
+        if (destination.Megadungeon != null && briefing != null)
+            return destination.Briefings.Goals.FirstOrDefault(g =>
+                g.Goal == briefing.Goal && g.TargetId == briefing.TargetId)?.Name ?? Program.OrderName(order);
+        return Program.OrderName(order);
+    }
+
     internal static IReadOnlyList<Field> Fields(DestinationView destination, Choice? choice)
     {
         var options = destination.Briefings;
@@ -25,12 +33,12 @@ internal static class BriefingMenu
         if (destination.Megadungeon != null)
         {
             var orders = options.Goals.Where(g => g.TargetId == null || BeneathMenu.CanTarget(destination, g.TargetId))
-                .Select(g => new Choice(g.Name, current with
+                .Select(g => new Choice(BeneathMenu.GoalLabel(destination, g), current with
                     { Goal = g.Goal, TargetId = g.TargetId, Variation = g.Variations[0] })).ToList();
             orders.Insert(1, new("Bring everyone back", null, ExpeditionOrder.BringEveryoneBack));
             string label = choice?.Order is { } order ? Program.OrderName(order) : goal.Name;
             List<Field> regional = [new($"Order or target · {label}", orders)];
-            if (choice?.Order == null && options.Caution.Length > 1)
+            if (choice?.Order == null && current.Goal != ExpeditionGoal.SurveySurface && options.Caution.Length > 1)
                 regional.Add(new($"Caution · {current.Caution}", options.Caution
                     .Select(c => new Choice(c.ToString(), current with { Caution = c })).ToArray()));
             return regional;
@@ -68,6 +76,11 @@ internal static class BriefingMenu
         string goal = options.Goals.FirstOrDefault(g => g.Goal == briefing.Goal && g.TargetId == briefing.TargetId)?.Name ??
             (briefing.TargetId is { } target ? $"Recover {target}" :
                 briefing.Goal == ExpeditionGoal.GetTheGold ? "Get the Gold" : "Explore");
+        if (briefing.Goal == ExpeditionGoal.SurveySurface)
+        {
+            yield return $"Briefing · {goal}";
+            yield break;
+        }
         yield return $"Briefing · {goal} · {Variation(briefing.Variation)} · {briefing.Caution}";
         foreach (var instruction in briefing.IndividualInstructions)
         {
