@@ -125,3 +125,34 @@ Remove three and review departure to see readiness restored. For the
 cleric check use `-- --layout-fixture` and open Mogens Pedersen in Rooms.
 Check Protection, the Bless balance, holy water and the level requirement
 for miracles.
+
+## Beneath Sterzing
+
+After import and build, run these six checks in order from the repository
+root. Each uses the normal town scene, bundled campaign and disposable saves.
+
+```sh
+set -eu
+scratch="$(mktemp -d)"
+beneath_sterzing_check() {
+    "$GODOT" --path "$PWD/src/Tavern.Game" --headless --audio-driver Dummy \
+        --fixed-fps 20 --script "$PWD/tests/Tavern.Game.Tests/beneath.gd" -- "$@"
+}
+beneath_sterzing_check --seed 6 --save "$scratch/rumours.json"
+beneath_sterzing_check --seed 6 --save "$scratch/adit.json" --expedition
+beneath_sterzing_check --load "$scratch/adit.json"
+beneath_sterzing_check --load "$scratch/adit.json" --crossing
+beneath_sterzing_check --seed 10 --save "$scratch/reed.json" --expedition --reed
+beneath_sterzing_check --load "$scratch/reed.json" --reed
+```
+
+Expect six `PASS Beneath Sterzing` lines. The first run gathers rumours until
+both entrances appear in the Library and regional map. Neither discloses
+underground geography. Each expedition run starts over with one rumour,
+hires the first applicant on improved terms, packs a lantern, six torches and
+four rations, and saves after departure. Reloading waits for the account,
+opens the reported routes and sends the same adventurer back with a target.
+The journal must record travel to the selected region. The crossing check
+uses the returned Trestle Adit party's save. Reed Mouth shares its reports
+but offers no onward target until the connection is known. Switching there
+must clear a Kiln Bank order.

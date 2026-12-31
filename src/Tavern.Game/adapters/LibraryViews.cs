@@ -28,31 +28,37 @@ public partial class TownScreen
     private IEnumerable<string> NewKnowledge(LibraryEntry entry, int index)
     {
         var current = entry.Reports[index];
-        if (view.Destinations.FirstOrDefault(destination => destination.Id == entry.Destination)?.DungeonKnowledge != null)
+        var site = view.Destinations.FirstOrDefault(destination => destination.Id == entry.Destination);
+        // A trip through either entrance can supply the tavern's first account
+        // of a region. Compare only with reports already delivered at that time.
+        var earlier = from departure in view.Library
+                      where site?.Megadungeon != null ? IsRegionEntrance(departure.Destination)
+                          : departure.Destination == entry.Destination
+                      from published in departure.Reports.Select((report, i) => (report, i))
+                      where (published.report.ReturnTick, departure.DepartureTick, published.i)
+                          .CompareTo((current.ReturnTick, entry.DepartureTick, index)) < 0
+                      from observation in published.report.Log
+                      select observation;
+        if (site?.Megadungeon is { } regions)
         {
-            var oldObservations = view.Library.Where(departure => departure.Destination == entry.Destination)
-                .SelectMany(departure => departure.Reports.Select((report, i) => (departure, report, i)))
-                .Where(item => (item.report.ReturnTick, item.departure.DepartureTick, item.i)
-                    .CompareTo((current.ReturnTick, entry.DepartureTick, index)) < 0)
-                .SelectMany(item => item.report.Log).Select(WitnessKey).ToHashSet();
+            var known = earlier.Where(o => o.Mapped).Select(o => o.Location).ToHashSet();
+            return current.Log.Where(o => o.Mapped && !known.Contains(o.Location))
+                .Select(o => regions.Regions.FirstOrDefault(region => region.Id == o.Location)?.Name)
+                .OfType<string>().Distinct();
+        }
+        if (site?.DungeonKnowledge != null)
+        {
+            var oldObservations = earlier.Select(WitnessKey).ToHashSet();
             return current.Log.Where(item => item.DungeonText != null && item.Action is
                     "DungeonRoomMapped" or "DungeonPassageMapped" or "DungeonCue" or "DungeonPickupSeen" or "DungeonReport")
                 .Where(item => oldObservations.Add(WitnessKey(item)))
                 .Select(item => WitnessText(item.DungeonText!, new(entry.DepartureTick, index), item.Tick, item.Location))
                 .Distinct();
         }
-        var earlier = from departure in view.Library
-                      where departure.Destination == entry.Destination
-                      from published in departure.Reports.Select((report, i) => (report, i))
-                      where (published.report.ReturnTick, departure.DepartureTick, published.i)
-                          .CompareTo((current.ReturnTick, entry.DepartureTick, index)) < 0
-                      from observation in published.report.Log
-                      from tag in KnowledgeTags(observation)
-                      select tag;
-        var knownAtStart = view.Destinations.FirstOrDefault(destination => destination.Id == entry.Destination)?.SiteKnowledge;
+        var knownAtStart = site?.SiteKnowledge;
         var briefing = knownAtStart != null ? new[] { knownAtStart.Approach.Id, knownAtStart.Approach.To } :
             entry.Destination == SmallSite.Id ? new[] { SmallSite.Entrance } : [];
-        return current.Log.SelectMany(KnowledgeTags).Except(earlier).Except(briefing).Select(Words);
+        return current.Log.SelectMany(KnowledgeTags).Except(earlier.SelectMany(KnowledgeTags)).Except(briefing).Select(Words);
 
         static (string Action, string? Subject, string Location, string? Text) WitnessKey(Observation item) =>
             (item.Action, item.Subject, item.Location, item.DungeonText);
@@ -79,6 +85,13 @@ public partial class TownScreen
         foreach (var graph in view.Destinations.Select(destination => destination.DungeonKnowledge).OfType<Tavern.Application.DungeonKnowledgeView>())
             chartPlaces.UnionWith(graph.Rooms.Select(room => room.Id).Concat(graph.Passages.Select(link => link.Id))
                 .Concat(graph.CueIds).Append(graph.EntranceId).Append(graph.ApproachId));
+        // The regional map and entrance sheets already cover these identifiers.
+        // Keep passage and road keys out of the list of standalone places.
+        chartPlaces.UnionWith(view.Destinations.Where(site => site.Megadungeon != null).SelectMany(site => site.KnownTags));
+        chartPlaces.UnionWith(view.Library.Where(entry => IsRegionEntrance(entry.Destination))
+            .SelectMany(entry => entry.Reports).SelectMany(report => report.Log)
+            .Where(item => item.Mapped).Select(item => item.Location));
+        chartPlaces.UnionWith(view.RegionalMap.Connections.Select(connection => connection.Id));
         var landmarks = view.KnownLocations.Where(id => !destinations.Contains(id) && !chartPlaces.Contains(id))
             .OrderBy(id => id).ToArray();
         if (landmarks.Length > 0)
@@ -99,6 +112,25 @@ public partial class TownScreen
         bool isDestination = destinations.Contains(selected);
         var sheet = Sheet(isDestination ? DestinationName(selected) : Words(selected));
         var metadata = view.Destinations.FirstOrDefault(destination => destination.Id == selected);
+        if (metadata?.Megadungeon is { } regions)
+        {
+            DrawRegionEntrance(sheet, regions);
+            ButtonFor(sheet, $"Prepare via {metadata.Name} · 1 watch",
+                async () => await OpenDraft(destination: selected), paper: true);
+            if (view.RegionalMap.Destinations.Any(site => site.Id == selected))
+                ButtonFor(sheet, "Open regional map", () => Change(() => OpenRegionalMap(selected)), paper: true);
+            DrawRegionRoutes(sheet, regions);
+            var reports = view.Library.Reverse().Where(e => !e.Reports.IsEmpty && IsRegionEntrance(e.Destination)).ToArray();
+            if (reports.Length > 0) RowTitle(sheet, "Expedition accounts", true);
+            foreach (var entry in reports)
+                ButtonFor(sheet, $"{DestinationName(entry.Destination)} · {Date(entry.DepartureTick)}", () => Change(() =>
+                {
+                    CloseInspection();
+                    room = Room.Journal;
+                    examinedDeparture = entry.DepartureTick;
+                }), paper: true);
+            return;
+        }
         if (metadata?.DungeonKnowledge is { } dungeon)
         {
             if (view.RegionalMap.Destinations.Any(site => site.Id == selected))
@@ -147,6 +179,34 @@ public partial class TownScreen
             if (entries.Length == 0) return;
             RowTitle(sheet, title, true);
             Note(sheet, string.Join(" · ", entries), true);
+        }
+    }
+
+    private bool IsRegionEntrance(string id) =>
+        view.Destinations.Any(site => site.Id == id && site.Megadungeon != null);
+
+    private void DrawRegionEntrance(Control sheet, MegadungeonView map)
+    {
+        RowTitle(sheet, "Beneath Sterzing", true);
+        var entrance = map.Regions.FirstOrDefault(region => region.Id == map.EntranceRegionId);
+        Note(sheet, entrance == null ? "No one has reported where this entrance leads."
+            : $"First region · {entrance.Name}", true);
+    }
+
+    private void DrawRegionRoutes(Control sheet, MegadungeonView map)
+    {
+        if (map.Regions.IsEmpty) return;
+        Gap(sheet);
+        RowTitle(sheet, "Reported regions", true);
+        Note(sheet, string.Join(" · ", map.Regions.Select(region => region.Name)), true);
+        var names = map.Regions.ToDictionary(region => region.Id, region => region.Name);
+        if (map.Routes.IsEmpty) return;
+        RowTitle(sheet, "Reported routes", true);
+        foreach (var route in map.Routes)
+        {
+            if (!names.TryGetValue(route.From, out var from) || !names.TryGetValue(route.To, out var to)) continue;
+            string duration = route.TravelWatches == 1 ? "1 watch" : $"{route.TravelWatches} watches";
+            Note(sheet, $"{from} — {to} · {duration}", true);
         }
     }
 

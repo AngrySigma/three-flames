@@ -265,19 +265,20 @@ public partial class TownScreen : Control
         RenderTown();
     }
 
-    private Task OpenDraft(int? target = null) =>
+    private Task OpenDraft(int? target = null, string? destination = null) =>
         Submit(new StartExpeditionPreparation(view.Time.Tick, target), () =>
         {
             ResetDraft();
             CloseInspection();
-            SetDraftDestination(view.PreparingSearchFor);
+            SetDraftDestination(view.PreparingSearchFor, destination);
         });
 
-    private void SetDraftDestination(int? target)
+    private void SetDraftDestination(int? target, string? preferred = null)
     {
         searchTarget = target;
         var search = view.Library.FirstOrDefault(entry => entry.DepartureTick == target);
-        var defaultDestination = view.Destinations.First();
+        var defaultDestination = view.Destinations.FirstOrDefault(site => site.Id == preferred)
+            ?? view.Destinations.First();
         SelectDestination(search?.Destination ?? defaultDestination.Id,
             search == null ? defaultDestination.DefaultOrder : ExpeditionOrder.BringEveryoneBack);
     }

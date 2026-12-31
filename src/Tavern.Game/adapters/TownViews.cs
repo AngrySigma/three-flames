@@ -494,6 +494,13 @@ public partial class TownScreen
                 paper: true, emphasized: true);
         }
         if (entry.Reports.IsEmpty) Note(sheet, "No account has reached the tavern.", true);
+        else if (reportIndex == null && IsRegionEntrance(entry.Destination))
+            ButtonFor(sheet, "View routes in Library", () => Change(() =>
+            {
+                CloseInspection();
+                room = Room.Library;
+                SelectLibraryLocation(entry.Destination);
+            }), paper: true);
         if (!entry.Disappeared.IsEmpty)
             Note(sheet, $"Disappeared · {string.Join(", ", entry.Disappeared.Select(NameOf))}", true);
 

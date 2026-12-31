@@ -276,6 +276,11 @@ public partial class TownScreen
             }), destination.Id == destinationId, paper: true);
         Gap(sheet);
         var selected = view.Destinations.First(destination => destination.Id == destinationId);
+        if (selected.Megadungeon is { } regions)
+        {
+            DrawRegionOrders(sheet, selected, regions);
+            return;
+        }
         if (!selected.Briefings.Goals.IsEmpty) DrawBriefingChoices(sheet, selected.Briefings);
         else
         {
@@ -299,6 +304,26 @@ public partial class TownScreen
             Gap(sheet);
             Note(sheet, $"Journal references · {string.Join(", ", selected.KnownTags.Select(tag => Words(tag)))}", true);
         }
+    }
+
+    private void DrawRegionOrders(Control sheet, DestinationView selected, MegadungeonView regions)
+    {
+        DrawRegionEntrance(sheet, regions);
+        var defaults = BriefingRow(sheet);
+        foreach (var (choice, label) in new[] { (ExpeditionOrder.Explore, "Explore"),
+                     (ExpeditionOrder.BringEveryoneBack, "Bring everyone back") })
+            ButtonFor(defaults, label, () => Change(() => SelectDestination(selected.Id, choice)),
+                draftBriefing == null && order == choice, paper: true).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var targets = regions.Targets.Where(region => selected.Briefings.Goals.Any(goal =>
+            goal.Goal == ExpeditionGoal.RecoverKnownTarget && goal.TargetId == region.Id)).ToArray();
+        if (targets.Length > 0) RowTitle(sheet, "Known targets from this entrance", true);
+        foreach (var region in targets)
+            ButtonFor(sheet, region.Name, () => Change(() =>
+            {
+                order = ExpeditionOrder.Explore;
+                draftBriefing = new ExpeditionBriefing(ExpeditionGoal.RecoverKnownTarget, TargetId: region.Id);
+            }), draftBriefing?.TargetId == region.Id, paper: true);
+        DrawRegionRoutes(sheet, regions);
     }
 
     private void DrawManifest(Control details, PartyDraft draft, PartyPreview preview)

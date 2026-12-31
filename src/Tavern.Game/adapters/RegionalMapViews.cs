@@ -47,6 +47,18 @@ public partial class TownScreen
         Heading(menu, "Regional map");
         ButtonFor(menu, "Back to Library", () => Change(() => regionalMapOpen = false));
 
+        if (regionalMapReview == null && !map.Destinations.IsEmpty)
+        {
+            Gap(menu);
+            RowTitle(menu, "Destination notes");
+            foreach (var site in map.Destinations.OrderBy(site => DestinationName(site.Id)))
+                ButtonFor(menu, DestinationName(site.Id), () => Change(() =>
+                {
+                    regionalMapOpen = false;
+                    SelectLibraryLocation(site.Id);
+                }), site.Id == regionalDestination);
+        }
+
         if (regionalMapReview is { } review)
         {
             Gap(menu);

@@ -82,7 +82,14 @@ public partial class TownScreen
 
     private void DrawBriefingSummary(Control panel, string destination, ExpeditionBriefing briefing, bool paper = false)
     {
-        var options = view.Destinations.FirstOrDefault(site => site.Id == destination)?.RecordedBriefings ?? BriefingOptions.Empty;
+        var site = view.Destinations.FirstOrDefault(item => item.Id == destination);
+        if (site?.Megadungeon is { } map && briefing.TargetId is { } targetId)
+        {
+            var region = map.Regions.FirstOrDefault(r => r.Id == targetId);
+            Note(panel, region == null ? "Target · Previously reported region" : $"Target · {region.Name}", paper);
+            return;
+        }
+        var options = site?.RecordedBriefings ?? BriefingOptions.Empty;
         var goal = options.Goals.FirstOrDefault(choice => choice.Goal == briefing.Goal && choice.TargetId == briefing.TargetId);
         Note(panel, $"Goal · {goal?.Name ?? Words(briefing.Goal)}", paper);
         Note(panel, $"Approach · {Words(briefing.Variation)}", paper);
