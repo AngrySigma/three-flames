@@ -1,21 +1,40 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Tavern.Application;
 using Tavern.Core.Expeditions;
 
 namespace Tavern.Terminal;
 
 internal static class BriefingMenu
 {
-    internal sealed record Choice(string Label, ExpeditionBriefing? Value);
+    internal sealed record Choice(string Label, ExpeditionBriefing? Value, ExpeditionOrder? Order = null);
     internal sealed record Field(string Label, IReadOnlyList<Choice> Choices);
 
-    internal static IReadOnlyList<Field> Fields(BriefingOptions options, ExpeditionBriefing? selected)
+    internal static string ActionLabel(DestinationView destination) =>
+        destination.Megadungeon == null ? "Set expedition briefing" : "Choose order or region target";
+
+    internal static IReadOnlyList<Field> Fields(DestinationView destination, Choice? choice)
     {
+        var options = destination.Briefings;
+        var selected = choice?.Value;
         var firstGoal = options.Goals[0];
         var current = selected ?? new ExpeditionBriefing(firstGoal.Goal, firstGoal.Variations[0],
             options.Caution.Contains(ExpeditionCaution.Usual) ? ExpeditionCaution.Usual : options.Caution[0], firstGoal.TargetId);
         var goal = options.Goals.First(g => g.Goal == current.Goal && g.TargetId == current.TargetId);
+        if (destination.Megadungeon != null)
+        {
+            var orders = options.Goals.Where(g => g.TargetId == null || BeneathMenu.CanTarget(destination, g.TargetId))
+                .Select(g => new Choice(g.Name, current with
+                    { Goal = g.Goal, TargetId = g.TargetId, Variation = g.Variations[0] })).ToList();
+            orders.Insert(1, new("Bring everyone back", null, ExpeditionOrder.BringEveryoneBack));
+            string label = choice?.Order is { } order ? Program.OrderName(order) : goal.Name;
+            List<Field> regional = [new($"Order or target · {label}", orders)];
+            if (choice?.Order == null && options.Caution.Length > 1)
+                regional.Add(new($"Caution · {current.Caution}", options.Caution
+                    .Select(c => new Choice(c.ToString(), current with { Caution = c })).ToArray()));
+            return regional;
+        }
         List<Field> fields =
         [
             new($"Goal · {goal.Name}", options.Goals.Select(g => new Choice(g.Name, g == goal ? current : current with
