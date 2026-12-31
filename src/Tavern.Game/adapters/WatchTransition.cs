@@ -10,6 +10,7 @@ public partial class TownScreen
 {
     private readonly Dictionary<string, Texture2D> watchPaintings = new();
     private readonly Dictionary<string, AudioStream> watchSounds = new();
+    private bool boardFading;
     private ShaderMaterial chalk = null!;
 
     private Texture2D Landscape(Place location, Watch watch)
@@ -36,6 +37,20 @@ public partial class TownScreen
                 watchPaintings[key] = GD.Load<Texture2D>($"res://art/watch/{key}.png");
         }
         chalk = new ShaderMaterial { Shader = GD.Load<Shader>("res://art/watch/chalk.gdshader") };
+    }
+
+    // Godot fades a stopped player through the next mixer block. If a cue
+    // overruns its slot, leave 25 ms for that fade before the next recording.
+    private static AudioStreamWav AfterStop(AudioStreamWav source)
+    {
+        var copy = (AudioStreamWav)source.Duplicate();
+        int frameBytes = (source.Stereo ? 2 : 1) * (source.Format == AudioStreamWav.FormatEnum.Format16Bits ? 2 : 1);
+        var pcm = source.Data;
+        var guarded = new byte[pcm.Length + source.MixRate / 40 * frameBytes];
+        pcm.CopyTo(guarded, guarded.Length - pcm.Length);
+        copy.Data = guarded;
+        copy.ResourceName = source.ResourcePath.GetFile().GetBaseName();
+        return copy;
     }
 
     private async Task AnimateWatch(TownCommand command, TownClock next)
@@ -86,33 +101,38 @@ public partial class TownScreen
         const float wipeStart = 0.20f, chalkSpeed = 0.5f;
         const float finish = wipeStart + (0.92f - wipeStart) / chalkSpeed;
 
-        void Sound(string effect, float speed = 1f)
+        AudioStreamPlayer Sound(string effect, bool afterStop = false)
         {
+            var sound = watchSounds[effect];
             var player = new AudioStreamPlayer
             {
-                Name = effect + "Sound", Stream = watchSounds[effect], PitchScale = speed
+                Name = effect + "Sound", Stream = afterStop ? AfterStop((AudioStreamWav)sound) : sound
             };
             overlay.AddChild(player);
             player.Play();
+            return player;
         }
 
-        Sound(key);
-        bool wiping = false, writing = false;
+        var action = Sound(key, boardFading);
+        AudioStreamPlayer? wipe = null, write = null;
         try
         {
             for (float t = 0; t < finish; t += (float)GetProcessDeltaTime())
             {
                 float chalkTime = t < wipeStart ? t : wipeStart + (t - wipeStart) * chalkSpeed;
-                if (!wiping && chalkTime >= wipeStart)
+                // Action recordings last at most 450 ms. Stop any remaining playback
+                // before either board cue, even if a single frame crosses both starts.
+                bool stopping = false;
+                if (wipe == null && t >= 0.47f)
                 {
-                    wiping = true;
-                    Sound("wipe", chalkSpeed);
+                    stopping = action.Playing;
+                    action.Stop();
+                    wipe = Sound("wipe", stopping);
                 }
-                if (!writing && chalkTime >= 0.52f)
+                if (write == null && chalkTime >= 0.52f)
                 {
-                    writing = true;
                     dateLabel.Text = Date(next.Tick).Replace(" · ", "\n");
-                    Sound("write", chalkSpeed);
+                    write = Sound("write", stopping);
                 }
                 chalk.SetShaderParameter("clock_size", dateLabel.Size);
                 chalk.SetShaderParameter("elapsed", chalkTime);
@@ -125,6 +145,10 @@ public partial class TownScreen
         }
         finally
         {
+            boardFading = wipe?.Playing == true || write?.Playing == true;
+            action.Stop();
+            wipe?.Stop();
+            write?.Stop();
             dateLabel.Material = null;
             panorama.Texture = nextArt;
             incoming?.QueueFree();
