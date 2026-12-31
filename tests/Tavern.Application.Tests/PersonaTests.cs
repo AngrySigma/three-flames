@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
+using Tavern.Core.World;
 using Xunit;
 
 namespace Tavern.Application.Tests;
@@ -27,6 +28,45 @@ public sealed class PersonaTests : IDisposable
 
     private static TownCommand Answer(PersonaPreview preview, int index = 0) =>
         preview.Command(preview.Choices.IsEmpty ? null : preview.Choices[index]);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ThreeKnownSitesBringLorenzoOnce(bool reload)
+    {
+        var game = GameSession.NewBundledCampaign(Save, seed: 4);
+        for (int tick = 0; tick < 4; tick++)
+        {
+            if (reload) game = GameSession.Load(Save);
+            await Accept(game, new GatherRumours(tick));
+        }
+        if (reload) game = GameSession.Load(Save);
+        var view = game.GetView();
+        Assert.Contains(view.Destinations, d => d.Id == "wiesen");
+        Assert.Contains(view.Destinations, d => d.Id == "reed-mouth");
+        Assert.Equal("scholar", view.Visitor?.Id);
+        await Accept(game, new AnswerIntroduction(4, "scholar", true));
+        var watch = game.GetView().Personas.Single().Watch!;
+        await Accept(game, Answer(watch, 1));
+        for (int tick = 5; tick < 12; tick++)
+            await Accept(game, new Pass(tick));
+        view = GameSession.Load(Save).GetView();
+        Assert.Null(view.Visitor);
+        Assert.Equal(1, view.Personas.Single().Level);
+    }
+
+    [Fact]
+    public void TwoEntrancesCountOnceAndTwoMajorDungeonsSuffice()
+    {
+        GameSession.NewBundledCampaign(Save);
+        var town = JsonNode.Parse(File.ReadAllText(Save))!["state"]!.Deserialize<TownState>(
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower })!;
+        town = town with { Tick = 4, RumourHistory = [.. MegadungeonEntrances.All.Select((e, i) =>
+            new RumourHearing(i, e.Rumour.Id, false, false))] };
+        Assert.All(MegadungeonEntrances.All, e => Assert.True(town.KnowsDestination(e.DestinationId)));
+        Assert.Null(Introductions.AtBoundary(town).Introductions.Current);
+        Assert.Equal("scholar", new Introductions().Qualify(false, false, 2, 2, false).OpenMorning(4).Current);
+    }
 
     // Isolate conversation eligibility from the expedition milestones for
     // opening each introduction. The actual hire uses the normal command.

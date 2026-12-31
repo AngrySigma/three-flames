@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
+using Tavern.Core.World;
 
 namespace Tavern.Core.Town;
 
@@ -85,9 +86,13 @@ public sealed record Introductions
         var reports = town.Expeditions.Select(town.ReportedEntry).SelectMany(e => e.Reports).ToArray();
         // Only published evidence counts. Each victory records one opponent’s
         // HD, never the sum of an enemy file. Neither quarry is the castle.
+        // The mouths are separate destinations but share one underground site.
+        bool beneath = MegadungeonEntrances.All.Any(e => town.KnowsDestination(e.DestinationId));
+        int knownSites = 1 + town.Pointcrawls().Count(site => town.KnowsDestination(site.Id)) + (beneath ? 1 : 0);
+        int majorDungeons = (town.HasSplitBlockReport() ? 1 : 0) + (beneath ? 1 : 0);
         var ready = queue.Qualify(reports.Any(r => !r.Returned.IsEmpty),
             reports.Any(r => r.Log.Any(o => o.DefeatedHitDice >= 3)),
-            town.HasSplitBlockReport() ? 2 : 1, town.HasSplitBlockReport() ? 1 : 0,
+            knownSites, majorDungeons,
             town.FirstFuneralTick != null);
         return town with { Introductions = ready.OpenMorning(town.Tick) };
     }
