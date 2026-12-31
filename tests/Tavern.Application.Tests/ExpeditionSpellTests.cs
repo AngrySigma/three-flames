@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Tavern.Application.Tests;
 
-public sealed class ExpeditionSpellTests
+public sealed partial class ExpeditionSpellTests
 {
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
     private static readonly DungeonSite Quarry = JsonSerializer.Deserialize<DungeonSite>(
@@ -50,7 +50,8 @@ public sealed class ExpeditionSpellTests
     {
         var town = Study(level, "Light", "Knock", "Identify", "Fly");
         var prepared = town.PreparedSpells.Values.Concat(town.AdditionalPreparedSpells.Values.SelectMany(v => v));
-        Assert.Equal(Enumerable.Repeat("Light", lights).Concat(Enumerable.Repeat("Knock", knocks)), prepared);
+        Assert.Equal(Enumerable.Repeat("Light", lights).Concat(Enumerable.Repeat("Knock", knocks))
+            .Concat(Enumerable.Repeat("Fly", Math.Max(level - 4, 0))), prepared);
         Assert.True(SpellPreparation.ValidLoadouts(town));
         Assert.False(SpellPreparation.ValidLoadouts(town with
         {
