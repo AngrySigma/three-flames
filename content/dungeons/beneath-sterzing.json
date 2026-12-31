@@ -396,7 +396,7 @@
       "name": "Blue Larder",
       "cue": {
         "id": "blue-larder-cue",
-        "text": "Milk skins hang on hooks in the blue ice. Farther down, a man sits very straight at a table set for twelve. Frost has grown over his eyes.",
+        "text": "Milk skins hang on hooks in the blue ice. Farther down, a grey figure sits bolt upright at a table set for twelve. Frost rims the eyes all round its head.",
         "dark_text": "Cold air pours down the steps. We brush against a row of sweating skins."
       },
       "wandering": "blue-larder-watch",
@@ -437,8 +437,8 @@
       "name": "Kiln Bank",
       "cue": {
         "id": "kiln-bank-cue",
-        "text": "At Widows’ Landing houses stand on rings of fired clay above steaming fish ponds. A woman knocks the head off a white saint to make it fit a hole in her stove.",
-        "dark_text": "Paddles slap the mud. Someone calls out the price of fish above the hiss of a spring."
+        "text": "At Widows’ Landing, houses stand on clay rings above the fish ponds. A slate-grey potter with black eyes all round his head lays a fish before a white saint. “Mother, have you eaten?” A mouth opens across his ribs. “I have.”",
+        "dark_text": "Paddles slap the mud. “Mother, have you eaten?” An old voice answers, “I have.” The two voices draw breath together."
       },
       "wandering": "kiln-bank-watch",
       "find_rate": 800,
@@ -449,8 +449,8 @@
           "check": "architecture",
           "tool": "pole",
           "spell": "Light",
-          "cue": "A potter pays for the recovery of a glazed model hidden inside a cracked bank of clay.",
-          "success": "We prised out the model and the potter paid up.",
+          "cue": "A potter offers a fee for a glazed likeness trapped in a cracked bank of clay. “My father sat for it. We never found his body.”",
+          "success": "We prised out the model. The potter paid us and sat it at the head of the table.",
           "failure": "The clay came off in flakes."
         },
         {
@@ -458,8 +458,8 @@
           "check": "leadership",
           "tool": "lantern",
           "spell": "Comprehend Languages",
-          "cue": "Two families dispute a glaze recipe. Both offer a fee for reading the cramped writing on a shard.",
-          "success": "We settled the dispute and both families paid.",
+          "cue": "Two houses claim the right to glaze the lips of the saints. Both offer a fee for reading the cramped recipe on a shard.",
+          "success": "We read out the name under the recipe. Both houses paid.",
           "failure": "Neither household accepted our reading."
         },
         {
@@ -467,7 +467,7 @@
           "check": "doors",
           "tool": "crowbar",
           "spell": "Knock",
-          "cue": "A bronze hatch clanks above the lift. The crew’s payment sits in the stranded car.",
+          "cue": "A bronze hatch clanks above the lift. The crew’s pay sits in the stranded car. A row of grey heads turns beneath it, eyes on every side.",
           "success": "We opened the hatch and split the recovered wages with the crew.",
           "failure": "The latch stuck fast."
         }
@@ -589,7 +589,7 @@
       "estimated_feet": 210,
       "cue": {
         "id": "river-shelf-cue",
-        "text": "Above the ford a line of fish bowls hangs from pegs. A narrow shelf follows the pegs to Widows’ Landing.",
+        "text": "Above the ford a shelf follows a line of fish bowls hung on pegs to Widows’ Landing. A grey ferryman turns away. The eyes at the back of his head follow us.",
         "dark_text": "We follow the pegs along a lip of rock above the ford."
       }
     },
@@ -601,7 +601,7 @@
       "estimated_feet": 160,
       "cue": {
         "id": "milk-traverse-cue",
-        "text": "Empty milk skins go up on a rope beside a high path between the herd and the kilns.",
+        "text": "Empty milk skins go up on a rope beside the high path to the kilns. A porter calls up for milk. A second mouth in his ribs asks for twice as much.",
         "dark_text": "A wet hauling rope slaps the cliff beside the high path."
       }
     },
@@ -638,7 +638,7 @@
       "estimated_feet": 170,
       "cue": {
         "id": "shrine-stair-cue",
-        "text": "The shrine stair zigzags between the last kiln and a terrace buried in broken saints. Alcoves shelter the climbers.",
+        "text": "The shrine stair zigzags between the kilns and a terrace buried in broken saints. In a sheltered alcove a grey pilgrim holds a white figure to the lips in his ribs.",
         "dark_text": "The stair doubles back at every landing. Shards patter on the stone hoods."
       }
     },
@@ -991,7 +991,7 @@
       "activation": "optional",
       "cue": {
         "id": "swallow-table-cue",
-        "text": "A swallow with a split tail is stamped on every place at the dead man’s table. The last bowl is upside down."
+        "text": "A swallow with a split tail is stamped on every place at the dead potter’s table. The last bowl is upside down."
       },
       "stage": "swallow-table-stage",
       "weight": 7,
@@ -1048,7 +1048,7 @@
       "activation": "optional",
       "cue": {
         "id": "chained-spoons-cue",
-        "text": "A chain runs through twelve silver spoons into the ice beneath a cracked lintel. An extra loop lies in the dead man’s hand."
+        "text": "A chain runs through twelve silver spoons into the ice beneath a cracked lintel. An extra loop lies in the dead potter’s hand."
       },
       "stage": "chained-spoons-stage",
       "weight": 4,
@@ -1068,7 +1068,7 @@
       "activation": "optional",
       "cue": {
         "id": "loose-service-cue",
-        "text": "Warm air has freed the spoons. A single loop still lies in the dead man’s hand."
+        "text": "Warm air has freed the spoons. A single loop still lies in the dead potter’s hand."
       },
       "stage": "loose-service-stage",
       "weight": 3,
@@ -1089,7 +1089,7 @@
       "activation": "optional",
       "cue": {
         "id": "pond-sluice-cue",
-        "text": "A potter bails his fish pond into a trough. A vent has opened under the spawning bed and the water is draining away."
+        "text": "A potter bails his fish pond into a trough. Water drains through a hole under the spawning bed. Four feet from the bank, weeds studded with clear eggs bend towards a whirlpool. “Help me keep them wet!” A second mouth across his ribs whispers, “The first fish is mine.”"
       },
       "stage": "pond-sluice-stage",
       "weight": 6,
@@ -1107,7 +1107,7 @@
       "activation": "optional",
       "cue": {
         "id": "widows-mark-cue",
-        "text": "A woman at the landing is holding a rubbing against a cup. The swallow on each has the same split tail."
+        "text": "A widow holds a rubbing against a cup. The swallow on each has the same split tail. The mouth in her ribs reads the words in a deep bass."
       },
       "stage": "widows-mark-stage",
       "weight": 9,
@@ -1128,7 +1128,7 @@
       "activation": "optional",
       "cue": {
         "id": "sold-service-cue",
-        "text": "A potter taps a broken link against a bowl bearing a swallow with a split tail."
+        "text": "A potter taps a broken link against a bowl bearing a swallow with a split tail. The lips in his ribs move with each tap."
       },
       "stage": "sold-service-stage",
       "weight": 5,
@@ -1148,7 +1148,7 @@
       "activation": "optional",
       "cue": {
         "id": "first-potter-cue",
-        "text": "An old woman tries a white figure against a slot in the shrine. It drops clean through. “Same as the first.”"
+        "text": "An old potter slips a white figure through a slot in the shrine. It drops into a waiting bowl. “Another seat for the drowned.” Half the eyes round her head stay fixed on the steaming ponds."
       },
       "stage": "first-potter-stage",
       "weight": 7,
@@ -1184,7 +1184,7 @@
       "activation": "optional",
       "cue": {
         "id": "pin-match-cue",
-        "text": "A clay mould lies on the sill wrapped in a potter’s apron. The three wheels on the pin fit it exactly."
+        "text": "A clay mould lies on the sill wrapped in a potter’s apron with a slit across the ribs. The three wheels on the pin fit it exactly."
       },
       "stage": "pin-match-stage",
       "weight": 9,
@@ -1400,7 +1400,7 @@
       "activation": "optional",
       "cue": {
         "id": "cold-spring-cue",
-        "text": "The potters have taken to wading in the spring. The steam holes are full of minnows."
+        "text": "Grey potters wade in the spring. The eyes at their temples follow the minnows darting in and out of the steam holes."
       },
       "stage": "cold-spring-stage",
       "weight": 5,
@@ -1902,7 +1902,7 @@
               {
                 "kind": "report",
                 "id": "swallow-table-account",
-                "value": "Under the bowl we found an order scratched in the clay. “Veit, deliver this supper to my wife.” We sent a rubbing down with the milk skins."
+                "value": "Under the bowl we found an order scratched in the clay. “Eldest son, take this supper home to your mother.” We sent a rubbing down with the milk skins."
               },
               {
                 "kind": "set-flag",
@@ -1925,7 +1925,7 @@
               {
                 "kind": "report",
                 "id": "thawed-swallow-account",
-                "value": "We fitted the pieces together. “Veit, deliver this supper to my wife.” A milk carrier took a rubbing downriver."
+                "value": "We fitted the pieces together. “Eldest son, take this supper home to your mother.” A milk carrier took a rubbing downriver."
               },
               {
                 "kind": "set-flag",
@@ -1948,7 +1948,7 @@
               {
                 "kind": "report",
                 "id": "cellar-split-account",
-                "value": "We cut along the bubbles. A whole plate of ice slid away. White shards poured in. Behind us the butter on the dead man’s plate began to run."
+                "value": "We cut along the bubbles. A whole plate of ice slid away. White shards poured in. Behind us the butter on the dead potter’s plate began to run."
               },
               {
                 "kind": "set-flag",
@@ -2006,7 +2006,7 @@
               {
                 "kind": "report",
                 "id": "leave-silver",
-                "value": "We left the dead man his place setting. The ice above him creaked all the way out."
+                "value": "We left the dead potter his place setting. The ice above him creaked all the way out."
               }
             ]
           },
@@ -2025,7 +2025,7 @@
               {
                 "kind": "report",
                 "id": "loose-spoons",
-                "value": "We freed the chain a link at a time. The old man kept hold of the last loop."
+                "value": "We freed the chain a link at a time. The old potter kept hold of the last loop."
               },
               {
                 "kind": "expose",
@@ -2116,7 +2116,7 @@
               {
                 "kind": "report",
                 "id": "loose-service-account",
-                "value": "The chain slipped out of the ice. We bundled the spoons in a wet napkin. The old man kept his loop."
+                "value": "The chain slipped out of the ice. We bundled the spoons in a wet napkin. The old potter kept his loop."
               },
               {
                 "kind": "set-flag",
@@ -2143,7 +2143,7 @@
               {
                 "kind": "report",
                 "id": "pond-sluice-account",
-                "value": "We sunk a kiln ring round the hole and packed the outside with clay. He paid us in little silver fish threaded through the gills."
+                "value": "We helped the potter lower a kiln ring round the hole and packed clay against the outside. The water held over the eggs. “Mother gets the first fish,” he said. “My children get the rest.” He paid us in little silver fish threaded through the gills."
               },
               {
                 "kind": "set-flag",
@@ -2170,7 +2170,7 @@
               {
                 "kind": "report",
                 "id": "widows-mark-account",
-                "value": "“Veit went to fetch his father home. He took the wrong turn in the ice.” She gave us the cup for our inn and sent her sons for the service."
+                "value": "“My eldest went to fetch his father and lost his way in the ice. Now I answer for both.” She gave us the cup for our inn and sent her other sons for the service."
               },
               {
                 "kind": "set-flag",
@@ -2197,7 +2197,7 @@
               {
                 "kind": "report",
                 "id": "sold-service-account",
-                "value": "“Twelve spoons on one chain. My mother could count them by touch.” The ferry put off while we were still speaking."
+                "value": "“Twelve spoons on one chain. My mother could count them by touch.” A thin voice in his ribs went on counting long after twelve. The ferry put off while we were still speaking."
               },
               {
                 "kind": "set-flag",
@@ -2220,7 +2220,7 @@
               {
                 "kind": "report",
                 "id": "first-potter-account",
-                "value": "“We wanted white clay. My son pulled out a three-sided pin. The hill shook. By morning we had a hundred saints and the spring had cooked our eels.” She sent a boy up the shrine stair with a clay mould of the pin."
+                "value": "“We dug for white clay. My son pulled out a three-sided pin and the hill shook. By morning we had a hundred saints and a pond of boiled eels. Can you cool the spring and leave us the saints?” She sent a boy up the shrine stair with a clay mould of the pin."
               },
               {
                 "kind": "set-flag",
@@ -3041,7 +3041,7 @@
               {
                 "kind": "report",
                 "id": "cold-spring-account",
-                "value": "A boy picked a gold ring off the bottom and bit into it. “Another pot!” His mother made him spit the glaze out."
+                "value": "A boy fished up a gold ring and bit it. “Another pot!” His mother made him spit out the glaze. The mouth in his ribs asked for a minnow."
               },
               {
                 "kind": "set-flag",
@@ -13458,7 +13458,7 @@
           "weight": 1,
           "cue": {
             "id": "bs-blue-larder-wake-songs-cue",
-            "text": "Two women practise a lament in a side cell. They disagree about the dead man’s virtues and start again.",
+            "text": "Two mourners practise a lament in a side cell. Halfway through, a mouth in one mourner’s ribs objects to a word.",
             "dark_text": "Two voices rise in song. “Generous? Him?” says one. The song starts over."
           }
         },
@@ -14204,8 +14204,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-fare-in-frogs-cue",
-            "text": "A boy pays his ferry fare in frogs. The ferryman counts them into a jug and counts them again when one hops out. The last frog vanishes under the landing with a silver tag on its leg.",
-            "dark_text": "“Four, five, six.” A frog plops into the water. “Four, five.”"
+            "text": "A boy pays his fare in frogs. The ferryman counts them into a jug while the mouth in his ribs counts backwards. One frog vanishes under the landing with a silver tag on its leg.",
+            "dark_text": "“Four, five, six.” A thinner voice counts down from six. A frog plops into the water."
           },
           "stage": "bs-kiln-bank-fare-in-frogs-event"
         },
@@ -14244,7 +14244,7 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-first-haircut-cue",
-            "text": "A father trims his daughter’s fringe over a mixing bowl. She puts a lock of it on the head of a bald clay saint.",
+            "text": "A father trims his daughter’s fringe clear of the eyes at the back of her head. She gives the clippings to a bald clay saint.",
             "dark_text": "Scissors snip close by. A little girl asks, “Can I give him curls?”"
           }
         },
@@ -14273,8 +14273,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-guest-of-honour-cue",
-            "text": "A bride and groom take turns feeding a seated dead woman the first spoonful of their wedding broth.",
-            "dark_text": "Two voices say together, “Grandmother first.” The air smells of dill and rich broth."
+            "text": "A bride and groom feed wedding broth to a seated corpse. The bride’s lips stay shut. From under her bodice an old voice asks for salt.",
+            "dark_text": "“Grandmother first.” A spoon scrapes a bowl. An old voice asks for salt."
           }
         },
         {
@@ -14312,8 +14312,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-turning-lesson-cue",
-            "text": "A potter guides a child’s hands round a rising jug. The child sneezes. They turn the dent into a spout.",
-            "dark_text": "A wheel hums, a child sneezes and a man laughs. “There’s your spout.”"
+            "text": "A potter guides a child’s hands round a rising jug. The child sneezes through both mouths. They turn the dent into a spout.",
+            "dark_text": "A wheel hums. Two sneezes sound together. “There’s your spout.”"
           }
         },
         {
@@ -14439,8 +14439,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-pledge-cups-cue",
-            "text": "Two neighbours drink to a bargain. Each breaks off a handle and pockets it before handing the cup back.",
-            "dark_text": "Two cups clink. Two sharp snaps follow. “Now we each have a handle on it.”"
+            "text": "Two neighbours drink to a bargain. Each breaks off a handle and pockets it. Through slits in their aprons two more mouths repeat the price.",
+            "dark_text": "Two handles snap off. Four voices agree on the price."
           }
         },
         {
@@ -14497,8 +14497,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-widows-paddle-cue",
-            "text": "An old ferrywoman holds out a thumb-sized paddle with a hole in the blade. “Yours for a mouthful of bread.”",
-            "dark_text": "An oar bumps the quay. A woman offers something in exchange for a mouthful of bread."
+            "text": "An old ferrywoman holds out a thumb-sized paddle with a hole in the blade. “Bread for this?” The mouth in her ribs adds, “Soft bread.”",
+            "dark_text": "An oar bumps the quay. “Bread for this?” A second voice adds, “Soft bread.”"
           },
           "stage": "beneath-trade-deep"
         },
@@ -14507,8 +14507,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-borrowed-whiskers-cue",
-            "text": "A sleeping potter has a moustache of wet clay. His apprentices take turns improving the ends.",
-            "dark_text": "A man snores. Someone smothers a laugh and whispers, “Curl the other end.”"
+            "text": "A sleeping potter sports two moustaches of wet clay. His apprentices take turns improving the lower one.",
+            "dark_text": "Two snores fall out of step. Someone smothers a laugh. “Curl the other end.”"
           }
         },
         {
@@ -14556,8 +14556,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-night-nurse-cue",
-            "text": "A woman rocks a fretful baby in a clay mixing trough. A second woman rocks an empty one in time with her.",
-            "dark_text": "A baby fusses. Two heavy troughs rock in time, one with a little squeak."
+            "text": "A nurse rocks a fretful baby in a clay trough. Her lower mouth sings to an empty trough rocking beside it.",
+            "dark_text": "A baby fusses. Between two verses of a lullaby a nurse whispers, “I remember you too.”"
           }
         },
         {
@@ -14703,8 +14703,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-school-of-fish-cue",
-            "text": "A child spells out a name in crumbs on the pond. A shoal of minnows eats it backwards.",
-            "dark_text": "Small lips patter on the water. A child protests, “Start at the other end!”"
+            "text": "A child spells out a name in crumbs on the pond. The minnows eat it backwards. The mouth in the child’s ribs says, “Here.”",
+            "dark_text": "A child spells out a name. Little splashes follow each letter. A cracked voice answers, “Here.”"
           }
         },
         {
@@ -14829,7 +14829,7 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-forgotten-verse-cue",
-            "text": "A funeral singer hesitates over a verse. A little voice supplies the words from under the dead man’s chair.",
+            "text": "A funeral singer forgets a verse. Under the dead potter’s chair a child opens the mouth in its ribs and sings the missing line.",
             "dark_text": "A low chant falters. A child whispers the next few words from somewhere near the floor."
           }
         },
@@ -14917,8 +14917,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-clay-comet-cue",
-            "text": "A potter pulls a thread of clay from a spinning bowl. It winds round the arm of the apprentice standing beside him.",
-            "dark_text": "A wheel whirs. A boy laughs, “Do the other arm now!”"
+            "text": "A potter pulls a thread of clay from a spinning bowl. His apprentice catches it between the teeth in his chest.",
+            "dark_text": "A wheel whirs. “You’ll chip a tooth doing that.”"
           }
         },
         {
@@ -14966,8 +14966,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-stone-soup-cue",
-            "text": "A cook fishes a hot stone out of a broth pot and drops it into the next. Diners follow its progress with their bowls.",
-            "dark_text": "Broth hisses in one pot, then the next. A crowd shuffles sideways between hisses."
+            "text": "A cook moves a hot stone from pot to pot. At each pot she waits for the seated dead to be served before she ladles out the rest.",
+            "dark_text": "Broth hisses in one pot, then the next. “Wait your turn. The dead eat first.”"
           }
         },
         {
@@ -15092,7 +15092,7 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-salt-dough-cue",
-            "text": "A baker holds up a loaf from the communal oven. Seven men try to fit their thumbs into the same dent in the crust.",
+            "text": "A baker holds up a loaf from the communal oven. Seven grey potters try to fit their thumbs into the same dent in the crust.",
             "dark_text": "A baker calls, “Whose thumb is this?” Seven people answer at once."
           }
         },
@@ -15170,8 +15170,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-kiln-bank-all-clear-cue",
-            "text": "A watchman cups his hands to call the hour. Every dog on the bank joins in before he gets out the first word.",
-            "dark_text": "A long breath in gives way to a chorus of barking. A man sighs and starts again."
+            "text": "A landing guard draws breath to call the hour. The mouth in his ribs gets there first. Every dog on the bank joins in.",
+            "dark_text": "A thin voice calls the hour. Dogs howl. A deeper voice says, “I was just about to do that.”"
           }
         }
       ]
@@ -15221,8 +15221,8 @@
           "weight": 1,
           "cue": {
             "id": "bs-white-shore-widows-cloth-cue",
-            "text": "Women spread a mourning cloth to catch the unbroken figures. The cloth already bears a hundred little burns.",
-            "dark_text": "Women beat the dust out of a cloth. It smells singed."
+            "text": "Grey widows spread a singed cloth to catch the falling saints. Each calls the name of someone lost in the water.",
+            "dark_text": "Cloth snaps taut. A hard little weight falls into it. Three voices call the same name."
           }
         },
         {
@@ -15230,7 +15230,7 @@
           "weight": 1,
           "cue": {
             "id": "bs-white-shore-potters-scale-cue",
-            "text": "A man weighs identical heads against one another. He tips the heavier ones into a sack marked with a fish. A second sorter offers a fee to prove the scales false.",
+            "text": "A potter weighs identical heads against one another, one eye on each pan. He tips the heavier ones into a sack marked with a fish. A second sorter offers a fee to prove the scales false.",
             "dark_text": "A balance squeaks. A man mutters, “Still too light.”"
           },
           "stage": "bs-white-shore-potters-scale-event"
@@ -15909,7 +15909,7 @@
           "weight": 1,
           "cue": {
             "id": "bs-white-shore-grave-goods-cue",
-            "text": "A mourner lifts a glazed tear from her sleeve. She wants a morsel for her long vigil.",
+            "text": "A mourner offers a glazed tear for a morsel of food. A white saint sits in her lap. “He’s eaten. I sit up with him till morning.”",
             "dark_text": "A woman whispers that she must sit up all night without supper."
           },
           "stage": "beneath-trade-narrow"
@@ -16909,7 +16909,7 @@
           "weight": 1,
           "cue": {
             "id": "bs-engine-cradle-cut-hand-cue",
-            "text": "A bandaged potter offers a white hook that bends like wax in return for a little food.",
+            "text": "A bandaged potter offers a white hook that bends like wax for a little food. The eyes at the back of his head watch the iron walk.",
             "dark_text": "Someone with a hoarse voice asks for a little food."
           },
           "stage": "beneath-trade-sheltered"
@@ -17563,7 +17563,7 @@
     },
     {
       "id": "bs-kiln-bank-folk-clay-cutters",
-      "name": "three clay cutters leaning on their spades",
+      "name": "three grey clay cutters with spades and rings of black eyes",
       "count": 3,
       "hit_dice": 2,
       "stamina": 2,
@@ -17616,7 +17616,7 @@
     },
     {
       "id": "bs-kiln-bank-folk-ash-mask",
-      "name": "a landing watchman in a fired clay mask",
+      "name": "a landing guard with a clay mask over each mouth",
       "count": 1,
       "hit_dice": 3,
       "stamina": 4,
@@ -17629,7 +17629,7 @@
     },
     {
       "id": "bs-kiln-bank-folk-ferry-gang",
-      "name": "two armoured ferrymen collecting tolls",
+      "name": "two ferrymen collecting tolls, their breastplates slit for their lower mouths",
       "count": 2,
       "hit_dice": 3,
       "stamina": 3,
@@ -17722,7 +17722,7 @@
     },
     {
       "id": "bs-white-shore-folk-pilgrim",
-      "name": "a pilgrim swinging a sack of broken heads",
+      "name": "a many-eyed pilgrim swinging a sack of broken heads",
       "count": 1,
       "hit_dice": 4,
       "stamina": 6,
