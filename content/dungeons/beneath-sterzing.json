@@ -33,7 +33,159 @@
         "dark_text": "The air smells of pine pitch. Chewing below, bells farther off."
       },
       "wandering": "split-workings-watch",
-      "find_rate": 4
+      "find_rate": 240,
+      "depth": 1,
+      "sections": [
+        {
+          "name": "Crib Yard",
+          "check": "search",
+          "tool": "pole",
+          "spell": "Light",
+          "cue": "The crew hid its relief purse under one of the submerged rail ties.",
+          "success": "We fished the wet pouch out by its strap.",
+          "failure": "Every tie we tried was bare."
+        },
+        {
+          "name": "Horse Stair",
+          "check": "climb",
+          "tool": "rope",
+          "spell": "Spider Climb",
+          "cue": "A horse collar stuffed with folded banknotes hangs from a spike above the broken stair.",
+          "success": "We brought down the collar and dried the notes.",
+          "failure": "We stopped where the steps ran out."
+        },
+        {
+          "name": "Assay Cage",
+          "check": "tinkering",
+          "tool": "specialists-tools",
+          "spell": "Knock",
+          "cue": "The sample drawer has a brass lock and a keyhole as thin as a blade.",
+          "success": "We lifted the catch and took the assayer’s samples.",
+          "failure": "The wards kept turning with the catch."
+        }
+      ],
+      "surface": [
+        {
+          "check": "search",
+          "tool": "pole",
+          "cue": "A timberman's pay bag dropped between two sleepers.",
+          "success": "He gave us a handful for finding it."
+        },
+        {
+          "check": "climb",
+          "tool": "rope",
+          "cue": "A quarry boy is halfway up a spruce with a broken ankle.",
+          "success": "His father paid us for lowering him."
+        },
+        {
+          "check": "doors",
+          "tool": "crowbar",
+          "cue": "A wheel is jammed against a gate on the cart road.",
+          "success": "The carter paid for clearing the road."
+        },
+        {
+          "check": "architecture",
+          "tool": "lantern",
+          "cue": "The trestle keeper is looking for rot under the decking.",
+          "success": "We marked the weak beam and collected the fee."
+        },
+        {
+          "check": "search",
+          "tool": "lantern",
+          "cue": "A goldsmith lost a silver buckle in a dark shed.",
+          "success": "He bought back the buckle."
+        },
+        {
+          "check": "sleight-of-hand",
+          "tool": "pole",
+          "cue": "A key hangs from a nail above a sleeping dog.",
+          "success": "We slid it off and collected the reward at the toll hut."
+        },
+        {
+          "check": "tinkering",
+          "tool": "specialists-tools",
+          "cue": "A jammed ratchet holds up the sawyers’ shift.",
+          "success": "The sawyers paid us for freeing the wheel."
+        },
+        {
+          "check": "climb",
+          "tool": "rope",
+          "cue": "A woodcutter offers a fee to cut a dead bough above his roof.",
+          "success": "We brought the bough down safely."
+        },
+        {
+          "check": "search",
+          "tool": "pole",
+          "cue": "A charcoal burner saw something bright in a badger hole.",
+          "success": "We brought out a chased snuffbox."
+        },
+        {
+          "check": "leadership",
+          "tool": "lantern",
+          "cue": "Two miners dispute a tiny scratched tally in the twilight of the shed.",
+          "success": "Both men paid for the ruling."
+        },
+        {
+          "check": "tinkering",
+          "tool": "specialists-tools",
+          "cue": "A bell hangs silent at the haulage gate. Its spring sticks.",
+          "success": "We restored the signal and took the keeper’s tip."
+        },
+        {
+          "check": "architecture",
+          "tool": "pole",
+          "cue": "A surveyor needs to know which flagstone covers a cistern.",
+          "success": "We sounded the stones and marked the lid."
+        },
+        {
+          "check": "search",
+          "tool": "lantern",
+          "cue": "A friar lost a bead of amber in a hollow stump.",
+          "success": "We took his reward and returned the bead."
+        },
+        {
+          "check": "sleight-of-hand",
+          "tool": "rope",
+          "cue": "A half-wild mule trails a broken halter.",
+          "success": "We caught the mule and returned it to the miller."
+        },
+        {
+          "check": "doors",
+          "tool": "crowbar",
+          "cue": "A lump of ore wedges a shingle door shut.",
+          "success": "We released the trapped hens for their owner."
+        },
+        {
+          "check": "climb",
+          "tool": "rope",
+          "cue": "A courier dropped his satchel down the bank.",
+          "success": "We fetched the letters and collected the promised fee."
+        },
+        {
+          "check": "search",
+          "tool": "pole",
+          "cue": "The smith’s daughter points to a purse under the cattle grate.",
+          "success": "We drew out the purse and shared the contents."
+        },
+        {
+          "check": "architecture",
+          "tool": "lantern",
+          "cue": "A chapel mason wants the source of a leak in his loft.",
+          "success": "We found the cracked tile and claimed the fee."
+        },
+        {
+          "check": "doors",
+          "tool": "crowbar",
+          "cue": "The log chute is blocked by a packing crate.",
+          "success": "The foreman gave us a cut for shifting it."
+        },
+        {
+          "check": "search",
+          "tool": "lantern",
+          "cue": "A thief hid the mine steward’s seal among empty barrels.",
+          "success": "The steward paid for its return."
+        }
+      ]
     },
     {
       "id": "hanging-pasture",
@@ -44,7 +196,37 @@
         "dark_text": "A small bell moves over the soft ground. Drops of warm milk spatter our faces."
       },
       "wandering": "hanging-pasture-watch",
-      "find_rate": 8
+      "find_rate": 440,
+      "depth": 2,
+      "sections": [
+        {
+          "name": "Rain Loft",
+          "check": "climb",
+          "tool": "rope",
+          "spell": "Fly",
+          "cue": "A sheaf of wool hides something hard above the shearing platform.",
+          "success": "We pulled out a heavy spindle inlaid with stones.",
+          "failure": "The wool slipped through our fingers."
+        },
+        {
+          "name": "Salt Trough",
+          "check": "architecture",
+          "tool": "pole",
+          "spell": "Light",
+          "cue": "A hollow note comes from one of the blocks beneath the trough.",
+          "success": "We found the loose block and the herders’ strongbox behind it.",
+          "failure": "The salt crust covered the joins."
+        },
+        {
+          "name": "Shepherds’ Court",
+          "check": "leadership",
+          "tool": "lantern",
+          "spell": "Comprehend Languages",
+          "cue": "A herder holds a skin covered in tiny script. She offers a reward for sorting two brands by their marks.",
+          "success": "We proved which calves had been switched and collected our fee.",
+          "failure": "We could not tell the two brands apart."
+        }
+      ]
     },
     {
       "id": "bellwater",
@@ -55,7 +237,159 @@
         "dark_text": "The pebbles ring like little bells. One note after another dies below us."
       },
       "wandering": "bellwater-watch",
-      "find_rate": 8
+      "find_rate": 440,
+      "depth": 2,
+      "sections": [
+        {
+          "name": "Third Landing",
+          "check": "search",
+          "tool": "pole",
+          "spell": "Light",
+          "cue": "A ferryman lost his brass till in a shallow pool. He offers half to whoever finds it.",
+          "success": "We brought the till to shore and took our half.",
+          "failure": "The current stirred the silt into a cloud."
+        },
+        {
+          "name": "Clapper Well",
+          "check": "sleight-of-hand",
+          "tool": "rope",
+          "spell": "Fly",
+          "cue": "A brass bucket of offerings swings over the well just out of reach.",
+          "success": "We caught the handle and emptied the bucket.",
+          "failure": "The rim slid out of our hands."
+        },
+        {
+          "name": "Flood Chapel",
+          "check": "doors",
+          "tool": "crowbar",
+          "spell": "Knock",
+          "cue": "Black water has swollen the vestry door. Coins rattle in a poor box on the other side.",
+          "success": "We cracked the door and took the box.",
+          "failure": "The door would not move a finger’s width."
+        }
+      ],
+      "surface": [
+        {
+          "check": "search",
+          "tool": "pole",
+          "cue": "A child points out bubbles where her father lost his net.",
+          "success": "We hauled it in for a reward."
+        },
+        {
+          "check": "climb",
+          "tool": "rope",
+          "cue": "A goose is calling from a shelf below the second bridge.",
+          "success": "The keeper paid us for a very angry bird."
+        },
+        {
+          "check": "sleight-of-hand",
+          "tool": "pole",
+          "cue": "A ring glitters on a branch bending over the stream.",
+          "success": "We eased it off without dropping it."
+        },
+        {
+          "check": "doors",
+          "tool": "crowbar",
+          "cue": "A jammed gate holds back a mill race.",
+          "success": "The miller paid us for the first turn of the wheel."
+        },
+        {
+          "check": "architecture",
+          "tool": "pole",
+          "cue": "A ferryman wants the deepest part of the channel marked.",
+          "success": "We sounded the crossing and set up his marker."
+        },
+        {
+          "check": "search",
+          "tool": "lantern",
+          "cue": "An eel trap holds a bright object under its darkest wicker.",
+          "success": "We found an enamelled brooch."
+        },
+        {
+          "check": "tinkering",
+          "tool": "specialists-tools",
+          "cue": "The ferryman's winch slips at every third tooth.",
+          "success": "He paid to have the catch reset."
+        },
+        {
+          "check": "climb",
+          "tool": "rope",
+          "cue": "A flood left a copper pan high in an alder.",
+          "success": "We brought the pan back to the cooks."
+        },
+        {
+          "check": "search",
+          "tool": "pole",
+          "cue": "A small casket has sunk into soft silt at the landing.",
+          "success": "We shared the recovered coins with the boatman."
+        },
+        {
+          "check": "leadership",
+          "tool": "lantern",
+          "cue": "Two boys claim the same skiff. Their brands are faint below the seat.",
+          "success": "Their families paid us to settle the claim."
+        },
+        {
+          "check": "sleight-of-hand",
+          "tool": "rope",
+          "cue": "A skiff drifts away with its painter coiled on the bow.",
+          "success": "We caught the bow and brought it to the jetty."
+        },
+        {
+          "check": "doors",
+          "tool": "crowbar",
+          "cue": "The bait shed has swollen shut in the damp.",
+          "success": "A fisher paid us to lift the latch."
+        },
+        {
+          "check": "search",
+          "tool": "lantern",
+          "cue": "A nun has lost her reliquary in a stack of wet rushes.",
+          "success": "The sisters gave us a purse in thanks."
+        },
+        {
+          "check": "architecture",
+          "tool": "pole",
+          "cue": "A cattle driver doubts the strength of the ford.",
+          "success": "We tested the gravel and led the cows across for pay."
+        },
+        {
+          "check": "tinkering",
+          "tool": "specialists-tools",
+          "cue": "The brass needle has fallen out of a river gauge.",
+          "success": "We put it back and collected our fee."
+        },
+        {
+          "check": "climb",
+          "tool": "rope",
+          "cue": "The sluice keeper’s pennant has wrapped itself round a high yard.",
+          "success": "We untangled the cloth and took the fee."
+        },
+        {
+          "check": "search",
+          "tool": "pole",
+          "cue": "Something rattles in the hollow beneath the planks.",
+          "success": "We drew out a leather purse."
+        },
+        {
+          "check": "doors",
+          "tool": "crowbar",
+          "cue": "A broken punt lies across the boat shed doors.",
+          "success": "We shifted it and shared the day’s hire."
+        },
+        {
+          "check": "sleight-of-hand",
+          "tool": "pole",
+          "cue": "A ribbon with a gold pin flickers between two reed beds.",
+          "success": "We hooked the pin clear of the stream."
+        },
+        {
+          "check": "search",
+          "tool": "lantern",
+          "cue": "A potter needs the matching half of a mould in the dark under the bridge.",
+          "success": "She paid us for returning it."
+        }
+      ]
     },
     {
       "id": "blue-larder",
@@ -66,7 +400,37 @@
         "dark_text": "Cold air pours down the steps. We brush against a row of sweating skins."
       },
       "wandering": "blue-larder-watch",
-      "find_rate": 24
+      "find_rate": 800,
+      "depth": 3,
+      "sections": [
+        {
+          "name": "Ice Dairy",
+          "check": "search",
+          "tool": "lantern",
+          "spell": "Light",
+          "cue": "A dark pocket travels through the ice as the light moves. Something is trapped inside.",
+          "success": "We cut out a merchant’s frozen sample case.",
+          "failure": "We followed a reflection into a blind corner."
+        },
+        {
+          "name": "Butchers’ Rail",
+          "check": "climb",
+          "tool": "rope",
+          "spell": "Spider Climb",
+          "cue": "A sealed provisions chest rides a hook high over a row of knives.",
+          "success": "We lowered the chest without disturbing the knives.",
+          "failure": "The rail rocked too far for us to reach."
+        },
+        {
+          "name": "Cold Pantry",
+          "check": "tinkering",
+          "tool": "specialists-tools",
+          "spell": "Knock",
+          "cue": "The cellar key lies frozen in the keyhole. The iron door carries the seal of the mint.",
+          "success": "We freed the bolt and took the mint’s missing dies.",
+          "failure": "The broken key still blocks the wards."
+        }
+      ]
     },
     {
       "id": "kiln-bank",
@@ -77,7 +441,37 @@
         "dark_text": "Paddles slap the mud. Someone calls out the price of fish above the hiss of a spring."
       },
       "wandering": "kiln-bank-watch",
-      "find_rate": 19
+      "find_rate": 800,
+      "depth": 3,
+      "sections": [
+        {
+          "name": "Ash Quay",
+          "check": "architecture",
+          "tool": "pole",
+          "spell": "Light",
+          "cue": "A potter pays for the recovery of a glazed model hidden inside a cracked bank of clay.",
+          "success": "We prised out the model and the potter paid up.",
+          "failure": "The clay came off in flakes."
+        },
+        {
+          "name": "Slip House",
+          "check": "leadership",
+          "tool": "lantern",
+          "spell": "Comprehend Languages",
+          "cue": "Two families dispute a glaze recipe. Both offer a fee for reading the cramped writing on a shard.",
+          "success": "We settled the dispute and both families paid.",
+          "failure": "Neither household accepted our reading."
+        },
+        {
+          "name": "Smelters’ Lift",
+          "check": "doors",
+          "tool": "crowbar",
+          "spell": "Knock",
+          "cue": "A bronze hatch clanks above the lift. The crew’s payment sits in the stranded car.",
+          "success": "We opened the hatch and split the recovered wages with the crew.",
+          "failure": "The latch stuck fast."
+        }
+      ]
     },
     {
       "id": "white-shore",
@@ -88,7 +482,37 @@
         "dark_text": "Crockery grinds underfoot. Something heavy slides to a stop far overhead."
       },
       "wandering": "white-shore-watch",
-      "find_rate": 30
+      "find_rate": 1350,
+      "depth": 4,
+      "sections": [
+        {
+          "name": "Casting Beach",
+          "check": "search",
+          "tool": "pole",
+          "spell": "Light",
+          "cue": "The discarded figures are hollow. Something shines beneath one of them.",
+          "success": "We tipped it over and emptied a cavity full of bright stones.",
+          "failure": "The tide filled the holes faster than we could empty them."
+        },
+        {
+          "name": "Orphan Gallery",
+          "check": "climb",
+          "tool": "rope",
+          "spell": "Fly",
+          "cue": "A rack of unfinished faces turns slowly in the air beyond the gallery rail.",
+          "success": "We drew one face close and took the jewels from its brow.",
+          "failure": "We could not reach the rack."
+        },
+        {
+          "name": "Pearl Gate",
+          "check": "tinkering",
+          "tool": "specialists-tools",
+          "spell": "Knock",
+          "cue": "A row of ivory buttons locks a tray of pearl bearings inside the wall.",
+          "success": "We released the tray and scooped up the bearings.",
+          "failure": "The buttons sank flush with the wall."
+        }
+      ]
     },
     {
       "id": "engine-cradle",
@@ -99,7 +523,37 @@
         "dark_text": "The floor shivers each time a great weight settles in its socket. Water runs between the ribs."
       },
       "wandering": "engine-cradle-watch",
-      "find_rate": 40
+      "find_rate": 2000,
+      "depth": 5,
+      "sections": [
+        {
+          "name": "Transit Archive",
+          "check": "search",
+          "tool": "lantern",
+          "spell": "Comprehend Languages",
+          "cue": "Rows of glass plates bear minute writing. Only the cargo manifests have gold rims.",
+          "success": "We sorted out the gold plates and packed them between cloths.",
+          "failure": "The script blurred into one long line."
+        },
+        {
+          "name": "Balance Tower",
+          "check": "climb",
+          "tool": "rope",
+          "spell": "Spider Climb",
+          "cue": "A nest of platinum wire turns above the counterweight.",
+          "success": "We reached the nest and wound the wire onto a spool.",
+          "failure": "The tower shuddered and we came down."
+        },
+        {
+          "name": "Pilot’s Vault",
+          "check": "tinkering",
+          "tool": "specialists-tools",
+          "spell": "Knock",
+          "cue": "The pilot’s pay rests behind six brass shutters. All six catches lift together.",
+          "success": "We opened the shutters and took the sealed pay packets.",
+          "failure": "The catches dropped before we could reach the pay."
+        }
+      ]
     }
   ],
   "edges": [
@@ -232,7 +686,7 @@
       "id": "miners-purse",
       "room": "split-workings",
       "name": "the miners’ unclaimed pay",
-      "silver": 72,
+      "silver": 750,
       "kind": "coins",
       "hidden": true
     },
@@ -240,7 +694,7 @@
       "id": "bell-clapper",
       "room": "hanging-pasture",
       "name": "a silver clapper wrapped in felt",
-      "silver": 145,
+      "silver": 1500,
       "kind": "valuable",
       "hidden": true
     },
@@ -248,7 +702,7 @@
       "id": "boat-toll",
       "room": "bellwater",
       "name": "the ferryman’s lost toll money",
-      "silver": 95,
+      "silver": 1650,
       "kind": "coins",
       "hidden": true
     },
@@ -256,7 +710,7 @@
       "id": "supper-silver",
       "room": "blue-larder",
       "name": "twelve silver spoons on a chain",
-      "silver": 840,
+      "silver": 6300,
       "kind": "valuable",
       "hidden": true
     },
@@ -264,7 +718,7 @@
       "id": "kiln-wages",
       "room": "kiln-bank",
       "name": "a string of square silver fish",
-      "silver": 235,
+      "silver": 3500,
       "kind": "valuable",
       "hidden": true
     },
@@ -272,7 +726,7 @@
       "id": "mourners-fee",
       "room": "kiln-bank",
       "name": "a chased cup with a swallow on the rim",
-      "silver": 460,
+      "silver": 4950,
       "kind": "valuable",
       "hidden": true
     },
@@ -280,7 +734,7 @@
       "id": "white-crucible",
       "room": "white-shore",
       "name": "a white crucible lined with gold",
-      "silver": 560,
+      "silver": 12500,
       "kind": "valuable",
       "hidden": true
     },
@@ -288,7 +742,7 @@
       "id": "star-lens",
       "room": "engine-cradle",
       "name": "a cut blue lens with a star inside",
-      "silver": 3200,
+      "silver": 50000,
       "kind": "valuable",
       "hidden": true
     }
@@ -873,7 +1327,10 @@
       "weight": 4,
       "requires_light": true,
       "requires": {
-        "set": [],
+        "set": [
+          "ring-timed",
+          "course-seen"
+        ],
         "clear": [
           "lens-prised"
         ]
@@ -16680,6 +17137,749 @@
       ]
     }
   ],
-  "opponents": [],
+  "opponents": [
+    {
+      "id": "bs-split-workings-pit-dog",
+      "name": "a gaunt pit dog standing over a bloody boot",
+      "count": 1,
+      "hit_dice": 1,
+      "stamina": 1,
+      "wounds": 4,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 4,
+      "morale": 6,
+      "opening_feet": 30
+    },
+    {
+      "id": "bs-split-workings-pick-skeletons",
+      "name": "two skeletons swinging rusty picks",
+      "count": 2,
+      "hit_dice": 1,
+      "stamina": 0,
+      "wounds": 4,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 12,
+      "opening_feet": 40,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-split-workings-cart-zombie",
+      "name": "a zombie dragging a cart by its traces",
+      "count": 1,
+      "hit_dice": 2,
+      "stamina": 0,
+      "wounds": 8,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 12,
+      "opening_feet": 30,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-split-workings-tallow-rats",
+      "name": "three long rats licking grease off the axles",
+      "count": 3,
+      "hit_dice": 1,
+      "stamina": 0,
+      "wounds": 2,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 4,
+      "morale": 5,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-split-workings-folk-stake-setters",
+      "name": "two miners driving a claim stake with iron bars",
+      "count": 2,
+      "hit_dice": 1,
+      "stamina": 2,
+      "wounds": 4,
+      "defence": 0,
+      "armour": 1,
+      "damage_die": 6,
+      "morale": 7,
+      "opening_feet": 30
+    },
+    {
+      "id": "bs-split-workings-lamp-bat",
+      "name": "a bat the size of a cloak diving for our faces",
+      "count": 1,
+      "hit_dice": 1,
+      "stamina": 1,
+      "wounds": 3,
+      "defence": 2,
+      "armour": 0,
+      "damage_die": 4,
+      "morale": 5,
+      "opening_feet": 20
+    },
+    {
+      "id": "bs-split-workings-rail-boar",
+      "name": "a blind boar sharpening its tusks on a rail",
+      "count": 1,
+      "hit_dice": 2,
+      "stamina": 3,
+      "wounds": 6,
+      "defence": 0,
+      "armour": 1,
+      "damage_die": 8,
+      "morale": 8,
+      "opening_feet": 40
+    },
+    {
+      "id": "bs-split-workings-folk-pay-runner",
+      "name": "a masked pay runner with a hooked knife",
+      "count": 1,
+      "hit_dice": 2,
+      "stamina": 2,
+      "wounds": 5,
+      "defence": 1,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 6,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-hanging-pasture-folk-sling-crew",
+      "name": "three herders trailing a bloody calf sling",
+      "count": 3,
+      "hit_dice": 1,
+      "stamina": 2,
+      "wounds": 4,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 7,
+      "opening_feet": 40
+    },
+    {
+      "id": "bs-hanging-pasture-rutting-snail",
+      "name": "a bull snail sweeping the path with its horns",
+      "count": 1,
+      "hit_dice": 3,
+      "stamina": 3,
+      "wounds": 8,
+      "defence": 0,
+      "armour": 2,
+      "damage_die": 8,
+      "morale": 9,
+      "opening_feet": 30
+    },
+    {
+      "id": "bs-hanging-pasture-root-ticks",
+      "name": "four swollen ticks dropping from the root mat",
+      "count": 4,
+      "hit_dice": 1,
+      "stamina": 0,
+      "wounds": 3,
+      "defence": 0,
+      "armour": 1,
+      "damage_die": 4,
+      "morale": 6,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-hanging-pasture-milk-hounds",
+      "name": "two pale hounds fighting over a torn milk skin",
+      "count": 2,
+      "hit_dice": 2,
+      "stamina": 2,
+      "wounds": 5,
+      "defence": 1,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 7,
+      "opening_feet": 30
+    },
+    {
+      "id": "bs-hanging-pasture-folk-bell-runner",
+      "name": "a masked runner whirling a bell clapper on a cord",
+      "count": 1,
+      "hit_dice": 2,
+      "stamina": 4,
+      "wounds": 5,
+      "defence": 2,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 6,
+      "opening_feet": 20
+    },
+    {
+      "id": "bs-hanging-pasture-sling-owls",
+      "name": "two long-legged owls stooping on the calf run",
+      "count": 2,
+      "hit_dice": 1,
+      "stamina": 2,
+      "wounds": 4,
+      "defence": 2,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 7,
+      "opening_feet": 40
+    },
+    {
+      "id": "bs-hanging-pasture-dung-grub",
+      "name": "a great white grub heaving out of the dung",
+      "count": 1,
+      "hit_dice": 4,
+      "stamina": 2,
+      "wounds": 12,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 8,
+      "morale": 8,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-hanging-pasture-halter-skeletons",
+      "name": "two skeletons tangled in the same wet halter",
+      "count": 2,
+      "hit_dice": 1,
+      "stamina": 0,
+      "wounds": 5,
+      "defence": 0,
+      "armour": 1,
+      "damage_die": 6,
+      "morale": 12,
+      "opening_feet": 20,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-bellwater-drowned-zombies",
+      "name": "two bloated zombies hauling on a ferry rope",
+      "count": 2,
+      "hit_dice": 2,
+      "stamina": 0,
+      "wounds": 8,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 12,
+      "opening_feet": 20,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-bellwater-weir-pike",
+      "name": "a boat-long pike lunging out of the shallows",
+      "count": 1,
+      "hit_dice": 4,
+      "stamina": 4,
+      "wounds": 9,
+      "defence": 1,
+      "armour": 0,
+      "damage_die": 8,
+      "morale": 8,
+      "opening_feet": 30
+    },
+    {
+      "id": "bs-bellwater-folk-reed-knives",
+      "name": "three knife carriers in capes of woven reeds",
+      "count": 3,
+      "hit_dice": 1,
+      "stamina": 2,
+      "wounds": 4,
+      "defence": 1,
+      "armour": 0,
+      "damage_die": 4,
+      "morale": 6,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-bellwater-bowl-crabs",
+      "name": "four stone crabs climbing out of a sounding bowl",
+      "count": 4,
+      "hit_dice": 1,
+      "stamina": 0,
+      "wounds": 3,
+      "defence": 0,
+      "armour": 2,
+      "damage_die": 4,
+      "morale": 7,
+      "opening_feet": 20
+    },
+    {
+      "id": "bs-bellwater-ford-skeletons",
+      "name": "three skeletons bristling with fishhooks",
+      "count": 3,
+      "hit_dice": 1,
+      "stamina": 0,
+      "wounds": 4,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 12,
+      "opening_feet": 40,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-bellwater-folk-net-cutters",
+      "name": "two net cutters with barbed boat poles",
+      "count": 2,
+      "hit_dice": 2,
+      "stamina": 3,
+      "wounds": 5,
+      "defence": 0,
+      "armour": 1,
+      "damage_die": 6,
+      "morale": 8,
+      "opening_feet": 40
+    },
+    {
+      "id": "bs-bellwater-eel-mother",
+      "name": "a thick eel coiled round a clutch of yellow eggs",
+      "count": 1,
+      "hit_dice": 3,
+      "stamina": 2,
+      "wounds": 8,
+      "defence": 1,
+      "armour": 0,
+      "damage_die": 8,
+      "morale": 9,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-bellwater-toll-bird",
+      "name": "a man-high heron stabbing at the purses on our belts",
+      "count": 1,
+      "hit_dice": 2,
+      "stamina": 3,
+      "wounds": 5,
+      "defence": 2,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 6,
+      "opening_feet": 30
+    },
+    {
+      "id": "bs-blue-larder-bier-zombies",
+      "name": "three stiff zombies gripping the poles of a bier",
+      "count": 3,
+      "hit_dice": 2,
+      "stamina": 0,
+      "wounds": 8,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 12,
+      "opening_feet": 40,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-blue-larder-folk-ice-cutters",
+      "name": "two ice cutters with saws and studded boots",
+      "count": 2,
+      "hit_dice": 2,
+      "stamina": 3,
+      "wounds": 6,
+      "defence": 1,
+      "armour": 1,
+      "damage_die": 8,
+      "morale": 8,
+      "opening_feet": 20
+    },
+    {
+      "id": "bs-blue-larder-butter-bear",
+      "name": "a lean cave bear up to its elbows in a butter tub",
+      "count": 1,
+      "hit_dice": 5,
+      "stamina": 6,
+      "wounds": 13,
+      "defence": 0,
+      "armour": 1,
+      "damage_die": 10,
+      "morale": 9,
+      "opening_feet": 40
+    },
+    {
+      "id": "bs-blue-larder-hook-skeletons",
+      "name": "four skeletons with meat hooks wired to their wrists",
+      "count": 4,
+      "hit_dice": 1,
+      "stamina": 0,
+      "wounds": 5,
+      "defence": 0,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 12,
+      "opening_feet": 30,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-blue-larder-hide-eaters",
+      "name": "five hairy grubs boring through a pile of hides",
+      "count": 5,
+      "hit_dice": 1,
+      "stamina": 1,
+      "wounds": 3,
+      "defence": 0,
+      "armour": 1,
+      "damage_die": 4,
+      "morale": 6,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-blue-larder-folk-curd-carriers",
+      "name": "three curd carriers in thick felt coats",
+      "count": 3,
+      "hit_dice": 2,
+      "stamina": 2,
+      "wounds": 5,
+      "defence": 0,
+      "armour": 1,
+      "damage_die": 6,
+      "morale": 7,
+      "opening_feet": 30
+    },
+    {
+      "id": "bs-blue-larder-salt-licker",
+      "name": "a six-legged beast with salt crusted round its tusks",
+      "count": 1,
+      "hit_dice": 4,
+      "stamina": 5,
+      "wounds": 11,
+      "defence": 1,
+      "armour": 2,
+      "damage_die": 8,
+      "morale": 8,
+      "opening_feet": 20
+    },
+    {
+      "id": "bs-blue-larder-shroud-moths",
+      "name": "two shroud moths with claws like sewing needles",
+      "count": 2,
+      "hit_dice": 2,
+      "stamina": 2,
+      "wounds": 5,
+      "defence": 2,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 7,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-kiln-bank-folk-clay-cutters",
+      "name": "three clay cutters leaning on their spades",
+      "count": 3,
+      "hit_dice": 2,
+      "stamina": 2,
+      "wounds": 5,
+      "defence": 0,
+      "armour": 1,
+      "damage_die": 6,
+      "morale": 7,
+      "opening_feet": 40
+    },
+    {
+      "id": "bs-kiln-bank-pond-sow",
+      "name": "a mud sow with a fish tail hanging from its jaws",
+      "count": 1,
+      "hit_dice": 4,
+      "stamina": 5,
+      "wounds": 10,
+      "defence": 1,
+      "armour": 1,
+      "damage_die": 8,
+      "morale": 9,
+      "opening_feet": 20
+    },
+    {
+      "id": "bs-kiln-bank-stove-zombies",
+      "name": "two soot-black zombies in aprons of iron scales",
+      "count": 2,
+      "hit_dice": 2,
+      "stamina": 0,
+      "wounds": 9,
+      "defence": 0,
+      "armour": 2,
+      "damage_die": 8,
+      "morale": 12,
+      "opening_feet": 30,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-kiln-bank-bullfrogs",
+      "name": "five bullfrogs with jaws big enough for a boot",
+      "count": 5,
+      "hit_dice": 1,
+      "stamina": 1,
+      "wounds": 3,
+      "defence": 1,
+      "armour": 0,
+      "damage_die": 4,
+      "morale": 6,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-kiln-bank-folk-ash-mask",
+      "name": "a landing watchman in a fired clay mask",
+      "count": 1,
+      "hit_dice": 3,
+      "stamina": 4,
+      "wounds": 7,
+      "defence": 2,
+      "armour": 1,
+      "damage_die": 8,
+      "morale": 7,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-kiln-bank-folk-ferry-gang",
+      "name": "two armoured ferrymen collecting tolls",
+      "count": 2,
+      "hit_dice": 3,
+      "stamina": 3,
+      "wounds": 7,
+      "defence": 1,
+      "armour": 2,
+      "damage_die": 8,
+      "morale": 8,
+      "opening_feet": 40
+    },
+    {
+      "id": "bs-kiln-bank-pond-lizards",
+      "name": "three long lizards chasing fish across the mud",
+      "count": 3,
+      "hit_dice": 2,
+      "stamina": 3,
+      "wounds": 4,
+      "defence": 1,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 7,
+      "opening_feet": 20
+    },
+    {
+      "id": "bs-kiln-bank-kiln-breaker",
+      "name": "a great burrowing tortoise with bricks wedged in its shell",
+      "count": 1,
+      "hit_dice": 5,
+      "stamina": 4,
+      "wounds": 14,
+      "defence": 0,
+      "armour": 3,
+      "damage_die": 10,
+      "morale": 9,
+      "opening_feet": 30
+    },
+    {
+      "id": "bs-white-shore-mask-crabs",
+      "name": "four blue crabs wearing broken faces for shells",
+      "count": 4,
+      "hit_dice": 2,
+      "stamina": 1,
+      "wounds": 6,
+      "defence": 0,
+      "armour": 2,
+      "damage_die": 6,
+      "morale": 8,
+      "opening_feet": 20
+    },
+    {
+      "id": "bs-white-shore-folk-glass-cutters",
+      "name": "three cutters with long knives of white glass",
+      "count": 3,
+      "hit_dice": 2,
+      "stamina": 4,
+      "wounds": 5,
+      "defence": 2,
+      "armour": 1,
+      "damage_die": 8,
+      "morale": 8,
+      "opening_feet": 40
+    },
+    {
+      "id": "bs-white-shore-sorting-tongs",
+      "name": "two pairs of brass tongs running on jointed legs",
+      "count": 2,
+      "hit_dice": 3,
+      "stamina": 0,
+      "wounds": 11,
+      "defence": 1,
+      "armour": 2,
+      "damage_die": 8,
+      "morale": 12,
+      "opening_feet": 30,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-white-shore-lime-skeletons",
+      "name": "four skeletons crusted in sharp white chips",
+      "count": 4,
+      "hit_dice": 2,
+      "stamina": 0,
+      "wounds": 7,
+      "defence": 1,
+      "armour": 1,
+      "damage_die": 6,
+      "morale": 12,
+      "opening_feet": 40,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-white-shore-folk-pilgrim",
+      "name": "a pilgrim swinging a sack of broken heads",
+      "count": 1,
+      "hit_dice": 4,
+      "stamina": 6,
+      "wounds": 9,
+      "defence": 1,
+      "armour": 1,
+      "damage_die": 10,
+      "morale": 7,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-white-shore-drift-burrower",
+      "name": "a flat white beast pushing a bow wave of shards",
+      "count": 1,
+      "hit_dice": 6,
+      "stamina": 7,
+      "wounds": 15,
+      "defence": 0,
+      "armour": 2,
+      "damage_die": 10,
+      "morale": 10,
+      "opening_feet": 30
+    },
+    {
+      "id": "bs-white-shore-ledge-kites",
+      "name": "three leather-winged kites with hooked feet",
+      "count": 3,
+      "hit_dice": 2,
+      "stamina": 3,
+      "wounds": 5,
+      "defence": 3,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 7,
+      "opening_feet": 40
+    },
+    {
+      "id": "bs-white-shore-folk-sifters",
+      "name": "two shard sifters in coats of overlapping tiles",
+      "count": 2,
+      "hit_dice": 3,
+      "stamina": 5,
+      "wounds": 7,
+      "defence": 1,
+      "armour": 3,
+      "damage_die": 8,
+      "morale": 8,
+      "opening_feet": 20
+    },
+    {
+      "id": "bs-engine-cradle-rivet-hounds",
+      "name": "three iron hounds snapping up hot rivets",
+      "count": 3,
+      "hit_dice": 3,
+      "stamina": 0,
+      "wounds": 12,
+      "defence": 1,
+      "armour": 2,
+      "damage_die": 8,
+      "morale": 12,
+      "opening_feet": 40,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-engine-cradle-grease-eels",
+      "name": "four black eels spilling out of a grease pipe",
+      "count": 4,
+      "hit_dice": 2,
+      "stamina": 3,
+      "wounds": 5,
+      "defence": 2,
+      "armour": 0,
+      "damage_die": 6,
+      "morale": 8,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-engine-cradle-walking-shear",
+      "name": "a brass shear walking on six iron feet",
+      "count": 1,
+      "hit_dice": 7,
+      "stamina": 0,
+      "wounds": 26,
+      "defence": 1,
+      "armour": 3,
+      "damage_die": 12,
+      "morale": 12,
+      "opening_feet": 40,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-engine-cradle-folk-wire-cutters",
+      "name": "three wire cutters with axes and padded hoods",
+      "count": 3,
+      "hit_dice": 3,
+      "stamina": 4,
+      "wounds": 7,
+      "defence": 1,
+      "armour": 1,
+      "damage_die": 8,
+      "morale": 8,
+      "opening_feet": 30
+    },
+    {
+      "id": "bs-engine-cradle-glass-mites",
+      "name": "five glass mites stripping a length of copper wire",
+      "count": 5,
+      "hit_dice": 2,
+      "stamina": 1,
+      "wounds": 5,
+      "defence": 2,
+      "armour": 1,
+      "damage_die": 6,
+      "morale": 7,
+      "opening_feet": 10
+    },
+    {
+      "id": "bs-engine-cradle-rail-zombies",
+      "name": "three zombies in harness dragging a length of hot chain",
+      "count": 3,
+      "hit_dice": 3,
+      "stamina": 0,
+      "wounds": 11,
+      "defence": 0,
+      "armour": 2,
+      "damage_die": 8,
+      "morale": 12,
+      "opening_feet": 30,
+      "sleep_immune": true
+    },
+    {
+      "id": "bs-engine-cradle-cage-spiders",
+      "name": "two spiders the size of carts spinning between the ribs",
+      "count": 2,
+      "hit_dice": 4,
+      "stamina": 5,
+      "wounds": 10,
+      "defence": 2,
+      "armour": 1,
+      "damage_die": 10,
+      "morale": 9,
+      "opening_feet": 40
+    },
+    {
+      "id": "bs-engine-cradle-brass-wasps",
+      "name": "two brass wasps shaving strips off the handrail",
+      "count": 2,
+      "hit_dice": 4,
+      "stamina": 0,
+      "wounds": 13,
+      "defence": 2,
+      "armour": 2,
+      "damage_die": 8,
+      "morale": 12,
+      "opening_feet": 20,
+      "sleep_immune": true
+    }
+  ],
   "objectives": []
 }

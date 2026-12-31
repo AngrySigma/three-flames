@@ -6,7 +6,7 @@ using Tavern.Core.World;
 
 namespace Tavern.Core.Expeditions;
 
-public enum ExpeditionGoal { Explore, GetTheGold, RecoverKnownTarget }
+public enum ExpeditionGoal { Explore, GetTheGold, RecoverKnownTarget, SurveySurface }
 public enum GoalVariation { Standard, AvoidAddedLoads, CollectTreasure, ReturnSafely, MaximumHaul, FocusOnTarget, TakeOpportunities }
 public enum ExpeditionCaution { Cautious, Usual, Bold }
 public enum BriefingInstructionChoice { RecoverIfUseful, LeaveInPlace }

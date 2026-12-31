@@ -13,7 +13,13 @@ public sealed record DungeonCue(string Id, string Text, string? DarkText = null,
     string Kind = "other", string? Clears = null);
 public sealed record DungeonRoom(string Id, string Name, DungeonCue Cue, string? Wandering = null)
 {
-    // Zero retains the original campaign's silver per pip of 2d6.
+    // Depth zero with no sections denotes the original 2d6 campaign.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Depth { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<RegionalSection> Sections { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<SurfaceJob> Surface { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int FindRate { get; init; }
 }
@@ -151,7 +157,7 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
             return false;
 
         if (Rooms.Any(r => r == null || string.IsNullOrWhiteSpace(r.Name) || !PrimaryCue(r.Id, r.Cue) ||
-                r.FindRate != 0 && (Id != MegadungeonEntrances.SiteId || r.FindRate is < 1 or > 100)) ||
+                !RegionalFind.ValidRoom(Id, r)) ||
             Edges.Any(e => e == null || e.Feet is < 1 or > 1000 || e.From == e.To || !PrimaryCue(e.Id, e.Cue) ||
                 e.EstimatedFeet is < 1 or > 1000 ||
                 e.Access is not (null or "no-casualty" or "empty-pack" or "small-load") ||

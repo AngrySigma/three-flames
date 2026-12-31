@@ -357,6 +357,7 @@ internal static class BoundaryFile
         site is { Id: MegadungeonEntrances.SiteId, Rooms.Length: 7 } && site.IsValid() &&
         site.Approach.Id == MegadungeonEntrances.All[0].ApproachId && site.Approach.To == MegadungeonEntrances.All[0].RegionId &&
         MegadungeonEntrances.All.All(e => site.Rooms.Any(r => r.Id == e.RegionId)) &&
+        (site.Rooms.All(r => r.Depth == 0) || site.Rooms.All(r => r.Depth > 0)) &&
         site.Rooms.All(r => RegionalFind.Rate(r.Id) > 0 && site.Wandering.Any(w => w.Id == r.Wandering)) &&
         site.Edges.All(e => !e.OneWay && e.Access == null) && site.Pickups.All(p => p.Kind is "coins" or "valuable") &&
         site.Wandering.All(w => w.Results.All(r => r is { Once: false, NeedsApproach: false, Contact: null, Fallback: null }
@@ -634,7 +635,7 @@ internal static class BoundaryFile
         var log = trip.Main?.Log ?? entry.Reports.FirstOrDefault()?.Log ?? trip.Journal?.Log;
         if (log == null) return !entry.Disappeared.IsEmpty;
         var notes = log.Value;
-        var finds = new Dictionary<string, int>();
+        var finds = new Dictionary<string, (int Value, LootKind Kind)>();
         var finite = new List<string>();
         for (int index = 0; index < notes.Length; index++)
         {
@@ -647,13 +648,21 @@ internal static class BoundaryFile
                 finite.Add(note.Subject);
                 continue;
             }
-            int rate = RegionalFind.Rate(site, note.Location);
-            if (rate == 0 || note.Value is not int amount || amount % rate != 0 || amount / rate is < 2 or > 12 ||
-                !site.Stages.SelectMany(s => s.Options).SelectMany(o =>
+            bool From(string source) => note.Subject == RegionalFind.Id(entry.DepartureTick, note.Tick, index, source);
+            bool surface = entry.Briefing?.Goal == ExpeditionGoal.SurveySurface;
+            var room = site.Rooms.FirstOrDefault(r => r.Id == note.Location);
+            if (room == null || note.Value is not int amount ||
+                RegionalFind.KindFor(room, amount, surface) is not { } kind ||
+                !finds.TryAdd(note.Subject, (amount, kind))) return false;
+            if (surface)
+            {
+                if (room.Id != mouth.RegionId || room.Depth == 0 || !From(RegionalFind.Surface)) return false;
+                continue;
+            }
+            if (room.Depth > 0 && (From(RegionalFind.Section) || From(RegionalFind.Spoils))) continue;
+            if (!site.Stages.SelectMany(s => s.Options).SelectMany(o =>
                     o.Result.Effects.Concat(o.Failure?.Effects ?? []).Concat(o.OnNaturalSix?.Effects ?? []))
-                    .Any(e => e.Kind == "regional-find" &&
-                        note.Subject == RegionalFind.Id(entry.DepartureTick, note.Tick, index, e.Id)) ||
-                !finds.TryAdd(note.Subject, amount)) return false;
+                    .Any(e => e.Kind == "regional-find" && From(e.Id))) return false;
         }
         if (!visit.Claimed.SequenceEqual(finite)) return false;
         var mapped = notes.Where(o => o.Action == "DungeonPassageMapped").ToArray();
@@ -671,8 +680,8 @@ internal static class BoundaryFile
                 path.Length <= visit.Trail.Length && here != target || !visit.Trail.SequenceEqual(path.Take(visit.Trail.Length))))
             return false;
         return (trip.Main?.Members ?? entry.Reports.FirstOrDefault()?.Returned ?? []).SelectMany(m => m.Loot)
-            .All(i => finds.TryGetValue(i.Id, out int amount)
-                ? i.Kind == LootKind.Valuable && amount == i.SilverValue && i.QualifiesForXp
+            .All(i => finds.TryGetValue(i.Id, out var find)
+                ? i.Kind == find.Kind && find.Value == i.SilverValue && i.QualifiesForXp
                 : visit.Claimed.Contains(i.Id) && site.Pickups.Any(p => p.Id == i.Id && p.Silver == i.SilverValue &&
                 i.Kind == (p.Kind == "coins" ? LootKind.Coins : LootKind.Valuable)));
     }

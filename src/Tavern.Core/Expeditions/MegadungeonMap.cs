@@ -11,6 +11,8 @@ namespace Tavern.Core.Expeditions;
 public sealed record MegadungeonMap(string? EntranceRegionId, ImmutableArray<DungeonRoom> Regions,
     ImmutableArray<DungeonEdge> Routes)
 {
+    public ImmutableArray<string> FieldNotes { get; init; } = [];
+
     public static bool Known(TownState town, MegadungeonEntrance entrance, int? beforeTick = null) =>
         town.Beneath != null && (town.RumourHistory.Any(h => h.Id == entrance.Rumour.Id &&
             (beforeTick == null || h.Tick < beforeTick)) ||
@@ -23,17 +25,25 @@ public sealed record MegadungeonMap(string? EntranceRegionId, ImmutableArray<Dun
         var rooms = new HashSet<string>();
         var edges = new HashSet<string>();
         string? start = null;
+        var fieldNotes = new Dictionary<string, Observation>();
         foreach (var trip in town.Expeditions.Where(e => MegadungeonEntrances.For(e.Entry.Destination) != null))
         foreach (var report in town.ReportedEntry(trip).Reports.Where(r => beforeTick == null || r.ReturnTick < beforeTick))
-        foreach (var o in report.Log.Where(o => o.Mapped))
+        foreach (var o in report.Log)
         {
+            if (o.Subject is {} key && key.StartsWith("field-") && o.Action == "DungeonReport" && o.DungeonText != null &&
+                (!fieldNotes.TryGetValue(key, out var old) || old.Tick < o.Tick))
+                fieldNotes[key] = o;
+            if (!o.Mapped) continue;
             if (o.Action == "ReachedEntrance" && o.Location == entrance.RegionId &&
-                trip.Entry.Destination == entrance.DestinationId) start = entrance.RegionId;
+                trip.Entry.Destination == entrance.DestinationId && trip.Entry.Briefing?.Goal != ExpeditionGoal.SurveySurface) start = entrance.RegionId;
             if (o.Action == "DungeonRoomMapped") rooms.Add(o.Location);
             if (o.Action == "DungeonPassageMapped") edges.Add(o.Location);
         }
         return new(start, [.. site.Rooms.Where(r => rooms.Contains(r.Id))],
-            [.. site.Edges.Where(e => edges.Contains(e.Id) && rooms.Contains(e.From) && rooms.Contains(e.To))]);
+            [.. site.Edges.Where(e => edges.Contains(e.Id) && rooms.Contains(e.From) && rooms.Contains(e.To))])
+        {
+            FieldNotes = [.. fieldNotes.Values.OrderByDescending(n => n.Tick).Select(n => $"Week {n.Tick / Tavern.Core.Town.PlaytestEconomy.WeekWatches + 1} · {n.DungeonText}")]
+        };
     }
 
     public Dictionary<string, ImmutableArray<string>> Paths()
@@ -54,6 +64,8 @@ public sealed record MegadungeonMap(string? EntranceRegionId, ImmutableArray<Dun
     {
         var paths = Paths();
         return new([new(ExpeditionGoal.Explore, "Explore", [GoalVariation.Standard]),
+            .. site.Rooms.Any(r => r.Depth > 0)
+                ? new BriefingGoalOption[] { new(ExpeditionGoal.SurveySurface, "Search outside the entrance · surface", [GoalVariation.Standard]) } : [],
             .. site.Stages.Any(s => s.Options.Any(o => o.Purpose == "treasure"))
                 ? new BriefingGoalOption[] { new(ExpeditionGoal.GetTheGold, "Get the Gold", [GoalVariation.Standard]) } : [],
             .. Regions.Where(r => paths.ContainsKey(r.Id)).Select(r => new BriefingGoalOption(

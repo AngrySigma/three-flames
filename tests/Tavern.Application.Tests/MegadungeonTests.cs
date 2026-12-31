@@ -61,10 +61,29 @@ public sealed class MegadungeonTests : IDisposable
     private static MegadungeonView Map(TavernView view, string id) =>
         view.Destinations.Single(d => d.Id == id).Megadungeon!;
 
+    // Before depth-based encounters, these seeds reached the ship on the first
+    // trip. Keep the original journeys as regressions for existing v30 towns.
+    private GameSession LegacyTown()
+    {
+        var doc = JsonNode.Parse(File.ReadAllText(Save))!;
+        var site = doc["state"]!["beneath"]!;
+        int[] rates = [4, 8, 8, 24, 19, 30, 40];
+        int i = 0;
+        foreach (var room in site["rooms"]!.AsArray())
+        {
+            foreach (string key in new[] { "sections", "surface", "depth" }) room!.AsObject().Remove(key);
+            room!["find_rate"] = rates[i++];
+        }
+        site["opponents"] = new JsonArray();
+        site["triggers"]!.AsArray().Single(t => (string?)t!["id"] == "blue-eye")!["requires"]!["set"] = new JsonArray();
+        File.WriteAllText(Save, doc.ToJsonString());
+        return GameSession.Load(Save);
+    }
+
     [Theory]
     [InlineData(47, "trestle-adit", "split-workings", 18, true)]
     [InlineData(10, "reed-mouth", "bellwater", 15, false)]
-    public async Task WatchTravelKeepsDirectionsPrivateUntilReportAndReplaysAcrossLoad(
+    public async Task LegacyWatchTravelKeepsDirectionsPrivateUntilReportAndReplaysAcrossLoad(
         int seed, string id, string start, int arrival, bool bundled)
     {
         var game = bundled ? GameSession.NewBundledCampaign(Save, (ulong)seed) :
@@ -75,6 +94,7 @@ public sealed class MegadungeonTests : IDisposable
         Assert.Empty(Map(heard, id).Targets);
         Assert.DoesNotContain(start, heard.KnownLocations);
         await Recruit(game);
+        game = LegacyTown();
         var draft = Pack(game.GetView());
         var invalid = new ExpeditionBriefing(ExpeditionGoal.RecoverKnownTarget, TargetId: "kiln-bank");
         Assert.NotNull(game.PreviewParty(draft, id, invalid).Error);
@@ -140,12 +160,13 @@ public sealed class MegadungeonTests : IDisposable
     }
 
     [Fact]
-    public async Task SecondEntranceSharesKilnWagesButNeedsItsOwnDirections()
+    public async Task LegacySecondEntranceSharesKilnWagesButNeedsItsOwnDirections()
     {
         const string adit = "trestle-adit", mouth = "reed-mouth";
         var game = GameSession.NewBundledCampaign(Save, seed: 47);
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
+        game = LegacyTown();
         await Send(game, adit);
         var first = await Return(game);
         Assert.Single(first.Returned.SelectMany(m => m.Loot), p => p.Id == "kiln-wages");
@@ -181,6 +202,7 @@ public sealed class MegadungeonTests : IDisposable
         var game = GameSession.NewBundledCampaign(Save, seed: 6);
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
+        game = LegacyTown();
         await Send(game, adit);
         for (int tick = 3; tick < 30; tick++)
         {
@@ -205,6 +227,7 @@ public sealed class MegadungeonTests : IDisposable
         var game = GameSession.NewBundledCampaign(Save, seed: 6);
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
+        game = LegacyTown();
         var doc = JsonNode.Parse(File.ReadAllText(Save))!;
         var site = doc["state"]!["beneath"]!;
         if (legacy)
@@ -264,9 +287,73 @@ public sealed class MegadungeonTests : IDisposable
         malformed["state"]!.AsObject().Remove("beneath");
         File.WriteAllText(Save, malformed.ToJsonString());
         Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
-        state["expeditions"]![0]!["beneath"]!["trail"]![0] = "casting-line";
+        state["expeditions"]![0]!["beneath"]!["trail"] = new JsonArray("casting-line");
         File.WriteAllText(Save, doc.ToJsonString());
         Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
+    }
+
+    [Theory]
+    [InlineData(6, "trestle-adit")]
+    [InlineData(97, "reed-mouth")]
+    public async Task SurveyRewardsThePartyWithoutMappingUnderground(int seed, string mouth)
+    {
+        var game = GameSession.NewBundledCampaign(Save, (ulong)seed);
+        await Accept(game, new GatherRumours(0));
+        await Recruit(game);
+        var draft = Pack(game.GetView());
+        await Accept(game, new StartExpeditionPreparation(2));
+        await Accept(game, new Dispatch(2, draft, mouth, ExpeditionOrder.Explore)
+            { Briefing = new(ExpeditionGoal.SurveySurface), Confirmed = true });
+        var report = await Return(game);
+        var view = GameSession.Load(Save).GetView();
+        var map = Map(view, mouth);
+        Assert.Empty(map.Regions);
+        Assert.Null(map.EntranceRegionId);
+        Assert.Empty(map.Targets);
+        Assert.NotEmpty(map.FieldNotes);
+        Assert.DoesNotContain(report.Log, o => o.Action == "DungeonRoomMapped");
+        Assert.All(report.Returned.SelectMany(m => m.Loot), loot =>
+            Assert.EndsWith(":surface-job", loot.Id));
+        Assert.True(report.Settlement.TavernSilver > 0);
+        Assert.Equal(20, Assert.Single(game.GetDeveloperDecisions(3), d => d.Context == mouth + "-surface")
+            .Selection.EligibleActions.Length);
+    }
+
+    [Fact]
+    public async Task FreshTrestleStaysShallowAndOnlyDeliveredReportsConveyDepth()
+    {
+        var game = GameSession.NewBundledCampaign(Save, 6);
+        await Accept(game, new GatherRumours(0));
+        await Recruit(game);
+        const string mouth = "trestle-adit";
+        await Send(game, mouth);
+        for (int tick = 3; tick < 7; tick++) await Accept(game, new Pass(tick));
+        var away = Map(GameSession.Load(Save).GetView(), mouth);
+        Assert.Equal(0, away.DepthOf("split-workings"));
+        Assert.Empty(away.FieldNotes);
+        var copy = Path.Combine(dir.FullName, "depth.json");
+        await game.SaveCopyAsync(copy);
+        var report = await Return(game);
+        await Return(GameSession.Load(copy));
+        Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(copy));
+        var map = Map(GameSession.Load(Save).GetView(), mouth);
+        Assert.Equal("split-workings", Assert.Single(map.Regions).Id);
+        Assert.Equal(1, map.DepthOf("split-workings"));
+        Assert.Equal(0, map.DepthOf("engine-cradle"));
+        Assert.NotEmpty(map.FieldNotes);
+        Assert.Contains(report.Log, o => o.Subject == "section-split-workings-0");
+        Assert.DoesNotContain(report.Log, o => o.Action == "DungeonPassageMapped");
+    }
+
+    [Fact]
+    public void GradedLootIsSkewedAndAlwaysBelowTheLens()
+    {
+        var grades = Enumerable.Range(1, 100).Select(RegionalFind.Grade).ToList();
+        Assert.Equal(new[] { 50, 25, 15, 7, 2, 1 }, grades.GroupBy(g => g.Multiple).Select(g => g.Count()));
+        Assert.Equal(48000, grades.Max(g => g.Multiple) * 2000);
+        var room = new DungeonRoom("engine-cradle", "Engine Cradle", new("id", "text")) { Depth = 5, FindRate = 2000 };
+        Assert.All(grades, grade => Assert.Equal(grade.Kind, RegionalFind.KindFor(room, 2000 * grade.Multiple, false)));
+        Assert.Null(RegionalFind.KindFor(room, 6000, false));
     }
 
     [Fact]
@@ -286,6 +373,7 @@ public sealed class MegadungeonTests : IDisposable
         var opening = await Accept(game, new GatherRumours(0));
         Assert.Equal(id, Assert.Single(opening.Destinations, d => d.Megadungeon != null).Id);
         await Recruit(game);
+        game = LegacyTown();
         var traveller = game.GetView().Roster.First().Person.Id;
         var party = new PartyDraft([traveller], ["lantern"]) { SupplyQuantities = [new("rations", 2)] };
         await Accept(game, new StartExpeditionPreparation(2));

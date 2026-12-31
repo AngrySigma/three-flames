@@ -24,6 +24,8 @@ public sealed class MegadungeonStageTests
     {
         var site = Site with
         {
+            // Isolate the staged decision from approach hazards, regional combat and other finds.
+            Rooms = [.. Site.Rooms.Select(r => r with { Depth = 0, FindRate = 0, Sections = default, Surface = default })],
             Wandering = [new("split-workings-watch", [new("test-cache", 1,
                 new("test-cache-cue", "A locked box.", "A tapping sound."), stage.Id)])],
             Stages = [stage],

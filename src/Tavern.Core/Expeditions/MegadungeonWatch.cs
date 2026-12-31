@@ -74,6 +74,12 @@ internal sealed partial class MegadungeonWatch
 
     private void Run()
     {
+        if (Here.Depth != 0 && trip.Entry.Briefing?.Goal == ExpeditionGoal.SurveySurface)
+        {
+            SearchSurface();
+            TurnBack();
+            return;
+        }
         if (journey.Exposure == 4)
         {
             Camp();
@@ -84,7 +90,7 @@ internal sealed partial class MegadungeonWatch
             foreach (var member in group.Members)
                 Hurt(member, dice.Roll(4), "exposure", "{actor} suffered from exhaustion.");
             if (group.Activity == Activity.Stranded) return;
-            journey = journey with { Returning = true };
+            journey = journey with { Returning = true, Exposure = Here.Depth == 0 ? journey.Exposure : 0 };
         }
         journey = journey with { Exposure = journey.Exposure + 1 };
         lit = Light();
@@ -103,6 +109,14 @@ internal sealed partial class MegadungeonWatch
             if (group.Activity == Activity.Stranded || target != journey.Region) return;
         }
 
+        if (Here.Depth > 0)
+        {
+            Contact(Here.Depth);
+            if (group.Activity != Activity.Delve || journey.Returning) return;
+            Hazard();
+            if (group.Activity != Activity.Delve || journey.Returning) return;
+        }
+
         // A watch of searching draws from this region's incident pool and
         // landmarks, then offers a way onward. Following directions skips that search.
         // The original five-face sensory tables used a half-chance of an incident.
@@ -110,6 +124,11 @@ internal sealed partial class MegadungeonWatch
         if (group.Activity == Activity.Stranded) return;
         if (lit) Landmark();
         if (group.Activity == Activity.Stranded) return;
+        if (Here.Depth > 0 && lit)
+        {
+            SearchSection();
+            if (group.Activity != Activity.Delve || journey.Returning) return;
+        }
         int limit = trip.Entry.Order == ExpeditionOrder.BringEveryoneBack ? 1 : 4;
         if (target != null || journey.Trail.Length >= limit || !lit || group.Members.Any(m => !m.Health.Mobile)
             || group.FindSupply("torch") == null && !HasLantern)
@@ -121,13 +140,19 @@ internal sealed partial class MegadungeonWatch
         var seen = group.Log.Where(o => o.Action == "DungeonRoomMapped").Select(o => o.Location).ToHashSet();
         var exits = site.Edges.Where(e => e.FromRoom(journey.Region) is { } next && !seen.Contains(next) &&
             (e.InwardFlag == null || flags.Contains(e.InwardFlag))).ToArray();
+        if (Here.Depth > 0 && !PressOn)
+        {
+            int depth = Math.Max(Here.Depth, PartyLevel - (Cautious ? 1 : 0));
+            exits = exits.Where(e => DepthBeyond(e) <= depth).ToArray();
+        }
         if (exits.Length == 0)
         {
             TurnBack();
             return;
         }
         var reported = MegadungeonMap.Reported(town, entrance, trip.Entry.DepartureTick).Routes;
-        var choice = Draw("RegionalExploration", exits.Select(e => new WeightedAction(e.Id, 2,
+        var choice = Draw("RegionalExploration", exits.Select(e => new WeightedAction(e.Id,
+            Here.Depth > 0 && DepthBeyond(e) > Here.Depth ? 8 : 2,
             reported.Any(r => r.Id == e.Id) ? [] : [new("Uncharted", 3)])));
         Traverse(exits.Single(e => e.Id == choice), false);
     }
@@ -140,7 +165,13 @@ internal sealed partial class MegadungeonWatch
             journey = journey with { LanternWatches = journey.LanternWatches + 1 };
             return true;
         }
-        if (group.FindSupply("torch") is not { } torch) return false;
+        if (group.FindSupply("torch") is not { } torch)
+        {
+            if (Here.Depth == 0 || SpellPreparation.TryCast(town, group, "Light", tick, new("Darkness", 2),
+                false, ref trip, ref dice) is not { } caster) return false;
+            Note("light-spell", "{actor} lit the way with a spell.", actor: caster);
+            return true;
+        }
         group = ExpeditionTravel.UseSupply(group, torch, tick, journey.Region, "LitTorch");
         trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
         return true;

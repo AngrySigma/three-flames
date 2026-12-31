@@ -3,11 +3,69 @@ using System.Collections.Immutable;
 using System.Linq;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
+using Tavern.Core.World;
 
 namespace Tavern.Core.Expeditions;
 
+public sealed record RegionalSection(string Name, string Cue, string Check, string Tool,
+    string Spell, string Success, string Failure);
+public sealed record SurfaceJob(string Cue, string Check, string Tool, string Success);
+
 public static class RegionalFind
 {
+    public const string Surface = "surface-job";
+    public const string Section = "inner-cache";
+    public const string Spoils = "spoils";
+    public const int SurfaceRate = 100;
+
+    internal static bool ValidRoom(string site, DungeonRoom room)
+    {
+        if (room.Depth == 0)
+            return room.Surface.IsDefault && room.Sections.IsDefault &&
+                (room.FindRate == 0 || site == MegadungeonEntrances.SiteId && room.FindRate is >= 1 and <= 100);
+        static bool Check(string check) => check is "search" or "climb" or "doors" or "tinkering" or
+            "architecture" or "sleight-of-hand" or "leadership";
+        static bool Tool(string tool) => tool is "pole" or "rope" or "lantern" or "specialists-tools" or "crowbar";
+        static bool Text(string value) => !string.IsNullOrWhiteSpace(value);
+        return site == MegadungeonEntrances.SiteId && room.Depth is >= 1 and <= 5 && room.FindRate is >= 1 and <= 2000 &&
+            !room.Sections.IsDefault && room.Sections.Length == 3 && room.Sections.All(s => s != null &&
+                Text(s.Name) && Text(s.Cue) && Check(s.Check) && Tool(s.Tool) && Text(s.Success) && Text(s.Failure) &&
+                Text(s.Spell) && SpellPreparation.CanStudy(s.Spell)) &&
+            (MegadungeonEntrances.All.Any(e => e.RegionId == room.Id)
+                ? !room.Surface.IsDefault && room.Surface.Length == 20 && room.Surface.All(j => j != null &&
+                    Text(j.Cue) && Check(j.Check) && Tool(j.Tool) && Text(j.Success))
+                : room.Surface.IsDefault);
+    }
+
+    // Subtable for a successful search. The top tier remains below the unique lens.
+    public static (int Multiple, LootKind Kind, string Name) Grade(int face) => face switch
+    {
+        >= 1 and <= 50 => (1, LootKind.Coins, "loose silver"),
+        >= 51 and <= 75 => (2, LootKind.Jewels, "a small garnet"),
+        >= 76 and <= 90 => (4, LootKind.Coins, "a roll of gold coins"),
+        >= 91 and <= 97 => (8, LootKind.Jewels, "a matched pair of sapphires"),
+        >= 98 and <= 99 => (16, LootKind.Jewels, "a fiery ruby on a gold chain"),
+        100 => (24, LootKind.Valuable, "a platinum brooch set with diamonds"),
+        _ => throw new System.ArgumentOutOfRangeException(nameof(face))
+    };
+
+    public static LootKind? KindFor(DungeonRoom room, int amount, bool surface)
+    {
+        if (room.Depth == 0)
+        {
+            int oldRate = room.FindRate > 0 ? room.FindRate : Rate(room.Id);
+            return oldRate > 0 && amount % oldRate == 0 && amount / oldRate is >= 2 and <= 12
+                ? LootKind.Valuable : null;
+        }
+        int rate = surface ? SurfaceRate : room.FindRate;
+        foreach (int face in new[] { 1, 51, 76, 91, 98, 100 })
+        {
+            var grade = Grade(face);
+            if (grade.Multiple * rate == amount) return grade.Kind;
+        }
+        return null;
+    }
+
     // Embedded sites keep their own rates. Changing the campaign file must not
     // change the value of an existing expedition or invalidate an old receipt.
     public static int Rate(DungeonSite site, string region) =>
@@ -128,9 +186,7 @@ internal sealed partial class MegadungeonWatch
                         "We took " + item.Name + ".");
                     break;
                 case "regional-find":
-                    int silver = (dice.Roll(6) + dice.Roll(6)) * RegionalFind.Rate(site, journey.Region);
-                    string find = RegionalFind.Id(trip.Entry.DepartureTick, tick, group.Log.Length, effect.Id);
-                    Take(new(find, LootKind.Valuable, silver), $"{effect.Value} It was worth {silver} Sechser.");
+                    AwardFind(effect.Id, effect.Value!);
                     break;
                 case "damage":
                     int damage = 0;
@@ -142,9 +198,30 @@ internal sealed partial class MegadungeonWatch
         }
     }
 
+    private void AwardFind(string source, string account)
+    {
+        int value;
+        LootKind kind;
+        if (Here.Depth == 0)
+        {
+            value = (dice.Roll(6) + dice.Roll(6)) * RegionalFind.Rate(site, journey.Region);
+            kind = LootKind.Valuable;
+        }
+        else
+        {
+            var grade = RegionalFind.Grade(dice.Roll(100));
+            value = grade.Multiple * (source == RegionalFind.Surface ? RegionalFind.SurfaceRate : Here.FindRate);
+            kind = grade.Kind;
+            account += $" The haul appraised as {grade.Name}.";
+        }
+        string id = RegionalFind.Id(trip.Entry.DepartureTick, tick, group.Log.Length, source);
+        Take(new(id, kind, value), $"{account} It was worth {value} Sechser.");
+    }
+
     private void Take(RecoveredLoot loot, string text)
     {
-        var carrier = group.Members.First(m => m.Health.Mobile);
+        var carrier = Here.Depth == 0 ? group.Members.First(m => m.Health.Mobile) :
+            group.Members.Where(m => m.Health.Mobile).OrderBy(m => m.Loot.Length).First();
         group = group with { Members = group.Members.Replace(carrier, carrier with { Loot = carrier.Loot.Add(loot) }) };
         Note(loot.Id, text, "DungeonPickupTaken", carrier.Id, loot.SilverValue);
     }
