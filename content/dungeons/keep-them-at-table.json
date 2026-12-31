@@ -999,7 +999,7 @@
     },
     {
       "id": "ktt-dry-niche-open-cue",
-      "text": "The long foot unscrewed. A false bottom dropped into our hands.",
+      "text": "The long foot slid along its slot. A false bottom dropped into our hands.",
       "clears": "ktt-dry-niche-cue"
     },
     {
@@ -1024,7 +1024,7 @@
     },
     {
       "id": "ktt-split-cask-open-cue",
-      "text": "We pulled the last hoop loose. The cask held two consignments packed in straw.",
+      "text": "The last hoop came loose. The cask held two consignments packed in straw.",
       "clears": "ktt-split-cask-cue"
     },
     {
@@ -1692,7 +1692,7 @@
       "stage": "ktt-split-cask-stage",
       "cue": {
         "id": "ktt-split-cask-cue",
-        "text": "The end of a little cask has split along the grain. Something rattles inside.",
+        "text": "An iron hoop holds the split end of a little cask together. Something rattles inside.",
         "kind": "treasure",
         "dark_text": "Something rattled when we nudged a cracked cask."
       },
@@ -4847,6 +4847,7 @@
     },
     {
       "id": "ktt-split-cask-stage",
+      "knock_opens": "loosen-hoop",
       "options": [
         {
           "id": "loosen-hoop",
