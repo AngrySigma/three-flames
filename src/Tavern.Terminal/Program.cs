@@ -364,14 +364,27 @@ internal static class Program
         Console.WriteLine($"{PersonaMenu.Label(person)}\n{PersonaMenu.Benefit(person)}");
         Console.WriteLine($"1. {PersonaMenu.Talk}{(person.CanTalk ? "" : " (unavailable)")}");
         Console.WriteLine($"2. {PersonaMenu.Spend(person)}{(person.CanSpendWatch ? "" : " (unavailable)")}\n0. Back");
-        int tick = view.Time.Tick;
-        switch (ReadChoice(2))
+        int action = ReadChoice(2);
+        if (action == 0) return;
+        var preview = action == 1 ? person.Talk : person.Watch;
+        if (preview == null)
         {
-            case 0: return;
-            case 1 when person.CanTalk: await Commit(game, new TalkTo(tick, person.MemberId)); break;
-            case 2 when person.CanSpendWatch: await Commit(game, new SpendWatchTogether(tick, person.MemberId)); break;
-            default: Console.WriteLine("Unavailable. No watch passed."); break;
+            Console.WriteLine("Unavailable. No watch passed.");
+            return;
         }
+        if (preview.Choices.IsEmpty)
+        {
+            await Commit(game, preview.Command());
+            return;
+        }
+
+        foreach (var line in preview.Lines) Console.WriteLine(PersonaMenu.Line(line));
+        Console.WriteLine(action == 1 ? "Elsbeth’s reply · free" : "Elsbeth’s reply · 1 watch");
+        for (int i = 0; i < preview.Choices.Length; i++)
+            Console.WriteLine($"{i + 1}. {TerminalFrame.Clean(preview.Choices[i])}");
+        Console.WriteLine("0. Cancel");
+        int reply = ReadChoice(preview.Choices.Length);
+        if (reply > 0) await Commit(game, preview.Command(preview.Choices[reply - 1]), preview);
     }
 
     private static void ReadConversation(TavernView view)
@@ -1002,7 +1015,7 @@ internal static class Program
         return employer == null ? null : offer with { EmployerId = employer.Person.Id };
     }
 
-    private static async Task<bool> Commit(GameSession game, TownCommand command)
+    private static async Task<bool> Commit(GameSession game, TownCommand command, PersonaPreview? opening = null)
     {
         CommandResult result;
         try
@@ -1050,7 +1063,7 @@ internal static class Program
         if (result.Outcome == TownOutcome.RumoursGathered)
             ShowRumours(Console.Out, result.View.Rumours.Where(rumour => rumour.Hearing.Tick == result.View.Time.Tick));
         if (!result.Arrivals.IsEmpty) ShowLibrary(Console.Out, result.View, result.View.Time.Tick);
-        foreach (var scene in result.Scenes)
+        foreach (var scene in PersonaMenu.Delivered(result, opening))
             foreach (string line in PersonaMenu.Lines(scene)) Console.WriteLine(line);
         return result.Committed;
     }

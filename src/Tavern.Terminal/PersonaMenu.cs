@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Tavern.Application;
@@ -38,12 +39,31 @@ internal static class PersonaMenu
     }
 
     internal static string Speakers(PersonaSceneView scene) =>
-        string.Join(" & ", scene.Lines.Select(line => line.Name).Distinct());
+        string.Join(" & ", scene.Lines.Where(line => !line.IsNarration).Select(line => line.Name).Distinct());
+
+    internal static string Line(PersonaLineView line)
+    {
+        string text = TerminalFrame.Clean(line.Text);
+        if (!line.IsNarration) return $"{line.Name} — {text}";
+        return Console.IsOutputRedirected || Environment.GetEnvironmentVariable("TERM") == "dumb"
+            ? $"*{text}*" : TerminalFrame.Italicize(text);
+    }
+
+    internal static IEnumerable<PersonaSceneView> Delivered(CommandResult result, PersonaPreview? opening)
+    {
+        for (int i = 0; i < result.Scenes.Length; i++)
+        {
+            var scene = result.Scenes[i];
+            yield return i == 0 && opening != null && scene.Id == opening.Id
+                ? scene with { Lines = scene.Lines[opening.Lines.Length..] }
+                : scene;
+        }
+    }
 
     internal static IEnumerable<string> Lines(PersonaSceneView scene)
     {
         yield return $"{Title(scene)} · {scene.Status}";
-        foreach (var line in scene.Lines) yield return $"{line.Name} — {line.Text}";
+        foreach (var line in scene.Lines) yield return Line(line);
         if (scene.Effect.Length > 0) yield return $"Effect · {scene.Effect}";
     }
 }

@@ -158,6 +158,54 @@ internal sealed class FullScreenTown(GameSession game)
         return false;
     }
 
+    private async Task<string?> ChooseReply(PersonaPreview preview, bool spend)
+    {
+        int selected = -1, offset = 0;
+        bool reveal = false;
+        while (!stopping.IsCancellationRequested)
+        {
+            var size = TerminalFrame.Size();
+            var frame = new TerminalFrame(size.Width, size.Height);
+            int rows = 0;
+            if (!ControlsFit(size)) frame.Add($"Resize to {MinimumWidth} × {MinimumHeight} or larger.");
+            else
+            {
+                frame.Add(spend ? "Elsbeth · 1 watch" : "Elsbeth · free", TerminalFrame.Emphasis);
+                var body = preview.Lines.Select(PersonaMenu.Line).ToList();
+                body.Add("");
+                body.Add("How do you reply?");
+                int start = body.Count;
+                for (int i = 0; i < preview.Choices.Length; i++)
+                    body.Add($"{(i == selected ? "›" : " ")} {TerminalFrame.Clean(preview.Choices[i])}");
+                if (reveal)
+                {
+                    offset = TerminalFrame.Wrap(body.Take(start + selected), frame.Width).Count();
+                    reveal = false;
+                }
+                (offset, rows) = frame.AddBody([], -1, false, body, offset, size.Height - 2);
+                frame.Add(frame.Width >= 48 ? "↑/↓ Select  Enter Reply  Esc Cancel  PgUp/PgDn" : "↑↓ Pick  Enter  Esc Back",
+                    TerminalFrame.Selected);
+            }
+            frame.Paint();
+            switch ((await ReadKey(size))?.Key)
+            {
+                case ConsoleKey.Escape: return null;
+                case ConsoleKey.Enter when selected >= 0: return preview.Choices[selected];
+                case ConsoleKey.UpArrow:
+                    selected = Step(Math.Max(0, selected), -1, preview.Choices.Length);
+                    reveal = true;
+                    break;
+                case ConsoleKey.DownArrow:
+                    selected = Step(selected, 1, preview.Choices.Length);
+                    reveal = true;
+                    break;
+                case ConsoleKey.PageDown: offset += rows; break;
+                case ConsoleKey.PageUp: offset = Math.Max(0, offset - rows); break;
+            }
+        }
+        return null;
+    }
+
     private Screen BuildScreen(TavernView view)
     {
         return page switch
@@ -883,8 +931,14 @@ internal sealed class FullScreenTown(GameSession game)
                 Open(Page.History, Focus.List);
                 break;
             case Action.Talk or Action.SpendWatch:
-                string member = selections[Page.Talk];
-                await Commit(control.Action == Action.Talk ? new TalkTo(tick, member) : new SpendWatchTogether(tick, member));
+                var resident = view.Personas.First(p => p.MemberId == selections[Page.Talk]);
+                bool spend = control.Action == Action.SpendWatch;
+                var preview = spend ? resident.Watch : resident.Talk;
+                if (preview == null) break;
+                if (preview.Choices.IsEmpty) await Commit(preview.Command());
+                else if (await ChooseReply(preview, spend) is { } reply)
+                    await Commit(preview.Command(reply), preview);
+                else status = "Cancelled. No watch passed.";
                 if (page == Page.Talk) Open(Page.Talk, Focus.List);
                 break;
             case Action.UseService:
@@ -975,7 +1029,7 @@ internal sealed class FullScreenTown(GameSession game)
         }
     }
 
-    private async Task<bool> Commit(TownCommand command)
+    private async Task<bool> Commit(TownCommand command, PersonaPreview? opening = null)
     {
         detailOffset = 0;
         try
@@ -1017,7 +1071,7 @@ internal sealed class FullScreenTown(GameSession game)
             };
             if (!result.Arrivals.IsEmpty)
                 status += " An expedition account arrived. Open Journal.";
-            foreach (var scene in result.Scenes)
+            foreach (var scene in PersonaMenu.Delivered(result, opening))
                 await Prompt(string.Join('\n', PersonaMenu.Lines(scene)), acknowledgment: true, heading: "Conversation");
             if (result.View.Visitor != null || result.View.GameOverReason != null || !result.View.ContractsDue.IsEmpty)
                 Open(Page.Town, Focus.Actions);

@@ -10,7 +10,9 @@ internal sealed class TerminalFrame(int width, int height)
     internal const string Emphasis = "\u001b[1;33m";
     internal const string Selected = "\u001b[30;46m";
     internal const string Dim = "\u001b[2m";
+    private const string Italic = "\u001b[3m";
     private const string Reset = "\u001b[0m";
+    internal static string Italicize(string text) => Stylize(text, Italic);
 
     private readonly List<string> rows = [];
     internal int Width { get; } = Math.Max(1, width - 1);
@@ -35,7 +37,8 @@ internal sealed class TerminalFrame(int width, int height)
         int listRows = Math.Min(list.Count, maxListRows);
         int listStart = VisibleStart(selected, list.Count, listRows);
         int detailRows = columns ? budget : budget - listRows;
-        var wrapped = Wrap(details, columns ? Width - gutter - 3 : Width).ToList();
+        int detailWidth = columns ? Width - gutter - 3 : Width;
+        var wrapped = Wrap(details, detailWidth).ToList();
         bool scrollable = wrapped.Count > detailRows && detailRows >= 2;
         if (scrollable) detailRows--;
         offset = Math.Clamp(offset, 0, Math.Max(0, wrapped.Count - detailRows));
@@ -43,7 +46,7 @@ internal sealed class TerminalFrame(int width, int height)
         if (scrollable)
         {
             string range = $"{offset + 1}–{offset + visibleDetails.Count} of {wrapped.Count} · PgUp/PgDn";
-            visibleDetails.Add(range);
+            visibleDetails.Add(Clip(range, detailWidth));
         }
 
         if (columns)
@@ -62,7 +65,7 @@ internal sealed class TerminalFrame(int width, int height)
         {
             for (int i = listStart; i < listStart + listRows; i++)
                 Add(list[i], focused && i == selected ? Selected : "");
-            foreach (string line in visibleDetails) Add(line);
+            rows.AddRange(visibleDetails);
         }
         return (offset, detailRows);
     }
@@ -70,23 +73,25 @@ internal sealed class TerminalFrame(int width, int height)
     internal static int VisibleStart(int selection, int total, int visible) =>
         Math.Clamp(selection - visible + 1, 0, Math.Max(0, total - visible));
 
+    // Measure plain text, then style each visible row independently, including after scrolling.
     internal static IEnumerable<string> Wrap(IEnumerable<string> lines, int width)
     {
         foreach (string line in lines)
         {
-            string current = Clean(line);
+            bool italic = line.StartsWith(Italic, StringComparison.Ordinal) && line.EndsWith(Reset, StringComparison.Ordinal);
+            string current = Clean(italic ? line[Italic.Length..^Reset.Length] : line);
             while (current.Length > width)
             {
                 int space = current.LastIndexOf(' ', width);
                 int end = space > 0 && !string.IsNullOrWhiteSpace(current[..space]) ? space : width;
-                yield return current[..end].TrimEnd();
+                yield return Stylize(current[..end].TrimEnd(), italic ? Italic : "");
                 current = current[end..].TrimStart();
             }
-            yield return current;
+            yield return Stylize(current, italic ? Italic : "");
         }
     }
 
-    private static string Clean(string text) => new(text.Where(c => !char.IsControl(c)).ToArray());
+    internal static string Clean(string text) => new(text.Where(c => !char.IsControl(c)).ToArray());
     private static string Clip(string line, int width) => line.Length <= width ? line : line[..(width - 1)] + "…";
 
     internal void Paint()
