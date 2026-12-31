@@ -1,0 +1,1353 @@
+{
+  "version": 1,
+  "dialogues": [
+    {
+      "id": "katryne-red-cap",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Who’s winning at dice over there?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "The fellow in the red cap. Why?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "That’s my cap. I’d best go win it back."
+        }
+      ]
+    },
+    {
+      "id": "katryne-elbow",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Can I sit on the end?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Are you expecting trouble?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "I eat left-handed. I’ve had that poor man’s spoon up his nose twice."
+        }
+      ]
+    },
+    {
+      "id": "katryne-a-fair-bout",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "What’s the price of a broken stool?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Which stool?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "No, no. I’m still deciding whether to take offence."
+        }
+      ]
+    },
+    {
+      "id": "katryne-dawn-patrol",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "morning",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "I’ve had a look down the road for your breakfast."
+        },
+        {
+          "speaker": "keeper",
+          "text": "My breakfast?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Aye. It’s coming up the street in a basket, still warm. I’ll head it off."
+        }
+      ]
+    },
+    {
+      "id": "katryne-shade",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "afternoon",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "See that strip of shade creeping across the yard?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "You’ve been watching it since dinner."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Aye. In half an hour I’ll be sitting in it."
+        }
+      ]
+    },
+    {
+      "id": "katryne-the-chorus",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "evening",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "When they get to the bit about the miller, duck."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What do they throw?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Their arms round you. Look at the size of that one."
+        }
+      ]
+    },
+    {
+      "id": "katryne-bolts",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "night",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "You’ve a good stout bolt on the front door."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I had it put in so I could sleep at night."
+        },
+        {
+          "speaker": "fighter",
+          "text": "I’d sleep better if you slid it across."
+        }
+      ]
+    },
+    {
+      "id": "katryne-good-character",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-1",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "You took me on without asking for a word from my last captain."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I heard you could lift a man by his belt. I was curious."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Give me a man with a decent belt and I’ll settle that for you."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What would your captain have said?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "“Blome deserted her post.” He’s a lying bastard, but he’d have got that bit right."
+        }
+      ]
+    },
+    {
+      "id": "katryne-escort",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-2",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Here, you be a village. These three nuts are your money."
+        },
+        {
+          "speaker": "keeper",
+          "text": "There goes the roof again."
+        },
+        {
+          "speaker": "fighter",
+          "text": "You pay my captain for safe conduct over the pass. I walk with your families as far as this knife."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And on the other side?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "His other men take whatever you’ve got left. Took me a shameful while to tumble to it."
+        }
+      ]
+    },
+    {
+      "id": "katryne-the-whistle",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-3",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "I knew one of them by his whistle. Two little notes. Used to drive me mad in the barracks."
+        },
+        {
+          "speaker": "keeper",
+          "text": "One of the men beyond the boundary?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Aye. I’d handed those people over, turned about and walked a good way back down the pass."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You went back up?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "As fast as I could. Some of them were dead when I got there."
+        }
+      ]
+    },
+    {
+      "id": "katryne-a-post",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-4",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Where do you reckon my post was, Elsbeth?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "With the families."
+        },
+        {
+          "speaker": "fighter",
+          "text": "So did I. Then I did what I was told and left them at a stone."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Is that why you wanted me to know?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Partly. I want to know what you’ll do if I ever walk off a job of yours."
+        }
+      ]
+    },
+    {
+      "id": "katryne-the-boundary",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-5",
+      "lines": [
+        {
+          "speaker": "keeper",
+          "text": "I’ve been thinking about your question. Say I hire you to see me home."
+        },
+        {
+          "speaker": "fighter",
+          "text": "A pleasure. Mind the step."
+        },
+        {
+          "speaker": "keeper",
+          "text": "We get to my door. You see a man waiting inside with a knife. Is your work done?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Depends. Is he cutting you a slice of ham?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Katryne."
+        },
+        {
+          "speaker": "fighter",
+          "text": "No. You tell me when you’re safe. We’ll do it that way."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Good. Now walk me as far as the kitchen. I could eat that ham."
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-the-hill",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "What do you call the hill you can see from the door?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Which one?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Ah. I should’ve asked the man who gave me directions."
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-circles",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "May I borrow your smallest cup?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "For the ink?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "For the moon. The bottom of this one gives her a rather long chin."
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-latitude",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "How far is it to the church?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "From here? Half a prayer if you’re late."
+        },
+        {
+          "speaker": "scholar",
+          "text": "May I put that on the map? It’s the first answer I’ve had that I believe."
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-rising-sign",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "morning",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Do you know the hour you were born?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Before breakfast, I’m told."
+        },
+        {
+          "speaker": "scholar",
+          "text": "Could we narrow it down a little? How early does your mother eat?"
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-shadow",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "afternoon",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Could you leave the shutters as they are until I’ve marked the end of that shadow?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "How long will you need?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "A moment. Oh, dear. That was a pigeon."
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-first-star",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "evening",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "I’ll wager you a pear I can tell you where the first star will appear this evening."
+        },
+        {
+          "speaker": "keeper",
+          "text": "There, just above the roof."
+        },
+        {
+          "speaker": "scholar",
+          "text": "How long have you been taking your supper by this window?"
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-two-candles",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "night",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Would you mind taking one of these candles away?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Can you read by just the one?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Oh, easily. With two I can see the bed, and the temptation is dreadful."
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-a-crooked-house",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-1",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "I’ve worked it out twice. Your upstairs passage ought to end a foot out over the street."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Will it hold till I’ve collected the rent?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I should think so. In Bologna, Master Orologi made us measure a courtyard three different ways."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And did it come out the same?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Eventually. We had to ask a gentleman to move his chair. We’d all begun at a different leg."
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-the-lodging",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-2",
+      "lines": [
+        {
+          "speaker": "keeper",
+          "text": "Did Orologi teach you magic too?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Oh, heavens, no. Arithmetic and geometry. My other teacher came with my lodgings."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You shared a room?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "In a manner of speaking. The older students found me a bed and lent me a book of tables."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Is that it under your arm?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Yes. Would you shut the door? I’ll show you what I mean."
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-correction",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-3",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "I’m going to write that seven times eight is fifty-four. Watch the four."
+        },
+        {
+          "speaker": "keeper",
+          "text": "It’s gone all blotty."
+        },
+        {
+          "speaker": "scholar",
+          "text": "Give it a moment."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Six. Lorenzo, whose hand is that?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I wish I knew. At first it only corrected my sums. Then one morning I found a whole page of exercises."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What happened if you didn’t do them?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I don’t know. I liked doing them."
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-below",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-4",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "This is the exercise I’m working on now. Here, in the margin."
+        },
+        {
+          "speaker": "keeper",
+          "text": "“How deep must you go before the stars come out again?” Is it a riddle?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I thought so. Then it asked me to take measurements underground."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And the students who lent it to you, did they ever try?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I’d rather you didn’t go looking for those men. They were very good to me."
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-one-more-reading",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-5",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Suppose we’re on our way out and I see a star. Just one, under all that rock."
+        },
+        {
+          "speaker": "keeper",
+          "text": "How long would it take you to measure it?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Long enough for someone to have to come back for me."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Would you stay?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I’m afraid I might. Will you ask me something before I go down again?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "What shall I ask?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Who I’d like to have come back for me. Make me give you a name."
+        }
+      ]
+    },
+    {
+      "id": "juliana-sixth-cup",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Did you see me carry six cups in one hand?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "I saw you carry five."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Then you missed the good part."
+        }
+      ]
+    },
+    {
+      "id": "juliana-the-baker",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "The baker’s boy wants to know if I’m spoken for."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What did you tell him?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "Depends what’s in the basket. Are those the little ones with the plums?"
+        }
+      ]
+    },
+    {
+      "id": "juliana-cellar-key",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "How long have you been looking for the cellar key?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Long enough. Hand it over."
+        },
+        {
+          "speaker": "specialist",
+          "text": "I haven’t got it, love. I’ve been holding the door open with my foot."
+        }
+      ]
+    },
+    {
+      "id": "juliana-breakfast",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "morning",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Elsbeth, you’ve buttered both sides of that bread."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Oh. I’m still half asleep."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Do the other one before you wake up."
+        }
+      ]
+    },
+    {
+      "id": "juliana-washing",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "afternoon",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "If anyone asks, I’m out in the yard beating the rugs."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You’d better make some noise, then."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Good girl. Slap the table every so often. I’ll put my head down here."
+        }
+      ]
+    },
+    {
+      "id": "juliana-one-dance",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "evening",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Listen! I know that tune. Can you spare me for one dance?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Who’s the lucky fellow?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "You are. Give me your hands."
+        }
+      ]
+    },
+    {
+      "id": "juliana-the-stair",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "night",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "How do you always know it’s me coming up the stairs at night?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "You skip the step that creaks."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Then how—"
+        },
+        {
+          "speaker": "keeper",
+          "text": "You giggle when you get past it."
+        }
+      ]
+    },
+    {
+      "id": "juliana-unclaimed",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-1",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Give me that ring of keys. I’ll bet you a kiss I can name every lock in the house."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Even the little brass one? I’ve tried it in everything."
+        },
+        {
+          "speaker": "specialist",
+          "text": "That’s for a box. See where the file slipped?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "You can tell all that by looking?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "My father made it. I sat on his knee and spoiled it for him."
+        }
+      ]
+    },
+    {
+      "id": "juliana-linen",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-2",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Found your box. Under all those sheets we keep meaning to cut up for rags."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Well? What’s in it?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "I’m waiting for you to turn the key."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Since when?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "Since I heard money in there. If there’s a fortune inside I want to see your face."
+        }
+      ]
+    },
+    {
+      "id": "juliana-the-tally",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-3",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Buttons. Your great-uncle kept a locked box of buttons."
+        },
+        {
+          "speaker": "keeper",
+          "text": "There’s a scrap of paper under them. “One for each man away with the carts.”"
+        },
+        {
+          "speaker": "specialist",
+          "text": "Oh, I like that. We could do it for the people who go below. Pick out a pretty one for me."
+        },
+        {
+          "speaker": "keeper",
+          "text": "This little blue one?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "That’s yours, silly. I’d know that dress anywhere."
+        }
+      ]
+    },
+    {
+      "id": "juliana-who-counts",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-4",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "I’ve picked mine. The brass one with the dent. I can feel which it is with my eyes shut."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Did you find enough for everybody?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "Everybody we give a share to."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And if we hire a boy to carry the light?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "Oh."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Juliana?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "I’m counting again. Hush a minute."
+        }
+      ]
+    },
+    {
+      "id": "juliana-two-buttons",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-5",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "What do we do with a button if somebody doesn’t come back?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "I’d leave it in the box. They might still come home."
+        },
+        {
+          "speaker": "specialist",
+          "text": "I keep thinking of you sitting here by yourself, turning mine over."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I have plenty to do while you’re away."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Liar. Here, give me the blue one."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What for?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "It goes in my pocket. Then I can sit about worrying over yours."
+        }
+      ]
+    },
+    {
+      "id": "mogens-fresh-nose",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Would you taste this mead for me?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "What should I be tasting?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "You tell me. I’ve had my nose in it all day."
+        }
+      ]
+    },
+    {
+      "id": "mogens-bees",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Leave the window open a little. We’ve a guest."
+        },
+        {
+          "speaker": "keeper",
+          "text": "She’s had her feet in every dish of honey on the table."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Aye. She’s come to see what you’ve done with it."
+        }
+      ]
+    },
+    {
+      "id": "mogens-crust",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Save me the heel of that loaf, will you?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "It’s hard enough to sole a shoe."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Good. I like to finish my soup before my spoon gives out."
+        }
+      ]
+    },
+    {
+      "id": "mogens-first-pot",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "morning",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Is that the first pot of porridge?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Yes. Shall I fill you a bowl?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Wait till the bottom catches a little. Tastes more like home."
+        }
+      ]
+    },
+    {
+      "id": "mogens-the-trough",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "afternoon",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "I’ve put a stick in the horse trough for the afternoon."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What good will that do the horses?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Very little. Watch that bee climb out."
+        }
+      ]
+    },
+    {
+      "id": "mogens-supper",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "evening",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "That carter’s waiting for the rest of his company before he eats."
+        },
+        {
+          "speaker": "keeper",
+          "text": "His supper’s getting cold."
+        },
+        {
+          "speaker": "cleric",
+          "text": "I’ll sit down with him. That makes two of us. He can start."
+        }
+      ]
+    },
+    {
+      "id": "mogens-last-light",
+      "status": "unfinished",
+      "type": "situational",
+      "trigger": "night",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Leave a little light in the window tonight."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You expecting someone?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "No. It’s a comfort to see it from the road all the same."
+        }
+      ]
+    },
+    {
+      "id": "mogens-the-price",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-1",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "What do they ask here for a swarm of bees?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "I’ll find out. Where would you put them?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "I’ve my eye on a bit of ground. Gets the morning sun. There’s water close by."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Putting down roots, Mogens?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Pricing them."
+        }
+      ]
+    },
+    {
+      "id": "mogens-the-bench",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-2",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "I’d need timber for a bench too. Long enough for three men."
+        },
+        {
+          "speaker": "keeper",
+          "text": "How many men does it take to watch bees?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "One. Then a friend comes by to say you’re doing it wrong."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And the third?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "He brings the drink. We had a good bench at home."
+        }
+      ]
+    },
+    {
+      "id": "mogens-the-war",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-3",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "That bench I told you about stood by my house. From there you could see the whole row of hives."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Was that before the peasants rose?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Aye. By the end of the war I’d lost the lot."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And the men who sat with you?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "I know where one’s buried. I’d give a fair bit to hear the other tell me I’ve set my hives too close."
+        }
+      ]
+    },
+    {
+      "id": "mogens-the-story",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-4",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "There’s a tale about Ægir. Gave the gods a feast and the ale came to the table of its own accord."
+        },
+        {
+          "speaker": "keeper",
+          "text": "That’s a trick I’d dearly like to learn."
+        },
+        {
+          "speaker": "cleric",
+          "text": "So would I. When I first heard it, all I wanted to know was how he did it."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What would you ask him now?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "How he managed to get them all to sit down together."
+        }
+      ]
+    },
+    {
+      "id": "mogens-a-fourth-place",
+      "status": "unfinished",
+      "type": "plot",
+      "trigger": "level-5",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "I’ve drawn up what I’ll need to start again. Will you look it over?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "You’ve allowed twice as much for timber as you told me."
+        },
+        {
+          "speaker": "cleric",
+          "text": "I want a longer bench."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Who else is coming?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "You, I hope. Come out when you’ve had enough of waiting for people to come through that door."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And if I don’t feel like talking?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Then we’ll sit and watch the bees."
+        }
+      ]
+    },
+    {
+      "id": "pair-front",
+      "status": "unfinished",
+      "type": "pair",
+      "trigger": "rivalry",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Next time I say get behind me, I’d like you to stay there."
+        },
+        {
+          "speaker": "specialist",
+          "text": "I was behind you. You kept turning round to see where I was."
+        },
+        {
+          "speaker": "fighter",
+          "text": "You were grinning up at me from under my arm."
+        },
+        {
+          "speaker": "specialist",
+          "text": "And you were looking down at me. Who was watching the front?"
+        }
+      ]
+    },
+    {
+      "id": "pair-a-moment",
+      "status": "unfinished",
+      "type": "pair",
+      "trigger": "rivalry",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "When I said “one moment” down there, I really did mean it."
+        },
+        {
+          "speaker": "cleric",
+          "text": "I know. I stood and waited."
+        },
+        {
+          "speaker": "scholar",
+          "text": "I was trying to get the distance right."
+        },
+        {
+          "speaker": "cleric",
+          "text": "I know that too. Next time I’ll leave you there."
+        },
+        {
+          "speaker": "scholar",
+          "text": "I don’t believe you would leave me."
+        },
+        {
+          "speaker": "cleric",
+          "text": "No. That’s what’s sticking in my throat."
+        }
+      ]
+    },
+    {
+      "id": "pair-a-map-for-two",
+      "status": "unfinished",
+      "type": "pair",
+      "trigger": "friendship",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Lorenzo, do you know what your back looks like in the dark?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I can’t say I do."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Just like the rest of it. Give me your hand when we go down again."
+        },
+        {
+          "speaker": "scholar",
+          "text": "Like this?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "Yes. One squeeze for stop. Two for come along."
+        },
+        {
+          "speaker": "scholar",
+          "text": "And three?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "That’s for when you want to."
+        }
+      ]
+    },
+    {
+      "id": "pair-a-song",
+      "status": "unfinished",
+      "type": "pair",
+      "trigger": "friendship",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "What was that tune you were humming on the way out?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Was I doing that aloud?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Aye. Kept my feet going nicely. Sing me the rest."
+        },
+        {
+          "speaker": "cleric",
+          "text": "You’ll have to do the high part."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Give us a note, then."
+        }
+      ]
+    },
+    {
+      "id": "pair-a-pace",
+      "status": "unfinished",
+      "type": "pair",
+      "trigger": "friendship",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "I make one of your paces worth one and a half of mine."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Is that what you were muttering about all the way back?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I was trying to keep up and count at the same time."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Here, stand by me. You set the pace. I’ll learn it."
+        }
+      ]
+    },
+    {
+      "id": "pair-a-share",
+      "status": "unfinished",
+      "type": "pair",
+      "trigger": "friendship",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "You’ll eat half my bread next time, if you want it."
+        },
+        {
+          "speaker": "specialist",
+          "text": "What makes you think I was hungry?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "You asked what I’d be having for supper. Then you asked what I’d be having after that."
+        },
+        {
+          "speaker": "specialist",
+          "text": "I was hoping you’d ask me to join you."
+        },
+        {
+          "speaker": "cleric",
+          "text": "I’m asking. Bring a spoon."
+        }
+      ]
+    }
+  ]
+}
