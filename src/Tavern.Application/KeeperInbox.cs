@@ -134,7 +134,7 @@ internal static class KeeperInbox
 
     private static KeeperEvent? FirstWaiting(TownState town)
     {
-        if (town.Bankruptcy != null || town.Introductions.Scheduled(town.Tick) != null) return null;
+        if (town.GameOverReason != null || town.Introductions.Scheduled(town.Tick) != null) return null;
         KeeperEvent? scene = null;
         foreach (var e in town.KeeperEvents)
         {
@@ -161,8 +161,9 @@ internal static class KeeperInbox
     public static ImmutableArray<KeeperNotice> Read(TownState town, TavernView view)
     {
         var notes = ImmutableArray.CreateBuilder<KeeperNotice>();
-        if (town.Bankruptcy != null)
-            notes.Add(new("bankruptcy", town.Tick, "Bankruptcy", town.Bankruptcy, true, true));
+        if (town.GameOverReason is { } ending)
+            notes.Add(ending == town.Bankruptcy ? new("bankruptcy", town.Tick, "Bankruptcy", ending, true, true) :
+                new("rf-release", town.Tick, "The last pin", ending, true, true));
         else
         {
             if (town.DebtDeadline is int due)
@@ -222,7 +223,7 @@ internal static class KeeperInbox
             foreach (var a in town.Research.Where(a => a.Period.StartTick == tick))
                 Add($"study-start:{a.Period.WizardId}", "Research begun",
                     $"{Person(town, a.Period.WizardId)} began studying {a.Period.Subject} for {a.Period.CommittedDays} days.");
-            if (town.DebtDeadline is int due && town.Bankruptcy == null)
+            if (town.DebtDeadline is int due && town.GameOverReason == null)
             {
                 if (before.DebtDeadline == null && !creditConfirmed)
                     Add("credit", "The inn entered debt",
@@ -236,7 +237,7 @@ internal static class KeeperInbox
             if (town.GeneratedRecruitmentEnabled)
             {
                 long scheduled = ScheduledPayments(town);
-                if (scheduled > town.SpendableKreuzer() && town.Bankruptcy == null)
+                if (scheduled > town.SpendableKreuzer() && town.GameOverReason == null)
                     Add("shortfall", "Payment exceeds available credit",
                         $"Care and supplies cost {FromKreuzer(scheduled)} next watch. " +
                         $"The inn will close if its final balance falls below {FromKreuzer(KeeperDecisions.FloorKreuzer)}.", true);
@@ -305,7 +306,7 @@ internal static class KeeperInbox
 
     private static TownState Store(TownState town, ImmutableArray<KeeperEvent>.Builder events)
     {
-        if (town.Bankruptcy == null) InnOpening.Schedule(events, town.Tick);
+        if (town.GameOverReason == null) InnOpening.Schedule(events, town.Tick);
         if (events.Count > KeeperDecisions.HistoryLimit)
         {
             // Keep the cursor even if an unattended client fills the history

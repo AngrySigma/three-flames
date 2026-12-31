@@ -277,7 +277,7 @@ internal sealed partial class MegadungeonWatch
             m.Health.Stamina < m.Health.MaxStamina ? 1 : 2;
         var order = group.Members.GroupBy(m => (Rank: Priority(m), Wounds: m.Health.NeedsTreatment ? m.Health.Wounds : 0))
             .OrderBy(g => g.Key.Rank).ThenBy(g => g.Key.Wounds);
-        string where = group.Activity == Activity.Delve ? trip.Beneath!.Region : trip.Entry.Destination;
+        string where = group.Activity == Activity.Delve ? trip.Beneath?.Region ?? "rf-01" : trip.Entry.Destination;
         foreach (var tie in order)
         {
             var people = tie.Select(m => m.Id).ToList();

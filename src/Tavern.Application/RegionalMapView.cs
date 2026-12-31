@@ -43,6 +43,13 @@ public sealed record RegionalMapView(string MapId, ImmutableArray<string> Waypoi
         var wiesen = destinations.FirstOrDefault(d => d.Id == "wiesen" &&
             d.DungeonKnowledge is { ApproachId: "wiesen-approach", EntranceId: "wiesen-1-door" });
         var known = Opening;
+        if (destinations.FirstOrDefault(d => d.Id == CastleForecast.SiteId) is { } castle)
+        {
+            bool visited = library.Where(e => e.Destination == castle.Id).SelectMany(e => e.Reports)
+                .SelectMany(r => r.Log).Any(o => o is { Action: "ReachedEntrance", Mapped: true, Location: "rf-01" });
+            known = known.AddApproach(castle, castle.Id, "rf-approach",
+                ["sterzing--parish", "parish--reifenstein-foot", "reifenstein-foot--reifenstein"], visited);
+        }
         if (wiesen != null)
         {
             bool visited = library.Where(e => e.Destination == wiesen.Id).SelectMany(e => e.Reports)

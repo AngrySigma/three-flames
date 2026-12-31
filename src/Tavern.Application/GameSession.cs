@@ -68,6 +68,7 @@ public sealed record DestinationView(string Id, string Name, ExpeditionOrder Def
     public DungeonKnowledgeView? DungeonKnowledge { get; init; }
     public BriefingOptions Briefings { get; init; } = BriefingOptions.Empty;
     public BriefingOptions RecordedBriefings { get; init; } = BriefingOptions.Empty;
+    public bool CanAuthorizeRelease => Briefings.CanAuthorizeRelease;
 }
 public sealed record RumourView(RumourHearing Hearing, string Text, string Subject, ImmutableArray<string> Grants);
 public sealed record ReportReference(int DepartureTick, int ReportIndex);
@@ -196,7 +197,8 @@ public sealed class GameSession
         string? roadProfile = null, bool fundedMarket = false) =>
         CreateCampaign(path => File.OpenRead(Path.Combine(contentRoot, path)), savePath, seed, roadProfile, fundedMarket,
             includeWiesen: File.Exists(Path.Combine(contentRoot, "dungeons", "wiesen.json")),
-            includeBeneath: File.Exists(Path.Combine(contentRoot, "dungeons", "beneath-sterzing.json")));
+            includeBeneath: File.Exists(Path.Combine(contentRoot, "dungeons", "beneath-sterzing.json")),
+            includeCastle: File.Exists(Path.Combine(contentRoot, "dungeons", "reifenstein.json")));
 
     internal static Stream BundledFile(string path) =>
         typeof(GameSession).Assembly.GetManifestResourceStream("content/" + path) ??
@@ -210,7 +212,8 @@ public sealed class GameSession
         CreateCampaign(BundledFile, savePath, seed, null, false, includeWiesen: true, previewWorldNews: true);
 
     private static GameSession CreateCampaign(System.Func<string, Stream> open, string? savePath, ulong seed,
-        string? roadProfile, bool fundedMarket, bool includeWiesen, bool includeBeneath = true, bool previewWorldNews = false)
+        string? roadProfile, bool fundedMarket, bool includeWiesen, bool includeBeneath = true, bool previewWorldNews = false,
+        bool includeCastle = true)
     {
         var (quarry, _) = BoundaryFile.ReadContent("dungeons/thuins-old-quarry.json",
             "dungeons/thuins-old-quarry-wandering.json", "region/basin-road-encounters.json", roadProfile, open);
@@ -231,9 +234,15 @@ public sealed class GameSession
             if (!BoundaryFile.ValidBeneath(beneath))
                 throw new InvalidDataException("Expected the seven regions of Beneath Sterzing.");
         }
+        DungeonSite? castle = null;
+        if (includeCastle && beneath != null)
+        {
+            (_, castle) = BoundaryFile.ReadContent("dungeons/reifenstein.json", null, null, null, open);
+            if (!BoundaryFile.ValidCastle(castle)) throw new InvalidDataException("Invalid Reifenstein pointcrawl.");
+        }
         using var catalogue = open("equipment/vogelfrei.json");
         return Create(savePath, seed, firstPlayable: true, generatedRecruitment: true, authored: quarry, dungeon: dungeon,
-            wiesen: wiesen, beneath: beneath, market: new(MarketView.ReadCatalogue(catalogue), fundedMarket, []),
+            wiesen: wiesen, beneath: beneath, castle: castle, market: new(MarketView.ReadCatalogue(catalogue), fundedMarket, []),
             openingNotices: previewWorldNews ? KeeperInbox.WorldNewsPreview(0) : [InnOpening.Welcome]);
     }
 
@@ -257,7 +266,8 @@ public sealed class GameSession
         QuarrySurrender? quarrySurrender = null, bool firstPlayable = false, SmallSiteConditions? smallSite = null,
         AuthoredQuarry? authored = null, bool rathausFixture = false, SterzingMarketState? market = null,
         bool generatedRecruitment = false, HiringNamePack? hiringNames = null, DungeonSite? dungeon = null,
-        DungeonSite? wiesen = null, DungeonSite? beneath = null, ImmutableArray<KeeperEvent> openingNotices = default)
+        DungeonSite? wiesen = null, DungeonSite? beneath = null, DungeonSite? castle = null,
+        ImmutableArray<KeeperEvent> openingNotices = default)
     {
         generatedRecruitment |= hiringNames != null;
         if (research is { IsValid: false })
@@ -279,7 +289,7 @@ public sealed class GameSession
             GeneratedRecruitmentEnabled = generatedRecruitment, HiringNames = hiringNames,
             OpeningSechser = generatedRecruitment && market is not { Funded: true } ? PlaytestEconomy.StartingSechser : null,
             SmallSite = smallSite ?? new(), RathausFixture = rathausFixture,
-            AuthoredQuarry = authored, Dungeon = dungeon, Wiesen = wiesen, Beneath = beneath,
+            AuthoredQuarry = authored, Dungeon = dungeon, Wiesen = wiesen, Beneath = beneath, Reifenstein = castle,
             RumourHistory = authored == null && dungeon == null ? default : [], Market = market };
         if (!openingNotices.IsDefault) initial = initial with { KeeperEvents = openingNotices };
         if (savePath != null)
@@ -413,6 +423,8 @@ public sealed class GameSession
         {
             var approach = current.AuthoredQuarry!.Approach;
             known = known.Add(approach.Id).Add(approach.To);
+            if (current.Reifenstein is { } castle)
+                known = known.Add(castle.Approach.Id).Add(castle.Approach.To);
             if (current.HasSplitBlockReport())
                 known = known.Add(current.Dungeon!.Approach.Id).Add(current.Dungeon.Approach.To);
             known = known.Distinct().ToImmutableArray();
@@ -427,11 +439,11 @@ public sealed class GameSession
         {
             FormerHireNames = current.Negotiations.Where(n => n.Value.EndedTick != null)
                 .ToImmutableDictionary(n => n.Key, n => current.Applicant(n.Key)!.Name),
-            GameOverReason = current.Bankruptcy,
+            GameOverReason = current.GameOverReason,
             RecruitmentEmployerId = current.CallEmployer,
             TargetedRecruitment = current.GeneratedRecruitmentEnabled,
             RecruitmentFeeSilver = Hiring.CallFee(current),
-            ContractsDue = current.Bankruptcy != null ? [] : [.. roster.Where(h => KeeperDecisions.Due(current, h.Person.Id))
+            ContractsDue = current.GameOverReason != null ? [] : [.. roster.Where(h => KeeperDecisions.Due(current, h.Person.Id))
                 .Select(h => new ContractDue(h.Person.Id, h.Person.Name, KeeperDecisions.WeeklyCost(current, h.Person.Id),
                     h.PaidThroughTick!.Value) { Overrun = KeeperDecisions.EarnedOverrun(current, h.Person.Id) })],
             TreasurySilver = current.TreasurySilver(),
@@ -463,7 +475,7 @@ public sealed class GameSession
             PreparingSearchFor = current.PreparingSearchFor,
             SearchableDepartures = current.Expeditions.Where(current.CanSearchFor).Select(e => e.Entry.DepartureTick).ToImmutableArray(),
             Rumours = rumours,
-            Visitor = current.Bankruptcy == null ? current.Introductions.Scheduled(current.Tick) : null,
+            Visitor = current.GameOverReason == null ? current.Introductions.Scheduled(current.Tick) : null,
             Memorial = memorial,
             TownName = "Sterzing",
             CitySites = CitySite.Sterzing,
@@ -534,7 +546,7 @@ public sealed class GameSession
         if (!current.KnowsDestination(destination)) return new(null, "Unknown destination.");
         if (briefing != null && !BriefingOptions.For(current, destination).Supports(briefing))
             return new(null, "Choose an available goal and briefing for this destination.");
-        return PartyPreparation.Preview(current, draft, destination) with { Briefing = briefing };
+        return PartyPreparation.Preview(current, draft, destination, briefing);
     }
 
     public ImmutableArray<SpellView> PreviewSpells(PartyDraft draft, string destination, string memberId)
@@ -560,7 +572,7 @@ public sealed class GameSession
         preview = null;
         if (command is null || command.ExpectedTick != current.Tick)
             return "This action does not belong to the current watch.";
-        if (current.Bankruptcy != null) return current.Bankruptcy;
+        if (current.GameOverReason != null) return current.GameOverReason;
         var visitor = current.Introductions.Scheduled(current.Tick);
         if (command is AnswerIntroduction answer)
             return visitor != null && answer.Id == visitor.Id && current.Applicant(answer.Id) == null
@@ -639,7 +651,7 @@ public sealed class GameSession
             Dispatch { Briefing: { } briefing } d when d.Order != ExpeditionOrder.Explore ||
                 !BriefingOptions.For(current, d.Destination).Supports(briefing) => "Choose an available goal and briefing for this destination.",
             Dispatch when current.Expeditions.Any(e => e.Main != null) => "An organised expedition is already away.",
-            Dispatch d => (preview = PartyPreparation.Preview(current, d.Draft, d.Destination)).Error,
+            Dispatch d => (preview = PartyPreparation.Preview(current, d.Draft, d.Destination, d.Briefing)).Error,
             SearchExpedition s when !current.Searchable(s.DepartureTick)
                 => "Select an absent expedition to search for.",
             SearchExpedition s when current.Expeditions.Any(e => e.Main != null && e.Entry.DepartureTick != s.DepartureTick)
@@ -674,7 +686,8 @@ public sealed class GameSession
                 if (Retainers.CurrentAssignment(prepared, retainer) == null)
                     prepared = Retainers.Assign(prepared, new(retainer, group.EmployerId));
         var trip = Expedition.Start(prepared, party, order, target, destination);
-        trip = trip with { Entry = trip.Entry with { SupplyPurchases = preview.SupplyPurchases, Briefing = briefing } };
+        trip = trip with { Entry = trip.Entry with { SupplyPurchases = preview.SupplyPurchases, Briefing = briefing,
+            PlannedReturnTick = preview.ExpectedReturnTick } };
         return WizardResearch.Interrupt(prepared, [.. party.Formation.Select(m => m.Member.Id)]) with
         {
             PreparingExpedition = false, PreparingSearchFor = null,

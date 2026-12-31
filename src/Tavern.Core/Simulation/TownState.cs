@@ -31,6 +31,12 @@ public sealed record TownState(
         ApplicantProfiles.TryGetValue(id, out var person) && person.AuthoredPersona;
     public int? DebtDeadline { get; init; }
     public string? Bankruptcy { get; init; }
+    [JsonIgnore]
+    public string? GameOverReason => Expeditions.Any(e => e.Entry.Destination == CastleForecast.SiteId &&
+        e.DungeonDelve?.World.Flags.Contains("rf-released") == true)
+        ? "You reach for a cup. Everyone in the common room reaches with the same hand. " +
+          "Then every mouth in Sterzing lets out the same long, grateful breath."
+        : Bankruptcy;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LastReadNotice { get; init; }
     public ImmutableArray<KeeperEvent> KeeperEvents { get; init; } = [];
@@ -93,6 +99,8 @@ public sealed record TownState(
     public DungeonSite? Dungeon { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DungeonSite? Wiesen { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonSite? Reifenstein { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DungeonSite? Beneath { get; init; }
@@ -101,10 +109,12 @@ public sealed record TownState(
     {
         if (Dungeon != null) yield return Dungeon;
         if (Wiesen != null) yield return Wiesen;
+        if (Reifenstein != null) yield return Reifenstein;
     }
 
     public DungeonSite? SiteFor(string destination) =>
-        Dungeon?.Id == destination ? Dungeon : Wiesen?.Id == destination ? Wiesen : null;
+        Dungeon?.Id == destination ? Dungeon : Wiesen?.Id == destination ? Wiesen :
+        Reifenstein?.Id == destination ? Reifenstein : null;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<RumourHearing> RumourHistory { get; init; }
     public long TownCostsKreuzer { get; init; }

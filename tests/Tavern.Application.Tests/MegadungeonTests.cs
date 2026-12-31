@@ -284,7 +284,7 @@ public sealed class MegadungeonTests : IDisposable
         await Send(game, "trestle-adit");
         for (int tick = 3; tick < 7; tick++) await Accept(game, new Pass(tick));
         var doc = JsonNode.Parse(File.ReadAllText(Save))!;
-        Assert.Equal(30, doc["save_version"]!.GetValue<int>());
+        Assert.Equal(31, doc["save_version"]!.GetValue<int>());
         var state = doc["state"]!;
         var malformed = doc.DeepClone();
         malformed["state"]!.AsObject().Remove("beneath");

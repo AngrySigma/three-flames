@@ -26,6 +26,22 @@ public sealed record DungeonWorld(ImmutableArray<string> Flags, ImmutableArray<D
     public ImmutableArray<DungeonDecoy> Decoys { get; init; } = [];
     public ImmutableArray<DungeonOpponentState> Opponents { get; init; } = [];
     public ImmutableArray<DungeonFurnishing> Furnishings { get; init; } = [];
+
+    // A castle visit occupies one watch. Apply the intervening change of watch
+    // to the physical world independently of whether a witness came back.
+    public DungeonWorld NextVisit(DungeonSite site)
+    {
+        if (site.Id != CastleForecast.SiteId) return this;
+        var next = Flags;
+        if (site.Flags.Contains("rf-joint-complete") && Flags.Contains("rf-joint-arranged") &&
+            !Flags.Contains("rf-diverted") && !Flags.Contains("rf-joint-complete"))
+            next = next.Add("rf-joint-complete");
+        // Only this intact fed opponent rises. The lantern watchman is mortal,
+        // and a scattered brother needs physical recovery. Gear stays where it fell.
+        return this with { Flags = next,
+            Opponents = Flags.Contains("rf-handover") ? Opponents :
+                Opponents.RemoveAll(o => o is { Id: "rf-guard", Remaining: 0 }) };
+    }
 }
 public sealed record DungeonTurn(int Number, string Action, string Location, int LightRemaining,
     string? LightSource, int Pace, bool EncounterCheck)
@@ -112,12 +128,15 @@ internal sealed partial class DungeonDelve
         openingDice = CombatOpening.Stream(town.CampaignSeed, trip.Entry.DepartureTick);
         room = site.Approach.To;
         var previousWorld = town.Expeditions.Where(e => e.Entry.Destination == site.Id)
-            .Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick).LastOrDefault()?.World;
+            .Select(e => e.DungeonDelve).OfType<DungeonDelveRecord>().OrderBy(e => e.Tick).LastOrDefault()?.World.NextVisit(site);
         objects = (previousWorld?.Objects ?? site.Pickups.Select(p => new DungeonObject(p.Id, p.Room, !p.Hidden, null) { Bound = p.InitiallyBound })
             .ToImmutableArray()).ToDictionary(p => p.Id, StringComparer.Ordinal);
         foreach (string id in group.Members.SelectMany(m => m.Supplies).Where(id => objects.ContainsKey(id) && town.DungeonProp(id) != null))
             objects[id] = objects[id] with { Claim = trip.Entry.DepartureTick, Room = null, Bound = false, Exposed = false };
         flags = new(previousWorld?.Flags ?? [], StringComparer.Ordinal);
+        if (site.Id == CastleForecast.SiteId && trip.Entry.Briefing?.AuthorizeRelease == true &&
+            BriefingOptions.For(town, site.Id, trip.Entry.DepartureTick).Supports(trip.Entry.Briefing))
+            flags.Add("rf-authorized");
         stagedGear = [.. previousWorld?.StagedGear ?? []];
         decoys = [.. previousWorld?.Decoys ?? []];
         furnishings = [.. previousWorld?.Furnishings ?? []];
@@ -159,7 +178,7 @@ internal sealed partial class DungeonDelve
         EnsureLight();
         group = group.Observe(tick, "Entered", room);
         Arrive();
-        while (Pace > 0 && strandedPassage == null && turns.Count < 150)
+        while (Pace > 0 && strandedPassage == null && turns.Count < 150 && !flags.Contains("rf-released"))
         {
             if (site.FurnishingSlots.Contains(room))
             {
@@ -175,7 +194,7 @@ internal sealed partial class DungeonDelve
                     if (TryHomeDetour()) continue;
                     if (!TryMoveHome(home)) break;
                 }
-                else if (!Reconnect()) break;
+                else if (!LeaveBlockedFreight() && !Reconnect()) break;
                 continue;
             }
 
@@ -201,7 +220,7 @@ internal sealed partial class DungeonDelve
             else Move(site.Edges.First(e => e.Id == selected));
         }
 
-        if (strandedPassage == null && room != site.Approach.To && Pace > 0)
+        if (strandedPassage == null && room != site.Approach.To && Pace > 0 && !flags.Contains("rf-released"))
         {
             goingHome = true;
             while (strandedPassage == null && turns.Count < 240 && room != site.Approach.To && Pace > 0 &&
@@ -257,7 +276,10 @@ internal sealed partial class DungeonDelve
         priorWoundsMissing = woundsMissing;
         priorExhausted = exhausted;
         var objective = site.Objectives.FirstOrDefault(o => o.Id == Briefing?.TargetId);
-        var target = objective == null ? null : FindRoute(objective.Room);
+        // A dedicated order follows mapped passages only. Leave unfamiliar stretches to exploration.
+        string? goalRoom = flags.Contains("rf-authorized") && !attempts.ContainsKey("rf-act-stop")
+            ? "rf-47" : objective?.Room;
+        var target = goalRoom == null ? null : FindRoute(goalRoom);
         var rescueRoute = RescueRoute();
         var options = site.Triggers.Where(t => t.Location == room && t.Activation == "optional" && CanTrigger(t)).ToArray();
         var pickups = site.Pickups.Where(p => Available(p.Id, room))
@@ -298,7 +320,7 @@ internal sealed partial class DungeonDelve
         fork = choices.Count == 0 && room != site.Approach.To && trip.SearchTarget == null &&
             (Briefing?.Goal == ExpeditionGoal.Explore || (gold && !safe && site.RouteWeights?.RetraceForGold == true)) ? NextFork() : null;
         if (fork != null) choices.Add(new("retrace:" + fork.Id, 3, []));
-        int band = LightBand(choices, objective?.Room, fork);
+        int band = LightBand(choices, goalRoom, fork);
         bool crossedBand = band > priorLightBand;
         priorLightBand = band;
         if (lightForecast is { } forecast && band < 3)

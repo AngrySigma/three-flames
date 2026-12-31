@@ -52,7 +52,8 @@ public static class PartyPreparation
                 .Select(job => new ResearchInterruption(job.Wizard, "Identify", state.Tick - job.Start)
                     { SilverAlreadySpent = 100 }))];
 
-    public static PartyPreview Preview(TownState state, PartyDraft draft, string destination = Expedition.Quarry)
+    public static PartyPreview Preview(TownState state, PartyDraft draft, string destination = Expedition.Quarry,
+        ExpeditionBriefing? briefing = null)
     {
         if (draft is null || draft.MemberIds.IsDefaultOrEmpty)
             return new(null, "Select one to four available adventurers.");
@@ -97,7 +98,9 @@ public static class PartyPreparation
                 }
             }
         }
-        long expectedReturn = state.EstimateReturn(destination, (long)state.Tick + 1);
+        long expectedReturn = destination == CastleForecast.SiteId ?
+            CastleForecast.For((long)state.Tick + 1, briefing?.EntryWatch).ReturnTick :
+            state.EstimateReturn(destination, (long)state.Tick + 1);
         var extensions = state.FirstPlayable ? members.Where(m => state.Negotiations[m.Id].PaidThroughTick < expectedReturn)
             .Select(m => new ContractExtension(m.Id, PlaytestEconomy.WeeklyPay(m, state.Negotiations[m.Id].Terms))).ToImmutableArray() : [];
         // Reserve the fitted person's load before optimizing the remaining cargo.
@@ -120,6 +123,7 @@ public static class PartyPreparation
         var preview = new PartyPreview(packed with { EmployerGroups = employerGroups, Formation = [.. formation] }, null)
         {
             ExpectedReturnTick = expectedReturn,
+            Briefing = briefing,
             Purchases = purchases.ToImmutable(),
             ResearchInterruptions = Interruptions(state, draft),
             ContractExtensions = extensions

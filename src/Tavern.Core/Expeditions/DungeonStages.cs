@@ -23,6 +23,8 @@ internal sealed partial class DungeonDelve
     {
         if (requirement == null) return true;
         if (!requirement.Set.All(flags.Contains) || requirement.Clear.Any(flags.Contains) ||
+            requirement.AtRoom != null && requirement.AtRoom != room ||
+            requirement.Watch != null && requirement.Watch != new TownClock(tick - 1).Watch.ToString().ToLowerInvariant() ||
             requirement.KnownCue is { } cue && !Knows(cue) ||
             requirement.LocalObject is { } local && !Available(local, room) ||
             requirement.CaptiveTask is { } task && SearchCaptive()?.Task != task ||
@@ -34,7 +36,8 @@ internal sealed partial class DungeonDelve
     internal static bool PartyMeets(TownState town, TravelGroup group, DungeonRequirement requirement)
     {
         var mobile = group.Members.Where(m => m.Health.Mobile && !m.Health.Retired);
-        return (requirement.CharacterClass == null || mobile.Any(m => town.Progress(m.Id).Person.Class == requirement.CharacterClass)) &&
+        return (requirement.MinMobile == 0 || mobile.Count() >= requirement.MinMobile) &&
+            (requirement.CharacterClass == null || mobile.Any(m => town.Progress(m.Id).Person.Class == requirement.CharacterClass)) &&
             (requirement.Item == null || mobile.Any(m => m.Supplies.Any(s => s == requirement.Item ||
                 PlaytestEconomy.SupplyKind(s) == requirement.Item) || m.Loot.Any(i => i.Id == requirement.Item))) &&
             !MatchEquipment(town, group, requirement.Equipment).IsDefault;
@@ -66,11 +69,14 @@ internal sealed partial class DungeonDelve
         KnockTarget(stage) != null && SpellPreparation.Caster(town, group, SpellPreparation.Knock, tick, trip) != null;
 
     private bool CanChoose(DungeonOption option) => Meets(option.Requires) &&
+        (option.Id is not ("rf-unseal" or "rf-draw-pin") || CanUnseal &&
+            (option.Id != "rf-draw-pin" || flags.Contains("rf-cap-off"))) &&
         (!option.RequiresLight || LightRemaining > 0) &&
         (option.Spell == null || light > 0 && SpellPreparation.Caster(town, group, option.Spell, tick, trip) != null);
 
     private static bool Guarded(DungeonOption option) =>
-        option.Spell != null || !option.QuickWith.IsDefault || option.RequiresLight || option.Requires is { Equipment.IsDefault: false } ||
+        option.Spell != null || !option.QuickWith.IsDefault || option.RequiresLight ||
+        option.Requires is { Equipment.IsDefault: false } or { MinMobile: > 0 } ||
         option.Check?.Kind is "tinkering" or "climb" or "architecture" or "doors" or "sleight-of-hand";
 
     private bool UsesGuardedActions(DungeonTrigger trigger) =>
@@ -184,7 +190,7 @@ internal sealed partial class DungeonDelve
                 // clearance, casualties, or a report that they left their post.
                 if (check is { Kind: "combat", Subject: { } enemy } && asleepUntil.GetValueOrDefault(enemy) > turns.Count)
                 {
-                    if (approaching?.InwardFlag is { } gate &&
+                    if (approaching?.GateFrom(room) is { } gate &&
                         option.Result.Effects.Any(e => e.Kind == "set-flag" && e.Id == gate))
                         unguardedUntil[gate] = asleepUntil[enemy];
                     return true;
@@ -192,7 +198,7 @@ internal sealed partial class DungeonDelve
                 outcome = natural == 6 && option.OnNaturalSix != null ? option.OnNaturalSix :
                     passed ? option.Result : option.Failure!;
             }
-            foreach (var effect in outcome.Effects) Apply(effect);
+            foreach (var effect in outcome.Effects) Apply(effect, option.Id);
             if (room != at || !returning && goingHome) return true;
             deferredRest |= option.Emergency;
             id = outcome.Next;
@@ -217,6 +223,11 @@ internal sealed partial class DungeonDelve
         Func<string, int, int>? bless = null, string? action = null)
     {
         int Adjust(string id, int chance) => bless?.Invoke(id, chance) ?? chance;
+        if (check.Kind == "chance")
+        {
+            int face = dice.Roll(6);
+            return (face <= check.Chance, face);
+        }
         SpecialistSkill? specialistSkill = check.Kind switch
         {
             "tinkering" => SpecialistSkill.Tinkering,
@@ -280,11 +291,18 @@ internal sealed partial class DungeonDelve
         roll <= Math.Min(5, chance) || (chance == 0 && roll == 1 && dice.Roll(6) == 1) ||
         (chance >= 6 && dice.Roll(6) < 6);
 
-    private void Apply(DungeonEffect effect)
+    private bool CanUnseal => room == "rf-47" && flags.Contains("rf-authorized") && flags.Contains("rf-first-stop");
+
+    private void Apply(DungeonEffect effect, string? action = null)
     {
         switch (effect.Kind)
         {
-            case "set-flag": flags.Add(effect.Id); break;
+            case "set-flag":
+                if (effect.Id == "rf-first-stop" && (room != "rf-47" || action != "rf-first") ||
+                    effect.Id == "rf-cap-off" && (action != "rf-unseal" || !CanUnseal) ||
+                    effect.Id == "rf-released" && (action != "rf-draw-pin" || !CanUnseal || !flags.Contains("rf-cap-off"))) break;
+                flags.Add(effect.Id);
+                break;
             case "clear-flag": flags.Remove(effect.Id); break;
             case "expose":
                 objects[effect.Id] = objects[effect.Id] with { Exposed = true, Bound = false };
@@ -368,6 +386,13 @@ internal sealed partial class DungeonDelve
     // Use the same best attainable group pace as the light forecast. Break ties in roster order.
     private Traveller? PickupCarrier(DungeonPickup item, bool mustReachHome = false, bool allowDisc = true)
     {
+        if (item.Load == "rigid" && Route(site.Approach.To, room, Math.Max(30, Pace),
+            added: true, freight: true).Turns >= 1000)
+        {
+            if (light > 0) ObserveOnce("DungeonReport", item.Id + "-freight",
+                "We left " + item.Name + ". We knew no way home wide enough for it.");
+            return null;
+        }
         var loot = PickupLoot(item);
         var party = MovingGroup;
         Traveller? best = null;

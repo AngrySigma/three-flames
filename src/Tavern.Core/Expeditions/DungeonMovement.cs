@@ -25,7 +25,21 @@ internal sealed partial class DungeonDelve
 
     private bool CanApproach(DungeonEdge edge) => !blocked.Contains(Direction(edge)) && Fits(edge);
 
-    private bool Fits(DungeonEdge edge) => edge.Access switch
+    private bool HasRigidFreight => MovingGroup.Members.Any(m => !m.Health.Mobile ||
+        m.Loot.Any(i => site.Pickups.Any(p => p.Id == i.Id && p.Load == "rigid")) ||
+        m.Supplies.Any(id => site.Pickups.Any(p => p.Id == id && p.Load == "rigid")));
+
+    private bool LeaveBlockedFreight()
+    {
+        if (site.Id != CastleForecast.SiteId || !HasRigidFreight) return false;
+        var carried = group.Members.SelectMany(m => m.Supplies.Concat(m.Loot.Select(i => i.Id))).ToHashSet();
+        var loads = site.Pickups.Where(p => p.Load == "rigid" && carried.Contains(p.Id)).ToList();
+        foreach (var load in loads) PlaceLoose(load.Id);
+        return loads.Count > 0;
+    }
+
+    private bool Fits(DungeonEdge edge) => (edge.Freight == null || !HasRigidFreight ||
+        edge.AllowsFreight(flags)) && edge.Access switch
     {
         "no-casualty" => MovingGroup.Members.All(m => m.Health.Mobile),
         "small-load" => MovingGroup.Members.All(m => m.Health.Mobile && m.Supplies.All(id => !IsOversized(id)) &&
@@ -40,12 +54,13 @@ internal sealed partial class DungeonDelve
         ((!group.MarketGear.IsDefault ? group.MarketGear.FirstOrDefault(i => i.Id == id) : null) ??
             PlaytestEconomy.FindSupply(id) ?? town.RecoveredPersonalGear(id))?.Load == LoadKind.Oversized;
 
-    private void StageGear()
+    private void StageGear(bool rack = false)
     {
         foreach (var member in group.Members)
         {
             var armour = member.Armour(town);
-            var packed = member.Supplies.Where(id => id != lightSource && id != armour.Worn?.Id).ToImmutableArray();
+            var packed = member.Supplies.Where(id => id != lightSource && id != armour.Worn?.Id &&
+                (!rack || IsOversized(id))).ToImmutableArray();
             var person = member.WithCurrentKit(town);
             var longKit = person.Equipped.Where(i => i.Load == LoadKind.Oversized).Select(i => i.Id).ToImmutableArray();
             foreach (string id in packed) Stage(member.Id, id, personal: false, SupplyName(id));
@@ -61,7 +76,8 @@ internal sealed partial class DungeonDelve
         void Stage(string owner, string id, bool personal, string name)
         {
             stagedGear.Add(new(owner, id, room, personal));
-            Observe("DungeonReport", id, "{actor} left " + name + " beside the squeeze.", owner);
+            Observe("DungeonReport", id, rack ? "{actor} took a numbered tag for " + name + " at the arms rack." :
+                "{actor} left " + name + " beside the squeeze.", owner);
         }
     }
 
@@ -77,7 +93,8 @@ internal sealed partial class DungeonDelve
                 if (marketItem == null) continue;
                 available = available with { MarketGear = (available.MarketGear.IsDefault ? ImmutableArray<Item>.Empty : available.MarketGear).Add(marketItem) };
             }
-            foreach (var member in group.Members.Where(m => m.Health.Mobile).OrderByDescending(m => m.Id == item.OwnerId))
+            foreach (var member in group.Members.Where(m => m.Health.Mobile && (room != "rf-08" || m.Id == item.OwnerId))
+                .OrderByDescending(m => m.Id == item.OwnerId))
             {
                 var restored = item.Personal
                     ? member.Id == item.OwnerId
@@ -107,8 +124,8 @@ internal sealed partial class DungeonDelve
     private readonly Dictionary<string, int> unguardedUntil = new();
 
     private bool OpenFrom(DungeonEdge edge, string from) => !blocked.Contains(edge.Id + ":" + from) &&
-        (edge.From != from || edge.InwardFlag == null || flags.Contains(edge.InwardFlag) ||
-            unguardedUntil.GetValueOrDefault(edge.InwardFlag) > turns.Count);
+        (edge.GateFrom(from) is not { } gate || flags.Contains(gate) ||
+            unguardedUntil.GetValueOrDefault(gate) > turns.Count);
 
     private bool Passable(DungeonEdge edge, string from) => Fits(edge) && OpenFrom(edge, from);
 
@@ -228,11 +245,11 @@ internal sealed partial class DungeonDelve
 
     private static int DivideUp(int distance, int pace) => (distance + pace - 1) / pace;
 
-    private static bool FitsProjected(DungeonEdge edge, bool added, bool carried) =>
-        (!added || edge.Access != "empty-pack") && (!carried || edge.Access == null);
+    private bool FitsProjected(DungeonEdge edge, bool added, bool carried) =>
+        (!added || edge.Access != "empty-pack") && (!carried || edge.Access == null && edge.AllowsFreight(flags));
 
     private (DungeonEdge? First, int Turns) Route(string goal, string start, int pace, bool dark = false,
-        bool added = false, bool carried = false)
+        bool added = false, bool carried = false, bool freight = false)
     {
         var queue = new PriorityQueue<(string Room, DungeonEdge? First), (int Turns, int Order)>();
         var distances = new Dictionary<string, int>(StringComparer.Ordinal) { [start] = 0 };
@@ -244,7 +261,7 @@ internal sealed partial class DungeonDelve
             if (at.Room == goal) return (at.First, cost.Turns);
             foreach (var edge in site.Edges)
             {
-                if (!(mapped.Contains(edge.Id) || traversed.Contains(edge.Id)) ||
+                if (freight && !edge.AllowsFreight(flags) || !(mapped.Contains(edge.Id) || traversed.Contains(edge.Id)) ||
                     edge.FromRoom(at.Room) is not { } next || !Passable(edge, at.Room) || !FitsProjected(edge, added, carried)) continue;
                 int speed = MovementSpeed(edge, pace, dark);
                 int distance = cost.Turns + (edge.Feet + speed - 1) / speed;
@@ -300,7 +317,8 @@ internal sealed partial class DungeonDelve
         approaching = edge;
         foreach (var trigger in site.Triggers.Where(t => t.Location == edge.Id && t.Activation == "approach"))
         {
-            if (edge.InwardFlag is { } gate && unguardedUntil.GetValueOrDefault(gate) > turns.Count &&
+            // A sleeping guard is absent on both approaches, even on an unlocked way out.
+            if ((edge.GateFrom(from) ?? edge.InwardFlag) is { } gate && unguardedUntil.GetValueOrDefault(gate) > turns.Count &&
                 trigger.Requires?.Clear.Contains(gate) == true) continue;
             if (!MakesContact(trigger, light > 0)) continue;
             if (!Trigger(trigger))
@@ -314,6 +332,8 @@ internal sealed partial class DungeonDelve
         if (!Passable(edge, from) || Pace == 0 || room != from || (!wasReturning && goingHome) ||
             (homeDetour && !CanAffordHomeDetour())) return;
         if (edge.Access == "empty-pack") StageGear();
+        if (from == "rf-08" && next is "rf-13" or "rf-17" && !flags.Contains("rf-alarm"))
+            StageGear(rack: true);
         int decoy = decoys.FindIndex(d => d.Passage == edge.Id && !d.Crossed && d.DepartureTick == trip.Entry.DepartureTick);
         if (decoy >= 0) decoys[decoy] = decoys[decoy] with { Crossed = true };
 

@@ -1,5 +1,6 @@
 <Project>
   <ItemGroup>
+    <CampaignFile Include="$(MSBuildThisFileDirectory)dungeons/reifenstein.json" Condition="Exists('$(MSBuildThisFileDirectory)dungeons/reifenstein.json')" Link="content/dungeons/reifenstein.json" />
     <CampaignFile Include="$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry.json;$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry-wandering.json;$(MSBuildThisFileDirectory)dungeons/keep-them-at-table.json;$(MSBuildThisFileDirectory)dungeons/wiesen.json;$(MSBuildThisFileDirectory)dungeons/beneath-sterzing.json"
           Link="content/dungeons/%(Filename)%(Extension)" />
     <CampaignFile Include="$(MSBuildThisFileDirectory)equipment/vogelfrei.json" Link="content/equipment/vogelfrei.json" />

@@ -126,7 +126,7 @@ public sealed class BasinRoadEncounterTests : IDisposable
         Assert.False(File.Exists(PathFor("invalid")));
     }
 
-    private static JsonNode LocalRoadFixture(string encounterId, int choiceIndex, bool? daylight)
+    internal static JsonNode LocalRoadFixture(string encounterId, int choiceIndex, bool? daylight)
     {
         // Put an authored Moos entry on the playable Thuins approach to drive the watch boundary.
         var tables = JsonNode.Parse(File.ReadAllText(Roads))!;

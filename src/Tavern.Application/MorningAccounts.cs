@@ -51,7 +51,7 @@ internal static class MorningAccounts
         long expenses = end.Expenses - opening.Expenses;
         var sheet = new DailyAccount(town.Tick / 4, end.Balance - income + expenses, income,
             end.InnWork - opening.InnWork, expenses, end.Balance, opening.Partial,
-            town.Bankruptcy == null, Outstanding(town, view));
+            town.GameOverReason == null, Outstanding(town, view));
         return town with { AccountOpening = null, DailyAccounts = history.Insert(0, sheet) };
     }
 
@@ -88,7 +88,7 @@ internal static class MorningAccounts
         foreach (var sheet in town.DailyAccounts)
         {
             if (sheet == null || sheet.Day <= 0 || sheet.Day != expected-- ||
-                sheet.Pending && (sheet.Day * 4 != town.Tick || town.Bankruptcy != null) ||
+                sheet.Pending && (sheet.Day * 4 != town.Tick || town.GameOverReason != null) ||
                 sheet.InnWorkKreuzer < 0 || sheet.IncomeKreuzer < sheet.InnWorkKreuzer || sheet.ExpensesKreuzer < 0 ||
                 (decimal)sheet.OpeningKreuzer + sheet.MovementKreuzer != sheet.ClosingKreuzer ||
                 sheet.MandatoryNotices.IsDefault || sheet.MandatoryNotices.Any(n => n == null ||

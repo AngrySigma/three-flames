@@ -23,6 +23,7 @@ internal static class BoundaryFile
     private const string PointcrawlContent = "authored-pointcrawl-1";
     private const string CampaignContent = "sterzing-quarries-1";
     private const string BeneathContent = "beneath-sterzing-1";
+    private const string CastleContent = "reifenstein-1";
     private const string WiesenContent = "sterzing-wiesen-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State)
     {
@@ -136,7 +137,8 @@ internal static class BoundaryFile
         bool pointcrawl = save is { SaveVersion: 27, RulesVersion: PointcrawlContent, ContentVersion: PointcrawlContent }
             or { SaveVersion: 28, RulesVersion: CampaignContent, ContentVersion: CampaignContent }
             or { SaveVersion: 29, RulesVersion: WiesenContent, ContentVersion: WiesenContent }
-            or { SaveVersion: 30, RulesVersion: BeneathContent, ContentVersion: BeneathContent };
+            or { SaveVersion: 30, RulesVersion: BeneathContent, ContentVersion: BeneathContent }
+            or { SaveVersion: 31, RulesVersion: CastleContent, ContentVersion: CastleContent };
         bool current = rathausV24 || december || hiringNames || pointcrawl;
         if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || townVisitsV22 || preparationV23 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
@@ -353,6 +355,18 @@ internal static class BoundaryFile
         !site.Edges.Select(e => e.Id).Intersect(linked.Edges.Select(e => e.Id).Concat(quarry.Passages.Select(p => p.Id))).Any() &&
         !site.Objectives.Select(o => o.Id).Intersect(linked.Objectives.Select(o => o.Id)).Any();
 
+    internal static bool ValidCastle(DungeonSite? site) =>
+        site is { Id: CastleForecast.SiteId,
+            Anchor: { Map: "sterzing-stage-b", X: 895, Y: 777, Width: 1769, Height: 1388 },
+            Approach: { Id: "rf-approach", To: "rf-01", OutwardWatches: 2, HomewardWatches: 2 } } &&
+        site.IsValid() && site.Rooms.Length == 66 && site.Edges.Length == 91 &&
+        site.VisitFlags.Contains("rf-authorized") && site.VisitFlags.Contains("rf-first-stop") &&
+        site.Flags.Contains("rf-released") && site.AllCues().Any(c => c.Id == "rf-warning") &&
+        site.Rooms.All(r => r.Id.StartsWith("rf-", StringComparison.Ordinal)) &&
+        site.Edges.All(e => e.Freight != null) &&
+        site.Pickups.All(p => p.Id.StartsWith("rf-", StringComparison.Ordinal)) &&
+        site.Pickups.Sum(p => (long)p.Silver) == 20000;
+
     internal static bool ValidBeneath(DungeonSite? site) =>
         site is { Id: MegadungeonEntrances.SiteId, Rooms.Length: 7 } && site.IsValid() &&
         site.Approach.Id == MegadungeonEntrances.All[0].ApproachId && site.Approach.To == MegadungeonEntrances.All[0].RegionId &&
@@ -380,10 +394,12 @@ internal static class BoundaryFile
 
     private static bool ValidAuthoredContent(TownState state, string contentVersion)
     {
-        if ((state.Wiesen != null) != (contentVersion is WiesenContent or BeneathContent) ||
-            (state.Beneath != null) != (contentVersion == BeneathContent) ||
+        if ((state.Wiesen != null) != (contentVersion is WiesenContent or BeneathContent or CastleContent) ||
+            (state.Reifenstein != null) != (contentVersion == CastleContent) ||
+            state.Reifenstein != null && !ValidCastle(state.Reifenstein) ||
+            (state.Beneath != null) != (contentVersion is BeneathContent or CastleContent) ||
             state.Beneath != null && !ValidBeneath(state.Beneath)) return false;
-        if (contentVersion is CampaignContent or WiesenContent or BeneathContent)
+        if (contentVersion is CampaignContent or WiesenContent or BeneathContent or CastleContent)
         {
             if (state.AuthoredQuarry is not { Id: "thuins-old-quarry", WanderingTable: not null, RoadEncounters: not null } start ||
                 state.Dungeon is not { Id: "ktt-old-quarry" } next || !start.IsValid() || !next.IsValid() ||
@@ -518,7 +534,7 @@ internal static class BoundaryFile
             world.ClearedSkeletons.Any(id => !HasText(id) || !id.StartsWith("dungeon-remains-", StringComparison.Ordinal)) ||
             !site.Rooms.Any(r => r.Id == delve.EndRoom) || !ValidTurns(delve.Turns) || delve.NoiseChecks < 0 ||
             (delve.StrandedPassage == null ? delve.StrandedPassageFeet != null : !site.Edges.Any(e => e.Id == delve.StrandedPassage &&
-                (e.OneWay || e.Access != null) && (e.From == delve.EndRoom || !e.OneWay && e.To == delve.EndRoom) &&
+                (e.OneWay || e.Access != null || e.Freight != null) && (e.From == delve.EndRoom || !e.OneWay && e.To == delve.EndRoom) &&
                 delve.StrandedPassageFeet > 0 && delve.StrandedPassageFeet < e.Feet)) ||
             delve.NoiseTrace.IsDefault || !delve.NoiseTrace.IsEmpty && (delve.NoiseChecks != delve.NoiseTrace.Length ||
                 delve.NoiseTrace.Any(n => n == null || n.AfterTurn < 0 ||
@@ -556,6 +572,7 @@ internal static class BoundaryFile
     private static bool ValidPointcrawlHistory(DungeonSite site, DungeonDelveRecord delve, DungeonWorld? previous, int departure)
     {
         var world = delve.World;
+        previous = previous?.NextVisit(site);
         foreach (var enemy in site.Opponents.Where(o => o.Persistent))
         {
             var expected = previous?.Opponents.FirstOrDefault(o => o.Id == enemy.Id);
@@ -573,7 +590,8 @@ internal static class BoundaryFile
         foreach (var trigger in site.Triggers.Where(t => t.Activation == "approach"))
         {
             var gate = site.Edges.First(e => e.Id == trigger.Location).InwardFlag;
-            if (gate == null) continue;
+            // Castle gates can also be opened with a permit, a tool or a diversion.
+            if (gate == null || site.Id == CastleForecast.SiteId) continue;
             foreach (var option in site.Stages.First(s => s.Id == trigger.Stage).Options)
             {
                 if (option.Check is not { Kind: "combat", Subject: var guard } ||
@@ -734,9 +752,30 @@ internal static class BoundaryFile
             var graph = state.SiteFor(entry.Destination);
             if (graph != null)
             {
+                bool castle = graph.Id == CastleForecast.SiteId;
                 long delveTick = (long)entry.DepartureTick + graph.Approach.OutwardWatches + 1;
-                if (entry.ExpectedReturnTick != graph.ReturnTick(entry.DepartureTick) ||
-                    !(state.LinkedQuarries && graph == state.Dungeon ? state.HasSplitBlockReport(entry.DepartureTick) :
+                long expected = graph.ReturnTick(entry.DepartureTick);
+                if (castle)
+                {
+                    var order = entry.Briefing?.EntryWatch;
+                    if (order.HasValue && !Enum.IsDefined(order.Value)) return false;
+                    var forecast = CastleForecast.For(entry.DepartureTick, order);
+                    expected = forecast.ReturnTick;
+                    // The departure estimate stays fixed. The actual road can cost extra watches.
+                    var arrival = trip.Main?.Log.FirstOrDefault(o => o.Action == "ReachedEntrance") ??
+                        entry.Reports.FirstOrDefault()?.Log.FirstOrDefault(o => o.Action == "ReachedEntrance");
+                    if (arrival != null)
+                    {
+                        if (arrival.Tick < forecast.ArrivalTick || arrival.Tick > state.Tick) return false;
+                        delveTick = CastleForecast.For(arrival.Tick - 2, order).EntryTick + 1;
+                    }
+                    else if (trip.Main?.Activity is Activity.OutboundRoad or Activity.Stranded && trip.DungeonDelve == null)
+                        delveTick = long.MaxValue;
+                    else if (trip.DungeonDelve is { } lost && lost.Tick >= forecast.EntryTick + 1 &&
+                        (order == null || new TownClock(lost.Tick - 1).Watch == order)) delveTick = lost.Tick;
+                }
+                if (entry.ExpectedReturnTick != expected ||
+                    !castle && !(state.LinkedQuarries && graph == state.Dungeon ? state.HasSplitBlockReport(entry.DepartureTick) :
                         state.RumourHistory.Any(h => h.Tick < entry.DepartureTick &&
                             graph.Rumours.Any(r => r.Id == h.Id && r.Grants.Contains(graph.Approach.To)))) ||
                     (state.Tick >= delveTick) != (trip.DungeonDelve != null) ||
@@ -746,6 +785,11 @@ internal static class BoundaryFile
                         delve.World.Decoys.Any(d => state.Applicant(d.OwnerId) == null))) return false;
                 if (trip.DungeonDelve is { } visit)
                 {
+                    if (castle && visit.World.Flags.Contains("rf-released") &&
+                        (entry.Briefing?.AuthorizeRelease != true || visit.Tick != state.Tick ||
+                            visit.EndRoom != "rf-47" || !visit.World.Flags.Contains("rf-cap-off") ||
+                            !trip.Decisions.Any(d => d.Context == "DungeonStage:rf-pin" &&
+                                d.Selection.Action == "rf-draw-pin"))) return false;
                     if (!ValidPointcrawlHistory(graph, visit, latestWorlds.GetValueOrDefault(graph.Id), entry.DepartureTick)) return false;
                     latestWorlds[graph.Id] = visit.World;
                 }
@@ -846,8 +890,8 @@ internal static class BoundaryFile
                     (group.RoadDelay is { } delay &&
                         (group.Activity is not (Activity.OutboundRoad or Activity.HomewardRoad) || group.WatchesLeft < 0 ||
                             delay.LeadId != null && !group.Members.Any(member => member?.Id == delay.LeadId) ||
-                            state.AuthoredQuarry?.Id != entry.Destination ||
-                            state.AuthoredQuarry.RoadEncounters?.ValidDelay(delay) != true)) || !ValidMarketGear(group, marketStock))
+                            state.AuthoredQuarry?.Id != entry.Destination && entry.Destination != CastleForecast.SiteId ||
+                            state.AuthoredQuarry?.RoadEncounters?.ValidDelay(delay) != true)) || !ValidMarketGear(group, marketStock))
                     return false;
                 foreach (var member in group.Members)
                     if (!ValidMember(member) || !entry.Roster.Contains(member.Id) || !ids.Add(member.Id) ||
@@ -999,7 +1043,7 @@ internal static class BoundaryFile
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                var contentVersion = state.Beneath != null ? BeneathContent : state.Wiesen != null ? WiesenContent : state.LinkedQuarries ? CampaignContent : state.Dungeon != null ? PointcrawlContent : state.AuthoredQuarry switch
+                var contentVersion = state.Reifenstein != null ? CastleContent : state.Beneath != null ? BeneathContent : state.Wiesen != null ? WiesenContent : state.LinkedQuarries ? CampaignContent : state.Dungeon != null ? PointcrawlContent : state.AuthoredQuarry switch
                 {
                     null => Content,
                     { WanderingTable: not null } => WanderingContent,
@@ -1007,7 +1051,7 @@ internal static class BoundaryFile
                 };
                 bool december = state.GeneratedRecruitmentEnabled || state.Market != null ||
                     state.AuthoredQuarry?.RoadEncounters != null || state.AuthoredQuarry?.WanderingTable != null;
-                var (version, rules) = state.Beneath != null ? (30, BeneathContent) : state.Wiesen != null ? (29, WiesenContent) : state.LinkedQuarries ? (28, CampaignContent) : state.Dungeon != null ? (27, PointcrawlContent) :
+                var (version, rules) = state.Reifenstein != null ? (31, CastleContent) : state.Beneath != null ? (30, BeneathContent) : state.Wiesen != null ? (29, WiesenContent) : state.LinkedQuarries ? (28, CampaignContent) : state.Dungeon != null ? (27, PointcrawlContent) :
                     state.HiringNames != null ? (HiringNamesVersion, HiringNamesRules) :
                     december ? (DecemberVersion, DecemberRules) : (24, "rathaus-visits-1");
                 var save = new Save(version, rules, contentVersion, state) { CreditConfirmedThisWatch = creditConfirmed };
