@@ -3,12 +3,16 @@ extends SceneTree
 # Use --save with a fresh path, then --load the same path. Never use a player save.
 var town: Control
 var transitions := 0
+var failed := false
+var action_mix := AudioEffectCapture.new()
+var board_mix := AudioEffectCapture.new()
 
 func _initialize():
     run.call_deferred()
 
 func check(ok: bool, message: String):
     if not ok:
+        failed = true
         push_error(message)
         quit(1)
 
@@ -52,8 +56,45 @@ func send_repeats():
         mouse.pressed = pressed
         Input.parse_input_event(mouse)
 
-func watch(action: String, key: String, clock: String):
+# Check the actual mixer output as well as player state. Player.stop() can
+# leave a short fade in the next audio block. Keep music off both test buses.
+func capture_effects():
+    for tap in [action_mix, board_mix]:
+        var index := AudioServer.bus_count
+        AudioServer.add_bus()
+        AudioServer.set_bus_name(index, "Action" if tap == action_mix else "Board")
+        tap.buffer_length = 3.0
+        AudioServer.add_bus_effect(index, tap)
+    node_added.connect(func(p):
+        if p is AudioStreamPlayer and p.get_parent().name == "WatchTransition":
+            p.bus = "Board" if p.name in [&"wipeSound", &"writeSound"] else "Action")
+
+func check_mix(key: String):
+    AudioServer.lock()
+    var action := action_mix.get_buffer(action_mix.get_frames_available())
+    var board := board_mix.get_buffer(board_mix.get_frames_available())
+    AudioServer.unlock()
+    check(action.size() == board.size(), "Unaligned audio capture")
+    var last := action.size() - 1
+    while last >= 0 and action[last].is_zero_approx():
+        last -= 1
+    # A previous board fade may finish during the new action's silent lead-in.
+    var first := 0
+    while first < action.size() and action[first].is_zero_approx():
+        first += 1
+    while first < board.size() and board[first].is_zero_approx():
+        first += 1
+    check(last >= 0 and first < board.size(), "Empty audio capture")
+    check(last < first, key + " mixed with board audio")
+    print(key, " gap (ms) ", (first - last - 1) * 1000.0 / AudioServer.get_mix_rate())
+
+func watch(action: String, key: String, clock: String, delayed := false):
     var before = transitions
+    if not delayed:
+        AudioServer.lock()
+        action_mix.clear_buffer()
+        board_mix.clear_buffer()
+        AudioServer.unlock()
     button(action).pressed.emit()
     for frame in 180:
         if town.has_node("WatchTransition"):
@@ -73,14 +114,26 @@ func watch(action: String, key: String, clock: String):
     check(date != null, "Missing chalk shader")
     var effects := {}
     var elapsed := 0.0
+    var primary: AudioStreamPlayer = layer.get_node(key + "Sound")
     while town.has_node("WatchTransition"):
-        for p in layer.find_children("*", "AudioStreamPlayer", true, false):
+        var players := layer.find_children("*", "AudioStreamPlayer", true, false)
+        for p in players:
             var file: String = p.stream.resource_path.get_file().get_basename()
+            if file.is_empty():
+                file = p.stream.resource_name
             if not effects.has(file):
+                check(p.playing, "Missed start for " + file)
+                var limit := 0.45 if file == key else (0.46 if file == "wipe" else 0.70)
+                var source = load("res://audio/watch/" + file + ".wav")
+                check(source.get_length() <= limit + 0.0001, "Recording too long for " + file)
+                check(p.stream.get_length() <= limit + 0.0251, "Excessive lead-in for " + file)
                 effects[file] = elapsed
-            check(is_equal_approx(p.pitch_scale, 1.0 if file == key else 0.5), "Wrong sound speed for " + file)
+                p.tree_exiting.connect(func(): check(not p.playing, "Effect still playing on exit: " + file))
+            if p != primary:
+                check(not primary.playing, key + " overlaps " + file)
+            check(is_equal_approx(p.pitch_scale, 1.0), "Wrong sound speed for " + file)
             check(p.stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, "Looping effect")
-        check(effects.size() == layer.find_children("*", "AudioStreamPlayer", true, false).size(), "Duplicated effect")
+        check(effects.size() == players.size(), "Duplicated effect")
         if elapsed > 0.25:
             var chalk_time: float = date.material.get_shader_parameter("elapsed")
             check(abs(chalk_time - (0.20 + (elapsed - 0.20) * 0.5)) < 0.04, "Chalk speed")
@@ -89,24 +142,35 @@ func watch(action: String, key: String, clock: String):
             check(painting.modulate.a > 0.99, "Painting faded early")
         if elapsed > 1.05:
             check(painting.modulate.a < 0.01, "Painting lingered through lettering")
-        if key == "inn" and elapsed < 1.55:
+        if key == "inn" and elapsed < 1.55 and not delayed:
             send_repeats()
         await process_frame
         elapsed += town.get_process_delta_time()
-    check(transitions == before + 1 and elapsed >= 1.60 and elapsed <= 1.72, "Watch duration or duplicate")
+    check(transitions == before + 1, "Duplicate transition")
     check(effects.keys() == [key, "wipe", "write"], "Missing effect or wrong order")
-    check(abs(effects.wipe - 0.20) < 0.06 and abs(effects.write - 0.84) < 0.06, "Effect timing")
+    check(effects[key] == 0.0, "Late action")
+    if delayed:
+        check(abs(effects.wipe - 1.0) < 0.04 and effects.write == effects.wipe, "Both cues must start on the delayed frame")
+    else:
+        check_mix(key)
+        check(elapsed >= 1.60 and elapsed <= 1.72, "Watch duration")
+        check(abs(effects.wipe - 0.47) < 0.06 and abs(effects.write - 0.84) < 0.06, "Effect timing")
     check(label(clock), "Unexpected clock after " + action)
     print(key, " ", elapsed, " s ", effects)
 
 func run():
+    if "--delayed" not in OS.get_cmdline_user_args():
+        capture_effects()
     town = load("res://scenes/Town.tscn").instantiate()
     town.child_entered_tree.connect(func(n):
         if n.name == "WatchTransition":
             transitions += 1)
     root.add_child(town)
     await process_frame
-    if "--save" in OS.get_cmdline_user_args():
+    if "--delayed" in OS.get_cmdline_user_args():
+        await click("The Three Flames")
+        await watch("Run the inn", "inn", "Day 1\nAfternoon", true)
+    elif "--save" in OS.get_cmdline_user_args():
         await click("The Three Flames")
         await click("Prepare expedition")
         check(transitions == 0, "Opening draft spent time")
@@ -150,6 +214,14 @@ func run():
         await click("Later")
         check(label("Day 2 · Tavern accounts"), "Could not return to day two")
     town.queue_free()
+    if "--delayed" in OS.get_cmdline_user_args():
+        # Fixed frames run faster than the audio thread. Allow real time for teardown.
+        for i in 15:
+            OS.delay_msec(20)
+            await process_frame
     await create_timer(0.35).timeout
+    if failed:
+        quit(1)
+        return
     print("PASS watch")
     quit()
