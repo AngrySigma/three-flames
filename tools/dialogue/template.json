@@ -1,23 +1,79 @@
 {
-  "version": 1,
+  "version": 2,
   "dialogues": [
     {
-      "id": "katryne-a-fair-bout",
+      "id": "juliana-one-dance",
       "status": "unfinished",
-      "type": "minor",
-      "trigger": "any",
+      "type": "situational",
+      "trigger": "evening",
       "lines": [
         {
-          "speaker": "fighter",
-          "text": "What’s the price of a broken stool?"
+          "speaker": "specialist",
+          "text": "Listen! I know that tune. Can you spare me for one dance?"
         },
         {
           "speaker": "keeper",
-          "text": "Which stool?"
+          "text": "Who’s the lucky fellow?"
         },
         {
-          "speaker": "fighter",
-          "text": "No, no. I’m still deciding whether to take offence."
+          "speaker": "specialist",
+          "text": "You are. Give me your hands."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Only if I get to lead.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Mind my toes. I need them for work."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You dance down the length of the hall. On the turn Juliana ducks under your arm and steals the lead."
+            },
+            {
+              "speaker": "keeper",
+              "text": "That was a very short reign."
+            },
+            {
+              "speaker": "specialist",
+              "text": "You were magnificent."
+            },
+            {
+              "speaker": "narrator",
+              "text": "When the fiddler stops, you’re still turning. Juliana catches you by the waist just short of the soup."
+            }
+          ]
+        },
+        {
+          "text": "In front of all these people? Come through to the kitchen.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Quick, before he gets to the best bit!"
+            },
+            {
+              "speaker": "narrator",
+              "text": "You dance together on the kitchen flags. The tune comes through the wall in fits and starts."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I can’t hear a thing now."
+            },
+            {
+              "speaker": "narrator",
+              "text": "Juliana rests her cheek against yours and hums the rest into your ear."
+            },
+            {
+              "speaker": "specialist",
+              "text": "There. Can you follow that?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "All the way round again, if you like."
+            }
+          ]
         }
       ]
     }

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "dialogues": [
     {
       "id": "katryne-red-cap",
@@ -18,6 +18,18 @@
         {
           "speaker": "fighter",
           "text": "That’s my cap. I’d best go win it back."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You catch her by the sleeve."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And if you lose?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Then you’ll know him by my coat."
         }
       ]
     },
@@ -38,6 +50,18 @@
         {
           "speaker": "fighter",
           "text": "I eat left-handed. I’ve had that poor man’s spoon up his nose twice."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You put a bowl at the end of the table. The man moves down with her."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You seem to have made a friend."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Bless him. He’s left-handed too."
         }
       ]
     },
@@ -58,6 +82,86 @@
         {
           "speaker": "fighter",
           "text": "No, no. I’m still deciding whether to take offence."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She turns the stool over. One leg comes away in her hand."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Half price on that one."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Elsbeth, I do like doing business with you."
+        }
+      ]
+    },
+    {
+      "id": "katryne-the-peace",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "You can put the poker down. They’ve made their peace."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I can still hear them swearing at each other."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Aye. But see where they’ve hung their coats?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Two dripping coats hang side by side on the one good peg by the fire."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What does that tell you?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "One of them’s gone to the trouble of putting the other man’s on the inside, where it’ll dry."
+        }
+      ]
+    },
+    {
+      "id": "katryne-the-portrait",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Fellow out there offered to draw me for a penny."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Show me."
+        },
+        {
+          "speaker": "narrator",
+          "text": "On a square of cheap paper a small fierce woman stands with one boot on a dragon."
+        },
+        {
+          "speaker": "keeper",
+          "text": "He’s got your freckles right."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Count them."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I’ll take your word for it."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Coward. He did the other cheek on the back."
         }
       ]
     },
@@ -79,6 +183,50 @@
           "speaker": "fighter",
           "text": "Aye. It’s coming up the street in a basket, still warm. I’ll head it off."
         }
+      ],
+      "choices": [
+        {
+          "text": "Bring the basket straight here. I know what you’re like.",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "You’ll want a count of the loaves, I take it."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She returns with a basket and a very full mouth."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Well?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "Twelve when I met him."
+            }
+          ]
+        },
+        {
+          "text": "Go on, then. We’ll split the first loaf.",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "I’ll have the top half."
+            },
+            {
+              "speaker": "keeper",
+              "text": "There’s a top half?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "Katryne comes back with a little round loaf and cuts the whole golden crust off in one piece."
+            },
+            {
+              "speaker": "fighter",
+              "text": "There is if you hold the knife steady."
+            }
+          ]
+        }
       ]
     },
     {
@@ -98,6 +246,42 @@
         {
           "speaker": "fighter",
           "text": "Aye. In half an hour I’ll be sitting in it."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I’ll fetch you a chair.",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "Oh, I’ve one picked out."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She points to yours. You make her wait the full half hour."
+            }
+          ]
+        },
+        {
+          "text": "Come inside. There’s plenty of shade in here.",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "Can’t. I’ve a wager on."
+            },
+            {
+              "speaker": "keeper",
+              "text": "With whom?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "Out in the yard a brindled dog opens one eye."
+            },
+            {
+              "speaker": "fighter",
+              "text": "He’s had that patch every afternoon this week."
+            }
+          ]
         }
       ]
     },
@@ -119,6 +303,46 @@
           "speaker": "fighter",
           "text": "Their arms round you. Look at the size of that one."
         }
+      ],
+      "choices": [
+        {
+          "text": "Make room. I’ll duck behind you.",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "Get in close, then. Here comes the miller."
+            },
+            {
+              "speaker": "narrator",
+              "text": "A pair of vast red sleeves closes round you both. Your feet leave the floor."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Some guard you are!"
+            },
+            {
+              "speaker": "fighter",
+              "text": "I’ve got you, haven’t I?"
+            }
+          ]
+        },
+        {
+          "text": "I know the words. Let him try.",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "Go on, then. Give him both barrels."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You take a deep breath. By the end of the verse the big man is singing the high part."
+            },
+            {
+              "speaker": "fighter",
+              "text": "Where in that little body do you keep all that noise?"
+            }
+          ]
+        }
       ]
     },
     {
@@ -138,6 +362,50 @@
         {
           "speaker": "fighter",
           "text": "I’d sleep better if you slid it across."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Stay a moment. I thought I heard someone outside.",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "Katryne puts a finger to her lips. Something scrapes along the door."
+            },
+            {
+              "speaker": "fighter",
+              "text": "Here. Stand well back."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She opens it a hand’s breadth. A cat walks in, tail high."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I thought you’d like to know who really owns the place."
+            }
+          ]
+        },
+        {
+          "text": "Show me how you’d get in if I did.",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "Gladly. Bolt it after me."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You slide the bolt. Before you can turn round, a hand reaches through the open shutter and pinches your ear."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I might have known."
+            },
+            {
+              "speaker": "fighter",
+              "text": "Sleep well, love."
+            }
+          ]
         }
       ]
     },
@@ -160,12 +428,80 @@
           "text": "Give me a man with a decent belt and I’ll settle that for you."
         },
         {
+          "speaker": "narrator",
+          "text": "A man at the next table draws his coat over his buckle."
+        },
+        {
           "speaker": "keeper",
           "text": "What would your captain have said?"
         },
         {
           "speaker": "fighter",
           "text": "“Blome deserted her post.” He’s a lying bastard, but he’d have got that bit right."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I’d like to hear your side of it.",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "Would you? I’ve tried it out on a dozen employers. Haven’t had a second question yet."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Did you take your pay?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "Every penny up to the day I left."
+            },
+            {
+              "speaker": "keeper",
+              "text": "There. Two questions."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She laughs through her nose and pulls up a stool."
+            },
+            {
+              "speaker": "fighter",
+              "text": "Best draw us something to drink. The third’s a long one."
+            }
+          ]
+        },
+        {
+          "text": "If I’d asked him, would I have hired you?",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "No. He’d have written it all out in a lovely hand. Big wax seal."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I’ve a drawer full of those. Most of them want money."
+            },
+            {
+              "speaker": "fighter",
+              "text": "He’d have offered you some. For word of where I’d got to."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She watches you open the drawer. You take out a stump of sealing wax."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Shall I show you what a seal’s worth?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "Go on."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You warm it at the candle and take a fine impression of the bottom of your thimble."
+            }
+          ]
         }
       ]
     },
@@ -184,6 +520,10 @@
           "text": "There goes the roof again."
         },
         {
+          "speaker": "narrator",
+          "text": "Katryne lays her knife across the table between the salt and the bread."
+        },
+        {
           "speaker": "fighter",
           "text": "You pay my captain for safe conduct over the pass. I walk with your families as far as this knife."
         },
@@ -194,6 +534,70 @@
         {
           "speaker": "fighter",
           "text": "His other men take whatever you’ve got left. Took me a shameful while to tumble to it."
+        }
+      ],
+      "choices": [
+        {
+          "text": "What kept you from seeing it?",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "They were always pleased to see me."
+            },
+            {
+              "speaker": "keeper",
+              "text": "The families?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "Aye. Little ones running alongside, old women pressing cakes on me for the walk back."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She picks a nut out of your palm and cracks it between her teeth."
+            },
+            {
+              "speaker": "fighter",
+              "text": "I’d leave them laughing. It never occurred to me to look back."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What made you look?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "Something I heard. Give me a minute."
+            }
+          ]
+        },
+        {
+          "text": "Who paid you?",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "The captain. Out of those three nuts of yours."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Then give me my money back."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She lays two nuts in your palm."
+            },
+            {
+              "speaker": "keeper",
+              "text": "And the third?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "That’s my pay. You see the difficulty."
+            },
+            {
+              "speaker": "narrator",
+              "text": "After a little while she gives you the third one too."
+            }
+          ]
         }
       ]
     },
@@ -222,6 +626,70 @@
         {
           "speaker": "fighter",
           "text": "As fast as I could. Some of them were dead when I got there."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She tries to whistle the two notes. Only the first comes out."
+        }
+      ],
+      "choices": [
+        {
+          "text": "You can stop there, Katryne.",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "I’d sooner tell it once and have done."
+            },
+            {
+              "speaker": "keeper",
+              "text": "All right."
+            },
+            {
+              "speaker": "fighter",
+              "text": "A woman came at me with a stone. Split my lip here."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Did she know you?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "Of course she did. I’d carried her youngest up the steep bit."
+            },
+            {
+              "speaker": "narrator",
+              "text": "Katryne presses her tongue against the old split."
+            }
+          ]
+        },
+        {
+          "text": "What did you do when you got there?",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "Drew on the man who’d been whistling. He knew my reach. Kept well out of it."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Did you go after him?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "Wanted to. Then somebody got hold of my belt."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Who?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "A little lad. Both fists wound in it. I walked the rest of them down like that."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She shows you how slowly she had to walk."
+            }
+          ]
         }
       ]
     },
@@ -244,12 +712,76 @@
           "text": "So did I. Then I did what I was told and left them at a stone."
         },
         {
+          "speaker": "narrator",
+          "text": "She sets the salt cellar down where the boundary stone stood."
+        },
+        {
           "speaker": "keeper",
           "text": "Is that why you wanted me to know?"
         },
         {
           "speaker": "fighter",
           "text": "Partly. I want to know what you’ll do if I ever walk off a job of yours."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I’ll ask who you went back for.",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "Suppose I say I went back for myself?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "Were you in danger?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "Petrified. Shaking so hard I could hear the rings on my shirt."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Then I’ll be glad to see you. After that we’ll talk about the job."
+            },
+            {
+              "speaker": "narrator",
+              "text": "Katryne rolls the salt cellar between her palms."
+            },
+            {
+              "speaker": "fighter",
+              "text": "That’s a better answer than the one I had ready for you."
+            }
+          ]
+        },
+        {
+          "text": "I’ll ask who you left behind.",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "Good. And if I say we’d all have died if I’d stayed?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "I’ll ask you to sit down and tell me where you last saw them."
+            },
+            {
+              "speaker": "fighter",
+              "text": "You’ll want me to take you there?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "God, no. I’ll need to be able to tell the next party."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She pushes the salt cellar across the table to you."
+            },
+            {
+              "speaker": "fighter",
+              "text": "Show me which side of that stone you’d start from."
+            }
+          ]
         }
       ]
     },
@@ -284,8 +816,88 @@
           "text": "No. You tell me when you’re safe. We’ll do it that way."
         },
         {
-          "speaker": "keeper",
-          "text": "Good. Now walk me as far as the kitchen. I could eat that ham."
+          "speaker": "narrator",
+          "text": "You walk as far as the passage door. Katryne waits with her hand on the latch."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Well? Am I discharged?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "I can’t very well see through a door. Open it.",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "With a flourish she throws it wide. There’s a side of bacon hanging from the beam."
+            },
+            {
+              "speaker": "fighter",
+              "text": "Armed to the teeth, that one."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Will you deal with it?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "Gladly. Where do you want me to stop?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "When I say I’m safe."
+            },
+            {
+              "speaker": "fighter",
+              "text": "You’ve got the hang of it."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She cuts a slice so thin you can see the window through it."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I’m in terrible danger yet."
+            }
+          ]
+        },
+        {
+          "text": "What if I say I’m safe just to be rid of you?",
+          "lines": [
+            {
+              "speaker": "fighter",
+              "text": "Then I’ll go."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Even if you think I’m lying?"
+            },
+            {
+              "speaker": "fighter",
+              "text": "I’ve had a bellyful of men deciding where I may go. I won’t do it to you."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She takes her hand off the latch."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I’d like you to stay."
+            },
+            {
+              "speaker": "fighter",
+              "text": "In that case I’m yours till you send me off."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Good. Now walk me as far as the kitchen. I could eat that ham."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You cut two thick slices and eat them standing at the kitchen table."
+            }
+          ]
         }
       ]
     },
@@ -306,6 +918,18 @@
         {
           "speaker": "scholar",
           "text": "Ah. I should’ve asked the man who gave me directions."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You go to the door with him. From here you can see five."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Where were you trying to get to?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "His house. He said I couldn’t miss it."
         }
       ]
     },
@@ -326,6 +950,18 @@
         {
           "speaker": "scholar",
           "text": "For the moon. The bottom of this one gives her a rather long chin."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You find him a round one. He sets it on the page and traces the outline."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You’ve given her a handle."
+        },
+        {
+          "speaker": "scholar",
+          "text": "I was hoping to get away with calling that a cloud."
         }
       ]
     },
@@ -346,6 +982,82 @@
         {
           "speaker": "scholar",
           "text": "May I put that on the map? It’s the first answer I’ve had that I believe."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Which prayer are you going to put in the key?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "His pen stops just above the paper."
+        },
+        {
+          "speaker": "scholar",
+          "text": "May I walk you to church on Sunday? I’d like to time you."
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-the-border",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Have you ever seen a fish with a beard?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "I’ve sold one a drink or two. Why?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "He shows you the blank corner of a map."
+        },
+        {
+          "speaker": "scholar",
+          "text": "The man who ordered this wants a sea monster here."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Is there room for a hat?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "A small one. Do you think he’ll recognise himself?"
+        }
+      ]
+    },
+    {
+      "id": "lorenzo-downhill",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Which way does the floor slope?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Towards the door. Every time I drop a coin it makes straight for the street."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Lorenzo lays a pea on the boards. It rolls under the counter and stops at your foot."
+        },
+        {
+          "speaker": "scholar",
+          "text": "How very odd."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Try it with money."
+        },
+        {
+          "speaker": "scholar",
+          "text": "Would you mind shutting the door first?"
         }
       ]
     },
@@ -367,6 +1079,62 @@
           "speaker": "scholar",
           "text": "Could we narrow it down a little? How early does your mother eat?"
         }
+      ],
+      "choices": [
+        {
+          "text": "Allow an hour for having me. I hear I was a great inconvenience.",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "I shall put down two possible hours and see which suits you better."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What’s the difference?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "He runs a finger down a column of figures."
+            },
+            {
+              "speaker": "scholar",
+              "text": "At the earlier hour you have a remarkable head for business."
+            },
+            {
+              "speaker": "keeper",
+              "text": "And at the later?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "You like to lie abed. I’m afraid I’ll need more paper."
+            }
+          ]
+        },
+        {
+          "text": "Suppose I’d rather keep my future to myself?",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "Then I’ll tell you mine. I’ve been meaning to ask you about a prediction."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He shows you a little wheel crowded with figures."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What’s this one here?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "An unexpected expense connected with the house."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Lorenzo, you’ve been sitting on your bill for half an hour."
+            }
+          ]
+        }
       ]
     },
     {
@@ -386,6 +1154,58 @@
         {
           "speaker": "scholar",
           "text": "A moment. Oh, dear. That was a pigeon."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Can you use my shadow instead?",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "Would you stand quite still for a little while?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "You stand in the sunshine. He marks the edge of your shadow on the floor with chalk."
+            },
+            {
+              "speaker": "keeper",
+              "text": "How much longer?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "Until the end of your nose reaches that nail."
+            },
+            {
+              "speaker": "keeper",
+              "text": "You’ve made it much too long."
+            },
+            {
+              "speaker": "scholar",
+              "text": "Take it up with the sun."
+            }
+          ]
+        },
+        {
+          "text": "What were you hoping to learn?",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "When the sun will be off this table. My wax is getting soft."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You pick up his seal. A little red thread stretches from it to his sleeve."
+            },
+            {
+              "speaker": "keeper",
+              "text": "About ten minutes too late, I’d say."
+            },
+            {
+              "speaker": "scholar",
+              "text": "That’s rather a good impression of the weave, though."
+            }
+          ]
         }
       ]
     },
@@ -407,6 +1227,50 @@
           "speaker": "scholar",
           "text": "How long have you been taking your supper by this window?"
         }
+      ],
+      "choices": [
+        {
+          "text": "Long enough to know you owe me a pear.",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "I haven’t shown you my figures yet."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Have you got a pear?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "He takes one out of his hat. You cut it in half and hand him the side without the bruise."
+            },
+            {
+              "speaker": "scholar",
+              "text": "You did see it first."
+            }
+          ]
+        },
+        {
+          "text": "I’ll give you another chance. Where’s the second one?",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "He leans across you to sight along the window frame."
+            },
+            {
+              "speaker": "scholar",
+              "text": "There. A finger’s breadth from the chimney."
+            },
+            {
+              "speaker": "keeper",
+              "text": "That’s a spark."
+            },
+            {
+              "speaker": "scholar",
+              "text": "I should be very grateful if you’d wait a moment before telling me where the third one is."
+            }
+          ]
+        }
       ]
     },
     {
@@ -426,6 +1290,50 @@
         {
           "speaker": "scholar",
           "text": "Oh, easily. With two I can see the bed, and the temptation is dreadful."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I’ll take them both. Off you go.",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "May I just finish the sentence?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "You hold the candles while he reads. His head comes slowly to rest against your arm."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Where shall I put your mark?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "You wait a little while for an answer, then mark the middle of the sentence."
+            }
+          ]
+        },
+        {
+          "text": "I’ll sit in front of the bed. Will that help?",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "Very much."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You take a chair and settle down with a basket of mending."
+            },
+            {
+              "speaker": "keeper",
+              "text": "You’ve been looking this way for quite a while now."
+            },
+            {
+              "speaker": "scholar",
+              "text": "I know. You’ve turned the heel of that stocking twice and I still can’t see how you did it."
+            }
+          ]
         }
       ]
     },
@@ -454,6 +1362,74 @@
         {
           "speaker": "scholar",
           "text": "Eventually. We had to ask a gentleman to move his chair. We’d all begun at a different leg."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He measures the length of the room in careful, heel-to-toe steps. You walk alongside."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Show me how Master Orologi would have done it.",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "He’d have given you the string and told me to keep quiet."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Then give me the string."
+            },
+            {
+              "speaker": "narrator",
+              "text": "On the way back you find a knot caught behind the hinge of the door."
+            },
+            {
+              "speaker": "keeper",
+              "text": "There’s your missing foot."
+            },
+            {
+              "speaker": "scholar",
+              "text": "He’d have been so pleased with you."
+            },
+            {
+              "speaker": "keeper",
+              "text": "And with you?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "Oh, I’d have been sent to measure the whole of Bologna."
+            }
+          ]
+        },
+        {
+          "text": "Did you like him?",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "Very much. I was sick for a fortnight once. He sent me a basket of oranges."
+            },
+            {
+              "speaker": "keeper",
+              "text": "That was kind of him."
+            },
+            {
+              "speaker": "scholar",
+              "text": "I thought so too. Then I found the question at the bottom of the basket."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What did he want you to measure?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "How many would fit in a basket twice the size. I’d eaten six before I found it."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He starts to laugh and loses count of his steps."
+            }
+          ]
         }
       ]
     },
@@ -486,6 +1462,82 @@
         {
           "speaker": "scholar",
           "text": "Yes. Would you shut the door? I’ll show you what I mean."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You shut the door. He wraps the book in the corner of his cloak before he sets it on the table."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Why are you showing me this?",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "You lend us money. You might reasonably wish to know what we mean to do with it."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I didn’t ask you to account for every penny."
+            },
+            {
+              "speaker": "scholar",
+              "text": "No. That’s made this rather difficult."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What did you tell the other students you were going to do with the book?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "I said I’d look after it and bring it back."
+            },
+            {
+              "speaker": "keeper",
+              "text": "And will you?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "I’m beginning to wonder which of us has been lent to the other."
+            }
+          ]
+        },
+        {
+          "text": "Let me see the first page.",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "Carefully. The stitching’s gone at the top."
+            },
+            {
+              "speaker": "narrator",
+              "text": "Inside the cover a dozen names have been scraped away. In the last space the paper is nearly transparent."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Is yours here?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "I was going to put it in. I had the pen all ready."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What stopped you?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "Somebody had left a thumb over the inkwell."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Whose?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "Mine. I had to prise it off with my other hand."
+            }
+          ]
         }
       ]
     },
@@ -508,6 +1560,10 @@
           "text": "Give it a moment."
         },
         {
+          "speaker": "narrator",
+          "text": "The wet ink draws itself into a little loop. You can hear the nib scratching, though the pen lies beside your hand."
+        },
+        {
           "speaker": "keeper",
           "text": "Six. Lorenzo, whose hand is that?"
         },
@@ -522,6 +1578,82 @@
         {
           "speaker": "scholar",
           "text": "I don’t know. I liked doing them."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Let me give it a sum.",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "Here. Leave plenty of room underneath."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Three nights at six a night, two dinners, a candle and a jug of wine."
+            },
+            {
+              "speaker": "scholar",
+              "text": "You haven’t given it the price of the dinners."
+            },
+            {
+              "speaker": "narrator",
+              "text": "A small question mark appears beside each of the last three entries."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Well, it knows enough to ask."
+            },
+            {
+              "speaker": "scholar",
+              "text": "I should hope so. I’ve been very patient with it."
+            },
+            {
+              "speaker": "keeper",
+              "text": "You give it lessons too?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "Someone had to explain about the different coins."
+            }
+          ]
+        },
+        {
+          "text": "Shut it, please.",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "He shuts the book at once. The scratching goes on for several seconds."
+            },
+            {
+              "speaker": "scholar",
+              "text": "I’m sorry. I ought to have told you what to expect."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Does anybody else here know?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "About the magic, perhaps. About the book, only you."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Who did you tell in Bologna when you were frightened?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "The young man who’d lent it to me."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What did he say?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "That it was a great relief to hear somebody else admit it."
+            }
+          ]
         }
       ]
     },
@@ -550,6 +1682,70 @@
         {
           "speaker": "scholar",
           "text": "I’d rather you didn’t go looking for those men. They were very good to me."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He folds a scrap of paper over the names inside the cover."
+        }
+      ],
+      "choices": [
+        {
+          "text": "All right. Tell me what you’ll measure.",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "The angle between two points of light. Then I’ll move a known distance and take it again."
+            },
+            {
+              "speaker": "keeper",
+              "text": "How do you know they’re stars?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "I don’t. If they’re close enough to be lamps I ought to be able to tell you."
+            },
+            {
+              "speaker": "keeper",
+              "text": "And if the lamps move?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "He turns the page sideways and writes a little note in the margin."
+            },
+            {
+              "speaker": "scholar",
+              "text": "Would you mind saying that again? I want it to have your exact words."
+            }
+          ]
+        },
+        {
+          "text": "Then ask them yourself. I’ll pay for the letter.",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "There’s one I could write to. He was always kinder to me than I deserved."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What did you do?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "I let him go on paying for my room long after I could afford it."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Perhaps you could start the letter with that."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He pulls a clean sheet towards him and writes a salutation. After a while he crosses out the title and puts a pet name in its place."
+            },
+            {
+              "speaker": "scholar",
+              "text": "Do you know a carrier you’d trust with money?"
+            }
+          ]
         }
       ]
     },
@@ -586,6 +1782,86 @@
         {
           "speaker": "scholar",
           "text": "Who I’d like to have come back for me. Make me give you a name."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You turn the book face down. He leaves it that way."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Give me a name now.",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "Yours."
+            },
+            {
+              "speaker": "keeper",
+              "text": "You know I’d never go down there."
+            },
+            {
+              "speaker": "scholar",
+              "text": "Yes. I thought I could get away with that."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He rubs at a spot of ink on his thumb until the skin around it turns pink."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Think of the person who’d notice you were missing first."
+            },
+            {
+              "speaker": "scholar",
+              "text": "I can see them turning round to look for me."
+            },
+            {
+              "speaker": "keeper",
+              "text": "And?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "That’s done it. I was quite looking forward to seeing that star a moment ago."
+            }
+          ]
+        },
+        {
+          "text": "What would you like me to tell the person you name?",
+          "lines": [
+            {
+              "speaker": "scholar",
+              "text": "That I should have been out by now. That I’ve probably lost track of the time."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Shall I tell them you knew you might do it?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "Must you?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "If it were you going back for somebody, would you want to know?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "His hand goes out towards the book. Halfway there he draws it back."
+            },
+            {
+              "speaker": "scholar",
+              "text": "Yes. Tell them the whole of it."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Even about the star?"
+            },
+            {
+              "speaker": "scholar",
+              "text": "Especially the star. I’d like them to know why I stayed."
+            }
+          ]
         }
       ]
     },
@@ -606,6 +1882,18 @@
         {
           "speaker": "specialist",
           "text": "Then you missed the good part."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Do it again."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Juliana spreads her fingers wide. There’s a fresh little cut between two of them."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Can we do it with bread rolls this time?"
         }
       ]
     },
@@ -626,6 +1914,18 @@
         {
           "speaker": "specialist",
           "text": "Depends what’s in the basket. Are those the little ones with the plums?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Yes. He’s put an extra one in for you."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She tears it neatly in half and puts the larger piece in your hand."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Tell him I’m very fond of him, but I’m already sharing my breakfast with somebody."
         }
       ]
     },
@@ -646,6 +1946,94 @@
         {
           "speaker": "specialist",
           "text": "I haven’t got it, love. I’ve been holding the door open with my foot."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What’s that jingling in your apron, then?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "She takes out a handful of little iron keys and tips them into your palm."
+        },
+        {
+          "speaker": "specialist",
+          "text": "I said I hadn’t got the cellar one."
+        }
+      ]
+    },
+    {
+      "id": "juliana-the-bell",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Ring that little bell again."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You’ll come when I ring it, will you?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "Try me."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You ring. Juliana walks straight past you and kisses the old woman shelling peas by the window."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What was that for?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "She bet me you’d ring it three times before you twigged."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And what did you bet her?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "A kiss. I’m going to lose on purpose."
+        }
+      ]
+    },
+    {
+      "id": "juliana-the-bellows",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Do you think that fellow by the hearth is handsome?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "I can only see the back of his head."
+        },
+        {
+          "speaker": "specialist",
+          "text": "I’ll have him round in a moment."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She works the bellows. A little cloud of ash settles on the back of his head."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Juliana!"
+        },
+        {
+          "speaker": "narrator",
+          "text": "He turns at the sound of your voice."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Well?"
         }
       ]
     },
@@ -667,6 +2055,50 @@
           "speaker": "specialist",
           "text": "Do the other one before you wake up."
         }
+      ],
+      "choices": [
+        {
+          "text": "Come here. There’s butter on your chin.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Is there?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "You put a dab on the tip of her nose."
+            },
+            {
+              "speaker": "keeper",
+              "text": "There is now."
+            },
+            {
+              "speaker": "specialist",
+              "text": "You’re awake. What a pity."
+            }
+          ]
+        },
+        {
+          "text": "You do it. I’m going back to bed.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Move over, then. I’ve been up longer than you have."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Who’s going to serve breakfast?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "A hand reaches through the hatch and takes the bread."
+            },
+            {
+              "speaker": "specialist",
+              "text": "I’d say they’ve got the hang of it."
+            }
+          ]
+        }
       ]
     },
     {
@@ -687,6 +2119,50 @@
           "speaker": "specialist",
           "text": "Good girl. Slap the table every so often. I’ll put my head down here."
         }
+      ],
+      "choices": [
+        {
+          "text": "Put your head in my lap. You’ll get creases in your cheek.",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "She’s asleep before you’ve found a place for your elbows. You give the table a good slap."
+            },
+            {
+              "speaker": "specialist",
+              "text": "Ow."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I didn’t touch you."
+            },
+            {
+              "speaker": "specialist",
+              "text": "You got me in the dream."
+            }
+          ]
+        },
+        {
+          "text": "You beat the rugs. I’ll lie down and tell you when they’re clean.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Half each?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "How do you beat half a rug?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "She rolls one up for a pillow and drags the other across your knees."
+            },
+            {
+              "speaker": "specialist",
+              "text": "There. Your half’s lovely and warm."
+            }
+          ]
+        }
       ]
     },
     {
@@ -706,6 +2182,62 @@
         {
           "speaker": "specialist",
           "text": "You are. Give me your hands."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Only if I get to lead.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Mind my toes. I need them for work."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You dance down the length of the hall. On the turn Juliana ducks under your arm and steals the lead."
+            },
+            {
+              "speaker": "keeper",
+              "text": "That was a very short reign."
+            },
+            {
+              "speaker": "specialist",
+              "text": "You were magnificent."
+            },
+            {
+              "speaker": "narrator",
+              "text": "When the fiddler stops, you’re still turning. Juliana catches you by the waist just short of the soup."
+            }
+          ]
+        },
+        {
+          "text": "In front of all these people? Come through to the kitchen.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Quick, before he gets to the best bit!"
+            },
+            {
+              "speaker": "narrator",
+              "text": "You dance together on the kitchen flags. The tune comes through the wall in fits and starts."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I can’t hear a thing now."
+            },
+            {
+              "speaker": "narrator",
+              "text": "Juliana rests her cheek against yours and hums the rest into your ear."
+            },
+            {
+              "speaker": "specialist",
+              "text": "There. Can you follow that?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "All the way round again, if you like."
+            }
+          ]
         }
       ]
     },
@@ -730,6 +2262,50 @@
         {
           "speaker": "keeper",
           "text": "You giggle when you get past it."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She bites her lip. For a moment you think she’s managed it."
+        },
+        {
+          "speaker": "specialist",
+          "text": "What if I come up backwards?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "Try it. I’ll shut my eyes.",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "There’s a soft scuff, a pause and an almighty creak."
+            },
+            {
+              "speaker": "specialist",
+              "text": "That’s the other step. I’ve never met that one before."
+            }
+          ]
+        },
+        {
+          "text": "You could take your shoes off like everyone else.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Oh, I do. I carry them up here."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Then what makes that dreadful clatter?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "Juliana lifts her skirts just enough to show you the little forest of tools at her hip."
+            },
+            {
+              "speaker": "specialist",
+              "text": "Father’s side of the family."
+            }
+          ]
         }
       ]
     },
@@ -748,6 +2324,10 @@
           "text": "Even the little brass one? I’ve tried it in everything."
         },
         {
+          "speaker": "narrator",
+          "text": "Juliana holds the key against the light. The smile goes out of her face and comes back quite different."
+        },
+        {
           "speaker": "specialist",
           "text": "That’s for a box. See where the file slipped?"
         },
@@ -758,6 +2338,66 @@
         {
           "speaker": "specialist",
           "text": "My father made it. I sat on his knee and spoiled it for him."
+        }
+      ],
+      "choices": [
+        {
+          "text": "How old were you?",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Old enough to be told to leave it alone. Small enough to fit under the bench when I didn’t."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Did he find you?"
+            },
+            {
+              "speaker": "specialist",
+              "text": "He sat there eating his dinner with his boots either side of me."
+            },
+            {
+              "speaker": "keeper",
+              "text": "All through dinner?"
+            },
+            {
+              "speaker": "specialist",
+              "text": "Until a bit of sausage fell off his plate. Exactly between my knees."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She turns the key over. Her thumbnail finds the scar in the brass without looking."
+            }
+          ]
+        },
+        {
+          "text": "Did he sell it to my great-uncle like that?",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Oh, it’ll turn. I’d stake a week’s wages on it."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I thought the stake was a kiss."
+            },
+            {
+              "speaker": "specialist",
+              "text": "That was for naming every lock. I’m trying to get you to forget about that."
+            },
+            {
+              "speaker": "keeper",
+              "text": "How many have you missed?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "She puts four keys in your palm, then quietly adds a fifth."
+            },
+            {
+              "speaker": "specialist",
+              "text": "If you must know, I’ve been opening the linen press with a nail."
+            }
+          ]
         }
       ]
     },
@@ -786,6 +2426,74 @@
         {
           "speaker": "specialist",
           "text": "Since I heard money in there. If there’s a fortune inside I want to see your face."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She sets the little box on your knees. You can feel the loose things inside shift when you tip it."
+        }
+      ],
+      "choices": [
+        {
+          "text": "What are we buying first?",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "A feather bed wide enough to lie across."
+            },
+            {
+              "speaker": "keeper",
+              "text": "We could let the room for twice as much."
+            },
+            {
+              "speaker": "specialist",
+              "text": "Let it? I intend to be in it."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What about me?"
+            },
+            {
+              "speaker": "specialist",
+              "text": "I said wide, didn’t I? Go on. Turn the key."
+            },
+            {
+              "speaker": "narrator",
+              "text": "The lock gives a little cough and opens."
+            }
+          ]
+        },
+        {
+          "text": "I’ll turn the key. You lift the lid.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "What if there’s a little man in there with another bill?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "You’ll have to marry him for his money."
+            },
+            {
+              "speaker": "specialist",
+              "text": "And bury him in the box? How very sad."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You turn the key. She puts one finger under the lid."
+            },
+            {
+              "speaker": "specialist",
+              "text": "Ready?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "Yes."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She opens the box with her eyes tight shut."
+            }
+          ]
         }
       ]
     },
@@ -804,6 +2512,10 @@
           "text": "There’s a scrap of paper under them. “One for each man away with the carts.”"
         },
         {
+          "speaker": "narrator",
+          "text": "On the back of the paper a row of tiny circles has been drawn round the rims of the buttons."
+        },
+        {
           "speaker": "specialist",
           "text": "Oh, I like that. We could do it for the people who go below. Pick out a pretty one for me."
         },
@@ -814,6 +2526,66 @@
         {
           "speaker": "specialist",
           "text": "That’s yours, silly. I’d know that dress anywhere."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I wondered where that went. It came off at the waist.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "At that wedding! You made me stand in front of you all the way home."
+            },
+            {
+              "speaker": "keeper",
+              "text": "You kept stopping to talk to people."
+            },
+            {
+              "speaker": "specialist",
+              "text": "Nobody had ever let me finish a story before."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You try the button against your waist. The little loop of blue thread still matches."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Can I have it back?"
+            },
+            {
+              "speaker": "specialist",
+              "text": "In a minute. I want to see if he drew a circle for you too."
+            }
+          ]
+        },
+        {
+          "text": "I’m staying up here. Why would I need a button?",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Well, where do you think the carts were going?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "Over the pass, I suppose."
+            },
+            {
+              "speaker": "specialist",
+              "text": "And coming back where?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "She sets the blue button in the middle and draws the others up round it, one by one."
+            },
+            {
+              "speaker": "keeper",
+              "text": "You’ll wear a groove in the table."
+            },
+            {
+              "speaker": "specialist",
+              "text": "It’ll be a very pretty groove."
+            }
+          ]
         }
       ]
     },
@@ -850,6 +2622,94 @@
         {
           "speaker": "specialist",
           "text": "I’m counting again. Hush a minute."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She takes the buttons off the table and starts again, this time in pairs."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Tell me about the boy.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "I don’t know him. We haven’t hired him yet."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Then make one up. How tall is he?"
+            },
+            {
+              "speaker": "specialist",
+              "text": "Up to here. He’s told his mother he’s just going to hold the horses."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What does he want with the money?"
+            },
+            {
+              "speaker": "specialist",
+              "text": "A red hat with a feather in it. He’ll look a perfect fool."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Find him a red button."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She unpicks one from her own cuff."
+            },
+            {
+              "speaker": "specialist",
+              "text": "I hope he gets the hat."
+            }
+          ]
+        },
+        {
+          "text": "You want me to keep the count?",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Desperately."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She pushes the whole lot at you. One rolls off the edge and drops between the floorboards."
+            },
+            {
+              "speaker": "keeper",
+              "text": "We can use another."
+            },
+            {
+              "speaker": "specialist",
+              "text": "Wait."
+            },
+            {
+              "speaker": "narrator",
+              "text": "Down she goes on her belly with a bent pin and a candle."
+            },
+            {
+              "speaker": "keeper",
+              "text": "You’re getting soot on your nose."
+            },
+            {
+              "speaker": "specialist",
+              "text": "I can see him. A little further."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She comes up with a plain bone button and holds it out to you."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Shall I put him with the others?"
+            },
+            {
+              "speaker": "specialist",
+              "text": "Yes. And I’ll do the counting."
+            }
+          ]
         }
       ]
     },
@@ -886,6 +2746,86 @@
         {
           "speaker": "specialist",
           "text": "It goes in my pocket. Then I can sit about worrying over yours."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You put the button in her palm. She closes your fingers over it as well as her own."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Tell me what you imagine I’m doing up here.",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Leaning on the counter with your chin in your hand. Watching the door."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I could be out dancing."
+            },
+            {
+              "speaker": "specialist",
+              "text": "In those shoes? You could be out looking for a cobbler."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I could be asleep."
+            },
+            {
+              "speaker": "specialist",
+              "text": "I hope you are sometimes."
+            },
+            {
+              "speaker": "narrator",
+              "text": "The little brass button has left a dent in the pad of your thumb."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What do you think I imagine you’re doing?"
+            },
+            {
+              "speaker": "specialist",
+              "text": "Coming up the stairs. Please let it be that."
+            }
+          ]
+        },
+        {
+          "text": "When you’re frightened, what do you actually do?",
+          "lines": [
+            {
+              "speaker": "specialist",
+              "text": "Get very funny. Haven’t you noticed?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "I thought that was for my benefit."
+            },
+            {
+              "speaker": "specialist",
+              "text": "Sometimes. Sometimes I do it alone and it’s a dreadful waste."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You take a needle from her apron and sew the blue button inside her pocket."
+            },
+            {
+              "speaker": "keeper",
+              "text": "There. You won’t lose it if you have to run."
+            },
+            {
+              "speaker": "specialist",
+              "text": "Be honest. Is that what you want me to do?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "I want you to come back and tell me all the jokes I missed."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She slips her hand into the pocket before you’ve bitten through the thread."
+            }
+          ]
         }
       ]
     },
@@ -906,6 +2846,22 @@
         {
           "speaker": "cleric",
           "text": "You tell me. I’ve had my nose in it all day."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You take a sip. He leans in so close that his beard brushes the rim."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Mogens."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Aye?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Your nose is in it again."
         }
       ]
     },
@@ -926,6 +2882,18 @@
         {
           "speaker": "cleric",
           "text": "Aye. She’s come to see what you’ve done with it."
+        },
+        {
+          "speaker": "narrator",
+          "text": "The bee makes a slow circuit of his head and flies out."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Well? Did I pass?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "We’ll know in a moment. If you did, she’ll fetch her sisters."
         }
       ]
     },
@@ -946,6 +2914,94 @@
         {
           "speaker": "cleric",
           "text": "Good. I like to finish my soup before my spoon gives out."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He hollows out the crust with his thumb and dips it in the broth."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Do you always eat your spoon?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Only in a house where I’m sure of a second helping."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You turn the loaf round and cut him another heel."
+        }
+      ]
+    },
+    {
+      "id": "mogens-the-handle",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Where do you keep the cup with no handle?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "On the shelf with the chipped ones. Why that one?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Fits nicely in both hands."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You pour. He cups his hands round the warm clay and holds it out to you."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Oh. That is nice."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Keep it till you can feel your fingers again."
+        }
+      ]
+    },
+    {
+      "id": "mogens-the-dog",
+      "status": "unfinished",
+      "type": "minor",
+      "trigger": "any",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Who’s been feeding that dog?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Half the town. Look at him."
+        },
+        {
+          "speaker": "narrator",
+          "text": "The dog rolls over with considerable effort and offers you his belly."
+        },
+        {
+          "speaker": "cleric",
+          "text": "He followed me all the way from the bridge. Stopped at every door."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Did he get anything?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "A bit of sausage."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Just the one?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "It was all I had."
         }
       ]
     },
@@ -967,6 +3023,50 @@
           "speaker": "cleric",
           "text": "Wait till the bottom catches a little. Tastes more like home."
         }
+      ],
+      "choices": [
+        {
+          "text": "Keep an eye on it for me. I always scrape too soon.",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "He bends over the pot. You hear him draw one long breath through his nose."
+            },
+            {
+              "speaker": "cleric",
+              "text": "Now."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Are you sure? I can’t smell a thing."
+            },
+            {
+              "speaker": "narrator",
+              "text": "A brown curl comes up on the end of the spoon. He claims it before it can sink."
+            }
+          ]
+        },
+        {
+          "text": "What else did you burn for breakfast at home?",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "My fingers. Same as you’re about to do."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He folds your apron over the hot handle just in time."
+            },
+            {
+              "speaker": "keeper",
+              "text": "And did somebody do that for you?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "No. Took me years to think of it."
+            }
+          ]
+        }
       ]
     },
     {
@@ -986,6 +3086,50 @@
         {
           "speaker": "cleric",
           "text": "Very little. Watch that bee climb out."
+        }
+      ],
+      "choices": [
+        {
+          "text": "She’s stopped halfway. Shall I give her a push?",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "Hold your finger out. Let her decide."
+            },
+            {
+              "speaker": "narrator",
+              "text": "The bee steps onto your fingertip. You feel each foot come down."
+            },
+            {
+              "speaker": "keeper",
+              "text": "She weighs nothing at all."
+            },
+            {
+              "speaker": "cleric",
+              "text": "You’d be surprised what a horse will do to get out of her way."
+            }
+          ]
+        },
+        {
+          "text": "There’s another one in the bucket. Quick, give me your sleeve.",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "You fish the second bee out on his cuff. Water runs into his armpit."
+            },
+            {
+              "speaker": "cleric",
+              "text": "Take the whole shirt next time."
+            },
+            {
+              "speaker": "keeper",
+              "text": "You’d be willing?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "I’d be dry."
+            }
+          ]
         }
       ]
     },
@@ -1007,6 +3151,50 @@
           "speaker": "cleric",
           "text": "I’ll sit down with him. That makes two of us. He can start."
         }
+      ],
+      "choices": [
+        {
+          "text": "Take him this. Say you need help finishing it.",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "You heap a platter with dumplings. Mogens considers the size of the task."
+            },
+            {
+              "speaker": "cleric",
+              "text": "You’d best come as well."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I’ve only just eaten."
+            },
+            {
+              "speaker": "cleric",
+              "text": "So have I. Bring three forks."
+            }
+          ]
+        },
+        {
+          "text": "Ask him if he’d like company first.",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "Fair enough."
+            },
+            {
+              "speaker": "narrator",
+              "text": "The carter shakes his head. Mogens comes back for a lid to cover the bowl."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Did he say how long they’d be?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "No. He asked me to come and ask him again in a little while."
+            }
+          ]
+        }
       ]
     },
     {
@@ -1026,6 +3214,50 @@
         {
           "speaker": "cleric",
           "text": "No. It’s a comfort to see it from the road all the same."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Help me find the window you can see from the bend.",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "You go out together. At the bend the whole inn vanishes behind a roof, save one little square of glass."
+            },
+            {
+              "speaker": "cleric",
+              "text": "There. Whose room is that?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "Mine."
+            },
+            {
+              "speaker": "cleric",
+              "text": "I’ve seen you up late, then."
+            }
+          ]
+        },
+        {
+          "text": "You used to look for one yourself?",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "Aye. There’s a moment when you see it and your feet start to hurt."
+            },
+            {
+              "speaker": "keeper",
+              "text": "When you see the light?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "When you know you can take your boots off soon."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You set the lamp on the sill. Behind you, one heavy boot hits the floor. Then the other."
+            }
+          ]
         }
       ]
     },
@@ -1054,6 +3286,74 @@
         {
           "speaker": "cleric",
           "text": "Pricing them."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He empties a pocketful of hazelnut shells onto the table. Each half stands for a hive."
+        }
+      ],
+      "choices": [
+        {
+          "text": "How much honey would you get from all those?",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "In a good year? Enough to brew a barrel or two and keep the bees through winter."
+            },
+            {
+              "speaker": "keeper",
+              "text": "And in a bad one?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "With one sweep of his hand he gathers the little hives to his chest."
+            },
+            {
+              "speaker": "cleric",
+              "text": "In a bad one the bees eat first."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I hope you’ve allowed something for the brewer."
+            },
+            {
+              "speaker": "cleric",
+              "text": "Aye. He’ll be washing your pots."
+            }
+          ]
+        },
+        {
+          "text": "Show me the ground.",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "Mogens leads you down a narrow lane. Beyond the last house a scrap of grass slopes towards a spring."
+            },
+            {
+              "speaker": "cleric",
+              "text": "Stand here. What can you hear?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "Water. A cart going by. Somebody’s geese having a terrible quarrel."
+            },
+            {
+              "speaker": "cleric",
+              "text": "Close your eyes."
+            },
+            {
+              "speaker": "narrator",
+              "text": "In the clover at your feet you hear it at last."
+            },
+            {
+              "speaker": "keeper",
+              "text": "They’ve moved in before you."
+            },
+            {
+              "speaker": "cleric",
+              "text": "Saved me the trouble of asking if they like it."
+            }
+          ]
         }
       ]
     },
@@ -1082,6 +3382,86 @@
         {
           "speaker": "cleric",
           "text": "He brings the drink. We had a good bench at home."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Mogens asks you to sit beside him. He measures the space left on the bench with a length of string."
+        },
+        {
+          "speaker": "keeper",
+          "text": "There’s room for another two on here."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Try sitting with your knees apart. Further. You’ve been on a horse all day."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He plants his boots wide. Your knee knocks against his."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Which of the three were you?",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "I brought the drink."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Even though they were your bees?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "Aye. By the time I’d got the cups, those two had settled how I ought to run the place."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Did you ever take their advice?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "Once. They said the bench wanted a back."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He leans against the wall. You try it too. You sit there long enough for a whole cart train to go by."
+            }
+          ]
+        },
+        {
+          "text": "Give me the string. You’ve left something out.",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "What’s that?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "Somewhere to put the jug. Unless you expect me to hold it all afternoon."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You wind another handspan of string off the ball. Mogens ties a knot at your thumb."
+            },
+            {
+              "speaker": "cleric",
+              "text": "We used to stand it on the ground between us."
+            },
+            {
+              "speaker": "keeper",
+              "text": "And kick it over?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "Once. After that we had the sense to dig a hole."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He keeps your extra handspan."
+            }
+          ]
         }
       ]
     },
@@ -1104,12 +3484,84 @@
           "text": "Aye. By the end of the war I’d lost the lot."
         },
         {
+          "speaker": "narrator",
+          "text": "The end of the measuring string still sticks out of his pocket."
+        },
+        {
           "speaker": "keeper",
           "text": "And the men who sat with you?"
         },
         {
           "speaker": "cleric",
           "text": "I know where one’s buried. I’d give a fair bit to hear the other tell me I’ve set my hives too close."
+        }
+      ],
+      "choices": [
+        {
+          "text": "What would you say to him if he came in here?",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "I’d tell him I’d moved the hives."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Have you been saving that one all this time?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "No. I’ve had a fine long speech ready for years."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He draws the string slowly through his fingers."
+            },
+            {
+              "speaker": "cleric",
+              "text": "Just now I thought I saw him coming in behind you. That’s all I could think to say."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Shall I go and look?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "No, lass. I saw him go past the window. Too young by half."
+            }
+          ]
+        },
+        {
+          "text": "Tell me something about the one who’s buried.",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "He could peel an apple in one piece. Used to hang the peel over his ear till he’d finished eating."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What did he do with it then?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "Ate that too. What else?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "You fetch an apple and a little knife. The peel breaks on the third turn."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Did he ever show you how?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "Here. Turn the apple. Keep the knife still."
+            },
+            {
+              "speaker": "narrator",
+              "text": "His hand closes over yours. This time you get to the bottom."
+            }
+          ]
         }
       ]
     },
@@ -1138,6 +3590,70 @@
         {
           "speaker": "cleric",
           "text": "How he managed to get them all to sit down together."
+        },
+        {
+          "speaker": "narrator",
+          "text": "A shout goes up from the far end of the hall. Two men are trying to settle who owes for the last jug."
+        }
+      ],
+      "choices": [
+        {
+          "text": "You take the big one. I’ll have his friend.",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "Wait. Let me try something."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He goes over and whispers a few words to each man. Both look at you. One takes off his hat."
+            },
+            {
+              "speaker": "keeper",
+              "text": "What on earth did you tell them?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "That the other fellow’s a little short and would be obliged if he’d pay quietly."
+            },
+            {
+              "speaker": "keeper",
+              "text": "They’ve both paid."
+            },
+            {
+              "speaker": "cleric",
+              "text": "Then you owe them a jug."
+            }
+          ]
+        },
+        {
+          "text": "I’d put the worst two beside each other.",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "Close enough to stick a knife in?"
+            },
+            {
+              "speaker": "keeper",
+              "text": "Close enough to have to pass each other the salt."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You send a single plate of sliced radishes down the table. Mogens carries the salt himself."
+            },
+            {
+              "speaker": "cleric",
+              "text": "Well, one of them’s just called the other a thief."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Did he pass the salt?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "Aye. Said please, too."
+            }
+          ]
         }
       ]
     },
@@ -1174,6 +3690,86 @@
         {
           "speaker": "cleric",
           "text": "Then we’ll sit and watch the bees."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He lays the string along the seat beside you. The last knot falls just short of your knee."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I’d like to learn how to look after them.",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "Bees? I can show you the first lesson here."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Go on."
+            },
+            {
+              "speaker": "cleric",
+              "text": "Hold your hands still in your lap."
+            },
+            {
+              "speaker": "narrator",
+              "text": "A fly settles on your wrist. You let it walk as far as the crook of your elbow."
+            },
+            {
+              "speaker": "keeper",
+              "text": "How long do I have to do this?"
+            },
+            {
+              "speaker": "cleric",
+              "text": "Till you forget to ask."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Then you’d better move that knot along. I’ll be there a while."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He picks the knot apart with a pin and ties it again beyond your knee."
+            }
+          ]
+        },
+        {
+          "text": "There’s something I’d like you to do for me in return.",
+          "lines": [
+            {
+              "speaker": "cleric",
+              "text": "Name it."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Sometimes come in by the front door."
+            },
+            {
+              "speaker": "cleric",
+              "text": "I’ll get mud all over your boards."
+            },
+            {
+              "speaker": "keeper",
+              "text": "I know. I’d like to look up now and then and see somebody I’ve been waiting for."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He puts the string away. A little later you hear the yard gate swing shut."
+            },
+            {
+              "speaker": "keeper",
+              "text": "Mogens?"
+            },
+            {
+              "speaker": "narrator",
+              "text": "There’s a knock at the front door."
+            },
+            {
+              "speaker": "cleric",
+              "text": "Wipe my feet first, shall I?"
+            }
+          ]
         }
       ]
     },
@@ -1198,6 +3794,30 @@
         {
           "speaker": "specialist",
           "text": "And you were looking down at me. Who was watching the front?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "The two women consider the narrow gap between the tables. Katryne steps into it first."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Right. Try getting past me now."
+        },
+        {
+          "speaker": "specialist",
+          "text": "You’re sure?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Go on. You won’t hurt me."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Juliana blows a kiss over Katryne’s shoulder. Three men turn round. So does Katryne."
+        },
+        {
+          "speaker": "specialist",
+          "text": "I’m at the door, in case you’re wondering."
         }
       ]
     },
@@ -1220,6 +3840,10 @@
           "text": "I was trying to get the distance right."
         },
         {
+          "speaker": "narrator",
+          "text": "Mogens takes off his boots. He tips a small heap of grit out of each one."
+        },
+        {
           "speaker": "cleric",
           "text": "I know that too. Next time I’ll leave you there."
         },
@@ -1230,6 +3854,10 @@
         {
           "speaker": "cleric",
           "text": "No. That’s what’s sticking in my throat."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Lorenzo gets down on one knee and starts picking the stones out of the other man’s stockings."
         }
       ]
     },
@@ -1252,6 +3880,10 @@
           "text": "Just like the rest of it. Give me your hand when we go down again."
         },
         {
+          "speaker": "narrator",
+          "text": "He offers her his hand, palm upwards. She laces her fingers through his."
+        },
+        {
           "speaker": "scholar",
           "text": "Like this?"
         },
@@ -1266,6 +3898,10 @@
         {
           "speaker": "specialist",
           "text": "That’s for when you want to."
+        },
+        {
+          "speaker": "narrator",
+          "text": "A little colour rises in Lorenzo’s cheeks. Juliana waits. Three small squeezes pass between them."
         }
       ]
     },
@@ -1294,6 +3930,22 @@
         {
           "speaker": "fighter",
           "text": "Give us a note, then."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Mogens hums a note. Katryne comes in a good deal higher. A dog under the table joins in."
+        },
+        {
+          "speaker": "cleric",
+          "text": "There. That’s the one."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Me or him?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "You. He’s got my part."
         }
       ]
     },
@@ -1318,6 +3970,30 @@
         {
           "speaker": "fighter",
           "text": "Here, stand by me. You set the pace. I’ll learn it."
+        },
+        {
+          "speaker": "narrator",
+          "text": "They walk to the door together. On the way back Katryne shortens her stride a little more."
+        },
+        {
+          "speaker": "scholar",
+          "text": "You’re limping."
+        },
+        {
+          "speaker": "fighter",
+          "text": "I’m walking like you."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He looks down at his boots. One heel has worn almost clean away."
+        },
+        {
+          "speaker": "scholar",
+          "text": "How long have I been doing that?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Since we left. Sit down. Let’s see what we can do about it."
         }
       ]
     },
@@ -1344,8 +4020,24 @@
           "text": "I was hoping you’d ask me to join you."
         },
         {
+          "speaker": "narrator",
+          "text": "Mogens turns his bowl a quarter turn, bringing the little painted flowers round to face her."
+        },
+        {
           "speaker": "cleric",
           "text": "I’m asking. Bring a spoon."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Just one?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "I fancy I can still manage to feed myself."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She settles in beside him and fishes the biggest dumpling out from under his spoon."
         }
       ]
     }
