@@ -123,13 +123,17 @@ def package(editor, stage, preset, rid, executable):
 Extract the whole archive. Keep the game files together.
 {launch}
 
-Open The Three Flames in town. Choose Hire retainers, then Characters
-and Any class. Offer terms and finish recruitment. Choose Prepare expedition,
+Choose New Game, then enter The Three Flames in town.
+Choose Hire retainers, then Characters and Any class. Offer terms and
+finish recruitment. Choose Prepare expedition,
 select your party and pack a light source. Confirm departure. Use Pass watch
 until you receive news, then read the Journal.
 
-Launch again to continue your town. To start over, close the game and
-move town.json and town.json.bak (if present) to a safe place. Look in
+Choose Continue to resume the autosave. In town, open Menu or press Esc
+and choose Save Game to keep a separate copy. Load Game restores a copy.
+When you start over or load another save, the game keeps the town you
+leave as a separate copy. To back up all saves, close the game and copy
+the whole folder at
 {saves}
 """, encoding="utf-8")
 

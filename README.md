@@ -6,7 +6,14 @@ A desktop tavern-management game set in Sterzing in 1540. Recruit adventurers, m
 
 Extract the entire archive and keep the files together. On Windows x64 double-click `ThreeFlames.exe`. On Linux x64 open a terminal in the extracted folder and run `./ThreeFlames.x86_64`. Both versions include Godot, .NET and the campaign. See `PLAY.txt` inside the folder for first steps and the save location.
 
-Launching the exported game normally creates or continues your town automatically. To start over, close the game and move both `town.json` and `town.json.bak` (if present) to a safe place.
+Choose **New Game** to start a town or **Continue** to resume the current autosave. The game recognizes an existing `town.json` from the previous desktop build.
+
+In town, open **Menu** or press **Esc**. Choose **Save Game** to keep a separate copy of the current day and watch. Choose **Load Game** to return to a saved copy. Neither action takes a watch. The game continues to autosave as you play. Starting over or loading another save preserves the town you leave as a separate copy.
+
+For a backup, close the game and copy the whole save folder, including `town.json`, any `town.json.bak` and the saved copies. The default locations are
+
+- Windows · `%APPDATA%\Godot\app_userdata\The Three Flames`
+- Linux · `~/.local/share/godot/app_userdata/The Three Flames`
 
 ## Package the desktop playtest
 
@@ -71,7 +78,7 @@ Run `godot --path src/Tavern.Game -- --layout-fixture` to begin with the four na
 
 Select Market, Smithy, Armory or Builders’ yard to search that seller’s catalogue before committing a visit. Choose **Visit · 1 watch**, open the seller’s offers, and select an item and quantity. **Buy and finish visit** pays and closes the watch. **Order and finish visit** prepays a commission. Once it is ready, return to that seller, open **Outstanding orders**, and collect it. The tavern Armory shows your storage and other purchases. **Finish visit** advances the watch without placing an order.
 
-To persist a town, launch with `-- --save /absolute/path/to/town.json` after the Godot options. Resume with `-- --load /absolute/path/to/town.json`. A saved visit reopens at the same watch with its dialogue and service panel reset. In the editor, a town without a save path stays in memory. Desktop exports launched with default settings use the automatic save described above.
+Ordinary editor and desktop launches use the same menu. For an isolated test town, launch with `-- --save /absolute/path/to/town.json` after the Godot options. Resume with `-- --load /absolute/path/to/town.json`. A saved visit reopens at the same watch with its dialogue and service panel reset. Explicit development options bypass the title menu.
 
 A saved search keeps its target when you reopen preparation. Select the party and supplies again. Use **Orders** to change the target or reselect it in a save made before targets were stored. The departure manifest warns about research that a departing wizard will lose.
 
