@@ -277,7 +277,7 @@ public partial class TownScreen
         // The saved transcript is authoritative. A differently formatted old
         // notice can still be read and acknowledged on the ordinary card.
         var lines = item.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (lines.Length != 7) return false;
+        if (lines.Length < 3 || lines.Length % 2 == 0) return false;
         for (int i = 0; i < lines.Length; i++)
         {
             string prefix = (i % 2 == 0 ? item.Title : "Elsbeth") + " — ";
@@ -300,6 +300,7 @@ public partial class TownScreen
             if (i + 1 < lines.Length)
             {
                 var reply = ButtonFor(body, lines[i + 1], () => Exchange(i + 2));
+                reply.Name = "RaberReply";
                 reply.AutowrapMode = TextServer.AutowrapMode.WordSmart;
                 reply.ClipText = false;
                 reply.GrabFocus();

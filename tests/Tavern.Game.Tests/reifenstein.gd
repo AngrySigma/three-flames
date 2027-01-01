@@ -15,7 +15,7 @@ func check(ok: bool, message: String):
 
 func button(prefix: String) -> Button:
     for b in town.find_children("*", "Button", true, false):
-        if b.is_visible_in_tree() and not b.disabled and (b.text.begins_with(prefix) or b.tooltip_text.begins_with(prefix)):
+        if b.is_visible_in_tree() and not b.disabled and (b.name == prefix or b.text.begins_with(prefix) or b.tooltip_text.begins_with(prefix)):
             return b
     return null
 
@@ -43,17 +43,18 @@ func click(prefix: String):
 
 func clear_notices():
     for i in 8:
-        if button("Which one do you believe?"):
-            await click("Which one do you believe?")
+        if button("VisitorQuestion-specialist"):
+            await click("VisitorQuestion-specialist")
             await click("Decline")
-        elif button("You want to survey them yourself?"):
-            await click("You want to survey them yourself?")
+        elif button("VisitorQuestion-scholar"):
+            await click("VisitorQuestion-scholar")
             await click("Decline")
         elif button("Continue"):
             await click("Continue")
-        elif button("“Use of the hall"):
-            for reply in ["“Use of the hall", "The hall’s yours", "They pay for their ale", "End conversation"]:
-                await click(reply)
+        elif button("RaberReply"):
+            while button("RaberReply"):
+                await click("RaberReply")
+            await click("End conversation")
         elif button("Close rumours"):
             await click("Close rumours")
         elif button("OK"):

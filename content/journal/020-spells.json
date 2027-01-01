@@ -1,0 +1,23 @@
+{
+  "CastLight": [
+    "[Name] cast Light. We carried the glow with us."
+  ],
+  "BayDogAsleep": [
+    "[Name] cast Sleep. The bay dog lay down and slept."
+  ],
+  "SleepFailed": [
+    "[Name] cast Sleep. No one fell asleep."
+  ],
+  "WolfAsleep": [
+    "[Name] cast Sleep. We slipped past the sleeping wolf."
+  ],
+  "CastWolfMissile": [
+    "[Name] cast Magic Missile at the wolf."
+  ],
+  "CastKnock": [
+    "[Name] cast Knock and the stuck door swung open."
+  ],
+  "CastMagicMissile": [
+    "[Name] cast Magic Missile at the bay dog."
+  ]
+}

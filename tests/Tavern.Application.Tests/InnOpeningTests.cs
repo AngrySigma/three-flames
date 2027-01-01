@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
+using Tavern.Core.Content;
 using Xunit;
 
 namespace Tavern.Application.Tests;
@@ -13,14 +14,23 @@ public sealed class InnOpeningTests : IDisposable
     private string Save => Path.Combine(dir.FullName, "game.json");
     public void Dispose() => dir.Delete(true);
 
-    private static readonly (int Tick, string Suffix, string Title, int Lines)[] Scenes =
+    private static readonly (int Tick, string Suffix, string Title, string Text)[] Scenes =
     [
-        (0, "inheritance", "The inheritance", 12),
-        (5, "raber", "Vigil Raber", 7),
-        (13, "paracelsus", "Paracelsus", 8),
-        (18, "play-one", "The Judge’s Donkey", 1),
-        (34, "play-two", "A Bed for Mary", 1),
+        Script(0, "inheritance"), Script(5, "raber"), Script(13, "paracelsus"),
+        Script(18, "play-one"), Script(34, "play-two")
     ];
+
+    private static (int, string, string, string) Script(int tick, string suffix)
+    {
+        var script = GameData.Read<JsonObject>($"dialogue/opening/{suffix}.json", typeof(GameSession).Assembly);
+        var title = script["title"]!.GetValue<string>();
+        if (suffix != "raber")
+            return (tick, suffix, title, string.Join('\n', script["lines"]!.AsArray().Select(line => line!.GetValue<string>())));
+        var text = new System.Text.StringBuilder();
+        foreach (var pair in script["exchanges"]!.AsArray())
+            text.Append($"{title} — {pair!["speech"]}\nElsbeth — {pair["reply"]}\n");
+        return (tick, suffix, title, text + $"{title} — {script["closing"]}");
+    }
 
     private static async Task Advance(GameSession game, int tick)
     {
@@ -47,8 +57,7 @@ public sealed class InnOpeningTests : IDisposable
                 Assert.Equal(view.Notices[0], current);
                 Assert.True(current.Important);
                 Assert.Equal(scene.Title, current.Title);
-                Assert.Equal(scene.Lines, current.Text.Split('\n').Length);
-                if (tick == 0) Assert.Contains("middle.\n\nJuliana", current.Text.ReplaceLineEndings("\n"));
+                Assert.Equal(scene.Text, current.Text);
                 game = GameSession.Load(Save);
                 Assert.Equal(current, game.GetView().BlockingNotice);
                 var read = await game.AcknowledgeNoticeAsync(current.Id);

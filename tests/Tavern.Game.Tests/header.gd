@@ -111,7 +111,9 @@ func run():
     await mouse(centre)
     await key(KEY_N)
     check(button("OK") != null and not label("Keeper’s notices"), "Notice intercepted a decision")
-    for title in (["Report from Thuins Quarry", "New destination"] if again else ["The inheritance"]):
+    var events: Array = JSON.parse_string(FileAccess.get_file_as_string(ACTIVE)).state.keeper_events
+    var welcome: String = events.filter(func(e): return e.id == "0:inn:inheritance")[0].title
+    for title in (["Report from Thuins Quarry", "New destination"] if again else [welcome]):
         check(label(title), "Wrong popup " + title)
         var ok := button("OK")
         await mouse(ok.get_global_rect().get_center())
@@ -126,7 +128,7 @@ func run():
     capture("new" if again else "read")
     await mouse(centre)
     await wait_for("‹  Close notices")
-    check(label("The inheritance"), "Lost history")
+    check(label(welcome), "Lost history")
     if again:
         check(label("More work posted") and label("New destination") and label("Report from Thuins Quarry"), "Missing notices")
     await mouse(centre)

@@ -1,0 +1,9 @@
+{
+  "id": "fighter",
+  "name": "Katryne Blome",
+  "opening": "They showed me how big the thing was. One fellow had to stand on a chair to do it.",
+  "question": "And that made you want to go with them?",
+  "request": "Aye. I spent long enough on guard waiting for something to happen. Your lot could use a Fighter up front. I’d like the place.",
+  "welcome": "The front rank’s yours, Katryne.",
+  "decline": "I’ll have to turn you down, Katryne."
+}

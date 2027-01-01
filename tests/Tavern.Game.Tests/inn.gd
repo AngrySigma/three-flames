@@ -1,13 +1,7 @@
 extends SceneTree
 
 # Use an isolated campaign save. See README.md for the four passes.
-const BEATS := {
-    0: "Fold it again.",
-    5: "Good day, neighbour.",
-    13: "his boots before he asked for water",
-    18: "The Judge’s Donkey",
-    34: "A Bed for Mary"
-}
+const BEATS := {0: "inheritance", 5: "raber", 13: "paracelsus", 18: "play-one", 34: "play-two"}
 const WATCHES := ["Morning", "Afternoon", "Evening", "Night"]
 var town: Control
 var transitions := 0
@@ -28,7 +22,7 @@ func button(prefix: String) -> Button:
 
 func labels_with(text: String) -> Array:
     return town.find_children("*", "Label", true, false).filter(
-        func(l): return l.is_visible_in_tree() and text in l.text)
+        func(l): return l.is_visible_in_tree() and text == l.text)
 
 func press(prefix: String):
     var b := button(prefix)
@@ -44,10 +38,19 @@ func press(prefix: String):
             return
     check(false, "Still waiting for " + prefix)
 
+func saved_scene(tick: int) -> Dictionary:
+    var path := OS.get_cmdline_user_args()[1]
+    var events: Array = JSON.parse_string(FileAccess.get_file_as_string(path)).state.keeper_events
+    var id := "%d:inn:%s" % [tick, BEATS[tick]]
+    var matches := events.filter(func(e): return e.id == id)
+    check(matches.size() == 1, "Missing or duplicate " + id)
+    return matches[0]
+
 func beat(tick: int):
+    var scene := saved_scene(tick)
     var date := "Day %d · %s" % [1 + floori(tick / 4.0), WATCHES[tick % 4]]
     check(labels_with(date).size() == 1, "Missing date " + date)
-    check(labels_with(BEATS[tick]).size() == 1, "Missing scene at " + date)
+    check(labels_with(scene.title).size() == 1, "Missing scene at " + date)
     var ok := button("OK")
     check(ok != null and ok.has_focus(), "Missing acknowledgement focus")
     if not ok:
@@ -57,7 +60,7 @@ func beat(tick: int):
     var scroll: ScrollContainer = card.find_children("*", "ScrollContainer", true, false)[0]
     check(scroll.scroll_vertical == 0 and not scroll.get_h_scroll_bar().visible, "Wrong initial scroll")
     var text: Label = scroll.find_children("*", "Label", true, false)[0]
-    check(text.text.contains("\n") == (tick < 18), "Unexpected paragraph breaks")
+    check(text.text == scene.text, "Wrong scene text or paragraph breaks")
     var rect := ok.get_global_rect()
     check(town.get_global_rect().encloses(card.get_global_rect()), "Card exceeds screen")
     scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
@@ -69,14 +72,27 @@ func beat(tick: int):
 
 func raber(save: String):
     var before := FileAccess.get_sha256(save)
-    var replies := ["“Use of the hall", "The hall’s yours", "They pay for their ale", "End conversation"]
-    var lines := [BEATS[5], "See the sign", "A roomful of thirsty players", "Quite right."]
+    var visit := saved_scene(5)
+    var transcript: PackedStringArray = visit.text.split("\n")
+    var replies: Array[String] = []
+    var lines: Array[String] = []
+    for j in transcript.size():
+        var prefix: String = (visit.title if j % 2 == 0 else "Elsbeth") + " — "
+        check(transcript[j].begins_with(prefix), "Missing speaker")
+        var words := transcript[j].trim_prefix(prefix)
+        if j % 2 == 0:
+            lines.append(words)
+        else:
+            replies.append(words)
+    check(lines.size() == replies.size() + 1 and not replies.is_empty(), "Incomplete visit")
+    replies.append("End conversation")
     for i in replies.size():
-        check(labels_with("Vigil Raber    ·    Day 2 · Afternoon").size() == 1, "Missing visitor or date")
-        for j in lines.size():
-            check(labels_with(lines[j]).size() == int(i == j), "Wrong exchange " + str(i))
+        check(labels_with(visit.title + "    ·    Day 2 · Afternoon").size() == 1, "Missing visitor or date")
+        for speech in lines:
+            var visible := labels_with(speech)
+            check(visible.size() == int(speech == lines[i]), "Wrong exchange " + str(i))
         var reply := button(replies[i])
-        check(reply and reply.has_focus() and not button("OK") and not button("Pass watch"), "Missing reply or leaked control")
+        check(reply and reply.text == replies[i] and reply.has_focus() and not button("OK") and not button("Pass watch"), "Missing reply or leaked control")
         check(FileAccess.get_sha256(save) == before, "Visit acknowledged before ending")
         if i == 1 and "--raber" not in OS.get_cmdline_user_args():
             check(DirAccess.copy_absolute(save, save + ".raber") == OK, "Could not fork pending visit")
@@ -91,7 +107,8 @@ func history():
     check(not button("OK"), "Acknowledged notice repeated")
     await press("Notices")
     var last := -1
-    for phrase in BEATS.values():
+    for tick in BEATS:
+        var phrase: String = saved_scene(tick).text
         var labels := labels_with(phrase)
         check(labels.size() == 1, "Missing or duplicate " + phrase)
         if labels.size() != 1:
@@ -115,7 +132,7 @@ func run():
         await raber(args[1])
         check(transitions == 0 and button("The Three Flames"), "Recovery changed the watch or location")
         await press("Notices")
-        check(labels_with(BEATS[5]).size() == 1, "Lost visit history")
+        check(labels_with(saved_scene(5).text).size() == 1, "Lost visit history")
     elif "--history" in args:
         await history()
     else:

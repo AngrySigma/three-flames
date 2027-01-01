@@ -1,0 +1,50 @@
+{
+  "WolfAmbush": [
+    "A wolf took us by surprise.",
+    "A wolf ambushed us at the fork."
+  ],
+  "WolfWounded": [
+    "[Name] wounded the wolf.",
+    "[Name] landed a blow on the wolf."
+  ],
+  "WolfBroke": [
+    "The wolf broke away and ran.",
+    "The wolf fled."
+  ],
+  "BiteAvoided": [
+    "[Name] avoided the wolf’s bite.",
+    "The wolf’s bite failed to get through to [name]."
+  ],
+  "HeldGround": [
+    "We held our ground.",
+    "At the fork, we stood our ground."
+  ],
+  "HeardArchersAhead": [
+    "We heard archers ahead.",
+    "Up ahead, we heard archers."
+  ],
+  "HeardMeleePatrolAhead": [
+    "We heard a patrol ahead.",
+    "Farther on, we could hear a patrol."
+  ],
+  "SawGoblinBows": [
+    "We saw goblins carrying bows.",
+    "The goblins we saw had bows."
+  ],
+  "SawGoblinSpears": [
+    "We saw goblins with spears.",
+    "The goblins we saw carried spears."
+  ],
+  "WithdrewBehindShield": [
+    "[Name] backed away behind a shield.",
+    "[Name] withdrew with the shield up."
+  ],
+  "WithdrewBehindStone": [
+    "[Name] backed away behind the stone.",
+    "[Name] withdrew behind stone cover."
+  ],
+  "BrokeContact": [
+    "We got clear of them.",
+    "We broke away from the goblins."
+  ]
+}

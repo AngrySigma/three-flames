@@ -1,0 +1,18 @@
+{
+  "title": "Vigil Raber",
+  "exchanges": [
+    {
+      "speech": "Good day, neighbour. Vigil Raber. I’ve brought you a receipt.",
+      "reply": "“Use of the hall for rehearsals. Paid in full.” Of course it is."
+    },
+    {
+      "speech": "See the sign over your door? I painted it. Mended the benches in the hall, too.",
+      "reply": "The hall’s yours, then. What do I get out of it?"
+    },
+    {
+      "speech": "A roomful of thirsty players. With luck, half the street will come in to tell us how to do it better.",
+      "reply": "They pay for their ale in coin."
+    }
+  ],
+  "closing": "Quite right. You’ve got a sign."
+}

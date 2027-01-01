@@ -17,7 +17,7 @@ func check(ok: bool, message: String):
 
 func button(prefix: String) -> Button:
     for b in town.find_children("*", "Button", true, false):
-        if b.is_visible_in_tree() and not b.disabled and (b.text.begins_with(prefix) or b.accessibility_name == prefix):
+        if b.is_visible_in_tree() and not b.disabled and (b.name == prefix or b.text.begins_with(prefix) or b.accessibility_name == prefix):
             return b
     return null
 
@@ -133,7 +133,7 @@ func more_searches():
     check(not button("Close rumours") and button("Continue") != null, "Skipped dawn accounts")
     await press("Continue")
     check(not button("Close rumours"), "Result interrupted Lorenzo")
-    await press("You want to survey them yourself?")
+    await press("VisitorQuestion-scholar")
     await press("Decline")
     check_words("rf-baggage-rumour", "Day 2 · Morning", true)
     await press("Close rumours")

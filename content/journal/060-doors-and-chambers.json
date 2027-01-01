@@ -1,0 +1,38 @@
+{
+  "FoundDoorOpen": [
+    "We found the door already open.",
+    "The door was open when we reached it."
+  ],
+  "FoundStuckDoor": [
+    "The door was stuck.",
+    "We found the door stuck."
+  ],
+  "LubricatedDoor": [
+    "We lubricated the door.",
+    "We tried loosening the door with lubricant."
+  ],
+  "BashedDoor": [
+    "We struck the door to force it open.",
+    "We tried to bash the door open."
+  ],
+  "SurprisedRoomOccupants": [
+    "The door opened and we took the people inside by surprise.",
+    "We got the door open and surprised whoever was inside."
+  ],
+  "OpenedDoor": [
+    "We got the door open.",
+    "The door opened."
+  ],
+  "DoorStayedShut": [
+    "The door stayed shut.",
+    "The door still wouldn’t open."
+  ],
+  "OccupantsYielded": [
+    "The people inside let us pass.",
+    "The occupants gave way."
+  ],
+  "DiscoveredChamber": [
+    "We discovered a chamber beyond the door.",
+    "Beyond the door, we found a chamber."
+  ]
+}

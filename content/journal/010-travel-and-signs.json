@@ -1,0 +1,71 @@
+{
+  "RegainedMobility": [
+    "[Name] could walk again.",
+    "[Name] got back on their feet."
+  ],
+  "TravelHome": [
+    "We took the road back to town.",
+    "We followed the road home.",
+    "The road took us back toward town."
+  ],
+  "ReachedFork": [
+    "We came to a fork.",
+    "At the fork, our way divided."
+  ],
+  "ReadSplitBlockMarker": [
+    "At the Cart Fork we found a little horse cut into the wall. Beneath it a hauler had scratched directions to the Old Quarry. Follow the upper cart track and look behind the split block for the stairs."
+  ],
+  "TurnedBackInDarkness": [
+    "In the dark, we turned back.",
+    "With no light, we turned back."
+  ],
+  "TurnedHome": [
+    "We turned for home.",
+    "We turned back toward the entrance."
+  ],
+  "ContinuedHome": [
+    "We kept going toward the entrance.",
+    "Still bound for the entrance, we went on."
+  ],
+  "AdvancedInGallery": [
+    "We went farther along the gallery.",
+    "Further along the gallery, we kept moving.",
+    "We pressed on through the gallery."
+  ],
+  "LostRoute": [
+    "We lost our way at the fork.",
+    "At the fork, we could no longer place ourselves."
+  ],
+  "WaitedAtFork": [
+    "We waited at the fork.",
+    "At the fork, we waited a while."
+  ],
+  "ReachedBlindEnd": [
+    "The passage ended there.",
+    "We came to a dead end."
+  ],
+  "ReconnectedWithMap": [
+    "At the notched stone, we found our place on the map again.",
+    "The notched stone let us place ourselves on the map."
+  ],
+  "HeardDogWarning": [
+    "At the Cart Fork, we heard a dog growling.",
+    "A growl came from the passage to the bay."
+  ],
+  "SawBaySigns": [
+    "Paw prints marked the ground at the fork.",
+    "There were paw prints by the right-hand branch."
+  ],
+  "ChoseBay": [
+    "At the fork, we chose the way to the bay.",
+    "We chose the right-hand passage."
+  ],
+  "ChoseRecess": [
+    "We took the way to the Tally Recess.",
+    "From the fork, we chose the way to the Tally Recess."
+  ],
+  "HeardQuarryMouse": [
+    "We heard a mouse.",
+    "There was the sound of a mouse nearby."
+  ]
+}

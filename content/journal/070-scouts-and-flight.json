@@ -1,0 +1,62 @@
+{
+  "MetWanderingScouts": [
+    "We came across some scouts.",
+    "At the fork, we encountered scouts."
+  ],
+  "FoundWaysideMarker": [
+    "[Name] found a wayside marker.",
+    "[Name] came upon a marker beside the way."
+  ],
+  "LookedForCompanion": [
+    "We looked for our missing companion.",
+    "We searched for the one who had gone."
+  ],
+  "WanderingScoutsPassed": [
+    "The scouts went by.",
+    "We saw the scouts pass."
+  ],
+  "CoordinatedBreakaway": [
+    "We broke away together.",
+    "We pulled away as a group."
+  ],
+  "CoveredWithdrawal": [
+    "We began a retreat with a rear guard.",
+    "Our retreat began with a rear guard."
+  ],
+  "WithdrewUnderCover": [
+    "We fell back under cover.",
+    "Under cover, we fell back."
+  ],
+  "HeldRearGuard": [
+    "We held the rear.",
+    "We stayed to cover the retreat."
+  ],
+  "RunnersCleared": [
+    "We got clear.",
+    "Those of us who ran got clear."
+  ],
+  "RearGuardBreakaway": [
+    "We broke away from the rear guard position.",
+    "Once we’d held the rear, we broke away."
+  ],
+  "CoverFailed": [
+    "The cover failed.",
+    "We lost the cover for our retreat."
+  ],
+  "RejoinedFugitives": [
+    "[Name] caught up with us.",
+    "[Name] rejoined our group."
+  ],
+  "Surrendered": [
+    "We surrendered.",
+    "We gave ourselves up."
+  ],
+  "SearchedHoldingRoom": [
+    "We searched the holding room.",
+    "We looked through the holding room."
+  ],
+  "FoundHoldingRoomEmpty": [
+    "We found the holding room empty.",
+    "There was nobody in the holding room when we searched it."
+  ]
+}

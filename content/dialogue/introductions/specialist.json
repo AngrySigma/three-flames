@@ -1,0 +1,9 @@
+{
+  "id": "specialist",
+  "name": "Juliana Schlosser",
+  "opening": "Elsbeth, I’ve heard three different accounts of that trip already. And I’ve only served two of them breakfast.",
+  "question": "Which one do you believe?",
+  "request": "Ask me when I’ve seen it for myself. I can pick a lock quicker than you can find the key to the cellar. Let me go with them as a Specialist.",
+  "welcome": "Fetch your picks, Juliana. I’ll see to breakfast.",
+  "decline": "I need you here, Juliana."
+}

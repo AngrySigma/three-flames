@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Immutable;
+using System.IO;
 using System.Linq;
+using Tavern.Core.Content;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
 using Tavern.Core.World;
@@ -9,7 +11,7 @@ namespace Tavern.Core.Town;
 
 public sealed record Introduction(string Id, string Name, string Opening, string Question, string Request, string Welcome, string Decline)
 {
-    public const string Terms = "One full share of treasure · No upkeep";
+    public static string Terms => Introductions.Terms;
 }
 
 public sealed record Introductions
@@ -19,29 +21,29 @@ public sealed record Introductions
     public string? Current { get; init; }
     public int? LastMorning { get; init; }
 
-    private static readonly Introduction[] Cast =
-    [
-        new("specialist", "Juliana Schlosser",
-            "Elsbeth, I’ve heard three different accounts of that trip already. And I’ve only served two of them breakfast.",
-            "Which one do you believe?",
-            "Ask me when I’ve seen it for myself. I can pick a lock quicker than you can find the key to the cellar. Let me go with them as a Specialist.",
-            "Fetch your picks, Juliana. I’ll see to breakfast.", "I need you here, Juliana."),
-        new("fighter", "Katryne Blome",
-            "They showed me how big the thing was. One fellow had to stand on a chair to do it.",
-            "And that made you want to go with them?",
-            "Aye. I spent long enough on guard waiting for something to happen. Your lot could use a Fighter up front. I’d like the place.",
-            "The front rank’s yours, Katryne.", "I’ll have to turn you down, Katryne."),
-        new("scholar", "Lorenzo Fasoli",
-            "I’ve spent half the night matching these maps. Look where the two staircases meet.",
-            "You want to survey them yourself?",
-            "Yes. And there’s something I ought to tell you before I go. I know a little magic. May I join your company as a Magic-User?",
-            "You’re welcome here, Lorenzo.", "Keep your maps, Lorenzo. I can’t take you on."),
-        new("cleric", "Mogens Pedersen",
-            "I set out one bowl too many this morning. I’d said the prayers myself, and still my hands went on counting.",
-            "Sit with me a while, Mogens.",
-            "I know a few prayers for the living, too. I’d like to go along as a Cleric. Perhaps next time I can bring someone home.",
-            "Come with us, Mogens.", "I can’t send you down there, Mogens.")
-    ];
+    private const string Directory = "dialogue/introductions";
+    private sealed record OfferText(string Terms);
+    internal static string Terms { get; } = GameData.Read<OfferText>($"{Directory}/terms.json").Terms;
+    private static readonly Introduction[] Cast = ReadCast();
+
+    private static Introduction[] ReadCast()
+    {
+        // Each position corresponds to its own qualification in Qualify.
+        string[] order = ["specialist", "fighter", "scholar", "cleric"];
+        if (string.IsNullOrWhiteSpace(Terms))
+            throw new InvalidDataException($"Missing terms in content/{Directory}/terms.json.");
+        var extra = GameData.Files(Directory).Except(order.Append("terms").Select(id => $"{Directory}/{id}.json")).FirstOrDefault();
+        if (extra != null) throw new InvalidDataException($"Unexpected introduction in content/{extra}.");
+        return order.Select(id =>
+        {
+            var path = $"{Directory}/{id}.json";
+            var guest = GameData.Read<Introduction>(path);
+            if (guest.Id != id || new[] { guest.Name, guest.Opening, guest.Question, guest.Request, guest.Welcome, guest.Decline }
+                .Any(string.IsNullOrWhiteSpace))
+                throw new InvalidDataException($"content/{path} needs id '{id}' and all introduction lines.");
+            return guest;
+        }).ToArray();
+    }
 
     // Older builds let an unanswered request linger in the hall. Resume it
     // on the next morning instead of interrupting an afternoon in progress.

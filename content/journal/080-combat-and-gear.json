@@ -1,0 +1,17 @@
+{
+  "WolfWithdrew": [
+    "The wolf withdrew."
+  ],
+  "PartyFlightAtRoundStart": [
+    "We fled."
+  ],
+  "KeptShieldReadied": [
+    "[Name] kept the shield ready."
+  ],
+  "KeptShieldPacked": [
+    "[Name] kept the shield packed."
+  ],
+  "KeptSwordReadied": [
+    "[Name] kept the sword ready."
+  ]
+}

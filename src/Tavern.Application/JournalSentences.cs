@@ -1,100 +1,69 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Tavern.Core.Content;
 
 namespace Tavern.Application;
 
 // Conditional copy that depends on witnessed fields lives with the renderer.
 internal static class JournalSentences
 {
-    internal static readonly Dictionary<string, string[]> ByAction = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, string[]> ByAction = Load();
+
+    private static Dictionary<string, string[]> Load()
     {
-        ["RegainedMobility"] = ["[Name] could walk again.", "[Name] got back on their feet."],
-        ["TravelHome"] = ["We took the road back to town.", "We followed the road home.", "The road took us back toward town."],
-        ["ReachedFork"] = ["We came to a fork.", "At the fork, our way divided."],
-        ["ReadSplitBlockMarker"] = ["At the Cart Fork we found a little horse cut into the wall. Beneath it a hauler had scratched directions to the Old Quarry. Follow the upper cart track and look behind the split block for the stairs."],
-        ["TurnedBackInDarkness"] = ["In the dark, we turned back.", "With no light, we turned back."],
-        ["TurnedHome"] = ["We turned for home.", "We turned back toward the entrance."],
-        ["ContinuedHome"] = ["We kept going toward the entrance.", "Still bound for the entrance, we went on."],
-        ["AdvancedInGallery"] = ["We went farther along the gallery.", "Further along the gallery, we kept moving.", "We pressed on through the gallery."],
-        ["LostRoute"] = ["We lost our way at the fork.", "At the fork, we could no longer place ourselves."],
-        ["WaitedAtFork"] = ["We waited at the fork.", "At the fork, we waited a while."],
-        ["ReachedBlindEnd"] = ["The passage ended there.", "We came to a dead end."],
-        ["ReconnectedWithMap"] = ["At the notched stone, we found our place on the map again.", "The notched stone let us place ourselves on the map."],
-        ["HeardDogWarning"] = ["At the Cart Fork, we heard a dog growling.", "A growl came from the passage to the bay."],
-        ["SawBaySigns"] = ["Paw prints marked the ground at the fork.", "There were paw prints by the right-hand branch."],
-        ["ChoseBay"] = ["At the fork, we chose the way to the bay.", "We chose the right-hand passage."],
-        ["ChoseRecess"] = ["We took the way to the Tally Recess.", "From the fork, we chose the way to the Tally Recess."],
-        ["HeardQuarryMouse"] = ["We heard a mouse.", "There was the sound of a mouse nearby."],
-        ["CastLight"] = ["[Name] cast Light. We carried the glow with us."],
-        ["BayDogAsleep"] = ["[Name] cast Sleep. The bay dog lay down and slept."],
-        ["SleepFailed"] = ["[Name] cast Sleep. No one fell asleep."],
-        ["WolfAsleep"] = ["[Name] cast Sleep. We slipped past the sleeping wolf."],
-        ["CastWolfMissile"] = ["[Name] cast Magic Missile at the wolf."],
-        ["CastKnock"] = ["[Name] cast Knock and the stuck door swung open."],
-        ["CastMagicMissile"] = ["[Name] cast Magic Missile at the bay dog."],
-        ["StruckBayDog"] = ["[Name] struck the dog.", "[Name] landed a blow on the dog."],
-        ["OfferedBayDogFood"] = ["[Name] tossed some food to the far side of the bay."],
-        ["BayDogDistracted"] = ["The dog followed the smell. We had a moment to get past the bench."],
-        ["BayDogRefused"] = ["The dog scarcely glanced at the food. It stood its ground."],
-        ["DogBroke"] = ["The dog broke away and fled.", "The dog ran off."],
-        ["DogSlain"] = ["The dog was dead.", "We killed the dog."],
-        ["WithdrewFromBayDog"] = ["We pulled back from the dog.", "From the loading bay, we began to pull back."],
-        ["DogPursuitEnded"] = ["The dog stopped following us at the Cart Fork.", "The dog came no farther than the fork."],
-        ["FoundBayClear"] = ["The loading bay was clear of the dog.", "There was no dog in the loading bay."],
-        ["FoundTrayEmpty"] = ["Under the tray, we found no pay pouch.", "The space under the tray was empty."],
-        ["FoundPayPouch"] = ["The hauler’s pay pouch lay under the tray.", "Under the tray was the hauler’s pay pouch."],
-        ["FoundExposedStash"] = ["We found the stash already uncovered.", "The tally stash lay open when we got there."],
-        ["FoundStashEmpty"] = ["The tally stash was empty.", "We found no coins in the stash."],
-        ["SawTallyScrape"] = ["Beside the tally mark, we noticed a scrape.", "A scrape showed beside the tally mark."],
-        ["SearchedTallyRecess"] = ["We searched the Tally Recess.", "Our search of the recess turned up nothing that time."],
-        ["WolfAmbush"] = ["A wolf took us by surprise.", "A wolf ambushed us at the fork."],
-        ["WolfWounded"] = ["[Name] wounded the wolf.", "[Name] landed a blow on the wolf."],
-        ["WolfBroke"] = ["The wolf broke away and ran.", "The wolf fled."],
-        ["BiteAvoided"] = ["[Name] avoided the wolf’s bite.", "The wolf’s bite failed to get through to [name]."],
-        ["HeldGround"] = ["We held our ground.", "At the fork, we stood our ground."],
-        ["HeardArchersAhead"] = ["We heard archers ahead.", "Up ahead, we heard archers."],
-        ["HeardMeleePatrolAhead"] = ["We heard a patrol ahead.", "Farther on, we could hear a patrol."],
-        ["SawGoblinBows"] = ["We saw goblins carrying bows.", "The goblins we saw had bows."],
-        ["SawGoblinSpears"] = ["We saw goblins with spears.", "The goblins we saw carried spears."],
-        ["WithdrewBehindShield"] = ["[Name] backed away behind a shield.", "[Name] withdrew with the shield up."],
-        ["WithdrewBehindStone"] = ["[Name] backed away behind the stone.", "[Name] withdrew behind stone cover."],
-        ["BrokeContact"] = ["We got clear of them.", "We broke away from the goblins."],
-        ["ReadiedShield"] = ["[Name] raised the shield.", "[Name] got the shield ready."],
-        ["PackedShield"] = ["[Name] packed the shield away.", "[Name] put the shield back with the gear."],
-        ["FoundSword"] = ["[Name] found a sword.", "[Name] came upon a sword."],
-        ["DeclinedFoundSword"] = ["[Name] left the sword where it was.", "[Name] decided to leave the sword."],
-        ["PackedFoundSword"] = ["[Name] packed the sword we’d found.", "[Name] put the sword with the rest of the gear."],
-        ["EquippedFoundSword"] = ["[Name] readied the sword we’d found.", "[Name] took the new sword in hand."],
-        ["RepackedSword"] = ["[Name] put the sword away again.", "[Name] packed the sword again."],
-        ["EquippedIssuedSword"] = ["[Name] readied the sword from the tavern.", "[Name] took up the sword issued for the trip."],
-        ["FoundDoorOpen"] = ["We found the door already open.", "The door was open when we reached it."],
-        ["FoundStuckDoor"] = ["The door was stuck.", "We found the door stuck."],
-        ["LubricatedDoor"] = ["We lubricated the door.", "We tried loosening the door with lubricant."],
-        ["BashedDoor"] = ["We struck the door to force it open.", "We tried to bash the door open."],
-        ["SurprisedRoomOccupants"] = ["The door opened and we took the people inside by surprise.", "We got the door open and surprised whoever was inside."],
-        ["OpenedDoor"] = ["We got the door open.", "The door opened."],
-        ["DoorStayedShut"] = ["The door stayed shut.", "The door still wouldn’t open."],
-        ["OccupantsYielded"] = ["The people inside let us pass.", "The occupants gave way."],
-        ["DiscoveredChamber"] = ["We discovered a chamber beyond the door.", "Beyond the door, we found a chamber."],
-        ["MetWanderingScouts"] = ["We came across some scouts.", "At the fork, we encountered scouts."],
-        ["FoundWaysideMarker"] = ["[Name] found a wayside marker.", "[Name] came upon a marker beside the way."],
-        ["LookedForCompanion"] = ["We looked for our missing companion.", "We searched for the one who had gone."],
-        ["WanderingScoutsPassed"] = ["The scouts went by.", "We saw the scouts pass."],
-        ["CoordinatedBreakaway"] = ["We broke away together.", "We pulled away as a group."],
-        ["CoveredWithdrawal"] = ["We began a retreat with a rear guard.", "Our retreat began with a rear guard."],
-        ["WithdrewUnderCover"] = ["We fell back under cover.", "Under cover, we fell back."],
-        ["HeldRearGuard"] = ["We held the rear.", "We stayed to cover the retreat."],
-        ["RunnersCleared"] = ["We got clear.", "Those of us who ran got clear."],
-        ["RearGuardBreakaway"] = ["We broke away from the rear guard position.", "Once we’d held the rear, we broke away."],
-        ["CoverFailed"] = ["The cover failed.", "We lost the cover for our retreat."],
-        ["RejoinedFugitives"] = ["[Name] caught up with us.", "[Name] rejoined our group."],
-        ["Surrendered"] = ["We surrendered.", "We gave ourselves up."],
-        ["SearchedHoldingRoom"] = ["We searched the holding room.", "We looked through the holding room."],
-        ["FoundHoldingRoomEmpty"] = ["We found the holding room empty.", "There was nobody in the holding room when we searched it."],
-        ["WolfWithdrew"] = ["The wolf withdrew."],
-        ["PartyFlightAtRoundStart"] = ["We fled."],
-        ["KeptShieldReadied"] = ["[Name] kept the shield ready."],
-        ["KeptShieldPacked"] = ["[Name] kept the shield packed."],
-        ["KeptSwordReadied"] = ["[Name] kept the sword ready."],
-    };
+        // These are observation IDs. Authors may regroup the pools across files.
+        var missing = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "RegainedMobility", "TravelHome", "ReachedFork", "ReadSplitBlockMarker",
+            "TurnedBackInDarkness", "TurnedHome", "ContinuedHome", "AdvancedInGallery",
+            "LostRoute", "WaitedAtFork", "ReachedBlindEnd", "ReconnectedWithMap",
+            "HeardDogWarning", "SawBaySigns", "ChoseBay", "ChoseRecess",
+            "HeardQuarryMouse",
+            "CastLight", "BayDogAsleep", "SleepFailed", "WolfAsleep",
+            "CastWolfMissile", "CastKnock", "CastMagicMissile",
+            "StruckBayDog", "OfferedBayDogFood", "BayDogDistracted", "BayDogRefused",
+            "DogBroke", "DogSlain", "WithdrewFromBayDog", "DogPursuitEnded",
+            "FoundBayClear", "FoundTrayEmpty", "FoundPayPouch", "FoundExposedStash",
+            "FoundStashEmpty", "SawTallyScrape", "SearchedTallyRecess",
+            "WolfAmbush", "WolfWounded", "WolfBroke", "BiteAvoided",
+            "HeldGround", "HeardArchersAhead", "HeardMeleePatrolAhead", "SawGoblinBows",
+            "SawGoblinSpears", "WithdrewBehindShield", "WithdrewBehindStone", "BrokeContact",
+            "ReadiedShield", "PackedShield", "FoundSword", "DeclinedFoundSword",
+            "PackedFoundSword", "EquippedFoundSword", "RepackedSword", "EquippedIssuedSword",
+            "FoundDoorOpen", "FoundStuckDoor", "LubricatedDoor", "BashedDoor",
+            "SurprisedRoomOccupants", "OpenedDoor", "DoorStayedShut", "OccupantsYielded",
+            "DiscoveredChamber",
+            "MetWanderingScouts", "FoundWaysideMarker", "LookedForCompanion", "WanderingScoutsPassed",
+            "CoordinatedBreakaway", "CoveredWithdrawal", "WithdrewUnderCover", "HeldRearGuard",
+            "RunnersCleared", "RearGuardBreakaway", "CoverFailed", "RejoinedFugitives",
+            "Surrendered", "SearchedHoldingRoom", "FoundHoldingRoomEmpty",
+            "WolfWithdrew", "PartyFlightAtRoundStart", "KeptShieldReadied", "KeptShieldPacked",
+            "KeptSwordReadied",
+        };
+        var pools = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        var assembly = typeof(JournalSentences).Assembly;
+        foreach (var path in GameData.Files("journal", assembly))
+        {
+            var book = GameData.Read<Dictionary<string, string[]>>(path, assembly);
+            if (book.Count == 0) throw new InvalidDataException($"Empty content/{path}.");
+            foreach (var (action, variants) in book)
+            {
+                if (!pools.TryAdd(action, variants))
+                    throw new InvalidDataException($"Duplicate action {action} in content/{path}.");
+                if (!missing.Remove(action))
+                    throw new InvalidDataException($"Unknown action {action} in content/{path}.");
+                if (variants is not { Length: > 0 } || variants.Any(InvalidLine) ||
+                    variants.Distinct(StringComparer.Ordinal).Count() != variants.Length)
+                    throw new InvalidDataException($"content/{path} {action} needs distinct nonblank lines with only [Name] or [name] substitutions.");
+            }
+        }
+        if (missing.Count > 0)
+            throw new InvalidDataException($"Missing content/journal actions {string.Join(", ", missing)}.");
+        return pools;
+    }
+
+    private static bool InvalidLine(string line) => string.IsNullOrWhiteSpace(line) ||
+        line.Replace("[Name]", "").Replace("[name]", "").IndexOfAny(['[', ']', '\r', '\n']) >= 0;
 }

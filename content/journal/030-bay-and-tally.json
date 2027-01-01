@@ -1,0 +1,59 @@
+{
+  "StruckBayDog": [
+    "[Name] struck the dog.",
+    "[Name] landed a blow on the dog."
+  ],
+  "OfferedBayDogFood": [
+    "[Name] tossed some food to the far side of the bay."
+  ],
+  "BayDogDistracted": [
+    "The dog followed the smell. We had a moment to get past the bench."
+  ],
+  "BayDogRefused": [
+    "The dog scarcely glanced at the food. It stood its ground."
+  ],
+  "DogBroke": [
+    "The dog broke away and fled.",
+    "The dog ran off."
+  ],
+  "DogSlain": [
+    "The dog was dead.",
+    "We killed the dog."
+  ],
+  "WithdrewFromBayDog": [
+    "We pulled back from the dog.",
+    "From the loading bay, we began to pull back."
+  ],
+  "DogPursuitEnded": [
+    "The dog stopped following us at the Cart Fork.",
+    "The dog came no farther than the fork."
+  ],
+  "FoundBayClear": [
+    "The loading bay was clear of the dog.",
+    "There was no dog in the loading bay."
+  ],
+  "FoundTrayEmpty": [
+    "Under the tray, we found no pay pouch.",
+    "The space under the tray was empty."
+  ],
+  "FoundPayPouch": [
+    "The hauler’s pay pouch lay under the tray.",
+    "Under the tray was the hauler’s pay pouch."
+  ],
+  "FoundExposedStash": [
+    "We found the stash already uncovered.",
+    "The tally stash lay open when we got there."
+  ],
+  "FoundStashEmpty": [
+    "The tally stash was empty.",
+    "We found no coins in the stash."
+  ],
+  "SawTallyScrape": [
+    "Beside the tally mark, we noticed a scrape.",
+    "A scrape showed beside the tally mark."
+  ],
+  "SearchedTallyRecess": [
+    "We searched the Tally Recess.",
+    "Our search of the recess turned up nothing that time."
+  ]
+}

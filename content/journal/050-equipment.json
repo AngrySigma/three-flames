@@ -1,0 +1,34 @@
+{
+  "ReadiedShield": [
+    "[Name] raised the shield.",
+    "[Name] got the shield ready."
+  ],
+  "PackedShield": [
+    "[Name] packed the shield away.",
+    "[Name] put the shield back with the gear."
+  ],
+  "FoundSword": [
+    "[Name] found a sword.",
+    "[Name] came upon a sword."
+  ],
+  "DeclinedFoundSword": [
+    "[Name] left the sword where it was.",
+    "[Name] decided to leave the sword."
+  ],
+  "PackedFoundSword": [
+    "[Name] packed the sword we’d found.",
+    "[Name] put the sword with the rest of the gear."
+  ],
+  "EquippedFoundSword": [
+    "[Name] readied the sword we’d found.",
+    "[Name] took the new sword in hand."
+  ],
+  "RepackedSword": [
+    "[Name] put the sword away again.",
+    "[Name] packed the sword again."
+  ],
+  "EquippedIssuedSword": [
+    "[Name] readied the sword from the tavern.",
+    "[Name] took up the sword issued for the trip."
+  ]
+}

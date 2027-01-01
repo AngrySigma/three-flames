@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Immutable;
+using System.IO;
 using System.Linq;
+using Tavern.Core.Content;
 using Tavern.Core.Town;
 
 namespace Tavern.Application;
@@ -13,48 +15,47 @@ internal static class InnOpening
         public KeeperEvent At(int tick) => KeeperInbox.Entry(tick, "inn:" + Suffix, Title, Text, true);
     }
 
-    private static readonly Scene[] Scenes =
-    [
-        new(0, "inheritance", "The inheritance", """
-            A great-uncle she barely knew has left Elsbeth Leitner an inn in Sterzing. The roof of The Three Flames leaks. Her best friend Juliana Schlosser, the maid, holds up a sheet worn through in the middle.
+    private sealed record Notice(string Title, string[] Lines);
+    private sealed record Exchange(string Speech, string Reply);
+    private sealed record Visit(string Title, Exchange[] Exchanges, string Closing);
 
-            Juliana — I can see you grinning through this one, Elsbeth. I’ve folded it twice.
-            Elsbeth — Look at the bookings! With a summer like this we can mend the roof and buy new linen.
-            Juliana — Wait. Those little crosses mean they’ve paid. Every last one of them.
-            Elsbeth — Then where’s the money?
-            Juliana — Other page. Your great-uncle spent it.
-            Elsbeth — Are those people downstairs still set on going underground?
-            Juliana — They’d go this minute if they had the gear.
-            Elsbeth — I could help outfit them for a share of what they bring back. Just the one trip.
-            Juliana — You’re going down there?
-            Elsbeth — I’m staying here. Fold it again. Can you still see me?
-            """),
-        new(5, "raber", "Vigil Raber", """
-            Vigil Raber — Good day, neighbour. Vigil Raber. I’ve brought you a receipt.
-            Elsbeth — “Use of the hall for rehearsals. Paid in full.” Of course it is.
-            Vigil Raber — See the sign over your door? I painted it. Mended the benches in the hall, too.
-            Elsbeth — The hall’s yours, then. What do I get out of it?
-            Vigil Raber — A roomful of thirsty players. With luck, half the street will come in to tell us how to do it better.
-            Elsbeth — They pay for their ale in coin.
-            Vigil Raber — Quite right. You’ve got a sign.
-            """),
-        new(13, "paracelsus", "Paracelsus", """
-            Paracelsus — I’ve come back to Sterzing to ask a woman a question. Have you still got the guest register for 1534?
-            Elsbeth — The plague year. What was her name?
-            Paracelsus — She said, “He asked for his boots before he asked for water.”
-            Elsbeth — Doctor, I need her name.
-            Paracelsus — Six years, and I can still hear how she said “before”. I’ve forgotten her name.
-            Elsbeth — Was she staying here?
-            Paracelsus — I think so.
-            Elsbeth — Sit by the window. If I can find the book, we’ll go through it together.
-            """),
-        new(18, "play-one", "The Judge’s Donkey", """
-            Vigil Raber’s players put a donkey on trial for braying during a sermon. When the judge demanded the names of its accomplices, the donkey turned and looked straight at the choir.
-            """),
-        new(34, "play-two", "A Bed for Mary", """
-            In Vigil Raber’s play, Joseph went from door to door asking for a bed for Mary. At the third refusal, a woman in the crowd called out, “She can have mine.”
-            """),
-    ];
+    private static readonly Scene[] Scenes = LoadScenes();
+
+    private static Scene[] LoadScenes()
+    {
+        (int Tick, string Id)[] order =
+            [(0, "inheritance"), (5, "raber"), (13, "paracelsus"), (18, "play-one"), (34, "play-two")];
+        const string directory = "dialogue/opening";
+        var assembly = typeof(InnOpening).Assembly;
+        var extra = GameData.Files(directory, assembly).Except(order.Select(s => $"{directory}/{s.Id}.json")).FirstOrDefault();
+        if (extra != null) throw new InvalidDataException($"Unscheduled scene in content/{extra}.");
+
+        return order.Select(scene =>
+        {
+            var path = $"{directory}/{scene.Id}.json";
+            if (scene.Id == "raber")
+            {
+                var visit = GameData.Read<Visit>(path, assembly);
+                if (!ValidLine(visit.Title) || !ValidLine(visit.Closing) || visit.Exchanges is not { Length: > 0 } ||
+                    visit.Exchanges.Any(e => e == null || !ValidLine(e.Speech) || !ValidLine(e.Reply)))
+                    throw new InvalidDataException($"content/{path} needs a title, speech/reply pairs and a closing line.");
+                // Save a complete transcript so later edits cannot rewrite a delivered visit.
+                var lines = visit.Exchanges.SelectMany(e => new[] { $"{visit.Title} — {e.Speech}", $"Elsbeth — {e.Reply}" })
+                    .Append($"{visit.Title} — {visit.Closing}");
+                return new Scene(scene.Tick, scene.Id, visit.Title, string.Join('\n', lines));
+            }
+
+            var notice = GameData.Read<Notice>(path, assembly);
+            if (!ValidLine(notice.Title) || notice.Lines is not { Length: > 0 } ||
+                !ValidLine(notice.Lines[0]) || !ValidLine(notice.Lines[^1]) ||
+                notice.Lines.Any(line => line != "" && !ValidLine(line)))
+                throw new InvalidDataException($"content/{path} needs a title and lines, with blank lines only between paragraphs.");
+            return new Scene(scene.Tick, scene.Id, notice.Title, string.Join('\n', notice.Lines));
+        }).ToArray();
+    }
+
+    private static bool ValidLine(string line) =>
+        !string.IsNullOrWhiteSpace(line) && line == line.Trim() && line.IndexOfAny(['\r', '\n']) < 0;
 
     public static KeeperEvent Welcome => Scenes[0].At(0);
 

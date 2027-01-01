@@ -24,7 +24,7 @@ func label(text: String) -> bool:
 
 func button(prefix: String) -> Button:
     for b in town.find_children("*", "Button", true, false):
-        if b.is_visible_in_tree() and not b.disabled and (b.text.begins_with(prefix) or b.accessibility_name == prefix):
+        if b.is_visible_in_tree() and not b.disabled and (b.name == prefix or b.text.begins_with(prefix) or b.accessibility_name == prefix):
             return b
     return null
 
@@ -207,8 +207,10 @@ func run():
         await click("Visit ·")
         check(transitions == 0, "Navigation spent time")
         await watch("Finish visit", "visit", "Day 2\nAfternoon")
-        for reply in ["“Use of the hall", "The hall’s yours", "They pay for their ale", "End conversation"]:
-            await click(reply)
+        check(button("RaberReply") != null, "Missing Raber visit")
+        while button("RaberReply"):
+            await click("RaberReply")
+        await click("End conversation")
         check(transitions == 1, "Raber spent a watch")
         await click("The Three Flames")
         await watch("Gather rumours", "rumours", "Day 2\nEvening")

@@ -75,12 +75,15 @@ public partial class TownScreen
         else if (line.Replies is { } replies)
         {
             foreach (var reply in replies)
-                ButtonFor(lines, reply.Text, () => Change(() =>
+            {
+                var button = ButtonFor(lines, reply.Text, () => Change(() =>
                 {
                     reply.Choose?.Invoke();
                     dialogueLine = reply.NextLine;
                     if (dialogueLine >= conversation.Lines.Length) dialogue = null;
                 }));
+                if (view.Visitor is { } guest) button.Name = "VisitorQuestion-" + guest.Id;
+            }
             lines.GetChildren().OfType<Button>().First().GrabFocus();
         }
         else ButtonFor(lines, dialogueLine + 1 == conversation.Lines.Length ? "End conversation" : "Continue",
