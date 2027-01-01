@@ -1,0 +1,46 @@
+[
+  {
+    "name": "Fighter",
+    "weights": {
+      "Strength": 1,
+      "Intelligence": 0,
+      "Willpower": 0,
+      "Agility": 2,
+      "Toughness": 2,
+      "Leadership": 0
+    }
+  },
+  {
+    "name": "Specialist",
+    "weights": {
+      "Strength": 0,
+      "Intelligence": 1,
+      "Willpower": 0,
+      "Agility": 2,
+      "Toughness": 0,
+      "Leadership": 1
+    }
+  },
+  {
+    "name": "Magic-User",
+    "weights": {
+      "Strength": 0,
+      "Intelligence": 2,
+      "Willpower": 0,
+      "Agility": 1,
+      "Toughness": 0,
+      "Leadership": 0
+    }
+  },
+  {
+    "name": "Cleric",
+    "weights": {
+      "Strength": 0,
+      "Intelligence": 0,
+      "Willpower": 2,
+      "Agility": 0,
+      "Toughness": 1,
+      "Leadership": 1
+    }
+  }
+]

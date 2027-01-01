@@ -11,11 +11,9 @@ public sealed record EmployerGroup(string EmployerId, int Allowance, ImmutableAr
 
 public static class Retainers
 {
-    private const int BaseAllowance = 1;
-
     public static bool IsRetainer(Adventurer person) => person.Kind != HireKind.Adventurer;
     public static bool IsMercenary(Adventurer person) => GeneratedRecruitment.SoldierKinds.Contains(person.Kind);
-    public static int Allowance(Adventurer employer) => Math.Max(0, BaseAllowance + employer.LeadershipModifier);
+    public static int Allowance(Adventurer employer) => Math.Max(0, RecruitmentRules.Current.BaseRetainerPlaces + employer.LeadershipModifier);
 
     public static string? CheckEmployer(TownState town, string retainer, string employer)
     {

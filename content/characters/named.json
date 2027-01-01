@@ -1,0 +1,61 @@
+{
+  "ingrid": {
+    "abilities": {
+      "strength": 16,
+      "intelligence": 12,
+      "willpower": 17,
+      "agility": 14,
+      "toughness": 16,
+      "leadership": 18
+    },
+    "training": {}
+  },
+  "fighter": {
+    "abilities": {
+      "strength": 16,
+      "intelligence": 10,
+      "willpower": 13,
+      "agility": 12,
+      "toughness": 14,
+      "leadership": 8
+    },
+    "training": {}
+  },
+  "specialist": {
+    "abilities": {
+      "strength": 10,
+      "intelligence": 14,
+      "willpower": 8,
+      "agility": 16,
+      "toughness": 12,
+      "leadership": 13
+    },
+    "training": {
+      "Tinkering": 2,
+      "Search": 1,
+      "Stealth": 1
+    }
+  },
+  "scholar": {
+    "abilities": {
+      "strength": 8,
+      "intelligence": 16,
+      "willpower": 13,
+      "agility": 14,
+      "toughness": 10,
+      "leadership": 12
+    },
+    "training": {}
+  },
+  "cleric": {
+    "abilities": {
+      "strength": 12,
+      "intelligence": 10,
+      "willpower": 16,
+      "agility": 8,
+      "toughness": 14,
+      "leadership": 13
+    },
+    "training": {}
+  }
+}

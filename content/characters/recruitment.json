@@ -1,0 +1,33 @@
+{
+  "call_fee_sechser": 5,
+  "advertised_fee_sechser": 25,
+  "base_retainer_places": 1,
+  "specialist_base_weight": 1,
+  "specialist_repeat_bonus": 1,
+  "preferred_faces": 3,
+  "class_draw_faces": 4,
+  "fighter_archer_one_in": 2,
+  "target_chances": {
+    "Fighter": 4,
+    "Specialist": 3,
+    "Magic-User": 1,
+    "Cleric": 2,
+    "Linkboy": 5,
+    "Labourer": 5,
+    "Infantry": 5,
+    "Marksman": 4,
+    "Polearm": 4
+  },
+  "any_class": {
+    "first": 5,
+    "more": 2,
+    "advertised_first": 6,
+    "advertised_more": 3
+  },
+  "any_occupation": {
+    "first": 6,
+    "more": 3,
+    "advertised_first": 6,
+    "advertised_more": 4
+  }
+}

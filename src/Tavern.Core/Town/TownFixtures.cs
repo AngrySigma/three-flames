@@ -53,25 +53,10 @@ public sealed record Adventurer(string Id, string Name, string Class, int Level,
         ImmutableSortedDictionary<SpecialistSkill, int>.Empty;
 }
 
-// Replace together with the fixture content version when campaign content arrives.
 // Each item ID names one physical instance. Equipped items are outside town stock.
 public static class TownFixtures
 {
-    public static ImmutableArray<Adventurer> Applicants { get; } =
-    [
-        new("fighter", "Fighter applicant", "Fighter", 1, new(8, 10, 12, 14, 11, 10), FormationRole.Melee,
-            [new("sword", "Sword", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Sword }, new("harness", "Three-quarter harness", LoadKind.HeavyArmour)]),
-        new("archer", "Archer applicant", "Fighter", 1, new(13, 12, 10, 15, 10, 11), FormationRole.Ranged,
-            [new("bow", "Longbow", LoadKind.Oversized)]),
-        new("scholar", "Scholar applicant", "Magic-User", 1, new(10, 14, 12, 9, 10, 11), FormationRole.MagicUser,
-            [new("book", "Spellbook", LoadKind.Ordinary)]),
-        new Adventurer("linkboy", "Linkboy applicant", "Linkboy", 0, new(9, 10, 9, 12, 10, 9), FormationRole.Support, [])
-            { Kind = HireKind.Linkboy },
-        new("specialist", "Specialist applicant", "Specialist", 1, new(11, 12, 10, 14, 10, 12), FormationRole.Ranged,
-            [new("sling", "Sling", LoadKind.Ordinary)]),
-        new("cleric", "Cleric applicant", "Cleric", 1, new(11, 10, 14, 9, 12, 13), FormationRole.Melee,
-            [new("mace", "Mace", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Mace }])
-    ];
+    public static ImmutableArray<Adventurer> Applicants { get; } = RecruitmentProfile.Applicants;
 
     public static Item Shield { get; } = new("shield", "Shield", LoadKind.Ordinary);
     public static Item Treasure { get; } = new("treasure", "Treasure", LoadKind.Ordinary);

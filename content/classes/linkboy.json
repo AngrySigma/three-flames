@@ -1,0 +1,17 @@
+{
+  "name": "Linkboy",
+  "base_wounds": 7,
+  "stamina_die": 6,
+  "experience": [],
+  "wound_levels": [],
+  "saves": [
+    {
+      "from_level": 0,
+      "paralyse": 16,
+      "poison": 14,
+      "breath": 17,
+      "device": 15,
+      "magic": 18
+    }
+  ]
+}

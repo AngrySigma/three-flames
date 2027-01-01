@@ -1,0 +1,35 @@
+{
+  "name": "Fighter",
+  "base_wounds": 7,
+  "stamina_die": 6,
+  "experience": [
+    2000,
+    4000,
+    8000,
+    16000,
+    32000
+  ],
+  "wound_levels": [
+    2,
+    4,
+    6
+  ],
+  "saves": [
+    {
+      "from_level": 1,
+      "paralyse": 14,
+      "poison": 12,
+      "breath": 15,
+      "device": 13,
+      "magic": 16
+    },
+    {
+      "from_level": 4,
+      "paralyse": 12,
+      "poison": 10,
+      "breath": 13,
+      "device": 11,
+      "magic": 14
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+[
+  {
+    "id": "fighter",
+    "name": "Fighter applicant",
+    "kind": "Adventurer",
+    "character_class": "Fighter",
+    "role": "Melee",
+    "abilities": {
+      "strength": 8,
+      "intelligence": 10,
+      "willpower": 12,
+      "agility": 14,
+      "toughness": 11,
+      "leadership": 10
+    },
+    "equipped": [
+      {
+        "id": "sword",
+        "name": "Sword",
+        "load": "Ordinary",
+        "melee_weapon": "Sword"
+      },
+      {
+        "id": "harness",
+        "name": "Three-quarter harness",
+        "load": "HeavyArmour"
+      }
+    ]
+  },
+  {
+    "id": "archer",
+    "name": "Archer applicant",
+    "kind": "Adventurer",
+    "character_class": "Fighter",
+    "role": "Ranged",
+    "abilities": {
+      "strength": 13,
+      "intelligence": 12,
+      "willpower": 10,
+      "agility": 15,
+      "toughness": 10,
+      "leadership": 11
+    },
+    "equipped": [
+      {
+        "id": "bow",
+        "name": "Longbow",
+        "load": "Oversized"
+      }
+    ]
+  },
+  {
+    "id": "scholar",
+    "name": "Scholar applicant",
+    "kind": "Adventurer",
+    "character_class": "Magic-User",
+    "role": "MagicUser",
+    "abilities": {
+      "strength": 10,
+      "intelligence": 14,
+      "willpower": 12,
+      "agility": 9,
+      "toughness": 10,
+      "leadership": 11
+    },
+    "equipped": [
+      {
+        "id": "book",
+        "name": "Spellbook",
+        "load": "Ordinary"
+      }
+    ]
+  },
+  {
+    "id": "linkboy",
+    "name": "Linkboy applicant",
+    "kind": "Linkboy",
+    "character_class": "Linkboy",
+    "role": "Support",
+    "abilities": {
+      "strength": 9,
+      "intelligence": 10,
+      "willpower": 9,
+      "agility": 12,
+      "toughness": 10,
+      "leadership": 9
+    },
+    "equipped": []
+  },
+  {
+    "id": "specialist",
+    "name": "Specialist applicant",
+    "kind": "Adventurer",
+    "character_class": "Specialist",
+    "role": "Ranged",
+    "abilities": {
+      "strength": 11,
+      "intelligence": 12,
+      "willpower": 10,
+      "agility": 14,
+      "toughness": 10,
+      "leadership": 12
+    },
+    "equipped": [
+      {
+        "id": "sling",
+        "name": "Sling",
+        "load": "Ordinary"
+      }
+    ]
+  },
+  {
+    "id": "cleric",
+    "name": "Cleric applicant",
+    "kind": "Adventurer",
+    "character_class": "Cleric",
+    "role": "Melee",
+    "abilities": {
+      "strength": 11,
+      "intelligence": 10,
+      "willpower": 14,
+      "agility": 9,
+      "toughness": 12,
+      "leadership": 13
+    },
+    "equipped": [
+      {
+        "id": "mace",
+        "name": "Mace",
+        "load": "Ordinary",
+        "melee_weapon": "Mace"
+      }
+    ]
+  }
+]

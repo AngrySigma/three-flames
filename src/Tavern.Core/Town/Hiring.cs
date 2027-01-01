@@ -45,9 +45,9 @@ public sealed record Negotiation(
 
 public static class Hiring
 {
-    public const int ImprovedSearchFee = 25;
+    public static int ImprovedSearchFee => RecruitmentRules.Current.AdvertisedFeeSechser;
     public static int CallFee(TownState town, bool advertise = false) =>
-        town.GeneratedRecruitmentEnabled ? (advertise ? ImprovedSearchFee : 5) : 0;
+        town.GeneratedRecruitmentEnabled ? (advertise ? ImprovedSearchFee : RecruitmentRules.Current.CallFeeSechser) : 0;
 
     public static bool Closed(TownState town, string id) => town.GeneratedRecruitmentEnabled &&
         town.Negotiations.TryGetValue(id, out var offer) && !offer.Hired &&

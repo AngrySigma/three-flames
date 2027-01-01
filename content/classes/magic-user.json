@@ -1,0 +1,33 @@
+{
+  "name": "Magic-User",
+  "base_wounds": 5,
+  "stamina_die": 2,
+  "experience": [
+    2250,
+    4500,
+    9000,
+    18000,
+    36000
+  ],
+  "wound_levels": [
+    4
+  ],
+  "saves": [
+    {
+      "from_level": 1,
+      "paralyse": 13,
+      "poison": 13,
+      "breath": 16,
+      "device": 13,
+      "magic": 14
+    },
+    {
+      "from_level": 6,
+      "paralyse": 11,
+      "poison": 11,
+      "breath": 14,
+      "device": 11,
+      "magic": 12
+    }
+  ]
+}

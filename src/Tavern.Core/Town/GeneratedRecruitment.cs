@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using Tavern.Core.Content;
 using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Town;
@@ -23,24 +26,51 @@ public static class GeneratedRecruitment
     }
 
     public const int ClassedApplicants = 4;
-    public const int PreferredFaces = 3;
-    public const int ClassDrawFaces = 4;
+    public static int PreferredFaces => RecruitmentRules.Current.PreferredFaces;
+    public static int ClassDrawFaces => RecruitmentRules.Current.ClassDrawFaces;
 
     public static ImmutableArray<HireKind> SoldierKinds { get; } =
         [HireKind.Infantry, HireKind.Marksman, HireKind.Polearm];
 
+    internal sealed record ClassWeight(string Name, Dictionary<string, int> Weights);
     private static readonly (string Name, int[] Weights)[] Classes =
-    [
-        ("Fighter", [1, 0, 0, 2, 2, 0]),
-        ("Specialist", [0, 1, 0, 2, 0, 1]),
-        ("Magic-User", [0, 2, 0, 1, 0, 0]),
-        ("Cleric", [0, 0, 2, 0, 1, 1])
-    ];
+        LoadWeights(GameData.Read<ClassWeight[]>("characters/class-weights.json"));
+
+    internal static (string Name, int[] Weights)[] LoadWeights(ClassWeight[] rows)
+    {
+        const string path = "content/characters/class-weights.json";
+        var abilities = Enum.GetNames<RecruitAbility>();
+        if (rows.Length != 4 || !rows.Select(row => row?.Name).ToHashSet()
+            .SetEquals(["Fighter", "Specialist", "Magic-User", "Cleric"]) ||
+            rows.Any(row => row.Weights == null || !row.Weights.Keys.ToHashSet().SetEquals(abilities) ||
+                row.Weights.Values.Any(value => value is < 0 or > 10000)))
+            throw new InvalidDataException($"{path} requires four distinct classes with all six ability weights.");
+        var classes = rows.Select(row => (row.Name, abilities.Select(key => row.Weights[key]).ToArray())).ToArray();
+        // General calls reroll abilities until the selected class matches. Reject
+        // unreachable classes up front so an edit cannot hang a recruitment call.
+        var reachable = new HashSet<string>();
+        var order = Enum.GetValues<RecruitAbility>();
+        foreach (var first in order)
+        foreach (var second in order)
+        foreach (var third in order)
+        {
+            if (first == second || first == third || second == third) continue;
+            var (preferred, alternative) = RankClasses(classes, first, second, third);
+            reachable.Add(preferred);
+            reachable.Add(alternative);
+        }
+        foreach (var row in rows)
+            if (!reachable.Contains(row.Name)) throw new InvalidDataException($"{path} makes {row.Name} unreachable.");
+        return classes;
+    }
 
     public static (string Preferred, string Alternative) ClassesFor(RecruitAbility first, RecruitAbility second,
-        RecruitAbility third)
+        RecruitAbility third) => RankClasses(Classes, first, second, third);
+
+    private static (string Preferred, string Alternative) RankClasses((string Name, int[] Weights)[] classes,
+        RecruitAbility first, RecruitAbility second, RecruitAbility third)
     {
-        var choices = Classes.OrderByDescending(option =>
+        var choices = classes.OrderByDescending(option =>
         {
             int primary = option.Weights[(int)first], secondary = option.Weights[(int)second],
                 tertiary = option.Weights[(int)third];
@@ -70,8 +100,8 @@ public static class GeneratedRecruitment
     public static string DrawClass(ImmutableArray<RecruitAbility> ranking, int draw)
     {
         var (preferred, alternative) = ClassesFor(ranking[0], ranking[1], ranking[2]);
-        return draw is >= 1 and <= PreferredFaces ? preferred : draw == ClassDrawFaces ? alternative :
-            throw new ArgumentOutOfRangeException(nameof(draw));
+        if (draw < 1 || draw > ClassDrawFaces) throw new ArgumentOutOfRangeException(nameof(draw));
+        return draw <= PreferredFaces ? preferred : alternative;
     }
 
     public const string AnyClass = "Any class";
@@ -87,20 +117,14 @@ public static class GeneratedRecruitment
     public static bool OpeningCall(int previousSearches, string? target) =>
         previousSearches == 0 && (target == null || target == AnyClass);
 
-    public static int Chance(string target, bool improved) => (target switch
-    {
-        "Magic-User" => 1,
-        "Cleric" => 2,
-        "Specialist" => 3,
-        "Fighter" or "Marksman" or "Polearm" => 4,
-        "Infantry" or "Linkboy" or "Labourer" => 5,
-        _ => throw new ArgumentOutOfRangeException(nameof(target))
-    }) + (improved ? 1 : 0);
+    public static int Chance(string target, bool improved) =>
+        target != null && RecruitmentRules.Current.TargetChances.TryGetValue(target, out int chance) ?
+            chance + (improved ? 1 : 0) : throw new ArgumentOutOfRangeException(nameof(target));
 
     public static (int First, int More) GeneralChances(string target, bool improved) => target switch
     {
-        AnyClass => improved ? (6, 3) : (5, 2),
-        AnyOccupation => improved ? (6, 4) : (6, 3),
+        AnyClass => RecruitmentRules.Current.AnyClass.For(improved),
+        AnyOccupation => RecruitmentRules.Current.AnyOccupation.For(improved),
         _ => throw new ArgumentOutOfRangeException(nameof(target))
     };
 
@@ -155,7 +179,7 @@ public static class GeneratedRecruitment
             var kind = Enum.Parse<HireKind>(job);
             string id = CohortId($"hand-{slot + 1}-{job.ToLowerInvariant()}", number);
             var (name, portrait, origin, portraitIndex) = ApplicantNames.ForGenerated(names, seed, number, slot, count, kind);
-            var template = SoldierKinds.Contains(kind) ? Soldier(kind) : Support(kind);
+            var template = RecruitmentProfile.Retainers[kind];
             people.Add(template with { Id = id, Name = name, PortraitVariant = portrait, PortraitIndex = portraitIndex,
                 OriginId = origin, Equipped = Kit(id, template.Equipped) });
         }
@@ -181,7 +205,7 @@ public static class GeneratedRecruitment
                     dice.ThreeD6(), dice.ThreeD6(), dice.ThreeD6());
                 characterClass = target == AnyClass ? DrawClass(Rank(scores, ref dice), dice.Roll(ClassDrawFaces)) : target;
             } while (requested != null && requested != characterClass);
-            bool archer = characterClass == "Fighter" && dice.Roll(2) == 1;
+            bool archer = characterClass == "Fighter" && dice.Roll(RecruitmentRules.Current.FighterArcherOneIn) == 1;
             var template = TownFixtures.Applicants.First(a => a.Class == characterClass &&
                 (a.Class != "Fighter" || (a.Role == FormationRole.Ranged) == archer));
             string id = CohortId($"recruit-{slot + 1}", number);
@@ -200,40 +224,6 @@ public static class GeneratedRecruitment
             profiles.Add(person);
         }
         return profiles.MoveToImmutable();
-    }
-
-    private static Adventurer Support(HireKind kind)
-    {
-        var linkboy = TownFixtures.Applicants.Single(a => a.Kind == HireKind.Linkboy);
-        return kind == HireKind.Linkboy ? linkboy : linkboy with
-        {
-            Id = "labourer", Class = "Labourer", Kind = HireKind.Labourer, Abilities = new(12, 10, 10, 10, 12, 10)
-        };
-    }
-
-    private static Adventurer Soldier(HireKind kind)
-    {
-        FormationRole role = kind == HireKind.Marksman ? FormationRole.Ranged : FormationRole.Melee;
-        var items = kind switch
-        {
-            HireKind.Infantry => ImmutableArray.Create(
-                new Item("sidesword", "Sidesword", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Sword },
-                new Item("buckler", "Buckler", LoadKind.Ordinary)),
-            HireKind.Marksman =>
-            [
-                new("longbow", "Longbow", LoadKind.Oversized),
-                new("quiver", "Quiver with 20 arrows", LoadKind.Ordinary),
-                new("dagger", "Dagger", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Dagger }
-            ],
-            HireKind.Polearm =>
-            [
-                new("halberd", "Halberd", LoadKind.Oversized) { MeleeWeapon = MeleeWeapon.Polearm },
-                new("dagger", "Dagger", LoadKind.Ordinary) { MeleeWeapon = MeleeWeapon.Dagger }
-            ],
-            _ => throw new ArgumentOutOfRangeException(nameof(kind))
-        };
-        return new(kind.ToString().ToLowerInvariant(), kind.ToString(), "Warrior", 0, new(10, 10, 10, 10, 10, 10), role,
-            items.Add(new("padded-doublet", "Padded doublet", LoadKind.Ordinary))) { Kind = kind };
     }
 
     public static string CohortId(string id, int number) => number <= 1 ? id :

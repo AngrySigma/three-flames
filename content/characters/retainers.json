@@ -1,0 +1,99 @@
+[
+  {
+    "id": "labourer",
+    "name": "Linkboy applicant",
+    "kind": "Labourer",
+    "character_class": "Labourer",
+    "role": "Support",
+    "abilities": {
+      "strength": 12,
+      "intelligence": 10,
+      "willpower": 10,
+      "agility": 10,
+      "toughness": 12,
+      "leadership": 10
+    },
+    "equipped": []
+  },
+  {
+    "id": "infantry",
+    "name": "Infantry",
+    "kind": "Infantry",
+    "character_class": "Warrior",
+    "role": "Melee",
+    "equipped": [
+      {
+        "id": "sidesword",
+        "name": "Sidesword",
+        "load": "Ordinary",
+        "melee_weapon": "Sword"
+      },
+      {
+        "id": "buckler",
+        "name": "Buckler",
+        "load": "Ordinary"
+      },
+      {
+        "id": "padded-doublet",
+        "name": "Padded doublet",
+        "load": "Ordinary"
+      }
+    ]
+  },
+  {
+    "id": "marksman",
+    "name": "Marksman",
+    "kind": "Marksman",
+    "character_class": "Warrior",
+    "role": "Ranged",
+    "equipped": [
+      {
+        "id": "longbow",
+        "name": "Longbow",
+        "load": "Oversized"
+      },
+      {
+        "id": "quiver",
+        "name": "Quiver with 20 arrows",
+        "load": "Ordinary"
+      },
+      {
+        "id": "dagger",
+        "name": "Dagger",
+        "load": "Ordinary",
+        "melee_weapon": "Dagger"
+      },
+      {
+        "id": "padded-doublet",
+        "name": "Padded doublet",
+        "load": "Ordinary"
+      }
+    ]
+  },
+  {
+    "id": "polearm",
+    "name": "Polearm",
+    "kind": "Polearm",
+    "character_class": "Warrior",
+    "role": "Melee",
+    "equipped": [
+      {
+        "id": "halberd",
+        "name": "Halberd",
+        "load": "Oversized",
+        "melee_weapon": "Polearm"
+      },
+      {
+        "id": "dagger",
+        "name": "Dagger",
+        "load": "Ordinary",
+        "melee_weapon": "Dagger"
+      },
+      {
+        "id": "padded-doublet",
+        "name": "Padded doublet",
+        "load": "Ordinary"
+      }
+    ]
+  }
+]

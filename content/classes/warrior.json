@@ -1,0 +1,17 @@
+{
+  "name": "Warrior",
+  "base_wounds": 7,
+  "stamina_die": 0,
+  "experience": [],
+  "wound_levels": [],
+  "saves": [
+    {
+      "from_level": 0,
+      "paralyse": 16,
+      "poison": 16,
+      "breath": 16,
+      "device": 15,
+      "magic": 18
+    }
+  ]
+}

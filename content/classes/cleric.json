@@ -1,0 +1,34 @@
+{
+  "name": "Cleric",
+  "base_wounds": 6,
+  "stamina_die": 3,
+  "experience": [
+    1750,
+    3500,
+    7000,
+    14000,
+    28000
+  ],
+  "wound_levels": [
+    3,
+    5
+  ],
+  "saves": [
+    {
+      "from_level": 1,
+      "paralyse": 14,
+      "poison": 11,
+      "breath": 16,
+      "device": 12,
+      "magic": 15
+    },
+    {
+      "from_level": 5,
+      "paralyse": 12,
+      "poison": 9,
+      "breath": 14,
+      "device": 10,
+      "magic": 12
+    }
+  ]
+}
