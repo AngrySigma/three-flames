@@ -123,6 +123,10 @@ def package(editor, stage, preset, rid, executable):
 Extract the whole archive. Keep the game files together.
 {launch}
 
+Open Settings on the title screen or from the Esc menu in town to adjust
+music and sound effects separately. Set either slider to zero to mute it.
+Your settings apply to all towns.
+
 Choose New Game, then enter The Three Flames in town.
 Choose Hire retainers, then Characters and Any class. Offer terms and
 finish recruitment. Choose Prepare expedition,

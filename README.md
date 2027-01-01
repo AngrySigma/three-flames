@@ -8,6 +8,8 @@ Extract the entire archive and keep the files together. On Windows x64 double-cl
 
 Choose **New Game** to start a town or **Continue** to resume the current autosave. The game recognizes an existing `town.json` from the previous desktop build.
 
+Open **Settings** on the title screen or press **Esc** in town and choose **Settings**. Adjust music and sound effects separately. Changes take effect immediately and carry over to other towns. Set either slider to zero to mute it.
+
 In town, open **Menu** or press **Esc**. Choose **Save Game** to keep a separate copy of the current day and watch. Choose **Load Game** to return to a saved copy. Neither action takes a watch. The game continues to autosave as you play. Starting over or loading another save preserves the town you leave as a separate copy.
 
 For a backup, close the game and copy the whole save folder, including `town.json`, any `town.json.bak` and the saved copies. The default locations are
