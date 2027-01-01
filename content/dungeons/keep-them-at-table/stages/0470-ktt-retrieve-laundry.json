@@ -1,0 +1,138 @@
+{
+  "id": "ktt-retrieve-laundry",
+  "options": [
+    {
+      "id": "climb-to-rack",
+      "weight": 1,
+      "turns": 2,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-drying-frame-stage-method",
+            "value": "We climbed into the gap, freed the laundry and brought it up."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-drying-frame-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-drying-frame-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-laundry-edging"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-laundry-brooches"
+          }
+        ]
+      },
+      "check": {
+        "kind": "climb"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-drying-frame-stage-climb-to-rack-failed",
+            "value": "We could not gain a secure hold and returned to the rim."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": []
+      }
+    },
+    {
+      "id": "lower-on-rope",
+      "weight": 4,
+      "turns": 1,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-drying-frame-stage-method",
+            "value": "We made the rope fast at the rim. One of us descended and passed up the laundry."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-drying-frame-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-drying-frame-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-laundry-edging"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-laundry-brooches"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rope"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fly-to-laundry",
+      "spell": "Fly",
+      "weight": 1,
+      "turns": 0,
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "ktt-frame-dropped"
+        ],
+        "clear": [
+          "ktt-drying-frame-opened"
+        ]
+      },
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "fly-to-laundry-report",
+            "value": "Our wizard flew down to the rubble and brought the fallen washing back to the rim."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-drying-frame-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-drying-frame-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-laundry-edging"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-laundry-brooches"
+          }
+        ]
+      }
+    }
+  ]
+}

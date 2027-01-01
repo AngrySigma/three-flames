@@ -1,0 +1,58 @@
+{
+  "id": "rf-find-jewels",
+  "options": [
+    {
+      "id": "rf-recover-jewels",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-jewels"
+          },
+          {
+            "kind": "take",
+            "id": "rf-jewels"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-jewels"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    },
+    {
+      "id": "rf-snatch-chain",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-jewels"
+          },
+          {
+            "kind": "take",
+            "id": "rf-jewels"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-jewels"
+          },
+          {
+            "kind": "damage",
+            "id": "rf-eels",
+            "value": "Glass eels cut through our sleeves.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      },
+      "purpose": "risk"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "id": "ktt-hall-strainer",
+    "name": "a silver strainer clogged with grape skins",
+    "room": "ktt-supper-hall",
+    "silver": 160,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-hall-gifts",
+    "name": "Gaius’s silver guest gifts",
+    "room": "ktt-supper-hall",
+    "silver": 280,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-hall-pins",
+    "name": "Aelia’s jewelled song pins",
+    "room": "ktt-supper-hall",
+    "silver": 350,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-hall-crystal",
+    "name": "Paulla’s carved crystal figures",
+    "room": "ktt-supper-hall",
+    "silver": 420,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-hall-wager",
+    "name": "the stakes from Lucan’s fixed bout",
+    "room": "ktt-supper-hall",
+    "silver": 490,
+    "kind": "coins",
+    "hidden": true
+  }
+]

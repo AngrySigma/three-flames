@@ -1,0 +1,81 @@
+{
+  "id": "bs-kiln-bank-stilt-race-event",
+  "options": [
+    {
+      "id": "pull-stilt",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "pull-stilt-result",
+            "value": "We rocked it free. The maker paid us."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "strength",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "pull-stilt-miss",
+            "value": "The stilt snapped back against a knee.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "haul-stilt",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "haul-stilt-result",
+            "value": "We hauled at an angle and brought it up for the maker. He paid us."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rope"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We waited for firmer ground."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

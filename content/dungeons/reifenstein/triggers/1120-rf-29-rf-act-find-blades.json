@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-blades",
+  "location": "rf-29",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-blades-cue",
+    "text": "The second upper coffer is packed with rolled cloth."
+  },
+  "stage": "rf-find-blades",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-blades"
+    ]
+  },
+  "purpose": "treasure"
+}

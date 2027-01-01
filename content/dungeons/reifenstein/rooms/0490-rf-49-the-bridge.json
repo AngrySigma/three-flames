@@ -1,0 +1,10 @@
+{
+  "id": "rf-49",
+  "name": "The bridge",
+  "cue": {
+    "id": "rf-49-cue",
+    "text": "The final leaf hangs on chains. A sentry at the kennels can see the crossing. Water flashes beneath a lime cart down the slope.",
+    "dark_text": "Wind whistles between the planks. The chains pull against their staples."
+  },
+  "wandering": "rf-wander-road"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "first-potter",
+  "location": "kiln-bank",
+  "activation": "optional",
+  "cue": {
+    "id": "first-potter-cue",
+    "text": "An old potter slips a white figure through a slot in the shrine. It drops into a waiting bowl. “Another seat for the drowned.” Half the eyes round her head stay fixed on the steaming ponds."
+  },
+  "stage": "first-potter-stage",
+  "weight": 7,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "pin-impression"
+    ]
+  }
+}

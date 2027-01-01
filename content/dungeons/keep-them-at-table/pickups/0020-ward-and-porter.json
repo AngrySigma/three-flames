@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ktt-demo-silver-cuff",
+    "name": "the silver cuff",
+    "room": "ktt-demo-ward",
+    "silver": 84,
+    "hidden": true,
+    "initially_bound": true,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-demo-blank",
+    "name": "the spare blank",
+    "room": "ktt-demo-ward",
+    "silver": 7,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-porter-belt",
+    "name": "the gold belt",
+    "room": "ktt-carriers-arcade",
+    "silver": 140,
+    "hidden": true,
+    "initially_bound": true,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-porter-sack",
+    "name": "the sack of fittings",
+    "room": "ktt-carriers-arcade",
+    "silver": 70,
+    "kind": "valuable"
+  }
+]

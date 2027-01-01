@@ -1,0 +1,14 @@
+{
+  "id": "bs-blue-larder-bier-zombies",
+  "name": "three stiff zombies gripping the poles of a bier",
+  "count": 3,
+  "hit_dice": 2,
+  "stamina": 0,
+  "wounds": 8,
+  "defence": 0,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 12,
+  "opening_feet": 40,
+  "sleep_immune": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "rf-act-cross-17-26",
+  "location": "rf-17-26",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-17-26-cue",
+    "text": "A long flight turns on a series of guarded landings.",
+    "dark_text": "Iron hinges squeal down a long stair."
+  },
+  "stage": "rf-cross-17-26",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-17-26"
+    ],
+    "at_room": "rf-17"
+  }
+}

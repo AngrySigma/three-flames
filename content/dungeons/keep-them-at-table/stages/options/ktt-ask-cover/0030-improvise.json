@@ -1,0 +1,35 @@
+{
+  "id": "improvise",
+  "weight": 2,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "set-flag",
+        "id": "ktt-cover"
+      },
+      {
+        "kind": "witness",
+        "id": "ktt-service-reply-cue"
+      }
+    ]
+  },
+  "check": {
+    "kind": "leadership",
+    "chance": 2
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "avoid-passage",
+        "id": "ktt-e21"
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-gaius-fallen"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-pan",
+  "options": [
+    {
+      "id": "rf-recover-pan",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-pan"
+          },
+          {
+            "kind": "take",
+            "id": "rf-pan"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-pan"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

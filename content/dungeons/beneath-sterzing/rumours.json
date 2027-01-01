@@ -1,0 +1,13 @@
+[
+  {
+    "id": "trestle-timberman",
+    "subject": "trestle-adit",
+    "weight": 3,
+    "repeat_weight": 1,
+    "text": "At the fork below Stange, turn uphill by the old trestle. There’s an open cut behind the uprights.",
+    "grants": [
+      "split-workings",
+      "trestle-adit-approach"
+    ]
+  }
+]

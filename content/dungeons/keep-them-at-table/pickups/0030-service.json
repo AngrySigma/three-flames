@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ktt-scullery-service-tray",
+    "name": "the marked tray",
+    "room": "ktt-scullery",
+    "silver": 0,
+    "hidden": true,
+    "kind": "equipment"
+  },
+  {
+    "id": "ktt-supper-faulty-cup",
+    "name": "the leaking cup at the wine station",
+    "room": "ktt-supper-hall",
+    "silver": 0,
+    "hidden": true,
+    "initially_bound": true,
+    "kind": "equipment"
+  },
+  {
+    "id": "ktt-scullery-cup-a",
+    "name": "a sound cup",
+    "room": "ktt-scullery",
+    "silver": 0,
+    "hidden": true,
+    "kind": "equipment"
+  },
+  {
+    "id": "ktt-scullery-cup-b",
+    "name": "a sound cup",
+    "room": "ktt-scullery",
+    "silver": 0,
+    "hidden": true,
+    "kind": "equipment"
+  }
+]

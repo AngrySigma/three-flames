@@ -1,0 +1,92 @@
+[
+  {
+    "id": "rf-28-31",
+    "from": "rf-28",
+    "to": "rf-31",
+    "feet": 30,
+    "cue": {
+      "id": "rf-28-31-cue",
+      "text": "Lead scars cover the wall above a bench. An open slit commands the bend.",
+      "dark_text": "A cold draught falls across the passage from above a low bench."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-28-31",
+    "outward_flag": "rf-open-28-31"
+  },
+  {
+    "id": "rf-31-59",
+    "from": "rf-31",
+    "to": "rf-59",
+    "feet": 30,
+    "cue": {
+      "id": "rf-31-59-cue",
+      "text": "A gun recess cuts into the wall.",
+      "dark_text": "A sharp echo comes from a recess."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-31-36",
+    "from": "rf-31",
+    "to": "rf-36",
+    "feet": 60,
+    "cue": {
+      "id": "rf-31-36-cue",
+      "text": "Two ranks of timber block the bend.",
+      "dark_text": "Timbers rub together across the passage."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-31-36",
+    "outward_flag": "rf-open-31-36"
+  },
+  {
+    "id": "rf-35-36",
+    "from": "rf-36",
+    "to": "rf-35",
+    "feet": 30,
+    "cue": {
+      "id": "rf-35-36-cue",
+      "text": "A smooth ramp ends under a whitewashed porch.",
+      "dark_text": "The ramp smells of crushed nuts."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-30-36",
+    "from": "rf-36",
+    "to": "rf-30",
+    "feet": 30,
+    "cue": {
+      "id": "rf-30-36-cue",
+      "text": "A thin bell wire crosses the steps.",
+      "dark_text": "A taut wire catches at shin height."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-30-34",
+    "from": "rf-30",
+    "to": "rf-34",
+    "feet": 60,
+    "cue": {
+      "id": "rf-30-34-cue",
+      "text": "A lifting ring hangs over the water between two piers.",
+      "dark_text": "A rope rubs through an iron ring above rushing water."
+    },
+    "freight": "repair deck",
+    "inward_flag": "rf-open-30-34",
+    "outward_flag": "rf-open-30-34"
+  },
+  {
+    "id": "rf-30-60",
+    "from": "rf-30",
+    "to": "rf-60",
+    "feet": 30,
+    "cue": {
+      "id": "rf-30-60-cue",
+      "text": "Cold grease spots the serving passage.",
+      "dark_text": "A cold stove smells of old fat."
+    },
+    "freight": "free"
+  }
+]

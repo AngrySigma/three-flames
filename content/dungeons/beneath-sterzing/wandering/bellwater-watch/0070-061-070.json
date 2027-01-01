@@ -1,0 +1,101 @@
+[
+  {
+    "id": "bs-bellwater-reed-widow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-reed-widow-cue",
+      "text": "An effigy of a widow floats face down in a whirlpool. Her belt pouch snags on a spike beyond reach over the spinning water.",
+      "dark_text": "Reeds rustle in a tight circle. A buckle strikes iron on each turn."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-bellwater-paddle-print",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-paddle-print-cue",
+      "text": "Strange marks stamped in the mud with the flat of a paddle lead to a mound capped with an upside-down fish bowl.",
+      "dark_text": "Deep prints hold little pools of water. A bowl rings hollow on a mound of mud."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-bellwater-flood-shirt",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-flood-shirt-cue",
+      "text": "The river has dressed a stone pillar in a linen shirt. The sleeves wave a solemn greeting each time a boat goes by. A silver clasp still pins the collar.",
+      "dark_text": "Waves slap a pillar. Wet linen flaps twice in the wake of a boat."
+    },
+    "stage": "bs-bellwater-flood-shirt-event"
+  },
+  {
+    "id": "bs-bellwater-hairpin-bend",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-hairpin-bend-cue",
+      "text": "Clay heads line a high ledge above a sheer drop at a bend in the river. A green glint dances in the ear of the one facing upstream.",
+      "dark_text": "Wind whistles through little holes high overhead. The river booms round a bend below."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-bellwater-sounding-line",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-sounding-line-cue",
+      "text": "A boat girl shows a little lead fish with a wheel for a tail. She will trade it for something to eat with her last onion.",
+      "dark_text": "A wheel squeaks. A young voice asks for food to go with an onion."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-bellwater-new-bell",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-new-bell-cue",
+      "text": "A pebble shoots out of a basin and lands in a boatman’s cup. He raises the cup to the river and drinks round the pebble.",
+      "dark_text": "Something pings into a metal cup. “Your health!” A long loud swallow follows."
+    }
+  },
+  {
+    "id": "bs-bellwater-honeycomb-rock",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-honeycomb-rock-cue",
+      "text": "The loose stone of the bank is riddled with holes. A narrow crack between two holes holds a gleam like fine gold wire.",
+      "dark_text": "A draught hums in a dozen small holes. Grains of stone come away at a touch."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-bellwater-halved-boat",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-halved-boat-cue",
+      "text": "Only the prow of a boat lies on the shingle. A closed locker under its painted eye has a narrow catch crusted with tar.",
+      "dark_text": "A wave lifts a broken hull and drops it on the shingle. It smells of fresh tar."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-bellwater-bat-roost",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-bat-roost-cue",
+      "text": "Bats pour out of a split in the roof. Their wings send a shower of loose slate down on us.",
+      "dark_text": "A storm of wings breaks overhead. Thin sharp flakes clink off the stones around us."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-bellwater-cherry-stones",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-cherry-stones-cue",
+      "text": "Cherry stones shoot from a reed pipe across the stream. Each time one lands in a stone bowl, an old man cheers himself hoarse. A silver prize awaits anyone who can hit the farthest bowl.",
+      "dark_text": "A puff, a little clink across the stream, then a cheer that ends in a cough."
+    },
+    "stage": "bs-bellwater-cherry-stones-event"
+  }
+]

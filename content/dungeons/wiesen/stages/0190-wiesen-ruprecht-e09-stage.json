@@ -1,0 +1,53 @@
+{
+  "id": "wiesen-ruprecht-e09-stage",
+  "options": [
+    {
+      "id": "wiesen-fight-ruprecht-e09",
+      "turns": 0,
+      "weight": 5,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-ruprecht-gone"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-ruprecht-e09-clear-cue"
+          }
+        ]
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "wiesen-ruprecht"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "wiesen-e09"
+          },
+          {
+            "kind": "withdraw",
+            "id": "wiesen-ruprecht-e09-retreat"
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "wiesen-decline-ruprecht-e09",
+      "turns": 0,
+      "weight": 3,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "wiesen-e09"
+          }
+        ]
+      },
+      "purpose": "withdraw"
+    }
+  ]
+}

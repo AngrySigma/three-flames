@@ -1,0 +1,40 @@
+{
+  "id": "rf-find-bath-armour",
+  "options": [
+    {
+      "id": "rf-recover-bath-armour",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-bath-armour"
+          },
+          {
+            "kind": "take",
+            "id": "rf-bath-armour"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-bath-armour"
+          }
+        ]
+      },
+      "check": {
+        "kind": "strength",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-bath-armour",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

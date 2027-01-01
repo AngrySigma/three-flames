@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-11-52",
+  "location": "rf-11-52",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-11-52-cue",
+    "text": "One patch of brick sheds a constant thread of ash.",
+    "dark_text": "A hollow brick rocks under the fingers."
+  },
+  "stage": "rf-cross-11-52",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-11-52"
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "reifenstein",
+  "name": "Reifenstein",
+  "anchor": {
+    "map": "sterzing-stage-b",
+    "x": 895,
+    "y": 777,
+    "width": 1769,
+    "height": 1388
+  },
+  "approach": {
+    "id": "rf-approach",
+    "from": "sterzing",
+    "to": "rf-01",
+    "outward_watches": 2,
+    "homeward_watches": 2,
+    "encounters_in_six": 0
+  },
+  "rooms": {
+    "$list": "rooms/*.json"
+  },
+  "edges": {
+    "$concat": "edges/*.json"
+  },
+  "rumours": {
+    "$include": "rumours.json"
+  },
+  "pickups": {
+    "$concat": "pickups/*.json"
+  },
+  "cues": {
+    "$include": "cues.json"
+  },
+  "flags": {
+    "$include": "flags.json"
+  },
+  "visit_flags": {
+    "$include": "visit_flags.json"
+  },
+  "triggers": {
+    "$list": "triggers/*.json"
+  },
+  "stages": {
+    "$list": "stages/*.json"
+  },
+  "opponents": {
+    "$list": "opponents/*.json"
+  },
+  "wandering": {
+    "$list": "wandering/*.json"
+  },
+  "objectives": {
+    "$include": "objectives.json"
+  }
+}

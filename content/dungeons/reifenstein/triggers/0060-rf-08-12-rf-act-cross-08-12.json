@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-08-12",
+  "location": "rf-08-12",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-08-12-cue",
+    "text": "The stair turns twice beneath fresh firing slits.",
+    "dark_text": "Stone steps climb through the smell of powder."
+  },
+  "stage": "rf-cross-08-12",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-08-12"
+    ]
+  }
+}

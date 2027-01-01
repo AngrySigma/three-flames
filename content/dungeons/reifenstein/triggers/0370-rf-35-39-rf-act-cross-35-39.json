@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-35-39",
+  "location": "rf-35-39",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-35-39-cue",
+    "text": "Black crosses mark a door above a long red stair. A bell wire runs beside the latch.",
+    "dark_text": "A bell wire hums beside a heavy latch. Warm air rises."
+  },
+  "stage": "rf-cross-35-39",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-35-39"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "rf-commander",
+  "name": "Konrad with a silver-hilted sword",
+  "hit_dice": 4,
+  "stamina": 4,
+  "wounds": 12,
+  "defence": 1,
+  "armour": 3,
+  "damage_die": 6,
+  "morale": 10,
+  "sleep_immune": false,
+  "persistent": true
+}

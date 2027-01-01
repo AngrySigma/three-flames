@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-samples",
+  "location": "rf-29",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-samples-cue",
+    "text": "The third upper coffer has handles at both ends."
+  },
+  "stage": "rf-find-samples",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-samples"
+    ]
+  },
+  "purpose": "treasure"
+}

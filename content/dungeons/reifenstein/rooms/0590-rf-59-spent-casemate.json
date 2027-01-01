@@ -1,0 +1,9 @@
+{
+  "id": "rf-59",
+  "name": "Spent casemate",
+  "cue": {
+    "id": "rf-59-cue",
+    "text": "The gun is gone. A plank wide enough for a bedroll lies beside the recess.",
+    "dark_text": "A single plank creaks beside a hollow wall."
+  }
+}

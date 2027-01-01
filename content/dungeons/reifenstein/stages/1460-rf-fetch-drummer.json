@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-drummer",
+  "options": [
+    {
+      "id": "rf-lift-drummer",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-drummer"
+          },
+          {
+            "kind": "take",
+            "id": "rf-drummer"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-drummer"
+          }
+        ]
+      }
+    }
+  ]
+}

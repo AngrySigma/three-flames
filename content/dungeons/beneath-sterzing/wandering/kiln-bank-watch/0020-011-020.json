@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-kiln-bank-last-loaf",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-last-loaf-cue",
+      "text": "Unfamiliar signs on a baker’s peel end in a crooked finger pointing towards the space behind the flour bin.",
+      "dark_text": "Flour tickles the nose. A wooden blade has deep grooves near the handle."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-turning-lesson",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-turning-lesson-cue",
+      "text": "A potter guides a child’s hands round a rising jug. The child sneezes through both mouths. They turn the dent into a spout.",
+      "dark_text": "A wheel hums. Two sneezes sound together. “There’s your spout.”"
+    }
+  },
+  {
+    "id": "bs-kiln-bank-reed-crane",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-reed-crane-cue",
+      "text": "A glint catches the light on a high ledge above a drop into the clay pit. A great bird woven of reeds stands guard over it.",
+      "dark_text": "Reeds rustle high up. A clod lands far below with a wet smack."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-kiln-eye",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-kiln-eye-cue",
+      "text": "Loose bricks slide out of the arch of a kiln overhead and tumble straight down towards the party.",
+      "dark_text": "Bricks grind against one another overhead. A heavy chunk hits the path and splits."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-salt-cellar",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-salt-cellar-cue",
+      "text": "The lid of a stone chest is jammed with salt. The narrow catch pokes out like a tongue between two carved lips.",
+      "dark_text": "Salt crunches underfoot. A metal tongue gives a faint click against stone."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-greased-pig",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-greased-pig-cue",
+      "text": "Three children chase a pig through the potters’ stalls. A fourth goes straight to the far end with a bucket of scraps.",
+      "dark_text": "Hooves skid, children shriek and a single voice coos over the rattle of a bucket."
+    }
+  },
+  {
+    "id": "bs-kiln-bank-ferry-wedge",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-ferry-wedge-cue",
+      "text": "Where a ferry wedges against the bank, a coppery gleam shows deep in a narrow crack between loose stones.",
+      "dark_text": "A boat grinds against the bank. Stones knock together below the gunwale."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-song-for-sale",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-song-for-sale-cue",
+      "text": "A blind singer turns a tiny clay bird with two mouths in his palm. “A crust for the pair of them?”",
+      "dark_text": "A man sings two notes, blows the same two notes and asks for a crust."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-stilt-race",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-stilt-race-cue",
+      "text": "Two girls on stilts race across the settling mud. The one in front leaves a stilt standing upright behind her. A stilt maker offers a fee for getting the abandoned stilt out of the deep mud.",
+      "dark_text": "Long poles suck free of the mud in quick pairs. “Wait! I’m a leg short!”"
+    },
+    "stage": "bs-kiln-bank-stilt-race-event"
+  },
+  {
+    "id": "bs-kiln-bank-osier-cradle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-osier-cradle-cue",
+      "text": "A wrapped parcel snags in a broken wicker cradle just out of reach over a bank of sucking mud.",
+      "dark_text": "Osier rods creak under a weight. The mud below gulps and pops."
+    },
+    "stage": "beneath-snag-sheltered"
+  }
+]

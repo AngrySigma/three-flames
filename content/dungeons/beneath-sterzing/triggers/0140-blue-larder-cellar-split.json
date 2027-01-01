@@ -1,0 +1,18 @@
+{
+  "id": "cellar-split",
+  "location": "blue-larder",
+  "activation": "optional",
+  "cue": {
+    "id": "cellar-split-cue",
+    "text": "A line of white chips shows through the ice. Warm air blows through a hole the width of a finger."
+  },
+  "stage": "cellar-split-stage",
+  "weight": 6,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "seam-open"
+    ]
+  }
+}

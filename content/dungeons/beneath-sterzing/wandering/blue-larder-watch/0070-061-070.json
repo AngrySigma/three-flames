@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-blue-larder-stove-prints",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-stove-prints-cue",
+      "text": "Illegible writing curls round the cold stove door. The last line dips towards a brick with a thumbprint in it.",
+      "dark_text": "Cold ash clings to our hands. A draught hums between the bricks."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-soup-line",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-soup-line-cue",
+      "text": "Little cups stand under a dripping soup kettle. A cook on wooden skates nudges each one along the ice as it fills.",
+      "dark_text": "Fat drops plop into little cups. Pottery scrapes a few inches at a time."
+    }
+  },
+  {
+    "id": "bs-blue-larder-peel-shelf",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-peel-shelf-cue",
+      "text": "A high ledge runs above a sudden drop behind the bread oven. A glint like a buckle shows between two long wooden peels.",
+      "dark_text": "Hot bread scents the air. High overhead two wooden handles knock together."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-pit-ladle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-pit-ladle-cue",
+      "text": "A bundle is caught in the crook of a long ladle over a pit of steaming wash water. Its ties hang beyond the reach of a hand.",
+      "dark_text": "Steam wets our cheeks. A long handle bangs against the lip of a pit."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-onion-clock",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-onion-clock-cue",
+      "text": "An onion hangs by a thread over a brazier. Each time it turns full circle a cook gives the pot another stir.",
+      "dark_text": "Onion skins crackle in the heat. A spoon sweeps the bottom of a pot at regular intervals."
+    }
+  },
+  {
+    "id": "bs-blue-larder-cook-stone",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-cook-stone-cue",
+      "text": "The hearth rests on loose stone above a trickle of meltwater. A silver gleam flickers deep inside a narrow crack between two sooty blocks.",
+      "dark_text": "Soot flakes off warm stone. Two blocks rub together beneath the hiss of a fire."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-pepper-safe",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-pepper-safe-cue",
+      "text": "A closed spice box hangs on a chain beside a chopping block. Its narrow catch has a fresh file mark on one edge.",
+      "dark_text": "Pepper prickles in our noses. A short chain rattles against a box."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-flour-slide",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-flour-slide-cue",
+      "text": "The boards of the flour loft part above us. Loose grinding stones the size of plates tumble down at us in a rush of flour.",
+      "dark_text": "Timbers part overhead. Stone strikes stone and flour dust tickles our noses."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-little-judge",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-little-judge-cue",
+      "text": "A kitchen boy weighs a dumpling against a tame mouse. The pans balance until the mouse drapes its tail over the edge.",
+      "dark_text": "A scale squeaks. A boy says, “Keep your tail in the pan and we’ll try again.”"
+    }
+  },
+  {
+    "id": "bs-blue-larder-oven-sweep",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-oven-sweep-cue",
+      "text": "A soot-faced oven sweep shows us a little stone egg that rattles when she rolls it. She will trade it for a cold meal.",
+      "dark_text": "A small hard thing rattles in a palm. A woman says she would swap it for a cold meal."
+    },
+    "stage": "beneath-trade-sheltered"
+  }
+]

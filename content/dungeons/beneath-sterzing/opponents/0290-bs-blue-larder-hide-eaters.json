@@ -1,0 +1,13 @@
+{
+  "id": "bs-blue-larder-hide-eaters",
+  "name": "five hairy grubs boring through a pile of hides",
+  "count": 5,
+  "hit_dice": 1,
+  "stamina": 1,
+  "wounds": 3,
+  "defence": 0,
+  "armour": 1,
+  "damage_die": 4,
+  "morale": 6,
+  "opening_feet": 10
+}

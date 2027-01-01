@@ -1,0 +1,19 @@
+{
+  "id": "wiesen-rim-tool-check-stage",
+  "options": [
+    {
+      "id": "wiesen-rim-tool-check-record",
+      "turns": 0,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-rim-tool"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "bs-white-shore-potters-scale-event",
+  "options": [
+    {
+      "id": "check-scale",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "check-scale-result",
+            "value": "A burr under the beam caught on one side. The sorter paid us for finding it."
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "check-scale-miss",
+            "value": "We could find no fault in the scales."
+          }
+        ]
+      }
+    },
+    {
+      "id": "inspect-beam",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "inspect-beam-result",
+            "value": "The mirror showed a hidden weight underneath. We earned the fee."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "mirror-glass",
+                  "mirror-silver",
+                  "mirror-steel"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We left the men to their weighing."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

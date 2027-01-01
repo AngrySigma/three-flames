@@ -1,0 +1,21 @@
+{
+  "id": "rf-act-find-mace",
+  "location": "rf-26",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-mace-cue",
+    "text": "A haft sticks out below the raised grille."
+  },
+  "stage": "rf-find-mace",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-open-26-58"
+    ],
+    "clear": [
+      "rf-found-mace"
+    ]
+  },
+  "purpose": "treasure"
+}

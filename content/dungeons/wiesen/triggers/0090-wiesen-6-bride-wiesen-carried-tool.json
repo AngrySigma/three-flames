@@ -1,0 +1,23 @@
+{
+  "id": "wiesen-carried-tool",
+  "location": "wiesen-6-bride",
+  "activation": "entry",
+  "cue": {
+    "id": "wiesen-carried-tool-cue",
+    "text": "The twin hooks of our tongs fit beneath the lid.",
+    "kind": "other"
+  },
+  "stage": "wiesen-carried-tool-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-dowry-open",
+      "wiesen-els-mark",
+      "wiesen-tongs-seen"
+    ],
+    "item": "wiesen-tongs"
+  }
+}

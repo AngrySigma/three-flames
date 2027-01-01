@@ -1,0 +1,28 @@
+{
+  "id": "rf-drop-salt",
+  "weight": 4,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "place-loose",
+        "id": "rf-salt"
+      },
+      {
+        "kind": "move-item",
+        "id": "rf-salt",
+        "value": "rf-09"
+      },
+      {
+        "kind": "report",
+        "id": "rf-drop",
+        "value": "We slipped it through the bars onto the ledge below."
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [],
+    "item": "rf-salt"
+  }
+}

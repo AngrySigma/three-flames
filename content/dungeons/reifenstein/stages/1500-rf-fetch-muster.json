@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-muster",
+  "options": [
+    {
+      "id": "rf-lift-muster",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-muster"
+          },
+          {
+            "kind": "take",
+            "id": "rf-muster"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-muster"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "ring-at-rest",
+  "location": "bellwater",
+  "activation": "optional",
+  "cue": {
+    "id": "ring-at-rest-cue",
+    "text": "A dozen little fish shelter in a cold spring under the lowest bowl."
+  },
+  "stage": "ring-at-rest-stage",
+  "weight": 9,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "pin-returned"
+    ],
+    "clear": [
+      "fish-returned"
+    ]
+  }
+}

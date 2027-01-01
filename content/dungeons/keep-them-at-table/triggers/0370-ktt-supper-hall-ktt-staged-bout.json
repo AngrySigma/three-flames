@@ -1,0 +1,24 @@
+{
+  "id": "ktt-staged-bout",
+  "location": "ktt-supper-hall",
+  "activation": "optional",
+  "stage": "ktt-staged-bout-stage",
+  "cue": {
+    "id": "ktt-staged-bout-cue",
+    "text": "Lucan sets down his purse and calls for a bout. He has already picked his winner.",
+    "kind": "treasure",
+    "dark_text": "A man called for a wrestling match."
+  },
+  "purpose": "risk",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-staged-bout-opened",
+      "ktt-lucan-fallen"
+    ]
+  },
+  "contact": {
+    "kind": "creature"
+  }
+}

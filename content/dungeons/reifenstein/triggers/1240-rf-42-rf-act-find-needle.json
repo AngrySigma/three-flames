@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-needle",
+  "location": "rf-42",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-needle-cue",
+    "text": "The instructor shapes a finger with a golden point."
+  },
+  "stage": "rf-find-needle",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-needle"
+    ]
+  },
+  "purpose": "treasure"
+}

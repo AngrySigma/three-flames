@@ -1,0 +1,32 @@
+{
+  "id": "wiesen-rim-tool-check",
+  "location": "wiesen-5-crypt",
+  "activation": "entry",
+  "cue": {
+    "id": "wiesen-rim-tool-check-cue",
+    "text": "Our crowbar slips right under the worn rim.",
+    "kind": "other"
+  },
+  "stage": "wiesen-rim-tool-check-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-wheel-clear",
+      "wiesen-rim-tool"
+    ],
+    "equipment": [
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "crowbar"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "rf-42-43",
+    "from": "rf-42",
+    "to": "rf-43",
+    "feet": 30,
+    "cue": {
+      "id": "rf-42-43-cue",
+      "text": "A screen of woven gloves cuts off the beds.",
+      "dark_text": "Soft fingers of leather brush our faces."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-42-43",
+    "outward_flag": "rf-open-42-43"
+  },
+  {
+    "id": "rf-38-42",
+    "from": "rf-42",
+    "to": "rf-38",
+    "feet": 60,
+    "cue": {
+      "id": "rf-38-42-cue",
+      "text": "A hollow behind a cast hand smells of wicker.",
+      "dark_text": "Air draws past a hand-shaped hollow."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-38-42",
+    "outward_flag": "rf-open-38-42"
+  },
+  {
+    "id": "rf-38-39",
+    "from": "rf-38",
+    "to": "rf-39",
+    "feet": 60,
+    "cue": {
+      "id": "rf-38-39-cue",
+      "text": "Weighted cradles swing above a black gulf. The anchor can be cut.",
+      "dark_text": "Wicker shifts under the first step. The drop swallows the creak."
+    },
+    "freight": "no",
+    "inward_flag": "rf-open-38-39",
+    "outward_flag": "rf-open-38-39"
+  },
+  {
+    "id": "rf-39-43",
+    "from": "rf-39",
+    "to": "rf-43",
+    "feet": 30,
+    "cue": {
+      "id": "rf-39-43-cue",
+      "text": "Warm mist rises along terraced steps.",
+      "dark_text": "The steps are warm and damp."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-39-64",
+    "from": "rf-39",
+    "to": "rf-64",
+    "feet": 30,
+    "cue": {
+      "id": "rf-39-64-cue",
+      "text": "A leather fringe hangs over a slit.",
+      "dark_text": "Thin leather flicks against our faces."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-39-62",
+    "from": "rf-62",
+    "to": "rf-39",
+    "feet": 60,
+    "cue": {
+      "id": "rf-39-62-cue",
+      "text": "A root trembles against a plug of chalk.",
+      "dark_text": "A fine root vibrates in a draught."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-39-62",
+    "outward_flag": "rf-open-39-62"
+  },
+  {
+    "id": "rf-43-63",
+    "from": "rf-63",
+    "to": "rf-43",
+    "feet": 30,
+    "cue": {
+      "id": "rf-43-63-cue",
+      "text": "A raised rim of salt has a hollow beneath it.",
+      "dark_text": "A cold current stirs the loose salt."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-43-63",
+    "outward_flag": "rf-open-43-63"
+  }
+]

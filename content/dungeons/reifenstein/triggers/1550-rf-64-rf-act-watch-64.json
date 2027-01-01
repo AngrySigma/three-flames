@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-watch-64",
+  "location": "rf-64",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-watch-64-cue",
+    "text": "Empty sheaths hang like finger stalls from a leather belt."
+  },
+  "stage": "rf-watch-64",
+  "weight": 1,
+  "requires_light": true
+}

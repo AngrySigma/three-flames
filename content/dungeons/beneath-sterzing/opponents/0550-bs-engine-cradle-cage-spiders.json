@@ -1,0 +1,13 @@
+{
+  "id": "bs-engine-cradle-cage-spiders",
+  "name": "two spiders the size of carts spinning between the ribs",
+  "count": 2,
+  "hit_dice": 4,
+  "stamina": 5,
+  "wounds": 10,
+  "defence": 2,
+  "armour": 1,
+  "damage_die": 10,
+  "morale": 9,
+  "opening_feet": 40
+}

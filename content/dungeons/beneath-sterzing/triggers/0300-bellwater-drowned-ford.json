@@ -1,0 +1,19 @@
+{
+  "id": "drowned-ford",
+  "location": "bellwater",
+  "activation": "optional",
+  "cue": {
+    "id": "drowned-ford-cue",
+    "text": "The lowest bell falls silent. A child is stranded on a rock in the ford. The water is already over her knees."
+  },
+  "stage": "drowned-ford-stage",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "child-safe",
+      "shelf-marked"
+    ]
+  }
+}

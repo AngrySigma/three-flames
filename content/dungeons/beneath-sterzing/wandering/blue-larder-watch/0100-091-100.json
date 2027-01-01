@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-blue-larder-frost-harp",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-frost-harp-cue",
+      "text": "Icicles hang like harp strings across a high ledge above a long drop. A yellow glint pulses between the two shortest strings.",
+      "dark_text": "Thin spears of ice chime overhead. A chip strikes the wall three times on the way down."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-blue-larder-moon-milk",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-moon-milk-cue",
+      "text": "A bowl of fresh milk stands under a hole in the ice. Drops strike the rim so neatly that a little crown grows all round it.",
+      "dark_text": "Drops tap the rim of a bowl in a circle. Fresh milk scents the air."
+    }
+  },
+  {
+    "id": "bs-blue-larder-long-mitten",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-long-mitten-cue",
+      "text": "A milkmaid pulls a tiny jointed brass hand from the thumb of her mitten. She offers it for whatever we have to eat.",
+      "dark_text": "A mitten rustles and little joints click. A woman asks what food we can offer in trade."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-blue-larder-drip-map",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-drip-map-cue",
+      "text": "Strange marks on a drip tray fan out like cracks in ice. One branch ends in a square just below the tray’s thick rim.",
+      "dark_text": "A slow drip rings twice against the tray. Its rim feels thick enough for two fingers."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-blue-larder-quiet-company",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-quiet-company-cue",
+      "text": "A man sits beside three empty stools, dealing out little flat stones. He waits a long time for the stool on his left to play.",
+      "dark_text": "Flat stones click on a tabletop. A man mutters, “Take your time. We have all night.”"
+    }
+  },
+  {
+    "id": "bs-blue-larder-blue-gravel",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-blue-gravel-cue",
+      "text": "A basket of blue gravel catches on a hook overhead. The bottom tears out and loose stones pour down on us.",
+      "dark_text": "Wicker tears overhead. A rush of gravel drowns out the sound of our steps."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-blue-larder-ice-lens",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-ice-lens-cue",
+      "text": "A bead of ice magnifies a gold gleam inside a narrow crack in loose stone. The rock on either side trembles with each footstep.",
+      "dark_text": "Small stones chatter underfoot. A bead of meltwater runs across our knuckles."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-blue-larder-skin-cradle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-skin-cradle-cue",
+      "text": "A parcel snags in the lacings of an empty milk cradle beyond arm’s reach. The cradle rocks above a floor of splintered ice.",
+      "dark_text": "Leather ties creak in a slow rhythm. Thin ice splinters under the swinging load."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-blue-larder-cold-purse",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-cold-purse-cue",
+      "text": "A closed bronze box stands in a ring of empty cups. A narrow catch on the lid moves up and down as water drips on it.",
+      "dark_text": "Water ticks on a metal tongue. Empty cups chime softly against a hard rim."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-blue-larder-tally-jar",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-tally-jar-cue",
+      "text": "A milk carrier shouts the day’s tally into a deep jar. He puts the lid on quickly and grins at us.",
+      "dark_text": "A man shouts a number. A lid claps shut halfway through the echo."
+    }
+  }
+]

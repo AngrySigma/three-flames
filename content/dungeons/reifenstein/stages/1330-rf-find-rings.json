@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-rings",
+  "options": [
+    {
+      "id": "rf-recover-rings",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-rings"
+          },
+          {
+            "kind": "take",
+            "id": "rf-rings"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-rings"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "rf-feed",
+  "options": [
+    {
+      "id": "rf-restore",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "clear-flag",
+            "id": "rf-diverted"
+          }
+        ]
+      }
+    }
+  ]
+}

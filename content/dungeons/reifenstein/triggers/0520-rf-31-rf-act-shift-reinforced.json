@@ -1,0 +1,17 @@
+{
+  "id": "rf-act-shift-reinforced",
+  "location": "rf-31",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-shift-reinforced-cue",
+    "text": "At night the upper watch comes down to reinforce the crossing."
+  },
+  "stage": "rf-shift-reinforced",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "watch": "night"
+  }
+}

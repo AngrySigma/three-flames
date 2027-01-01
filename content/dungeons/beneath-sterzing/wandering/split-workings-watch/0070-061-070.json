@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-split-workings-hem-of-hide",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-hem-of-hide-cue",
+      "text": "An old hide hangs across a disused drift. Unknown letters follow its hem to a place where the stitching doubles back.",
+      "dark_text": "A stiff hide flaps across the path. A thick seam bulges along its edge."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-split-workings-marriage-lines",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-marriage-lines-cue",
+      "text": "Two handprints in red clay meet across a split in the wall. A miner lifts a small child to add a third.",
+      "dark_text": "Wet clay slaps against stone. A child laughs."
+    }
+  },
+  {
+    "id": "bs-split-workings-rope-burn",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-rope-burn-cue",
+      "text": "A rope has worn a groove across a high ledge above a shaft. A glint follows the curve where the groove meets the drop.",
+      "dark_text": "Loose hemp fibres tickle the nose. A rope end slaps against the shaft wall."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-split-workings-pocket-moon",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-pocket-moon-cue",
+      "text": "A muleteer holds out a little crescent of horn full of moving bubbles. She offers it for a share of our lunch.",
+      "dark_text": "Harness jingles. A woman asks how many mouths our lunch will feed."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-split-workings-powder-horn",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-powder-horn-cue",
+      "text": "A broad horn with a flat base stands among the lamp supplies. A narrow catch holds the cap closed.",
+      "dark_text": "The bench smells of lamp oil. A smooth horn ends in a rattling cap."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-split-workings-uphill-shavings",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-uphill-shavings-cue",
+      "text": "Pine curls skitter uphill ahead of a gust. A chip as long as a man's arm climbs the wall and sails back over our heads.",
+      "dark_text": "A long shaving flutters overhead. Fresh pine scents the gust."
+    }
+  },
+  {
+    "id": "bs-split-workings-drill-flower",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-drill-flower-cue",
+      "text": "A ring of drill holes cuts a flower into loose rock. A narrow crack through the centre holds a gleam like cut crystal.",
+      "dark_text": "Fingers trace a circle of little holes. The stone in the middle moves."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-split-workings-clay-blisters",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-clay-blisters-cue",
+      "text": "A bulge of dry clay splits in the roof. Hard clods the size of fists drop onto us in quick succession.",
+      "dark_text": "A dry pop sounds overhead. Clods of earth drum down among us."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-split-workings-lunch-bell",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-lunch-bell-cue",
+      "text": "A man strikes an iron triangle. Three rats sit up beside the empty soup pot before the first miner arrives.",
+      "dark_text": "An iron triangle rings. Little claws scrape the sides of a pot."
+    }
+  },
+  {
+    "id": "bs-split-workings-broken-ladder",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-broken-ladder-cue",
+      "text": "A bundle of felt catches on the last rung of a ladder that lies across a chasm. The middle rungs are gone and the bundle is out of reach.",
+      "dark_text": "A ladder shifts on stone. A boot feels only air between the broken rungs."
+    },
+    "stage": "beneath-snag-narrow"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "id": "rf-shift-inspection",
+  "options": [
+    {
+      "id": "rf-notice-inspection",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": []
+      }
+    }
+  ]
+}

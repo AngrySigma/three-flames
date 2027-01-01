@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-engine-cradle-lens-case",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-lens-case-cue",
+      "text": "A closed black case holds a set of round impressions in its lid. A thin catch joins the halves.",
+      "dark_text": "We feel a case with round hollows and a fine catch."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-frost-box",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-frost-box-cue",
+      "text": "Frost fringes the narrow catch of a copper box at the foot of a cold pipe.",
+      "dark_text": "Cold metal stings our hands at the foot of a pipe."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-engine-cradle-rib-safe",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-rib-safe-cue",
+      "text": "A safe sits in a hollow rib. The catch is a sliver of green metal jammed under the lip.",
+      "dark_text": "A box ticks as the rib around it flexes."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-engine-cradle-service-tray",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-service-tray-cue",
+      "text": "A tray has slid halfway out of the wall. A slim catch holds its transparent lid under a layer of smoke.",
+      "dark_text": "A shallow tray juts into the walk. Its lid is stuck."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-remedy",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-remedy-cue",
+      "text": "A white cabinet beside an empty glass bed bears the sign of a hand. A long narrow catch seals it.",
+      "dark_text": "We smell sharp spirits at the seam of a small cabinet."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-suspended",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-suspended-cue",
+      "text": "A shut strongbox hangs at waist height between two cords. Its hairpin catch vibrates like a tuning fork.",
+      "dark_text": "A metal box hums between taut cords."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-engine-cradle-fireproof",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-fireproof-cue",
+      "text": "Everything in a scorched alcove has melted except a palm-sized casket. A thin catch holds firm.",
+      "dark_text": "A little case stands among hard ripples of once molten metal."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-engine-cradle-jaw",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-jaw-cue",
+      "text": "A case shaped like a jaw has a slim spring catch between two ivory teeth.",
+      "dark_text": "A lid chatters against hard little teeth."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-surveyor",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-surveyor-cue",
+      "text": "Someone has left a closed leather sample case on a stool too tall for a man. The narrow catch is green with age.",
+      "dark_text": "Dry leather flakes off the case on a tall stool."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-sand-glass",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-sand-glass-cue",
+      "text": "A little hourglass runs on the lid of a bolted-down box. Its fine catch has stuck between open and shut.",
+      "dark_text": "We hear sand running inside a box fastened to the floor."
+    },
+    "stage": "beneath-cache-deep"
+  }
+]

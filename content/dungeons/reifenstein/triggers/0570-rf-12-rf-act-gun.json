@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-gun",
+  "location": "rf-12",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-gun-cue",
+    "text": "The gun is trained on the lower crossing."
+  },
+  "stage": "rf-gun",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-gun-safe"
+    ]
+  }
+}

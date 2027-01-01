@@ -1,0 +1,25 @@
+{
+  "id": "rf-signal",
+  "weight": 10,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "set-flag",
+        "id": "rf-open-31-36"
+      },
+      {
+        "kind": "report",
+        "id": "rf-signal",
+        "value": "The sentry recognized the white flag."
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-reinforced"
+    ],
+    "item": "rf-cloth"
+  }
+}

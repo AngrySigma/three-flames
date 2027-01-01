@@ -1,0 +1,35 @@
+{
+  "id": "ktt-take-cup-a",
+  "options": [
+    {
+      "id": "take-cup",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "ktt-scullery-cup-a"
+          },
+          {
+            "kind": "take",
+            "id": "ktt-scullery-cup-a"
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-cup-a-taken"
+          }
+        ]
+      },
+      "purpose": "rescue"
+    },
+    {
+      "id": "leave-cup",
+      "weight": 6,
+      "turns": 0,
+      "result": {
+        "effects": []
+      }
+    }
+  ]
+}

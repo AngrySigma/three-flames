@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-22-27",
+  "location": "rf-22-27",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-22-27-cue",
+    "text": "A fine joint outlines a panel beside the shelves.",
+    "dark_text": "Thin boards resound behind the shelves."
+  },
+  "stage": "rf-cross-22-27",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-22-27"
+    ]
+  }
+}

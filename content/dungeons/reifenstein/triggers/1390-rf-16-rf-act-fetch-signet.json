@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-signet",
+  "location": "rf-16",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-signet-cue",
+    "text": "A seal ring lies in a tray of warm wax."
+  },
+  "stage": "rf-fetch-signet",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-signet"
+    ]
+  }
+}

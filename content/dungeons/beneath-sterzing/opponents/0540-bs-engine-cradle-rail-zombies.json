@@ -1,0 +1,14 @@
+{
+  "id": "bs-engine-cradle-rail-zombies",
+  "name": "three zombies in harness dragging a length of hot chain",
+  "count": 3,
+  "hit_dice": 3,
+  "stamina": 0,
+  "wounds": 11,
+  "defence": 0,
+  "armour": 2,
+  "damage_die": 8,
+  "morale": 12,
+  "opening_feet": 30,
+  "sleep_immune": true
+}

@@ -1,0 +1,53 @@
+{
+  "id": "rf-cross-14-21",
+  "options": [
+    {
+      "id": "rf-inspect-14-21",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-14-21"
+          },
+          {
+            "kind": "report",
+            "id": "rf-inspect-14-21",
+            "value": "The draught led us into a duct behind the press."
+          }
+        ]
+      },
+      "check": {
+        "kind": "search"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-14-21"
+          },
+          {
+            "kind": "report",
+            "id": "rf-inspect-14-21",
+            "value": "We could make nothing of the marks."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-14-21"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

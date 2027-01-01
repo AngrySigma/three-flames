@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-jewel",
+  "location": "rf-48",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-jewel-cue",
+    "text": "A single loose stone lies just beyond the dry balcony. The crown is rooted fast."
+  },
+  "stage": "rf-find-jewel",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-jewel"
+    ]
+  },
+  "purpose": "treasure"
+}

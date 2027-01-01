@@ -1,0 +1,32 @@
+{
+  "id": "wiesen-vent-tool",
+  "location": "wiesen-12-rear-vent",
+  "activation": "entry",
+  "cue": {
+    "id": "wiesen-vent-tool-cue",
+    "text": "There is room under the bar for the tip of our crowbar.",
+    "kind": "other",
+    "dark_text": "We felt the bar with our crowbar."
+  },
+  "stage": "wiesen-vent-tool-stage",
+  "weight": 5,
+  "requires_light": false,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-vent-open"
+    ],
+    "equipment": [
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "crowbar"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

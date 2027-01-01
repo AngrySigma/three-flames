@@ -1,0 +1,115 @@
+{
+  "id": "rf-cross-12-20",
+  "options": [
+    {
+      "id": "rf-show-tally",
+      "weight": 14,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-12-20"
+          },
+          {
+            "kind": "report",
+            "id": "rf-show-tally",
+            "value": "The watch accepted the tally."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-watch-tally"
+      }
+    },
+    {
+      "id": "rf-work-lock",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-12-20"
+          },
+          {
+            "kind": "report",
+            "id": "rf-work-lock",
+            "value": "We eased the fastening back."
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-12-20"
+          },
+          {
+            "kind": "report",
+            "id": "rf-work-lock",
+            "value": "We failed to open the way."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-force",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-12-20"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-alarm"
+          },
+          {
+            "kind": "report",
+            "id": "rf-force",
+            "value": "The barrier gave way. Someone called for help."
+          }
+        ]
+      },
+      "check": {
+        "kind": "doors"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-12-20"
+          },
+          {
+            "kind": "report",
+            "id": "rf-force",
+            "value": "The barrier held."
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-12-20"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

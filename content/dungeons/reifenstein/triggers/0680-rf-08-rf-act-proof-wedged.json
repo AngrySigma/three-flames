@@ -1,0 +1,23 @@
+{
+  "id": "rf-act-proof-wedged",
+  "location": "rf-08",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-proof-wedged-cue",
+    "text": "The sentry asks what we brought back from the baggage room."
+  },
+  "stage": "rf-proof-wedged",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-leave",
+      "rf-chain-clear",
+      "rf-wedged"
+    ],
+    "clear": [
+      "rf-salvage"
+    ],
+    "item": "rf-cloth"
+  }
+}

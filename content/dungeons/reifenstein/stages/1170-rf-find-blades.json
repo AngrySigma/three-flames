@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-blades",
+  "options": [
+    {
+      "id": "rf-recover-blades",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-blades"
+          },
+          {
+            "kind": "take",
+            "id": "rf-blades"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-blades"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

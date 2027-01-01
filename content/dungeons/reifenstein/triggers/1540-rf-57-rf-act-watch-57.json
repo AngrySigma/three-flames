@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-watch-57",
+  "location": "rf-57",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-watch-57-cue",
+    "text": "An iron grille opens over the scarp. The gaps would admit a purse."
+  },
+  "stage": "rf-watch-57",
+  "weight": 1,
+  "requires_light": true
+}

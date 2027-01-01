@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-watch-04",
+  "location": "rf-04",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-watch-04-cue",
+    "text": "Two lengths of chain run down a stone trough to the brink of the ditch."
+  },
+  "stage": "rf-watch-04",
+  "weight": 1,
+  "requires_light": true
+}

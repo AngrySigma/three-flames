@@ -1,0 +1,13 @@
+{
+  "id": "wiesen-swing-stage",
+  "options": [
+    {
+      "id": "wiesen-stand-back",
+      "turns": 0,
+      "weight": 1,
+      "result": {
+        "effects": []
+      }
+    }
+  ]
+}

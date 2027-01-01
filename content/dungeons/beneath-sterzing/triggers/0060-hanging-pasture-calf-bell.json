@@ -1,0 +1,20 @@
+{
+  "id": "calf-bell",
+  "location": "hanging-pasture",
+  "activation": "optional",
+  "cue": {
+    "id": "calf-bell-cue",
+    "text": "The girl cuts a calf loose from the sling. Its first bell is too heavy for it."
+  },
+  "stage": "calf-bell-stage",
+  "weight": 5,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "sling-raised"
+    ],
+    "clear": [
+      "bell-given"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "wiesen-barred-shelf",
+  "location": "wiesen-e13",
+  "activation": "approach",
+  "cue": {
+    "id": "wiesen-barred-shelf-cue",
+    "text": "The shelf shifts a finger’s width and stops against a bar on the far side.",
+    "kind": "obstacle",
+    "dark_text": "The shelf gives a little and stops against a bar."
+  },
+  "stage": "wiesen-barred-shelf-stage",
+  "weight": 5,
+  "requires_light": false,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-bar-tried",
+      "wiesen-vent-open"
+    ]
+  }
+}

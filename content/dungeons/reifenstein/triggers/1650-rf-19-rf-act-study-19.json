@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-study-19",
+  "location": "rf-19",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-study-19-cue",
+    "text": "A diagram of a tongue is stitched into a pillowcase."
+  },
+  "stage": "rf-study-19",
+  "weight": 4,
+  "requires_light": true
+}

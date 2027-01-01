@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-kiln-bank-fare-in-frogs",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-fare-in-frogs-cue",
+      "text": "A boy pays his fare in frogs. The ferryman counts them into a jug while the mouth in his ribs counts backwards. One frog vanishes under the landing with a silver tag on its leg.",
+      "dark_text": "“Four, five, six.” A thinner voice counts down from six. A frog plops into the water."
+    },
+    "stage": "bs-kiln-bank-fare-in-frogs-event"
+  },
+  {
+    "id": "bs-kiln-bank-keel-box",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-keel-box-cue",
+      "text": "A closed box sits snug in the ribs of a beached ferry. A fishhook bent double holds its narrow catch shut.",
+      "dark_text": "Water slaps a hollow hull. A hook ticks against wood with each slap."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-kiln-bank-comb-maker",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-comb-maker-cue",
+      "text": "A woman carving combs at the landing shows a little bone fork with teeth on both sides. “A bite of your supper for this?”",
+      "dark_text": "A file rasps against something hard. A woman calls, “A bite of your supper for this?”"
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-kiln-bank-rain-of-buttons",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-rain-of-buttons-cue",
+      "text": "A string breaks overhead. A shower of hard clay buttons pours down on the party from a drying loft.",
+      "dark_text": "A cord snaps. Little hard things patter on the boards all around."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-kiln-bank-first-haircut",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-first-haircut-cue",
+      "text": "A father trims his daughter’s fringe clear of the eyes at the back of her head. She gives the clippings to a bald clay saint.",
+      "dark_text": "Scissors snip close by. A little girl asks, “Can I give him curls?”"
+    }
+  },
+  {
+    "id": "bs-kiln-bank-net-float",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-net-float-cue",
+      "text": "A cork float bobs in a hole in the landing. A pouch snags on its line beyond arm’s reach over the rotten boards.",
+      "dark_text": "Wet cork squeaks against a piling. A line draws tight and the planks creak."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-kiln-bank-thumb-alphabet",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-thumb-alphabet-cue",
+      "text": "Strange thumb marks run along a wet clay bench. The last few curve down towards a hollow under the seat.",
+      "dark_text": "A damp bench gives under a hand. A row of thumb dents curls under its edge."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-kiln-bank-guest-of-honour",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-guest-of-honour-cue",
+      "text": "A bride and groom feed wedding broth to a seated corpse. The bride’s lips stay shut. From under her bodice an old voice asks for salt.",
+      "dark_text": "“Grandmother first.” A spoon scrapes a bowl. An old voice asks for salt."
+    }
+  },
+  {
+    "id": "bs-kiln-bank-cliff-laundry",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-cliff-laundry-cue",
+      "text": "A glint on a high ledge above a sheer drop comes and goes as the ferrymen’s washing flaps across it.",
+      "dark_text": "Wet cloth flaps overhead. Drops strike the pool far below."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-kiln-bank-milk-teeth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-milk-teeth-cue",
+      "text": "A row of little teeth sits in a narrow crack in loose stone by a doorway. Something gleams like silver behind them.",
+      "dark_text": "Small hard beads grate together in a gap. A stone wobbles under a palm."
+    },
+    "stage": "beneath-crack-open"
+  }
+]

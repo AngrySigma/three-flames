@@ -1,0 +1,10 @@
+{
+  "id": "rf-32",
+  "name": "Dry powder",
+  "cue": {
+    "id": "rf-32-cue",
+    "text": "A flame lights the powder store from behind thick glass. The door has a hook for hanging a lamp outside.",
+    "dark_text": "Sulphur catches in the throat. The door has a lamp hook on its outer face."
+  },
+  "wandering": "rf-wander-works"
+}

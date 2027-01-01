@@ -1,0 +1,6 @@
+{
+  "id": "bellwater-watch",
+  "results": {
+    "$concat": "bellwater-watch/*.json"
+  }
+}

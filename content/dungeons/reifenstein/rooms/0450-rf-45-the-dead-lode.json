@@ -1,0 +1,10 @@
+{
+  "id": "rf-45",
+  "name": "The dead lode",
+  "cue": {
+    "id": "rf-45-cue",
+    "text": "The silver vein holds the casts of hands. Shining scales loosen above us at the sound of a boot striking the wall.",
+    "dark_text": "A tap on the rock returns higher up. Thin flakes patter down."
+  },
+  "wandering": "rf-wander-water"
+}

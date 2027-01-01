@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-engine-cradle-keel-stone",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-keel-stone-cue",
+      "text": "Something golden flashes in a tight split between two loose stones wedged against the lowest rib.",
+      "dark_text": "Two heavy stones grind against the rib."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-green-beam",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-green-beam-cue",
+      "text": "A green gleam leaks through a narrow crack between loose blocks over a beam of black iron.",
+      "dark_text": "Cold grit trickles down over an iron beam."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-engine-cradle-tile-slit",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-tile-slit-cue",
+      "text": "A bright disc turns in a slit between loose stone tiles that tilt with every step.",
+      "dark_text": "A metallic rattle comes from the shifting tiles."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-engine-cradle-glass-pit",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-glass-pit-cue",
+      "text": "A clear gem winks from a fissure in the loose stone curb of a pit full of glass.",
+      "dark_text": "The curb trembles over the sound of breaking glass."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-pillar-brace",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-pillar-brace-cue",
+      "text": "Something like silver foil glitters in a crack among the loose stones bracing a leaning pillar.",
+      "dark_text": "A thin sheet rustles between loose stones."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-ore",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-ore-cue",
+      "text": "A gleam of red ore shows in a narrow split through a loose block on the rock face behind the wheel.",
+      "dark_text": "The rock face trembles in time with the wheel."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-engine-cradle-shell",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-shell-cue",
+      "text": "A bright curved edge catches our light in a gap a finger wide between loose paving slabs.",
+      "dark_text": "Loose slabs scrape against a hard smooth edge."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-engine-cradle-seal-print",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-seal-print-cue",
+      "text": "A little stamped disc shines through a crack between two loose stones at the base of a great door.",
+      "dark_text": "The bottom of a door scrapes loose masonry."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-pin-stars",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-pin-stars-cue",
+      "text": "Points of silver glitter deep in a slit between the loose stones of a dry gutter.",
+      "dark_text": "Water drips into a crack in the loose stone bed."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-tooth-root",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-tooth-root-cue",
+      "text": "A golden tooth glints in a thin crack at the base of a rocking slab. The whole slab moves as the wheel turns.",
+      "dark_text": "A slab knocks against the floor with each turn."
+    },
+    "stage": "beneath-crack-deep"
+  }
+]

@@ -1,0 +1,100 @@
+{
+  "id": "ktt-crystal-cabinet-stage",
+  "knock_opens": "pick-fish-lock",
+  "inspections": [
+    {
+      "id": "ktt-fish-cabinet",
+      "name": "the fish-carved cabinet"
+    }
+  ],
+  "options": [
+    {
+      "id": "search",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-crystal-cabinet-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-crystal-cabinet-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-hall-crystal"
+          }
+        ]
+      },
+      "check": {
+        "kind": "search"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-crystal-cabinet-failed",
+            "value": "We tried the scales and the fins. The cabinet stayed shut."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pick-fish-lock",
+      "weight": 3,
+      "turns": 1,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-crystal-cabinet-stage-method",
+            "value": "We worked at the fish-mouth keyhole with fine lock tools."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-crystal-cabinet-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-crystal-cabinet-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-hall-crystal"
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-crystal-cabinet-stage-pick-fish-lock-failed",
+            "value": "The fine tools failed to move the lock."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "specialists-tools"
+                ]
+              }
+            ]
+          }
+        ],
+        "character_class": "Specialist"
+      }
+    }
+  ]
+}

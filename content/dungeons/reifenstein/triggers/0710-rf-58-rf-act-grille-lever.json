@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-grille-lever",
+  "location": "rf-58",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-grille-lever-cue",
+    "text": "The grille sits in deep grooves. There is a place for a wedge."
+  },
+  "stage": "rf-grille-lever",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-wedged"
+    ]
+  }
+}

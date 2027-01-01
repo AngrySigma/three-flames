@@ -1,0 +1,28 @@
+{
+  "id": "wiesen-jam-stage",
+  "knock_opens": "wiesen-free-jam",
+  "options": [
+    {
+      "id": "wiesen-free-jam",
+      "turns": 2,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-dowry-open"
+          },
+          {
+            "kind": "expose",
+            "id": "wiesen-dowry"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-dowry-exposed-cue"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

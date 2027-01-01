@@ -1,0 +1,23 @@
+{
+  "id": "herders-line-stage",
+  "options": [
+    {
+      "id": "herders-line-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "herders-line-account",
+            "value": "We helped hoist the net. A calf the weight of a pig landed in it before we could let go."
+          },
+          {
+            "kind": "set-flag",
+            "id": "sling-raised"
+          }
+        ]
+      }
+    }
+  ]
+}

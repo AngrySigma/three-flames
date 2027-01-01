@@ -1,0 +1,134 @@
+{
+  "id": "ktt-ledger-drawer-stage",
+  "knock_opens": "work-handle-stop",
+  "options": [
+    {
+      "id": "search",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-ledger-drawer-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-ledger-drawer-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-cutters-pay"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-carters-pay"
+          }
+        ]
+      },
+      "check": {
+        "kind": "search"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-ledger-drawer-failed",
+            "value": "The desk scraped across the floor. No drawer opened."
+          }
+        ]
+      }
+    },
+    {
+      "id": "work-handle-stop",
+      "weight": 3,
+      "turns": 0,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-ledger-drawer-stage-method",
+            "value": "We slid the wooden stop while turning the lower handle; the drawer came out."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-ledger-drawer-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-ledger-drawer-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-cutters-pay"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-carters-pay"
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-ledger-drawer-stage-work-handle-stop-failed",
+            "value": "The lower handle turned, but the wooden stop would not release."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "specialists-tools"
+                ]
+              }
+            ]
+          }
+        ],
+        "character_class": "Specialist"
+      }
+    },
+    {
+      "id": "read-pay-desk",
+      "spell": "Comprehend Languages",
+      "weight": 1,
+      "turns": 0,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "read-pay-desk-report",
+            "value": "A finger on the lettering made the clerk’s note plain. “Slide the stop and turn the lower handle together.” We tried it."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-ledger-drawer-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-ledger-drawer-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-cutters-pay"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-carters-pay"
+          }
+        ]
+      }
+    }
+  ]
+}

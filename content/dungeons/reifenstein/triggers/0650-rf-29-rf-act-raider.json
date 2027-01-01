@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-raider",
+  "location": "rf-29",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-raider-cue",
+    "text": "A raider at the listening floor holds a finger to his lips."
+  },
+  "stage": "rf-raider",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-dog-free"
+    ]
+  }
+}

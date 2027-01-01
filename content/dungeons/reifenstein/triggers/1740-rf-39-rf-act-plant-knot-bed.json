@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-plant-knot-bed",
+  "location": "rf-39",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-plant-knot-bed-cue",
+    "text": "An empty hollow lies between the warm roots."
+  },
+  "stage": "rf-plant-knot-bed",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "item": "rf-knot-bed",
+    "known_cue": "rf-living"
+  }
+}

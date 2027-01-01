@@ -1,0 +1,22 @@
+{
+  "id": "wiesen-ana",
+  "location": "wiesen-1-door",
+  "activation": "entry",
+  "cue": {
+    "id": "wiesen-ana-cue",
+    "text": "A woman stood beside the board prints and asked about the wedding shoes.",
+    "kind": "other"
+  },
+  "stage": "wiesen-ana-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [
+      "wiesen-dowry-open"
+    ],
+    "clear": [
+      "wiesen-ana-heard"
+    ]
+  }
+}

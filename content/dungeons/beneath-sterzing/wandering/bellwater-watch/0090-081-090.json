@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-bellwater-fishers-kiss",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-fishers-kiss-cue",
+      "text": "Two carved fish meet nose to nose on a loose stone slab. A golden gleam shines through a narrow crack between their lips.",
+      "dark_text": "A flat stone shifts underfoot. Water whistles through a slit in its face."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-bellwater-old-quarrel",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-old-quarrel-cue",
+      "text": "Two men on opposite banks mend opposite ends of the same net. Each tells the other to keep to his own river.",
+      "dark_text": "“Keep to your own river!” The same words come back in a much deeper voice."
+    }
+  },
+  {
+    "id": "bs-bellwater-pigeon-holes",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-pigeon-holes-cue",
+      "text": "A pigeon pecks at a glint inside a nest hole on a high ledge above a sheer drop into foam. It keeps missing.",
+      "dark_text": "A pigeon coos overhead between bouts of hard pecking. Foam hisses far below."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-bellwater-stone-laundry",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-stone-laundry-cue",
+      "text": "A wash of water sweeps a heap of loose pounding stones off a platform overhead. The stones are bouncing down at us.",
+      "dark_text": "Water surges overhead. Round stones clatter off the wall and roll between our feet."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-bellwater-blind-basket",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-blind-basket-cue",
+      "text": "A closed willow basket has neither gaps nor handles. A narrow bone catch holds the lid under a coating of black pitch.",
+      "dark_text": "The smell of pitch hangs over a creak of wicker. A rigid lip circles the top."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-bellwater-tallow-moon",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-tallow-moon-cue",
+      "text": "A candle floats on a cake of fat. Pale fish take turns biting the edge until the candle heels over and goes out.",
+      "dark_text": "Small mouths smack at the surface. A hiss leaves the smell of a snuffed candle."
+    }
+  },
+  {
+    "id": "bs-bellwater-bend-warden",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-bend-warden-cue",
+      "text": "A watchman at the bend offers a tiny knotted loop of glass for food. He wears a larger one round his neck.",
+      "dark_text": "Glass clinks against glass. “For food,” a man says. “The little one.”"
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-bellwater-washer-beam",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-washer-beam-cue",
+      "text": "A parcel snags on a splinter halfway across a rotten washing beam. It hangs out of reach over a curtain of falling water.",
+      "dark_text": "A beam splinters under a small shifting weight. Water crashes down in a solid sheet."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-bellwater-bone-almanac",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-bone-almanac-cue",
+      "text": "Unreadable signs cover a great curved rib hanging by the river. The last sign points to a little patch of fresh mortar at its foot.",
+      "dark_text": "A great curved bone creaks on its chain. The air smells of fresh mortar."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-bellwater-small-ferry",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-small-ferry-cue",
+      "text": "A mouse boards a floating clog. Halfway across the stream it jumps into another clog going the other way.",
+      "dark_text": "Tiny feet patter on hollow wood. Two wooden shoes bump together in the current."
+    }
+  }
+]

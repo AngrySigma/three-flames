@@ -1,0 +1,75 @@
+{
+  "id": "ktt-runaway",
+  "options": [
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-boy-passes",
+            "value": "He went on calling for help behind us."
+          }
+        ]
+      }
+    },
+    {
+      "id": "give-provisions",
+      "weight": 6,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "ktt-stolen-reply"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rations",
+                  "rations-iron-day"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "show-the-road",
+      "weight": 5,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "ktt-stolen-reply"
+          }
+        ]
+      },
+      "check": {
+        "kind": "leadership",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-boy-bolts",
+            "value": "At the sound of crockery he tore away downhill."
+          }
+        ]
+      }
+    }
+  ]
+}

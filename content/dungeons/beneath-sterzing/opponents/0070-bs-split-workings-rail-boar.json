@@ -1,0 +1,13 @@
+{
+  "id": "bs-split-workings-rail-boar",
+  "name": "a blind boar sharpening its tusks on a rail",
+  "count": 1,
+  "hit_dice": 2,
+  "stamina": 3,
+  "wounds": 6,
+  "defence": 0,
+  "armour": 1,
+  "damage_die": 8,
+  "morale": 8,
+  "opening_feet": 40
+}

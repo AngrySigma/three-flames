@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-31-36",
+  "location": "rf-31-36",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-31-36-cue",
+    "text": "Two ranks of timber block the bend.",
+    "dark_text": "Timbers rub together across the passage."
+  },
+  "stage": "rf-cross-31-36",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-31-36"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "bs-blue-larder-shroud-moths",
+  "name": "two shroud moths with claws like sewing needles",
+  "count": 2,
+  "hit_dice": 2,
+  "stamina": 2,
+  "wounds": 5,
+  "defence": 2,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 7,
+  "opening_feet": 10
+}

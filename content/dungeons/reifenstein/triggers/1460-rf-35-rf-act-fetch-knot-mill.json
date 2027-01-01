@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-knot-mill",
+  "location": "rf-35",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-knot-mill-cue",
+    "text": "One warm lump has rolled clear of the teeth."
+  },
+  "stage": "rf-fetch-knot-mill",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-knot-mill"
+    ]
+  }
+}

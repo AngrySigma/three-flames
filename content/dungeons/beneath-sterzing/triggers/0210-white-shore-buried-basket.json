@@ -1,0 +1,18 @@
+{
+  "id": "buried-basket",
+  "location": "white-shore",
+  "activation": "optional",
+  "cue": {
+    "id": "buried-basket-cue",
+    "text": "A digging basket is caught in the black wall. One strap disappears under the chips."
+  },
+  "stage": "buried-basket-stage",
+  "weight": 7,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "pin-hung"
+    ]
+  }
+}

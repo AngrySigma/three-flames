@@ -1,0 +1,23 @@
+{
+  "id": "wiesen-wheel-rubble-stage",
+  "options": [
+    {
+      "id": "wiesen-clear-wheel",
+      "turns": 2,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-wheel-clear"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-refusal-cue"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

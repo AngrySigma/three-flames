@@ -1,0 +1,10 @@
+{
+  "id": "rf-12",
+  "name": "Blind keep",
+  "cue": {
+    "id": "rf-12-cue",
+    "text": "The older firing slits face the road. A fresh row points down a shaft inside the castle.",
+    "dark_text": "Cold air cuts through the wall at two heights. The floor smells of burnt powder."
+  },
+  "wandering": "rf-wander-upper"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "high-water-stage",
+  "options": [
+    {
+      "id": "high-water-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "high-water-account",
+            "value": "We cut a hand mark by the first peg above flood level. The shelf led dry to the ferry steps. A little bag of toll money hung on the last peg."
+          },
+          {
+            "kind": "set-flag",
+            "id": "shelf-marked"
+          },
+          {
+            "kind": "expose",
+            "id": "boat-toll"
+          }
+        ]
+      }
+    }
+  ]
+}

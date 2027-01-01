@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-engine-cradle-red-sling",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-red-sling-cue",
+      "text": "A bundle in a red sling hangs just out of reach from a rail over an open shaft.",
+      "dark_text": "A sling squeaks in a rising draught."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-coal-bag",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-coal-bag-cue",
+      "text": "A leather pouch is caught on a valve across a bed of glowing cinders.",
+      "dark_text": "Hot cinders crackle and we smell singed leather."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-engine-cradle-coolant",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-coolant-cue",
+      "text": "A waxed parcel spins by its cord in the mouth of a fast drain beyond our reach.",
+      "dark_text": "Something flaps and slaps in the racing water."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-engine-cradle-black-parcel",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-black-parcel-cue",
+      "text": "A black parcel has wedged itself behind a piston. The floor between runs under the piston with each stroke.",
+      "dark_text": "A heavy piston thuds against a belt underfoot."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-tassel",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-tassel-cue",
+      "text": "A tasselled bag dangles by its strings from a brass whisker beyond the broken end of the walk.",
+      "dark_text": "We hear tassels brush against metal beyond the break."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-looped-handle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-looped-handle-cue",
+      "text": "A little satchel hangs by one loop across a grid of fine wires that glow at a touch.",
+      "dark_text": "A faint buzz comes from a grid in the path."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-engine-cradle-rib-foot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-rib-foot-cue",
+      "text": "A bundle of hide has snagged on the far foot of a rib across a slick of smoking oil.",
+      "dark_text": "Thick oil bubbles and smokes between the ribs."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-engine-cradle-votive",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-votive-cue",
+      "text": "A pilgrim’s pouch hangs from a nail out past the lip of a chute full of metal shavings.",
+      "dark_text": "The chute rattles as sharp curls of metal pour past."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-stitch",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-stitch-cue",
+      "text": "A silver-stitched packet catches on a spike beyond arm’s length over a row of whipping chains.",
+      "dark_text": "Chains lash the bottom of a narrow trough."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-bundle-hook",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-bundle-hook-cue",
+      "text": "A bundle wrapped in sailcloth hangs from a hook on the far side of a swinging blade.",
+      "dark_text": "Heavy cloth snaps in the wake of a swinging blade."
+    },
+    "stage": "beneath-snag-deep"
+  }
+]

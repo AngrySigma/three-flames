@@ -1,0 +1,18 @@
+{
+  "id": "ktt-blind-embrace",
+  "options": [
+    {
+      "id": "within-reach",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "embrace",
+            "id": "ktt-embrace"
+          }
+        ]
+      }
+    }
+  ]
+}

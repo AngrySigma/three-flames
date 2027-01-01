@@ -1,0 +1,82 @@
+{
+  "id": "ktt-bench-flue-stage",
+  "options": [
+    {
+      "id": "search",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-bench-flue-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-bench-flue-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-scent-box"
+          }
+        ]
+      },
+      "check": {
+        "kind": "search"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-bench-flue-failed",
+            "value": "We came away with soot to the elbow."
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-service-masonry",
+      "weight": 2,
+      "turns": 1,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-bench-flue-stage-method",
+            "value": "We identified the small service cavity in the patched masonry and shifted its loose facing."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-bench-flue-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-bench-flue-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-scent-box"
+          }
+        ]
+      },
+      "check": {
+        "kind": "architecture"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-bench-flue-stage-read-service-masonry-failed",
+            "value": "We could not distinguish a removable face in the soot-dark masonry."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "character_class": "Specialist"
+      }
+    }
+  ]
+}

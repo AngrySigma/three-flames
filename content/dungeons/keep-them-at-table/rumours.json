@@ -1,0 +1,13 @@
+[
+  {
+    "id": "ktt-silver-horse-rumour",
+    "subject": "ktt-old-quarry",
+    "weight": 12,
+    "repeat_weight": 2,
+    "text": "“There's a split block down in the old quarry. Have to go round the back of it to see the stairs. We used to go down as far as the red dog. My brother got a little silver horse out of there. Father beat him bloody for it.” “What became of the horse?” “Mother wears it to church.”",
+    "grants": [
+      "ktt-mouth",
+      "ktt-quarry-approach"
+    ]
+  }
+]

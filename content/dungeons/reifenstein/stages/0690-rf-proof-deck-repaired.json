@@ -1,0 +1,28 @@
+{
+  "id": "rf-proof-deck-repaired",
+  "options": [
+    {
+      "id": "rf-show-proof",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-salvage",
+            "value": "The sentry accepted the stamped tally and our work."
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-salvage"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-merchant-tally"
+      }
+    }
+  ]
+}

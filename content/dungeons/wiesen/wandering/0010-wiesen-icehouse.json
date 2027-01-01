@@ -1,0 +1,36 @@
+{
+  "id": "wiesen-icehouse",
+  "results": [
+    {
+      "id": "wiesen-drips",
+      "weight": 4,
+      "cue": {
+        "id": "wiesen-drips-cue",
+        "text": "Meltwater ticks against the stone.",
+        "dark_text": "We heard water ticking into a pool."
+      }
+    },
+    {
+      "id": "wiesen-grit",
+      "weight": 1,
+      "cue": {
+        "id": "wiesen-grit-cue",
+        "text": "A shower of grit rattled down. We stepped aside.",
+        "dark_text": "We heard grit rattle against stone."
+      },
+      "once": true,
+      "fallback": "wiesen-drips"
+    },
+    {
+      "id": "wiesen-warning",
+      "weight": 1,
+      "cue": {
+        "id": "wiesen-warning-cue",
+        "text": "Jakob Fiegl called, “I heard you!” and ducked out of sight.",
+        "dark_text": "A man shouted, “I heard you!”"
+      },
+      "once": true,
+      "fallback": "wiesen-drips"
+    }
+  ]
+}

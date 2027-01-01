@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-11-33",
+  "location": "rf-11-33",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-11-33-cue",
+    "text": "A salt streak runs beside the pipe into a narrow seam.",
+    "dark_text": "Air streams past the salt pipe."
+  },
+  "stage": "rf-cross-11-33",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-11-33"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "lasso",
+  "weight": 4,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "regional-find",
+        "id": "lasso-result",
+        "value": "A loop of rope tightened round the prize. We hauled it in."
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [],
+    "equipment": [
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "rope"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "check": {
+    "kind": "sleight-of-hand",
+    "modifier": 2
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "lasso-miss",
+        "value": "Our loop slipped off."
+      }
+    ]
+  }
+}

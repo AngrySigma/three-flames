@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-watch-61",
+  "location": "rf-61",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-watch-61-cue",
+    "text": "The bank of dry grey mud has room to set down a whole stretcher."
+  },
+  "stage": "rf-watch-61",
+  "weight": 1,
+  "requires_light": true
+}

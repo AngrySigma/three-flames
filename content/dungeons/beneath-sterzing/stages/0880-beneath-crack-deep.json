@@ -1,0 +1,165 @@
+{
+  "id": "beneath-crack-deep",
+  "options": [
+    {
+      "id": "examine",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "examine-result",
+            "value": "We eased the stone that carried no weight aside. The glint came away in our hands."
+          }
+        ]
+      },
+      "check": {
+        "kind": "architecture",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "examine-miss",
+            "value": "The load rested on the very stone we needed to shift."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrench-stone",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "wrench-stone-result",
+            "value": "We pulled the stone free and scooped up the gleaming prize."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "strength",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "wrench-stone-miss",
+            "value": "The stone tipped and crushed fingers against the next block.",
+            "damage": {
+              "dice": 1,
+              "faces": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lever-stone",
+      "weight": 5,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "lever-stone-result",
+            "value": "A bar held the stones apart while we worked the find loose."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "check": {
+        "kind": "architecture",
+        "modifier": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "lever-stone-miss",
+            "value": "We felt the weight shift and let the bar down slowly."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We left the loose stones where they lay."
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "chip-away",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "chip-away-result",
+            "value": "We chipped a notch beside it and worked it free."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "pick",
+                  "horsemans-pick",
+                  "silver-horsemans-pick"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "check": {
+        "kind": "architecture",
+        "modifier": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "chip-away-miss",
+            "value": "The first blow sent a crack running straight through it."
+          }
+        ]
+      }
+    }
+  ]
+}

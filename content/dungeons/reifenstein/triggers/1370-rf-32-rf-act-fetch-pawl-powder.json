@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-pawl-powder",
+  "location": "rf-32",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-pawl-powder-cue",
+    "text": "There is a greasy tooth under the lid of a dry box."
+  },
+  "stage": "rf-fetch-pawl-powder",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-pawl-powder"
+    ]
+  }
+}

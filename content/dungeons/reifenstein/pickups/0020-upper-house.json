@@ -1,0 +1,65 @@
+[
+  {
+    "id": "rf-service",
+    "room": "rf-13",
+    "name": "a silver hunting service",
+    "silver": 630,
+    "kind": "valuable",
+    "load": "rigid",
+    "hidden": true
+  },
+  {
+    "id": "rf-sword",
+    "room": "rf-16",
+    "name": "Konrad’s silver-hilted sword",
+    "silver": 540,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  },
+  {
+    "id": "rf-badge",
+    "room": "rf-18",
+    "name": "a jewelled pilgrim badge",
+    "silver": 420,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-armour",
+    "room": "rf-20",
+    "name": "a fluted harness on a fitting stand",
+    "silver": 490,
+    "kind": "valuable",
+    "load": "rigid",
+    "hidden": true
+  },
+  {
+    "id": "rf-lock",
+    "room": "rf-20",
+    "name": "a wheel-lock pistol with a split stock",
+    "silver": 210,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  },
+  {
+    "id": "rf-pledges",
+    "room": "rf-21",
+    "name": "a chest of pledged plate",
+    "silver": 950,
+    "kind": "valuable",
+    "load": "rigid",
+    "hidden": true
+  },
+  {
+    "id": "rf-type",
+    "room": "rf-24",
+    "name": "a box of lead type",
+    "silver": 100,
+    "kind": "valuable",
+    "load": "rigid",
+    "hidden": true
+  }
+]

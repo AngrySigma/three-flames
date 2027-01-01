@@ -1,0 +1,19 @@
+{
+  "id": "swallow-table",
+  "location": "blue-larder",
+  "activation": "optional",
+  "cue": {
+    "id": "swallow-table-cue",
+    "text": "A swallow with a split tail is stamped on every place at the dead potter’s table. The last bowl is upside down."
+  },
+  "stage": "swallow-table-stage",
+  "weight": 7,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "swallow-copied",
+      "seam-open"
+    ]
+  }
+}

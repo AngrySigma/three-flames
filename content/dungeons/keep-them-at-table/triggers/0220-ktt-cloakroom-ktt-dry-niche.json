@@ -1,0 +1,23 @@
+{
+  "id": "ktt-dry-niche",
+  "location": "ktt-cloakroom",
+  "activation": "optional",
+  "stage": "ktt-dry-niche-stage",
+  "cue": {
+    "id": "ktt-dry-niche-cue",
+    "text": "A painted chest lies on its side in a dry niche. One foot is longer than the others.",
+    "kind": "treasure",
+    "dark_text": "We brushed against a chest resting on its side."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-dry-niche-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

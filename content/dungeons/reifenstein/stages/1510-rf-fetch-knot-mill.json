@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-knot-mill",
+  "options": [
+    {
+      "id": "rf-lift-knot-mill",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-knot-mill"
+          },
+          {
+            "kind": "take",
+            "id": "rf-knot-mill"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-knot-mill"
+          }
+        ]
+      }
+    }
+  ]
+}

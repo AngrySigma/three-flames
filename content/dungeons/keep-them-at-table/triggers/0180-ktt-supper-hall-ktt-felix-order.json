@@ -1,0 +1,15 @@
+{
+  "id": "ktt-felix-order",
+  "location": "ktt-supper-hall",
+  "activation": "optional",
+  "stage": "ktt-hear-marcella",
+  "cue": {
+    "id": "ktt-felix-order-cue",
+    "text": "Felix attends beside the named seats.",
+    "dark_text": "We heard the attendant repeating his instructions."
+  },
+  "contact": {
+    "kind": "creature"
+  },
+  "requires_light": false
+}

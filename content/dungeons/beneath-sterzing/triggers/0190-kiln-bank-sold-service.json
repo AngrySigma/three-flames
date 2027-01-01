@@ -1,0 +1,20 @@
+{
+  "id": "sold-service",
+  "location": "kiln-bank",
+  "activation": "optional",
+  "cue": {
+    "id": "sold-service-cue",
+    "text": "A potter taps a broken link against a bowl bearing a swallow with a split tail. The lips in his ribs move with each tap."
+  },
+  "stage": "sold-service-stage",
+  "weight": 5,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "silver-cut"
+    ],
+    "clear": [
+      "chain-claimed"
+    ]
+  }
+}

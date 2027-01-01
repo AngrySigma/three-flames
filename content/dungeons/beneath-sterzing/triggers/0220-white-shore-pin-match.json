@@ -1,0 +1,22 @@
+{
+  "id": "pin-match",
+  "location": "white-shore",
+  "activation": "optional",
+  "cue": {
+    "id": "pin-match-cue",
+    "text": "A clay mould lies on the sill wrapped in a potter’s apron with a slit across the ribs. The three wheels on the pin fit it exactly."
+  },
+  "stage": "pin-match-stage",
+  "weight": 9,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "pin-hung",
+      "pin-impression"
+    ],
+    "clear": [
+      "pin-marked",
+      "pin-returned"
+    ]
+  }
+}

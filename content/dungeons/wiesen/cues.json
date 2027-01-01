@@ -1,0 +1,76 @@
+[
+  {
+    "id": "wiesen-painted-wing-cue",
+    "text": "On the delivery slip Els drew the seam under the painted wing. Lift there, clear of the clasp."
+  },
+  {
+    "id": "wiesen-scratched-plan-cue",
+    "text": "A plan scratched into the ice shows a counting table between bottles and a hoist. Both sides have a way in."
+  },
+  {
+    "id": "wiesen-tongs-loose-cue",
+    "text": "The silver tongs have two fine hooks, shaped to work a latch or lift a lid."
+  },
+  {
+    "id": "wiesen-refusal-cue",
+    "text": "Beyond the wheel we read Els Plank’s refusal. “Otl Senn may write off his own losses. He shall have no part of my marriage money.”"
+  },
+  {
+    "id": "wiesen-dowry-exposed-cue",
+    "text": "The open chest held Els Plank’s own marriage silver. Otl had tried to take it against his losses. Every coin we carried off came out of her share."
+  },
+  {
+    "id": "wiesen-braced-cue",
+    "text": "The pinned beam now reaches the ledge. The dry curb still runs beside it."
+  },
+  {
+    "id": "wiesen-wire-taut-cue",
+    "text": "We fixed the hook to the bottle line. The wire pulls tight towards the bottles and the counting grille."
+  },
+  {
+    "id": "wiesen-bastian-e07-clear-cue",
+    "text": "The axe fell silent. We heard the mules and their drivers hurry away. Bastian Kröll no longer holds the bottle room.",
+    "clears": "wiesen-bastian-e07-cue"
+  },
+  {
+    "id": "wiesen-bastian-e08-clear-cue",
+    "text": "The axe fell silent. We heard the mules and their drivers hurry away. Bastian Kröll no longer holds the bottle room.",
+    "clears": "wiesen-bastian-e08-cue"
+  },
+  {
+    "id": "wiesen-ruprecht-e09-clear-cue",
+    "text": "Ruprecht Tasser no longer bars the hoist stairs.",
+    "clears": "wiesen-ruprecht-e09-cue"
+  },
+  {
+    "id": "wiesen-ruprecht-e10-clear-cue",
+    "text": "Ruprecht Tasser no longer bars the hoist stairs.",
+    "clears": "wiesen-ruprecht-e10-cue"
+  },
+  {
+    "id": "wiesen-tube-exposed-cue",
+    "text": "Inside the tube lay coin and Otl’s register of tolls. Whole columns of payments carry his mark."
+  },
+  {
+    "id": "wiesen-hoist-secured-cue",
+    "text": "The brake holds. The spring walk is clear of the rope."
+  },
+  {
+    "id": "wiesen-box-exposed-cue",
+    "text": "A box of good coin lay behind the grille with receipts for summer ice that Otl never delivered."
+  },
+  {
+    "id": "wiesen-seam-cue",
+    "text": "Every coin has the same flat casting seam. A wire beneath the table tightens against the bottle latch."
+  },
+  {
+    "id": "wiesen-offerings-exposed-cue",
+    "text": "Seed rings surround the offerings of the dairy families. The threaded base now lies loose."
+  },
+  {
+    "id": "wiesen-draft-cue",
+    "text": "The door gave way. A through-draft now runs from the spring shaft to the butter gallery.",
+    "dark_text": "A gust blew past as we freed the bar and opened the door.",
+    "clears": "wiesen-barred-shelf-cue"
+  }
+]

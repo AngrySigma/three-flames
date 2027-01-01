@@ -1,0 +1,163 @@
+{
+  "id": "rf-cross-13-54",
+  "options": [
+    {
+      "id": "rf-with-konrad",
+      "weight": 18,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-13-54"
+          },
+          {
+            "kind": "report",
+            "id": "rf-with-konrad",
+            "value": "The watch stepped aside for Konrad."
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-consent"
+        ],
+        "clear": []
+      }
+    },
+    {
+      "id": "rf-show-seal",
+      "weight": 14,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-13-54"
+          },
+          {
+            "kind": "report",
+            "id": "rf-show-seal",
+            "value": "The commander's seal opened the way."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-signet"
+      }
+    },
+    {
+      "id": "rf-court-escort",
+      "weight": 12,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-13-54"
+          },
+          {
+            "kind": "report",
+            "id": "rf-court-escort",
+            "value": "The usher let us through."
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-leave"
+        ],
+        "clear": []
+      }
+    },
+    {
+      "id": "rf-work-lock",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-13-54"
+          },
+          {
+            "kind": "report",
+            "id": "rf-work-lock",
+            "value": "We eased the fastening back."
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-13-54"
+          },
+          {
+            "kind": "report",
+            "id": "rf-work-lock",
+            "value": "We failed to open the way."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-force",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-13-54"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-alarm"
+          },
+          {
+            "kind": "report",
+            "id": "rf-force",
+            "value": "The barrier gave way. Someone called for help."
+          }
+        ]
+      },
+      "check": {
+        "kind": "doors"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-13-54"
+          },
+          {
+            "kind": "report",
+            "id": "rf-force",
+            "value": "The barrier held."
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-13-54"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

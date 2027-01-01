@@ -1,0 +1,15 @@
+{
+  "id": "rf-wander-service",
+  "results": [
+    {
+      "id": "rf-visitor-attendant",
+      "weight": 1,
+      "cue": {
+        "id": "rf-visitor-attendant-cue",
+        "text": "An attendant tries to haul a sleeping man out of a scalding bath."
+      },
+      "stage": "rf-meet-attendant",
+      "once": true
+    }
+  ]
+}

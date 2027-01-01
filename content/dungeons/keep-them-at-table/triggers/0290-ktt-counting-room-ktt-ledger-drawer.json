@@ -1,0 +1,23 @@
+{
+  "id": "ktt-ledger-drawer",
+  "location": "ktt-counting-room",
+  "activation": "optional",
+  "stage": "ktt-ledger-drawer-stage",
+  "cue": {
+    "id": "ktt-ledger-drawer-cue",
+    "text": "The pay desk has two rows of handles and only one row of drawers. A line of faded Latin runs along the lower rail.",
+    "kind": "treasure",
+    "dark_text": "We felt a row of handles along the desk."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-ledger-drawer-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

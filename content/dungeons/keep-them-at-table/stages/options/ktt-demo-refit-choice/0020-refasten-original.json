@@ -1,0 +1,28 @@
+{
+  "id": "refasten-original",
+  "weight": 5,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "restore",
+        "id": "ktt-demo-silver-cuff"
+      },
+      {
+        "kind": "clear-flag",
+        "id": "ktt-demo-open"
+      },
+      {
+        "kind": "witness",
+        "id": "ktt-demo-restrained-cue"
+      }
+    ]
+  },
+  "requires": {
+    "set": [
+      "ktt-demo-open"
+    ],
+    "clear": [],
+    "item": "ktt-demo-silver-cuff"
+  }
+}

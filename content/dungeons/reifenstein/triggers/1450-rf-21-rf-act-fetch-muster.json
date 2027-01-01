@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-muster",
+  "location": "rf-21",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-muster-cue",
+    "text": "One roll under the press has the seal of the chapter."
+  },
+  "stage": "rf-fetch-muster",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-muster"
+    ]
+  }
+}

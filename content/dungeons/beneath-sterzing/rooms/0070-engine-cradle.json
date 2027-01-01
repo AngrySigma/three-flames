@@ -1,0 +1,41 @@
+{
+  "id": "engine-cradle",
+  "name": "Engine Cradle",
+  "cue": {
+    "id": "engine-cradle-cue",
+    "text": "A wheel as wide as Sterzing hangs inside a cage of ribs. Long brass arms fit another piece to its rim. Across the gulf a patch of night sky turns in broad daylight.",
+    "dark_text": "The floor shivers each time a great weight settles in its socket. Water runs between the ribs."
+  },
+  "wandering": "engine-cradle-watch",
+  "find_rate": 2000,
+  "depth": 5,
+  "sections": [
+    {
+      "name": "Transit Archive",
+      "check": "search",
+      "tool": "lantern",
+      "spell": "Comprehend Languages",
+      "cue": "Rows of glass plates bear minute writing. Only the cargo manifests have gold rims.",
+      "success": "We sorted out the gold plates and packed them between cloths.",
+      "failure": "The script blurred into one long line."
+    },
+    {
+      "name": "Balance Tower",
+      "check": "climb",
+      "tool": "rope",
+      "spell": "Spider Climb",
+      "cue": "A nest of platinum wire turns above the counterweight.",
+      "success": "We reached the nest and wound the wire onto a spool.",
+      "failure": "The tower shuddered and we came down."
+    },
+    {
+      "name": "Pilot’s Vault",
+      "check": "tinkering",
+      "tool": "specialists-tools",
+      "spell": "Knock",
+      "cue": "The pilot’s pay rests behind six brass shutters. All six catches lift together.",
+      "success": "We opened the shutters and took the sealed pay packets.",
+      "failure": "The catches dropped before we could reach the pay."
+    }
+  ]
+}

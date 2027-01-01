@@ -1,0 +1,19 @@
+{
+  "id": "warm-reed",
+  "location": "bellwater",
+  "activation": "optional",
+  "cue": {
+    "id": "warm-reed-cue",
+    "text": "A cut reed drifts sideways out of a crack. Water there runs hot for three heartbeats in every twelve."
+  },
+  "stage": "warm-reed-stage",
+  "weight": 2,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "gutter-found",
+      "pin-returned"
+    ]
+  }
+}

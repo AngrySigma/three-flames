@@ -1,0 +1,31 @@
+{
+  "id": "rf-hound",
+  "options": [
+    {
+      "id": "rf-unhook",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-dog-free"
+          },
+          {
+            "kind": "report",
+            "id": "rf-freed",
+            "value": "The dog ran. The chain still crossed the floor."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-leave-dog",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": []
+      }
+    }
+  ]
+}

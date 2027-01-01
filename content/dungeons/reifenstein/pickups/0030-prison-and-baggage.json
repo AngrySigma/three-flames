@@ -1,0 +1,65 @@
+[
+  {
+    "id": "rf-mace",
+    "room": "rf-26",
+    "name": "a silver-headed mace",
+    "silver": 130,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  },
+  {
+    "id": "rf-stones",
+    "room": "rf-27",
+    "name": "a signed packet of cut stones",
+    "silver": 650,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-clasps",
+    "room": "rf-29",
+    "name": "coins sewn into a mule harness",
+    "silver": 370,
+    "kind": "coins",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-blades",
+    "room": "rf-29",
+    "name": "a roll of surgeons’ blades",
+    "silver": 410,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  },
+  {
+    "id": "rf-samples",
+    "room": "rf-29",
+    "name": "a merchant’s fitted sample case",
+    "silver": 1290,
+    "kind": "valuable",
+    "load": "rigid",
+    "hidden": true
+  },
+  {
+    "id": "rf-tapestry",
+    "room": "rf-29",
+    "name": "a sodden hunting tapestry",
+    "silver": 380,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  },
+  {
+    "id": "rf-pay",
+    "room": "rf-29",
+    "name": "relief pay in marked wrappers",
+    "silver": 250,
+    "kind": "coins",
+    "load": "pocket",
+    "hidden": true
+  }
+]

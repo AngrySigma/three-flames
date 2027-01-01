@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-lock",
+  "location": "rf-20",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-lock-cue",
+    "text": "A cracked pistol grip sticks out of the shavings."
+  },
+  "stage": "rf-find-lock",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-lock"
+    ]
+  },
+  "purpose": "treasure"
+}

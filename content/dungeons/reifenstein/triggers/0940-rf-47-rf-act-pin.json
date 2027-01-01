@@ -1,0 +1,22 @@
+{
+  "id": "rf-act-pin",
+  "location": "rf-47",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-pin-cue",
+    "text": "The last pin is bare. Beyond it the bowl will tip."
+  },
+  "stage": "rf-pin",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-authorized",
+      "rf-first-stop",
+      "rf-cap-off"
+    ],
+    "clear": [
+      "rf-released"
+    ]
+  }
+}

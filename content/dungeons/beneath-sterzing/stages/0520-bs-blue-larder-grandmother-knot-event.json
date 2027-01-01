@@ -1,0 +1,76 @@
+{
+  "id": "bs-blue-larder-grandmother-knot-event",
+  "options": [
+    {
+      "id": "count-load",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "count-load-result",
+            "value": "We counted in pairs. A missing cheese came to light and the dairyman paid."
+          }
+        ]
+      },
+      "check": {
+        "kind": "skill",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "count-load-miss",
+            "value": "We lost count when a porter put one back."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tally-load",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "tally-load-result",
+            "value": "A stroke on the wall for each cheese settled the count. We collected the fee."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "chalk"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We waited for the load to pass."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "wiesen-brake-stage",
+  "options": [
+    {
+      "id": "wiesen-steady-hoist",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-brake-set"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-hoist-secured-cue"
+          }
+        ]
+      },
+      "check": {
+        "kind": "strength",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "noise-check",
+            "id": "wiesen-brake-slip"
+          }
+        ],
+        "next": "wiesen-fallen-rope-stage"
+      },
+      "requires_light": true
+    }
+  ]
+}

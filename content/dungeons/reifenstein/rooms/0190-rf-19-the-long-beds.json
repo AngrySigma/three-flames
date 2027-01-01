@@ -1,0 +1,10 @@
+{
+  "id": "rf-19",
+  "name": "The long beds",
+  "cue": {
+    "id": "rf-19-cue",
+    "text": "The covers on most beds lie smooth over folded suits. One mattress dips almost to the boards.",
+    "dark_text": "Straw rustles underfoot. A row of bed frames presses against our knees."
+  },
+  "wandering": "rf-wander-upper"
+}

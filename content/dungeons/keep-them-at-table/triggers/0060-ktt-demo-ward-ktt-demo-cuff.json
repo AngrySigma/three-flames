@@ -1,0 +1,22 @@
+{
+  "id": "ktt-demo-cuff",
+  "location": "ktt-demo-ward",
+  "activation": "optional",
+  "stage": "ktt-demo-open-choice",
+  "cue": {
+    "id": "ktt-demo-cuff-cue",
+    "text": "A closed fitting holds the neighbouring figure still. From behind the post the clasp is within reach.",
+    "kind": "treasure",
+    "dark_text": "We touched a cold fitting on the figure."
+  },
+  "purpose": "risk",
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-demo-open"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

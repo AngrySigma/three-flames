@@ -1,0 +1,39 @@
+{
+  "id": "ktt-salt-bin-stage",
+  "options": [
+    {
+      "id": "empty-bin",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-salt-bin-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-salt-bin-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-salt-cellar"
+          }
+        ]
+      },
+      "quick_with": [
+        {
+          "all_of": [
+            {
+              "any_of": [
+                "shovel",
+                "cooking-pots"
+              ],
+              "consume": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

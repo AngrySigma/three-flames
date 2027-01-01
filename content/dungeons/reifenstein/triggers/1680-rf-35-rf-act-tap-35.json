@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-tap-35",
+  "location": "rf-35",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-tap-35-cue",
+    "text": "A quiet beat continues after we stop walking."
+  },
+  "stage": "rf-tap-35",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-knot-mill"
+    ]
+  }
+}

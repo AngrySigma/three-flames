@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-39-62",
+  "location": "rf-39-62",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-39-62-cue",
+    "text": "A root trembles against a plug of chalk.",
+    "dark_text": "A fine root vibrates in a draught."
+  },
+  "stage": "rf-cross-39-62",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-39-62"
+    ]
+  }
+}

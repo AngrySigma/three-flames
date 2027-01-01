@@ -1,0 +1,60 @@
+{
+  "id": "rf-crossing",
+  "options": [
+    {
+      "id": "rf-release-tongue",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-badge"
+          },
+          {
+            "kind": "take",
+            "id": "rf-badge"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-badge"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-alarm"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "rf-leaf-down"
+          }
+        ],
+        "next": "rf-lantern"
+      },
+      "check": {
+        "kind": "chance",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-badge"
+          },
+          {
+            "kind": "take",
+            "id": "rf-badge"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-badge"
+          },
+          {
+            "kind": "report",
+            "id": "rf-safe-crossing",
+            "value": "The last of us got clear before the next gust."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "rf-pin",
+  "options": [
+    {
+      "id": "rf-draw-pin",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-released"
+          },
+          {
+            "kind": "report",
+            "id": "rf-released",
+            "value": "We drew the last pin. The bowl tipped."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-restore-stop",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "clear-flag",
+            "id": "rf-first-stop"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "rf-cap-off"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-watch-60",
+  "location": "rf-60",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-watch-60-cue",
+    "text": "A cold stove has a round hole in its top. The shelves are bare."
+  },
+  "stage": "rf-watch-60",
+  "weight": 1,
+  "requires_light": true
+}

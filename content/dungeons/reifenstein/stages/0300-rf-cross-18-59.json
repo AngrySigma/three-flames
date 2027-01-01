@@ -1,0 +1,54 @@
+{
+  "id": "rf-cross-18-59",
+  "options": [
+    {
+      "id": "rf-rig-18-59",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-18-59"
+          },
+          {
+            "kind": "report",
+            "id": "rf-rig-18-59",
+            "value": "We made a line fast at the top. It held in both directions."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "at_room": "rf-18",
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rope"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-18-59"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

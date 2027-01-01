@@ -1,0 +1,23 @@
+{
+  "id": "rf-winch",
+  "options": [
+    {
+      "id": "rf-lower",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-leaf-down"
+          },
+          {
+            "kind": "report",
+            "id": "rf-lower",
+            "value": "The drawleaf settled into its bed."
+          }
+        ]
+      }
+    }
+  ]
+}

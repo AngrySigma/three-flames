@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-sight",
+  "location": "rf-12",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-sight-cue",
+    "text": "Two screws hold a graduated strip to the gun."
+  },
+  "stage": "rf-find-sight",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-sight"
+    ]
+  },
+  "purpose": "treasure"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "rf-03",
+  "name": "Weighing court",
+  "cue": {
+    "id": "rf-03-cue",
+    "text": "A chalk line divides the scales from the sacks. Over the ditch, a sentry leans far enough to see the last plank lift.",
+    "dark_text": "Iron weights knock together. The boards ahead drum under passing feet."
+  },
+  "wandering": "rf-wander-road"
+}

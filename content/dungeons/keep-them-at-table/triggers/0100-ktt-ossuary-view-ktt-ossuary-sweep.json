@@ -1,0 +1,21 @@
+{
+  "id": "ktt-ossuary-sweep",
+  "location": "ktt-ossuary-view",
+  "activation": "optional",
+  "stage": "ktt-ossuary-survey",
+  "cue": {
+    "id": "ktt-ossuary-survey-cue",
+    "text": "From the screened recess we could observe the arm safely.",
+    "dark_text": "We heard a scrape beyond the screen, then the same scrape coming back."
+  },
+  "purpose": "safe",
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-ossuary-surveyed"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

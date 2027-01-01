@@ -1,0 +1,70 @@
+{
+  "id": "rf-clerk",
+  "options": [
+    {
+      "id": "rf-lift",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-clerk-free"
+          },
+          {
+            "kind": "witness",
+            "id": "rf-lukas"
+          },
+          {
+            "kind": "witness",
+            "id": "rf-charter"
+          }
+        ]
+      },
+      "check": {
+        "kind": "strength",
+        "chance": 4
+      },
+      "failure": {
+        "effects": []
+      }
+    },
+    {
+      "id": "rf-lever",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-clerk-free"
+          },
+          {
+            "kind": "witness",
+            "id": "rf-lukas"
+          },
+          {
+            "kind": "witness",
+            "id": "rf-charter"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar",
+                  "pole"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

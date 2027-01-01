@@ -1,0 +1,58 @@
+{
+  "id": "rf-find-mail",
+  "options": [
+    {
+      "id": "rf-recover-mail",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-mail"
+          },
+          {
+            "kind": "take",
+            "id": "rf-mail"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-mail"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "known_cue": "rf-lukas"
+      },
+      "purpose": "treasure"
+    },
+    {
+      "id": "rf-show-nameplate",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-mail"
+          },
+          {
+            "kind": "take",
+            "id": "rf-mail"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-mail"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-nameplate"
+      }
+    }
+  ]
+}

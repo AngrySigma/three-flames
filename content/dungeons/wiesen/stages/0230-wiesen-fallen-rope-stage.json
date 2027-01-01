@@ -1,0 +1,23 @@
+{
+  "id": "wiesen-fallen-rope-stage",
+  "options": [
+    {
+      "id": "wiesen-tie-off-rope",
+      "turns": 2,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-brake-set"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-hoist-secured-cue"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-study-46",
+  "location": "rf-46",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-study-46-cue",
+    "text": "A scale shows a clenched hand beside a spring."
+  },
+  "stage": "rf-study-46",
+  "weight": 4,
+  "requires_light": true
+}

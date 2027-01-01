@@ -1,0 +1,18 @@
+{
+  "id": "plank-gang",
+  "location": "split-workings",
+  "activation": "optional",
+  "cue": {
+    "id": "plank-gang-cue",
+    "text": "A gang is stacking boards. Their foreman holds a finger to his lips. A tuft of grass comes up between his boots."
+  },
+  "stage": "plank-gang-stage",
+  "weight": 5,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "plank-laid"
+    ]
+  }
+}

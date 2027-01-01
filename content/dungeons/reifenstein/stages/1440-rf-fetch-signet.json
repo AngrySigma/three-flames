@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-signet",
+  "options": [
+    {
+      "id": "rf-lift-signet",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-signet"
+          },
+          {
+            "kind": "take",
+            "id": "rf-signet"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-signet"
+          }
+        ]
+      }
+    }
+  ]
+}

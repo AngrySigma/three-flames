@@ -1,0 +1,10 @@
+{
+  "id": "rf-44",
+  "name": "Anatomy of a bell",
+  "cue": {
+    "id": "rf-44-cue",
+    "text": "A bronze bell hangs mouth up over a pit of black water. Fine cuts appear in a strap drifting on the surface.",
+    "dark_text": "Water laps inside bronze. A leather strap parts with a soft rip."
+  },
+  "wandering": "rf-wander-water"
+}

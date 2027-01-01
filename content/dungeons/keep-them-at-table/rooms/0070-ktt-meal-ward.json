@@ -1,0 +1,9 @@
+{
+  "id": "ktt-meal-ward",
+  "name": "Meal Ward",
+  "cue": {
+    "id": "ktt-meal-ward-cue",
+    "text": "Tertia holds a stone pear. A carved man holds out an empty bowl beside a polished crescent. Heavy benches shield the longer aisle."
+  },
+  "wandering": "shallow"
+}

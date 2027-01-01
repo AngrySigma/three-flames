@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-27-28",
+  "location": "rf-27-28",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-27-28-cue",
+    "text": "Shelf marks run across a high shutter.",
+    "dark_text": "A knock travels through thin boards overhead."
+  },
+  "stage": "rf-cross-27-28",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-27-28"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "bs-split-workings-folk-pay-runner",
+  "name": "a masked pay runner with a hooked knife",
+  "count": 1,
+  "hit_dice": 2,
+  "stamina": 2,
+  "wounds": 5,
+  "defence": 1,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 6,
+  "opening_feet": 10
+}

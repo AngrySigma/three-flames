@@ -1,0 +1,9 @@
+{
+  "id": "rf-60",
+  "name": "Picket kitchen",
+  "cue": {
+    "id": "rf-60-cue",
+    "text": "A cold stove has a round hole in its top. The shelves are bare.",
+    "dark_text": "The flagpoles creak nearby."
+  }
+}

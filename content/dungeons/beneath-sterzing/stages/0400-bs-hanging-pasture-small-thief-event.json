@@ -1,0 +1,81 @@
+{
+  "id": "bs-hanging-pasture-small-thief-event",
+  "options": [
+    {
+      "id": "lift-calf",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "lift-calf-result",
+            "value": "We lifted the calf into a warm hollow. The herder cut off a bell for us."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "strength",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "lift-calf-miss",
+            "value": "The calf woke up and knocked us over.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-calf",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "wrap-calf-result",
+            "value": "We rolled the calf onto a warm bed and claimed our bell."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "bedroll"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We left the calf sleeping."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

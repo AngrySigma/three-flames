@@ -1,0 +1,10 @@
+{
+  "id": "rf-22",
+  "name": "The map of teeth",
+  "cue": {
+    "id": "rf-22-cue",
+    "text": "The towers of a model castle are human teeth. Brass wire runs through the hill beneath them.",
+    "dark_text": "A length of wire rattles inside hollow wood."
+  },
+  "wandering": "rf-wander-upper"
+}

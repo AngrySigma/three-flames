@@ -1,0 +1,10 @@
+{
+  "id": "rf-42",
+  "name": "School of hands",
+  "cue": {
+    "id": "rf-42-cue",
+    "text": "Plaster hands surround a single bud. On the bench lie little scraps of wool and matching impressions in clay.",
+    "dark_text": "Plaster dust coats the fingers. Wool catches on clay."
+  },
+  "wandering": "rf-wander-below"
+}

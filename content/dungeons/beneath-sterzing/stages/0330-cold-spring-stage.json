@@ -1,0 +1,23 @@
+{
+  "id": "cold-spring-stage",
+  "options": [
+    {
+      "id": "cold-spring-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "cold-spring-account",
+            "value": "A boy fished up a gold ring and bit it. “Another pot!” His mother made him spit out the glaze. The mouth in his ribs asked for a minnow."
+          },
+          {
+            "kind": "set-flag",
+            "id": "glaze-lifted"
+          }
+        ]
+      }
+    }
+  ]
+}

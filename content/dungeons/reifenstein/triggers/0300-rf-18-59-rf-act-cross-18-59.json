@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-18-59",
+  "location": "rf-18-59",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-18-59-cue",
+    "text": "A clipped cord stirs above a dark gap in the boards.",
+    "dark_text": "A draught lifts a frayed end of cord."
+  },
+  "stage": "rf-cross-18-59",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-18-59"
+    ]
+  }
+}

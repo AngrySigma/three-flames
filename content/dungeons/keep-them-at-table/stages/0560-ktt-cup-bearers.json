@@ -1,0 +1,138 @@
+{
+  "id": "ktt-cup-bearers",
+  "inspections": [
+    {
+      "id": "ktt-knife-bearer",
+      "name": "the skeleton with the carving knife",
+      "magic": true,
+      "chaos": true
+    }
+  ],
+  "options": [
+    {
+      "id": "pour-wine",
+      "weight": 8,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-cups-paid",
+            "value": "Wine trickled straight through their jaws. They bowed and went on."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "bottle-of-wine-liquor-poor",
+                  "bottle-of-wine-liquor-decent",
+                  "bottle-of-wine-liquor-rich"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sprinkle-holy-water",
+      "weight": 7,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-cups-scalded",
+            "value": "Steam rose from their bare knuckles. They dropped the cups and scattered."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "holy-water"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "promise-a-refill",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-cups-deceived",
+            "value": "They went looking for the cellarer."
+          }
+        ]
+      },
+      "check": {
+        "kind": "leadership",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [],
+        "next": "ktt-cup-fight"
+      }
+    },
+    {
+      "id": "attack-servants",
+      "weight": 2,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "ktt-thirsty",
+        "noisy": false
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "ktt-attack-servants-lost"
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "withdraw",
+      "weight": 2,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "ktt-cups"
+          },
+          {
+            "kind": "report",
+            "id": "ktt-cups-retreat",
+            "value": "We turned back for the entrance."
+          }
+        ]
+      },
+      "purpose": "withdraw"
+    }
+  ]
+}

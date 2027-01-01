@@ -1,0 +1,13 @@
+{
+  "id": "bs-split-workings-folk-stake-setters",
+  "name": "two miners driving a claim stake with iron bars",
+  "count": 2,
+  "hit_dice": 1,
+  "stamina": 2,
+  "wounds": 4,
+  "defence": 0,
+  "armour": 1,
+  "damage_die": 6,
+  "morale": 7,
+  "opening_feet": 30
+}

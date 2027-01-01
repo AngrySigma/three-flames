@@ -1,0 +1,101 @@
+[
+  {
+    "id": "bs-blue-larder-blue-window",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-blue-window-cue",
+      "text": "A herder holds a slab of clear ice up to her eye. Through its thick middle her eye looks big enough to fill a saucer.",
+      "dark_text": "Ice squeals against a mitten. A woman laughs and says, “Your nose is as long as my arm!”"
+    }
+  },
+  {
+    "id": "bs-blue-larder-saw-teeth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-saw-teeth-cue",
+      "text": "The last tooth of an ice saw breaks through the ceiling. A row of jagged ice blocks comes down at us.",
+      "dark_text": "A saw grates overhead and stops. A long crack splits into a dozen sharp reports."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-blue-larder-cold-measure",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-cold-measure-cue",
+      "text": "Strange marks cluster on a measuring rod fixed to the wall. The lowest three slant towards a stone with a finger hole.",
+      "dark_text": "A rod rattles against the wall. A cold draught whistles through a finger hole."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-blue-larder-carvers-eye",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-carvers-eye-cue",
+      "text": "An ice cutter balances a tiny glass cone on a knuckle. He offers it in exchange for something he can eat on the way home.",
+      "dark_text": "A file scrapes along a saw. A man asks if we have food he can take with him."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-blue-larder-saw-pit",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-saw-pit-cue",
+      "text": "Loose stone spills into an old saw pit. A narrow crack among the slabs flashes with a gleam like the edge of a new coin.",
+      "dark_text": "Grit slides into a pit. A slab rocks with a low clack."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-blue-larder-sledge-passenger",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-sledge-passenger-cue",
+      "text": "A train of ice blocks rounds a bend on sledges. The last sledge carries a small dog sitting bolt upright on a folded coat. A sledge runner jams in a rut. The driver promises a silver tip.",
+      "dark_text": "Runners hiss past in a long file. A dog gives one brisk bark as the last goes by."
+    },
+    "stage": "bs-blue-larder-sledge-passenger-event"
+  },
+  {
+    "id": "bs-blue-larder-counterweight",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-counterweight-cue",
+      "text": "A bundle swings just out of reach, snagged on a counterweight rope over a shaft. The pulley jerks with each swing.",
+      "dark_text": "A pulley jerks on its axle. Something soft bumps the far wall of a shaft."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-blue-larder-sawyers-rest",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-sawyers-rest-cue",
+      "text": "Under a sawyer’s stool a closed tool chest stands in a puddle of oil. A narrow catch sits flush with its iron band.",
+      "dark_text": "The floor feels greasy. A hollow chest knocks against the legs of a stool."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-blue-larder-mirror-step",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-mirror-step-cue",
+      "text": "The bottom step reflects a procession of muddy boots upside down. For a moment two parties walk sole to sole. A golden pin sticks out of the ice under the moving reflections.",
+      "dark_text": "Boots slap the wet step. The same sound comes back from under our feet."
+    },
+    "stage": "bs-blue-larder-mirror-step-event"
+  },
+  {
+    "id": "bs-blue-larder-broken-spout",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-broken-spout-cue",
+      "text": "A broken spout sprays a high ledge above the drop into a sump. Something glints behind the water whenever the stream falters.",
+      "dark_text": "A jet of water breaks to spray high overhead. The splash below comes a moment later."
+    },
+    "stage": "beneath-ledge-narrow"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "id": "ktt-split-cask",
+  "location": "ktt-freight-platform",
+  "activation": "optional",
+  "stage": "ktt-split-cask-stage",
+  "cue": {
+    "id": "ktt-split-cask-cue",
+    "text": "An iron hoop holds the split end of a little cask together. Something rattles inside.",
+    "kind": "treasure",
+    "dark_text": "Something rattled when we nudged a cracked cask."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-split-cask-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

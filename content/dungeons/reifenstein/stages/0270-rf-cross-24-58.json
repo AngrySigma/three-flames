@@ -1,0 +1,124 @@
+{
+  "id": "rf-cross-24-58",
+  "options": [
+    {
+      "id": "rf-fit-pawl-kiln",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-lift-repaired"
+          },
+          {
+            "kind": "consume",
+            "id": "rf-pawl-kiln"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-pawl-fitted"
+          },
+          {
+            "kind": "report",
+            "id": "rf-fit-pawl-kiln",
+            "value": "The pawl caught. The box of type balanced the cage."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "rf-ballast-missing",
+          "rf-pawl-fitted"
+        ],
+        "item": "rf-pawl-kiln",
+        "at_room": "rf-24"
+      }
+    },
+    {
+      "id": "rf-fit-pawl-harness",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-lift-repaired"
+          },
+          {
+            "kind": "consume",
+            "id": "rf-pawl-harness"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-pawl-fitted"
+          },
+          {
+            "kind": "report",
+            "id": "rf-fit-pawl-harness",
+            "value": "The pawl caught. The box of type balanced the cage."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "rf-ballast-missing",
+          "rf-pawl-fitted"
+        ],
+        "item": "rf-pawl-harness",
+        "at_room": "rf-24"
+      }
+    },
+    {
+      "id": "rf-fit-pawl-powder",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-lift-repaired"
+          },
+          {
+            "kind": "consume",
+            "id": "rf-pawl-powder"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-pawl-fitted"
+          },
+          {
+            "kind": "report",
+            "id": "rf-fit-pawl-powder",
+            "value": "The pawl caught. The box of type balanced the cage."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "rf-ballast-missing",
+          "rf-pawl-fitted"
+        ],
+        "item": "rf-pawl-powder",
+        "at_room": "rf-24"
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-24-58"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

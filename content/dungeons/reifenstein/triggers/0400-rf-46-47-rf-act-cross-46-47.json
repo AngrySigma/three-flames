@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-46-47",
+  "location": "rf-46-47",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-46-47-cue",
+    "text": "A tide line stands above head height in the arch.",
+    "dark_text": "Water surges against the underside of an arch."
+  },
+  "stage": "rf-cross-46-47",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-46-47"
+    ]
+  }
+}

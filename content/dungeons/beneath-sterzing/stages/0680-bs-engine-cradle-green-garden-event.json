@@ -1,0 +1,78 @@
+{
+  "id": "bs-engine-cradle-green-garden-event",
+  "options": [
+    {
+      "id": "catch-seed",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "catch-seed-result",
+            "value": "We caught a whole crop between our palms."
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "catch-seed-miss",
+            "value": "The seeds went through the grating."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bag-seed",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "bag-seed-result",
+            "value": "We held a container under the opening and collected a crop."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "sack",
+                  "pouch",
+                  "cooking-pots"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We watched the seeds fall."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

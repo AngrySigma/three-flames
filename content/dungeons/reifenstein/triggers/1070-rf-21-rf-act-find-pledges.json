@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-pledges",
+  "location": "rf-21",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-pledges-cue",
+    "text": "A chest lies under the seal press."
+  },
+  "stage": "rf-find-pledges",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-pledges"
+    ]
+  },
+  "purpose": "treasure"
+}

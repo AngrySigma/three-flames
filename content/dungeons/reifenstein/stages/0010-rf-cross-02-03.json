@@ -1,0 +1,175 @@
+{
+  "id": "rf-cross-02-03",
+  "options": [
+    {
+      "id": "rf-dry-hands",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-02-03"
+          },
+          {
+            "kind": "report",
+            "id": "rf-dry-hands",
+            "value": "The old porter returned our greeting."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "rf-alarm"
+        ],
+        "known_cue": "rf-veit"
+      }
+    },
+    {
+      "id": "rf-worker",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-02-03"
+          },
+          {
+            "kind": "report",
+            "id": "rf-worker",
+            "value": "The attendants spoke for us at the wicket."
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-goodwill"
+        ],
+        "clear": [
+          "rf-alarm"
+        ]
+      }
+    },
+    {
+      "id": "rf-follow-cart",
+      "weight": 14,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-02-03"
+          },
+          {
+            "kind": "report",
+            "id": "rf-follow-cart",
+            "value": "The carter vouched for us. We followed his bread cart through."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "rf-alarm"
+        ],
+        "watch": "morning"
+      }
+    },
+    {
+      "id": "rf-petition",
+      "weight": 10,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-02-03"
+          },
+          {
+            "kind": "report",
+            "id": "rf-petition",
+            "value": "The older porter waved us through."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "rf-alarm"
+        ]
+      },
+      "check": {
+        "kind": "leadership",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-02-03"
+          },
+          {
+            "kind": "report",
+            "id": "rf-petition",
+            "value": "The porters turned us away. The path by the church was still open."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-force-wicket",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-02-03"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-alarm"
+          },
+          {
+            "kind": "report",
+            "id": "rf-force-wicket",
+            "value": "The wicket split. The alarm went up."
+          }
+        ]
+      },
+      "check": {
+        "kind": "doors"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-02-03"
+          },
+          {
+            "kind": "report",
+            "id": "rf-force-wicket",
+            "value": "The oak held."
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-02-03"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

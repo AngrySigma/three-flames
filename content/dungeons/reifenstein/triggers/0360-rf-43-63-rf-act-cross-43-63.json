@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-43-63",
+  "location": "rf-43-63",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-43-63-cue",
+    "text": "A raised rim of salt has a hollow beneath it.",
+    "dark_text": "A cold current stirs the loose salt."
+  },
+  "stage": "rf-cross-43-63",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-43-63"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "ktt-sing-verse",
+  "location": "ktt-supper-hall",
+  "activation": "optional",
+  "stage": "ktt-sing-verse-stage",
+  "cue": {
+    "id": "ktt-sing-verse-cue",
+    "text": "Aelia taps out a tune with a jewelled pin.",
+    "kind": "treasure",
+    "dark_text": "A woman tapped out a tune on the table."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-sing-verse-opened",
+      "ktt-aelia-fallen"
+    ]
+  },
+  "contact": {
+    "kind": "creature",
+    "group": "wine-station"
+  }
+}

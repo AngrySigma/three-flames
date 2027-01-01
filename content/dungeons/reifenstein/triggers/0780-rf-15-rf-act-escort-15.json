@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-escort-15",
+  "location": "rf-15",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-escort-15-cue",
+    "text": "Konrad takes his place beside us."
+  },
+  "stage": "rf-escort-15",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-consent"
+    ],
+    "clear": []
+  }
+}

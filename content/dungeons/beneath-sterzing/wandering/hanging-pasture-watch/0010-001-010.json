@@ -1,0 +1,101 @@
+[
+  {
+    "id": "bs-hanging-pasture-mother-call",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-mother-call-cue",
+      "text": "A herder cups her hands to her mouth and calls a snail by name. A dozen small ones turn instead.",
+      "dark_text": "A woman calls “Little Mother!” Wet lips smack all along the roof."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-whey-box",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-whey-box-cue",
+      "text": "Sour whey drips from a closed oak box on the draining bench. A narrow catch holds the lid down.",
+      "dark_text": "Something drips through wood. The air stings our noses like sour cheese."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-crooked-crook",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-crooked-crook-cue",
+      "text": "A crook sticks out of a sinkhole in the dung. A pouch hangs snagged on its bend just beyond reach.",
+      "dark_text": "Bubbles burst in the muck. A wooden shaft knocks against the rim."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-roof-race",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-roof-race-cue",
+      "text": "Two herders wager buttons on a snail race. One contestant has turned back to eat the starting line. The judge offers a prize for settling a dispute over the finish line.",
+      "dark_text": "Men urge their favourites on. One groans, “There goes the line.”"
+    },
+    "stage": "bs-hanging-pasture-roof-race-event"
+  },
+  {
+    "id": "bs-hanging-pasture-torn-turf",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-torn-turf-cue",
+      "text": "A grazing foot peels a strip of turf off the ceiling. Heavy clods tumble down on us.",
+      "dark_text": "Roots rip overhead. A patter of grit grows to a rumble."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-button-wheel",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-button-wheel-cue",
+      "text": "A woman mending a felt hood holds out a tiny wheel with teeth on the inside. She wants a bite to eat for it.",
+      "dark_text": "A thimble taps twice. A woman offers a trade for any spare bread."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-salt-lick",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-salt-lick-cue",
+      "text": "A tongue as broad as a spade sweeps a salt lick on a high ledge above a sheer drop. Something glints between strokes.",
+      "dark_text": "A wet rasp gives way to the crunch of salt high overhead."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-twin-soles",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-twin-soles-cue",
+      "text": "Strange marks run down the soles of a pair of clogs nailed to a post. Both heels point towards a hollow under the step.",
+      "dark_text": "A loose clog clacks against a post. The step sounds hollow underfoot."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-small-thief",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-small-thief-cue",
+      "text": "A calf sleeps inside a herder’s upturned coat. The herder stands beside it in his shirt, shivering. A row of small silver bells sewn into the coat jingles each time the calf breathes. The herder offers one for help.",
+      "dark_text": "A man’s teeth chatter between the soft snores of something at his feet."
+    },
+    "stage": "bs-hanging-pasture-small-thief-event"
+  },
+  {
+    "id": "bs-hanging-pasture-churn-foot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-churn-foot-cue",
+      "text": "The foot of a rocking churn nudges loose stones apart. A gold gleam shows in the narrow crack beneath it.",
+      "dark_text": "With each slosh of cream, stones grind together under the churn."
+    },
+    "stage": "beneath-crack-sheltered"
+  }
+]

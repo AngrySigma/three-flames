@@ -1,0 +1,20 @@
+{
+  "id": "cold-spring",
+  "location": "kiln-bank",
+  "activation": "optional",
+  "cue": {
+    "id": "cold-spring-cue",
+    "text": "Grey potters wade in the spring. The eyes at their temples follow the minnows darting in and out of the steam holes."
+  },
+  "stage": "cold-spring-stage",
+  "weight": 5,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "pin-returned"
+    ],
+    "clear": [
+      "glaze-lifted"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-salt",
+  "location": "rf-11",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-salt-cue",
+    "text": "White crystals have built up on the rim of the tank."
+  },
+  "stage": "rf-fetch-salt",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-salt"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "rf-wander-road",
+  "results": [
+    {
+      "id": "rf-visitor-horse",
+      "weight": 1,
+      "cue": {
+        "id": "rf-visitor-horse-cue",
+        "text": "A laundry horse bolts. A hand reaches out of the basket and grips the harness."
+      },
+      "stage": "rf-meet-horse",
+      "once": true
+    }
+  ]
+}

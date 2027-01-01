@@ -1,0 +1,21 @@
+{
+  "id": "wiesen-ring",
+  "location": "wiesen-8-bottles",
+  "activation": "optional",
+  "cue": {
+    "id": "wiesen-ring-cue",
+    "text": "Through the ice we saw a rounded brass end with a pulling ring.",
+    "kind": "treasure"
+  },
+  "stage": "wiesen-ring-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-tube-open"
+    ]
+  },
+  "purpose": "treasure"
+}

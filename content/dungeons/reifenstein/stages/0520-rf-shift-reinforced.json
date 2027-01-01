@@ -1,0 +1,18 @@
+{
+  "id": "rf-shift-reinforced",
+  "options": [
+    {
+      "id": "rf-notice-reinforced",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-reinforced"
+          }
+        ]
+      }
+    }
+  ]
+}

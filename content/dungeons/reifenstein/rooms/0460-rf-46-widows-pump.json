@@ -1,0 +1,10 @@
+{
+  "id": "rf-46",
+  "name": "Widows’ pump",
+  "cue": {
+    "id": "rf-46-cue",
+    "text": "Two stools face opposite ways. One fits a man in armour. The other fits someone who kneels backwards.",
+    "dark_text": "Two handles move on one axle. Salt stings the lips."
+  },
+  "wandering": "rf-wander-water"
+}

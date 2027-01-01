@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-purse",
+  "options": [
+    {
+      "id": "rf-recover-purse",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-purse"
+          },
+          {
+            "kind": "take",
+            "id": "rf-purse"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-purse"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

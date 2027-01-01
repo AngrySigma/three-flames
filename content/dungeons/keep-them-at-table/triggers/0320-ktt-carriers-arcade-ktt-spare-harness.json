@@ -1,0 +1,23 @@
+{
+  "id": "ktt-spare-harness",
+  "location": "ktt-carriers-arcade",
+  "activation": "optional",
+  "stage": "ktt-spare-harness-stage",
+  "cue": {
+    "id": "ktt-spare-harness-cue",
+    "text": "A broken harness hangs from a nail outside the chalk line.",
+    "kind": "treasure",
+    "dark_text": "A strap hanging from a nail caught on a sleeve."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-spare-harness-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

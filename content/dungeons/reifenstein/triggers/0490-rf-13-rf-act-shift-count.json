@@ -1,0 +1,17 @@
+{
+  "id": "rf-act-shift-count",
+  "location": "rf-13",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-shift-count-cue",
+    "text": "The evening count drowns out our steps. The table turns toward the reader."
+  },
+  "stage": "rf-shift-count",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "watch": "evening"
+  }
+}

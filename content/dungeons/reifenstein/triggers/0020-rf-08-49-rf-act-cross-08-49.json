@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-08-49",
+  "location": "rf-08-49",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-08-49-cue",
+    "text": "A joint crosses the deck between two iron chains.",
+    "dark_text": "Chains creak above a gap in the planking."
+  },
+  "stage": "rf-cross-08-49",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-leaf-down"
+    ]
+  }
+}

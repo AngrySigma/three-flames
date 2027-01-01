@@ -1,0 +1,9 @@
+{
+  "id": "rf-50",
+  "name": "Cart shed",
+  "cue": {
+    "id": "rf-50-cue",
+    "text": "The floor beneath the hay rack is dry and level. A litter fits there.",
+    "dark_text": "We hear wheels crossing the bridge."
+  }
+}

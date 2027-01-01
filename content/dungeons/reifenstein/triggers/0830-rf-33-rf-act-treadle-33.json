@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-treadle-33",
+  "location": "rf-33",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-treadle-33-cue",
+    "text": "Two wet soles cling to the treadle."
+  },
+  "stage": "rf-treadle-33",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-wife-gone"
+    ]
+  }
+}

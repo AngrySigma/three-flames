@@ -1,0 +1,22 @@
+{
+  "id": "ktt-freed-station",
+  "location": "ktt-supper-hall",
+  "activation": "entry",
+  "stage": "ktt-unbind-station",
+  "requires_light": false,
+  "cue": {
+    "id": "ktt-freed-station-cue",
+    "text": "The wine bearer stepped away from the broken chair.",
+    "dark_text": "A familiar voice called out from the wine station."
+  },
+  "requires": {
+    "set": [
+      "ktt-aelia-fallen"
+    ],
+    "clear": [],
+    "captive_task": "cup"
+  },
+  "contact": {
+    "kind": "creature"
+  }
+}

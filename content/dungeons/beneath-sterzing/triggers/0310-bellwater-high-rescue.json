@@ -1,0 +1,20 @@
+{
+  "id": "high-rescue",
+  "location": "bellwater",
+  "activation": "optional",
+  "cue": {
+    "id": "high-rescue-cue",
+    "text": "A child waves from a rock in the ford. A rope hangs from a peg by the hand mark on the shelf."
+  },
+  "stage": "high-rescue-stage",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "shelf-marked"
+    ],
+    "clear": [
+      "child-safe"
+    ]
+  }
+}

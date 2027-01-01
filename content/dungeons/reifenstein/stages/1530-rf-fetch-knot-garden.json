@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-knot-garden",
+  "options": [
+    {
+      "id": "rf-lift-knot-garden",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-knot-garden"
+          },
+          {
+            "kind": "take",
+            "id": "rf-knot-garden"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-knot-garden"
+          }
+        ]
+      }
+    }
+  ]
+}

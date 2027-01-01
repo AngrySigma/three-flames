@@ -1,0 +1,13 @@
+{
+  "id": "bs-white-shore-mask-crabs",
+  "name": "four blue crabs wearing broken faces for shells",
+  "count": 4,
+  "hit_dice": 2,
+  "stamina": 1,
+  "wounds": 6,
+  "defence": 0,
+  "armour": 2,
+  "damage_die": 6,
+  "morale": 8,
+  "opening_feet": 20
+}

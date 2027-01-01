@@ -1,0 +1,9 @@
+{
+  "id": "rf-55",
+  "name": "The cool pantry",
+  "cue": {
+    "id": "rf-55-cue",
+    "text": "The outline of an enormous cheese remains on one of two bare stone shelves.",
+    "dark_text": "Both shelves feel bare. The smell of cheese lingers."
+  }
+}

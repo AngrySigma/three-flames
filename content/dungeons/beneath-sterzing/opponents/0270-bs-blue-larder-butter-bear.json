@@ -1,0 +1,13 @@
+{
+  "id": "bs-blue-larder-butter-bear",
+  "name": "a lean cave bear up to its elbows in a butter tub",
+  "count": 1,
+  "hit_dice": 5,
+  "stamina": 6,
+  "wounds": 13,
+  "defence": 0,
+  "armour": 1,
+  "damage_die": 10,
+  "morale": 9,
+  "opening_feet": 40
+}

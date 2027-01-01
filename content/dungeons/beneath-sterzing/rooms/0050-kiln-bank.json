@@ -1,0 +1,41 @@
+{
+  "id": "kiln-bank",
+  "name": "Kiln Bank",
+  "cue": {
+    "id": "kiln-bank-cue",
+    "text": "At Widows’ Landing, houses stand on clay rings above the fish ponds. A slate-grey potter with black eyes all round his head lays a fish before a white saint. “Mother, have you eaten?” A mouth opens across his ribs. “I have.”",
+    "dark_text": "Paddles slap the mud. “Mother, have you eaten?” An old voice answers, “I have.” The two voices draw breath together."
+  },
+  "wandering": "kiln-bank-watch",
+  "find_rate": 800,
+  "depth": 3,
+  "sections": [
+    {
+      "name": "Ash Quay",
+      "check": "architecture",
+      "tool": "pole",
+      "spell": "Light",
+      "cue": "A potter offers a fee for a glazed likeness trapped in a cracked bank of clay. “My father sat for it. We never found his body.”",
+      "success": "We prised out the model. The potter paid us and sat it at the head of the table.",
+      "failure": "The clay came off in flakes."
+    },
+    {
+      "name": "Slip House",
+      "check": "leadership",
+      "tool": "lantern",
+      "spell": "Comprehend Languages",
+      "cue": "Two houses claim the right to glaze the lips of the saints. Both offer a fee for reading the cramped recipe on a shard.",
+      "success": "We read out the name under the recipe. Both houses paid.",
+      "failure": "Neither household accepted our reading."
+    },
+    {
+      "name": "Smelters’ Lift",
+      "check": "doors",
+      "tool": "crowbar",
+      "spell": "Knock",
+      "cue": "A bronze hatch clanks above the lift. The crew’s pay sits in the stranded car. A row of grey heads turns beneath it, eyes on every side.",
+      "success": "We opened the hatch and split the recovered wages with the crew.",
+      "failure": "The latch stuck fast."
+    }
+  ]
+}

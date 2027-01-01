@@ -1,0 +1,19 @@
+{
+  "id": "wiesen-barred-shelf-stage",
+  "knock_opens": "wiesen-vent-bar-stage/wiesen-open-vent",
+  "options": [
+    {
+      "id": "wiesen-feel-bar",
+      "turns": 0,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-bar-tried"
+          }
+        ]
+      }
+    }
+  ]
+}

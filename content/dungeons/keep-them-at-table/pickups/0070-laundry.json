@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ktt-laundry-pins",
+    "name": "a shallow basket of silvered dress pins",
+    "room": "ktt-laundry",
+    "silver": 180,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-laundry-clasps",
+    "name": "a second basket of bronze mantle clasps",
+    "room": "ktt-laundry",
+    "silver": 134,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-laundry-edging",
+    "name": "a roll of embroidered silk edging",
+    "room": "ktt-laundry",
+    "silver": 136,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-laundry-brooches",
+    "name": "a bundle of brooches pinned to a child’s coat",
+    "room": "ktt-laundry",
+    "silver": 150,
+    "kind": "valuable",
+    "hidden": true
+  }
+]

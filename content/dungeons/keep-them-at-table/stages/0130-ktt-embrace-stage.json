@@ -1,0 +1,76 @@
+{
+  "id": "ktt-embrace-stage",
+  "inspections": [
+    {
+      "id": "ktt-projecting-arm",
+      "name": "the outstretched stone arm",
+      "magic": true,
+      "chaos": true
+    }
+  ],
+  "options": [
+    {
+      "id": "cross",
+      "weight": 3,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "embrace",
+            "id": "ktt-embrace"
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "bypass",
+      "weight": 6,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "ktt-e06"
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "offer-decoy",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "stage-decoy",
+            "id": "soft-decoy",
+            "value": "ktt-e06"
+          },
+          {
+            "kind": "embrace",
+            "id": "ktt-embrace"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "sack",
+                  "stuffed-coat"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+[
+  {
+    "id": "rf-25-26",
+    "from": "rf-25",
+    "to": "rf-26",
+    "feet": 30,
+    "cue": {
+      "id": "rf-25-26-cue",
+      "text": "A bolt faces inward through the bars.",
+      "dark_text": "The bolt is barely within reach through the bars."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-25-26",
+    "outward_flag": "rf-open-25-26"
+  },
+  {
+    "id": "rf-25-29",
+    "from": "rf-25",
+    "to": "rf-29",
+    "feet": 120,
+    "cue": {
+      "id": "rf-25-29-cue",
+      "text": "A chain taps beyond a run of dirty water.",
+      "dark_text": "We hear a chain through a drain."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-25-29",
+    "outward_flag": "rf-open-25-29"
+  },
+  {
+    "id": "rf-26-58",
+    "from": "rf-26",
+    "to": "rf-58",
+    "feet": 30,
+    "cue": {
+      "id": "rf-26-58-cue",
+      "text": "A weight creeps down beside a grille with space for a wedge.",
+      "dark_text": "The grille sinks slowly when released."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-26-58",
+    "outward_flag": "rf-open-26-58"
+  },
+  {
+    "id": "rf-26-27",
+    "from": "rf-26",
+    "to": "rf-27",
+    "feet": 30,
+    "cue": {
+      "id": "rf-26-27-cue",
+      "text": "Loose paper spills round the corner.",
+      "dark_text": "Paper rustles around our ankles."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-27-28",
+    "from": "rf-27",
+    "to": "rf-28",
+    "feet": 30,
+    "cue": {
+      "id": "rf-27-28-cue",
+      "text": "Shelf marks run across a high shutter.",
+      "dark_text": "A knock travels through thin boards overhead."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-27-28",
+    "outward_flag": "rf-open-27-28"
+  },
+  {
+    "id": "rf-28-58",
+    "from": "rf-58",
+    "to": "rf-28",
+    "feet": 60,
+    "cue": {
+      "id": "rf-28-58-cue",
+      "text": "Wagon rims have scored the whole width of the passage.",
+      "dark_text": "A wheel rut catches a boot."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-29-58",
+    "from": "rf-58",
+    "to": "rf-29",
+    "feet": 60,
+    "cue": {
+      "id": "rf-29-58-cue",
+      "text": "Deep skids run down a freight slope.",
+      "dark_text": "The floor slopes beneath paired ruts."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-32-58",
+    "from": "rf-58",
+    "to": "rf-32",
+    "feet": 30,
+    "cue": {
+      "id": "rf-32-58-cue",
+      "text": "The door bears a warning to leave flames outside.",
+      "dark_text": "The door smells of sulphur."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-32-58",
+    "outward_flag": "rf-open-32-58"
+  },
+  {
+    "id": "rf-29-33",
+    "from": "rf-29",
+    "to": "rf-33",
+    "feet": 30,
+    "cue": {
+      "id": "rf-29-33-cue",
+      "text": "Salt cakes the steps to a sump.",
+      "dark_text": "Salt crunches on wet steps."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-29-34",
+    "from": "rf-29",
+    "to": "rf-34",
+    "feet": 60,
+    "cue": {
+      "id": "rf-29-34-cue",
+      "text": "A frayed towline runs beside the cut.",
+      "dark_text": "Hemp fibres catch on our sleeves."
+    },
+    "freight": "free"
+  }
+]

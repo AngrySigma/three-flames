@@ -1,0 +1,82 @@
+{
+  "id": "bs-engine-cradle-thumb-event",
+  "options": [
+    {
+      "id": "snatch-thumb",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "snatch-thumb-result",
+            "value": "We closed a hand on the loose thumb as it rolled past."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "snatch-thumb-miss",
+            "value": "A great finger flicked us hard against the rail.",
+            "damage": {
+              "dice": 1,
+              "faces": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "catch-thumb",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "catch-thumb-result",
+            "value": "We caught the thumb in cloth as it spun off the arm."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "sack",
+                  "bedroll"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We let the thumb go over the edge."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

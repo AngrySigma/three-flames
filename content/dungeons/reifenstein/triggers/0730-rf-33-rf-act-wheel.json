@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-wheel",
+  "location": "rf-33",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-wheel-cue",
+    "text": "A bypass cock sits beside the turning wheel."
+  },
+  "stage": "rf-wheel",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-diverted"
+    ]
+  }
+}

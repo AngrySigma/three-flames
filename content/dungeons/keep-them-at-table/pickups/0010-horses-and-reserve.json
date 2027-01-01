@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ktt-horses-basin-silt",
+    "name": "the silver horses from the bath silt",
+    "room": "ktt-baths",
+    "silver": 126,
+    "hidden": true
+  },
+  {
+    "id": "ktt-horses-stair",
+    "name": "the silver horses",
+    "room": "ktt-dare-stair",
+    "silver": 112
+  },
+  {
+    "id": "ktt-reserve-outer",
+    "name": "the reserve parcel",
+    "room": "ktt-red-dog",
+    "silver": 84,
+    "hidden": true
+  }
+]

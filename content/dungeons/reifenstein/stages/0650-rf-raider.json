@@ -1,0 +1,68 @@
+{
+  "id": "rf-raider",
+  "options": [
+    {
+      "id": "rf-tap-three",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-sedge"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-welcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-water",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-sedge"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-welcome"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "waterskin"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-ignore",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-gone",
+            "value": "The raider slipped under the towpath."
+          }
+        ]
+      }
+    }
+  ]
+}

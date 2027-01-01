@@ -1,0 +1,20 @@
+{
+  "id": "chained-spoons",
+  "location": "blue-larder",
+  "activation": "optional",
+  "cue": {
+    "id": "chained-spoons-cue",
+    "text": "A chain runs through twelve silver spoons into the ice beneath a cracked lintel. An extra loop lies in the dead potter’s hand."
+  },
+  "stage": "chained-spoons-stage",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "silver-cut",
+      "family-paid",
+      "seam-open"
+    ]
+  }
+}

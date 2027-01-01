@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-shells",
+  "options": [
+    {
+      "id": "rf-recover-shells",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-shells"
+          },
+          {
+            "kind": "take",
+            "id": "rf-shells"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-shells"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

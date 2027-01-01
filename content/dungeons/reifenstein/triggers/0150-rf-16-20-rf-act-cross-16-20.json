@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-16-20",
+  "location": "rf-16-20",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-16-20-cue",
+    "text": "Beetles gather along a draughty joint in the panelling.",
+    "dark_text": "A faint draught comes from a joint at ankle height."
+  },
+  "stage": "rf-cross-16-20",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-16-20"
+    ]
+  }
+}

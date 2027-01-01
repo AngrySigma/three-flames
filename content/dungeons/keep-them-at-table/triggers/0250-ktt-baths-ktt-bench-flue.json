@@ -1,0 +1,22 @@
+{
+  "id": "ktt-bench-flue",
+  "location": "ktt-baths",
+  "activation": "optional",
+  "stage": "ktt-bench-flue-stage",
+  "cue": {
+    "id": "ktt-bench-flue-cue",
+    "text": "A loose ribbon sits by a soot-dark hollow. A patch of mismatched mortar runs under the marble bench.",
+    "kind": "other",
+    "dark_text": "Air stirred the soot behind the bench."
+  },
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-bench-flue-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

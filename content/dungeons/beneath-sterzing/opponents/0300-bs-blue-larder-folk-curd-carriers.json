@@ -1,0 +1,13 @@
+{
+  "id": "bs-blue-larder-folk-curd-carriers",
+  "name": "three curd carriers in thick felt coats",
+  "count": 3,
+  "hit_dice": 2,
+  "stamina": 2,
+  "wounds": 5,
+  "defence": 0,
+  "armour": 1,
+  "damage_die": 6,
+  "morale": 7,
+  "opening_feet": 30
+}

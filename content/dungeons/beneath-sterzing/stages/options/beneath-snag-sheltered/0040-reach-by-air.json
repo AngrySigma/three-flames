@@ -1,0 +1,16 @@
+{
+  "id": "reach-by-air",
+  "weight": 3,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "regional-find",
+        "id": "reach-by-air-result",
+        "value": "A short flight took us over the gap and back with the prize."
+      }
+    ]
+  },
+  "spell": "Fly",
+  "requires_light": true
+}

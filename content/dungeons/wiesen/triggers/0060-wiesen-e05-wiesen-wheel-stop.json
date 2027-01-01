@@ -1,0 +1,21 @@
+{
+  "id": "wiesen-wheel-stop",
+  "location": "wiesen-e05",
+  "activation": "approach",
+  "cue": {
+    "id": "wiesen-wheel-stop-cue",
+    "text": "The last wheel stops us at the gap.",
+    "kind": "obstacle",
+    "dark_text": "A heavy wheel stops us."
+  },
+  "stage": "wiesen-wheel-stop-stage",
+  "weight": 5,
+  "requires_light": false,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-wheel-clear"
+    ]
+  }
+}

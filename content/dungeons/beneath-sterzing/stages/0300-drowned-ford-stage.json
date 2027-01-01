@@ -1,0 +1,135 @@
+{
+  "id": "drowned-ford-stage",
+  "options": [
+    {
+      "id": "float-bowl",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "child-safe"
+          },
+          {
+            "kind": "report",
+            "id": "fish-tub",
+            "value": "We pushed an empty fish tub out on a cord. She climbed in and we pulled her ashore."
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "wade-out",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "child-safe"
+          },
+          {
+            "kind": "report",
+            "id": "strong-swimmer",
+            "value": "We got her up on our shoulders just as the river rose over the rock."
+          }
+        ]
+      },
+      "check": {
+        "kind": "skill",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "child-safe"
+          },
+          {
+            "kind": "report",
+            "id": "boat-hook",
+            "value": "A boatman dragged her out by the belt."
+          },
+          {
+            "kind": "damage",
+            "id": "river-stones",
+            "value": "The ford swept our feet out from under us. We hit the stones hard.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "lower-line",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "child-safe"
+          },
+          {
+            "kind": "report",
+            "id": "lower-line-report",
+            "value": "We sent her the end of our rope on the tub and brought her ashore."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rope"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "check": {
+        "kind": "strength",
+        "chance": 5
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "lower-line-fail",
+            "value": "The rope fell short. We hauled it back for another try."
+          }
+        ]
+      }
+    },
+    {
+      "id": "fly-rescue",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "child-safe"
+          },
+          {
+            "kind": "report",
+            "id": "fly-rescue-report",
+            "value": "We flew out to the rock and secured the child in the tub until it reached the bank."
+          }
+        ]
+      },
+      "spell": "Fly",
+      "requires_light": true
+    }
+  ]
+}

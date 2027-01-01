@@ -1,0 +1,22 @@
+{
+  "id": "ktt-ease-lock",
+  "location": "ktt-counting-room",
+  "activation": "optional",
+  "stage": "ktt-ease-lock-stage",
+  "cue": {
+    "id": "ktt-ease-lock-cue",
+    "text": "The lock plate is rough with scale.",
+    "dark_text": "The lock plate felt rough with scale."
+  },
+  "weight": 3,
+  "contact": {
+    "kind": "regular",
+    "group": "box"
+  },
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-strongbox-opened"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-mirror",
+  "options": [
+    {
+      "id": "rf-recover-mirror",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-mirror"
+          },
+          {
+            "kind": "take",
+            "id": "rf-mirror"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-mirror"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

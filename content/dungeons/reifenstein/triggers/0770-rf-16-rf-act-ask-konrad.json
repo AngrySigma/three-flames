@@ -1,0 +1,23 @@
+{
+  "id": "rf-act-ask-konrad",
+  "location": "rf-16",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-ask-konrad-cue",
+    "text": "Konrad asks who stood the last watch at the pump."
+  },
+  "stage": "rf-ask-konrad",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-joint-complete"
+    ],
+    "clear": [
+      "rf-found-sword",
+      "rf-alarm",
+      "rf-handover"
+    ],
+    "known_cue": "rf-charter"
+  }
+}

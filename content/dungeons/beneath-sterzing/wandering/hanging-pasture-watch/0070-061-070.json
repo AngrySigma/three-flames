@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-hanging-pasture-shell-flute",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-shell-flute-cue",
+      "text": "A herder plays a tune through a chip of shell. Across the cavern another herder supplies the missing note. A silver stud glitters inside the hollow shell. The herder offers it to whoever can stop the rattle.",
+      "dark_text": "A thin tune hops from one side of the cavern to the other."
+    },
+    "stage": "bs-hanging-pasture-shell-flute-event"
+  },
+  {
+    "id": "bs-hanging-pasture-laundry-line",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-laundry-line-cue",
+      "text": "A parcel swings from a snag in a washing line beyond reach over a pool of scalding lye.",
+      "dark_text": "A line strains above us. Hot, soapy steam prickles on our faces."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-crooked-account",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-crooked-account-cue",
+      "text": "A slate bears a column of unreadable marks. Tiny arrows in the margin point to a split in the slate frame.",
+      "dark_text": "Chalk squeaks under a thumb. The frame gives a dry click."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-sliding-weight",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-sliding-weight-cue",
+      "text": "A lead weight drops from a frayed cord onto a high ledge. Beside it something smaller glints at the brink of the drop.",
+      "dark_text": "A cord hisses through a ring. Something heavy lands high above us."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-borrowed-face",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-borrowed-face-cue",
+      "text": "A snail grazes the moss off a carved head. A splendid pair of green eyebrows survives the meal.",
+      "dark_text": "A rasping sound passes over stone. The air smells of torn moss."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-darning-egg",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-darning-egg-cue",
+      "text": "A net mender offers a tiny egg covered in movable scales for a little of our food. The scales turn under his thumb.",
+      "dark_text": "Small scales click like fingernails. A man offers a swap for a little food."
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-loose-hoop",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-loose-hoop-cue",
+      "text": "A barrel hoop springs open on the rack overhead. Loose staves pitch down at our heads.",
+      "dark_text": "Iron springs free with a twang. Heavy boards tumble towards us."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-singing-stone",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-singing-stone-cue",
+      "text": "A wind sings through a narrow crack in loose stone. A curved silver gleam inside quivers with each note.",
+      "dark_text": "A low note whistles between two unsteady blocks and buzzes against our palms."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-roll-call",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-roll-call-cue",
+      "text": "A woman reads a list of names to the herd. At the last one she looks under her own stool and crosses it off.",
+      "dark_text": "A woman calls out names. A soft grunt at ankle height ends the reading."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-candle-drawer",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-candle-drawer-cue",
+      "text": "A closed drawer sticks out under a rack of tallow dips. Wick ends are wound tight around its narrow catch.",
+      "dark_text": "Tallow hangs thick in the air. Waxed threads cling to a metal fitting."
+    },
+    "stage": "beneath-cache-deep"
+  }
+]

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-blue-larder-ladder-rungs",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-ladder-rungs-cue",
+      "text": "A ladder lashed flat to the ceiling sheds its rungs. The loose oak bars come spinning down at our heads.",
+      "dark_text": "Rawhide snaps overhead. Wooden bars whistle down and clack against the wall."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-blue-larder-sling-knot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-sling-knot-cue",
+      "text": "A sling maker offers us a little antler comb with a single tooth in the middle. He asks for food for his two apprentices.",
+      "dark_text": "A man calls his apprentices over and asks if we have enough food to feed two."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-blue-larder-name-day",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-name-day-cue",
+      "text": "A girl chalks her name on an empty milk skin. An old man blows it up until the letters are as big as her hand.",
+      "dark_text": "A skin wheezes as it fills. A girl calls out each letter of her name."
+    }
+  },
+  {
+    "id": "bs-blue-larder-runner-gap",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-runner-gap-cue",
+      "text": "A pouch on a broken runner snags between two rails beyond our reach. A loaded sledge rattles through the gap below it.",
+      "dark_text": "A loaded sledge thunders past below us. Leather slaps against a loose runner."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-blue-larder-butter-cart",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-butter-cart-cue",
+      "text": "A closed iron box fits between the wheels of a butter cart. A narrow catch juts out between two spokes.",
+      "dark_text": "An axle squeals to a stop. A little metal tongue chatters against a spoke."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-blue-larder-good-manners",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-good-manners-cue",
+      "text": "A porter ducks under an empty milk skin and says good evening. It folds in half at the waist and bows back.",
+      "dark_text": "A porter says good evening. A limp skin gives a long leathery sigh."
+    }
+  },
+  {
+    "id": "bs-blue-larder-rope-eye",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-rope-eye-cue",
+      "text": "The old rope eye turns in loose stone. Inside a narrow crack at its base a gleam like polished amber follows the turn.",
+      "dark_text": "An iron ring grinds in its socket. Sand grates beneath the rope."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-blue-larder-haul-board",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-haul-board-cue",
+      "text": "A line of strange marks crosses a carrier’s load board. It breaks off at a little drawing of a hand under the bottom rail.",
+      "dark_text": "A wooden rail creaks at knee height. The board above it is scored with deep grooves."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-blue-larder-ferry-hat",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-ferry-hat-cue",
+      "text": "A battered felt hat sits on a high ledge above a drop down the empty hoist shaft. A glint peeps out beneath the brim.",
+      "dark_text": "A draught whistles up a deep shaft. Something soft flaps against the rock overhead."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-blue-larder-missing-man",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-missing-man-cue",
+      "text": "Six carriers file past with a beam across their shoulders. An empty pair of boots dangles at the seventh place.",
+      "dark_text": "Six men grunt in step. Two loose boots bump together at the end of the line."
+    }
+  }
+]

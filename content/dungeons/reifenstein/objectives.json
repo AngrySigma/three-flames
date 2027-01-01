@@ -1,0 +1,86 @@
+[
+  {
+    "id": "rf-visit-06",
+    "name": "Lime yard",
+    "room": "rf-06",
+    "cue": "rf-find-pan-cue"
+  },
+  {
+    "id": "rf-visit-10",
+    "name": "Bathhouse",
+    "room": "rf-10",
+    "cue": "rf-shift-bath-cue"
+  },
+  {
+    "id": "rf-visit-12",
+    "name": "Blind keep",
+    "room": "rf-12",
+    "cue": "rf-gun-cue"
+  },
+  {
+    "id": "rf-visit-17",
+    "name": "Court of justice",
+    "room": "rf-17",
+    "cue": "rf-hearing-cue"
+  },
+  {
+    "id": "rf-visit-18",
+    "name": "Bell gallery",
+    "room": "rf-18",
+    "cue": "rf-bell-cue"
+  },
+  {
+    "id": "rf-visit-24",
+    "name": "Linen windlass",
+    "room": "rf-24",
+    "cue": "rf-find-type-cue"
+  },
+  {
+    "id": "rf-visit-25",
+    "name": "Lower prison",
+    "room": "rf-25",
+    "cue": "rf-reed-cue"
+  },
+  {
+    "id": "rf-visit-27",
+    "name": "Clerk in the fall",
+    "room": "rf-27",
+    "cue": "rf-clerk-cue"
+  },
+  {
+    "id": "rf-visit-29",
+    "name": "Lost baggage",
+    "room": "rf-29",
+    "cue": "rf-hound-cue"
+  },
+  {
+    "id": "rf-visit-30",
+    "name": "The white flags",
+    "room": "rf-30",
+    "cue": "rf-shift-lamp-cue"
+  },
+  {
+    "id": "rf-visit-33",
+    "name": "Salt wheels",
+    "room": "rf-33",
+    "cue": "rf-wheel-cue"
+  },
+  {
+    "id": "rf-visit-35",
+    "name": "Communion mill",
+    "room": "rf-35",
+    "cue": "rf-tap-35-cue"
+  },
+  {
+    "id": "rf-visit-46",
+    "name": "Widows’ pump",
+    "room": "rf-46",
+    "cue": "rf-pump-cue"
+  },
+  {
+    "id": "rf-visit-47",
+    "name": "The black sill",
+    "room": "rf-47",
+    "cue": "rf-stop-cue"
+  }
+]

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-white-shore-potters-till",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-potters-till-cue",
+      "text": "A red money box sits in the ash behind an overturned stall. Its narrow brass catch is jammed with grit.",
+      "dark_text": "Our toes knock against a tin box half buried in ash."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-white-shore-oath-box",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-oath-box-cue",
+      "text": "A closed shrine box has a slot for vows and a slim catch worn smooth by thumbs.",
+      "dark_text": "We feel a box with a slot. It smells of incense."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-white-shore-flint-casket",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-flint-casket-cue",
+      "text": "A casket of black flint stands on a bed of cold slag. A narrow catch holds the lid a hair’s width open.",
+      "dark_text": "A stone lid clicks under our hands."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-white-shore-sand-chest",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-sand-chest-cue",
+      "text": "A dune has crept over a joiner’s chest. Only the lid and its thin iron catch show above the crest.",
+      "dark_text": "An iron fitting juts out of a heap of sharp sand."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-white-shore-sample-case",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-sample-case-cue",
+      "text": "The lid of a sample case bears twelve patches of glaze. A slender catch is stuck fast under the yellow one.",
+      "dark_text": "We feel a row of smooth swatches on a closed case."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-white-shore-stove-door",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-stove-door-cue",
+      "text": "A tiny safe stands in the cold belly of a stove. The catch is a sliver of copper bent double.",
+      "dark_text": "The dead stove holds a smaller metal box."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-white-shore-nail-keg",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-nail-keg-cue",
+      "text": "A wooden keg with a hinged top rolls to a stop. A slim catch shaped like a nail holds it shut.",
+      "dark_text": "A little barrel rolls against our feet. Something shifts inside."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-white-shore-ring-box",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-ring-box-cue",
+      "text": "A round box stands in the eye of a painted ring. A narrow hooked catch holds its two halves together.",
+      "dark_text": "Our hands close on a round box with a hooked lip."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-white-shore-cold-coffer",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-cold-coffer-cue",
+      "text": "A coffer drips with condensation beside a glowing furnace. Ice rims the narrow catch.",
+      "dark_text": "Our fingers stick to a cold metal latch beside the heat."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-white-shore-clerk-drawer",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-clerk-drawer-cue",
+      "text": "A clerk’s drawer lies upside down on the landing. The slim catch has kept it shut through the fall.",
+      "dark_text": "Loose pieces knock about inside an upturned drawer."
+    },
+    "stage": "beneath-cache-narrow"
+  }
+]

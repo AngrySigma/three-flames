@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-bellwater-wrong-note",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-wrong-note-cue",
+      "text": "A man takes a pebble out of a ringing basin, listens, and puts it back. His companion pays him a turnip.",
+      "dark_text": "A note drops out of the din. “There,” says a man. “You owe me a turnip.”"
+    }
+  },
+  {
+    "id": "bs-bellwater-eel-skin-case",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-eel-skin-case-cue",
+      "text": "A closed eel-skin case knocks against a mooring post on a short chain. Its narrow catch is stiff with river lime.",
+      "dark_text": "A short chain rasps round a post. Wet leather bumps the wood."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-bellwater-dipping-bow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-dipping-bow-cue",
+      "text": "A willow bough bends over a sucking whirlpool. A little pouch snags on its farthest twig, well out of reach.",
+      "dark_text": "A branch creaks under a small weight. Water sucks and gulps below it."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-bellwater-crayfish-wake",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-crayfish-wake-cue",
+      "text": "Six crayfish carry a dead perch across the shallows. They stop to eat whenever they lose their footing.",
+      "dark_text": "Claws scrape over gravel in fits and starts. The shallows stink of dead fish."
+    }
+  },
+  {
+    "id": "bs-bellwater-split-float",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-split-float-cue",
+      "text": "A net mender offers a little forked thing of horn for a bite to eat. She fits it over her thumb to show how it opens.",
+      "dark_text": "Horn clicks twice. A woman asks if we have anything to eat."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-bellwater-choir-loft",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-choir-loft-cue",
+      "text": "A glint winks between the pipes of a reed organ on a high ledge above a sheer drop. The river plays one long wheezing note.",
+      "dark_text": "A thin note wheezes high overhead. Far below, the river roars."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-bellwater-wet-plaster",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-wet-plaster-cue",
+      "text": "A flood has left a thick skin of mud on the roof. Great curling sheets of it are peeling off and falling on us.",
+      "dark_text": "Something tears loose overhead. Heavy wet flaps slap down all round us."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-bellwater-oarsmans-sleeve",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-oarsmans-sleeve-cue",
+      "text": "Strange letters on a carved boatman’s sleeve run down to his pointing finger. It rests on a plug of clay in the wall.",
+      "dark_text": "A wooden finger sticks out from the wall. Soft clay gives under the tip."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-bellwater-plum-season",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-plum-season-cue",
+      "text": "The river delivers a whole branch of ripe plums. A pale fish bumps the lowest fruit until it drops.",
+      "dark_text": "A sweet smell of plums drifts past. Something plops into the water."
+    }
+  },
+  {
+    "id": "bs-bellwater-third-oarlock",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-third-oarlock-cue",
+      "text": "Two stone oarlocks stand firm. The third rocks with each wave. A golden gleam shows in a narrow crack in its loose stone.",
+      "dark_text": "A stone grinds in its socket each time the water heaves."
+    },
+    "stage": "beneath-crack-narrow"
+  }
+]

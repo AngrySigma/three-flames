@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-40-44",
+  "location": "rf-40-44",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-40-44-cue",
+    "text": "A chain runs above a beam across a deep cut.",
+    "dark_text": "A chain sways over a beam scarcely wider than a boot."
+  },
+  "stage": "rf-cross-40-44",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-40-44"
+    ]
+  }
+}

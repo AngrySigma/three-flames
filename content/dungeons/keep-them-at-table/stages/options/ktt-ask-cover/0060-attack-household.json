@@ -1,0 +1,38 @@
+{
+  "id": "attack-household",
+  "weight": 3,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "set-flag",
+        "id": "ktt-cover"
+      },
+      {
+        "kind": "report",
+        "id": "ktt-chairs-empty",
+        "value": "The last stone diner fell. Felix let us pass in silence."
+      }
+    ]
+  },
+  "check": {
+    "kind": "combat",
+    "subject": "ktt-diners",
+    "noisy": true
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "withdraw",
+        "id": "ktt-attack-household-lost"
+      }
+    ]
+  },
+  "purpose": "risk",
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-gaius-fallen"
+    ]
+  }
+}

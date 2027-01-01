@@ -1,0 +1,33 @@
+{
+  "id": "wiesen-desk-stage",
+  "inspections": [
+    {
+      "id": "wiesen-ice-coins",
+      "name": "the coins under the ice"
+    }
+  ],
+  "options": [
+    {
+      "id": "wiesen-inspect-decoys",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-decoys-read"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-seam-cue"
+          },
+          {
+            "kind": "noise-check",
+            "id": "wiesen-false-coins"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

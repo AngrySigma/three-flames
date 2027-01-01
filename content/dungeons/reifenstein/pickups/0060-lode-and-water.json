@@ -1,0 +1,65 @@
+[
+  {
+    "id": "rf-jewels",
+    "room": "rf-44",
+    "name": "a chain of antique wedding jewels",
+    "silver": 1120,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-cast",
+    "room": "rf-45",
+    "name": "a complete silver cast of six hands",
+    "silver": 1910,
+    "kind": "valuable",
+    "load": "rigid",
+    "hidden": true
+  },
+  {
+    "id": "rf-rings",
+    "room": "rf-45",
+    "name": "six fossil wedding rings",
+    "silver": 670,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-ore",
+    "room": "rf-45",
+    "name": "a pannier of native silver",
+    "silver": 680,
+    "kind": "valuable",
+    "load": "rigid",
+    "hidden": true
+  },
+  {
+    "id": "rf-widow-rings",
+    "room": "rf-46",
+    "name": "wedding gifts from the pump lever",
+    "silver": 360,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-royal",
+    "room": "rf-47",
+    "name": "a royal service in a silver case",
+    "silver": 1450,
+    "kind": "valuable",
+    "load": "rigid",
+    "hidden": true
+  },
+  {
+    "id": "rf-jewel",
+    "room": "rf-48",
+    "name": "a loose outer jewel from the great crown",
+    "silver": 1410,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  }
+]

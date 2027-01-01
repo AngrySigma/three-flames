@@ -1,0 +1,20 @@
+{
+  "id": "rf-act-shift-relief",
+  "location": "rf-46",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-shift-relief-cue",
+    "text": "The keeper and the sentry exchange places at the handles."
+  },
+  "stage": "rf-shift-relief",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-joint-complete"
+    ],
+    "clear": [
+      "rf-diverted"
+    ]
+  }
+}

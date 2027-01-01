@@ -1,0 +1,24 @@
+{
+  "id": "rf-blind-strip",
+  "weight": 4,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "set-flag",
+        "id": "rf-open-31-36"
+      },
+      {
+        "kind": "report",
+        "id": "rf-blind-strip",
+        "value": "We took the blind side under cover of the silent gun."
+      }
+    ]
+  },
+  "requires": {
+    "set": [
+      "rf-gun-safe"
+    ],
+    "clear": []
+  }
+}

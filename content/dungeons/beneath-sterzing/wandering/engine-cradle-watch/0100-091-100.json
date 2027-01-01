@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-engine-cradle-dropped-tools",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-dropped-tools-cue",
+      "text": "A tool rack turns upside down above us. Loose metal punches tumble towards the walk.",
+      "dark_text": "An iron rack flips over and tools come raining down."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-glass-sleet",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-glass-sleet-cue",
+      "text": "A cold pipe bursts overhead and showers the bridge with rigid splinters of ice.",
+      "dark_text": "A pipe cracks overhead and ice needles strike our hands."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-engine-cradle-rivet-heads",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-rivet-heads-cue",
+      "text": "A seam opens along the vault. Rivet heads pop free and rain down on us.",
+      "dark_text": "Snaps overhead are followed by hard knocks all around."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-engine-cradle-chisel",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-chisel-cue",
+      "text": "A chisel bites into the roof. Jagged flakes of black rock spin down towards us.",
+      "dark_text": "A chisel rings and sharp chips fall around our feet."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-link-break",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-link-break-cue",
+      "text": "A moving chain loses a link overhead. Broken pins follow it down in a glittering shower.",
+      "dark_text": "A chain breaks and the first heavy link hits the walk."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-lamp-shards",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-lamp-shards-cue",
+      "text": "A great lamp bursts above our heads. Curved pieces of glass turn in the air as they fall.",
+      "dark_text": "A burst of glass overhead. Splinters tinkle at our feet."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-engine-cradle-sand-pot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-sand-pot-cue",
+      "text": "A suspended pot of casting sand tips forward. Hard lumps baked into the sand are already falling on us.",
+      "dark_text": "Sand hisses down with heavy lumps that strike the floor."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-engine-cradle-hammer-scale",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-hammer-scale-cue",
+      "text": "A hammer strikes a hot ring high above the walk. Scales of red metal fly down at us.",
+      "dark_text": "A hammer rings and hot bits of metal hiss on the walk."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-finger-bolts",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-finger-bolts-cue",
+      "text": "A brass hand shakes itself overhead. Bolts and washers spill from an open finger joint onto the path.",
+      "dark_text": "A metal hand rattles and little bolts shower the path."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-balance-beads",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-balance-beads-cue",
+      "text": "A glass weight shatters in the high rigging. Lead beads come down like hail.",
+      "dark_text": "Glass shatters high up and heavy beads pelt the floor."
+    },
+    "stage": "beneath-fall-deep"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "id": "ktt-service-sill",
+  "name": "Service Sill",
+  "cue": {
+    "id": "ktt-service-sill-cue",
+    "text": "A black-stone strip ends the ordinary paving. The wine station is just inside the strip."
+  },
+  "wandering": "deep"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "rf-43",
+  "name": "The listening beds",
+  "cue": {
+    "id": "rf-43-cue",
+    "text": "Hollow beds are lined with gloves. A row of seams has been let out to give the fingers more room.",
+    "dark_text": "Soft leather creaks in little bursts. The beds feel warm."
+  },
+  "wandering": "rf-wander-below"
+}

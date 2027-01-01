@@ -1,0 +1,20 @@
+{
+  "id": "cold-peg",
+  "location": "bellwater",
+  "activation": "optional",
+  "cue": {
+    "id": "cold-peg-cue",
+    "text": "A line of small fish swims through a split behind the lowest bowl."
+  },
+  "stage": "cold-peg-stage",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "pin-returned"
+    ],
+    "clear": [
+      "gutter-found"
+    ]
+  }
+}

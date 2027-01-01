@@ -1,0 +1,24 @@
+{
+  "id": "ktt-guest-chair",
+  "location": "ktt-supper-hall",
+  "activation": "optional",
+  "stage": "ktt-guest-chair-stage",
+  "cue": {
+    "id": "ktt-guest-chair-cue",
+    "text": "Gaius watches the bread. Small parcels hang behind his chair.",
+    "kind": "treasure",
+    "dark_text": "Our hands brushed tied parcels behind a chair."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-guest-chair-opened",
+      "ktt-gaius-fallen"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

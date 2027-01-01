@@ -1,0 +1,61 @@
+{
+  "id": "wiesen-base-stage",
+  "knock_opens": "wiesen-open-base",
+  "inspections": [
+    {
+      "id": "wiesen-brass-reliquary",
+      "name": "the brass reliquary"
+    }
+  ],
+  "options": [
+    {
+      "id": "wiesen-open-base",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-spring-open"
+          },
+          {
+            "kind": "expose",
+            "id": "wiesen-offerings"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-offerings-exposed-cue"
+          }
+        ]
+      },
+      "check": {
+        "kind": "search"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-spring-cracked"
+          },
+          {
+            "kind": "noise-check",
+            "id": "wiesen-split-base"
+          },
+          {
+            "kind": "set-flag",
+            "id": "wiesen-spring-open"
+          },
+          {
+            "kind": "expose",
+            "id": "wiesen-offerings"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-offerings-exposed-cue"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

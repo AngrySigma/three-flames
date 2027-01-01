@@ -1,0 +1,9 @@
+{
+  "id": "ktt-ossuary-view",
+  "name": "Ossuary View",
+  "cue": {
+    "id": "ktt-ossuary-view-cue",
+    "text": "Beyond the screen, a moving arm brushes the lane and its other hand scoops debris. The dust reverses before the recess."
+  },
+  "wandering": "deep"
+}

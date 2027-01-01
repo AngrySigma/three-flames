@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-14-21",
+  "location": "rf-14-21",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-14-21-cue",
+    "text": "The hanging cloth stirs against a joint in the screen.",
+    "dark_text": "Cold air draws through a tight joint."
+  },
+  "stage": "rf-cross-14-21",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-14-21"
+    ]
+  }
+}

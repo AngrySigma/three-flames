@@ -1,0 +1,9 @@
+{
+  "id": "leave-open",
+  "weight": 2,
+  "turns": 0,
+  "result": {
+    "effects": []
+  },
+  "purpose": "withdraw"
+}

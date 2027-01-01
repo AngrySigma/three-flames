@@ -1,0 +1,78 @@
+{
+  "id": "shallow",
+  "results": [
+    {
+      "id": "ktt-shallow-small-sign",
+      "weight": 3,
+      "cue": {
+        "id": "ktt-shallow-small-sign-cue",
+        "text": "Small animal tracks or bat droppings mark the floor.",
+        "dark_text": "We heard a small rustle."
+      },
+      "contact": {
+        "kind": "regular"
+      }
+    },
+    {
+      "id": "ktt-shallow-fox-sign",
+      "weight": 2,
+      "cue": {
+        "id": "ktt-shallow-fox-sign-cue",
+        "text": "A fox has passed here.",
+        "dark_text": "The passage smelled of fox."
+      },
+      "contact": {
+        "kind": "regular"
+      }
+    },
+    {
+      "id": "ktt-shallow-fox-crossing",
+      "weight": 1,
+      "cue": {
+        "id": "ktt-shallow-fox-crossing-cue",
+        "text": "A fox crosses the passage to safety.",
+        "dark_text": "An animal hurried away."
+      },
+      "contact": {
+        "kind": "creature"
+      }
+    },
+    {
+      "id": "ktt-chain",
+      "weight": 2,
+      "cue": {
+        "id": "ktt-chain-cue",
+        "text": "A broken trace links two yard dogs. The dogs have been gnawing at the harness.",
+        "dark_text": "Two dogs snarled and a chain dragged between them."
+      },
+      "stage": "ktt-loose-dogs",
+      "once": true,
+      "needs_approach": true,
+      "fallback": "ktt-shallow-small-sign",
+      "contact": {
+        "kind": "creature",
+        "reactions": {
+          "hostile": "ktt-hounds-fight",
+          "helpful": "ktt-hounds-pass",
+          "talkative": "ktt-hounds-pass"
+        }
+      }
+    },
+    {
+      "id": "ktt-deserter",
+      "weight": 1,
+      "cue": {
+        "id": "ktt-deserter-cue",
+        "text": "A barefoot kitchen lad in a ragged tunic is trying to scrub a wine stain off his hands.",
+        "dark_text": "Someone sobbed and asked for the way out."
+      },
+      "stage": "ktt-runaway",
+      "once": true,
+      "needs_approach": true,
+      "fallback": "ktt-shallow-small-sign",
+      "contact": {
+        "kind": "creature"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-study-15",
+  "location": "rf-15",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-study-15-cue",
+    "text": "A later hand has corrected the minutes in the margin."
+  },
+  "stage": "rf-study-15",
+  "weight": 4,
+  "requires_light": true
+}

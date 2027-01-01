@@ -1,0 +1,59 @@
+{
+  "id": "rf-cords",
+  "options": [
+    {
+      "id": "rf-cook",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-distracted"
+          },
+          {
+            "kind": "report",
+            "id": "rf-cook",
+            "value": "The servants turned to the kitchen door."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-relief",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-distracted"
+          },
+          {
+            "kind": "report",
+            "id": "rf-relief",
+            "value": "The watch came up to check the gallery."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-raise-alarm",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-alarm"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "rf-leaf-down"
+          }
+        ]
+      },
+      "purpose": "risk"
+    }
+  ]
+}

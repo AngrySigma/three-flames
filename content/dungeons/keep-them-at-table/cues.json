@@ -1,0 +1,158 @@
+[
+  {
+    "id": "ktt-bath-silt-bearing",
+    "text": "A correction tucked into the frame identifies the high-water mark by the silt deposit.",
+    "kind": "treasure"
+  },
+  {
+    "id": "ktt-silt-open-cue",
+    "text": "The silt beneath the high-water mark has been sifted.",
+    "clears": "ktt-bath-silt-bearing"
+  },
+  {
+    "id": "ktt-reserve-open-cue",
+    "text": "The slab has been opened.",
+    "clears": "ktt-reserve-cache-search-cue"
+  },
+  {
+    "id": "ktt-fox-clear-cue",
+    "text": "The fox no longer blocked the passage.",
+    "clears": "ktt-fox-room-cue"
+  },
+  {
+    "id": "ktt-demo-free-cue",
+    "text": "The figure moved when its fitting came away.",
+    "kind": "obstacle"
+  },
+  {
+    "id": "ktt-demo-restrained-cue",
+    "text": "The fitting stopped the figure's motion.",
+    "clears": "ktt-demo-free-cue"
+  },
+  {
+    "id": "ktt-porter-free-cue",
+    "text": "The porter moved when the belt came free.",
+    "clears": "ktt-porter-cue"
+  },
+  {
+    "id": "ktt-porter-delivered-cue",
+    "text": "The sack went down the ramp and came to rest at the receiving square.",
+    "kind": "treasure"
+  },
+  {
+    "id": "ktt-ossuary-sweep-cue",
+    "text": "The arm sweeps the lane and reverses before reaching the screened recess."
+  },
+  {
+    "id": "ktt-service-reply-cue",
+    "text": "Felix repeats the service reply while gesturing toward the wine."
+  },
+  {
+    "id": "ktt-cup-leak-cue",
+    "text": "Wine runs out beneath the cup into the gutter.",
+    "kind": "obstacle"
+  },
+  {
+    "id": "ktt-cup-sound-cue",
+    "text": "The wine vessel is sound.",
+    "clears": "ktt-cup-leak-cue"
+  },
+  {
+    "id": "ktt-marcella-order-cue",
+    "text": "Keep them at table, Felix. See that they have whatever they ask for until I come back."
+  },
+  {
+    "id": "ktt-stair-riser-open-cue",
+    "text": "Under the tread we found a child’s hiding place, lined with apple leaves.",
+    "clears": "ktt-stair-riser-cue"
+  },
+  {
+    "id": "ktt-dog-collar-open-cue",
+    "text": "The painted wood facing now lay free of the wall.",
+    "clears": "ktt-dog-collar-cue"
+  },
+  {
+    "id": "ktt-numbered-cupboard-open-cue",
+    "text": "The door of cupboard VII swung clear of its hinges.",
+    "clears": "ktt-numbered-cupboard-cue"
+  },
+  {
+    "id": "ktt-dry-niche-open-cue",
+    "text": "The long foot slid along its slot. A false bottom dropped into our hands.",
+    "clears": "ktt-dry-niche-cue"
+  },
+  {
+    "id": "ktt-basin-hook-open-cue",
+    "text": "Our hook caught the net before it slipped down the drain.",
+    "clears": "ktt-basin-hook-cue"
+  },
+  {
+    "id": "ktt-pool-lime-open-cue",
+    "text": "The scale came away in sheets. Two separate wagers lay beneath it.",
+    "clears": "ktt-pool-lime-cue"
+  },
+  {
+    "id": "ktt-bench-flue-open-cue",
+    "text": "A small service recess held a pierced silver box, black with soot.",
+    "clears": "ktt-bench-flue-cue"
+  },
+  {
+    "id": "ktt-drying-frame-open-cue",
+    "text": "The laundry and its concealed contents were brought within reach.",
+    "clears": "ktt-drying-frame-cue"
+  },
+  {
+    "id": "ktt-split-cask-open-cue",
+    "text": "The last hoop came loose. The cask held two consignments packed in straw.",
+    "clears": "ktt-split-cask-cue"
+  },
+  {
+    "id": "ktt-ledger-drawer-open-cue",
+    "text": "A drawer slid out towards the wall. The wages were still divided by trade.",
+    "clears": "ktt-ledger-drawer-cue"
+  },
+  {
+    "id": "ktt-strongbox-open-cue",
+    "text": "The strongbox stood open. Two linen bags sat inside.",
+    "clears": "ktt-strongbox-cue"
+  },
+  {
+    "id": "ktt-fitters-tools-open-cue",
+    "text": "The tool roll and its little box came free of the loops.",
+    "clears": "ktt-fitters-tools-cue"
+  },
+  {
+    "id": "ktt-spare-harness-open-cue",
+    "text": "We freed the fittings from the leather without disturbing the porter.",
+    "clears": "ktt-spare-harness-cue"
+  },
+  {
+    "id": "ktt-salt-bin-open-cue",
+    "text": "Below the salt someone had packed a spare cellar in wool.",
+    "clears": "ktt-salt-bin-cue"
+  },
+  {
+    "id": "ktt-guest-chair-open-cue",
+    "text": "We gathered the gifts behind Gaius’s chair.",
+    "clears": "ktt-guest-chair-cue"
+  },
+  {
+    "id": "ktt-sing-verse-open-cue",
+    "text": "Aelia laughed at the last verse and offered us her pins.",
+    "clears": "ktt-sing-verse-cue"
+  },
+  {
+    "id": "ktt-crystal-cabinet-open-cue",
+    "text": "The fish-carved cabinet stood open.",
+    "clears": "ktt-crystal-cabinet-cue"
+  },
+  {
+    "id": "ktt-staged-bout-open-cue",
+    "text": "We staged a fall for Lucan’s champion. He called the verdict and pushed the stakes across the table.",
+    "clears": "ktt-staged-bout-cue"
+  },
+  {
+    "id": "ktt-stolen-reply",
+    "text": "The lad taught us the answer to give at the black strip."
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "id": "ktt-supper-order",
+  "location": "ktt-supper-hall",
+  "activation": "entry",
+  "stage": "ktt-give-order",
+  "cue": {
+    "id": "ktt-supper-order-cue",
+    "text": "Aelia gives an order from her named place.",
+    "dark_text": "A woman called out an order from the table."
+  },
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-cup-sound",
+      "ktt-aelia-fallen"
+    ],
+    "no_captive": true
+  },
+  "requires_light": false,
+  "contact": {
+    "kind": "creature",
+    "group": "wine-station"
+  }
+}

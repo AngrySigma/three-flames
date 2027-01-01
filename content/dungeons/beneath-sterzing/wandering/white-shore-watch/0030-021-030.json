@@ -1,0 +1,93 @@
+[
+  {
+    "id": "bs-white-shore-false-sun",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-false-sun-cue",
+      "text": "A pale disc runs along the roof. Every white face turns yellow as it passes.",
+      "dark_text": "Heat brushes our scalps and moves on."
+    }
+  },
+  {
+    "id": "bs-white-shore-blowhole",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-blowhole-cue",
+      "text": "A collector stretches a pig’s bladder over a blowhole. It swells until it lifts him off his heels.",
+      "dark_text": "A skin strains and a man lets out a startled whoop."
+    }
+  },
+  {
+    "id": "bs-white-shore-rag-tree",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-rag-tree-cue",
+      "text": "An iron tree catches rags blown off the terrace. The branches fold in when a collector reaches up. A silk purse is still caught in a high fork.",
+      "dark_text": "Cloth flaps, hinges snap shut and a woman curses."
+    },
+    "stage": "bs-white-shore-rag-tree-event"
+  },
+  {
+    "id": "bs-white-shore-sieve",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-sieve-cue",
+      "text": "A porter sifts the drift through a wooden frame. Nothing remains except small round teeth.",
+      "dark_text": "A sieve shakes. Hard little beads rattle into a pan."
+    }
+  },
+  {
+    "id": "bs-white-shore-warm-letter",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-warm-letter-cue",
+      "text": "A potter heats a letter over a vent. New lines of brown writing appear between the old ones.",
+      "dark_text": "Paper crackles and a woman reads two different prices for salt."
+    }
+  },
+  {
+    "id": "bs-white-shore-shadow-bell",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-shadow-bell-cue",
+      "text": "A bell casts a shadow on the wall. We see the shadow swing a full breath before the bell moves.",
+      "dark_text": "A bell rings twice, the second stroke much nearer."
+    }
+  },
+  {
+    "id": "bs-white-shore-white-mouse",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-white-mouse-cue",
+      "text": "A mouse gnaws a channel down a saint’s back. The hollow inside is full of barley.",
+      "dark_text": "Tiny teeth rasp and a shower of grain hits our boots."
+    }
+  },
+  {
+    "id": "bs-white-shore-night-shift",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-night-shift-cue",
+      "text": "A sleepy ferryman comes up the stair with a basket of shoes. Everyone on the hot bank changes pairs at once.",
+      "dark_text": "A yawn is followed by the clatter of a dozen wooden soles."
+    }
+  },
+  {
+    "id": "bs-white-shore-clay-snow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-clay-snow-cue",
+      "text": "A flurry of white flakes melts on our tongues and sets hard on our sleeves.",
+      "dark_text": "A chalky taste fills our mouths. Our cuffs go stiff."
+    }
+  },
+  {
+    "id": "bs-white-shore-testing-tongs",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-testing-tongs-cue",
+      "text": "A pair of tongs holds up a cracked figure for inspection. After a long pause the tongs tenderly set it back down.",
+      "dark_text": "Metal closes on clay. A little weight settles in the drift."
+    }
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "id": "rf-find-armour",
+  "options": [
+    {
+      "id": "rf-recover-armour",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-armour"
+          },
+          {
+            "kind": "take",
+            "id": "rf-armour"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-armour"
+          }
+        ]
+      },
+      "check": {
+        "kind": "strength",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-armour",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

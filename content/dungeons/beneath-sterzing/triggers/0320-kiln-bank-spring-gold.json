@@ -1,0 +1,19 @@
+{
+  "id": "spring-gold",
+  "location": "kiln-bank",
+  "activation": "optional",
+  "cue": {
+    "id": "spring-gold-cue",
+    "text": "The water clears in the spring. A gold ring winks at the bottom. Three bubbles break, then a jet of steam."
+  },
+  "stage": "spring-gold-stage",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "glaze-lifted",
+      "pin-returned"
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+[
+  {
+    "id": "bs-engine-cradle-drill-prayer",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-drill-prayer-cue",
+      "text": "Three drills bow to one another over a disc of black metal. Together they cut one perfect hole.",
+      "dark_text": "Three high voices descend into a single shriek."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-sleepers",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-sleepers-cue",
+      "text": "Empty glass beds slide past, each lined with soft ridges for six long limbs. The last bed holds a stone.",
+      "dark_text": "A row of drawers glides past on oiled runners."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-magnet",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-magnet-cue",
+      "text": "Our belt buckles pull us towards a black pillar. Then every buckle lets go at once.",
+      "dark_text": "A hard tug at the waist and the clasps fall slack."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-green-garden",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-green-garden-cue",
+      "text": "Inside a clear tube, green shoots open, flower and go to seed between one footstep and the next. The tube opens a slit to shed a handful of silver seeds.",
+      "dark_text": "Something rustles like a field of oats in a gust."
+    },
+    "stage": "bs-engine-cradle-green-garden-event"
+  },
+  {
+    "id": "bs-engine-cradle-rolling-floor",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-rolling-floor-cue",
+      "text": "The floor runs backwards for three strides. A painted arrow rolls past our boots twice.",
+      "dark_text": "We take three steps and feel the same bolt underfoot again."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-face",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-face-cue",
+      "text": "A pale mask hangs beside a hatch. It puckers its mouth to match each word we speak.",
+      "dark_text": "Each word comes back in a reedy whistle."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-sleeve",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-sleeve-cue",
+      "text": "A metal sleeve reaches down the shaft, comes back full of dust and shakes itself clean like a wet dog.",
+      "dark_text": "A long tube coughs up dust and rattles itself clean."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-work-song",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-work-song-cue",
+      "text": "A row of hammers plays a climbing tune. The smallest hammer misses its note and the others wait for it.",
+      "dark_text": "A high note comes late. The hammers start again together."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-bent-ray",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-bent-ray-cue",
+      "text": "A shaft of light bends round a post at a right angle. Dust motes stop dead at the corner.",
+      "dark_text": "The air turns very still for the width of a hand."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-finishing",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-finishing-cue",
+      "text": "A hand with a polishing cloth rubs at a blemish for a long time. The blemish is our shadow.",
+      "dark_text": "A cloth squeaks back and forth. It follows when we move."
+    }
+  }
+]

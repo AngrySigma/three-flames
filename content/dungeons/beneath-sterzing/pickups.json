@@ -1,0 +1,66 @@
+[
+  {
+    "id": "miners-purse",
+    "room": "split-workings",
+    "name": "the miners’ unclaimed pay",
+    "silver": 750,
+    "kind": "coins",
+    "hidden": true
+  },
+  {
+    "id": "bell-clapper",
+    "room": "hanging-pasture",
+    "name": "a silver clapper wrapped in felt",
+    "silver": 1500,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "boat-toll",
+    "room": "bellwater",
+    "name": "the ferryman’s lost toll money",
+    "silver": 1650,
+    "kind": "coins",
+    "hidden": true
+  },
+  {
+    "id": "supper-silver",
+    "room": "blue-larder",
+    "name": "twelve silver spoons on a chain",
+    "silver": 6300,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "kiln-wages",
+    "room": "kiln-bank",
+    "name": "a string of square silver fish",
+    "silver": 3500,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "mourners-fee",
+    "room": "kiln-bank",
+    "name": "a chased cup with a swallow on the rim",
+    "silver": 4950,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "white-crucible",
+    "room": "white-shore",
+    "name": "a white crucible lined with gold",
+    "silver": 12500,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "star-lens",
+    "room": "engine-cradle",
+    "name": "a cut blue lens with a star inside",
+    "silver": 50000,
+    "kind": "valuable",
+    "hidden": true
+  }
+]

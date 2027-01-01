@@ -1,0 +1,14 @@
+{
+  "id": "ktt-fox",
+  "name": "the vixen",
+  "hit_dice": 1,
+  "stamina": 2,
+  "wounds": 2,
+  "defence": 0,
+  "armour": 0,
+  "damage_die": 4,
+  "morale": 6,
+  "persistent": true,
+  "opening_feet": 20,
+  "stays_at_encounter": true
+}

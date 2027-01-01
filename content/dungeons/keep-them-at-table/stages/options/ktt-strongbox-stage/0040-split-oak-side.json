@@ -1,0 +1,62 @@
+{
+  "id": "split-oak-side",
+  "weight": 2,
+  "turns": 3,
+  "requires_light": true,
+  "result": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "ktt-strongbox-stage-method",
+        "value": "We split the oak beside the iron strap and opened the side clear of the contents."
+      },
+      {
+        "kind": "noise-check",
+        "id": "ktt-strongbox-splitting"
+      },
+      {
+        "kind": "set-flag",
+        "id": "ktt-strongbox-opened"
+      },
+      {
+        "kind": "witness",
+        "id": "ktt-strongbox-open-cue"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-counting-rings"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-counting-fees"
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [],
+    "equipment": [
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "hatchet",
+              "silver-hatchet",
+              "great-axe",
+              "silver-great-axe",
+              "horsemans-axe",
+              "silver-horsemans-axe",
+              "sailors-axe",
+              "silver-sailors-axe",
+              "gun-axe-2h",
+              "tomahawk",
+              "silver-tomahawk",
+              "poleaxe",
+              "silver-poleaxe"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "rf-study-15",
+  "options": [
+    {
+      "id": "rf-study",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-charter"
+          }
+        ]
+      }
+    }
+  ]
+}

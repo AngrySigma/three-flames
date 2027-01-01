@@ -1,0 +1,19 @@
+{
+  "id": "rf-tap-35",
+  "options": [
+    {
+      "id": "rf-tap",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-beat-35"
+          }
+        ],
+        "next": "rf-compare-35"
+      }
+    }
+  ]
+}

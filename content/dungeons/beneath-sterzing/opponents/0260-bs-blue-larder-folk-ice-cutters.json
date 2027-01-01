@@ -1,0 +1,13 @@
+{
+  "id": "bs-blue-larder-folk-ice-cutters",
+  "name": "two ice cutters with saws and studded boots",
+  "count": 2,
+  "hit_dice": 2,
+  "stamina": 3,
+  "wounds": 6,
+  "defence": 1,
+  "armour": 1,
+  "damage_die": 8,
+  "morale": 8,
+  "opening_feet": 20
+}

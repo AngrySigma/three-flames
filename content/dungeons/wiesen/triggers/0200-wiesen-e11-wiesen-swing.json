@@ -1,0 +1,21 @@
+{
+  "id": "wiesen-swing",
+  "location": "wiesen-e11",
+  "activation": "approach",
+  "cue": {
+    "id": "wiesen-swing-cue",
+    "text": "The swinging rope cuts across the spring walk.",
+    "kind": "obstacle",
+    "dark_text": "The rope whistles across our path."
+  },
+  "stage": "wiesen-swing-stage",
+  "weight": 5,
+  "requires_light": false,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-brake-set"
+    ]
+  }
+}

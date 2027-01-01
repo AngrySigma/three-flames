@@ -1,0 +1,13 @@
+{
+  "id": "bs-white-shore-drift-burrower",
+  "name": "a flat white beast pushing a bow wave of shards",
+  "count": 1,
+  "hit_dice": 6,
+  "stamina": 7,
+  "wounds": 15,
+  "defence": 0,
+  "armour": 2,
+  "damage_die": 10,
+  "morale": 10,
+  "opening_feet": 30
+}

@@ -1,0 +1,23 @@
+{
+  "id": "wiesen-fallen-beam-stage",
+  "options": [
+    {
+      "id": "wiesen-pin-beam",
+      "turns": 2,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-beam-safe"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-braced-cue"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

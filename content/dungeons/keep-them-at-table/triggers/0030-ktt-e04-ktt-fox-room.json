@@ -1,0 +1,30 @@
+{
+  "id": "ktt-fox-room",
+  "location": "ktt-e04",
+  "activation": "approach",
+  "stage": "ktt-fox-aisle-stage",
+  "cue": {
+    "id": "ktt-fox-room-cue",
+    "text": "The fox occupied the narrow aisle with her litter.",
+    "kind": "obstacle",
+    "dark_text": "A fox barked at our feet. We heard the cubs squealing behind her."
+  },
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-fox-room-cleared",
+      "ktt-den-cleared",
+      "ktt-fox-feeding"
+    ]
+  },
+  "repeatable": true,
+  "requires_light": false,
+  "contact": {
+    "kind": "creature",
+    "reactions": {
+      "hostile": "ktt-fox-fight-stage",
+      "talkative": "ktt-fox-yields",
+      "helpful": "ktt-fox-yields"
+    }
+  }
+}

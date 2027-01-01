@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-collar",
+  "location": "rf-04",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-collar-cue",
+    "text": "A bright buckle flashes in the folds of a mastiff’s neck."
+  },
+  "stage": "rf-find-collar",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-collar"
+    ]
+  },
+  "purpose": "treasure"
+}

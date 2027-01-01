@@ -1,0 +1,84 @@
+{
+  "id": "bs-split-workings-bed-of-boots-event",
+  "options": [
+    {
+      "id": "lift-tally",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "lift-tally-result",
+            "value": "We slipped out the tally and collected the reward."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "lift-tally-miss",
+            "value": "The dog woke up and bit the nearest wrist.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "give-provisions",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "give-provisions-result",
+            "value": "The dog followed the smell of food. The tally earned its reward."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rations",
+                  "rations-iron-day",
+                  "lard"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We let the dog sleep."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "rf-find-mace",
+  "options": [
+    {
+      "id": "rf-recover-mace",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-mace"
+          },
+          {
+            "kind": "take",
+            "id": "rf-mace"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-mace"
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-open-26-58"
+        ],
+        "clear": []
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

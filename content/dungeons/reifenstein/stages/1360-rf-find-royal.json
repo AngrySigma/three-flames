@@ -1,0 +1,46 @@
+{
+  "id": "rf-find-royal",
+  "options": [
+    {
+      "id": "rf-recover-royal",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-royal"
+          },
+          {
+            "kind": "take",
+            "id": "rf-royal"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-royal"
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-first-stop"
+        ],
+        "clear": []
+      },
+      "check": {
+        "kind": "strength",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-royal",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

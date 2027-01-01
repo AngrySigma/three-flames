@@ -1,0 +1,47 @@
+{
+  "id": "climb-to-rack",
+  "weight": 1,
+  "turns": 2,
+  "requires_light": true,
+  "result": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "ktt-drying-frame-stage-method",
+        "value": "We climbed into the gap, freed the laundry and brought it up."
+      },
+      {
+        "kind": "set-flag",
+        "id": "ktt-drying-frame-opened"
+      },
+      {
+        "kind": "witness",
+        "id": "ktt-drying-frame-open-cue"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-laundry-edging"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-laundry-brooches"
+      }
+    ]
+  },
+  "check": {
+    "kind": "climb"
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "ktt-drying-frame-stage-climb-to-rack-failed",
+        "value": "We could not gain a secure hold and returned to the rim."
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": []
+  }
+}

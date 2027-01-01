@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-watch-50",
+  "location": "rf-50",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-watch-50-cue",
+    "text": "The floor beneath the hay rack is dry and level. A litter fits there."
+  },
+  "stage": "rf-watch-50",
+  "weight": 1,
+  "requires_light": true
+}

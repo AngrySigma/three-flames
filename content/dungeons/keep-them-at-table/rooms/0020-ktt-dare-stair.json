@@ -1,0 +1,9 @@
+{
+  "id": "ktt-dare-stair",
+  "name": "Dare stair",
+  "cue": {
+    "id": "ktt-dare-stair-cue",
+    "text": "Child-height chalk reads “I can still hear you” and “That’s me”. A torn strap holds a satchel in a crack on the broad step."
+  },
+  "wandering": "shallow"
+}

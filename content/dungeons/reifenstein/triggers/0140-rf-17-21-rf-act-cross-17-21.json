@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-17-21",
+  "location": "rf-17-21",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-17-21-cue",
+    "text": "Two stout straps cross the records door.",
+    "dark_text": "Iron straps run the width of the door."
+  },
+  "stage": "rf-cross-17-21",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-17-21"
+    ]
+  }
+}

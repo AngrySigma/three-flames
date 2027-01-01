@@ -1,0 +1,13 @@
+{
+  "id": "bs-engine-cradle-grease-eels",
+  "name": "four black eels spilling out of a grease pipe",
+  "count": 4,
+  "hit_dice": 2,
+  "stamina": 3,
+  "wounds": 5,
+  "defence": 2,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 8,
+  "opening_feet": 10
+}

@@ -1,0 +1,9 @@
+{
+  "id": "ktt-service-landing",
+  "name": "Service Landing",
+  "cue": {
+    "id": "ktt-service-landing-cue",
+    "text": "Kitchen sounds rise up the steps. Old foot marks lead toward freight and a low screen faces the burial lane."
+  },
+  "wandering": "shallow"
+}

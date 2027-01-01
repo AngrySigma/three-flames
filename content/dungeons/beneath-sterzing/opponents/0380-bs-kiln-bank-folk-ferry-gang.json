@@ -1,0 +1,13 @@
+{
+  "id": "bs-kiln-bank-folk-ferry-gang",
+  "name": "two ferrymen collecting tolls, their breastplates slit for their lower mouths",
+  "count": 2,
+  "hit_dice": 3,
+  "stamina": 3,
+  "wounds": 7,
+  "defence": 1,
+  "armour": 2,
+  "damage_die": 8,
+  "morale": 8,
+  "opening_feet": 40
+}

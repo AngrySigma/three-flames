@@ -1,0 +1,86 @@
+{
+  "id": "bs-bellwater-listening-pole-event",
+  "options": [
+    {
+      "id": "drive-fish",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "drive-fish-result",
+            "value": "We beat the surface in a half circle. The trap filled."
+          }
+        ]
+      },
+      "check": {
+        "kind": "skill",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "drive-fish-miss",
+            "value": "The shoal broke apart."
+          }
+        ]
+      }
+    },
+    {
+      "id": "close-gap",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "close-gap-result",
+            "value": "We closed the gap with a long shaft and drove the fish home."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "pole",
+                  "staff-2h",
+                  "spear",
+                  "half-pike",
+                  "boar-spear",
+                  "bear-spear",
+                  "pike-2h",
+                  "silver-spear",
+                  "silver-half-pike",
+                  "silver-boar-spear",
+                  "silver-bear-spear"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We watched him fish."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

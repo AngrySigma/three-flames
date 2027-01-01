@@ -1,0 +1,74 @@
+[
+  {
+    "id": "rf-harness",
+    "room": "rf-03",
+    "name": "a condemned harness with chased buckles",
+    "silver": 130,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  },
+  {
+    "id": "rf-collar",
+    "room": "rf-04",
+    "name": "a mastiff’s silver collar",
+    "silver": 245,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-votive",
+    "room": "rf-05",
+    "name": "a handful of worn offerings",
+    "silver": 15,
+    "kind": "coins",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-pan",
+    "room": "rf-06",
+    "name": "a deep copper pan",
+    "silver": 130,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  },
+  {
+    "id": "rf-whistle",
+    "room": "rf-09",
+    "name": "a gold dog whistle",
+    "silver": 255,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-gown",
+    "room": "rf-10",
+    "name": "a fur-lined bathing gown",
+    "silver": 260,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  },
+  {
+    "id": "rf-bath-armour",
+    "room": "rf-10",
+    "name": "a bathhouse harness on its frame",
+    "silver": 365,
+    "kind": "valuable",
+    "load": "rigid",
+    "hidden": true
+  },
+  {
+    "id": "rf-sight",
+    "room": "rf-12",
+    "name": "a graduated brass gunsight",
+    "silver": 200,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  }
+]

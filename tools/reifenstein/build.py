@@ -1,11 +1,16 @@
-"""Regenerate the stand-alone Reifenstein pack from the designer's v2 directory."""
+"""Compare the designer's v2 import with the editable Reifenstein pack. Never writes files."""
 
 import argparse
 import csv
+import difflib
 import json
+import sys
 from pathlib import Path
 
-PACK = Path(__file__).resolve().parents[2] / "content/dungeons/reifenstein.json"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from content import assemble
+
+INDEX = Path(__file__).resolve().parents[2] / "content/dungeons/reifenstein/pack.json"
 
 
 def require(condition, message):
@@ -135,19 +140,37 @@ def layout(folder):
     return site, graph
 
 
-def main():
+def compare(site, index, diff=False):
+    current = assemble(index)
+    before = json.dumps(current, ensure_ascii=False, indent=2)
+    after = json.dumps(site, ensure_ascii=False, indent=2)
+    if before == after:
+        return
+    if diff:
+        for line in difflib.unified_diff(before.splitlines(), after.splitlines(),
+                                         fromfile=str(index), tofile="v2 import", lineterm=""):
+            print(line)
+    raise ValueError(f"{index} differs from v2 import. Review with --diff and edit the source files.")
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path)
-    parser.add_argument("--check", action="store_true", help="compare without overwriting")
-    args = parser.parse_args()
-    site, graph = layout(args.source)
-    author(site, graph, args.source)
-    validate(site, graph)
-    data = json.dumps(site, ensure_ascii=False, indent=2) + "\n"
-    if args.check:
-        require(PACK.read_text(encoding="utf-8") == data, "Pack differs from source")
-    else:
-        PACK.write_text(data, encoding="utf-8")
+    parser.add_argument("source", type=Path, help="directory with the v2 graph, adventure and TSVs")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="compare against editable sources (default)")
+    mode.add_argument("--diff", action="store_true", help="also print differences from the v2 import")
+    mode.add_argument("--preview", action="store_true", help="print the validated v2 import as JSON only")
+    args = parser.parse_args(argv)
+    try:
+        site, graph = layout(args.source)
+        author(site, graph, args.source)
+        validate(site, graph)
+        if args.preview:
+            print(json.dumps(site, ensure_ascii=False, indent=2))
+            return
+        compare(site, INDEX, args.diff)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"reifenstein: {error}\n")
     print(", ".join(f"{len(site[k])} {k}" for k in
                     ("rooms", "edges", "pickups", "triggers", "stages", "objectives")))
 

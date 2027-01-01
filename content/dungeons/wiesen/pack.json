@@ -1,0 +1,62 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "wiesen",
+  "name": "The Icehouse of the Blue Wren",
+  "route_weights": {
+    "cautious_silver_per_share": 50,
+    "retrace_for_gold": true,
+    "slower_pace_penalty": 2
+  },
+  "anchor": {
+    "map": "sterzing-stage-a",
+    "x": 941,
+    "y": 685,
+    "width": 1769,
+    "height": 1388
+  },
+  "approach": {
+    "id": "wiesen-approach",
+    "from": "sterzing",
+    "to": "wiesen-1-door",
+    "outward_watches": 1,
+    "homeward_watches": 1,
+    "encounters_in_six": 0
+  },
+  "rooms": {
+    "$list": "rooms/*.json"
+  },
+  "edges": {
+    "$concat": "edges/*.json"
+  },
+  "rumours": {
+    "$include": "rumours.json"
+  },
+  "pickups": {
+    "$include": "pickups.json"
+  },
+  "flags": {
+    "$include": "flags.json"
+  },
+  "visit_flags": {
+    "$include": "visit_flags.json"
+  },
+  "cues": {
+    "$include": "cues.json"
+  },
+  "triggers": {
+    "$list": "triggers/*.json"
+  },
+  "stages": {
+    "$list": "stages/*.json"
+  },
+  "wandering": {
+    "$list": "wandering/*.json"
+  },
+  "opponents": {
+    "$list": "opponents/*.json"
+  },
+  "objectives": {
+    "$include": "objectives.json"
+  }
+}

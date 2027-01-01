@@ -1,0 +1,17 @@
+{
+  "id": "rf-act-shift-cart",
+  "location": "rf-01",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-shift-cart-cue",
+    "text": "The morning bread cart takes visitors past the porters."
+  },
+  "stage": "rf-shift-cart",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "watch": "morning"
+  }
+}

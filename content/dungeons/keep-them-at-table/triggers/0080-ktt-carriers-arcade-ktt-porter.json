@@ -1,0 +1,23 @@
+{
+  "id": "ktt-porter",
+  "location": "ktt-carriers-arcade",
+  "activation": "optional",
+  "stage": "ktt-porter-release-choice",
+  "cue": {
+    "id": "ktt-porter-cue",
+    "text": "The gold belt holds the porter. The receiving square and standing stripe are marked. His hands are as wide as shovels. A blow to the belt clasp would free him facing us, away from the cargo.",
+    "kind": "treasure",
+    "dark_text": "We brushed past a rigid figure with a broad belt."
+  },
+  "purpose": "treasure",
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-porter-unbound",
+      "ktt-porter-hostile"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

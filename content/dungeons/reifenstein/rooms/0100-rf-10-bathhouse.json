@@ -1,0 +1,10 @@
+{
+  "id": "rf-10",
+  "name": "Bathhouse",
+  "cue": {
+    "id": "rf-10-cue",
+    "text": "Six tubs stand behind a painted screen. In the water a comb with very widely spaced teeth floats past.",
+    "dark_text": "Water drips off the screen. A little fire spits."
+  },
+  "wandering": "rf-wander-service"
+}

@@ -1,0 +1,6 @@
+{
+  "id": "rf-grille-drop",
+  "options": {
+    "$list": "options/rf-grille-drop/*.json"
+  }
+}

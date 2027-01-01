@@ -1,0 +1,39 @@
+{
+  "id": "rf-find-pay",
+  "options": [
+    {
+      "id": "rf-recover-pay",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-pay"
+          },
+          {
+            "kind": "take",
+            "id": "rf-pay"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-pay"
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-pay",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

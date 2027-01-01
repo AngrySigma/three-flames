@@ -1,0 +1,23 @@
+{
+  "id": "rf-joint-watch",
+  "options": [
+    {
+      "id": "rf-arrange",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-joint",
+            "value": "We arranged for the keeper and sentry to take a watch together."
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-joint-arranged"
+          }
+        ]
+      }
+    }
+  ]
+}

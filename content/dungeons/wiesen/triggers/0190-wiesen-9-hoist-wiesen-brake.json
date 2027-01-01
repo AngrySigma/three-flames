@@ -1,0 +1,20 @@
+{
+  "id": "wiesen-brake",
+  "location": "wiesen-9-hoist",
+  "activation": "entry",
+  "cue": {
+    "id": "wiesen-brake-cue",
+    "text": "The brake shoe jumps a notch with every swing of the hoist.",
+    "kind": "other"
+  },
+  "stage": "wiesen-brake-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-brake-set"
+    ]
+  }
+}

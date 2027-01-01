@@ -1,0 +1,13 @@
+{
+  "id": "ktt-hounds",
+  "name": "two shaggy yard dogs dragging a broken trace",
+  "hit_dice": 1,
+  "stamina": 0,
+  "wounds": 4,
+  "defence": 1,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 12,
+  "persistent": false,
+  "count": 2
+}

@@ -1,0 +1,13 @@
+{
+  "id": "bs-bellwater-toll-bird",
+  "name": "a man-high heron stabbing at the purses on our belts",
+  "count": 1,
+  "hit_dice": 2,
+  "stamina": 3,
+  "wounds": 5,
+  "defence": 2,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 6,
+  "opening_feet": 30
+}

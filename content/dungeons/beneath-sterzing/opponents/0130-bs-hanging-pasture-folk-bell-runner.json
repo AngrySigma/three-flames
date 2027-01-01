@@ -1,0 +1,13 @@
+{
+  "id": "bs-hanging-pasture-folk-bell-runner",
+  "name": "a masked runner whirling a bell clapper on a cord",
+  "count": 1,
+  "hit_dice": 2,
+  "stamina": 4,
+  "wounds": 5,
+  "defence": 2,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 6,
+  "opening_feet": 20
+}

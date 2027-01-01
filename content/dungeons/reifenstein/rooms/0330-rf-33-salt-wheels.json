@@ -1,0 +1,10 @@
+{
+  "id": "rf-33",
+  "name": "Salt wheels",
+  "cue": {
+    "id": "rf-33-cue",
+    "text": "A salt crust marks the return pipe. Beside it a dark streak runs up a dry shaft. The treadwheel has two footboards.",
+    "dark_text": "A pipe roars. Cold air draws up beside it."
+  },
+  "wandering": "rf-wander-works"
+}

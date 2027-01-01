@@ -1,0 +1,18 @@
+{
+  "id": "rf-escort-15",
+  "options": [
+    {
+      "id": "rf-escort",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-escort-stair"
+          }
+        ]
+      }
+    }
+  ]
+}

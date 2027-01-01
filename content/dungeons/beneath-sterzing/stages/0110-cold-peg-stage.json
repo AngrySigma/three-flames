@@ -1,0 +1,23 @@
+{
+  "id": "cold-peg-stage",
+  "options": [
+    {
+      "id": "cold-peg-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "cold-peg-account",
+            "value": "We followed the fish into a gutter. A ledge ran along its side all the way up. We drove a peg where it turns."
+          },
+          {
+            "kind": "set-flag",
+            "id": "gutter-found"
+          }
+        ]
+      }
+    }
+  ]
+}

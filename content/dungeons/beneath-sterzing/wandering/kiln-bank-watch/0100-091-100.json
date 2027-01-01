@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-kiln-bank-barbers-mirror",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-barbers-mirror-cue",
+      "text": "Above a drop into the cut, a barber’s cracked mirror reflects a glint on a high ledge behind his chair.",
+      "dark_text": "A razor scrapes along a strop. A man calls, “Mind the drop behind the chair.”"
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-salt-dough",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-salt-dough-cue",
+      "text": "A baker holds up a loaf from the communal oven. Seven grey potters try to fit their thumbs into the same dent in the crust.",
+      "dark_text": "A baker calls, “Whose thumb is this?” Seven people answer at once."
+    }
+  },
+  {
+    "id": "bs-kiln-bank-trapdoor-alphabet",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-trapdoor-alphabet-cue",
+      "text": "Strange letters on a trapdoor run right across the hinges. A hooked stroke turns back towards a gap under the top stair.",
+      "dark_text": "A hinged board complains underfoot. A draught comes through the joint of the top stair."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-barge-ballast",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-barge-ballast-cue",
+      "text": "Loose stones spill from a basket of ballast. A coin-bright gleam shows in a narrow crack between two slabs still in the basket.",
+      "dark_text": "A basket strains and a few stones spill out. A thin metallic chink follows."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-bone-flute",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-bone-flute-cue",
+      "text": "A flute player at the ovens shows a tiny bone cup with three feet inside it. “Is there a scrap of food you can spare for this?”",
+      "dark_text": "A flute breaks off mid-tune. “Is there a scrap of food you can spare for this?”"
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-paper-boat",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-paper-boat-cue",
+      "text": "A woman launches a paper boat with a stub of candle aboard. At the far bank a man cups both hands to shelter the light.",
+      "dark_text": "Paper crinkles and a woman calls softly across the water, “Keep it alight.”"
+    }
+  },
+  {
+    "id": "bs-kiln-bank-kiln-chain",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-kiln-chain-cue",
+      "text": "A link parts above the party. A load of loose kiln props drops from a chain sling and fans out on the way down.",
+      "dark_text": "A chain snaps overhead. Heavy clay pieces whistle down and burst against the ground."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-reed-organ",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-reed-organ-cue",
+      "text": "A closed chest forms the base of a set of reed pipes. Its narrow catch lifts a hair when the longest pipe sounds.",
+      "dark_text": "A low note buzzes through the floor. A small metal part chatters in time with it."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-flood-flotsam",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-flood-flotsam-cue",
+      "text": "A bundle tangled in flood debris hangs snagged in a curtain of roots beyond arm’s reach over a crumbling bank.",
+      "dark_text": "Roots creak under a weight. Clumps of damp earth break away and splash below."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-all-clear",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-all-clear-cue",
+      "text": "A landing guard draws breath to call the hour. The mouth in his ribs gets there first. Every dog on the bank joins in.",
+      "dark_text": "A thin voice calls the hour. Dogs howl. A deeper voice says, “I was just about to do that.”"
+    }
+  }
+]

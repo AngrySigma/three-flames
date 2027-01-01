@@ -1,0 +1,20 @@
+{
+  "id": "ktt-service-tray-shelf",
+  "location": "ktt-scullery",
+  "activation": "entry",
+  "stage": "ktt-take-tray",
+  "cue": {
+    "id": "ktt-service-tray-shelf-cue",
+    "text": "A tray marked with the same dish as the inner door hangs from a peg.",
+    "dark_text": "A tray clattered on a peg."
+  },
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-tray-taken"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

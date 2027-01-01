@@ -1,0 +1,27 @@
+{
+  "id": "rf-wheel",
+  "options": [
+    {
+      "id": "rf-divert",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-diverted"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "rf-pump-primed"
+          },
+          {
+            "kind": "report",
+            "id": "rf-dry",
+            "value": "The sump drained. The pump feed ran dry."
+          }
+        ]
+      }
+    }
+  ]
+}

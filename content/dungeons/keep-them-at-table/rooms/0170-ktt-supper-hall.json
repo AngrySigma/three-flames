@@ -1,0 +1,9 @@
+{
+  "id": "ktt-supper-hall",
+  "name": "Supper Hall",
+  "cue": {
+    "id": "ktt-supper-hall-cue",
+    "text": "Aelia sits at her named place beside the nearest wine station. Felix attends. A gutter runs beneath the cup station."
+  },
+  "wandering": "deep"
+}

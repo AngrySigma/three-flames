@@ -1,0 +1,81 @@
+{
+  "id": "bs-bellwater-flood-shirt-event",
+  "options": [
+    {
+      "id": "swim-shirt",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "swim-shirt-result",
+            "value": "We fought our way to the pillar and freed the clasp."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "strength",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "swim-shirt-miss",
+            "value": "The current drove us against the stone.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "line-shirt",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "line-shirt-result",
+            "value": "With a line round the swimmer we brought the clasp back safely."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rope"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We kept to the bank."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-hanging-pasture-cream-moustache",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-cream-moustache-cue",
+      "text": "A grey-haired woman skims a pan of milk. Three small faces with identical white moustaches watch from behind a rail.",
+      "dark_text": "A spoon skims a pan. Someone whispers, “Wipe your lip.”"
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-rope-walk",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-rope-walk-cue",
+      "text": "Strange marks cut into a rope maker’s bench narrow to a single line aimed at a loose plank under the treadle.",
+      "dark_text": "A treadle squeaks. A board beneath it rattles with every stroke."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-bell-rack",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-bell-rack-cue",
+      "text": "A rack of spare bells splits above our heads. Bronze cups and broken spars come bouncing down on us.",
+      "dark_text": "One great clang overhead breaks into a dozen smaller ones on the way down."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-ear-trumpet",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-ear-trumpet-cue",
+      "text": "A herder’s listening horn rests against loose stone. A ruby gleam pulses in a narrow crack at the horn’s mouth.",
+      "dark_text": "A deep throbbing hum comes through a hollow horn. Pebbles tremble beside it."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-night-mender",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-night-mender-cue",
+      "text": "A lamp still smokes beside a seamstress’s closed tin chest. A scrap of lace sticks out of the narrow catch.",
+      "dark_text": "Burnt wick taints the air. Fine lace tickles our fingers against cool tin."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-slow-wedding",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-slow-wedding-cue",
+      "text": "Two snails wear matching wreaths of roots. A herder waits between them with a length of ribbon and a long face.",
+      "dark_text": "Someone sighs. “At this rate we’ll have to marry them tomorrow.”"
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-dry-well",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-dry-well-cue",
+      "text": "A parcel hangs snagged on a bucket chain beyond reach over a dry well. The top course of stones leans inwards.",
+      "dark_text": "A chain rattles. Grit takes a long time to reach the bottom."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-stone-pea",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-stone-pea-cue",
+      "text": "A girl leading three calves rolls a little stone pea uphill on her palm. She offers it for something to eat.",
+      "dark_text": "A girl asks for a crust. Three sets of wet lips smack in answer."
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-hanging-pasture-feather-bed",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-feather-bed-cue",
+      "text": "A row of herders nap under a single quilt, each with a wet lead tied round one big toe.",
+      "dark_text": "Several people snore. A wet rope slaps the floor in time with a snort."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-dripping-eaves",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-dripping-eaves-cue",
+      "text": "A high ledge juts out above a drop to the roofs of the dairy sheds. Milk pours past a steady glint on the lip of the ledge.",
+      "dark_text": "Liquid drums on a roof far below. A drop lands warm on our wrists."
+    },
+    "stage": "beneath-ledge-deep"
+  }
+]

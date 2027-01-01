@@ -1,0 +1,24 @@
+{
+  "id": "ktt-porter-revenge",
+  "location": "ktt-carriers-arcade",
+  "activation": "entry",
+  "stage": "ktt-porter-rage",
+  "repeatable": true,
+  "requires_light": false,
+  "cue": {
+    "id": "ktt-porter-revenge-cue",
+    "text": "The wounded porter turned his bale towards us.",
+    "dark_text": "A great weight dragged across the floor towards us."
+  },
+  "requires": {
+    "set": [
+      "ktt-porter-hostile"
+    ],
+    "clear": [
+      "ktt-porter-broken"
+    ]
+  },
+  "contact": {
+    "kind": "creature"
+  }
+}

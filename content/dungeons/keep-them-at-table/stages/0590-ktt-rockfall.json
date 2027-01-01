@@ -1,0 +1,98 @@
+{
+  "id": "ktt-rockfall",
+  "options": [
+    {
+      "id": "take-cover",
+      "weight": 5,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-slabs-dodge",
+            "value": "We got under the arch just in time."
+          }
+        ]
+      },
+      "check": {
+        "kind": "device"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "ktt-slabs-hit",
+            "value": "A slab struck {actor}.",
+            "damage": {
+              "dice": 1,
+              "faces": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "raise-shields",
+      "weight": 7,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-slabs-shields",
+            "value": "We crouched under a shield as the chips came down."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "shield",
+                  "target-of-proof"
+                ],
+                "consume": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-the-fault",
+      "weight": 6,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-slabs-safe",
+            "value": "We saw which joint would give and hugged the other wall."
+          }
+        ]
+      },
+      "requires_light": true,
+      "check": {
+        "kind": "architecture",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "ktt-slabs-graze",
+            "value": "A sliver of stone caught {actor}.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

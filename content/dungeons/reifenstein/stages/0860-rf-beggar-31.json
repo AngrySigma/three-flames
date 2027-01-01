@@ -1,0 +1,65 @@
+{
+  "id": "rf-beggar-31",
+  "options": [
+    {
+      "id": "rf-yield-pack",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-beggar-gone"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "backpack",
+                  "sack"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-drive-off",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-beggar-gone"
+          }
+        ]
+      },
+      "check": {
+        "kind": "strength",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "rf-beggar",
+            "value": "The scavenger struck with the rim of the plate.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "rf-08-13",
+    "from": "rf-08",
+    "to": "rf-13",
+    "feet": 60,
+    "cue": {
+      "id": "rf-08-13-cue",
+      "text": "Two files can climb the public stair abreast.",
+      "dark_text": "The broad stair carries the sound of dishes."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-07-13",
+    "from": "rf-07",
+    "to": "rf-13",
+    "feet": 60,
+    "cue": {
+      "id": "rf-07-13-cue",
+      "text": "Greasy prints climb the servants’ stair.",
+      "dark_text": "The stair smells of hot grease."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-08-17",
+    "from": "rf-08",
+    "to": "rf-17",
+    "feet": 60,
+    "cue": {
+      "id": "rf-08-17-cue",
+      "text": "A narrow stair is divided by a chain for prisoners.",
+      "dark_text": "A chain rattles against the steps."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-12-20",
+    "from": "rf-12",
+    "to": "rf-20",
+    "feet": 60,
+    "cue": {
+      "id": "rf-12-20-cue",
+      "text": "A plank bridge crosses in full view of the keep.",
+      "dark_text": "Wind lifts the loose end of a plank."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-12-20",
+    "outward_flag": "rf-open-12-20"
+  },
+  {
+    "id": "rf-09-57",
+    "from": "rf-09",
+    "to": "rf-57",
+    "feet": 120,
+    "cue": {
+      "id": "rf-09-57-cue",
+      "text": "Iron dogs climb beside the waste grille. The bars are a hand apart.",
+      "dark_text": "A hand finds iron spikes beside the grille. The drop is windy."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-09-57",
+    "outward_flag": "rf-open-09-57"
+  }
+]

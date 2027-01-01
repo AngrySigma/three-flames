@@ -1,0 +1,6 @@
+{
+  "id": "beneath-snag-narrow",
+  "options": {
+    "$list": "options/beneath-snag-narrow/*.json"
+  }
+}

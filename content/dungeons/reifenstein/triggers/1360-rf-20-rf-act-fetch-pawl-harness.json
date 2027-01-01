@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-pawl-harness",
+  "location": "rf-20",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-pawl-harness-cue",
+    "text": "A disused winch stands apart from the armour press."
+  },
+  "stage": "rf-fetch-pawl-harness",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-pawl-harness"
+    ]
+  }
+}

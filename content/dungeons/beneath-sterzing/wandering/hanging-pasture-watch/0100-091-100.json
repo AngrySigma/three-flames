@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-hanging-pasture-poor-manners",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-poor-manners-cue",
+      "text": "A herder lifts a trailing root to let an elder pass. The elder bites off the tip without breaking stride.",
+      "dark_text": "Slow steps pass us. A root snaps and someone chews with evident relish."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-felt-purse",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-felt-purse-cue",
+      "text": "A pouch is snagged on a tuft of felt beyond reach over a freshly opened hole in the crust of the dung floor.",
+      "dark_text": "A crust breaks with a sigh. Thick bubbles burst a long way below."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-brass-flea",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-brass-flea-cue",
+      "text": "A bell tuner shows us a tiny brass thing that hops when she whistles. She offers it for a share of our food.",
+      "dark_text": "A whistle sets something hopping on a board. A woman asks if we can spare a bite."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-long-shadow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-long-shadow-cue",
+      "text": "A giant shell swings across a high ledge above a drop. A yellow glint appears there each time the shadow lifts.",
+      "dark_text": "A vast hollow sound swings past overhead. Air washes over us in slow waves."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-cobbler-moss",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-cobbler-moss-cue",
+      "text": "A sitting herder stuffs moss into the toes of his boots. A snail behind him quietly pulls it out through the heels.",
+      "dark_text": "A man grumbles about cold toes. Moss rustles and tears behind him."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-tallow-script",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-tallow-script-cue",
+      "text": "Unreadable writing in the tallow on a lamp stand curls round the stem towards a hollow in the base.",
+      "dark_text": "Hot fat spits. The base of a metal stand gives back a hollow knock."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-stone-pillow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-stone-pillow-cue",
+      "text": "An abandoned bed of rushes has loose stones for a pillow. Something gleams like a pearl inside a narrow crack between them.",
+      "dark_text": "Dry rushes whisper under our knees. One of the stones rolls against another."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-spoon-coffer",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-spoon-coffer-cue",
+      "text": "A closed coffer with a narrow catch sits among the washing bowls. A row of spoon handles serves as a hinge.",
+      "dark_text": "Tin spoons jingle together. The wood smells of strong washing soap."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-grit-sieve",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-grit-sieve-cue",
+      "text": "A sack of gravel overhead splits along its seam. A stream of loose rock pours down on us.",
+      "dark_text": "Stitches pop above our heads. A roar of falling gravel follows."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-last-word",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-last-word-cue",
+      "text": "Two herders part after a long quarrel. A third, halfway up a rope, repeats both sides in a passable imitation of each.",
+      "dark_text": "Two voices dwindle into the distance. Both start up again from the same spot overhead."
+    }
+  }
+]

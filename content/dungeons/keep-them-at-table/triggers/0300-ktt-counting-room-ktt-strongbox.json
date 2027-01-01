@@ -1,0 +1,24 @@
+{
+  "id": "ktt-strongbox",
+  "location": "ktt-counting-room",
+  "activation": "optional",
+  "stage": "ktt-strongbox-stage",
+  "cue": {
+    "id": "ktt-strongbox-cue",
+    "text": "The strongbox is locked. Green powder falls from its hinge pins.",
+    "kind": "treasure",
+    "dark_text": "Our hands found the lock of a small box."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-strongbox-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular",
+    "group": "box"
+  }
+}

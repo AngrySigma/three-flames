@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ktt-e10",
+    "from": "ktt-red-dog",
+    "to": "ktt-freight-platform",
+    "feet": 120,
+    "cue": {
+      "id": "ktt-e10-cue",
+      "text": "Twin wheel scars run to the inside loading platform."
+    }
+  },
+  {
+    "id": "ktt-e11",
+    "from": "ktt-freight-platform",
+    "to": "ktt-counting-room",
+    "feet": 120,
+    "cue": {
+      "id": "ktt-e11-cue",
+      "text": "A wide pedestrian stair beside the shaft links the landings."
+    }
+  },
+  {
+    "id": "ktt-e12",
+    "from": "ktt-counting-room",
+    "to": "ktt-service-landing",
+    "feet": 120,
+    "cue": {
+      "id": "ktt-e12-cue",
+      "text": "Old workers’ boot marks follow a level corridor to the foot of the ward steps."
+    }
+  },
+  {
+    "id": "ktt-e13",
+    "from": "ktt-counting-room",
+    "to": "ktt-demo-ward",
+    "feet": 60,
+    "cue": {
+      "id": "ktt-e13-cue",
+      "text": "Small shoe moulds mark the entrance. A low stone post stands before the elbow’s sweep."
+    }
+  },
+  {
+    "id": "ktt-e14",
+    "from": "ktt-counting-room",
+    "to": "ktt-carriers-arcade",
+    "feet": 60,
+    "cue": {
+      "id": "ktt-e14-cue",
+      "text": "A painted bale shows where to step around the porter and where to stand clear."
+    }
+  },
+  {
+    "id": "ktt-e15",
+    "from": "ktt-carriers-arcade",
+    "to": "ktt-freight-platform",
+    "feet": 60,
+    "cue": {
+      "id": "ktt-e15-cue",
+      "text": "A straight ramp leads to the scarred receiving square."
+    }
+  }
+]

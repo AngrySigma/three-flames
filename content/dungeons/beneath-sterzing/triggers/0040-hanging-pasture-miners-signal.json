@@ -1,0 +1,20 @@
+{
+  "id": "miners-signal",
+  "location": "hanging-pasture",
+  "activation": "optional",
+  "cue": {
+    "id": "miners-signal-cue",
+    "text": "Three copper nails stick out of a plank on the pasture side. The girl answers two knocks with two strokes of her bell."
+  },
+  "stage": "miners-signal-stage",
+  "weight": 8,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "plank-laid"
+    ],
+    "clear": [
+      "sling-raised"
+    ]
+  }
+}

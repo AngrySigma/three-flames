@@ -1,0 +1,41 @@
+{
+  "id": "white-shore",
+  "name": "White Shore",
+  "cue": {
+    "id": "white-shore-cue",
+    "text": "A bank of white shards slopes up to a black wall without joints. Hundreds of little saints lie in the drift. Each lacks the same left foot.",
+    "dark_text": "Crockery grinds underfoot. Something heavy slides to a stop far overhead."
+  },
+  "wandering": "white-shore-watch",
+  "find_rate": 1350,
+  "depth": 4,
+  "sections": [
+    {
+      "name": "Casting Beach",
+      "check": "search",
+      "tool": "pole",
+      "spell": "Light",
+      "cue": "The discarded figures are hollow. Something shines beneath one of them.",
+      "success": "We tipped it over and emptied a cavity full of bright stones.",
+      "failure": "The tide filled the holes faster than we could empty them."
+    },
+    {
+      "name": "Orphan Gallery",
+      "check": "climb",
+      "tool": "rope",
+      "spell": "Fly",
+      "cue": "A rack of unfinished faces turns slowly in the air beyond the gallery rail.",
+      "success": "We drew one face close and took the jewels from its brow.",
+      "failure": "We could not reach the rack."
+    },
+    {
+      "name": "Pearl Gate",
+      "check": "tinkering",
+      "tool": "specialists-tools",
+      "spell": "Knock",
+      "cue": "A row of ivory buttons locks a tray of pearl bearings inside the wall.",
+      "success": "We released the tray and scooped up the bearings.",
+      "failure": "The buttons sank flush with the wall."
+    }
+  ]
+}

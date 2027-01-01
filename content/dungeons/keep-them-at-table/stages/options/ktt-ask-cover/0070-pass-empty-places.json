@@ -1,0 +1,19 @@
+{
+  "id": "pass-empty-places",
+  "weight": 1,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "set-flag",
+        "id": "ktt-cover"
+      }
+    ]
+  },
+  "requires": {
+    "set": [
+      "ktt-gaius-fallen"
+    ],
+    "clear": []
+  }
+}

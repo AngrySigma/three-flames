@@ -1,0 +1,81 @@
+{
+  "id": "bs-engine-cradle-stone-sample-event",
+  "options": [
+    {
+      "id": "pluck-grain",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "pluck-grain-result",
+            "value": "We lifted the grain. It cut a clean line in glass."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "pluck-grain-miss",
+            "value": "The jaws closed on a fingertip.",
+            "damage": {
+              "dice": 1,
+              "faces": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "scoop-grain",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "scoop-grain-result",
+            "value": "We lifted the glittering grain with a tiny scoop. It scored glass."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "specialists-tools"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We gave the pincers room."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

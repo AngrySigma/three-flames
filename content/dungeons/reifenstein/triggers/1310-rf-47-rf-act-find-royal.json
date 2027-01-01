@@ -1,0 +1,21 @@
+{
+  "id": "rf-act-find-royal",
+  "location": "rf-47",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-royal-cue",
+    "text": "A case teeters at the lip of the exposed shelf."
+  },
+  "stage": "rf-find-royal",
+  "weight": 9,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-first-stop"
+    ],
+    "clear": [
+      "rf-found-royal"
+    ]
+  },
+  "purpose": "treasure"
+}

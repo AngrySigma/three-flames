@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-speaker",
+  "location": "rf-41",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-speaker-cue",
+    "text": "The speaker has set a hollow crown on the counter."
+  },
+  "stage": "rf-find-speaker",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-speaker"
+    ]
+  },
+  "purpose": "treasure"
+}

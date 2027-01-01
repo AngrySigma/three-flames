@@ -1,0 +1,140 @@
+{
+  "id": "gold-pot-stage",
+  "options": [
+    {
+      "id": "wait-for-reject",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "pot-freed"
+          },
+          {
+            "kind": "report",
+            "id": "cold-pot",
+            "value": "We waited by the heap until the teeth spat out a cracked cup. Its gold lining came out whole."
+          },
+          {
+            "kind": "expose",
+            "id": "white-crucible"
+          }
+        ]
+      },
+      "check": {
+        "kind": "skill",
+        "chance": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "no-reject",
+            "value": "Forty sound cups went by. Nothing fell but a little white dust."
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "snatch-pot",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "pot-freed"
+          },
+          {
+            "kind": "report",
+            "id": "hot-pot",
+            "value": "We lifted a cup clear of the teeth. Its handle was cool."
+          },
+          {
+            "kind": "expose",
+            "id": "white-crucible"
+          }
+        ]
+      },
+      "check": {
+        "kind": "skill",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "strip-bite",
+            "value": "The teeth closed on a sleeve and dragged an arm over the hot strip.",
+            "damage": {
+              "dice": 1,
+              "faces": 6
+            }
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "snare-pot",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "pot-freed"
+          },
+          {
+            "kind": "report",
+            "id": "snare-pot-report",
+            "value": "We slipped a long hook through the handle and lifted the cup away from the teeth."
+          },
+          {
+            "kind": "expose",
+            "id": "white-crucible"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "bill",
+                  "halberd",
+                  "horsemans-pick",
+                  "ranseur",
+                  "military-fork",
+                  "mancatcher-2h",
+                  "silver-bill",
+                  "silver-halberd",
+                  "silver-ranseur",
+                  "silver-military-fork"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "snare-pot-fail",
+            "value": "The handle turned away from the hook."
+          }
+        ]
+      }
+    }
+  ]
+}

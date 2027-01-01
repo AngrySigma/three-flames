@@ -1,0 +1,77 @@
+{
+  "id": "bs-hanging-pasture-whistle-soup-event",
+  "options": [
+    {
+      "id": "answer-call",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "answer-call-result",
+            "value": "We taught him to whistle the note with two fingers and took our fee."
+          }
+        ]
+      },
+      "check": {
+        "kind": "leadership",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "answer-call-miss",
+            "value": "The herd ignored our best efforts."
+          }
+        ]
+      }
+    },
+    {
+      "id": "match-pitch",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "match-pitch-result",
+            "value": "We sounded the note until he could imitate it and collected our fee."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "whistle",
+                  "instrument"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We enjoyed the curious harmony."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

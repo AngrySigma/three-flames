@@ -1,0 +1,56 @@
+[
+  {
+    "id": "rf-stair-key",
+    "room": "rf-22",
+    "name": "a tooth on a wire",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  },
+  {
+    "id": "rf-wedges",
+    "room": "rf-06",
+    "name": "a bag of wooden wedges",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  },
+  {
+    "id": "rf-pawl-kiln",
+    "room": "rf-06",
+    "name": "a spare iron pawl",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  },
+  {
+    "id": "rf-pawl-harness",
+    "room": "rf-20",
+    "name": "a matching winch pawl",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  },
+  {
+    "id": "rf-pawl-powder",
+    "room": "rf-32",
+    "name": "the original brake pawl",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  },
+  {
+    "id": "rf-watch-tally",
+    "room": "rf-03",
+    "name": "a notched watch tally",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  }
+]

@@ -1,0 +1,101 @@
+{
+  "id": "ktt-porter-release-choice",
+  "inspections": [
+    {
+      "id": "ktt-belted-porter",
+      "name": "the porter in the gold belt",
+      "magic": true,
+      "chaos": true
+    },
+    {
+      "id": "ktt-gold-belt",
+      "name": "the gold belt"
+    }
+  ],
+  "options": [
+    {
+      "id": "leave-bound",
+      "weight": 3,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "release",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-porter-unbound"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-porter-belt"
+          },
+          {
+            "kind": "take",
+            "id": "ktt-porter-belt"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-porter-free-cue"
+          }
+        ],
+        "next": "ktt-porter-delivered"
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "strike-the-clasp",
+      "weight": 3,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-porter-unbound"
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-porter-broken"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "ktt-porter-hostile"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-porter-belt"
+          },
+          {
+            "kind": "report",
+            "id": "ktt-porter-remains",
+            "value": "The porter broke at the knees. His gold belt came loose among the fragments."
+          }
+        ]
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "ktt-bale-carrier",
+        "noisy": true
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-porter-hostile"
+          },
+          {
+            "kind": "withdraw",
+            "id": "ktt-strike-the-clasp-lost"
+          }
+        ]
+      },
+      "purpose": "risk"
+    }
+  ]
+}

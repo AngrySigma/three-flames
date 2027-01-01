@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-amber",
+  "location": "rf-41",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-amber-cue",
+    "text": "Two amber discs lie on the trader’s scale."
+  },
+  "stage": "rf-find-amber",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-amber"
+    ]
+  },
+  "purpose": "treasure"
+}

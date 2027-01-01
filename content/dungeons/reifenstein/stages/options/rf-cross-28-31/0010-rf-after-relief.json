@@ -1,0 +1,24 @@
+{
+  "id": "rf-after-relief",
+  "weight": 18,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "set-flag",
+        "id": "rf-open-28-31"
+      },
+      {
+        "kind": "report",
+        "id": "rf-after-relief",
+        "value": "The relief tally was enough for passage."
+      }
+    ]
+  },
+  "requires": {
+    "set": [
+      "rf-handover"
+    ],
+    "clear": []
+  }
+}

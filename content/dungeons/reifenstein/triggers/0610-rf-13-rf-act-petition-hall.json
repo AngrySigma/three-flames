@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-petition-hall",
+  "location": "rf-13",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-petition-hall-cue",
+    "text": "A brother asks whether we came for the baggage."
+  },
+  "stage": "rf-petition-hall",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-alarm",
+      "rf-leave"
+    ]
+  }
+}

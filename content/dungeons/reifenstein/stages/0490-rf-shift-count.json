@@ -1,0 +1,18 @@
+{
+  "id": "rf-shift-count",
+  "options": [
+    {
+      "id": "rf-notice-count",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-distracted"
+          }
+        ]
+      }
+    }
+  ]
+}

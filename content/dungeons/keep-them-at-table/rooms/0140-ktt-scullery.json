@@ -1,0 +1,9 @@
+{
+  "id": "ktt-scullery",
+  "name": "Scullery",
+  "cue": {
+    "id": "ktt-scullery-cue",
+    "text": "A shelf and service pegs stand beside kitchen steps. A service dish is marked on the door."
+  },
+  "wandering": "deep"
+}

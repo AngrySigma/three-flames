@@ -1,0 +1,14 @@
+{
+  "id": "bs-split-workings-cart-zombie",
+  "name": "a zombie dragging a cart by its traces",
+  "count": 1,
+  "hit_dice": 2,
+  "stamina": 0,
+  "wounds": 8,
+  "defence": 0,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 12,
+  "opening_feet": 30,
+  "sleep_immune": true
+}

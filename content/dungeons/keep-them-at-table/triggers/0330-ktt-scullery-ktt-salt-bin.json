@@ -1,0 +1,23 @@
+{
+  "id": "ktt-salt-bin",
+  "location": "ktt-scullery",
+  "activation": "optional",
+  "stage": "ktt-salt-bin-stage",
+  "cue": {
+    "id": "ktt-salt-bin-cue",
+    "text": "The salt bin rings like metal when we tap its wooden bottom.",
+    "kind": "treasure",
+    "dark_text": "The bin rang like metal when we knocked against it."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-salt-bin-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

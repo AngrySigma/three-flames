@@ -1,0 +1,28 @@
+{
+  "id": "rf-drop-amber",
+  "weight": 4,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "place-loose",
+        "id": "rf-amber"
+      },
+      {
+        "kind": "move-item",
+        "id": "rf-amber",
+        "value": "rf-09"
+      },
+      {
+        "kind": "report",
+        "id": "rf-drop",
+        "value": "We slipped it through the bars onto the ledge below."
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [],
+    "item": "rf-amber"
+  }
+}

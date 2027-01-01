@@ -1,0 +1,6 @@
+{
+  "id": "split-workings-watch",
+  "results": {
+    "$concat": "split-workings-watch/*.json"
+  }
+}

@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-blue-larder-curd-cage",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-curd-cage-cue",
+      "text": "A closed wicker hamper rests under the curd press. Its narrow iron catch is jammed against a strip of swollen willow.",
+      "dark_text": "Wet wicker creaks under the press. Sour curds scent the air."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-blue-larder-grandmother-knot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-grandmother-knot-cue",
+      "text": "An old woman ties knots in a cord as the cheeses go by. For every tenth cheese she ties a knot in the porter’s beard. A dairyman will pay for a second count before the next load leaves.",
+      "dark_text": "A woman counts to ten. A man yelps and the count starts over."
+    },
+    "stage": "bs-blue-larder-grandmother-knot-event"
+  },
+  {
+    "id": "bs-blue-larder-mould-rack",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-mould-rack-cue",
+      "text": "A high ledge above a drop to the cheese vats holds a stack of pierced moulds. A glint shows through the bottom holes.",
+      "dark_text": "Steam smells of whey. A stack of pots high above the vats gives a hollow rattle."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-blue-larder-press-pin",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-press-pin-cue",
+      "text": "A pin shoots out of the beam overhead. Loose slabs of stone peel off the top of the press and fall towards us.",
+      "dark_text": "A pin flies past with a whine. Slabs scrape together overhead and the press springs up."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-blue-larder-heel-marks",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-heel-marks-cue",
+      "text": "Strange marks on the underside of a tilted pressing board end in a crooked finger pointing towards a bed of rushes.",
+      "dark_text": "Rushes rustle under a tilted board. Deep cuts roughen the underside."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-blue-larder-salted-pear",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-salted-pear-cue",
+      "text": "A dairymaid cuts a little cheese in the shape of a pear. She plants a real stalk on top and adds it to a basket of fruit.",
+      "dark_text": "A knife taps a board. Ripe pear and sharp cheese mingle on the air."
+    }
+  },
+  {
+    "id": "bs-blue-larder-cheese-run",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-cheese-run-cue",
+      "text": "A parcel snags halfway down a chute above a pit of broken moulds. A loop of twine sticks up just beyond our fingertips.",
+      "dark_text": "Twine twangs against a board. Broken crockery shifts at the bottom of a chute."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-blue-larder-curd-boy",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-curd-boy-cue",
+      "text": "A boy scraping the press offers a little lead fish that bends both ways at the tail. He wants a bite of anything except cheese.",
+      "dark_text": "A scraper rasps. “Have you anything to eat? Please, no more cheese.”"
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-blue-larder-white-fur",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-white-fur-cue",
+      "text": "Fine white hairs stand up on a row of cheeses. As the door swings shut they all bow towards us.",
+      "dark_text": "A heavy door sucks shut. The draught brings a strong smell of ripe cheese."
+    }
+  },
+  {
+    "id": "bs-blue-larder-whey-stones",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-whey-stones-cue",
+      "text": "Warm whey runs down a channel lined with loose stones. A deep red gleam like a cut garnet burns inside a narrow crack at the bend.",
+      "dark_text": "Warm drops splash our boots. Small stones knock together at a turn in the runnel."
+    },
+    "stage": "beneath-crack-deep"
+  }
+]

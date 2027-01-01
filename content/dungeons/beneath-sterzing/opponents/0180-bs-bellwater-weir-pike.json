@@ -1,0 +1,13 @@
+{
+  "id": "bs-bellwater-weir-pike",
+  "name": "a boat-long pike lunging out of the shallows",
+  "count": 1,
+  "hit_dice": 4,
+  "stamina": 4,
+  "wounds": 9,
+  "defence": 1,
+  "armour": 0,
+  "damage_die": 8,
+  "morale": 8,
+  "opening_feet": 30
+}

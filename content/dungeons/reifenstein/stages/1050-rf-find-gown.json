@@ -1,0 +1,39 @@
+{
+  "id": "rf-find-gown",
+  "options": [
+    {
+      "id": "rf-recover-gown",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-gown"
+          },
+          {
+            "kind": "take",
+            "id": "rf-gown"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-gown"
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-gown",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

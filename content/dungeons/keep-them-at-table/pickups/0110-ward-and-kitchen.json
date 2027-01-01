@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ktt-meal-plates",
+    "name": "two silver-rimmed plates at the kitchen end",
+    "room": "ktt-meal-ward",
+    "silver": 192,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-bell-pulls",
+    "name": "a plaited length of silver bell cord",
+    "room": "ktt-service-landing",
+    "silver": 132,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-sauce-boats",
+    "name": "a pair of dented sauce boats",
+    "room": "ktt-scullery",
+    "silver": 186,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-salt-cellar",
+    "name": "a silver salt cellar with a bent foot",
+    "room": "ktt-scullery",
+    "silver": 150,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-carving-knives",
+    "name": "a carving set with ivory handles",
+    "room": "ktt-carving-hatch",
+    "silver": 140,
+    "kind": "valuable"
+  }
+]

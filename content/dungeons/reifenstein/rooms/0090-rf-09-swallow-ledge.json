@@ -1,0 +1,10 @@
+{
+  "id": "rf-09",
+  "name": "Swallow ledge",
+  "cue": {
+    "id": "rf-09-cue",
+    "text": "A scar where a pack scraped the rock ends at thin air. Below, a burst sack lies on the lower path. Steam blows past the swifts’ nests.",
+    "dark_text": "Wind presses hard at our backs. A warm gust smells of soap."
+  },
+  "wandering": "rf-wander-service"
+}

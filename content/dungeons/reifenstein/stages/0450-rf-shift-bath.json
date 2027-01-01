@@ -1,0 +1,18 @@
+{
+  "id": "rf-shift-bath",
+  "options": [
+    {
+      "id": "rf-notice-bath",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-veit"
+          }
+        ]
+      }
+    }
+  ]
+}

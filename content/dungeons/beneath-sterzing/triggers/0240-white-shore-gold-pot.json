@@ -1,0 +1,18 @@
+{
+  "id": "gold-pot",
+  "location": "white-shore",
+  "activation": "optional",
+  "cue": {
+    "id": "gold-pot-cue",
+    "text": "A white cup lined with gold rides the moving strip. A row of flat teeth closes on each cup in turn."
+  },
+  "stage": "gold-pot-stage",
+  "weight": 5,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "pot-freed"
+    ]
+  }
+}

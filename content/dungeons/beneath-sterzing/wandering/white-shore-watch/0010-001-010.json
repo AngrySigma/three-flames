@@ -1,0 +1,94 @@
+[
+  {
+    "id": "bs-white-shore-dry-tide",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-dry-tide-cue",
+      "text": "A line of white chips rises up the wall like a tide mark. While we watch, it climbs the height of a nail.",
+      "dark_text": "A dry surf breaks against the wall."
+    }
+  },
+  {
+    "id": "bs-white-shore-doll-baker",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-doll-baker-cue",
+      "text": "A boy lays a hundred tiny saints out to cool on a baker’s peel. He puts the best one in his apron. One figure sticks fast. The boy offers a pair of finished pieces if we can free it whole.",
+      "dark_text": "A boy counts to a hundred, then starts again at one."
+    },
+    "stage": "bs-white-shore-doll-baker-event"
+  },
+  {
+    "id": "bs-white-shore-black-rain",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-black-rain-cue",
+      "text": "Black grains fall on the white bank. Each rolls uphill to the first patch of bare wall and sinks into it.",
+      "dark_text": "Fine grit patters on our hats, then skitters away."
+    }
+  },
+  {
+    "id": "bs-white-shore-porcelain-lark",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-porcelain-lark-cue",
+      "text": "A bird made of fired clay sings from a crack. When the draught stops, it shuts its beak.",
+      "dark_text": "A bird sings only when the wind blows."
+    }
+  },
+  {
+    "id": "bs-white-shore-widows-cloth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-widows-cloth-cue",
+      "text": "Grey widows spread a singed cloth to catch the falling saints. Each calls the name of someone lost in the water.",
+      "dark_text": "Cloth snaps taut. A hard little weight falls into it. Three voices call the same name."
+    }
+  },
+  {
+    "id": "bs-white-shore-potters-scale",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-potters-scale-cue",
+      "text": "A potter weighs identical heads against one another, one eye on each pan. He tips the heavier ones into a sack marked with a fish. A second sorter offers a fee to prove the scales false.",
+      "dark_text": "A balance squeaks. A man mutters, “Still too light.”"
+    },
+    "stage": "bs-white-shore-potters-scale-event"
+  },
+  {
+    "id": "bs-white-shore-match-feet",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-match-feet-cue",
+      "text": "A procession of left feet goes by overhead. Each bears the same little curl on the big toe.",
+      "dark_text": "Footsteps overhead all have the same limp."
+    }
+  },
+  {
+    "id": "bs-white-shore-bread-oven",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-bread-oven-cue",
+      "text": "A loaf turns slowly in the mouth of a vent. Its owner watches the crust in a polished spoon.",
+      "dark_text": "We smell bread and hear the crust beginning to crack."
+    }
+  },
+  {
+    "id": "bs-white-shore-under-glass",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-under-glass-cue",
+      "text": "Far beneath a transparent patch of floor, something paints the same circle over and over in blue fire.",
+      "dark_text": "A brush rasps under our feet in slow circles."
+    }
+  },
+  {
+    "id": "bs-white-shore-choir",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-choir-cue",
+      "text": "A vent blows across a heap of broken mouths. Half a dozen voices hold one note until the heap shifts.",
+      "dark_text": "Several voices hold a note. A slide of chips cuts them off."
+    }
+  }
+]

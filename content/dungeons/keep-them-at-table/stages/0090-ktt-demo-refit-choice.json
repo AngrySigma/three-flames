@@ -1,0 +1,14 @@
+{
+  "id": "ktt-demo-refit-choice",
+  "inspections": [
+    {
+      "id": "ktt-moving-figure",
+      "name": "the figure moving without its fitting",
+      "magic": true,
+      "chaos": true
+    }
+  ],
+  "options": {
+    "$list": "options/ktt-demo-refit-choice/*.json"
+  }
+}

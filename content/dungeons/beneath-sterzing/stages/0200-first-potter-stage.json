@@ -1,0 +1,23 @@
+{
+  "id": "first-potter-stage",
+  "options": [
+    {
+      "id": "first-potter-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "first-potter-account",
+            "value": "“We dug for white clay. My son pulled out a three-sided pin and the hill shook. By morning we had a hundred saints and a pond of boiled eels. Can you cool the spring and leave us the saints?” She sent a boy up the shrine stair with a clay mould of the pin."
+          },
+          {
+            "kind": "set-flag",
+            "id": "pin-impression"
+          }
+        ]
+      }
+    }
+  ]
+}

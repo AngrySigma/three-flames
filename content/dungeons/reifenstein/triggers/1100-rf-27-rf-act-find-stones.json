@@ -1,0 +1,21 @@
+{
+  "id": "rf-act-find-stones",
+  "location": "rf-27",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-stones-cue",
+    "text": "The clerk grips a signed packet in his writing hand."
+  },
+  "stage": "rf-find-stones",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-clerk-free"
+    ],
+    "clear": [
+      "rf-found-stones"
+    ]
+  },
+  "purpose": "treasure"
+}

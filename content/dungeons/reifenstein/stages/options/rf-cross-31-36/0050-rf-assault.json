@@ -1,0 +1,40 @@
+{
+  "id": "rf-assault",
+  "weight": 4,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "set-flag",
+        "id": "rf-open-31-36"
+      },
+      {
+        "kind": "set-flag",
+        "id": "rf-alarm"
+      },
+      {
+        "kind": "report",
+        "id": "rf-assault",
+        "value": "The guard fell back from the barricade."
+      }
+    ]
+  },
+  "check": {
+    "kind": "combat",
+    "subject": "rf-guard"
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "avoid-passage",
+        "id": "rf-31-36"
+      },
+      {
+        "kind": "report",
+        "id": "rf-assault",
+        "value": "We abandoned the crossing under fire."
+      }
+    ]
+  },
+  "purpose": "risk"
+}

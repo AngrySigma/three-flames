@@ -1,0 +1,9 @@
+{
+  "id": "ktt-laundry",
+  "name": "Laundry",
+  "cue": {
+    "id": "ktt-laundry-cue",
+    "text": "White grit outlines a shirt on the drying frame. Small bundles could slide down the chute. The only other exit is the same low grille; both require unassisted movement."
+  },
+  "wandering": "shallow"
+}

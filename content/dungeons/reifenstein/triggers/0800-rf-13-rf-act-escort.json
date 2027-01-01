@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-escort",
+  "location": "rf-13",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-escort-cue",
+    "text": "Konrad asks for a hearing."
+  },
+  "stage": "rf-escort",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-escort-stair"
+    ],
+    "clear": []
+  }
+}

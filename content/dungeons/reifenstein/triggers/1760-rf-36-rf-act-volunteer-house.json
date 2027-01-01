@@ -1,0 +1,20 @@
+{
+  "id": "rf-act-volunteer-house",
+  "location": "rf-36",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-volunteer-house-cue",
+    "text": "A tired sentry is reading the relief list."
+  },
+  "stage": "rf-volunteer-house",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-alarm",
+      "rf-sentry-willing"
+    ],
+    "known_cue": "rf-charter"
+  }
+}

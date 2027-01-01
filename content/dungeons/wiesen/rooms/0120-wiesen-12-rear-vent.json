@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-12-rear-vent",
+  "name": "Rear Vent",
+  "cue": {
+    "id": "wiesen-12-rear-vent-cue",
+    "text": "Green light falls down a sloping shaft. The butter smell is strong here.",
+    "dark_text": "A draft smells of butter."
+  },
+  "wandering": "wiesen-icehouse"
+}

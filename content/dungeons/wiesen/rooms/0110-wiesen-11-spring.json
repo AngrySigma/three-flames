@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-11-spring",
+  "name": "Wren Spring",
+  "cue": {
+    "id": "wiesen-11-spring-cue",
+    "text": "Blue feathers lie in circles of dry seed beside running water. A brass reliquary stands in the niche above.",
+    "dark_text": "We heard running water close by."
+  },
+  "wandering": "wiesen-icehouse"
+}

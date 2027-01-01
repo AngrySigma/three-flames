@@ -1,0 +1,23 @@
+{
+  "id": "ktt-fitters-tools",
+  "location": "ktt-demo-ward",
+  "activation": "optional",
+  "stage": "ktt-fitters-tools-stage",
+  "cue": {
+    "id": "ktt-fitters-tools-cue",
+    "text": "Leather loops run beneath the fitter’s bench, well clear of the moving shoe.",
+    "kind": "treasure",
+    "dark_text": "We brushed against leather loops beneath the bench."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-fitters-tools-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

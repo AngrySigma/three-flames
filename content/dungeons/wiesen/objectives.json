@@ -1,0 +1,14 @@
+[
+  {
+    "id": "wiesen-recover-dowry",
+    "name": "Els’s opened chest",
+    "room": "wiesen-6-bride",
+    "cue": "wiesen-dowry-exposed-cue"
+  },
+  {
+    "id": "wiesen-recover-tube",
+    "name": "Otl’s toll ledger and tube",
+    "room": "wiesen-8-bottles",
+    "cue": "wiesen-tube-exposed-cue"
+  }
+]

@@ -1,0 +1,104 @@
+{
+  "id": "bs-hanging-pasture-crook-trial-event",
+  "options": [
+    {
+      "id": "reach-crook",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "reach-crook-result",
+            "value": "We clambered down and came up with the crook. He gave us his buckle."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "climb",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "reach-crook-miss",
+            "value": "The lip gave way under us.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "hook-crook",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "hook-crook-result",
+            "value": "We hooked the crook by its bend and earned the buckle."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "bill",
+                  "halberd",
+                  "horsemans-pick",
+                  "ranseur",
+                  "military-fork",
+                  "mancatcher-2h",
+                  "silver-bill",
+                  "silver-halberd",
+                  "silver-ranseur",
+                  "silver-military-fork"
+                ]
+              }
+            ]
+          },
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "grappling-hook"
+                ]
+              },
+              {
+                "any_of": [
+                  "rope"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We skirted the hole."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

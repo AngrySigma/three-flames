@@ -1,0 +1,10 @@
+{
+  "id": "rf-11",
+  "name": "Divided cistern",
+  "cue": {
+    "id": "rf-11-cue",
+    "text": "Two tanks share a lid. A copper float touches a black line in the salt tank. A pipe diagram is scratched under the lid.",
+    "dark_text": "A hand on the copper feels one pipe beat slowly. The next is still."
+  },
+  "wandering": "rf-wander-service"
+}

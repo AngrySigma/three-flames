@@ -1,0 +1,17 @@
+{
+  "id": "rf-act-shift-bath",
+  "location": "rf-10",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-shift-bath-cue",
+    "text": "Veit is helping a bather. He works in the infirmary at other hours."
+  },
+  "stage": "rf-shift-bath",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "watch": "morning"
+  }
+}

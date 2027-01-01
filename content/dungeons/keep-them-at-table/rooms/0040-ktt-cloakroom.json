@@ -1,0 +1,9 @@
+{
+  "id": "ktt-cloakroom",
+  "name": "Cloakroom",
+  "cue": {
+    "id": "ktt-cloakroom-cue",
+    "text": "Numbered cupboards line the aisle. A den lies under them, with room to pass away from the litter."
+  },
+  "wandering": "shallow"
+}

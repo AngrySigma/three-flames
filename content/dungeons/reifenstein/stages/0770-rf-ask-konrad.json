@@ -1,0 +1,36 @@
+{
+  "id": "rf-ask-konrad",
+  "options": [
+    {
+      "id": "rf-offer-relief",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-consent"
+          },
+          {
+            "kind": "report",
+            "id": "rf-consent",
+            "value": "Konrad agreed to walk with us to court."
+          }
+        ]
+      },
+      "check": {
+        "kind": "leadership",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-refusal-house",
+            "value": "Konrad declined the escort."
+          }
+        ]
+      }
+    }
+  ]
+}

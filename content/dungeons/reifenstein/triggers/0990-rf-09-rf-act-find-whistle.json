@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-whistle",
+  "location": "rf-09",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-whistle-cue",
+    "text": "Straw pokes out of an empty nest above the ledge."
+  },
+  "stage": "rf-find-whistle",
+  "weight": 9,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-whistle"
+    ]
+  },
+  "purpose": "treasure"
+}

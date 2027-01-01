@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-36-40",
+  "location": "rf-36-40",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-36-40-cue",
+    "text": "A small round plug sits in the rock above a sheer bore.",
+    "dark_text": "Air whistles past a stone plug."
+  },
+  "stage": "rf-cross-36-40",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-36-40"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-pan",
+  "location": "rf-06",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-pan-cue",
+    "text": "A copper rim sticks out from under the kiln cart."
+  },
+  "stage": "rf-find-pan",
+  "weight": 9,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-pan"
+    ]
+  },
+  "purpose": "treasure"
+}

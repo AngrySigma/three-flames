@@ -1,0 +1,120 @@
+[
+  {
+    "id": "rf-40-46",
+    "from": "rf-40",
+    "to": "rf-46",
+    "feet": 30,
+    "cue": {
+      "id": "rf-40-46-cue",
+      "text": "A graduated rod lies beside the survey steps.",
+      "dark_text": "Footfalls on the steps beat against a slower rhythm."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-40-44",
+    "from": "rf-40",
+    "to": "rf-44",
+    "feet": 60,
+    "cue": {
+      "id": "rf-40-44-cue",
+      "text": "A chain runs above a beam across a deep cut.",
+      "dark_text": "A chain sways over a beam scarcely wider than a boot."
+    },
+    "freight": "no",
+    "inward_flag": "rf-open-40-44",
+    "outward_flag": "rf-open-40-44"
+  },
+  {
+    "id": "rf-46-65",
+    "from": "rf-46",
+    "to": "rf-65",
+    "feet": 30,
+    "cue": {
+      "id": "rf-46-65-cue",
+      "text": "A piston mould stands beside a thick door.",
+      "dark_text": "The door muffles the sound of the pump."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-46-66",
+    "from": "rf-46",
+    "to": "rf-66",
+    "feet": 30,
+    "cue": {
+      "id": "rf-46-66-cue",
+      "text": "Black tiles line a shallow stair.",
+      "dark_text": "One tile rocks underfoot."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-46-47",
+    "from": "rf-46",
+    "to": "rf-47",
+    "feet": 30,
+    "cue": {
+      "id": "rf-46-47-cue",
+      "text": "A tide line stands above head height in the arch.",
+      "dark_text": "Water surges against the underside of an arch."
+    },
+    "freight": "prime pump",
+    "inward_flag": "rf-open-46-47",
+    "outward_flag": "rf-open-46-47"
+  },
+  {
+    "id": "rf-47-48",
+    "from": "rf-47",
+    "to": "rf-48",
+    "feet": 30,
+    "cue": {
+      "id": "rf-47-48-cue",
+      "text": "An inspection walk curves above the pool.",
+      "dark_text": "A curved handrail runs over deep water."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-44-48",
+    "from": "rf-44",
+    "to": "rf-48",
+    "feet": 120,
+    "cue": {
+      "id": "rf-44-48-cue",
+      "text": "A thin rail disappears around a dry rim.",
+      "dark_text": "A cold draught runs along a narrow rail."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-44-48",
+    "outward_flag": "rf-open-44-48"
+  },
+  {
+    "id": "rf-46-63",
+    "from": "rf-63",
+    "to": "rf-46",
+    "feet": 120,
+    "cue": {
+      "id": "rf-46-63-cue",
+      "text": "Salt crystals on a long incline mark the level of an old flood.",
+      "dark_text": "The long slope crunches with salt."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-36-40",
+    "from": "rf-36",
+    "to": "rf-40",
+    "feet": 120,
+    "cue": {
+      "id": "rf-36-40-cue",
+      "text": "A small round plug sits in the rock above a sheer bore.",
+      "dark_text": "Air whistles past a stone plug."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-36-40",
+    "outward_flag": "rf-open-36-40"
+  }
+]

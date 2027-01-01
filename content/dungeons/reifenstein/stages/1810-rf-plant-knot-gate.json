@@ -1,0 +1,31 @@
+{
+  "id": "rf-plant-knot-gate",
+  "options": [
+    {
+      "id": "rf-plant",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "bind",
+            "id": "rf-knot-gate"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-welcome"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-returned-knot"
+          },
+          {
+            "kind": "report",
+            "id": "rf-return-knot",
+            "value": "The roots closed over the knot. The keepers let us pass."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-bellwater-bridal-cup",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-bridal-cup-cue",
+      "text": "Two women ferry a brimming cup across the river on crossed oars. On the far bank a bride waits with her hands tied behind her.",
+      "dark_text": "Oars creak. A woman calls “Mind the cup! She’s been waiting all day!”"
+    }
+  },
+  {
+    "id": "bs-bellwater-thorn-latch",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-thorn-latch-cue",
+      "text": "A closed travelling chest sits on a raft of thorns in a shallow pool. Its narrow catch hides between two iron thorns.",
+      "dark_text": "Twigs scratch against a wooden chest. A faint metallic rattle follows each scratch."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-bellwater-seal-stone",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-seal-stone-cue",
+      "text": "A lump of sealing wax on the ferry rail bears strange raised letters. Their long tails point under a loose iron strap.",
+      "dark_text": "Raised lines crisscross a patch of wax. An iron strap rattles against the rail."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-bellwater-straining-roots",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-straining-roots-cue",
+      "text": "The red clay roof of a hollow bank sags under a web of straining roots. Fist-sized lumps are dropping straight onto us.",
+      "dark_text": "Wet clay tears apart overhead. Heavy lumps come down with a string of loud splats."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-bellwater-knitting-crabwise",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-knitting-crabwise-cue",
+      "text": "A woman rows backwards up a side channel while knitting. Her toes hold the oar handles.",
+      "dark_text": "Knitting needles click in time with a pair of oars. A woman counts stitches under her breath."
+    }
+  },
+  {
+    "id": "bs-bellwater-bog-shoe",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-bog-shoe-cue",
+      "text": "A split snowshoe sticks out of bottomless muck. A bundle snags on the far end of its lacing beyond the reach of a hand.",
+      "dark_text": "A lacing cord twangs over a slow sucking noise. The mud smells of rotten eggs."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-bellwater-lamp-wick",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-lamp-wick-cue",
+      "text": "A man trimming a wick by the river wants a bit of food for a tiny iron flower. Each petal folds round a different tooth.",
+      "dark_text": "Hot oil scents the air. “I’ll trade you this for a bit of supper,” a man says."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-bellwater-lions-mouth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-lions-mouth-cue",
+      "text": "A lion of loose stone spits the overflow from a cistern. There is a pearl-like gleam inside a narrow crack in its jaw.",
+      "dark_text": "Water gushes through stone teeth. A whole row of them shifts with a grinding sound."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-bellwater-dwindling-handprints",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-dwindling-handprints-cue",
+      "text": "Wet handprints climb a wall out of the river. They grow steadily smaller until the last would fit on a fingernail.",
+      "dark_text": "A line of damp prints climbs the wall. The finger marks get smaller and smaller."
+    }
+  },
+  {
+    "id": "bs-bellwater-windlass-loft",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-windlass-loft-cue",
+      "text": "A high ledge above a drop into a boat well holds the drum of a windlass. A glint travels along the winding rope as the drum turns.",
+      "dark_text": "A windlass creaks overhead. Each turn sends a shiver through the rail of a deep well."
+    },
+    "stage": "beneath-ledge-sheltered"
+  }
+]

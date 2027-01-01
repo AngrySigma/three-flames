@@ -1,0 +1,27 @@
+{
+  "id": "pond-sluice-stage",
+  "options": [
+    {
+      "id": "pond-sluice-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pond-sluice-account",
+            "value": "We helped the potter lower a kiln ring round the hole and packed clay against the outside. The water held over the eggs. “Mother gets the first fish,” he said. “My children get the rest.” He paid us in little silver fish threaded through the gills."
+          },
+          {
+            "kind": "set-flag",
+            "id": "pond-saved"
+          },
+          {
+            "kind": "expose",
+            "id": "kiln-wages"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+[
+  {
+    "id": "bs-white-shore-shrine-chalk",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-shrine-chalk-cue",
+      "text": "A woman draws a saint on the wall. The wall sheds the chalk in one piece, a perfect white outline on her shoes.",
+      "dark_text": "Chalk squeals. A woman laughs and stamps her feet."
+    }
+  },
+  {
+    "id": "bs-white-shore-blue-crabs",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-blue-crabs-cue",
+      "text": "Blue crabs wear little white heads for shells. When we approach, every face turns towards us. One crab drags a small silver mask towards a drain.",
+      "dark_text": "A crowd of tiny claws comes to a sudden stop."
+    },
+    "stage": "bs-white-shore-blue-crabs-event"
+  },
+  {
+    "id": "bs-white-shore-repair",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-repair-cue",
+      "text": "Two brass fingers poke out of the wall, mend a crack in the terrace and withdraw before the filling cools.",
+      "dark_text": "Something taps twice, then hot mortar hisses."
+    }
+  },
+  {
+    "id": "bs-white-shore-ash-print",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-ash-print-cue",
+      "text": "Footprints cross a patch of ash. A minute later another set appears beside them, toe to toe, with nobody there.",
+      "dark_text": "Soft feet answer ours a pace away."
+    }
+  },
+  {
+    "id": "bs-white-shore-pilgrim-stick",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-pilgrim-stick-cue",
+      "text": "A pilgrim has nailed a little iron foot to his staff. At each step he leaves a print like a child’s.",
+      "dark_text": "One hobnailed foot keeps time with two bare ones."
+    }
+  },
+  {
+    "id": "bs-white-shore-three-colours",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-three-colours-cue",
+      "text": "A jet of grit turns from white to pink to red. The collectors scramble for the red handful.",
+      "dark_text": "A hiss of sand sets off a scramble of wooden shoes."
+    }
+  },
+  {
+    "id": "bs-white-shore-mercy",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-mercy-cue",
+      "text": "Under a hood of tiles someone has put all the headless saints to bed in rows, each with a scrap of quilt.",
+      "dark_text": "Our hands brush a row of quilted bundles on hard little beds."
+    }
+  },
+  {
+    "id": "bs-white-shore-wax-tears",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-wax-tears-cue",
+      "text": "The shrine candles lean towards the wall. Their wax runs up the wicks and gathers in beads above the flames.",
+      "dark_text": "Hot beeswax drips against the backs of our hands."
+    }
+  },
+  {
+    "id": "bs-white-shore-copper-frost",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-copper-frost-cue",
+      "text": "Copper frost ferns across a black panel. A warm breath clears a neat square, leaving the rest untouched. A tongue of copper curls out round the square. A little more warmth might lift the whole sheet.",
+      "dark_text": "A lace of sharp crystals crackles under a breath."
+    },
+    "stage": "bs-white-shore-copper-frost-event"
+  },
+  {
+    "id": "bs-white-shore-racing-shards",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-racing-shards-cue",
+      "text": "Potters race saucers down a chute. A cracked one wins by half a rim, to loud objections.",
+      "dark_text": "Crockery goes skimming past. Someone demands another race."
+    }
+  }
+]

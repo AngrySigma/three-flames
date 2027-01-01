@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-widow-rings",
+  "options": [
+    {
+      "id": "rf-recover-widow-rings",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-widow-rings"
+          },
+          {
+            "kind": "take",
+            "id": "rf-widow-rings"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-widow-rings"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

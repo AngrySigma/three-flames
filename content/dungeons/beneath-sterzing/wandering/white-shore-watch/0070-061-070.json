@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-white-shore-mortar-line",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-mortar-line-cue",
+      "text": "A seam of silver glints in a thin mortar crack between loose blocks at the foot of the stair.",
+      "dark_text": "We hear grit trickling through the stair joints."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-white-shore-prayer-stone",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-prayer-stone-cue",
+      "text": "A coin shines edge-on in a narrow split through a rocking prayer stone.",
+      "dark_text": "The prayer stone rocks at a touch."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-white-shore-marble-lip",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-marble-lip-cue",
+      "text": "A ruby flash comes from a slit in the loose marble lip of a basin. The drain below is wide open.",
+      "dark_text": "A breath of cold air rises from an open drain."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-white-shore-kiln-arch",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-kiln-arch-cue",
+      "text": "Something bright lies in a tight crack between loose stones at the spring of a kiln arch.",
+      "dark_text": "The arch ticks as the stones cool."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-white-shore-black-lens",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-black-lens-cue",
+      "text": "A lens winks from a fissure in a pile of loose black rubble. The slit barely takes a finger.",
+      "dark_text": "The rubble shifts and a little piece of glass rings."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-white-shore-mica-heart",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-mica-heart-cue",
+      "text": "A yellow heart shines in the narrow cleft of a split boulder. Its two halves lean against a prop.",
+      "dark_text": "A wooden prop creaks between two heavy stones."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-white-shore-copper-wing",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-copper-wing-cue",
+      "text": "A coppery wing gleams inside a hairline break in loose paving stones. A dark hollow shows underneath.",
+      "dark_text": "A hollow drumbeat answers our tread."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-white-shore-gate-post",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-gate-post-cue",
+      "text": "A chain glitters through a slim split in the stones around a leaning gatepost. The top block is loose.",
+      "dark_text": "A chain tinkles inside the masonry."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-white-shore-lost-ring",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-lost-ring-cue",
+      "text": "A bright ring peeps from a narrow crack between two loose coping stones above a chute.",
+      "dark_text": "We feel a split in the coping. A draught pulls downwards."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-white-shore-star-chip",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-star-chip-cue",
+      "text": "A speck like a diamond flashes in a slit between loose blocks behind the sorting bench.",
+      "dark_text": "Grit showers onto the bench from the wall behind it."
+    },
+    "stage": "beneath-crack-narrow"
+  }
+]

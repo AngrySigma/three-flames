@@ -1,0 +1,26 @@
+{
+  "id": "rf-evade",
+  "weight": 6,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "set-flag",
+        "id": "rf-open-28-31"
+      },
+      {
+        "kind": "report",
+        "id": "rf-evade",
+        "value": "Without the sight they could not follow our movement."
+      }
+    ]
+  },
+  "requires": {
+    "set": [
+      "rf-sight-removed"
+    ],
+    "clear": [
+      "rf-reinforced"
+    ]
+  }
+}

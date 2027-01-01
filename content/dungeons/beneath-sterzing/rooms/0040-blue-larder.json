@@ -1,0 +1,41 @@
+{
+  "id": "blue-larder",
+  "name": "Blue Larder",
+  "cue": {
+    "id": "blue-larder-cue",
+    "text": "Milk skins hang on hooks in the blue ice. Farther down, a grey figure sits bolt upright at a table set for twelve. Frost rims the eyes all round its head.",
+    "dark_text": "Cold air pours down the steps. We brush against a row of sweating skins."
+  },
+  "wandering": "blue-larder-watch",
+  "find_rate": 800,
+  "depth": 3,
+  "sections": [
+    {
+      "name": "Ice Dairy",
+      "check": "search",
+      "tool": "lantern",
+      "spell": "Light",
+      "cue": "A dark pocket travels through the ice as the light moves. Something is trapped inside.",
+      "success": "We cut out a merchant’s frozen sample case.",
+      "failure": "We followed a reflection into a blind corner."
+    },
+    {
+      "name": "Butchers’ Rail",
+      "check": "climb",
+      "tool": "rope",
+      "spell": "Spider Climb",
+      "cue": "A sealed provisions chest rides a hook high over a row of knives.",
+      "success": "We lowered the chest without disturbing the knives.",
+      "failure": "The rail rocked too far for us to reach."
+    },
+    {
+      "name": "Cold Pantry",
+      "check": "tinkering",
+      "tool": "specialists-tools",
+      "spell": "Knock",
+      "cue": "The cellar key lies frozen in the keyhole. The iron door carries the seal of the mint.",
+      "success": "We freed the bolt and took the mint’s missing dies.",
+      "failure": "The broken key still blocks the wards."
+    }
+  ]
+}

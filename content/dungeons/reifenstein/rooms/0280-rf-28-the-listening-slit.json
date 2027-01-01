@@ -1,0 +1,10 @@
+{
+  "id": "rf-28",
+  "name": "The listening slit",
+  "cue": {
+    "id": "rf-28-cue",
+    "text": "A notice asks visitors to stay against the wall. The stone behind it is pocked with lead. A low bench runs the length of the bend.",
+    "dark_text": "Cold air drops through a slit. A long bench stands barely a foot off the floor."
+  },
+  "wandering": "rf-wander-works"
+}

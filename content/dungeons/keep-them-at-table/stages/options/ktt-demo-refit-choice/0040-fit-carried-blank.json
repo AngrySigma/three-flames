@@ -1,0 +1,63 @@
+{
+  "id": "fit-carried-blank",
+  "weight": 3,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "bind",
+        "id": "ktt-demo-blank"
+      },
+      {
+        "kind": "clear-flag",
+        "id": "ktt-demo-open"
+      },
+      {
+        "kind": "set-flag",
+        "id": "ktt-demo-blank-in-place"
+      },
+      {
+        "kind": "witness",
+        "id": "ktt-demo-restrained-cue"
+      }
+    ]
+  },
+  "requires": {
+    "set": [
+      "ktt-demo-open"
+    ],
+    "clear": [],
+    "character_class": "Specialist",
+    "item": "ktt-demo-blank"
+  },
+  "check": {
+    "kind": "tinkering",
+    "modifier": 2
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "place-loose",
+        "id": "ktt-demo-blank"
+      },
+      {
+        "kind": "report",
+        "id": "ktt-demo-fit-failed",
+        "value": "The spare did not fit."
+      }
+    ]
+  },
+  "on_natural_six": {
+    "effects": [
+      {
+        "kind": "consume",
+        "id": "ktt-demo-blank"
+      },
+      {
+        "kind": "report",
+        "id": "ktt-demo-blank-broke",
+        "value": "The spare broke."
+      }
+    ]
+  }
+}

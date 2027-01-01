@@ -1,0 +1,30 @@
+{
+  "id": "ktt-ossuary-survey",
+  "inspections": [
+    {
+      "id": "ktt-projecting-arm",
+      "name": "the outstretched stone arm",
+      "magic": true,
+      "chaos": true
+    }
+  ],
+  "options": [
+    {
+      "id": "survey",
+      "weight": 8,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-ossuary-surveyed"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-ossuary-sweep-cue"
+          }
+        ]
+      }
+    }
+  ]
+}

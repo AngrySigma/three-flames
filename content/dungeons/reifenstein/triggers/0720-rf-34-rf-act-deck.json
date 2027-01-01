@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-deck",
+  "location": "rf-34",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-deck-cue",
+    "text": "A pin lies beside the fallen section of the deck."
+  },
+  "stage": "rf-deck",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-deck-repaired"
+    ]
+  }
+}

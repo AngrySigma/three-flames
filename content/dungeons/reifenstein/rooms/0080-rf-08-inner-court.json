@@ -1,0 +1,10 @@
+{
+  "id": "rf-08",
+  "name": "Inner court",
+  "cue": {
+    "id": "rf-08-cue",
+    "text": "A rack and a row of numbered tags face the bridge winch. A man has worn a hollow in the wall bracing his back against the strain.",
+    "dark_text": "Wooden tags knock together. The courtyard smells of powder and horses."
+  },
+  "wandering": "rf-wander-road"
+}

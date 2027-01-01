@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-cast",
+  "location": "rf-45",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-cast-cue",
+    "text": "The line of the grain runs underneath the cast. The roof sheds flakes."
+  },
+  "stage": "rf-find-cast",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-cast"
+    ]
+  },
+  "purpose": "treasure"
+}

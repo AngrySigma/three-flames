@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-cloth",
+  "location": "rf-30",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-cloth-cue",
+    "text": "A strip of white cloth hangs from a short pole."
+  },
+  "stage": "rf-fetch-cloth",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-cloth"
+    ]
+  }
+}

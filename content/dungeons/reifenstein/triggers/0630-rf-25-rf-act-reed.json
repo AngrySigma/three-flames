@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-reed",
+  "location": "rf-25",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-reed-cue",
+    "text": "A prisoner twists to show the buckles behind his back."
+  },
+  "stage": "rf-reed",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-reed-free"
+    ]
+  }
+}

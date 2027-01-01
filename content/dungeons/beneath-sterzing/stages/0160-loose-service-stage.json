@@ -1,0 +1,27 @@
+{
+  "id": "loose-service-stage",
+  "options": [
+    {
+      "id": "loose-service-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "loose-service-account",
+            "value": "The chain slipped out of the ice. We bundled the spoons in a wet napkin. The old potter kept his loop."
+          },
+          {
+            "kind": "set-flag",
+            "id": "silver-cut"
+          },
+          {
+            "kind": "expose",
+            "id": "supper-silver"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "rf-cross-38-39",
+  "options": [
+    {
+      "id": "rf-pilot",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-38-39"
+          },
+          {
+            "kind": "report",
+            "id": "rf-pilot",
+            "value": "Reed guided us over the wicker."
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-reed-free"
+        ],
+        "clear": []
+      }
+    },
+    {
+      "id": "rf-balance",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-38-39"
+          },
+          {
+            "kind": "report",
+            "id": "rf-balance",
+            "value": "We crossed the wicker with empty hands."
+          }
+        ]
+      },
+      "check": {
+        "kind": "chance",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-38-39"
+          },
+          {
+            "kind": "report",
+            "id": "rf-balance",
+            "value": "We turned back as the basket tipped."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-38-39"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

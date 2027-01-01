@@ -1,0 +1,18 @@
+{
+  "id": "rf-shift-lamp",
+  "options": [
+    {
+      "id": "rf-notice-lamp",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-welcome"
+          }
+        ]
+      }
+    }
+  ]
+}

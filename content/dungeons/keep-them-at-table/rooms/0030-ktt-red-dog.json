@@ -1,0 +1,9 @@
+{
+  "id": "ktt-red-dog",
+  "name": "Red Dog",
+  "cue": {
+    "id": "ktt-red-dog-cue",
+    "text": "A red dog points its nose toward the cloakroom. Beneath the bench are a heel scrape and a fine seam."
+  },
+  "wandering": "shallow"
+}

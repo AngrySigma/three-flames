@@ -1,0 +1,67 @@
+{
+  "id": "drive-hinge-pins",
+  "weight": 4,
+  "turns": 1,
+  "requires_light": true,
+  "result": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "ktt-strongbox-stage-method",
+        "value": "We tapped the exposed corroded pins out with an iron spike and lifted the loose hinge edge."
+      },
+      {
+        "kind": "noise-check",
+        "id": "ktt-strongbox-hammering"
+      },
+      {
+        "kind": "set-flag",
+        "id": "ktt-strongbox-opened"
+      },
+      {
+        "kind": "witness",
+        "id": "ktt-strongbox-open-cue"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-counting-rings"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-counting-fees"
+      }
+    ]
+  },
+  "check": {
+    "kind": "strength",
+    "chance": 5
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "ktt-strongbox-stage-drive-hinge-pins-failed",
+        "value": "The pin mushroomed without moving; the lid still held."
+      },
+      {
+        "kind": "noise-check",
+        "id": "ktt-strongbox-hammering"
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [],
+    "equipment": [
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "spike-iron"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

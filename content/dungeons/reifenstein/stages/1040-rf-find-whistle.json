@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-whistle",
+  "options": [
+    {
+      "id": "rf-recover-whistle",
+      "weight": 4,
+      "turns": 2,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-whistle"
+          },
+          {
+            "kind": "take",
+            "id": "rf-whistle"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-whistle"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

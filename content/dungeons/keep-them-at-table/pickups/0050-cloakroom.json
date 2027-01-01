@@ -1,0 +1,48 @@
+[
+  {
+    "id": "ktt-guest-purse",
+    "name": "a guest’s purse still tied to a peg",
+    "room": "ktt-cloakroom",
+    "silver": 268,
+    "kind": "coins"
+  },
+  {
+    "id": "ktt-bronze-mirrors",
+    "name": "a pair of bronze mirrors in a leather sleeve",
+    "room": "ktt-cloakroom",
+    "silver": 320,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-cloakroom-fittings",
+    "name": "silver fittings from a ruined travelling case",
+    "room": "ktt-cloakroom",
+    "silver": 56,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-ivory-combs",
+    "name": "three ivory combs in a linen roll",
+    "room": "ktt-cloakroom",
+    "silver": 184,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-travellers-buckles",
+    "name": "a set of gilt belt buckles",
+    "room": "ktt-cloakroom",
+    "silver": 172,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-chest-money",
+    "name": "the coins under the painted chest’s false bottom",
+    "room": "ktt-cloakroom",
+    "silver": 200,
+    "kind": "coins",
+    "hidden": true
+  }
+]

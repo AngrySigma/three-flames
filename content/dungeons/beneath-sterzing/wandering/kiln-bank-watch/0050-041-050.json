@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-kiln-bank-roof-orchard",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-roof-orchard-cue",
+      "text": "An old man pulls an onion from his rooftop garden. He ties a string round the greens and lowers it to a cook below. One pot is tipping over the parapet. The cook offers a tip for saving it.",
+      "dark_text": "A voice calls down, “One or two?” Fresh onion stings the nose."
+    },
+    "stage": "bs-kiln-bank-roof-orchard-event"
+  },
+  {
+    "id": "bs-kiln-bank-wheel-rim",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-wheel-rim-cue",
+      "text": "A broken wheel leans against a high ledge above a steep drop. A glint shows between the two remaining spokes.",
+      "dark_text": "A wheel rocks high overhead. Two spokes knock against stone in turn."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-kiln-bank-brick-tally",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-brick-tally-cue",
+      "text": "Strange marks stamped into a row of bricks grow smaller as they approach a bricked-up niche in the kiln wall.",
+      "dark_text": "A hand finds hollow stamps in the brickwork, each smaller than the last."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-kiln-bank-churn-rattle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-churn-rattle-cue",
+      "text": "A dairywoman shakes a hollow pebble the size of a plum. Something inside it answers twice. “Swap for a bit of supper?”",
+      "dark_text": "Two faint knocks answer each shake. A woman says, “Swap for a bit of supper?”"
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-kiln-bank-pond-bells",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-pond-bells-cue",
+      "text": "Small bells hang from the whiskers of a clay cat beside the pond. Fish rise to the sound when the wind blows.",
+      "dark_text": "Tiny bells tinkle in a draught. A dozen mouths gulp at the surface."
+    }
+  },
+  {
+    "id": "bs-kiln-bank-masons-step",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-masons-step-cue",
+      "text": "A narrow crack in loose stone cuts across a mason’s half-finished step. A jewel-like gleam shows under the chisel dust.",
+      "dark_text": "Sharp stone dust grits under a boot. A step shifts with a low clunk."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-kiln-bank-split-hod",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-split-hod-cue",
+      "text": "The bottom of a brick carrier’s hod gives way overhead. Broken tiles and half bricks spill down onto the party.",
+      "dark_text": "A board splits overhead. Heavy pieces fall with a brittle clatter and a man cries out."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-kiln-bank-unlucky-shoes",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-unlucky-shoes-cue",
+      "text": "A pair of shoes stands outside a door, toes to the wall. A passing woman turns them round and spits twice.",
+      "dark_text": "Soles scrape on the doorstep. Someone spits twice and hurries away."
+    }
+  },
+  {
+    "id": "bs-kiln-bank-fish-scale-box",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-fish-scale-box-cue",
+      "text": "A closed box coated in overlapping fish scales lies under a gutting bench. Its narrow catch is slick with oil.",
+      "dark_text": "Fish oil coats the underside of a bench. Something hard rasps like scales against a sleeve."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-kiln-bank-rope-walk",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-rope-walk-cue",
+      "text": "Two rope makers twist hemp across a split in the bank. A parcel snags between the strands too far out to grab.",
+      "dark_text": "Hemp fibres rasp together overhead. Earth crumbles away at the lip of a split."
+    },
+    "stage": "beneath-snag-open"
+  }
+]

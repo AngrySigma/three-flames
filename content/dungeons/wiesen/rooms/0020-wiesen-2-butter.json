@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-2-butter",
+  "name": "Butter Gallery",
+  "cue": {
+    "id": "wiesen-2-butter-cue",
+    "text": "Bootprints cut across the gallery between butter firkins. One carries the same little shoe mark twice. A thread of cold air brushes the back of the shelf. A jar of goose fat stands by the shelf.",
+    "dark_text": "A trickle of air slips past the shelf."
+  },
+  "wandering": "wiesen-icehouse"
+}

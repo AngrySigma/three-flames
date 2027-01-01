@@ -1,0 +1,93 @@
+[
+  {
+    "id": "bs-engine-cradle-thumb",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-thumb-cue",
+      "text": "A brass hand removes its own thumb, tries three others and puts the first one back. One discarded thumb rolls along the forearm towards the shaft.",
+      "dark_text": "Four crisp clicks, then a soft scrape of metal."
+    },
+    "stage": "bs-engine-cradle-thumb-event"
+  },
+  {
+    "id": "bs-engine-cradle-cold-stars",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-cold-stars-cue",
+      "text": "Sparks fly upwards. Each stops in a square hole high in the vault and shines there for a while.",
+      "dark_text": "A thousand pinpricks of sound pass overhead."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-shadow-man",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-shadow-man-cue",
+      "text": "A figure made of light walks through the rail, stoops to examine a joint and vanishes through the floor.",
+      "dark_text": "We hear footsteps go straight through the rail."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-gutter-beads",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-gutter-beads-cue",
+      "text": "Cold drops rise from the gutter in strings of beads. They vanish between the ribs.",
+      "dark_text": "Water patters on the undersides of our sleeves."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-thirteenth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-thirteenth-cue",
+      "text": "A wheel with twelve spokes casts a shadow with thirteen. Only the extra spoke stands still.",
+      "dark_text": "We count twelve knocks and a softer thirteenth."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-clock-fish",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-clock-fish-cue",
+      "text": "Tiny silver fish in a glass pipe all turn at once. One struggles against the rest until a valve opens.",
+      "dark_text": "A hundred little tails beat against glass."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-blue-fruit",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-blue-fruit-cue",
+      "text": "A blue globe swells on the end of a brass twig. At full size it drops into a padded cup.",
+      "dark_text": "A soft weight lands in felt and sets a spring humming."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-glass-room",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-glass-room-cue",
+      "text": "Across the gulf a room turns upside down. A chair and a little table stay firmly on its floor.",
+      "dark_text": "A chair scrapes across a floor somewhere overhead."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-stairs",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-stairs-cue",
+      "text": "The steps ahead of us fold flat. New ones rise in the wall beside them, each a hand too tall for comfort.",
+      "dark_text": "A flight of steps shuts like a book. Another opens beside us."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-five-palms",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-five-palms-cue",
+      "text": "A door bears the prints of five long palms. The smallest is the length of a shovel.",
+      "dark_text": "Our arms fit to the elbow in long finger grooves."
+    }
+  }
+]

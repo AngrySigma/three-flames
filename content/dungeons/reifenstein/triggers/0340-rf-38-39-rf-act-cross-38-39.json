@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-38-39",
+  "location": "rf-38-39",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-38-39-cue",
+    "text": "Weighted cradles swing above a black gulf. The anchor can be cut.",
+    "dark_text": "Wicker shifts under the first step. The drop swallows the creak."
+  },
+  "stage": "rf-cross-38-39",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-38-39"
+    ]
+  }
+}

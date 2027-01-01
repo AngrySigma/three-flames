@@ -1,0 +1,24 @@
+{
+  "id": "wiesen-ana-stage",
+  "options": [
+    {
+      "id": "wiesen-ana-record",
+      "turns": 0,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-ana-heard"
+          },
+          {
+            "kind": "report",
+            "id": "wiesen-ana-account",
+            "value": "Ana Plank knew the shoes from our account. “Those were Els’s. She paid for them herself.”"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

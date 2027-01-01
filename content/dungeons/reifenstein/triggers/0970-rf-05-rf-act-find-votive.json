@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-votive",
+  "location": "rf-05",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-votive-cue",
+    "text": "There are small discs behind the offertory grille."
+  },
+  "stage": "rf-find-votive",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-votive"
+    ]
+  },
+  "purpose": "treasure"
+}

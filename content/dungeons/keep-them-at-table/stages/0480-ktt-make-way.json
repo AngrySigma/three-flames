@@ -1,0 +1,69 @@
+{
+  "id": "ktt-make-way",
+  "options": [
+    {
+      "id": "stand-in-recess",
+      "weight": 5,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-bier-clear",
+            "value": "We drew in our bellies. The brass rail took a button off a coat."
+          }
+        ]
+      },
+      "check": {
+        "kind": "device",
+        "modifier": 3
+      },
+      "failure": {
+        "effects": [],
+        "next": "ktt-bearer-fight"
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "retire-before-bier",
+      "weight": 2,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "ktt-make-way"
+          },
+          {
+            "kind": "report",
+            "id": "ktt-bier-escape",
+            "value": "We hurried back the way we came, ahead of the funeral couch."
+          }
+        ]
+      },
+      "purpose": "withdraw"
+    },
+    {
+      "id": "break-the-file",
+      "weight": 3,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "ktt-bearers",
+        "noisy": false
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "ktt-break-the-file-lost"
+          }
+        ]
+      },
+      "purpose": "risk"
+    }
+  ]
+}

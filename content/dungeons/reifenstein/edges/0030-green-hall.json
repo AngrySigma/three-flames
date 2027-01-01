@@ -1,0 +1,128 @@
+[
+  {
+    "id": "rf-13-14",
+    "from": "rf-13",
+    "to": "rf-14",
+    "feet": 30,
+    "cue": {
+      "id": "rf-13-14-cue",
+      "text": "Carved leaves meet above a kneeling rail.",
+      "dark_text": "Carved wood is worn smooth at knee height."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-13-15",
+    "from": "rf-13",
+    "to": "rf-15",
+    "feet": 30,
+    "cue": {
+      "id": "rf-13-15-cue",
+      "text": "Six little crosses surround a heavy latch.",
+      "dark_text": "A heavy latch rattles against a bolt."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-13-15",
+    "outward_flag": "rf-open-13-15"
+  },
+  {
+    "id": "rf-13-17",
+    "from": "rf-13",
+    "to": "rf-17",
+    "feet": 30,
+    "cue": {
+      "id": "rf-13-17-cue",
+      "text": "The floor is worn through where petitioners queue.",
+      "dark_text": "A shallow groove fits two feet side by side."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-13-18",
+    "from": "rf-13",
+    "to": "rf-18",
+    "feet": 30,
+    "cue": {
+      "id": "rf-13-18-cue",
+      "text": "A bell cord runs beside the stair. A guard’s lantern throws a shadow at the bend.",
+      "dark_text": "Rope rubs beside the stair. The bend carries the sound of boots."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-13-19",
+    "from": "rf-13",
+    "to": "rf-19",
+    "feet": 30,
+    "cue": {
+      "id": "rf-13-19-cue",
+      "text": "A row of shoes stands at the threshold.",
+      "dark_text": "Warm air smells of bedding."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-13-19",
+    "outward_flag": "rf-open-13-19"
+  },
+  {
+    "id": "rf-13-23",
+    "from": "rf-13",
+    "to": "rf-23",
+    "feet": 30,
+    "cue": {
+      "id": "rf-13-23-cue",
+      "text": "Two handles let bearers push the door wide.",
+      "dark_text": "Both handles have padded grips."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-13-53",
+    "from": "rf-13",
+    "to": "rf-53",
+    "feet": 30,
+    "cue": {
+      "id": "rf-13-53-cue",
+      "text": "A line of empty pegs runs beside the jamb.",
+      "dark_text": "Wooden pegs knock against the door."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-13-54",
+    "from": "rf-13",
+    "to": "rf-54",
+    "feet": 30,
+    "cue": {
+      "id": "rf-13-54-cue",
+      "text": "One chair faces a high private step.",
+      "dark_text": "A single step comes almost to the knee."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-13-54",
+    "outward_flag": "rf-open-13-54"
+  },
+  {
+    "id": "rf-13-55",
+    "from": "rf-13",
+    "to": "rf-55",
+    "feet": 30,
+    "cue": {
+      "id": "rf-13-55-cue",
+      "text": "A low arch passes under the gallery by the serving end.",
+      "dark_text": "Cool air beneath the boards smells of cheese."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-13-56",
+    "from": "rf-13",
+    "to": "rf-56",
+    "feet": 30,
+    "cue": {
+      "id": "rf-13-56-cue",
+      "text": "Rushes trail under the far end of the gallery.",
+      "dark_text": "Rushes crackle beneath a low ceiling."
+    },
+    "freight": "free"
+  }
+]

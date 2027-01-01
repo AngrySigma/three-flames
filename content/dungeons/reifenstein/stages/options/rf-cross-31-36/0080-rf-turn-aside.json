@@ -1,0 +1,14 @@
+{
+  "id": "rf-turn-aside",
+  "weight": 1,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "avoid-passage",
+        "id": "rf-31-36"
+      }
+    ]
+  },
+  "purpose": "safe"
+}

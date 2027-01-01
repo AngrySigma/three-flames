@@ -1,0 +1,97 @@
+{
+  "id": "deep",
+  "results": [
+    {
+      "id": "ktt-deep-stone-sign",
+      "weight": 3,
+      "cue": {
+        "id": "ktt-deep-stone-sign-cue",
+        "text": "Grit falls from the stone.",
+        "dark_text": "We heard stone scrape."
+      },
+      "contact": {
+        "kind": "regular"
+      }
+    },
+    {
+      "id": "ktt-deep-distant-sign",
+      "weight": 2,
+      "cue": {
+        "id": "ktt-deep-distant-sign-cue",
+        "text": "Steps or voices sound far off.",
+        "dark_text": "Steps or voices sound far off."
+      },
+      "contact": {
+        "kind": "regular"
+      }
+    },
+    {
+      "id": "ktt-deep-skeleton",
+      "weight": 1,
+      "cue": {
+        "id": "ktt-deep-skeleton-cue",
+        "text": "A skeleton approaches.",
+        "dark_text": "Bones clatter nearby."
+      },
+      "stage": "ktt-wandering-skeleton",
+      "once": true,
+      "needs_approach": true,
+      "fallback": "ktt-deep-distant-sign",
+      "contact": {
+        "kind": "creature"
+      }
+    },
+    {
+      "id": "ktt-bier",
+      "weight": 1,
+      "cue": {
+        "id": "ktt-bier-cue",
+        "text": "Four figures in lime-stiff funeral dress carry an empty couch from wall to wall. They are measuring us for it.",
+        "dark_text": "Four pairs of heels struck together. Something heavy scraped both walls."
+      },
+      "stage": "ktt-make-way",
+      "once": true,
+      "needs_approach": true,
+      "fallback": "ktt-deep-distant-sign",
+      "contact": {
+        "kind": "creature"
+      }
+    },
+    {
+      "id": "ktt-cups",
+      "weight": 2,
+      "cue": {
+        "id": "ktt-cups-cue",
+        "text": "Three skeletons in linen caps raised their cups for wine. One drew a carving knife.",
+        "dark_text": "Cups knocked together. Three dry voices demanded wine."
+      },
+      "stage": "ktt-cup-bearers",
+      "once": true,
+      "needs_approach": true,
+      "fallback": "ktt-deep-distant-sign",
+      "contact": {
+        "kind": "creature",
+        "reactions": {
+          "hostile": "ktt-cup-fight",
+          "helpful": "ktt-polite-cups"
+        }
+      }
+    },
+    {
+      "id": "ktt-shale",
+      "weight": 1,
+      "cue": {
+        "id": "ktt-shale-cue",
+        "text": "The ceiling split along a pale vein. Slabs began to fall.",
+        "dark_text": "A crack ran overhead. Grit stung our faces."
+      },
+      "stage": "ktt-rockfall",
+      "once": true,
+      "needs_approach": false,
+      "fallback": "ktt-deep-distant-sign",
+      "contact": {
+        "kind": "hazard"
+      }
+    }
+  ]
+}

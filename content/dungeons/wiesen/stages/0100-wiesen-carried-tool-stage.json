@@ -1,0 +1,19 @@
+{
+  "id": "wiesen-carried-tool-stage",
+  "options": [
+    {
+      "id": "wiesen-carried-tool-record",
+      "turns": 0,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-tongs-seen"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

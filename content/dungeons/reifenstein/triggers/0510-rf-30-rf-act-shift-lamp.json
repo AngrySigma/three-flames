@@ -1,0 +1,17 @@
+{
+  "id": "rf-act-shift-lamp",
+  "location": "rf-30",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-shift-lamp-cue",
+    "text": "Thimble opens a covered lamp. The meeting takes place at night."
+  },
+  "stage": "rf-shift-lamp",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "watch": "night"
+  }
+}

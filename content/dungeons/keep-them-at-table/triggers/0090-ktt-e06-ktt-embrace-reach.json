@@ -1,0 +1,18 @@
+{
+  "id": "ktt-embrace-reach",
+  "location": "ktt-e06",
+  "activation": "approach",
+  "stage": "ktt-embrace-stage",
+  "cue": {
+    "id": "ktt-embrace-reach-cue",
+    "text": "The stone arm is beside the short path; the bench aisle lies beyond its reach.",
+    "kind": "obstacle",
+    "dark_text": "A stone arm swept across the path."
+  },
+  "requires_light": false,
+  "repeatable": true,
+  "contact": {
+    "kind": "hazard",
+    "dark_stage": "ktt-blind-embrace"
+  }
+}

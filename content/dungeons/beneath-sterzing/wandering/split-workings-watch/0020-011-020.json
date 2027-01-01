@@ -1,0 +1,101 @@
+[
+  {
+    "id": "bs-split-workings-sleeve-knot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-sleeve-knot-cue",
+      "text": "Someone has tied a parcel in a shirt sleeve. It catches on a spike beyond arm's reach across a gap in the staging.",
+      "dark_text": "A scrap of cloth flaps against a spike. The staging ends abruptly."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-split-workings-crooked-echo",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-crooked-echo-cue",
+      "text": "A young singer leans into a borehole. His last note comes back through a different hole just behind his ear. A surveyor will pay to know which gallery joins the two holes.",
+      "dark_text": "A boy sings a long note. A much fainter voice answers from a different hole."
+    },
+    "stage": "bs-split-workings-crooked-echo-event"
+  },
+  {
+    "id": "bs-split-workings-cart-bottom",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-cart-bottom-cue",
+      "text": "Strange marks run along the floor of a handcart. They bunch together where a short board sits higher than the rest.",
+      "dark_text": "A wheel squeaks. One board in the cart sounds hollow under a knuckle."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-split-workings-long-hand",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-long-hand-cue",
+      "text": "A huge stone hand forms a high ledge over the drop into a shaft. A glint shows between the fingers.",
+      "dark_text": "The wall has deep parallel grooves. A stone clicks far below."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-split-workings-soup-stone",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-soup-stone-cue",
+      "text": "An ore sorter rolls a little stone cube that comes to rest on one corner. She offers it for a mouthful of food.",
+      "dark_text": "Something hard tumbles over wood. A woman asks if we have a bite to spare."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-split-workings-sprouting-post",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-sprouting-post-cue",
+      "text": "One of the pit props has put out a spray of soft green needles. The men have tied their saints' ribbons to it.",
+      "dark_text": "A brush of soft needles against the cheek smells sharply of fir."
+    }
+  },
+  {
+    "id": "bs-split-workings-tallow-tin",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-tallow-tin-cue",
+      "text": "Candle grease jams the lid of a long tin shut. A narrow catch sticks out of the wax like a wick.",
+      "dark_text": "Cold grease cakes the fingers. A thin metal tongue flexes under it."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-split-workings-golden-tooth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-golden-tooth-cue",
+      "text": "Loose stone blocks form a rough arch. A narrow crack at the spring of the arch shows a gold gleam like a tooth.",
+      "dark_text": "A block at shoulder height rocks. Stone grinds on stone above it."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-split-workings-cart-bet",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-cart-bet-cue",
+      "text": "Two miners race woodlice down a greased shovel. The larger one rolls into a ball and wins by a length. A silver button has rolled into the axle socket. The winner offers a share for getting it back.",
+      "dark_text": "Two men cheer. A tiny hard thing rattles down a shovel blade."
+    },
+    "stage": "bs-split-workings-cart-bet-event"
+  },
+  {
+    "id": "bs-split-workings-peg-shower",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-peg-shower-cue",
+      "text": "The bottom of a peg maker's loft gives way overhead. A shower of hardwood pegs falls on us.",
+      "dark_text": "A board snaps overhead. Dozens of wooden pegs clatter down all around us."
+    },
+    "stage": "beneath-fall-sheltered"
+  }
+]

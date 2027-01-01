@@ -1,0 +1,13 @@
+{
+  "id": "bs-hanging-pasture-rutting-snail",
+  "name": "a bull snail sweeping the path with its horns",
+  "count": 1,
+  "hit_dice": 3,
+  "stamina": 3,
+  "wounds": 8,
+  "defence": 0,
+  "armour": 2,
+  "damage_die": 8,
+  "morale": 9,
+  "opening_feet": 30
+}

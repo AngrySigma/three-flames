@@ -1,0 +1,84 @@
+{
+  "id": "bs-white-shore-blue-crabs-event",
+  "options": [
+    {
+      "id": "turn-crab",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "turn-crab-result",
+            "value": "We caught the mask by an ear and pulled it free."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "turn-crab-miss",
+            "value": "The claws caught our fingers first.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lure-crab",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "lure-crab-result",
+            "value": "A morsel drew the crab out of the mask. We rinsed the silver clean."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rations",
+                  "rations-iron-day",
+                  "lard"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We let the crabs scatter."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

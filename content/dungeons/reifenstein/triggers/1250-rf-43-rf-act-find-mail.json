@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-mail",
+  "location": "rf-43",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-mail-cue",
+    "text": "A keeper folds a small shirt of copper links over one arm."
+  },
+  "stage": "rf-find-mail",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-mail"
+    ]
+  },
+  "purpose": "treasure"
+}

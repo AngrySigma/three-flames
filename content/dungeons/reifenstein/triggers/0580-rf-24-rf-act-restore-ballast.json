@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-restore-ballast",
+  "location": "rf-24",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-restore-ballast-cue",
+    "text": "The light side of the windlass hangs above the floor."
+  },
+  "stage": "rf-restore-ballast",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-ballast-missing"
+    ],
+    "clear": []
+  }
+}

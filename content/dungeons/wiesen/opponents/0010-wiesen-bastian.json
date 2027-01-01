@@ -1,0 +1,14 @@
+{
+  "id": "wiesen-bastian",
+  "name": "Bastian Kröll",
+  "hit_dice": 2,
+  "stamina": 3,
+  "wounds": 5,
+  "defence": 0,
+  "armour": 1,
+  "damage_die": 8,
+  "morale": 8,
+  "persistent": true,
+  "opening_feet": 20,
+  "stays_at_encounter": false
+}

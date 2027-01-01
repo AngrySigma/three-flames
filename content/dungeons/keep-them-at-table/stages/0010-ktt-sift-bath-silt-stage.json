@@ -1,0 +1,85 @@
+{
+  "id": "ktt-sift-bath-silt-stage",
+  "options": [
+    {
+      "id": "search",
+      "weight": 1,
+      "turns": 1,
+      "check": {
+        "kind": "search"
+      },
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-silt-exposed"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-horses-basin-silt"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-silt-open-cue"
+          }
+        ]
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-silt-search-failed",
+            "value": "Only lime and grit came up in our hands."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wash-through-sack",
+      "weight": 3,
+      "turns": 2,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-sift-bath-silt-stage-method",
+            "value": "We washed the silt from the marked patch through a sack over a pot."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-silt-exposed"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-horses-basin-silt"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-silt-open-cue"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "cooking-pots"
+                ]
+              },
+              {
+                "any_of": [
+                  "sack"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

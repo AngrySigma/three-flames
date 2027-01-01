@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-study-48",
+  "location": "rf-48",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-study-48-cue",
+    "text": "The hands below move with the ripples."
+  },
+  "stage": "rf-study-48",
+  "weight": 4,
+  "requires_light": true
+}

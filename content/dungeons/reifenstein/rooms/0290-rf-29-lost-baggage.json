@@ -1,0 +1,10 @@
+{
+  "id": "rf-29",
+  "name": "Lost baggage",
+  "cue": {
+    "id": "rf-29-cue",
+    "text": "Six coffers stand in two rows above a flood line. Drag marks cross the floorboards between them.",
+    "dark_text": "The air smells of wet wool. The boards carry every footfall."
+  },
+  "wandering": "rf-wander-works"
+}

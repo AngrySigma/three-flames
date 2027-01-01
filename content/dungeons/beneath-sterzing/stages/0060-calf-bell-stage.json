@@ -1,0 +1,27 @@
+{
+  "id": "calf-bell-stage",
+  "options": [
+    {
+      "id": "calf-bell-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "calf-bell-account",
+            "value": "“Take the tongue for your trouble. It gave him a headache.” She wrapped the silver in felt."
+          },
+          {
+            "kind": "set-flag",
+            "id": "bell-given"
+          },
+          {
+            "kind": "expose",
+            "id": "bell-clapper"
+          }
+        ]
+      }
+    }
+  ]
+}

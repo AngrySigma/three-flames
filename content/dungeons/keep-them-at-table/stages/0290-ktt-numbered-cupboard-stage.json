@@ -1,0 +1,90 @@
+{
+  "id": "ktt-numbered-cupboard-stage",
+  "knock_opens": "force-catch",
+  "inspections": [
+    {
+      "id": "ktt-cupboard-token",
+      "name": "the token in the bedding"
+    }
+  ],
+  "options": [
+    {
+      "id": "match-token",
+      "weight": 5,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-numbered-cupboard-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-numbered-cupboard-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-cloakroom-fittings"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-ivory-combs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "force-catch",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-numbered-cupboard-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-numbered-cupboard-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-cloakroom-fittings"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-ivory-combs"
+          }
+        ]
+      },
+      "check": {
+        "kind": "doors",
+        "modifier": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-numbered-cupboard-failed",
+            "value": "The catch held. The hinges groaned in the dark."
+          }
+        ]
+      },
+      "quick_with": [
+        {
+          "all_of": [
+            {
+              "any_of": [
+                "crowbar",
+                "pick",
+                "horsemans-pick",
+                "silver-horsemans-pick"
+              ],
+              "consume": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

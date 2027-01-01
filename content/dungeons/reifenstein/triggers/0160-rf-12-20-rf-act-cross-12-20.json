@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-12-20",
+  "location": "rf-12-20",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-12-20-cue",
+    "text": "A plank bridge crosses in full view of the keep.",
+    "dark_text": "Wind lifts the loose end of a plank."
+  },
+  "stage": "rf-cross-12-20",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-12-20"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-samples",
+  "options": [
+    {
+      "id": "rf-recover-samples",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-samples"
+          },
+          {
+            "kind": "take",
+            "id": "rf-samples"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-samples"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

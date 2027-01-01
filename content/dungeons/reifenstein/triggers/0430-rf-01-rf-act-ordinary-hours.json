@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-ordinary-hours",
+  "location": "rf-01",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-ordinary-hours-cue",
+    "text": "Wheels rumble across the bridge above."
+  },
+  "stage": "rf-ordinary-hours",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-alarm",
+      "rf-leaf-down"
+    ]
+  }
+}

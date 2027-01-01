@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-blue-larder-salt-widow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-salt-widow-cue",
+      "text": "A woman salting hides holds up a tiny bone wheel with a square rim. “A morsel of meat for my pot and you can have it.”",
+      "dark_text": "Coarse salt rasps on hide. A woman asks for something to put in her pot."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-blue-larder-fickle-salt",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-fickle-salt-cue",
+      "text": "A carrier weighs salt on a pan beneath a drip. By the time he gets the weights right he has a pan of brine.",
+      "dark_text": "A man swears at his scales. Water trickles out of a wooden scoop."
+    }
+  },
+  {
+    "id": "bs-blue-larder-brine-lip",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-brine-lip-cue",
+      "text": "A high ledge over the drop into a brine pit carries a line of little white cones. Something glints at the tip of the tallest.",
+      "dark_text": "Brine stings our noses. Drops ring far below like rain on a kettle."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-blue-larder-split-trough",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-split-trough-cue",
+      "text": "A trough leaks into a bank of loose stone. A narrow crack just above the wet line holds a bright coppery gleam.",
+      "dark_text": "Brine hisses through gravel. A stone clicks each time the trough rocks."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-blue-larder-sheep-print",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-sheep-print-cue",
+      "text": "Rows of strange hoof marks are cut into a salt board. They grow smaller towards a patch of new plaster under the bench.",
+      "dark_text": "The board creaks. A little dry plaster powders the backs of our hands."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-blue-larder-brass-ears",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-brass-ears-cue",
+      "text": "A pair of brass ears sticks up from the salt heap. Between them sits a closed tin canister with a narrow catch under the rim.",
+      "dark_text": "Salt crunches underfoot. A hollow tin rings against the side of the bin."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-blue-larder-pale-tongues",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-pale-tongues-cue",
+      "text": "Three pale slugs lick a streak of milk off the wall. Each leaves a neat dry stripe the width of a finger.",
+      "dark_text": "Tiny rasping sounds run along the wall. The stone feels slick in stripes."
+    }
+  },
+  {
+    "id": "bs-blue-larder-rack-salt",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-rack-salt-cue",
+      "text": "A sack bursts on the curing rack overhead. Hard lumps of salt are raining down on us through the slats.",
+      "dark_text": "Cloth rips overhead. Lumps bounce off the slats and salt dust catches in our throats."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-blue-larder-salt-sling",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-salt-sling-cue",
+      "text": "A pouch catches on the far knot of a sagging sling beyond arm’s reach. Below it a thin crust of salt buckles over black water.",
+      "dark_text": "A sling stretches with a low squeak. The crust ahead crackles over moving water."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-blue-larder-dinner-bell",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-dinner-bell-cue",
+      "text": "A goat bell hangs from the salt scoop. Every time the cook seasons her soup a dozen heads appear round the door.",
+      "dark_text": "A bell jingles. Feet shuffle towards the smell of hot broth."
+    }
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "id": "pin-match-stage",
+  "options": [
+    {
+      "id": "pin-match-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pin-match-account",
+            "value": "We turned the pin to match a thumbprint in the clay. The long face goes uppermost. We scratched an arrow on it and lowered it back through the opening."
+          },
+          {
+            "kind": "set-flag",
+            "id": "pin-marked"
+          }
+        ]
+      }
+    }
+  ]
+}

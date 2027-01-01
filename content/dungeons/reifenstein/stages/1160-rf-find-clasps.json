@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-clasps",
+  "options": [
+    {
+      "id": "rf-recover-clasps",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-clasps"
+          },
+          {
+            "kind": "take",
+            "id": "rf-clasps"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-clasps"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-44-48",
+  "location": "rf-44-48",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-44-48-cue",
+    "text": "A thin rail disappears around a dry rim.",
+    "dark_text": "A cold draught runs along a narrow rail."
+  },
+  "stage": "rf-cross-44-48",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-44-48"
+    ]
+  }
+}

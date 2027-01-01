@@ -1,0 +1,48 @@
+[
+  {
+    "id": "ktt-counting-pouch",
+    "name": "a pay pouch under the tally tray",
+    "room": "ktt-counting-room",
+    "silver": 98,
+    "kind": "coins"
+  },
+  {
+    "id": "ktt-counting-stamps",
+    "name": "the pay clerk’s box of seal stamps",
+    "room": "ktt-counting-room",
+    "silver": 202,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-cutters-pay",
+    "name": "the stonecutters’ pay packet",
+    "room": "ktt-counting-room",
+    "silver": 278,
+    "kind": "coins",
+    "hidden": true
+  },
+  {
+    "id": "ktt-carters-pay",
+    "name": "the carters’ pay packet",
+    "room": "ktt-counting-room",
+    "silver": 186,
+    "kind": "coins",
+    "hidden": true
+  },
+  {
+    "id": "ktt-counting-rings",
+    "name": "a handful of gold signet rings",
+    "room": "ktt-counting-room",
+    "silver": 236,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-counting-fees",
+    "name": "the fees for the last three deliveries",
+    "room": "ktt-counting-room",
+    "silver": 200,
+    "kind": "coins",
+    "hidden": true
+  }
+]

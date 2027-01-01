@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-13-19",
+  "location": "rf-13-19",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-13-19-cue",
+    "text": "A row of shoes stands at the threshold.",
+    "dark_text": "Warm air smells of bedding."
+  },
+  "stage": "rf-cross-13-19",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-13-19"
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "ktt-pool-lime-stage",
+  "options": [
+    {
+      "id": "scrape-lime",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-pool-lime-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-pool-lime-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-pool-grey-team"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-pool-wager"
+          }
+        ]
+      },
+      "quick_with": [
+        {
+          "all_of": [
+            {
+              "any_of": [
+                "spike-iron",
+                "crowbar",
+                "pick",
+                "horsemans-pick",
+                "silver-horsemans-pick"
+              ],
+              "consume": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

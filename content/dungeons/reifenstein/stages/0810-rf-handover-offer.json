@@ -1,0 +1,23 @@
+{
+  "id": "rf-handover-offer",
+  "options": [
+    {
+      "id": "rf-hear",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-handover"
+          },
+          {
+            "kind": "report",
+            "id": "rf-handover",
+            "value": "Konrad handed over the watch in person."
+          }
+        ]
+      }
+    }
+  ]
+}

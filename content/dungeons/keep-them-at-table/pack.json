@@ -1,0 +1,75 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "ktt-old-quarry",
+  "name": "Old Quarry",
+  "route_weights": {
+    "cautious_silver_per_share": 50,
+    "retrace_for_gold": true,
+    "slower_pace_penalty": 2
+  },
+  "living_statues": true,
+  "room_specials": true,
+  "furnishing_slots": [
+    "ktt-cloakroom",
+    "ktt-baths",
+    "ktt-laundry"
+  ],
+  "anchor": {
+    "map": "sterzing-stage-a",
+    "x": 835,
+    "y": 720,
+    "width": 1769,
+    "height": 1388
+  },
+  "approach": {
+    "id": "ktt-quarry-approach",
+    "from": "sterzing",
+    "to": "ktt-mouth",
+    "outward_watches": 1,
+    "homeward_watches": 1,
+    "encounters_in_six": 0
+  },
+  "rooms": {
+    "$list": "rooms/*.json"
+  },
+  "edges": {
+    "$concat": "edges/*.json"
+  },
+  "rumours": {
+    "$include": "rumours.json"
+  },
+  "flags": {
+    "$include": "flags.json"
+  },
+  "visit_flags": {
+    "$include": "visit_flags.json"
+  },
+  "pickups": {
+    "$concat": "pickups/*.json"
+  },
+  "cues": {
+    "$include": "cues.json"
+  },
+  "triggers": {
+    "$list": "triggers/*.json"
+  },
+  "stages": {
+    "$list": "stages/*.json"
+  },
+  "wandering": {
+    "$list": "wandering/*.json"
+  },
+  "opponents": {
+    "$list": "opponents/*.json"
+  },
+  "objectives": {
+    "$include": "objectives.json"
+  },
+  "supper": {
+    "hall": "ktt-supper-hall",
+    "sill": "ktt-service-sill",
+    "threshold": "ktt-e21",
+    "hatch": "ktt-carving-hatch"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "rf-21",
+  "name": "Book of relief",
+  "cue": {
+    "id": "rf-21-cue",
+    "text": "The press has space for two rolls under one seal. There is a shallow hollow at the back.",
+    "dark_text": "The press smells of beeswax and dry vellum."
+  },
+  "wandering": "rf-wander-upper"
+}

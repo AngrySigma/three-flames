@@ -1,0 +1,6 @@
+{
+  "id": "rf-cross-31-36",
+  "options": {
+    "$list": "options/rf-cross-31-36/*.json"
+  }
+}

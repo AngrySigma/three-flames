@@ -1,0 +1,23 @@
+{
+  "id": "rf-act-handover-offer",
+  "location": "rf-17",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-handover-offer-cue",
+    "text": "The clerk calls on Konrad to speak for himself."
+  },
+  "stage": "rf-handover-offer",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-escort-hall",
+      "rf-consent"
+    ],
+    "clear": [
+      "rf-alarm",
+      "rf-found-sword",
+      "rf-handover"
+    ]
+  }
+}

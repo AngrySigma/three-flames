@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-41-45",
+  "location": "rf-41-45",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-41-45-cue",
+    "text": "Chips of bright stone lie against a locked mine door.",
+    "dark_text": "A clasp rattles against a heavy door."
+  },
+  "stage": "rf-cross-41-45",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-41-45"
+    ]
+  }
+}

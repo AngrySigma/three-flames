@@ -1,0 +1,23 @@
+{
+  "id": "swallow-table-stage",
+  "options": [
+    {
+      "id": "swallow-table-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "swallow-table-account",
+            "value": "Under the bowl we found an order scratched in the clay. “Eldest son, take this supper home to your mother.” We sent a rubbing down with the milk skins."
+          },
+          {
+            "kind": "set-flag",
+            "id": "swallow-copied"
+          }
+        ]
+      }
+    }
+  ]
+}

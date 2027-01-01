@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-plant-knot-mill",
+  "location": "rf-39",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-plant-knot-mill-cue",
+    "text": "An empty hollow lies between the warm roots."
+  },
+  "stage": "rf-plant-knot-mill",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "item": "rf-knot-mill",
+    "known_cue": "rf-living"
+  }
+}

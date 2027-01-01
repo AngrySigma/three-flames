@@ -1,0 +1,38 @@
+{
+  "id": "crook",
+  "weight": 6,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "regional-find",
+        "id": "crook-result",
+        "value": "We caught it on the head of a long weapon and lifted it clear."
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [],
+    "equipment": [
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "bill",
+              "halberd",
+              "horsemans-pick",
+              "ranseur",
+              "military-fork",
+              "mancatcher-2h",
+              "silver-bill",
+              "silver-halberd",
+              "silver-ranseur",
+              "silver-military-fork"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

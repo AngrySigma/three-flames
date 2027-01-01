@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-split-workings-stone-dice",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-stone-dice-cue",
+      "text": "A miner rolls two stone dice on a drumhead. The louder one decides the throw, to great dispute among the listeners.",
+      "dark_text": "Two stones bounce on a drum. A crowd argues over which makes the louder sound."
+    }
+  },
+  {
+    "id": "bs-split-workings-black-flower",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-black-flower-cue",
+      "text": "A charcoal carrier opens a fist to show a little black flower. Each petal folds on a hinge. She offers it for bread.",
+      "dark_text": "Charcoal dust tickles the nose. A woman asks for bread in exchange for a trinket."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-split-workings-wall-cupboard",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-wall-cupboard-cue",
+      "text": "A shallow cupboard sits flush with the timber lining. The door is jammed and its narrow catch is scored with file marks.",
+      "dark_text": "A draught whistles round a stuck cupboard door. The catch has a sharp burr."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-split-workings-sealed-seam",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-sealed-seam-cue",
+      "text": "A thumbprint in red wax seals one end of a narrow crack in loose stone. A golden arc gleams inside the other end.",
+      "dark_text": "A thumb finds soft wax in a seam. The stones on either side shift apart."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-split-workings-supper-steam",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-supper-steam-cue",
+      "text": "Steam from a kettle runs sideways into a hairline seam. The cook holds his cold hands against the wall a yard along.",
+      "dark_text": "A kettle sings. Warm damp air seeps out of a seam at hand height."
+    }
+  },
+  {
+    "id": "bs-split-workings-split-mortar",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-split-mortar-cue",
+      "text": "An old brick arch sheds its mortar in a fine stream. Then the bricks themselves fall on us.",
+      "dark_text": "A trickle of sand becomes a series of heavy cracks as bricks fall about our feet."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-split-workings-horn-button",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-horn-button-cue",
+      "text": "A bundle hangs by a horn button caught in a chain. A bank of loose logs keeps it well beyond reach across the hollow.",
+      "dark_text": "Logs roll against one another. A button taps a chain in the hollow."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-split-workings-fourth-peg",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-fourth-peg-cue",
+      "text": "An unreadable list on a tool rack ends in a drawing of four pegs. The fourth peg in the rack sits in a patch of new wood.",
+      "dark_text": "A row of smooth pegs ends beside a patch of rough wood that gives a little under pressure."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-split-workings-tailor-of-props",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-tailor-of-props-cue",
+      "text": "A little man stitches old coats round the posts at a tight bend. The shoulders of passing miners polish the sleeves.",
+      "dark_text": "Cloth rubs against cloth at the bend. Thread snaps between teeth."
+    }
+  },
+  {
+    "id": "bs-split-workings-masons-supper",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-masons-supper-cue",
+      "text": "A broken earthen bowl stands on a high ledge over a deep drop between two galleries. A glint shows through a chip in the rim.",
+      "dark_text": "A loose piece of crockery rocks overhead. The clink echoes up from below."
+    },
+    "stage": "beneath-ledge-sheltered"
+  }
+]

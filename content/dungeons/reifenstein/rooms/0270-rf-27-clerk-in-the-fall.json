@@ -1,0 +1,10 @@
+{
+  "id": "rf-27",
+  "name": "Clerk in the fall",
+  "cue": {
+    "id": "rf-27-cue",
+    "text": "A fall of shelves has buried a desk under several hundred pounds of legal decisions. A copper sheet sticks out.",
+    "dark_text": "Paper rustles as the shelves settle. Copper flexes under a boot."
+  },
+  "wandering": "rf-wander-works"
+}

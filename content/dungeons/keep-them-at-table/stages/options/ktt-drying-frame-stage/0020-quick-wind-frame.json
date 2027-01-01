@@ -1,0 +1,58 @@
+{
+  "id": "quick-wind-frame",
+  "weight": 3,
+  "turns": 0,
+  "requires_light": true,
+  "result": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "ktt-drying-frame-stage-method",
+        "value": "We held the drum, slipped out the peg and wound the rack up in one motion."
+      },
+      {
+        "kind": "noise-check",
+        "id": "ktt-drying-frame-wheel-noise"
+      },
+      {
+        "kind": "set-flag",
+        "id": "ktt-drying-frame-opened"
+      },
+      {
+        "kind": "witness",
+        "id": "ktt-drying-frame-open-cue"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-laundry-edging"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-laundry-brooches"
+      }
+    ]
+  },
+  "check": {
+    "kind": "tinkering"
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "ktt-drying-frame-stage-quick-wind-frame-failed",
+        "value": "The peg stuck under the load; we left the rack hanging."
+      },
+      {
+        "kind": "noise-check",
+        "id": "ktt-drying-frame-wheel-noise"
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-frame-dropped"
+    ],
+    "character_class": "Specialist"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-26-58",
+  "location": "rf-26-58",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-26-58-cue",
+    "text": "A weight creeps down beside a grille with space for a wedge.",
+    "dark_text": "The grille sinks slowly when released."
+  },
+  "stage": "rf-cross-26-58",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-26-58"
+    ]
+  }
+}

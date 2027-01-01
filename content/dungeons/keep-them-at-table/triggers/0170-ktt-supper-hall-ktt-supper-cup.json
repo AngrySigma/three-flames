@@ -1,0 +1,24 @@
+{
+  "id": "ktt-supper-cup",
+  "location": "ktt-supper-hall",
+  "activation": "entry",
+  "stage": "ktt-replace-cup",
+  "cue": {
+    "id": "ktt-supper-cup-cue",
+    "text": "The named guest is held at the wine station.",
+    "kind": "obstacle",
+    "dark_text": "Someone at the wine station called for help."
+  },
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-aelia-fallen"
+    ],
+    "captive_task": "cup"
+  },
+  "purpose": "rescue",
+  "contact": {
+    "kind": "creature",
+    "group": "wine-station"
+  }
+}

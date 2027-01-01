@@ -1,0 +1,21 @@
+{
+  "id": "wiesen-tongs-reach",
+  "location": "wiesen-4-salt",
+  "activation": "optional",
+  "cue": {
+    "id": "wiesen-tongs-reach-cue",
+    "text": "Two silver handles protrude from the bin. A packing step sits under the hooks.",
+    "kind": "treasure"
+  },
+  "stage": "wiesen-tongs-reach-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-tongs-free"
+    ]
+  },
+  "purpose": "treasure"
+}

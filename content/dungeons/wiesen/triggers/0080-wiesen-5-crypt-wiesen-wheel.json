@@ -1,0 +1,21 @@
+{
+  "id": "wiesen-wheel",
+  "location": "wiesen-5-crypt",
+  "activation": "optional",
+  "cue": {
+    "id": "wiesen-wheel-cue",
+    "text": "The rim of the last wheel moves in a worn groove.",
+    "kind": "other"
+  },
+  "stage": "wiesen-wheel-stage",
+  "weight": 4,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-wheel-clear"
+    ]
+  },
+  "purpose": "safe"
+}

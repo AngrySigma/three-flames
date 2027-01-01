@@ -1,0 +1,22 @@
+{
+  "id": "rf-act-cap",
+  "location": "rf-47",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-cap-cue",
+    "text": "The brass cap covers a second pin."
+  },
+  "stage": "rf-cap",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-authorized",
+      "rf-first-stop"
+    ],
+    "clear": [
+      "rf-released",
+      "rf-cap-off"
+    ]
+  }
+}

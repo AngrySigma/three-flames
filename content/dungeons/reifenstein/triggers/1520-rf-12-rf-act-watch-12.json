@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-watch-12",
+  "location": "rf-12",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-watch-12-cue",
+    "text": "The older firing slits face the road. A fresh row points down a shaft inside the castle."
+  },
+  "stage": "rf-watch-12",
+  "weight": 1,
+  "requires_light": true
+}

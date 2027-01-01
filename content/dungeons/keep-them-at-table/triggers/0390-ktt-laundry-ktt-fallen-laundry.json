@@ -1,0 +1,23 @@
+{
+  "id": "ktt-fallen-laundry",
+  "location": "ktt-laundry",
+  "activation": "optional",
+  "stage": "ktt-retrieve-laundry",
+  "cue": {
+    "id": "ktt-fallen-laundry-cue",
+    "text": "A cut cord dangles over the rim. The laundry lies on the rubble below.",
+    "dark_text": "We felt a loose end of cord hanging over the rim."
+  },
+  "weight": 3,
+  "requires": {
+    "set": [
+      "ktt-frame-dropped"
+    ],
+    "clear": [
+      "ktt-drying-frame-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

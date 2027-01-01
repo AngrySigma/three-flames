@@ -1,0 +1,13 @@
+{
+  "id": "rf-shift-chapter",
+  "options": [
+    {
+      "id": "rf-notice-chapter",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "rf-66",
+  "name": "The spare basin",
+  "cue": {
+    "id": "rf-66-cue",
+    "text": "Steps run down into a dry bowl lined with nearly black tiles.",
+    "dark_text": "A faint vibration travels through the tiles."
+  }
+}

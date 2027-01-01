@@ -1,0 +1,66 @@
+[
+  {
+    "id": "wiesen-e09",
+    "from": "wiesen-3-ice-well",
+    "to": "wiesen-9-hoist",
+    "feet": 60,
+    "cue": {
+      "id": "wiesen-e09-cue",
+      "text": "Gouges from an iron pole run up the steps.",
+      "dark_text": "A rope swishes on the steps."
+    },
+    "estimated_feet": 60,
+    "inward_flag": "wiesen-ruprecht-gone"
+  },
+  {
+    "id": "wiesen-e10",
+    "from": "wiesen-10-grille",
+    "to": "wiesen-9-hoist",
+    "feet": 120,
+    "cue": {
+      "id": "wiesen-e10-cue",
+      "text": "Deep hook marks score each stair.",
+      "dark_text": "Water drips down the stair."
+    },
+    "estimated_feet": 120,
+    "inward_flag": "wiesen-ruprecht-gone"
+  },
+  {
+    "id": "wiesen-e11",
+    "from": "wiesen-9-hoist",
+    "to": "wiesen-11-spring",
+    "feet": 120,
+    "cue": {
+      "id": "wiesen-e11-cue",
+      "text": "A spring walk follows the hoist rope.",
+      "dark_text": "Running water echoes up the walk."
+    },
+    "estimated_feet": 120,
+    "inward_flag": "wiesen-brake-set"
+  },
+  {
+    "id": "wiesen-e12",
+    "from": "wiesen-11-spring",
+    "to": "wiesen-12-rear-vent",
+    "feet": 120,
+    "cue": {
+      "id": "wiesen-e12-cue",
+      "text": "Moss bends uphill towards a green shaft of light.",
+      "dark_text": "A draft blows up the slope."
+    },
+    "estimated_feet": 120
+  },
+  {
+    "id": "wiesen-e13",
+    "from": "wiesen-2-butter",
+    "to": "wiesen-12-rear-vent",
+    "feet": 180,
+    "cue": {
+      "id": "wiesen-e13-cue",
+      "text": "The air smells of butter along a long sloping run behind the shelves.",
+      "dark_text": "The long slope carries a draft."
+    },
+    "estimated_feet": 180,
+    "inward_flag": "wiesen-vent-open"
+  }
+]

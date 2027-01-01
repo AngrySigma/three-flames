@@ -1,0 +1,21 @@
+{
+  "id": "loose-service",
+  "location": "blue-larder",
+  "activation": "optional",
+  "cue": {
+    "id": "loose-service-cue",
+    "text": "Warm air has freed the spoons. A single loop still lies in the dead potter’s hand."
+  },
+  "stage": "loose-service-stage",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "seam-open"
+    ],
+    "clear": [
+      "silver-cut",
+      "family-paid"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-knot-gate",
+  "options": [
+    {
+      "id": "rf-lift-knot-gate",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-knot-gate"
+          },
+          {
+            "kind": "take",
+            "id": "rf-knot-gate"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-knot-gate"
+          }
+        ]
+      }
+    }
+  ]
+}

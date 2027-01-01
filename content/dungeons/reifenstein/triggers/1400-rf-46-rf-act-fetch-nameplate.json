@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-nameplate",
+  "location": "rf-46",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-nameplate-cue",
+    "text": "A brass nameplate swings from the east handle."
+  },
+  "stage": "rf-fetch-nameplate",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-nameplate"
+    ]
+  }
+}

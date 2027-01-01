@@ -1,0 +1,163 @@
+{
+  "id": "bellwater",
+  "name": "Bellwater",
+  "cue": {
+    "id": "bellwater-cue",
+    "text": "Pebbles dance in the bowls of a stone stair as the river pours over it. The lowest bowl falls silent first when the water rises. A cut reed spins against the current.",
+    "dark_text": "The pebbles ring like little bells. One note after another dies below us."
+  },
+  "wandering": "bellwater-watch",
+  "find_rate": 440,
+  "depth": 2,
+  "sections": [
+    {
+      "name": "Third Landing",
+      "check": "search",
+      "tool": "pole",
+      "spell": "Light",
+      "cue": "A ferryman lost his brass till in a shallow pool. He offers half to whoever finds it.",
+      "success": "We brought the till to shore and took our half.",
+      "failure": "The current stirred the silt into a cloud."
+    },
+    {
+      "name": "Clapper Well",
+      "check": "sleight-of-hand",
+      "tool": "rope",
+      "spell": "Fly",
+      "cue": "A brass bucket of offerings swings over the well just out of reach.",
+      "success": "We caught the handle and emptied the bucket.",
+      "failure": "The rim slid out of our hands."
+    },
+    {
+      "name": "Flood Chapel",
+      "check": "doors",
+      "tool": "crowbar",
+      "spell": "Knock",
+      "cue": "Black water has swollen the vestry door. Coins rattle in a poor box on the other side.",
+      "success": "We cracked the door and took the box.",
+      "failure": "The door would not move a finger’s width."
+    }
+  ],
+  "surface": [
+    {
+      "check": "search",
+      "tool": "pole",
+      "cue": "A child points out bubbles where her father lost his net.",
+      "success": "We hauled it in for a reward."
+    },
+    {
+      "check": "climb",
+      "tool": "rope",
+      "cue": "A goose is calling from a shelf below the second bridge.",
+      "success": "The keeper paid us for a very angry bird."
+    },
+    {
+      "check": "sleight-of-hand",
+      "tool": "pole",
+      "cue": "A ring glitters on a branch bending over the stream.",
+      "success": "We eased it off without dropping it."
+    },
+    {
+      "check": "doors",
+      "tool": "crowbar",
+      "cue": "A jammed gate holds back a mill race.",
+      "success": "The miller paid us for the first turn of the wheel."
+    },
+    {
+      "check": "architecture",
+      "tool": "pole",
+      "cue": "A ferryman wants the deepest part of the channel marked.",
+      "success": "We sounded the crossing and set up his marker."
+    },
+    {
+      "check": "search",
+      "tool": "lantern",
+      "cue": "An eel trap holds a bright object under its darkest wicker.",
+      "success": "We found an enamelled brooch."
+    },
+    {
+      "check": "tinkering",
+      "tool": "specialists-tools",
+      "cue": "The ferryman's winch slips at every third tooth.",
+      "success": "He paid to have the catch reset."
+    },
+    {
+      "check": "climb",
+      "tool": "rope",
+      "cue": "A flood left a copper pan high in an alder.",
+      "success": "We brought the pan back to the cooks."
+    },
+    {
+      "check": "search",
+      "tool": "pole",
+      "cue": "A small casket has sunk into soft silt at the landing.",
+      "success": "We shared the recovered coins with the boatman."
+    },
+    {
+      "check": "leadership",
+      "tool": "lantern",
+      "cue": "Two boys claim the same skiff. Their brands are faint below the seat.",
+      "success": "Their families paid us to settle the claim."
+    },
+    {
+      "check": "sleight-of-hand",
+      "tool": "rope",
+      "cue": "A skiff drifts away with its painter coiled on the bow.",
+      "success": "We caught the bow and brought it to the jetty."
+    },
+    {
+      "check": "doors",
+      "tool": "crowbar",
+      "cue": "The bait shed has swollen shut in the damp.",
+      "success": "A fisher paid us to lift the latch."
+    },
+    {
+      "check": "search",
+      "tool": "lantern",
+      "cue": "A nun has lost her reliquary in a stack of wet rushes.",
+      "success": "The sisters gave us a purse in thanks."
+    },
+    {
+      "check": "architecture",
+      "tool": "pole",
+      "cue": "A cattle driver doubts the strength of the ford.",
+      "success": "We tested the gravel and led the cows across for pay."
+    },
+    {
+      "check": "tinkering",
+      "tool": "specialists-tools",
+      "cue": "The brass needle has fallen out of a river gauge.",
+      "success": "We put it back and collected our fee."
+    },
+    {
+      "check": "climb",
+      "tool": "rope",
+      "cue": "The sluice keeper’s pennant has wrapped itself round a high yard.",
+      "success": "We untangled the cloth and took the fee."
+    },
+    {
+      "check": "search",
+      "tool": "pole",
+      "cue": "Something rattles in the hollow beneath the planks.",
+      "success": "We drew out a leather purse."
+    },
+    {
+      "check": "doors",
+      "tool": "crowbar",
+      "cue": "A broken punt lies across the boat shed doors.",
+      "success": "We shifted it and shared the day’s hire."
+    },
+    {
+      "check": "sleight-of-hand",
+      "tool": "pole",
+      "cue": "A ribbon with a gold pin flickers between two reed beds.",
+      "success": "We hooked the pin clear of the stream."
+    },
+    {
+      "check": "search",
+      "tool": "lantern",
+      "cue": "A potter needs the matching half of a mould in the dark under the bridge.",
+      "success": "She paid us for returning it."
+    }
+  ]
+}

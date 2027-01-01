@@ -1,0 +1,14 @@
+{
+  "id": "bs-engine-cradle-walking-shear",
+  "name": "a brass shear walking on six iron feet",
+  "count": 1,
+  "hit_dice": 7,
+  "stamina": 0,
+  "wounds": 26,
+  "defence": 1,
+  "armour": 3,
+  "damage_die": 12,
+  "morale": 12,
+  "opening_feet": 40,
+  "sleep_immune": true
+}

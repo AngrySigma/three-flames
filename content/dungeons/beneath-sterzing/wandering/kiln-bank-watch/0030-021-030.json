@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-kiln-bank-fishers-dice",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-fishers-dice-cue",
+      "text": "Beside a dice board scratched into the rock, a gold gleam flickers in a narrow crack in the loose stone.",
+      "dark_text": "Dice rattle in a cup. Gravel shifts under an elbow and trickles into a gap."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-water-clock",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-water-clock-cue",
+      "text": "A narrow jar fills drop by drop. When it tips, a woman at the pond turns a whole row of drying fish at once.",
+      "dark_text": "A steady drip ends in a gush. A rack swings round with a smell of fish."
+    }
+  },
+  {
+    "id": "bs-kiln-bank-hide-sling",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-hide-sling-cue",
+      "text": "A bundle in a goatskin snags on a splintered crossbar beyond arm’s reach over a deep vat of liquid clay.",
+      "dark_text": "Leather strains against a bar. Thick drops slap into a vat below."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-grandfathers-lap",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-grandfathers-lap-cue",
+      "text": "A seated clay grandfather holds a closed wooden casket on his knees. Its narrow catch hides under his curled thumbs.",
+      "dark_text": "Knuckles brush cold clay fingers. A loose lid knocks softly against wood."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-pledge-cups",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-pledge-cups-cue",
+      "text": "Two neighbours drink to a bargain. Each breaks off a handle and pockets it. Through slits in their aprons two more mouths repeat the price.",
+      "dark_text": "Two handles snap off. Four voices agree on the price."
+    }
+  },
+  {
+    "id": "bs-kiln-bank-ladder-maker",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-ladder-maker-cue",
+      "text": "A ladder maker offers a little jointed stick that folds into a star. “Anything in your bag a man can chew?”",
+      "dark_text": "Wooden joints click in quick succession. A man asks for something to chew."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-soap-ledge",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-soap-ledge-cue",
+      "text": "A cake of soap slips off a high ledge above a drop into the wash pool. A bright glint remains where it lay.",
+      "dark_text": "Something slides, whistles past and splashes below. The air smells of lye soap."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-bad-luck-knot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-bad-luck-knot-cue",
+      "text": "Unreadable knots and strokes are cut into a mooring post. A long tail winds round it towards a gap under the landing.",
+      "dark_text": "A wet rope chafes against a post scored with deep curling cuts."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-chimney-sweep",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-chimney-sweep-cue",
+      "text": "A sweep’s brush bursts through a flue overhead. Soot and loose lumps of mortar rain down on the party.",
+      "dark_text": "Bristles scrape overhead. A choking smell of soot comes with a hail of grit."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-little-fleet",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-little-fleet-cue",
+      "text": "A flotilla of nutshell boats drifts down a gutter. Each carries one live ant and a crumb of bread.",
+      "dark_text": "Small shells scrape along the gutter. A child whispers, “Mind the bend, captain.”"
+    }
+  }
+]

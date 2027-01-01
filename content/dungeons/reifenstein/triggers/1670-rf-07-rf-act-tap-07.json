@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-tap-07",
+  "location": "rf-07",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-tap-07-cue",
+    "text": "A quiet beat continues after we stop walking."
+  },
+  "stage": "rf-tap-07",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-drummer"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "rf-shift-cart",
+  "options": [
+    {
+      "id": "rf-notice-cart",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": []
+      }
+    }
+  ]
+}

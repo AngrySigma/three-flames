@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ktt-freight-scales",
+    "name": "a nested set of brass trade weights",
+    "room": "ktt-freight-platform",
+    "silver": 232,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-freight-toll",
+    "name": "the gatekeeper’s toll purse",
+    "room": "ktt-freight-platform",
+    "silver": 168,
+    "kind": "coins"
+  },
+  {
+    "id": "ktt-freight-cups",
+    "name": "six nested drinking cups",
+    "room": "ktt-freight-platform",
+    "silver": 240,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-freight-lamps",
+    "name": "a pair of cast bronze lamps",
+    "room": "ktt-freight-platform",
+    "silver": 260,
+    "kind": "valuable",
+    "hidden": true
+  }
+]

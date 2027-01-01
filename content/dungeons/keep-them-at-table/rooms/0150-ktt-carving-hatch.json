@@ -1,0 +1,9 @@
+{
+  "id": "ktt-carving-hatch",
+  "name": "Carving Hatch",
+  "cue": {
+    "id": "ktt-carving-hatch-cue",
+    "text": "A fixed grille looks down on the named seats. The nearest wine station is within view in light."
+  },
+  "wandering": "deep"
+}

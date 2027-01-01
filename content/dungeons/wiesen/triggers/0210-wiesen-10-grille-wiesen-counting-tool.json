@@ -1,0 +1,23 @@
+{
+  "id": "wiesen-counting-tool",
+  "location": "wiesen-10-grille",
+  "activation": "entry",
+  "cue": {
+    "id": "wiesen-counting-tool-cue",
+    "text": "The ends of our ice tongs fit the wren’s wings.",
+    "kind": "other"
+  },
+  "stage": "wiesen-counting-tool-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-grille-open",
+      "wiesen-hook-rigged",
+      "wiesen-tongs-seen"
+    ],
+    "item": "wiesen-tongs"
+  }
+}

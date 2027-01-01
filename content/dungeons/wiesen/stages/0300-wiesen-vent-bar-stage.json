@@ -1,0 +1,31 @@
+{
+  "id": "wiesen-vent-bar-stage",
+  "knock_opens": "wiesen-open-vent",
+  "options": [
+    {
+      "id": "wiesen-open-vent",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-vent-open"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-draft-cue"
+          }
+        ]
+      },
+      "check": {
+        "kind": "doors",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [],
+        "next": "wiesen-swollen-door-stage"
+      }
+    }
+  ]
+}

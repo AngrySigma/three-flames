@@ -1,0 +1,18 @@
+{
+  "id": "pond-sluice",
+  "location": "kiln-bank",
+  "activation": "optional",
+  "cue": {
+    "id": "pond-sluice-cue",
+    "text": "A potter bails his fish pond into a trough. Water drains through a hole under the spawning bed. Four feet from the bank, weeds studded with clear eggs bend towards a whirlpool. “Help me keep them wet!” A second mouth across his ribs whispers, “The first fish is mine.”"
+  },
+  "stage": "pond-sluice-stage",
+  "weight": 6,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "pond-saved"
+    ]
+  }
+}

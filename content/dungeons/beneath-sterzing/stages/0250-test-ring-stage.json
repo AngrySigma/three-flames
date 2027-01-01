@@ -1,0 +1,23 @@
+{
+  "id": "test-ring-stage",
+  "options": [
+    {
+      "id": "test-ring-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "test-ring-account",
+            "value": "Three beats of light in every twelve. Hot water roared down the gutter with every flash. We cut the count into the rail beside a three-cornered socket on the high walk."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ring-timed"
+          }
+        ]
+      }
+    }
+  ]
+}

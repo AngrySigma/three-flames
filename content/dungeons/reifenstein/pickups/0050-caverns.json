@@ -1,0 +1,56 @@
+[
+  {
+    "id": "rf-shells",
+    "room": "rf-37",
+    "name": "a string of pearly echo shells",
+    "silver": 190,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-mirror",
+    "room": "rf-40",
+    "name": "a polished brass survey mirror",
+    "silver": 320,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  },
+  {
+    "id": "rf-amber",
+    "room": "rf-41",
+    "name": "a matched pair of amber lenses",
+    "silver": 430,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-speaker",
+    "room": "rf-41",
+    "name": "a speaker’s hollow funeral crown",
+    "silver": 820,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  },
+  {
+    "id": "rf-needle",
+    "room": "rf-42",
+    "name": "a gold-tipped moulding tool",
+    "silver": 360,
+    "kind": "valuable",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-mail",
+    "room": "rf-43",
+    "name": "a shirt of fine copper links",
+    "silver": 770,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  }
+]

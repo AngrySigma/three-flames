@@ -1,0 +1,23 @@
+{
+  "id": "ktt-numbered-cupboard",
+  "location": "ktt-cloakroom",
+  "activation": "optional",
+  "stage": "ktt-numbered-cupboard-stage",
+  "cue": {
+    "id": "ktt-numbered-cupboard-cue",
+    "text": "Cupboard VII has a brass catch. A matching token sticks out of the bedding.",
+    "kind": "treasure",
+    "dark_text": "Our hands found a cupboard with a cold metal catch."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-numbered-cupboard-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

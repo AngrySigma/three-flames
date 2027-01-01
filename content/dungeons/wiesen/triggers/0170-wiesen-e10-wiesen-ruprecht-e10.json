@@ -1,0 +1,21 @@
+{
+  "id": "wiesen-ruprecht-e10",
+  "location": "wiesen-e10",
+  "activation": "approach",
+  "cue": {
+    "id": "wiesen-ruprecht-e10-cue",
+    "text": "A one-eyed man in a blue-feathered cap lowers his pole across the stair. Behind him a rope is chafing itself white.",
+    "kind": "obstacle",
+    "dark_text": "A man orders us off the stairs. A pole slams down."
+  },
+  "stage": "wiesen-ruprecht-e10-stage",
+  "weight": 5,
+  "requires_light": false,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-ruprecht-gone"
+    ]
+  }
+}

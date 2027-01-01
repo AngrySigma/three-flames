@@ -1,0 +1,74 @@
+[
+  {
+    "id": "rf-17-26",
+    "from": "rf-17",
+    "to": "rf-26",
+    "feet": 60,
+    "cue": {
+      "id": "rf-17-26-cue",
+      "text": "A long flight turns on a series of guarded landings.",
+      "dark_text": "Iron hinges squeal down a long stair."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-17-26"
+  },
+  {
+    "id": "rf-24-58",
+    "from": "rf-24",
+    "to": "rf-58",
+    "feet": 60,
+    "cue": {
+      "id": "rf-24-58-cue",
+      "text": "A platform hangs beside a toothed rack. The brake fitting is within reach.",
+      "dark_text": "The suspended platform creaks under a foot."
+    },
+    "freight": "repair lift",
+    "inward_flag": "rf-lift-repaired",
+    "outward_flag": "rf-lift-repaired"
+  },
+  {
+    "id": "rf-11-33",
+    "from": "rf-11",
+    "to": "rf-33",
+    "feet": 120,
+    "cue": {
+      "id": "rf-11-33-cue",
+      "text": "A salt streak runs beside the pipe into a narrow seam.",
+      "dark_text": "Air streams past the salt pipe."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-11-33",
+    "outward_flag": "rf-open-11-33"
+  },
+  {
+    "id": "rf-22-27",
+    "from": "rf-22",
+    "to": "rf-27",
+    "feet": 60,
+    "cue": {
+      "id": "rf-22-27-cue",
+      "text": "A fine joint outlines a panel beside the shelves.",
+      "dark_text": "Thin boards resound behind the shelves."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-22-27",
+    "outward_flag": "rf-open-22-27"
+  },
+  {
+    "id": "rf-18-59",
+    "from": "rf-18",
+    "to": "rf-59",
+    "feet": 120,
+    "cue": {
+      "id": "rf-18-59-cue",
+      "text": "A clipped cord stirs above a dark gap in the boards.",
+      "dark_text": "A draught lifts a frayed end of cord."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-18-59",
+    "outward_flag": "rf-open-18-59"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "id": "stop-test-stage",
+  "options": [
+    {
+      "id": "stop-test-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "stop-test-account",
+            "value": "We slid the pin home, arrow up. The bright ring went out. Water still ran, cold to the wrist. Overhead the brass arms went on fitting pieces to the wheel."
+          },
+          {
+            "kind": "set-flag",
+            "id": "pin-returned"
+          }
+        ]
+      }
+    }
+  ]
+}

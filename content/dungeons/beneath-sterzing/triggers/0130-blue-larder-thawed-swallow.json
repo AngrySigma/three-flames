@@ -1,0 +1,20 @@
+{
+  "id": "thawed-swallow",
+  "location": "blue-larder",
+  "activation": "optional",
+  "cue": {
+    "id": "thawed-swallow-cue",
+    "text": "Meltwater has washed the food off a dozen plates. The last bowl has fallen to the floor, broken across a swallow’s tail."
+  },
+  "stage": "thawed-swallow-stage",
+  "weight": 7,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "seam-open"
+    ],
+    "clear": [
+      "swallow-copied"
+    ]
+  }
+}

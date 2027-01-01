@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-pawl-powder",
+  "options": [
+    {
+      "id": "rf-lift-pawl-powder",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-pawl-powder"
+          },
+          {
+            "kind": "take",
+            "id": "rf-pawl-powder"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-pawl-powder"
+          }
+        ]
+      }
+    }
+  ]
+}

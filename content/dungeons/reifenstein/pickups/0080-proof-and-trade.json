@@ -1,0 +1,65 @@
+[
+  {
+    "id": "rf-signet",
+    "room": "rf-16",
+    "name": "Konrad’s signet",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  },
+  {
+    "id": "rf-nameplate",
+    "room": "rf-46",
+    "name": "an engraved nameplate",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  },
+  {
+    "id": "rf-drummer",
+    "room": "rf-07",
+    "name": "a live drummer under a lid",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "bundle"
+  },
+  {
+    "id": "rf-merchant-tally",
+    "room": "rf-29",
+    "name": "a stamped merchant’s tally",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  },
+  {
+    "id": "rf-cloth",
+    "room": "rf-30",
+    "name": "a white flag",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  },
+  {
+    "id": "rf-salt",
+    "room": "rf-11",
+    "name": "a handful of salt",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  },
+  {
+    "id": "rf-muster",
+    "room": "rf-21",
+    "name": "the original muster roll",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "pocket"
+  }
+]

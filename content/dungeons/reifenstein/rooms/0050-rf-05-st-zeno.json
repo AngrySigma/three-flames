@@ -1,0 +1,10 @@
+{
+  "id": "rf-05",
+  "name": "St Zeno",
+  "cue": {
+    "id": "rf-05-cue",
+    "text": "A line of muddy handprints ends halfway across the church porch. Under a slipped slate the path turns uphill.",
+    "dark_text": "The wind moves a loose slate. The porch smells of candle ends."
+  },
+  "wandering": "rf-wander-road"
+}

@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-blue-larder-mourning-veil",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-mourning-veil-cue",
+      "text": "A parcel in black lace snags on a splinter beyond arm’s reach above a stair with three treads missing.",
+      "dark_text": "Fabric snags and tears ahead. A loose tread knocks against the wall below."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-weeping-chalk",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-weeping-chalk-cue",
+      "text": "Someone draws a face on each doorpost in chalk. On the colder post the face weeps from both ears. The keeper offers a fee for finding which joint lets warm air through.",
+      "dark_text": "Chalk squeaks on stone. A trickle of water runs over our fingers."
+    },
+    "stage": "bs-blue-larder-weeping-chalk-event"
+  },
+  {
+    "id": "bs-blue-larder-wax-seal",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-wax-seal-cue",
+      "text": "Seven thumbprints dent the wax on a closed elm case. A narrow catch pokes through the wax at the end nearest the wall.",
+      "dark_text": "Beeswax smells sweet here. A loose metal tongue taps the end of a wooden case."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-vigil-lamp",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-vigil-lamp-cue",
+      "text": "A burnt wick curls over a high ledge above a deep drop. A blue glint beside it winks each time a thread of smoke passes.",
+      "dark_text": "A spent wick smells of tallow. High up, a thin draught whistles through a crack."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-wake-songs",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-wake-songs-cue",
+      "text": "Two mourners practise a lament in a side cell. Halfway through, a mouth in one mourner’s ribs objects to a word.",
+      "dark_text": "Two voices rise in song. “Generous? Him?” says one. The song starts over."
+    }
+  },
+  {
+    "id": "bs-blue-larder-mortar-stars",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-mortar-stars-cue",
+      "text": "A star of cracks opens in the vault over us. Loose chunks of lime mortar drop from its centre onto our party.",
+      "dark_text": "A crack races across the vault. Crumbling lime patters down around our ears."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-tooth-row",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-tooth-row-cue",
+      "text": "Strange marks like little teeth run round a stone bier. Two longer strokes point down towards a hollow foot.",
+      "dark_text": "Water drums inside a hollow stone support. The edge above it feels like a comb."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-wreath-maker",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-wreath-maker-cue",
+      "text": "A wreath maker offers a thumb-sized clay face with a hole in each cheek for a piece of our bread.",
+      "dark_text": "Dry stems crackle. Someone asks for a crust of bread in return for a little clay trifle."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-wax-vein",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-wax-vein-cue",
+      "text": "A trail of candle stubs ends at a loose stone in the wall. A thread of silver light gleams inside the narrow crack behind it.",
+      "dark_text": "Old tallow scents the air. Wax squeaks as a stone shifts in its bed."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-blue-larder-polite-guest",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-polite-guest-cue",
+      "text": "A little girl sets a stool against the wall for her shadow. She stays on her feet until it sits down.",
+      "dark_text": "A stool scrapes over the floor. A child whispers, “You first, please.”"
+    }
+  }
+]

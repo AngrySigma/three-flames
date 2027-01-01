@@ -1,0 +1,10 @@
+{
+  "id": "rf-34",
+  "name": "The broken span",
+  "cue": {
+    "id": "rf-34-cue",
+    "text": "A rope runs through a sound ring over the gulf. The two stone piers have matching sockets for a deck.",
+    "dark_text": "Water slaps the piers far below. A rope rubs through an iron ring."
+  },
+  "wandering": "rf-wander-works"
+}

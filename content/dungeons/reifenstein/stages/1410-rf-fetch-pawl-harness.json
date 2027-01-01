@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-pawl-harness",
+  "options": [
+    {
+      "id": "rf-lift-pawl-harness",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-pawl-harness"
+          },
+          {
+            "kind": "take",
+            "id": "rf-pawl-harness"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-pawl-harness"
+          }
+        ]
+      }
+    }
+  ]
+}

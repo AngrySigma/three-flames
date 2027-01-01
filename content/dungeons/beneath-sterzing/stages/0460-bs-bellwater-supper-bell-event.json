@@ -1,0 +1,84 @@
+{
+  "id": "bs-bellwater-supper-bell-event",
+  "options": [
+    {
+      "id": "free-claw",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "free-claw-result",
+            "value": "We twisted off the pendant without disturbing the line."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "free-claw-miss",
+            "value": "The claw shut on a fingertip.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bait-claw",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "bait-claw-result",
+            "value": "We offered a morsel and slipped the pendant off as the claw opened."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rations",
+                  "rations-iron-day",
+                  "lard"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We backed away from the pincers."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "rf-act-next-call",
+  "location": "rf-18",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-next-call-cue",
+    "text": "A caller pulls the cord. Nothing sounds. Boots pound on the stairs."
+  },
+  "stage": "rf-next-call",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-muffled"
+    ],
+    "clear": [
+      "rf-alarm"
+    ]
+  }
+}

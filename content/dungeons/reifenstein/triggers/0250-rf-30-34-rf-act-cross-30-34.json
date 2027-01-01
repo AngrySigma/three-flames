@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-30-34",
+  "location": "rf-30-34",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-30-34-cue",
+    "text": "A lifting ring hangs over the water between two piers.",
+    "dark_text": "A rope rubs through an iron ring above rushing water."
+  },
+  "stage": "rf-cross-30-34",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-30-34"
+    ]
+  }
+}

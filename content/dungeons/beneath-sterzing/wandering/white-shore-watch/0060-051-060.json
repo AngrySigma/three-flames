@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-white-shore-porter-sack",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-porter-sack-cue",
+      "text": "A porter’s purse hangs by a thread on the far side of a moving belt of hot tiles.",
+      "dark_text": "A buckle knocks against a belt of hot tiles."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-white-shore-wax-package",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-wax-package-cue",
+      "text": "A waxed parcel is caught on a spur beyond arm’s reach. The floor between is a skin of ash over embers.",
+      "dark_text": "Ash crunches over hot coals and we smell melting wax."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-white-shore-bell-cord",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-bell-cord-cue",
+      "text": "A pouch dangles from a bell cord over the stairwell. Its swing stops a foot short of our hands.",
+      "dark_text": "A bell cord creaks over the hollow of the stair."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-white-shore-lace-bundle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-lace-bundle-cue",
+      "text": "A lace bundle has snagged on a bronze thorn beyond a trough of rolling shards.",
+      "dark_text": "Cloth tears slowly over a grinding trough."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-white-shore-fish-net",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-fish-net-cue",
+      "text": "A packet wrapped in fish net hangs off a broken rail beyond a crumbling stretch of terrace.",
+      "dark_text": "Loose gravel falls and we smell river weed."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-white-shore-dust-purse",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-dust-purse-cue",
+      "text": "A bulging purse catches on the teeth of a rake across a drift that swallows a whole staff.",
+      "dark_text": "A rake scrapes beyond a deep drift of dust."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-white-shore-clay-wrapper",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-clay-wrapper-cue",
+      "text": "A parcel wrapped in wet clay sticks to a chain just out of reach over a pit of lime.",
+      "dark_text": "A chain clanks above the sharp smell of lime."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-white-shore-tied-apron",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-tied-apron-cue",
+      "text": "A potter’s apron knotted into a bundle hangs beyond a strip of floor pierced by jets of steam.",
+      "dark_text": "Cloth snaps in bursts of hot steam."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-white-shore-seal-bag",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-seal-bag-cue",
+      "text": "A bag with a red seal hangs by its loop on a peg across a slope of shattered cups.",
+      "dark_text": "A seal taps wood beyond the crunch of broken cups."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-white-shore-wicker-pack",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-wicker-pack-cue",
+      "text": "A wicker parcel is wedged between two prongs out beyond the lip of a grinding wheel.",
+      "dark_text": "Wicker squeaks above a rumbling wheel."
+    },
+    "stage": "beneath-snag-narrow"
+  }
+]

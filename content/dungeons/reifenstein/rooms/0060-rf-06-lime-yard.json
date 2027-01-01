@@ -1,0 +1,10 @@
+{
+  "id": "rf-06",
+  "name": "Lime yard",
+  "cue": {
+    "id": "rf-06-cue",
+    "text": "A cold kiln stands beside a lime cart. Boot marks on the inside of a boarded watercourse face out. High above it, scraps of leather cling to a narrow shelf.",
+    "dark_text": "Lime dust catches in the throat. Water runs behind boards."
+  },
+  "wandering": "rf-wander-road"
+}

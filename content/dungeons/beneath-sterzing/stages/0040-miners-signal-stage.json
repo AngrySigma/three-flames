@@ -1,0 +1,23 @@
+{
+  "id": "miners-signal-stage",
+  "options": [
+    {
+      "id": "miners-signal-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "miners-signal-account",
+            "value": "She showed us how to run a catching sling between the root beds. “Stay well back. They’re born with a shell.”"
+          },
+          {
+            "kind": "set-flag",
+            "id": "sling-raised"
+          }
+        ]
+      }
+    }
+  ]
+}

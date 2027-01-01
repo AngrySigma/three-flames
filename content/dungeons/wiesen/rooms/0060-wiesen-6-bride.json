@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-6-bride",
+  "name": "Bridal Recess",
+  "cue": {
+    "id": "wiesen-6-bride-cue",
+    "text": "A tiny wing carved above the recess still holds real feathers. The glaze over the stone is clear as glass.",
+    "dark_text": "We heard the slow drip of melting ice."
+  },
+  "wandering": "wiesen-icehouse"
+}

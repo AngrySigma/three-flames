@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-ore",
+  "location": "rf-45",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-ore-cue",
+    "text": "One loose vein gives a hollow note."
+  },
+  "stage": "rf-find-ore",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-ore"
+    ]
+  },
+  "purpose": "treasure"
+}

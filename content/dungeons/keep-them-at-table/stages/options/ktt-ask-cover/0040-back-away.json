@@ -1,0 +1,20 @@
+{
+  "id": "back-away",
+  "weight": 5,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "avoid-passage",
+        "id": "ktt-e21"
+      }
+    ]
+  },
+  "purpose": "withdraw",
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-gaius-fallen"
+    ]
+  }
+}

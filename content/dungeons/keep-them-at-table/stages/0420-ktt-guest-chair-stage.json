@@ -1,0 +1,137 @@
+{
+  "id": "ktt-guest-chair-stage",
+  "inspections": [
+    {
+      "id": "ktt-seated-gaius",
+      "name": "Gaius",
+      "magic": true,
+      "chaos": true
+    },
+    {
+      "id": "ktt-gaius-seat",
+      "name": "the chair beneath Gaius",
+      "magic": true
+    }
+  ],
+  "options": [
+    {
+      "id": "clear-gifts",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-guest-chair-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-guest-chair-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-hall-gifts"
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-gifts-noticed",
+            "value": "Gaius turned towards the chair and we left the ribbons tied."
+          }
+        ]
+      }
+    },
+    {
+      "id": "serve-bread-and-unloop",
+      "weight": 3,
+      "turns": 2,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-guest-chair-stage-method",
+            "value": "We laid out bread beside Gaius and unlooped the parcels while he watched it."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-guest-chair-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-guest-chair-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-hall-gifts"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rations",
+                  "rations-iron-day"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "unloop-unseen",
+      "spell": "Invisibility",
+      "weight": 1,
+      "turns": 0,
+      "requires_light": true,
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-rustling-ribbons",
+            "value": "One ribbon rasped against the stone. Gaius turned at the sound and we left the parcels tied."
+          }
+        ]
+      },
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "unloop-unseen-report",
+            "value": "Gaius looked straight through the one who slipped behind his chair and eased the ribbons free."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-guest-chair-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-guest-chair-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-hall-gifts"
+          }
+        ]
+      }
+    }
+  ]
+}

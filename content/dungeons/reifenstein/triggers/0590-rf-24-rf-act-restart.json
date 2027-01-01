@@ -1,0 +1,21 @@
+{
+  "id": "rf-act-restart",
+  "location": "rf-24",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-restart-cue",
+    "text": "The pawl and counterweight are in place."
+  },
+  "stage": "rf-restart",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-pawl-fitted"
+    ],
+    "clear": [
+      "rf-ballast-missing",
+      "rf-lift-repaired"
+    ]
+  }
+}

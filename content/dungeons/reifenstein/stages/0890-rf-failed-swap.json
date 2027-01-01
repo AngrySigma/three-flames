@@ -1,0 +1,28 @@
+{
+  "id": "rf-failed-swap",
+  "options": [
+    {
+      "id": "rf-replace-badge",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-replace",
+            "value": "The scrap fell out. We put the badge back."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-risk-crossing",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [],
+        "next": "rf-crossing"
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "looped-pole",
+  "weight": 6,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "regional-find",
+        "id": "looped-pole-result",
+        "value": "We tied a noose to the long shaft and eased it over the prize."
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [],
+    "equipment": [
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "pole",
+              "staff-2h",
+              "spear",
+              "half-pike",
+              "boar-spear",
+              "bear-spear",
+              "pike-2h",
+              "silver-spear",
+              "silver-half-pike",
+              "silver-boar-spear",
+              "silver-bear-spear"
+            ]
+          },
+          {
+            "any_of": [
+              "rope"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

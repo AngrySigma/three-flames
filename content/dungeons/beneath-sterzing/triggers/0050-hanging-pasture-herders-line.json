@@ -1,0 +1,19 @@
+{
+  "id": "herders-line",
+  "location": "hanging-pasture",
+  "activation": "optional",
+  "cue": {
+    "id": "herders-line-cue",
+    "text": "A wet rope runs from a stake to a net under a heavy snail. The herders need another pair of hands."
+  },
+  "stage": "herders-line-stage",
+  "weight": 5,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "sling-raised",
+      "plank-laid"
+    ]
+  }
+}

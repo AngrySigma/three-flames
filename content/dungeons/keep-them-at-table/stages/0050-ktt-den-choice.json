@@ -1,0 +1,72 @@
+{
+  "id": "ktt-den-choice",
+  "options": [
+    {
+      "id": "give-room",
+      "weight": 8,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-fox-room-cleared"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-fox-clear-cue"
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "approach-den",
+      "weight": 2,
+      "turns": 0,
+      "result": {
+        "effects": [],
+        "next": "ktt-fox-fight-stage"
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "inspect-den-from-cover",
+      "weight": 2,
+      "turns": 1,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-den-inspected"
+          },
+          {
+            "kind": "report",
+            "id": "ktt-den-reflection",
+            "value": "In the mirror we saw VII on the brass disc and two cubs in the bedding behind the vixen."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "ktt-den-inspected"
+        ],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "mirror-glass",
+                  "mirror-steel",
+                  "mirror-silver"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

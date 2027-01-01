@@ -1,0 +1,38 @@
+[
+  {
+    "id": "rf-pistols",
+    "room": "rf-32",
+    "name": "a matched brace of pistols",
+    "silver": 410,
+    "kind": "valuable",
+    "load": "bundle",
+    "hidden": true
+  },
+  {
+    "id": "rf-sump",
+    "room": "rf-33",
+    "name": "silver from the sump",
+    "silver": 300,
+    "kind": "coins",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-purse",
+    "room": "rf-34",
+    "name": "a soldier’s mail purse",
+    "silver": 260,
+    "kind": "coins",
+    "load": "pocket",
+    "hidden": true
+  },
+  {
+    "id": "rf-pavise",
+    "room": "rf-36",
+    "name": "a painted pavise with brass bosses",
+    "silver": 120,
+    "kind": "valuable",
+    "load": "rigid",
+    "hidden": true
+  }
+]

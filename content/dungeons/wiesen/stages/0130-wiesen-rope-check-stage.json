@@ -1,0 +1,19 @@
+{
+  "id": "wiesen-rope-check-stage",
+  "options": [
+    {
+      "id": "wiesen-rope-check-record",
+      "turns": 0,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-rope-ready"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

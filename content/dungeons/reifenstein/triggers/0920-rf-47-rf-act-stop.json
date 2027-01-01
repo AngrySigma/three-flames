@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-stop",
+  "location": "rf-47",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-stop-cue",
+    "text": "The handle has room to move as far as the notch."
+  },
+  "stage": "rf-stop",
+  "weight": 10,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-released"
+    ]
+  }
+}

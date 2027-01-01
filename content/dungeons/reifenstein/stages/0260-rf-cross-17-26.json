@@ -1,0 +1,123 @@
+{
+  "id": "rf-cross-17-26",
+  "options": [
+    {
+      "id": "rf-use-leave",
+      "weight": 24,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-17-26"
+          },
+          {
+            "kind": "report",
+            "id": "rf-use-leave",
+            "value": "The court’s leave took us past the guard."
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-leave"
+        ],
+        "clear": []
+      }
+    },
+    {
+      "id": "rf-bluff-gaoler",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-17-26"
+          },
+          {
+            "kind": "report",
+            "id": "rf-bluff-gaoler",
+            "value": "The gaoler accepted our story."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "rf-leave"
+        ]
+      },
+      "check": {
+        "kind": "leadership",
+        "chance": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-17-26"
+          },
+          {
+            "kind": "report",
+            "id": "rf-bluff-gaoler",
+            "value": "The gaoler told us to get leave at court."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-break-bar",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-17-26"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-alarm"
+          },
+          {
+            "kind": "report",
+            "id": "rf-break-bar",
+            "value": "The bar gave way with a crack."
+          }
+        ]
+      },
+      "check": {
+        "kind": "doors"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-17-26"
+          },
+          {
+            "kind": "report",
+            "id": "rf-break-bar",
+            "value": "The bar held."
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-17-26"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

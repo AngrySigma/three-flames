@@ -1,0 +1,48 @@
+{
+  "id": "rf-find-jewel",
+  "options": [
+    {
+      "id": "rf-recover-jewel",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-jewel"
+          },
+          {
+            "kind": "take",
+            "id": "rf-jewel"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-jewel"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "grappling-hook"
+                ]
+              },
+              {
+                "any_of": [
+                  "pole",
+                  "rope"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-hanging-pasture-soft-stair",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-soft-stair-cue",
+      "text": "A stair of loose stone sags in the middle. A gleam like fine gold wire runs deep in a narrow crack between steps.",
+      "dark_text": "Stair stones seesaw underfoot. Something gives a small metallic twang."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-hanging-pasture-butter-fingers",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-butter-fingers-cue",
+      "text": "Two boys pat butter into the likeness of a fat snail. Its horns droop faster than they can mend them.",
+      "dark_text": "Small hands slap butter. “Quick, the ears are going again.”"
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-thimble-toll",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-thimble-toll-cue",
+      "text": "A keeper at a calf gate shows us a tiny hollow cone with three mouths. He’ll part with it for a mouthful of food.",
+      "dark_text": "A gate grates open. A man asks for a mouthful of whatever we carry."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-hanging-pasture-bellows-bag",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-bellows-bag-cue",
+      "text": "A pouch hangs snagged on the handle of a split bellows, out of reach above a pit of wet ash.",
+      "dark_text": "Air whistles through split leather. Wet ash smells of old fires."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-hanging-pasture-glue-pot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-glue-pot-cue",
+      "text": "A closed tool casket sits in a pan of hard shell glue. Only the narrow catch is free of the amber crust.",
+      "dark_text": "A bitter smell clings to a pan. Our fingertips stick to the wood inside it."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-hanging-pasture-clean-line",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-clean-line-cue",
+      "text": "A calf follows a wet rope across the roof, polishing it clean. The lad behind it dips the rope back in mud.",
+      "dark_text": "Slurping runs along a rope. A lad mutters, “All that work.”"
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-crooked-niche",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-crooked-niche-cue",
+      "text": "Smoke stains the wall over a deep drop. A glint breaks through the soot on a high ledge shaped like a bent elbow.",
+      "dark_text": "Stale smoke catches in our throats. A cough echoes up from below."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-hanging-pasture-clay-rain",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-clay-rain-cue",
+      "text": "Slabs of dried clay come loose from the loft overhead and fall straight at us.",
+      "dark_text": "Clay cracks overhead. Flat pieces whistle down on every side."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-hanging-pasture-milk-mirror",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-milk-mirror-cue",
+      "text": "Still milk in a wide vat reflects a field of grazing snails. For a moment they all seem the right way up.",
+      "dark_text": "A fly buzzes low over sweet milk, stops, then buzzes furiously."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-reed-tongues",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-reed-tongues-cue",
+      "text": "Strange marks on a row of flattened reeds all end in hooked tails pointing under the rim of a water trough.",
+      "dark_text": "Reeds click against the trough. A little water laps under the rim."
+    },
+    "stage": "beneath-script-open"
+  }
+]

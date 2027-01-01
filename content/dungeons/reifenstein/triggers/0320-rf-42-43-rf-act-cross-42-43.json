@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-42-43",
+  "location": "rf-42-43",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-42-43-cue",
+    "text": "A screen of woven gloves cuts off the beds.",
+    "dark_text": "Soft fingers of leather brush our faces."
+  },
+  "stage": "rf-cross-42-43",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-42-43"
+    ]
+  }
+}

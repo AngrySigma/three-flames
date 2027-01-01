@@ -1,0 +1,33 @@
+{
+  "id": "rf-find-stones",
+  "options": [
+    {
+      "id": "rf-recover-stones",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-stones"
+          },
+          {
+            "kind": "take",
+            "id": "rf-stones"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-stones"
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-clerk-free"
+        ],
+        "clear": []
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

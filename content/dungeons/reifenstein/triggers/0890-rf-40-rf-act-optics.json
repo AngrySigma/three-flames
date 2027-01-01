@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-optics",
+  "location": "rf-40",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-optics-cue",
+    "text": "The sighting tube has two empty sockets."
+  },
+  "stage": "rf-optics",
+  "weight": 4,
+  "requires_light": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "rf-act-cross-02-03",
+  "location": "rf-02-03",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-02-03-cue",
+    "text": "A narrow wicket divides the two porters’ stations.",
+    "dark_text": "A wicket rattles on short hinges."
+  },
+  "stage": "rf-cross-02-03",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-02-03"
+    ],
+    "at_room": "rf-02"
+  }
+}

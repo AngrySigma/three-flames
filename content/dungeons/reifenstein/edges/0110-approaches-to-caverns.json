@@ -1,0 +1,43 @@
+[
+  {
+    "id": "rf-30-61",
+    "from": "rf-30",
+    "to": "rf-61",
+    "feet": 120,
+    "cue": {
+      "id": "rf-30-61-cue",
+      "text": "Basket hooks mark the first and last steps of each flight.",
+      "dark_text": "Claws of iron project over the steps."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-35-39",
+    "from": "rf-35",
+    "to": "rf-39",
+    "feet": 120,
+    "cue": {
+      "id": "rf-35-39-cue",
+      "text": "Black crosses mark a door above a long red stair. A bell wire runs beside the latch.",
+      "dark_text": "A bell wire hums beside a heavy latch. Warm air rises."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-35-39",
+    "outward_flag": "rf-open-35-39"
+  },
+  {
+    "id": "rf-33-37",
+    "from": "rf-33",
+    "to": "rf-37",
+    "feet": 120,
+    "cue": {
+      "id": "rf-33-37-cue",
+      "text": "A grate vibrates as the water rises and falls.",
+      "dark_text": "The rush of water pauses between strokes."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-33-37",
+    "outward_flag": "rf-open-33-37"
+  }
+]

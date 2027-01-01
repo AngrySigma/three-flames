@@ -1,0 +1,25 @@
+{
+  "id": "rf-wander-works",
+  "results": [
+    {
+      "id": "rf-visitor-rope",
+      "weight": 1,
+      "cue": {
+        "id": "rf-visitor-rope-cue",
+        "text": "Two men hold a rope across the cut. Someone below is shouting."
+      },
+      "stage": "rf-meet-rope",
+      "once": true
+    },
+    {
+      "id": "rf-visitor-blue-smoke",
+      "weight": 1,
+      "cue": {
+        "id": "rf-visitor-blue-smoke-cue",
+        "text": "Blue smoke pours down the stairs. It smells of burnt felt."
+      },
+      "stage": "rf-meet-blue-smoke",
+      "once": true
+    }
+  ]
+}

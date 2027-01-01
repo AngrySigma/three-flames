@@ -1,0 +1,23 @@
+{
+  "id": "rf-act-proof-deck-repaired",
+  "location": "rf-08",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-proof-deck-repaired-cue",
+    "text": "The sentry asks what we brought back from the baggage room."
+  },
+  "stage": "rf-proof-deck-repaired",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-leave",
+      "rf-chain-clear",
+      "rf-deck-repaired"
+    ],
+    "clear": [
+      "rf-salvage"
+    ],
+    "item": "rf-cloth"
+  }
+}

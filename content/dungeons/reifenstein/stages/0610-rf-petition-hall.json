@@ -1,0 +1,22 @@
+{
+  "id": "rf-petition-hall",
+  "options": [
+    {
+      "id": "rf-agree",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-leave"
+          },
+          {
+            "kind": "witness",
+            "id": "rf-terms"
+          }
+        ]
+      }
+    }
+  ]
+}

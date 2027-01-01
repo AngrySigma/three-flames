@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-split-workings-sieve-wire",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-sieve-wire-cue",
+      "text": "The floor of a sorting shed has fallen away. Just out of reach a pouch dangles from a torn wire sieve over the hole.",
+      "dark_text": "A strand of wire hums across a draught rising through the floor."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-split-workings-widows-wager",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-widows-wager-cue",
+      "text": "Two women sorting ore argue over which of their late husbands still whistles at them from the air shaft.",
+      "dark_text": "A low whistle interrupts two women arguing about their dead husbands."
+    }
+  },
+  {
+    "id": "bs-split-workings-broken-alphabet",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-broken-alphabet-cue",
+      "text": "Odd letters march along a stone drain. A gap in the line falls exactly where a flat stone bridges the channel.",
+      "dark_text": "Air whistles under a flat stone. Sharp cuts nick the rim of a dry drain."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-split-workings-goats-beard",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-goats-beard-cue",
+      "text": "A tuft of goat hair blows across a high ledge above the drop at a bend. Each gust bares a glint at the root of the tuft.",
+      "dark_text": "The air smells strongly of goat. A gust lifts the hair on our arms."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-split-workings-small-procession",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-small-procession-cue",
+      "text": "Beetles drag a strip of bacon rind along a rail. A miner keeps his wheelbarrow raised until the last one passes.",
+      "dark_text": "A barrow tips up with a squeal. Someone whispers encouragement to a little procession."
+    }
+  },
+  {
+    "id": "bs-split-workings-silent-bell",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-silent-bell-cue",
+      "text": "A cartwright offers a small bell made of plaited wire in return for some food. Its clapper is a tuft of hair.",
+      "dark_text": "A man asks for food. Something rattles softly like a whisk in a bowl."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-split-workings-mule-trunk",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-mule-trunk-cue",
+      "text": "A small travel trunk rests in half a pack saddle. Its closed lid strains against a narrow catch between the straps.",
+      "dark_text": "Leather straps stretch tight over a lid. Something inside ticks against wood."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-split-workings-picket-fence",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-picket-fence-cue",
+      "text": "A row of tiny wooden fences divides a sleeping bench into places. One sleeper has a leg in the next man's plot.",
+      "dark_text": "A sleeper kicks loose a stick. His neighbour mutters about trespass."
+    }
+  },
+  {
+    "id": "bs-split-workings-bird-bone",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-bird-bone-cue",
+      "text": "A hollow bird bone projects from a narrow crack in loose masonry. A pearly gleam shines through the bone from inside the crack.",
+      "dark_text": "Air whistles through a tiny hollow bone. Mortar crumbles round it."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-split-workings-log-jam",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-log-jam-cue",
+      "text": "A cord frays apart on an overhead rack. Short lengths of pit timber roll over the edge and drop down among us.",
+      "dark_text": "Rope fibres snap one by one. Heavy logs bounce off the ground beside us."
+    },
+    "stage": "beneath-fall-open"
+  }
+]

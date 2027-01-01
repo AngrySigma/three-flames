@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-white-shore-owl-tile",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-owl-tile-cue",
+      "text": "Strange strokes inside an owl tile run towards one loose corner of a mosaic.",
+      "dark_text": "Our fingers trace a bird in relief."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-white-shore-chalk-wall",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-chalk-wall-cue",
+      "text": "Three lines of unreadable chalk marks end at a hole under the shrine bench.",
+      "dark_text": "Chalk rubs off on our palms beside a bench."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-white-shore-glaze-map",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-glaze-map-cue",
+      "text": "Marks swim under a yellow glaze. The last line curls around a picture of the hollow plinth before us.",
+      "dark_text": "We feel a smooth plaque above a hollow plinth."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-white-shore-brush-script",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-brush-script-cue",
+      "text": "A line of minute brushwork crosses six cups and breaks at the false back of the rack.",
+      "dark_text": "Six cups chink together and the rack sounds hollow."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-white-shore-legends",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-legends-cue",
+      "text": "Unreadable letters march down a saint’s leg. The last points to a plug in its heel.",
+      "dark_text": "There are deep cuts down a clay leg."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-white-shore-hanging-tag",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-hanging-tag-cue",
+      "text": "The marks on a lead tag repeat on a floor tile under the hanging scales.",
+      "dark_text": "A tag swings against the scales."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-white-shore-backwards",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-backwards-cue",
+      "text": "Backwards writing on a mirror ends in a hand pointing under the nearest step.",
+      "dark_text": "A smooth cold pane rests against the step."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-white-shore-snake-line",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-snake-line-cue",
+      "text": "A snake of unfamiliar signs winds into the empty eye of a giant stone face.",
+      "dark_text": "We trace a groove to a hollow in a stone face."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-white-shore-charred-list",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-charred-list-cue",
+      "text": "A charred list in a strange hand survives under glass. A sketch below shows a packet behind a kiln brick.",
+      "dark_text": "A warm pane crackles at the edge of the kiln."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-white-shore-glossary",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-glossary-cue",
+      "text": "Tiny signs run round a potter’s wheel. One repeats on the pin holding the seat down.",
+      "dark_text": "The wheel creaks as it turns beside a loose seat."
+    },
+    "stage": "beneath-script-narrow"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "id": "wiesen-tongs-reach-stage",
+  "options": [
+    {
+      "id": "wiesen-free-tongs",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-tongs-free"
+          },
+          {
+            "kind": "expose",
+            "id": "wiesen-tongs"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-tongs-loose-cue"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

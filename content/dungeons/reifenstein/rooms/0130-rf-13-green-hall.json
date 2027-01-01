@@ -1,0 +1,10 @@
+{
+  "id": "rf-13",
+  "name": "Green Hall",
+  "cue": {
+    "id": "rf-13-cue",
+    "text": "Two long tables leave a clear lane between the petition door and the dais. The servers and the sick use opposite ends.",
+    "dark_text": "Every word carries down the long aisle. Crockery knocks against wood."
+  },
+  "wandering": "rf-wander-upper"
+}

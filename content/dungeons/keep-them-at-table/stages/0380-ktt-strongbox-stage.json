@@ -1,0 +1,13 @@
+{
+  "id": "ktt-strongbox-stage",
+  "knock_opens": "pick-front-lock",
+  "inspections": [
+    {
+      "id": "ktt-closed-strongbox",
+      "name": "the locked strongbox"
+    }
+  ],
+  "options": {
+    "$list": "options/ktt-strongbox-stage/*.json"
+  }
+}

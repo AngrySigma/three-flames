@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-4-salt",
+  "name": "Salt Niche",
+  "cue": {
+    "id": "wiesen-4-salt-cue",
+    "text": "Sacks of damp salt lean against an empty bin. A sloping gutter runs out under the wall.",
+    "dark_text": "We heard water running down a gutter."
+  },
+  "wandering": "wiesen-icehouse"
+}

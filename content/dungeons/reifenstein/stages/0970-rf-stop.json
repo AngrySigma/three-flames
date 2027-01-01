@@ -1,0 +1,36 @@
+{
+  "id": "rf-stop",
+  "options": [
+    {
+      "id": "rf-first",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-first-stop"
+          },
+          {
+            "kind": "witness",
+            "id": "rf-warning"
+          },
+          {
+            "kind": "report",
+            "id": "rf-shelf",
+            "value": "The lever stopped against iron. A shelf rose clear of the water."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-leave-stop",
+      "weight": 2,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "purpose": "safe"
+    }
+  ]
+}

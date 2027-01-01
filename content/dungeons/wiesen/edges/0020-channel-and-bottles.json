@@ -1,0 +1,40 @@
+[
+  {
+    "id": "wiesen-e06",
+    "from": "wiesen-3-ice-well",
+    "to": "wiesen-7-channel",
+    "feet": 120,
+    "cue": {
+      "id": "wiesen-e06-cue",
+      "text": "A handrail follows black water towards heaps of broken glass.",
+      "dark_text": "Water rushes against the bank."
+    },
+    "estimated_feet": 120
+  },
+  {
+    "id": "wiesen-e07",
+    "from": "wiesen-7-channel",
+    "to": "wiesen-8-bottles",
+    "feet": 60,
+    "cue": {
+      "id": "wiesen-e07-cue",
+      "text": "Bottle necks jut from the dirt beside a dry curb.",
+      "dark_text": "Broken glass crunches beside the curb."
+    },
+    "estimated_feet": 60,
+    "inward_flag": "wiesen-bastian-gone"
+  },
+  {
+    "id": "wiesen-e08",
+    "from": "wiesen-10-grille",
+    "to": "wiesen-8-bottles",
+    "feet": 120,
+    "cue": {
+      "id": "wiesen-e08-cue",
+      "text": "Mule tracks run under the serving hatch.",
+      "dark_text": "We heard the hollow clink of bottles."
+    },
+    "estimated_feet": 120,
+    "inward_flag": "wiesen-bastian-gone"
+  }
+]

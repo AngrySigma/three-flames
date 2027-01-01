@@ -1,0 +1,10 @@
+{
+  "id": "rf-02",
+  "name": "Two porters",
+  "cue": {
+    "id": "rf-02-cue",
+    "text": "The wicket has two speaking holes. One smells of cloves, the other of old leather.",
+    "dark_text": "Two voices ask the same question a breath apart."
+  },
+  "wandering": "rf-wander-road"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-hearing",
+  "location": "rf-17",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-hearing-cue",
+    "text": "An usher holds out a hand for our petition."
+  },
+  "stage": "rf-hearing",
+  "weight": 4,
+  "requires_light": true
+}

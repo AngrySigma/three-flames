@@ -1,0 +1,95 @@
+[
+  {
+    "id": "bs-engine-cradle-glass-lung",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-glass-lung-cue",
+      "text": "A clear bladder draws in air until our ears pop. A garden of white threads waves inside it.",
+      "dark_text": "Our ears pop as something draws a great breath."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-ribbon",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-ribbon-cue",
+      "text": "A narrow ribbon pours from a slot. The end goes back in through a second slot before it touches the floor. The trailing edge glitters with metal thread. A strip is coming loose.",
+      "dark_text": "We hear a soft flutter between two ticking slots."
+    },
+    "stage": "bs-engine-cradle-ribbon-event"
+  },
+  {
+    "id": "bs-engine-cradle-paired-lamps",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-paired-lamps-cue",
+      "text": "One lamp follows our leader. A second follows the last of us. Anything between them casts no shadow.",
+      "dark_text": "Two little wheels track us from opposite ends of the walk."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-reversed",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-reversed-cue",
+      "text": "A black pane shows a reflection of the bridge a moment late. We watch ourselves arrive.",
+      "dark_text": "Our footsteps come back a heartbeat late, down to the last scuff."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-stone-sample",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-stone-sample-cue",
+      "text": "A pair of pincers crushes a lump of rock. It carefully separates one grain and tips the rest into the abyss. The single grain glitters in a shallow dimple before the jaws open again.",
+      "dark_text": "A grinding sound gives way to a long spill of gravel."
+    },
+    "stage": "bs-engine-cradle-stone-sample-event"
+  },
+  {
+    "id": "bs-engine-cradle-buried-sky",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-buried-sky-cue",
+      "text": "The stars beyond the walk slide apart. For a moment a black hull hangs among them. Then the glass goes dark.",
+      "dark_text": "Something hums against a cold pane."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-ballast",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-ballast-cue",
+      "text": "A row of lead weights shuffles to the other side of a beam as we cross. The floor stays level. A lump of bright metal has wedged itself in the track. The weights jerk as they pass it.",
+      "dark_text": "Heavy shoes slide in the opposite direction to ours."
+    },
+    "stage": "bs-engine-cradle-ballast-event"
+  },
+  {
+    "id": "bs-engine-cradle-rib-joint",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-rib-joint-cue",
+      "text": "A joint the size of a chapel bends. Every tiny bolt around its rim turns a quarter turn to allow it.",
+      "dark_text": "A deep groan resolves into hundreds of little clicks."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-hair",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-hair-cue",
+      "text": "Every hair on our arms stands on end. A blue thread leaps between two spear points on the wall.",
+      "dark_text": "Our hair stands up. A sharp crack leaves the smell of a storm."
+    }
+  },
+  {
+    "id": "bs-engine-cradle-moth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-moth-cue",
+      "text": "A moth flies into a cone of light. Its shadow fills the vault, each scale as clear as a roof tile.",
+      "dark_text": "A moth flutters close and its wingbeats boom back at us."
+    }
+  }
+]

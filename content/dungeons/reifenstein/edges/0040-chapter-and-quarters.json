@@ -1,0 +1,133 @@
+[
+  {
+    "id": "rf-14-21",
+    "from": "rf-14",
+    "to": "rf-21",
+    "feet": 120,
+    "cue": {
+      "id": "rf-14-21-cue",
+      "text": "The hanging cloth stirs against a joint in the screen.",
+      "dark_text": "Cold air draws through a tight joint."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-14-21",
+    "outward_flag": "rf-open-14-21"
+  },
+  {
+    "id": "rf-15-16",
+    "from": "rf-15",
+    "to": "rf-16",
+    "feet": 30,
+    "cue": {
+      "id": "rf-15-16-cue",
+      "text": "A wax impression sits beside a private latch.",
+      "dark_text": "A small bolt slides inside thick oak."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-15-16",
+    "outward_flag": "rf-open-15-16"
+  },
+  {
+    "id": "rf-16-54",
+    "from": "rf-16",
+    "to": "rf-54",
+    "feet": 30,
+    "cue": {
+      "id": "rf-16-54-cue",
+      "text": "One edge of the guarded door is polished by armour.",
+      "dark_text": "Steel taps against the jamb."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-16-54"
+  },
+  {
+    "id": "rf-17-21",
+    "from": "rf-17",
+    "to": "rf-21",
+    "feet": 30,
+    "cue": {
+      "id": "rf-17-21-cue",
+      "text": "Two stout straps cross the records door.",
+      "dark_text": "Iron straps run the width of the door."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-17-21",
+    "outward_flag": "rf-open-17-21"
+  },
+  {
+    "id": "rf-17-22",
+    "from": "rf-17",
+    "to": "rf-22",
+    "feet": 30,
+    "cue": {
+      "id": "rf-17-22-cue",
+      "text": "A tooth on a brass wire serves as a handle.",
+      "dark_text": "A little tooth rattles on a wire."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-18-24",
+    "from": "rf-18",
+    "to": "rf-24",
+    "feet": 60,
+    "cue": {
+      "id": "rf-18-24-cue",
+      "text": "A narrow walk follows a line of drying linen.",
+      "dark_text": "Wet linen brushes our faces."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-19-20",
+    "from": "rf-19",
+    "to": "rf-20",
+    "feet": 30,
+    "cue": {
+      "id": "rf-19-20-cue",
+      "text": "Rows of buckles hang inside the door.",
+      "dark_text": "A buckle catches on a sleeve."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-19-57",
+    "from": "rf-19",
+    "to": "rf-57",
+    "feet": 30,
+    "cue": {
+      "id": "rf-19-57-cue",
+      "text": "A steep draught rattles a stained latch.",
+      "dark_text": "A foul wind pushes against the door."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-16-20",
+    "from": "rf-20",
+    "to": "rf-16",
+    "feet": 30,
+    "cue": {
+      "id": "rf-16-20-cue",
+      "text": "Beetles gather along a draughty joint in the panelling.",
+      "dark_text": "A faint draught comes from a joint at ankle height."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-16-20",
+    "outward_flag": "rf-open-16-20"
+  },
+  {
+    "id": "rf-23-24",
+    "from": "rf-23",
+    "to": "rf-24",
+    "feet": 30,
+    "cue": {
+      "id": "rf-23-24-cue",
+      "text": "Chalk dust marks the laundry steps.",
+      "dark_text": "A rope squeals against the stair rail."
+    },
+    "freight": "free"
+  }
+]

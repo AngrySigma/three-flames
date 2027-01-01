@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ktt-recover-reserve",
+    "name": "the seam under the red-dog bench",
+    "room": "ktt-red-dog",
+    "cue": "ktt-reserve-cache-search-cue"
+  },
+  {
+    "id": "ktt-survey-ossuary",
+    "name": "the ossuary screen",
+    "room": "ktt-ossuary-view",
+    "cue": "ktt-ossuary-view-cue"
+  },
+  {
+    "id": "ktt-porter-sack-goal",
+    "name": "the receiving square",
+    "room": "ktt-freight-platform",
+    "cue": "ktt-porter-delivered-cue"
+  }
+]

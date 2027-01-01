@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-1-door",
+  "name": "Field lane",
+  "cue": {
+    "id": "wiesen-1-door-cue",
+    "text": "Green grass grows right up to a low stone doorway. Sawdust pours past a carved blue wren. Two broad packing boards lie dry under the eaves. Two clean board prints cross the dust. Square nail holes mark each end.",
+    "dark_text": "A cold draft comes out of the doorway."
+  },
+  "wandering": "wiesen-icehouse"
+}

@@ -1,0 +1,131 @@
+{
+  "id": "beneath-script-deep",
+  "options": [
+    {
+      "id": "search",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "search-result",
+            "value": "We followed the marks to a little hiding place and emptied it."
+          }
+        ]
+      },
+      "check": {
+        "kind": "search"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "search-miss",
+            "value": "We found only old dust where the marks ended."
+          }
+        ]
+      }
+    },
+    {
+      "id": "trace-joints",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "trace-joints-result",
+            "value": "A joint out of line betrayed a hiding place. We lifted out its contents."
+          }
+        ]
+      },
+      "check": {
+        "kind": "architecture",
+        "modifier": 1
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "trace-joints-miss",
+            "value": "No two joints followed the same rule."
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-signs",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "read-signs-result",
+            "value": "The writing made sense at last. We followed the instructions to a hidden packet."
+          }
+        ]
+      },
+      "spell": "Comprehend Languages",
+      "requires_light": true
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We copied a few marks and went on."
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "trace-slots",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "trace-slots-result",
+            "value": "A fine pick found a hollow behind the last sign. We eased the contents out."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "specialists-tools"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "trace-slots-miss",
+            "value": "The pick struck solid backing."
+          }
+        ]
+      }
+    }
+  ]
+}

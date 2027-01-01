@@ -1,0 +1,28 @@
+{
+  "id": "still-the-figure",
+  "spell": "Dispel Magic",
+  "weight": 1,
+  "turns": 0,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "ktt-demo-open"
+    ],
+    "clear": [
+      "ktt-dispel-tried"
+    ]
+  },
+  "result": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "still-the-figure-report",
+        "value": "The stone wrist kept turning. We could still hear the scrape of the shoe."
+      },
+      {
+        "kind": "set-flag",
+        "id": "ktt-dispel-tried"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "wiesen-firkin",
+  "location": "wiesen-2-butter",
+  "activation": "optional",
+  "cue": {
+    "id": "wiesen-firkin-cue",
+    "text": "A wooden delivery slip peeps from under a butter hoop.",
+    "kind": "other"
+  },
+  "stage": "wiesen-firkin-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-els-mark"
+    ]
+  }
+}

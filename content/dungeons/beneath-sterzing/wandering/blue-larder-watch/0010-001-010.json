@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-blue-larder-cream-thief",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-cream-thief-cue",
+      "text": "A carrier kisses a sleeping baby on the forehead. A white moustache on the baby matches his own.",
+      "dark_text": "A man whispers, “Mind, we tell your mother the skin leaks.” A baby hiccups."
+    }
+  },
+  {
+    "id": "bs-blue-larder-hoof-box",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-hoof-box-cue",
+      "text": "A closed oak box stands on four carved hooves beside the milk scales. A narrow catch fits between its front feet.",
+      "dark_text": "A boot brushes a wooden foot. The scales creak and a little spring rattles."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-blue-larder-wet-apron",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-wet-apron-cue",
+      "text": "A bundle in a dairy apron snags by one string on an old milk hook beyond arm’s reach. An open well gapes below it.",
+      "dark_text": "Water plunks into a well. Wet cloth flaps against an iron hook."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-blue-larder-whey-rainbow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-whey-rainbow-cue",
+      "text": "A skin of whey spreads across a puddle in rings of pink and green. A single drip rolls it up like a rug.",
+      "dark_text": "A thick drop slaps the puddle. The air smells of sour whey."
+    }
+  },
+  {
+    "id": "bs-blue-larder-head-count",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-head-count-cue",
+      "text": "Strange strokes on a slate pair off like horns. The odd one bends towards a row of plugs in the wall.",
+      "dark_text": "A slate knocks against the wall. Air whistles between wooden plugs."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-blue-larder-sliding-weights",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-sliding-weights-cue",
+      "text": "The plank above our heads tips up at one end. Loose stone weights slide off the other and fall straight at us.",
+      "dark_text": "Wood groans overhead. Heavy stones tumble against one another above us."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-blue-larder-horn-nest",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-horn-nest-cue",
+      "text": "A nest of curled horn shavings quivers on a high ledge above a sheer drop. Something glints between the curls.",
+      "dark_text": "Dry scraps rustle high up. A chip ticks down the wall for a long time."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-blue-larder-one-boot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-one-boot-cue",
+      "text": "A milk carrier in one boot shows us a little fork with a bead between its prongs. He asks for a bite to eat in exchange.",
+      "dark_text": "A boot clops and a bare foot slaps. A man asks what we can spare for his supper."
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-blue-larder-round-trip",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-round-trip-cue",
+      "text": "A boy pushes empty bowls down a groove in the ice. One rides up the far wall and comes all the way back to him.",
+      "dark_text": "A bowl rattles away from us and comes rattling back. A boy cheers."
+    }
+  },
+  {
+    "id": "bs-blue-larder-scale-foot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-scale-foot-cue",
+      "text": "Loose stones rock under the foot of a balance. Inside a narrow crack between them a gleam the colour of gold comes and goes.",
+      "dark_text": "A balance rattles on its base. Stones grind under the weight."
+    },
+    "stage": "beneath-crack-deep"
+  }
+]

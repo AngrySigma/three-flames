@@ -1,0 +1,61 @@
+{
+  "id": "rf-cross-33-37",
+  "options": [
+    {
+      "id": "rf-slack",
+      "weight": 4,
+      "turns": 2,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-33-37"
+          },
+          {
+            "kind": "report",
+            "id": "rf-slack",
+            "value": "We waited for slack water and took the narrow ledge."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-dry-scour",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-33-37"
+          },
+          {
+            "kind": "report",
+            "id": "rf-dry-scour",
+            "value": "The stopped wheel left the ledge dry."
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-diverted"
+        ],
+        "clear": []
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-33-37"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

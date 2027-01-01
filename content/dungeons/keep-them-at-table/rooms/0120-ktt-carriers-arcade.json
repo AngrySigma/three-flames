@@ -1,0 +1,9 @@
+{
+  "id": "ktt-carriers-arcade",
+  "name": "Carriers' arcade",
+  "cue": {
+    "id": "ktt-carriers-arcade-cue",
+    "text": "Scraped paving leads to freight. The bent porter and chalk mark show the line of delivery; standing stripes lie clear of it."
+  },
+  "wandering": "deep"
+}

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-bellwater-ink-under-wax",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-ink-under-wax-cue",
+      "text": "Wax runs down a river gauge. Illegible writing beneath it curls round a tiny drawing of the gauge with its cap lifted.",
+      "dark_text": "The post feels greasy. A ridge of cold wax ends just under its cap."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-bellwater-stray-sock",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-stray-sock-cue",
+      "text": "A woman beats a woollen sock on the washing stone. A small eel slips out of the toe. “Again,” she says.",
+      "dark_text": "A wet thwack, a splash, then a weary voice saying “Again.”"
+    }
+  },
+  {
+    "id": "bs-bellwater-fish-dryer",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-fish-dryer-cue",
+      "text": "The pegs of a drying rack above us pull free of the roof. Poles and rock weights are falling on us.",
+      "dark_text": "Wood pops overhead. Heavy things whistle down and bounce at our feet."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-bellwater-green-thumb",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-green-thumb-cue",
+      "text": "A watercress grower shows a tiny clay fist with holes in the knuckles. He wants food for it and sniffs hopefully at the packs.",
+      "dark_text": "A man sniffs. “Even a crust will do. Give me that and this is yours.”"
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-bellwater-twin-bubbles",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-twin-bubbles-cue",
+      "text": "Two streams of bubbles meet at the face of a submerged stone. Every so often it blows a single enormous bubble through its nose.",
+      "dark_text": "A steady fizz swells into a great hollow pop, then starts again."
+    }
+  },
+  {
+    "id": "bs-bellwater-netting-bench",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-netting-bench-cue",
+      "text": "Under a netting bench sits a closed box made from two great shells. Green thread winds tight round its narrow catch.",
+      "dark_text": "Something hard rattles under the bench. A wet thread hums in the draught."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-bellwater-millstone-eye",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-millstone-eye-cue",
+      "text": "The river turns a stick in the eye of a broken millstone. A ruby gleam lies deep in a narrow crack between loose pieces of stone.",
+      "dark_text": "A stick clatters round a hole. Two slabs knock together underneath."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-bellwater-drawn-bucket",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-drawn-bucket-cue",
+      "text": "A parcel snags on a bucket rope beyond arm’s reach over a flooded shaft. The bucket keeps going down.",
+      "dark_text": "A rope runs through a squealing pulley. A splash echoes up a deep shaft."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-bellwater-reed-smoke",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-reed-smoke-cue",
+      "text": "A fisher blows smoke down a hollow reed into the stream. It comes up in little puffs behind his companion’s knees.",
+      "dark_text": "Someone blows hard through a pipe. A cough follows the smell of smoke."
+    }
+  },
+  {
+    "id": "bs-bellwater-flood-cradle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-flood-cradle-cue",
+      "text": "A flood has wedged a wicker cradle upside down on a high ledge above a steep drop. A silver glint shows through the weave.",
+      "dark_text": "Wicker squeaks high above us. Loose grit takes a long time to hit the water."
+    },
+    "stage": "beneath-ledge-deep"
+  }
+]

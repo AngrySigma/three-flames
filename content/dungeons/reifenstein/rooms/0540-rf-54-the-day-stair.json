@@ -1,0 +1,9 @@
+{
+  "id": "rf-54",
+  "name": "The day stair",
+  "cue": {
+    "id": "rf-54-cue",
+    "text": "The high step beyond a low stool has worn smooth on one side.",
+    "dark_text": "A low stool scrapes the landing."
+  }
+}

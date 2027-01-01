@@ -1,0 +1,26 @@
+{
+  "id": "ktt-wandering-skeleton",
+  "options": [
+    {
+      "id": "fight",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "ktt-skeleton",
+        "noisy": false
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "ktt-wandering-skeleton-withdraw"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "shard-cut",
+  "location": "white-shore",
+  "activation": "optional",
+  "cue": {
+    "id": "shard-cut-cue",
+    "text": "A warm draught whistles between white chips at the back of the terrace. The rock beyond is blue ice."
+  },
+  "stage": "shard-cut-stage",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "seam-open"
+    ]
+  }
+}

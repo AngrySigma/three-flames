@@ -1,0 +1,23 @@
+{
+  "id": "star-table-stage",
+  "options": [
+    {
+      "id": "star-table-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "star-table-account",
+            "value": "We cleaned the glass. It showed the mountain in section, the wheel slung under a long black hull. Then the hull rose out of the rock and dwindled to a point against that one star. The picture began again."
+          },
+          {
+            "kind": "set-flag",
+            "id": "course-seen"
+          }
+        ]
+      }
+    }
+  ]
+}

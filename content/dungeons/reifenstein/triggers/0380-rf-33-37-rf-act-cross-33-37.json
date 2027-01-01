@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-33-37",
+  "location": "rf-33-37",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-33-37-cue",
+    "text": "A grate vibrates as the water rises and falls.",
+    "dark_text": "The rush of water pauses between strokes."
+  },
+  "stage": "rf-cross-33-37",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-33-37"
+    ]
+  }
+}

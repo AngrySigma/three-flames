@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-hanging-pasture-scissor-marks",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-scissor-marks-cue",
+      "text": "Strange marks snipped into a strip of hide form a crooked trail towards the padded end of a calf collar.",
+      "dark_text": "Rows of little cuts roughen a strip of hide. The collar smells of lanolin."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-sliding-door",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-sliding-door-cue",
+      "text": "A closed feed bin has a narrow catch set into its sliding lid. One snail has polished a path straight across it.",
+      "dark_text": "Damp meal smells yeasty. A lid rattles in its grooves with a wet, dragging sound."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-soft-bell",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-soft-bell-cue",
+      "text": "A woman wraps her bell in an old stocking before passing the sleeping calves. The youngest wears the other stocking as a cap.",
+      "dark_text": "A muffled bell goes by on tiptoe. A calf breathes softly through its mouth."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-bone-comb",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-bone-comb-cue",
+      "text": "A high ledge above a drop is littered with broken combs. A point of light glints between the teeth of the biggest.",
+      "dark_text": "A draught plays a rattling tune on something high above the path."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-brine-cord",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-brine-cord-cue",
+      "text": "A parcel hangs snagged by its string on a brine pipe. It swings out of reach over a yawning drain.",
+      "dark_text": "Brine gurgles down a deep drain. A taut string hums against a pipe."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-shell-school",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-shell-school-cue",
+      "text": "A teacher draws a spiral on a slate for a row of children. The nearest child wipes it off and draws it the other way round.",
+      "dark_text": "A chorus of children corrects a single adult voice. Slate scrapes on stone."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-roof-tiles",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-roof-tiles-cue",
+      "text": "Flat pieces of shell used as shingles slide off the eaves overhead and spin down at us.",
+      "dark_text": "Shell grates on shell. Thin plates whirr down through the air."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-blind-eye",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-blind-eye-cue",
+      "text": "An old herder shows us a tiny bead with a pupil that wanders about inside. He asks for food in exchange.",
+      "dark_text": "A man taps his bowl with a stick. “Something for this, perhaps? Something I can chew?”"
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-toad-choir",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-toad-choir-cue",
+      "text": "A toad sings from each of five empty milk pans. A sixth toad tries several pans before settling on a deep one.",
+      "dark_text": "Five notes boom out of hollow pans. A sixth tries to find its pitch."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-hoof-print",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-hoof-print-cue",
+      "text": "Loose stones form the print of a cloven hoof in the path. Something gleams like silver in the narrow crack between the toes.",
+      "dark_text": "Two stones rock apart underfoot. A thin metallic scrape comes from the gap."
+    },
+    "stage": "beneath-crack-sheltered"
+  }
+]

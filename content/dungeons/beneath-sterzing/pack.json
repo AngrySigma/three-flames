@@ -1,0 +1,56 @@
+{
+  "kind": "pointcrawl",
+  "schema_version": 1,
+  "id": "beneath-sterzing",
+  "name": "Beneath Sterzing",
+  "route_weights": {
+    "cautious_silver_per_share": 50,
+    "retrace_for_gold": true,
+    "slower_pace_penalty": 2
+  },
+  "anchor": {
+    "map": "sterzing-stage-a",
+    "x": 754,
+    "y": 773,
+    "width": 1769,
+    "height": 1388
+  },
+  "approach": {
+    "id": "trestle-adit-approach",
+    "from": "sterzing",
+    "to": "split-workings",
+    "outward_watches": 2,
+    "homeward_watches": 2,
+    "encounters_in_six": 0
+  },
+  "rooms": {
+    "$list": "rooms/*.json"
+  },
+  "edges": {
+    "$include": "edges.json"
+  },
+  "rumours": {
+    "$include": "rumours.json"
+  },
+  "pickups": {
+    "$include": "pickups.json"
+  },
+  "flags": {
+    "$include": "flags.json"
+  },
+  "visit_flags": [],
+  "cues": [],
+  "triggers": {
+    "$list": "triggers/*.json"
+  },
+  "stages": {
+    "$list": "stages/*.json"
+  },
+  "wandering": {
+    "$list": "wandering/*.json"
+  },
+  "opponents": {
+    "$list": "opponents/*.json"
+  },
+  "objectives": []
+}

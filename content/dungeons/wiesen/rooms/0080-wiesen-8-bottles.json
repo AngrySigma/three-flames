@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-8-bottles",
+  "name": "Bottle Room",
+  "cue": {
+    "id": "wiesen-8-bottles-cue",
+    "text": "Hoof marks score the bricks between stacks of wine. A hollow pillar of ice stands beside the hauling line.",
+    "dark_text": "The floor crunches underfoot."
+  },
+  "wandering": "wiesen-icehouse"
+}

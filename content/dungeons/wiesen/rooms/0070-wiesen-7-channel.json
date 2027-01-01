@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-7-channel",
+  "name": "Melt Channel",
+  "cue": {
+    "id": "wiesen-7-channel-cue",
+    "text": "A rotten beam crosses a black runnel to a little service ledge. Broken bottles lie beyond it. The dry path skirts the near bank.",
+    "dark_text": "Water rushes below the curb."
+  },
+  "wandering": "wiesen-icehouse"
+}

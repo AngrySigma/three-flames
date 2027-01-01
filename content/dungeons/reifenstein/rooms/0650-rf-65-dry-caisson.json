@@ -1,0 +1,9 @@
+{
+  "id": "rf-65",
+  "name": "Dry caisson",
+  "cue": {
+    "id": "rf-65-cue",
+    "text": "An empty piston housing stands behind a door thick enough to muffle the pump.",
+    "dark_text": "The pump is barely audible behind the door."
+  }
+}

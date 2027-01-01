@@ -1,0 +1,21 @@
+{
+  "id": "ktt-demo-refit",
+  "location": "ktt-demo-ward",
+  "activation": "optional",
+  "stage": "ktt-demo-refit-choice",
+  "cue": {
+    "id": "ktt-demo-refit-cue",
+    "text": "The figure moves freely; its still position and spare hooks are visible.",
+    "kind": "obstacle",
+    "dark_text": "A stone figure shifted beside us. A hook caught on a sleeve."
+  },
+  "requires": {
+    "set": [
+      "ktt-demo-open"
+    ],
+    "clear": []
+  },
+  "contact": {
+    "kind": "creature"
+  }
+}

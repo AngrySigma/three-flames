@@ -1,0 +1,63 @@
+{
+  "id": "ktt-porter-rage",
+  "options": [
+    {
+      "id": "finish-the-porter",
+      "weight": 5,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-porter-unbound"
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-porter-broken"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "ktt-porter-hostile"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-porter-belt"
+          },
+          {
+            "kind": "report",
+            "id": "ktt-porter-remains",
+            "value": "The porter broke at the knees. His gold belt came loose among the fragments."
+          }
+        ]
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "ktt-bale-carrier",
+        "noisy": true
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "ktt-finish-the-porter-lost"
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "leave-the-arcade",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "ktt-porter-rage"
+          }
+        ]
+      },
+      "purpose": "withdraw"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-clasps",
+  "location": "rf-29",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-clasps-cue",
+    "text": "The harness seam beside the tally bulges."
+  },
+  "stage": "rf-find-clasps",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-clasps"
+    ]
+  },
+  "purpose": "treasure"
+}

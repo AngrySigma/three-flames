@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-pawl-kiln",
+  "location": "rf-06",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-pawl-kiln-cue",
+    "text": "A little iron tooth sticks out of the wedge bag."
+  },
+  "stage": "rf-fetch-pawl-kiln",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-pawl-kiln"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "rf-04",
+  "name": "The dog walk",
+  "cue": {
+    "id": "rf-04-cue",
+    "text": "Two lengths of chain run down a stone trough to the brink of the ditch.",
+    "dark_text": "A kennel smells of damp straw. A loose chain scrapes the trough."
+  },
+  "wandering": "rf-wander-road"
+}

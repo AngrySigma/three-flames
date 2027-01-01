@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-hanging-pasture-spindle-bridge",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-spindle-bridge-cue",
+      "text": "A high ledge over a drop bristles with pegs for winding yarn. A hard glint travels in and out of a loop of wool.",
+      "dark_text": "Wooden pegs creak in turn. A taut thread sings across the gap."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-whistle-soup",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-whistle-soup-cue",
+      "text": "A cook blows across a bowl to cool it. A snail overhead whistles back at the same pitch. The cook will pay for a way to call the herd without boiling more soup.",
+      "dark_text": "A low whistle over a smell of broth finds an echo high above us."
+    },
+    "stage": "bs-hanging-pasture-whistle-soup-event"
+  },
+  {
+    "id": "bs-hanging-pasture-hoofless-shoe",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-hoofless-shoe-cue",
+      "text": "A herdsman slips an odd little iron shoe off his thumb. He offers it for a piece of our supper.",
+      "dark_text": "A man sucks his thumb, then asks what we have for supper."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-basket-floor",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-basket-floor-cue",
+      "text": "The bottom gives way on a basket overhead. Fistfuls of hard seed cones rain down on us.",
+      "dark_text": "Wicker snaps above us. Hard things rattle down like hail."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-plaited-sign",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-plaited-sign-cue",
+      "text": "Unreadable signs woven into a reed screen taper to a point beside a patch of fresh stitching.",
+      "dark_text": "Reeds rustle in a draught. The seam feels thick with knots."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-milk-teeth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-milk-teeth-cue",
+      "text": "A dairyman counts the little pits in a wooden ladle. He tells his daughter the new herd is cutting teeth.",
+      "dark_text": "A man runs a nail across pitted wood. “Teething already,” he says."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-sled-lock",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-sled-lock-cue",
+      "text": "A closed iron case rides under the seat of an overturned milk sledge. Its narrow catch is furred with frost.",
+      "dark_text": "Cold iron rasps against a wooden runner. The seat smells of spilt milk."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-sedge-fan",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-sedge-fan-cue",
+      "text": "A fan of stiff sedge grows from a narrow crack between loose stones. Something like polished silver gleams among the roots.",
+      "dark_text": "Dry stems hiss against our legs. A stone shifts at the roots."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-best-hat",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-best-hat-cue",
+      "text": "A man bows to pass under the herd. His hat stays on the ceiling, slowly travelling away.",
+      "dark_text": "A man shouts, “Drop my hat!” His friends laugh until they cough."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-sleeve-knot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-sleeve-knot-cue",
+      "text": "A bundle wrapped in a shirt hangs by one snagged sleeve beyond reach over a crumbling bank.",
+      "dark_text": "Cloth tears a stitch at a time. Earth trickles off the bank."
+    },
+    "stage": "beneath-snag-narrow"
+  }
+]

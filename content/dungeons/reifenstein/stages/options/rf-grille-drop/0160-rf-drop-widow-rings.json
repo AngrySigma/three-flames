@@ -1,0 +1,28 @@
+{
+  "id": "rf-drop-widow-rings",
+  "weight": 4,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "place-loose",
+        "id": "rf-widow-rings"
+      },
+      {
+        "kind": "move-item",
+        "id": "rf-widow-rings",
+        "value": "rf-09"
+      },
+      {
+        "kind": "report",
+        "id": "rf-drop",
+        "value": "We slipped it through the bars onto the ledge below."
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [],
+    "item": "rf-widow-rings"
+  }
+}

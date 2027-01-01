@@ -1,0 +1,150 @@
+{
+  "id": "beneath-cache-sheltered",
+  "options": [
+    {
+      "id": "pick-lock",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "pick-lock-result",
+            "value": "We worked the catch back with a fingernail and lifted out the contents."
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering",
+        "modifier": 1
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pick-lock-miss",
+            "value": "The catch snapped back into place."
+          }
+        ]
+      }
+    },
+    {
+      "id": "force-catch",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "force-catch-result",
+            "value": "The fitting gave way under a sharp blow. We kept what was inside."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "doors",
+        "modifier": 1
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "force-catch-miss",
+            "value": "The catch bent double. The lid held."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pry-hinges",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "pry-hinges-result",
+            "value": "We slipped a bar under the lip and levered it open."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "knock",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "knock-result",
+            "value": "The catch sprang back at a word. We emptied the compartment."
+          }
+        ]
+      },
+      "spell": "Knock",
+      "requires_light": true
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We left the catch alone."
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "oil-catch",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "oil-catch-result",
+            "value": "One application freed the catch. We wiped the contents clean."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "lamp-oil"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

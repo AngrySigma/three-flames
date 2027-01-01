@@ -1,0 +1,98 @@
+{
+  "id": "ktt-stair-riser-stage",
+  "options": [
+    {
+      "id": "search",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-stair-riser-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-stair-riser-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-chalk-stakes"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-chalk-pennies"
+          }
+        ]
+      },
+      "check": {
+        "kind": "search"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-stair-riser-failed",
+            "value": "The tread shifted a finger’s width and stuck fast."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lever-and-prop-tread",
+      "weight": 4,
+      "turns": 1,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-stair-riser-stage-method",
+            "value": "We levered the rocking stone up and supported its lip with a wedge."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-stair-riser-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-stair-riser-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-chalk-stakes"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-chalk-pennies"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar",
+                  "pick",
+                  "horsemans-pick",
+                  "silver-horsemans-pick"
+                ]
+              },
+              {
+                "any_of": [
+                  "spike-wooden",
+                  "spike-iron",
+                  "belaying-pin"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

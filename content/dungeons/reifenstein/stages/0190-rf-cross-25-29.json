@@ -1,0 +1,61 @@
+{
+  "id": "rf-cross-25-29",
+  "options": [
+    {
+      "id": "rf-drain",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-25-29"
+          },
+          {
+            "kind": "report",
+            "id": "rf-drain",
+            "value": "We followed the trickle beneath the straw."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-slip",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-25-29"
+          },
+          {
+            "kind": "report",
+            "id": "rf-slip",
+            "value": "Reed led us straight to the drain."
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-reed-free"
+        ],
+        "clear": []
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-25-29"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

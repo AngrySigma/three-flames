@@ -1,0 +1,13 @@
+{
+  "id": "bs-hanging-pasture-milk-hounds",
+  "name": "two pale hounds fighting over a torn milk skin",
+  "count": 2,
+  "hit_dice": 2,
+  "stamina": 2,
+  "wounds": 5,
+  "defence": 1,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 7,
+  "opening_feet": 30
+}

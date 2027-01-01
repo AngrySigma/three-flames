@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-09-10",
+  "location": "rf-09-10",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-09-10-cue",
+    "text": "A warm draught lifts a swift’s feathers against the sill.",
+    "dark_text": "Steam hisses through a seam."
+  },
+  "stage": "rf-cross-09-10",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-09-10"
+    ]
+  }
+}

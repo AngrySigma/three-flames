@@ -1,0 +1,23 @@
+{
+  "id": "high-rescue-stage",
+  "options": [
+    {
+      "id": "high-rescue-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "high-rescue-account",
+            "value": "We lowered a fish basket from the shelf and hauled her up dry. As soon as she could speak, she asked for the fish."
+          },
+          {
+            "kind": "set-flag",
+            "id": "child-safe"
+          }
+        ]
+      }
+    }
+  ]
+}

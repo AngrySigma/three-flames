@@ -1,0 +1,25 @@
+{
+  "id": "rf-wander-upper",
+  "results": [
+    {
+      "id": "rf-visitor-memory",
+      "weight": 1,
+      "cue": {
+        "id": "rf-visitor-memory-cue",
+        "text": "A man pats his purse. He remembers the theft. The purse is still there."
+      },
+      "stage": "rf-meet-memory",
+      "once": true
+    },
+    {
+      "id": "rf-visitor-armour-cart",
+      "weight": 1,
+      "cue": {
+        "id": "rf-visitor-armour-cart-cue",
+        "text": "An empty harness rolls down the stairs. A skull in a basket calls directions."
+      },
+      "stage": "rf-meet-armour-cart",
+      "once": true
+    }
+  ]
+}

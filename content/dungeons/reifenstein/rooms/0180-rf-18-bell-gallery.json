@@ -1,0 +1,10 @@
+{
+  "id": "rf-18",
+  "name": "Bell gallery",
+  "cue": {
+    "id": "rf-18-cue",
+    "text": "Three cords hang beside an open arch. The first is greasy, the second worn thin, the third freshly waxed. The wind catches the bell.",
+    "dark_text": "Wind whistles through an arch. Three cords brush our faces."
+  },
+  "wandering": "rf-wander-upper"
+}

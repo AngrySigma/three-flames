@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-engine-cradle-shivering",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-shivering-cue",
+      "text": "A shivering miner offers a clear cube with smoke trapped inside for half a meal.",
+      "dark_text": "A miner’s teeth chatter as he asks for food."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-wheel-watcher",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-wheel-watcher-cue",
+      "text": "A woman counting turns of the wheel offers a pin with two heads for a bite to eat.",
+      "dark_text": "A woman asks for a bite between counts."
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-engine-cradle-lamp-child",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-lamp-child-cue",
+      "text": "A young lamp tender wants a supper in exchange for a cold, glowing wick.",
+      "dark_text": "A young voice calls for supper from the lamps."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-engine-cradle-wire-mender",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-wire-mender-cue",
+      "text": "A man with wire wound round his wrists holds up a ring without a centre hole. “Worth a crust?”",
+      "dark_text": "Wire jingles and a man asks for a crust."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-runaway",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-runaway-cue",
+      "text": "A runaway apprentice offers a hinged stone in exchange for the first meal he will have had in days.",
+      "dark_text": "A hollow voice asks what day it is and whether we have food."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-old-pilot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-old-pilot-cue",
+      "text": "A ferryman holds up a scale from a fish made of glass. He wants food for the road back.",
+      "dark_text": "An oar taps the floor. A ferryman asks for provisions."
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-engine-cradle-counter",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-counter-cue",
+      "text": "A clerk beside an iron abacus offers a bead with seven holes for a morsel of meat.",
+      "dark_text": "A clerk calls for a morsel of meat over the clack of beads."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-engine-cradle-cut-hand",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-cut-hand-cue",
+      "text": "A bandaged potter offers a white hook that bends like wax for a little food. The eyes at the back of his head watch the iron walk.",
+      "dark_text": "Someone with a hoarse voice asks for a little food."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-cook",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-cook-cue",
+      "text": "A cook with a battered pot offers a little spoon that stirs itself for anything to put in the pot.",
+      "dark_text": "A spoon stirs an empty pot and the cook asks for ingredients."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-twin",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-twin-cue",
+      "text": "Two sisters hold up a pair of metal seeds. They want a single portion of food to share.",
+      "dark_text": "Two voices ask in unison for a portion to share."
+    },
+    "stage": "beneath-trade-deep"
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "id": "rf-act-pump",
+  "location": "rf-46",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-pump-cue",
+    "text": "There is a grip at either end of the axle."
+  },
+  "stage": "rf-pump",
+  "weight": 10,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-diverted",
+      "rf-pump-primed"
+    ],
+    "min_mobile": 2
+  }
+}

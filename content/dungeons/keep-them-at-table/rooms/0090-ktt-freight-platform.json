@@ -1,0 +1,9 @@
+{
+  "id": "ktt-freight-platform",
+  "name": "Freight Platform",
+  "cue": {
+    "id": "ktt-freight-platform-cue",
+    "text": "Rubble fills the cart gate. A cut hoist line hangs over the shaft. Crushed staves mark the receiving square, with a white standing line clear of it."
+  },
+  "wandering": "shallow"
+}

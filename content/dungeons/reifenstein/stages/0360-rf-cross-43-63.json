@@ -1,0 +1,53 @@
+{
+  "id": "rf-cross-43-63",
+  "options": [
+    {
+      "id": "rf-inspect-43-63",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-43-63"
+          },
+          {
+            "kind": "report",
+            "id": "rf-inspect-43-63",
+            "value": "We felt cold air under the loose rim. Packs had to go first."
+          }
+        ]
+      },
+      "check": {
+        "kind": "search"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-43-63"
+          },
+          {
+            "kind": "report",
+            "id": "rf-inspect-43-63",
+            "value": "We could make nothing of the marks."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-43-63"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

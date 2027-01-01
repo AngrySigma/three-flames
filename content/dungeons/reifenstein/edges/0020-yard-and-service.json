@@ -1,0 +1,147 @@
+[
+  {
+    "id": "rf-05-06",
+    "from": "rf-05",
+    "to": "rf-06",
+    "feet": 60,
+    "cue": {
+      "id": "rf-05-06-cue",
+      "text": "White footprints follow the kiln track.",
+      "dark_text": "Lime crunches underfoot."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-06-09",
+    "from": "rf-06",
+    "to": "rf-09",
+    "feet": 60,
+    "cue": {
+      "id": "rf-06-09-cue",
+      "text": "Strips of pack leather hang over a sheer drop. A ring will take a rope.",
+      "dark_text": "Wind rises past the narrow lip. An iron ring moves under a hand."
+    },
+    "freight": "no",
+    "inward_flag": "rf-open-06-09",
+    "outward_flag": "rf-open-06-09"
+  },
+  {
+    "id": "rf-09-10",
+    "from": "rf-09",
+    "to": "rf-10",
+    "feet": 30,
+    "cue": {
+      "id": "rf-09-10-cue",
+      "text": "A warm draught lifts a swift’s feathers against the sill.",
+      "dark_text": "Steam hisses through a seam."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-09-10",
+    "outward_flag": "rf-open-09-10"
+  },
+  {
+    "id": "rf-06-11",
+    "from": "rf-06",
+    "to": "rf-11",
+    "feet": 120,
+    "cue": {
+      "id": "rf-06-11-cue",
+      "text": "Water trickles past fresh boot marks inside a boarded channel.",
+      "dark_text": "A hollow board vibrates with the flow underneath."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-06-11",
+    "outward_flag": "rf-open-06-11"
+  },
+  {
+    "id": "rf-08-51",
+    "from": "rf-08",
+    "to": "rf-51",
+    "feet": 30,
+    "cue": {
+      "id": "rf-08-51-cue",
+      "text": "A horseshoe hangs in the arch.",
+      "dark_text": "The arch smells of dry hay."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-08-12",
+    "from": "rf-08",
+    "to": "rf-12",
+    "feet": 60,
+    "cue": {
+      "id": "rf-08-12-cue",
+      "text": "The stair turns twice beneath fresh firing slits.",
+      "dark_text": "Stone steps climb through the smell of powder."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-08-12",
+    "outward_flag": "rf-open-08-12"
+  },
+  {
+    "id": "rf-07-08",
+    "from": "rf-08",
+    "to": "rf-07",
+    "feet": 30,
+    "cue": {
+      "id": "rf-07-08-cue",
+      "text": "Soot blackens the lower half of a wide door.",
+      "dark_text": "Thick grease sticks to a warm latch."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-08-10",
+    "from": "rf-08",
+    "to": "rf-10",
+    "feet": 30,
+    "cue": {
+      "id": "rf-08-10-cue",
+      "text": "Water stands in every footprint on the steps.",
+      "dark_text": "The steps are wet and slick."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-07-52",
+    "from": "rf-07",
+    "to": "rf-52",
+    "feet": 30,
+    "cue": {
+      "id": "rf-07-52-cue",
+      "text": "A long rake leans against a hatch.",
+      "dark_text": "Iron teeth scrape ash."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-10-11",
+    "from": "rf-10",
+    "to": "rf-11",
+    "feet": 30,
+    "cue": {
+      "id": "rf-10-11-cue",
+      "text": "A copper pipe follows a damp wall.",
+      "dark_text": "Water pulses in a copper pipe."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-11-52",
+    "from": "rf-52",
+    "to": "rf-11",
+    "feet": 60,
+    "cue": {
+      "id": "rf-11-52-cue",
+      "text": "One patch of brick sheds a constant thread of ash.",
+      "dark_text": "A hollow brick rocks under the fingers."
+    },
+    "freight": "no",
+    "concealed": true,
+    "inward_flag": "rf-open-11-52",
+    "outward_flag": "rf-open-11-52"
+  }
+]

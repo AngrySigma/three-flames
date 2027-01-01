@@ -1,0 +1,48 @@
+[
+  {
+    "id": "ktt-horses-score",
+    "name": "the row of silver foals along the scoring line",
+    "room": "ktt-baths",
+    "silver": 186,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-bath-bracelets",
+    "name": "two twisted bracelets on a bath peg",
+    "room": "ktt-baths",
+    "silver": 220,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-horses-basin-near",
+    "name": "the net of silver horses from the pool edge",
+    "room": "ktt-baths",
+    "silver": 70,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-pool-grey-team",
+    "name": "a team of grey silver horses",
+    "room": "ktt-baths",
+    "silver": 202,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-pool-wager",
+    "name": "a stack of worn silver wagers",
+    "room": "ktt-baths",
+    "silver": 156,
+    "kind": "coins",
+    "hidden": true
+  },
+  {
+    "id": "ktt-scent-box",
+    "name": "a pierced silver scent box",
+    "room": "ktt-baths",
+    "silver": 240,
+    "kind": "valuable",
+    "hidden": true
+  }
+]

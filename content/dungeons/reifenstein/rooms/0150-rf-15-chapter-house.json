@@ -1,0 +1,10 @@
+{
+  "id": "rf-15",
+  "name": "Chapter house",
+  "cue": {
+    "id": "rf-15-cue",
+    "text": "Two sets of initials mark each of six stools. The notes of a single vote fill two facing pages.",
+    "dark_text": "Six stools scrape against a stone floor. The air smells of sealing wax."
+  },
+  "wandering": "rf-wander-upper"
+}

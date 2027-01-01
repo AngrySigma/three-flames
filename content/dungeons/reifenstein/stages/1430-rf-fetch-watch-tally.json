@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-watch-tally",
+  "options": [
+    {
+      "id": "rf-lift-watch-tally",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-watch-tally"
+          },
+          {
+            "kind": "take",
+            "id": "rf-watch-tally"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-watch-tally"
+          }
+        ]
+      }
+    }
+  ]
+}

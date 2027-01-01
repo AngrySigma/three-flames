@@ -1,0 +1,10 @@
+{
+  "id": "rf-38",
+  "name": "Basket gate",
+  "cue": {
+    "id": "rf-38-cue",
+    "text": "Baskets hang in a row over a ravine. Some sag with their loads. A knife hangs within reach of the anchor.",
+    "dark_text": "Wicker creaks in the open air. A long drop swallows the sound of grit."
+  },
+  "wandering": "rf-wander-below"
+}

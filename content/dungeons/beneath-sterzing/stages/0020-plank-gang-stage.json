@@ -1,0 +1,23 @@
+{
+  "id": "plank-gang-stage",
+  "options": [
+    {
+      "id": "plank-gang-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "plank-gang-account",
+            "value": "We helped lay a plank across the break. The foreman drove in three copper nails. “Two taps on those and the girl with the bell will know you’re ours.”"
+          },
+          {
+            "kind": "set-flag",
+            "id": "plank-laid"
+          }
+        ]
+      }
+    }
+  ]
+}

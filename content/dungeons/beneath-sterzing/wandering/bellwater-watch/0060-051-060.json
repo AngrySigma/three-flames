@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-bellwater-pot-lids",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-pot-lids-cue",
+      "text": "A line of clay lids swings from a cord above the bank. The cord parts and the heavy lids spin down at us edge first.",
+      "dark_text": "Twine snaps overhead. Clay whistles through the air and shatters all round us."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-bellwater-reed-hive",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-reed-hive-cue",
+      "text": "Bees of grey wax stud a closed wooden hive beside a dripping trough. A narrow catch holds the whole front in place.",
+      "dark_text": "Sweet wax and wet wood scent the air. Drops drum on a hollow box."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-bellwater-supper-bell",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-supper-bell-cue",
+      "text": "A crayfish strikes the wall of a stone basin with one claw. Three smaller ones creep out of the mud and line up behind it. A bright pendant is caught round the biggest claw.",
+      "dark_text": "Three measured taps give way to a little scurry of scratching claws."
+    },
+    "stage": "bs-bellwater-supper-bell-event"
+  },
+  {
+    "id": "bs-bellwater-ferrymans-collar",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-ferrymans-collar-cue",
+      "text": "A collar of loose stone rings a mooring post. A coin-like gleam shows in a narrow crack in the stone.",
+      "dark_text": "A mooring rope strains. Heavy pieces of stone scrape round the foot of the post."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-bellwater-sieve-maker",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-sieve-maker-cue",
+      "text": "A sieve maker offers a little silver cone with a tongue of horsehair inside. He asks for food and holds out an empty wooden bowl.",
+      "dark_text": "A man taps a bowl. “A bite for this? I can eat on the way.”"
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-bellwater-drowned-ribbons",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-drowned-ribbons-cue",
+      "text": "A striped pouch snags on the ribbons of a drowned wreath beyond arm’s reach over a race of jagged rocks.",
+      "dark_text": "Wet strips of cloth snap like whips where the current breaks over rocks."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-bellwater-slow-mile",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-slow-mile-cue",
+      "text": "A snail with a clay rider on its back crosses a damp flagstone. Tiny bells hang from arches along its way.",
+      "dark_text": "There is a long wait between the tinkles of tiny bells at ankle height."
+    }
+  },
+  {
+    "id": "bs-bellwater-missing-brick",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-missing-brick-cue",
+      "text": "Strange writing covers the bricks of a smokehouse beside the stream. The lines dip under one brick left bare of soot.",
+      "dark_text": "The smell of smoked fish clings to a rough wall. One brick sits proud of the rest."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-bellwater-stone-thimble",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-stone-thimble-cue",
+      "text": "A high ledge juts over a drop beside the falls. Water fills a thimble of stone there, turning a bright glint round and round.",
+      "dark_text": "High above the falls a small hard thing spins in a hollow with a rising whine."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-bellwater-late-toll",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-late-toll-cue",
+      "text": "A boat drifts by carrying only a hen. Someone on the bank calls out that she can pay on her way back.",
+      "dark_text": "A hen clucks out on the water. A man calls “You can pay on the way back!”"
+    }
+  }
+]

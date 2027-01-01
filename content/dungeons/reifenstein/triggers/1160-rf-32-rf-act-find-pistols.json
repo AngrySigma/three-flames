@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-pistols",
+  "location": "rf-32",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-pistols-cue",
+    "text": "A dry compartment lies beyond the powder. A loose wick would be enough."
+  },
+  "stage": "rf-find-pistols",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-pistols"
+    ]
+  },
+  "purpose": "treasure"
+}

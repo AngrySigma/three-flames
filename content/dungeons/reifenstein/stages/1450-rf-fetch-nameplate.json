@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-nameplate",
+  "options": [
+    {
+      "id": "rf-lift-nameplate",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-nameplate"
+          },
+          {
+            "kind": "take",
+            "id": "rf-nameplate"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-nameplate"
+          }
+        ]
+      }
+    }
+  ]
+}

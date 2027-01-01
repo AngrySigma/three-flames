@@ -1,0 +1,52 @@
+{
+  "id": "ktt-basin-hook",
+  "location": "ktt-baths",
+  "activation": "optional",
+  "stage": "ktt-basin-hook-stage",
+  "cue": {
+    "id": "ktt-basin-hook-cue",
+    "text": "A little net of horses glints below the coping, beyond the reach of a hand.",
+    "kind": "treasure",
+    "dark_text": "Our fingers caught in a wet net below the rim."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-basin-hook-opened"
+    ],
+    "equipment": [
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "grappling-hook",
+              "bill",
+              "silver-bill",
+              "halberd",
+              "silver-halberd"
+            ]
+          }
+        ]
+      },
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "pole"
+            ]
+          },
+          {
+            "any_of": [
+              "fishing-gear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

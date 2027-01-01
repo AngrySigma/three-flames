@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-white-shore-sorter",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-sorter-cue",
+      "text": "A sorter palms a six-sided white stud and rubs his belly. “Have you anything for my supper?”",
+      "dark_text": "A man asks what we brought for supper."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-white-shore-petitioner",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-petitioner-cue",
+      "text": "A pilgrim offers a jointed clay thumb in exchange for a bite of something salty.",
+      "dark_text": "An old voice asks for a salty bite."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-white-shore-stove-wife",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-stove-wife-cue",
+      "text": "A woman with singed eyebrows holds up a hollow red pebble. “Dinner for a stone that boils the pot?”",
+      "dark_text": "We smell burnt hair. A woman asks for dinner."
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-white-shore-fired-boy",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-fired-boy-cue",
+      "text": "A boy in a jacket of fired scales wants bread for a little fork with teeth on both ends.",
+      "dark_text": "Something rattles as a boy asks for bread."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-white-shore-mule-driver",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-mule-driver-cue",
+      "text": "A driver without a mule offers a square whistle for enough food to get him back down the stair.",
+      "dark_text": "A whistle chirps twice. A driver begs a meal."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-white-shore-grave-goods",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-grave-goods-cue",
+      "text": "A mourner offers a glazed tear for a morsel of food. A white saint sits in her lap. “He’s eaten. I sit up with him till morning.”",
+      "dark_text": "A woman whispers that she must sit up all night without supper."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-white-shore-ash-sweeper",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-ash-sweeper-cue",
+      "text": "An ash sweeper shows a bead that rolls uphill on his shovel. “Give me a crust and you can keep it.”",
+      "dark_text": "A bead rolls on a shovel and a man asks for a crust."
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-white-shore-barefoot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-barefoot-cue",
+      "text": "A barefoot mason wants to swap a tiny white anvil for something he can eat without teeth.",
+      "dark_text": "A toothless man asks for something soft to eat."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-white-shore-pigeon-girl",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-pigeon-girl-cue",
+      "text": "A girl with a pigeon on each shoulder offers a pierced blue disc for a share of our food.",
+      "dark_text": "Pigeons coo as a girl asks for a share of our food."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-white-shore-boatwright",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-boatwright-cue",
+      "text": "A boatwright turns a double-ended nail between his fingers. He offers it for a travel ration.",
+      "dark_text": "A boatwright offers a curiosity for a ration."
+    },
+    "stage": "beneath-trade-narrow"
+  }
+]

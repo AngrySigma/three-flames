@@ -1,0 +1,18 @@
+{
+  "id": "copper-gleam",
+  "location": "split-workings",
+  "activation": "optional",
+  "cue": {
+    "id": "copper-gleam-cue",
+    "text": "Something round shines at the bottom of a rotten ore chute. The boards move under a boot."
+  },
+  "stage": "copper-gleam-stage",
+  "weight": 2,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "chute-emptied"
+    ]
+  }
+}

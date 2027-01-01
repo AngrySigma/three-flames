@@ -1,0 +1,92 @@
+{
+  "id": "rf-cross-41-45",
+  "options": [
+    {
+      "id": "rf-work-lock",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-41-45"
+          },
+          {
+            "kind": "report",
+            "id": "rf-work-lock",
+            "value": "We eased the fastening back."
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-41-45"
+          },
+          {
+            "kind": "report",
+            "id": "rf-work-lock",
+            "value": "We failed to open the way."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-force",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-41-45"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-alarm"
+          },
+          {
+            "kind": "report",
+            "id": "rf-force",
+            "value": "The barrier gave way. Someone called for help."
+          }
+        ]
+      },
+      "check": {
+        "kind": "doors"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-41-45"
+          },
+          {
+            "kind": "report",
+            "id": "rf-force",
+            "value": "The barrier held."
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-41-45"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

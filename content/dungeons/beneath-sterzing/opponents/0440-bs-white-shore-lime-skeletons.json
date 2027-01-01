@@ -1,0 +1,14 @@
+{
+  "id": "bs-white-shore-lime-skeletons",
+  "name": "four skeletons crusted in sharp white chips",
+  "count": 4,
+  "hit_dice": 2,
+  "stamina": 0,
+  "wounds": 7,
+  "defence": 1,
+  "armour": 1,
+  "damage_die": 6,
+  "morale": 12,
+  "opening_feet": 40,
+  "sleep_immune": true
+}

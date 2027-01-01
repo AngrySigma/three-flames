@@ -1,0 +1,10 @@
+{
+  "id": "rf-16",
+  "name": "The commander",
+  "cue": {
+    "id": "rf-16-cue",
+    "text": "A narrow strip of mirror runs down the wall beside the writing desk. Every line of the draft begins with the word I.",
+    "dark_text": "The nib of a quill catches in paper. Boots squeak on a polished floor."
+  },
+  "wandering": "rf-wander-upper"
+}

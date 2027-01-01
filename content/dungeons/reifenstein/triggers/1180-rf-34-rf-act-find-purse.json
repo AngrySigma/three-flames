@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-purse",
+  "location": "rf-34",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-purse-cue",
+    "text": "A loop of mail hangs below the broken bridge."
+  },
+  "stage": "rf-find-purse",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-purse"
+    ]
+  },
+  "purpose": "treasure"
+}

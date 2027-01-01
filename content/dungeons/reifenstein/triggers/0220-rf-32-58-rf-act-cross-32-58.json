@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-32-58",
+  "location": "rf-32-58",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-32-58-cue",
+    "text": "The door bears a warning to leave flames outside.",
+    "dark_text": "The door smells of sulphur."
+  },
+  "stage": "rf-cross-32-58",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-32-58"
+    ]
+  }
+}

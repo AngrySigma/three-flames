@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-split-workings-leather-fish",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-leather-fish-cue",
+      "text": "A pit boy offers a little leather fish with a second mouth in its tail in exchange for something to eat.",
+      "dark_text": "A boy's stomach growls. He asks what food we carry."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-split-workings-weighmans-case",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-weighmans-case-cue",
+      "text": "An abandoned balance tips under a closed brass case. A narrow catch holds its two halves together.",
+      "dark_text": "A scale pan clatters. A small hard case slides to its lower rim."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-split-workings-ration-wheel",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-ration-wheel-cue",
+      "text": "A woman slices a round loaf on a cart wheel. Each man gets the wedge between his own two spokes.",
+      "dark_text": "A crust cracks under a knife. Someone asks for the share by the broken spoke."
+    }
+  },
+  {
+    "id": "bs-split-workings-mice-treasury",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-mice-treasury-cue",
+      "text": "A mouse darts into a narrow crack in loose stone. A jewel-like gleam comes from behind a nest of stolen wool.",
+      "dark_text": "A mouse squeaks inside the wall. Soft wool pokes out between shifting stones."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-split-workings-loaded-hide",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-loaded-hide-cue",
+      "text": "A hide stretched under the roof tears along a seam. The loose spoil it holds pours down on us.",
+      "dark_text": "Leather rips above our heads. A heavy rush of grit follows."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-split-workings-dust-beard",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-dust-beard-cue",
+      "text": "A stone face on a wall sheds a long beard of dust every time a hammer strikes on the other side. A miner on the far side shouts that he will pay for a warning before the face falls.",
+      "dark_text": "A hammer knocks behind the wall. Fine dust whispers down the stone after each blow."
+    },
+    "stage": "bs-split-workings-dust-beard-event"
+  },
+  {
+    "id": "bs-split-workings-coal-sling",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-coal-sling-cue",
+      "text": "A bundle snags in a coal sling well beyond reach over a slope of shifting grit. Its wrapping is coming loose.",
+      "dark_text": "Grit slides away in little runs. A loaded sling creaks in the draught."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-split-workings-wax-table",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-wax-table-cue",
+      "text": "A slab of old candle wax covers a bench. Lines of strange writing in it all stop at the outline of a little square.",
+      "dark_text": "The bench smells of tallow. Shallow grooves meet a square ridge under the fingers."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-split-workings-wheel-shadow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-wheel-shadow-cue",
+      "text": "A hanging wheel turns slowly over a drop. Through its spokes a golden speck glints on a high ledge beyond the rim.",
+      "dark_text": "A big wheel squeaks overhead. Each spoke stirs the air as it passes."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-split-workings-swinging-lights",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-swinging-lights-cue",
+      "text": "A row of tiny oil lamps hangs from a pole on a man's shoulder. He walks so smoothly that every flame stands straight.",
+      "dark_text": "Oil sloshes in little cups overhead. A man calls for room to turn."
+    }
+  }
+]

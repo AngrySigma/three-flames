@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-merchant-tally",
+  "options": [
+    {
+      "id": "rf-lift-merchant-tally",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-merchant-tally"
+          },
+          {
+            "kind": "take",
+            "id": "rf-merchant-tally"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-merchant-tally"
+          }
+        ]
+      }
+    }
+  ]
+}

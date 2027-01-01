@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-wedges",
+  "location": "rf-06",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-wedges-cue",
+    "text": "A canvas bag hangs beside the kiln cart."
+  },
+  "stage": "rf-fetch-wedges",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-wedges"
+    ]
+  }
+}

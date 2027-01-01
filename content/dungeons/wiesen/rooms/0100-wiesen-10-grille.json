@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-10-grille",
+  "name": "Counting Room",
+  "cue": {
+    "id": "wiesen-10-grille-cue",
+    "text": "Coins lie fast in the ice on a stone table. A wren with two holes in its wings is cut into the grille. A wire enters the wall beside it.",
+    "dark_text": "The stone table is cold to the touch."
+  },
+  "wandering": "wiesen-icehouse"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "rf-wander-below",
+  "results": [
+    {
+      "id": "rf-visitor-crabs",
+      "weight": 1,
+      "cue": {
+        "id": "rf-visitor-crabs-cue",
+        "text": "A ceramic shell creeps toward a warm sack on dozens of tiny claws."
+      },
+      "stage": "rf-meet-crabs",
+      "once": true
+    },
+    {
+      "id": "rf-visitor-cutters",
+      "weight": 1,
+      "cue": {
+        "id": "rf-visitor-cutters-cue",
+        "text": "A cutting party offers to carry our wounded until a basket comes back."
+      },
+      "stage": "rf-meet-cutters",
+      "once": true
+    }
+  ]
+}

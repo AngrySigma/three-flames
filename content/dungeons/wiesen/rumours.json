@@ -1,0 +1,13 @@
+[
+  {
+    "id": "wiesen-dairymaid",
+    "subject": "wiesen",
+    "weight": 8,
+    "repeat_weight": 1,
+    "text": "“Otl’s summer ice lasted longer than his credit. Follow the uphill field lane to the blue wren. My mother saw a bride’s chest go in there. The men who take the bottles out carry them like babies.”",
+    "grants": [
+      "wiesen-1-door",
+      "wiesen-approach"
+    ]
+  }
+]

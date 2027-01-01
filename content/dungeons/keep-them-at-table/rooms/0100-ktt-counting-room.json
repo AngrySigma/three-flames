@@ -1,0 +1,9 @@
+{
+  "id": "ktt-counting-room",
+  "name": "Counting Room",
+  "cue": {
+    "id": "ktt-counting-room-cue",
+    "text": "Tallies record small loads arriving from the ramp. A locked strongbox survives beside the open tally tray."
+  },
+  "wandering": "shallow"
+}

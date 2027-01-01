@@ -1,0 +1,76 @@
+{
+  "id": "wiesen-wheel-stage",
+  "options": [
+    {
+      "id": "wiesen-roll-wheel",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-wheel-clear"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-refusal-cue"
+          }
+        ]
+      },
+      "check": {
+        "kind": "strength",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "noise-check",
+            "id": "wiesen-wheel-crumble"
+          }
+        ],
+        "next": "wiesen-wheel-rubble-stage"
+      },
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-rim-tool"
+        ]
+      }
+    },
+    {
+      "id": "wiesen-pry-wheel",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-wheel-clear"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-refusal-cue"
+          }
+        ]
+      },
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

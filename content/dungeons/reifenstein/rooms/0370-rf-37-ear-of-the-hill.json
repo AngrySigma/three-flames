@@ -1,0 +1,10 @@
+{
+  "id": "rf-37",
+  "name": "Ear of the hill",
+  "cue": {
+    "id": "rf-37-cue",
+    "text": "Our first footstep sounds twice. Beside the polished path lie razor-thin flakes and a pair of felt overshoes.",
+    "dark_text": "A tapping heel echoes long after the foot is still."
+  },
+  "wandering": "rf-wander-below"
+}

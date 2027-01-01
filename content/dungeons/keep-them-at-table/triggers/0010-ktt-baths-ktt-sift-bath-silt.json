@@ -1,0 +1,23 @@
+{
+  "id": "ktt-sift-bath-silt",
+  "location": "ktt-baths",
+  "activation": "optional",
+  "stage": "ktt-sift-bath-silt-stage",
+  "cue": {
+    "id": "ktt-sift-bath-silt-cue",
+    "text": "We sifted the silt beneath the scorer’s mark.",
+    "dark_text": "Our boots sank into soft silt by the basin."
+  },
+  "purpose": "treasure",
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-silt-exposed"
+    ],
+    "known_cue": "ktt-bath-silt-bearing"
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

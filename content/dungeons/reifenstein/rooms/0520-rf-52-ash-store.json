@@ -1,0 +1,9 @@
+{
+  "id": "rf-52",
+  "name": "Ash store",
+  "cue": {
+    "id": "rf-52-cue",
+    "text": "Prints stand out clearly in the cold ash. Each step adds another.",
+    "dark_text": "Ash puffs round our ankles."
+  }
+}

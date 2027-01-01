@@ -1,0 +1,40 @@
+{
+  "id": "rf-find-ore",
+  "options": [
+    {
+      "id": "rf-recover-ore",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-ore"
+          },
+          {
+            "kind": "take",
+            "id": "rf-ore"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-ore"
+          }
+        ]
+      },
+      "check": {
+        "kind": "strength",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-ore",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

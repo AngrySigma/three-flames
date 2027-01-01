@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-06-11",
+  "location": "rf-06-11",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-06-11-cue",
+    "text": "Water trickles past fresh boot marks inside a boarded channel.",
+    "dark_text": "A hollow board vibrates with the flow underneath."
+  },
+  "stage": "rf-cross-06-11",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-06-11"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-winch",
+  "location": "rf-08",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-winch-cue",
+    "text": "A windlass holds the chains of the raised leaf."
+  },
+  "stage": "rf-winch",
+  "weight": 12,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-leaf-down"
+    ]
+  }
+}

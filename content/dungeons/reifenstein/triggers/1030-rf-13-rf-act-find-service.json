@@ -1,0 +1,21 @@
+{
+  "id": "rf-act-find-service",
+  "location": "rf-13",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-service-cue",
+    "text": "The table servants turn away from a fitted case."
+  },
+  "stage": "rf-find-service",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-distracted"
+    ],
+    "clear": [
+      "rf-found-service"
+    ]
+  },
+  "purpose": "treasure"
+}

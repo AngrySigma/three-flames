@@ -1,0 +1,45 @@
+{
+  "id": "rf-find-service",
+  "options": [
+    {
+      "id": "rf-recover-service",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-service"
+          },
+          {
+            "kind": "take",
+            "id": "rf-service"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-service"
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-distracted"
+        ],
+        "clear": []
+      },
+      "check": {
+        "kind": "sleight-of-hand"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-service",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

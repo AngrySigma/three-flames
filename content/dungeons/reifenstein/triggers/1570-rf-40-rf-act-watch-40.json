@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-watch-40",
+  "location": "rf-40",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-watch-40-cue",
+    "text": "An optical bench points through the glass. Someone has written “How many are we?” in the soot on the frame."
+  },
+  "stage": "rf-watch-40",
+  "weight": 1,
+  "requires_light": true
+}

@@ -1,0 +1,13 @@
+{
+  "id": "rf-shift-mill",
+  "options": [
+    {
+      "id": "rf-notice-mill",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": []
+      }
+    }
+  ]
+}

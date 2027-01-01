@@ -1,0 +1,23 @@
+{
+  "id": "ktt-stair-riser",
+  "location": "ktt-dare-stair",
+  "activation": "optional",
+  "stage": "ktt-stair-riser-stage",
+  "cue": {
+    "id": "ktt-stair-riser-cue",
+    "text": "The stone below the last chalk name rocks underfoot.",
+    "kind": "treasure",
+    "dark_text": "A stone rocked underfoot on the stair."
+  },
+  "purpose": "treasure",
+  "weight": 2,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-stair-riser-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

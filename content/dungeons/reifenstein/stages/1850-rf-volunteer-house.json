@@ -1,0 +1,23 @@
+{
+  "id": "rf-volunteer-house",
+  "options": [
+    {
+      "id": "rf-ask-sentry",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-sentry-willing"
+          },
+          {
+            "kind": "report",
+            "id": "rf-sentry",
+            "value": "The sentry offered to take the Order’s side of the pump."
+          }
+        ]
+      }
+    }
+  ]
+}

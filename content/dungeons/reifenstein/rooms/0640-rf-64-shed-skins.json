@@ -1,0 +1,9 @@
+{
+  "id": "rf-64",
+  "name": "Shed skins",
+  "cue": {
+    "id": "rf-64-cue",
+    "text": "Empty sheaths hang like finger stalls from a leather belt.",
+    "dark_text": "A whistle comes through a natural stone grille."
+  }
+}

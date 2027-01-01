@@ -1,0 +1,10 @@
+{
+  "id": "rf-39",
+  "name": "White garden",
+  "cue": {
+    "id": "rf-39-cue",
+    "text": "Pale fans open along the terrace. The cutting bench has one broad blade and one small enough for a child’s hand.",
+    "dark_text": "The air smells of roast hazelnuts. A warm mist beads on our faces."
+  },
+  "wandering": "rf-wander-below"
+}

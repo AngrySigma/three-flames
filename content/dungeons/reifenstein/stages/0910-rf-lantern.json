@@ -1,0 +1,36 @@
+{
+  "id": "rf-lantern",
+  "options": [
+    {
+      "id": "rf-hide",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "check": {
+        "kind": "chance",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-seen",
+            "value": "The lantern turned our way."
+          }
+        ],
+        "next": "rf-watchman"
+      }
+    },
+    {
+      "id": "rf-face-watchman",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [],
+        "next": "rf-watchman"
+      }
+    }
+  ]
+}

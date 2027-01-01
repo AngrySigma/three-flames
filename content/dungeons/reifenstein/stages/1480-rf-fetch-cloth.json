@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-cloth",
+  "options": [
+    {
+      "id": "rf-lift-cloth",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-cloth"
+          },
+          {
+            "kind": "take",
+            "id": "rf-cloth"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-cloth"
+          }
+        ]
+      }
+    }
+  ]
+}

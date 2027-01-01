@@ -1,0 +1,21 @@
+{
+  "id": "wiesen-vent-bar",
+  "location": "wiesen-12-rear-vent",
+  "activation": "entry",
+  "cue": {
+    "id": "wiesen-vent-bar-cue",
+    "text": "A square bar holds the swollen door shut.",
+    "kind": "other",
+    "dark_text": "We felt a square bar across the door."
+  },
+  "stage": "wiesen-vent-bar-stage",
+  "weight": 5,
+  "requires_light": false,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-vent-open"
+    ]
+  }
+}

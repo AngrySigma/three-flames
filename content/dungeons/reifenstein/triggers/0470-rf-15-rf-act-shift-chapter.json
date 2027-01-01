@@ -1,0 +1,17 @@
+{
+  "id": "rf-act-shift-chapter",
+  "location": "rf-15",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-shift-chapter-cue",
+    "text": "Leonhard is reading the charter to the afternoon chapter."
+  },
+  "stage": "rf-shift-chapter",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "watch": "afternoon"
+  }
+}

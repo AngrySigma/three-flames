@@ -1,0 +1,21 @@
+{
+  "id": "wiesen-base",
+  "location": "wiesen-11-spring",
+  "activation": "optional",
+  "cue": {
+    "id": "wiesen-base-cue",
+    "text": "A thread crosses the foot of the brass reliquary.",
+    "kind": "treasure"
+  },
+  "stage": "wiesen-base-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-spring-open"
+    ]
+  },
+  "purpose": "treasure"
+}

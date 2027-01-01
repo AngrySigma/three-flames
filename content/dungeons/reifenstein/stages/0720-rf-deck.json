@@ -1,0 +1,44 @@
+{
+  "id": "rf-deck",
+  "options": [
+    {
+      "id": "rf-repair",
+      "weight": 4,
+      "turns": 2,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-deck-repaired"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-open-30-34"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar",
+                  "block-and-tackle"
+                ]
+              },
+              {
+                "any_of": [
+                  "mallet",
+                  "war-hammer"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "rf-find-sword",
+  "options": [
+    {
+      "id": "rf-recover-sword",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-sword"
+          },
+          {
+            "kind": "take",
+            "id": "rf-sword"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-sword"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-alarm"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "rf-leaf-down"
+          }
+        ]
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "rf-commander"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-sword",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-split-workings-double-scoop",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-double-scoop-cue",
+      "text": "Two copper ore scoops fit mouth to mouth to make a closed container. The handles meet at a narrow catch.",
+      "dark_text": "A pair of copper bowls rings hollow. The handles move together."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-split-workings-tipped-marker",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-tipped-marker-cue",
+      "text": "A leaning boundary stone rests on a loose pile of shale. A narrow crack beneath its foot shows a gleam like worked silver.",
+      "dark_text": "A heavy stone tilts a little. Thin flakes crunch under its weight."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-split-workings-bad-penny",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-bad-penny-cue",
+      "text": "A crew passes a bent penny round a circle. Each man bites it and hands it on with one more tooth mark.",
+      "dark_text": "A coin clicks against teeth. A voice asks who wants the next bite."
+    }
+  },
+  {
+    "id": "bs-split-workings-stone-shingles",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-stone-shingles-cue",
+      "text": "The little roof over a resting bench slips sideways. Its stone shingles slide off in a sheet above our heads and fall on us.",
+      "dark_text": "Tiles scrape overhead and smash across the floor where we stand."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-split-workings-tarred-line",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-tarred-line-cue",
+      "text": "A tarred line stretches over a bed of jagged ore. A small parcel hangs by its string on a knot too far out to reach.",
+      "dark_text": "The air reeks of tar. A tight cord twangs above sharp stones."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-split-workings-board-measure",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-board-measure-cue",
+      "text": "A sawyer lies flat on every board in a stack. His mate draws a line at the soles of his feet.",
+      "dark_text": "A man flops down on timber. Someone says the next board needs another inch of him."
+    }
+  },
+  {
+    "id": "bs-split-workings-rune-ladle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-rune-ladle-cue",
+      "text": "A wooden ladle bears a line of strange signs. The last is a little arrow aimed at a plug in the end of the handle.",
+      "dark_text": "A wooden ladle knocks against a pot. Its handle ends in a loose peg."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-split-workings-dry-spout",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-dry-spout-cue",
+      "text": "A dry wooden spout ends at a high ledge above a drop into a rubble pit. A glint shows in the sand that fans out below its mouth.",
+      "dark_text": "Sand hisses through a wooden pipe and patters on rubble far below."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-split-workings-stone-mitten",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-stone-mitten-cue",
+      "text": "A hammer boy shows us a tiny stone mitten with a thumb on each side. He offers it for a strip of meat.",
+      "dark_text": "A boy taps stone against his hammer and asks for a piece of meat."
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-split-workings-stone-orchard",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-stone-orchard-cue",
+      "text": "Thin roots hang through the ceiling. Each ends in a dusty pear of earth that turns slowly in the moving air.",
+      "dark_text": "A root brushes a forehead. Damp soil scents the draught."
+    }
+  }
+]

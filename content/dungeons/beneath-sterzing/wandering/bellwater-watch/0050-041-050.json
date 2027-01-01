@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-bellwater-float-makers-fortune",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-float-makers-fortune-cue",
+      "text": "A maker of cork floats wants a little food for a tiny glass pear. Something inside it turns against the tilt of her palm.",
+      "dark_text": "Glass ticks against a ring. “What can you spare to eat in exchange?”"
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-bellwater-listening-pole",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-listening-pole-cue",
+      "text": "A fisherman holds the end of a long pole to his ear. The other end rests on a stone surrounded by feeding fish. The fisherman offers a share of the catch for help driving the fish into his trap.",
+      "dark_text": "Someone whispers “Hush, they’re chewing.” A faint rasp travels up through the stone."
+    },
+    "stage": "bs-bellwater-listening-pole-event"
+  },
+  {
+    "id": "bs-bellwater-boiling-sand",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-boiling-sand-cue",
+      "text": "A parcel tied with yellow cloth snags on a forked stick beyond reach over a pit of sucking sand. Only the knot stays dry.",
+      "dark_text": "Sand bubbles and spits. Something wrapped in cloth knocks against a stick."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-bellwater-barrel-of-knots",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-barrel-of-knots-cue",
+      "text": "A squat barrel stands on end in a bed of old rope knots. Its lid is jammed shut and a narrow catch holds down the hoop.",
+      "dark_text": "The smell of hemp fills a low recess. A taut hoop rings round a wooden lid."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-bellwater-ladder-shadow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-ladder-shadow-cue",
+      "text": "Unfamiliar marks on a ladder turn upside down at the waterline. The last few circle the outline of a drawer in a rung.",
+      "dark_text": "Ridges of carving roughen a ladder. One wet rung rattles as the stream rises."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-bellwater-grit-hour",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-grit-hour-cue",
+      "text": "A seam opens in the gravel ceiling. A cone of loose gravel is pouring down on us, fast enough to bury a boot in a breath.",
+      "dark_text": "A dry hiss overhead grows deafening. Gravel skitters across our boots."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-bellwater-moon-in-a-cup",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-moon-in-a-cup-cue",
+      "text": "A round patch of light rolls from one stone cup to the next. A fish leaps through it and throws a hundred little moons up the wall.",
+      "dark_text": "A fish jumps. Spray patters down the wall in a wide arc."
+    }
+  },
+  {
+    "id": "bs-bellwater-empty-sandal",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-empty-sandal-cue",
+      "text": "A single sandal sits neatly on a high ledge above a drop into a narrow gorge. Something in the heel gives a sharp glint.",
+      "dark_text": "A strap slaps the rock overhead. Water thunders far below."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-bellwater-shy-echo",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-shy-echo-cue",
+      "text": "A ferryman shouts into a side pool and waits. When he turns away the pool says his name in a small, embarrassed voice.",
+      "dark_text": "A man’s shout dies away. A tiny voice at water level whispers “Veit.”"
+    }
+  },
+  {
+    "id": "bs-bellwater-turquoise-vein",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-turquoise-vein-cue",
+      "text": "Water wells up through a narrow crack in loose stone. A gleam like polished turquoise appears each time the foam clears.",
+      "dark_text": "Water burps through a slit. A loose slab lifts and settles with each gulp."
+    },
+    "stage": "beneath-crack-narrow"
+  }
+]

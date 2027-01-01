@@ -1,0 +1,39 @@
+{
+  "id": "rf-find-pledges",
+  "options": [
+    {
+      "id": "rf-recover-pledges",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-pledges"
+          },
+          {
+            "kind": "take",
+            "id": "rf-pledges"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-pledges"
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-pledges",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

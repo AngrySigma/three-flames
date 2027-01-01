@@ -1,0 +1,20 @@
+{
+  "id": "ktt-cup-b-shelf",
+  "location": "ktt-scullery",
+  "activation": "entry",
+  "stage": "ktt-take-cup-b",
+  "cue": {
+    "id": "ktt-cup-b-shelf-cue",
+    "text": "A sound cup still stands on the shelf.",
+    "dark_text": "A cup knocked against the back of the shelf."
+  },
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-cup-b-taken"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

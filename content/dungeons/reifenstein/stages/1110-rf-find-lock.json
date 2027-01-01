@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-lock",
+  "options": [
+    {
+      "id": "rf-recover-lock",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-lock"
+          },
+          {
+            "kind": "take",
+            "id": "rf-lock"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-lock"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "rf-find-votive",
+  "options": [
+    {
+      "id": "rf-recover-votive",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-votive"
+          },
+          {
+            "kind": "take",
+            "id": "rf-votive"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-votive"
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-votive",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

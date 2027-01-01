@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-white-shore-roof-scales",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-roof-scales-cue",
+      "text": "The roof is shedding scales of hard glaze. The first breaks at our feet.",
+      "dark_text": "Something snaps overhead. Sharp chips hit our boots."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-white-shore-bad-load",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-bad-load-cue",
+      "text": "A cart tips above us. Loose firebricks begin tumbling over the lip of the terrace.",
+      "dark_text": "A wheel squeals overhead and bricks begin to fall."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-white-shore-mouth-shower",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-mouth-shower-cue",
+      "text": "A crack races through a row of stone mouths overhead. Teeth rain onto the path.",
+      "dark_text": "Small hard pieces come clattering down around us."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-white-shore-sieve-tears",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-sieve-tears-cue",
+      "text": "A great sieve tears open overhead. Sharp white offcuts pour through the rent.",
+      "dark_text": "Cloth rips above us and a shower of shards follows."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-white-shore-hot-spall",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-hot-spall-cue",
+      "text": "A hanging crucible splits along its rim. Hot flakes come spinning down.",
+      "dark_text": "A sharp ping overhead. Hot flecks sting our necks."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-white-shore-loose-tiles",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-loose-tiles-cue",
+      "text": "The hood of the shrine stair buckles. The first row of tiles is already sliding off onto us.",
+      "dark_text": "Roof tiles scrape over one another and begin to drop."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-white-shore-arch-pin",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-arch-pin-cue",
+      "text": "A pin pops out of an overhead brace. Loose stone wedges spill from the joint.",
+      "dark_text": "A metallic pop above us gives way to a hail of stones."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-white-shore-broken-halo",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-broken-halo-cue",
+      "text": "A giant halo above the stair breaks into heavy golden arcs. The nearest drops towards us.",
+      "dark_text": "Something breaks overhead with a sound like a cracked bell."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-white-shore-clay-crows",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-clay-crows-cue",
+      "text": "A flock of crows takes off from the high wall, sending a cascade of loose clay down on us.",
+      "dark_text": "Crows scatter. Lumps of clay slap the path around us."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-white-shore-wall-skin",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-wall-skin-cue",
+      "text": "The black wall blisters high above. Sheets of brittle skin peel off and fall edge first.",
+      "dark_text": "A tearing noise overhead is followed by a cutting hiss."
+    },
+    "stage": "beneath-fall-narrow"
+  }
+]

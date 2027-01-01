@@ -1,0 +1,21 @@
+{
+  "id": "wiesen-grille",
+  "location": "wiesen-10-grille",
+  "activation": "optional",
+  "cue": {
+    "id": "wiesen-grille-cue",
+    "text": "The wren’s two wings each have a hole above the latch.",
+    "kind": "treasure"
+  },
+  "stage": "wiesen-grille-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-grille-open"
+    ]
+  },
+  "purpose": "treasure"
+}

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-kiln-bank-shrine-curtain",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-shrine-curtain-cue",
+      "text": "A silk pouch snags on a hook beyond arm’s reach over a pit of broken votive pots. A torn shrine curtain flutters beside it.",
+      "dark_text": "A heavy curtain flaps. Sharp fragments shift with a brittle tinkle in the pit below."
+    },
+    "stage": "beneath-snag-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-thimble-cups",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-thimble-cups-cue",
+      "text": "A row of thimble-sized cups stands beside a jug. A boy pours one drop into each and serves the dolls at his feet.",
+      "dark_text": "A boy names each guest in turn. A single drop falls after each name."
+    }
+  },
+  {
+    "id": "bs-kiln-bank-plug-maker",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-plug-maker-cue",
+      "text": "A man whittling pond plugs holds up a short wooden screw with a soft wool tip. “What have you got for a hungry man?”",
+      "dark_text": "A knife shaves wood in long strokes. “What have you got for a hungry man?”"
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-crib-wall",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-crib-wall-cue",
+      "text": "Loose stones bulge between the timbers of a retaining wall. A silver gleam lies in a narrow crack just above the mud.",
+      "dark_text": "Mud squeezes between shifting stones. The timber against them strains and squeaks."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-forgotten-verse",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-forgotten-verse-cue",
+      "text": "A funeral singer forgets a verse. Under the dead potter’s chair a child opens the mouth in its ribs and sings the missing line.",
+      "dark_text": "A low chant falters. A child whispers the next few words from somewhere near the floor."
+    }
+  },
+  {
+    "id": "bs-kiln-bank-gourd-hoard",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-gourd-hoard-cue",
+      "text": "A huge dried gourd hangs in a disused smokehouse. Its cut lid is closed with a narrow catch made of twisted wire.",
+      "dark_text": "Old smoke clings to the air. A hollow shell bumps a beam and a wire twangs."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-load-of-shells",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-load-of-shells-cue",
+      "text": "A basket tips on the fishmongers’ balcony. A mass of sharp mussel shells cascades onto the party below.",
+      "dark_text": "A basket scrapes overhead. Thin sharp pieces clatter down with a smell of river mud."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-bat-roost",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-bat-roost-cue",
+      "text": "Bats scatter from a high ledge above a drop into darkness. A glint peeps out from a heap of beetle wings on the ledge.",
+      "dark_text": "Wings brush past. Shrill cries rise and fall over a deep echo."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-kiln-bank-bellows-breath",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-bellows-breath-cue",
+      "text": "A kiln boy fills a pig’s bladder with the bellows and lets go. It whistles round the room into a bowl of wet glaze.",
+      "dark_text": "Bellows wheeze. A long rude whistle ends in a plop and a roar of laughter."
+    }
+  },
+  {
+    "id": "bs-kiln-bank-heel-print",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-heel-print-cue",
+      "text": "An unreadable line of writing curls round a heel print in a floor tile. Its tail points towards a tile that sits proud.",
+      "dark_text": "Soles catch on a raised tile. Fine grooves coil round a deep heel mark beside it."
+    },
+    "stage": "beneath-script-narrow"
+  }
+]

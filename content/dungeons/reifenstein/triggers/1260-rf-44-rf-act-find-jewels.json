@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-jewels",
+  "location": "rf-44",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-jewels-cue",
+    "text": "A floating strap parts in fine cuts. A chain hangs below the surface."
+  },
+  "stage": "rf-find-jewels",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-jewels"
+    ]
+  },
+  "purpose": "treasure"
+}

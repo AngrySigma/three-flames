@@ -1,0 +1,39 @@
+{
+  "id": "ktt-elbow-sweep",
+  "options": [
+    {
+      "id": "duck",
+      "weight": 1,
+      "turns": 0,
+      "check": {
+        "kind": "device"
+      },
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-elbow-ducked",
+            "value": "We ducked clear of the next swing."
+          }
+        ]
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "ktt-demo-sweep",
+            "value": "The elbow struck {actor} and knocked them clear.",
+            "damage": {
+              "faces": 4,
+              "dice": 1
+            }
+          },
+          {
+            "kind": "withdraw",
+            "id": "ktt-demo-knocked-clear"
+          }
+        ]
+      }
+    }
+  ]
+}

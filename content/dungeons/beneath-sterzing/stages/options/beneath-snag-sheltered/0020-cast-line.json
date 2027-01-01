@@ -1,0 +1,56 @@
+{
+  "id": "cast-line",
+  "weight": 5,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "regional-find",
+        "id": "cast-line-result",
+        "value": "A hook caught the wrapping. We drew the whole thing in."
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [],
+    "equipment": [
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "fishing-gear"
+            ]
+          }
+        ]
+      },
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "grappling-hook"
+            ]
+          },
+          {
+            "any_of": [
+              "rope"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "check": {
+    "kind": "sleight-of-hand",
+    "modifier": 3
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "cast-line-miss",
+        "value": "The hook tangled and came away empty."
+      }
+    ]
+  }
+}

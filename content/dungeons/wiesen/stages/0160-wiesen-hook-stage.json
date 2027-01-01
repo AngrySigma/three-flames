@@ -1,0 +1,23 @@
+{
+  "id": "wiesen-hook-stage",
+  "options": [
+    {
+      "id": "wiesen-set-hook",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-hook-rigged"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-wire-taut-cue"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

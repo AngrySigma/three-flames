@@ -1,0 +1,25 @@
+{
+  "id": "ktt-give-order",
+  "options": [
+    {
+      "id": "answer-order",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "check": {
+        "kind": "magic"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "capture-and-stay",
+            "id": "cup",
+            "value": "ktt-cup-leak-cue"
+          }
+        ]
+      }
+    }
+  ]
+}

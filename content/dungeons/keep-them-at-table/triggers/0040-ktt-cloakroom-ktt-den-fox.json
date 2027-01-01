@@ -1,0 +1,21 @@
+{
+  "id": "ktt-den-fox",
+  "location": "ktt-cloakroom",
+  "activation": "optional",
+  "stage": "ktt-den-choice",
+  "cue": {
+    "id": "ktt-den-fox-cue",
+    "text": "A vixen watches from beneath the cupboards.",
+    "dark_text": "We heard cubs stirring under the cupboards."
+  },
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-den-cleared"
+    ]
+  },
+  "purpose": "risk",
+  "contact": {
+    "kind": "creature"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "rf-26",
+  "name": "The slow lock",
+  "cue": {
+    "id": "rf-26-cue",
+    "text": "A counterweight descends a finger at a time above a pit littered with broken buckles. The bars separate the cells from the freight road.",
+    "dark_text": "Iron grates in a narrow slot. Loose metal jingles below."
+  },
+  "wandering": "rf-wander-works"
+}

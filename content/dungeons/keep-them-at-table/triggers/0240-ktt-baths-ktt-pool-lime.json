@@ -1,0 +1,23 @@
+{
+  "id": "ktt-pool-lime",
+  "location": "ktt-baths",
+  "activation": "optional",
+  "stage": "ktt-pool-lime-stage",
+  "cue": {
+    "id": "ktt-pool-lime-cue",
+    "text": "An iron scraper lies beside a white crust studded with hooves.",
+    "kind": "treasure",
+    "dark_text": "Our boots scraped over a hard crust by the pool."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-pool-lime-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

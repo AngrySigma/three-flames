@@ -1,0 +1,10 @@
+{
+  "id": "rf-25",
+  "name": "Lower prison",
+  "cue": {
+    "id": "rf-25-cue",
+    "text": "A row of brass buckles faces the back of the cell wall. Dirty water runs under the straw.",
+    "dark_text": "Water gurgles under wet straw. A buckle knocks against a bolt."
+  },
+  "wandering": "rf-wander-works"
+}

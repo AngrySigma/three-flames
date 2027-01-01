@@ -1,0 +1,18 @@
+{
+  "id": "high-water",
+  "location": "bellwater",
+  "activation": "optional",
+  "cue": {
+    "id": "high-water-cue",
+    "text": "The ford is under water. A fish bowl rises on a cord and disappears behind a lip of rock."
+  },
+  "stage": "high-water-stage",
+  "weight": 7,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "shelf-marked"
+    ]
+  }
+}

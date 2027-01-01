@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-09-57",
+  "location": "rf-09-57",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-09-57-cue",
+    "text": "Iron dogs climb beside the waste grille. The bars are a hand apart.",
+    "dark_text": "A hand finds iron spikes beside the grille. The drop is windy."
+  },
+  "stage": "rf-cross-09-57",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-09-57"
+    ]
+  }
+}

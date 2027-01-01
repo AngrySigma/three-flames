@@ -1,0 +1,21 @@
+{
+  "id": "wiesen-lid",
+  "location": "wiesen-6-bride",
+  "activation": "optional",
+  "cue": {
+    "id": "wiesen-lid-cue",
+    "text": "Red and yellow flowers cover the painted lid. An icicle hangs over the clasp.",
+    "kind": "treasure"
+  },
+  "stage": "wiesen-lid-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-dowry-open"
+    ]
+  },
+  "purpose": "treasure"
+}

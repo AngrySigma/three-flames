@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-split-workings-blind-bore",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-blind-bore-cue",
+      "text": "A drill breaks through the ceiling overhead. Chunks of rock tumble down on the party around its turning tip.",
+      "dark_text": "A grinding sound above us ends in a crack. Stones crash down among us."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-split-workings-mile-of-string",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-mile-of-string-cue",
+      "text": "A girl winds up a ball of string. Far down the gallery a man follows it on hands and knees, picking knots out of his hair.",
+      "dark_text": "A taut string hums. Someone curses and asks for a comb."
+    }
+  },
+  {
+    "id": "bs-split-workings-split-bucket",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-split-bucket-cue",
+      "text": "A draw bucket hangs split in half over a shaft. A pouch catches between its staves too far out to reach by hand.",
+      "dark_text": "A bucket hoop rattles over a hollow drop. The rope above it twists tight."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-split-workings-riddle-post",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-riddle-post-cue",
+      "text": "Rows of marks like tiny ladders climb a prop and end at a knot with a neat ring cut round it.",
+      "dark_text": "A fingertip catches on a circular cut in a post. The wood smells freshly pared."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-split-workings-worn-saints",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-worn-saints-cue",
+      "text": "The saints on a little altar have smooth faces. A passing miner rubs his thumb over each nose in turn.",
+      "dark_text": "A man murmurs a list of saints. His sleeve brushes the wall between names."
+    }
+  },
+  {
+    "id": "bs-split-workings-white-scar",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-white-scar-cue",
+      "text": "A fresh scar runs up the side of a pit to a high ledge. A crescent of polished metal glints on the lip above the drop.",
+      "dark_text": "Stone dust catches in the throat. Grains trickle down a long slope into silence."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-split-workings-bent-key",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-bent-key-cue",
+      "text": "A lock mender holds out a tiny forked key with teeth on the inside. He asks for food in exchange.",
+      "dark_text": "Keys jingle. A man asks if we have anything left from dinner."
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-split-workings-last-shift",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-last-shift-cue",
+      "text": "A dusty crew comes off shift carrying their smallest man asleep on a hurdle. His hands still swing an imaginary pick.",
+      "dark_text": "A hurdle creaks past. A sleeper grunts in time with distant picks."
+    }
+  },
+  {
+    "id": "bs-split-workings-hide-coffer",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-hide-coffer-cue",
+      "text": "A closed coffer covered in cowhide sits among the offcuts. The hair wears thin round a narrow catch low on the front.",
+      "dark_text": "A hand on the coffer feels stiff hair and a cold sliver of metal."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-split-workings-crossed-wedges",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-crossed-wedges-cue",
+      "text": "Two old wedges cross in a narrow crack in loose rock. A strip of something bright as silver gleams behind the iron.",
+      "dark_text": "Two iron wedges ring against each other as the rock settles."
+    },
+    "stage": "beneath-crack-deep"
+  }
+]

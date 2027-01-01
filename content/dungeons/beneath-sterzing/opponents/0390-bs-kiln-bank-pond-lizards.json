@@ -1,0 +1,13 @@
+{
+  "id": "bs-kiln-bank-pond-lizards",
+  "name": "three long lizards chasing fish across the mud",
+  "count": 3,
+  "hit_dice": 2,
+  "stamina": 3,
+  "wounds": 4,
+  "defence": 1,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 7,
+  "opening_feet": 20
+}

@@ -1,0 +1,65 @@
+{
+  "id": "rf-find-cast",
+  "options": [
+    {
+      "id": "rf-recover-cast",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-cast"
+          },
+          {
+            "kind": "take",
+            "id": "rf-cast"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-cast"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar",
+                  "pick"
+                ]
+              },
+              {
+                "any_of": [
+                  "pole",
+                  "spike-wooden"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "check": {
+        "kind": "architecture"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "rf-rockfall",
+            "value": "A plate of stone broke loose overhead.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

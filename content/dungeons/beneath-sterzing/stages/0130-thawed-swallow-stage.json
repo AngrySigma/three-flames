@@ -1,0 +1,23 @@
+{
+  "id": "thawed-swallow-stage",
+  "options": [
+    {
+      "id": "thawed-swallow-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "thawed-swallow-account",
+            "value": "We fitted the pieces together. “Eldest son, take this supper home to your mother.” A milk carrier took a rubbing downriver."
+          },
+          {
+            "kind": "set-flag",
+            "id": "swallow-copied"
+          }
+        ]
+      }
+    }
+  ]
+}

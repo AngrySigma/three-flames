@@ -1,0 +1,146 @@
+{
+  "id": "wiesen-lid-stage",
+  "knock_opens": "wiesen-lift-lid",
+  "inspections": [
+    {
+      "id": "wiesen-painted-lid",
+      "name": "the painted lid"
+    }
+  ],
+  "options": [
+    {
+      "id": "wiesen-lift-lid",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-dowry-open"
+          },
+          {
+            "kind": "expose",
+            "id": "wiesen-dowry"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-dowry-exposed-cue"
+          }
+        ]
+      },
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "wiesen-els-mark"
+        ],
+        "clear": []
+      }
+    },
+    {
+      "id": "wiesen-lift-with-tongs",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-dowry-open"
+          },
+          {
+            "kind": "expose",
+            "id": "wiesen-dowry"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-dowry-exposed-cue"
+          }
+        ]
+      },
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-els-mark"
+        ],
+        "item": "wiesen-tongs"
+      }
+    },
+    {
+      "id": "wiesen-sluice-seam",
+      "turns": 2,
+      "weight": 3,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-dowry-open"
+          },
+          {
+            "kind": "expose",
+            "id": "wiesen-dowry"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-dowry-exposed-cue"
+          }
+        ]
+      },
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-els-mark",
+          "wiesen-tongs-seen"
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "wiesen-lever-lid",
+      "turns": 1,
+      "weight": 2,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-dowry-open"
+          },
+          {
+            "kind": "expose",
+            "id": "wiesen-dowry"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-dowry-exposed-cue"
+          }
+        ]
+      },
+      "check": {
+        "kind": "device"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "wiesen-ice-tooth",
+            "value": "The icicle fell and struck {actor}.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ],
+        "next": "wiesen-jam-stage"
+      },
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-els-mark",
+          "wiesen-tongs-seen"
+        ]
+      },
+      "purpose": "risk"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "bs-kiln-bank-bullfrogs",
+  "name": "five bullfrogs with jaws big enough for a boot",
+  "count": 5,
+  "hit_dice": 1,
+  "stamina": 1,
+  "wounds": 3,
+  "defence": 1,
+  "armour": 0,
+  "damage_die": 4,
+  "morale": 6,
+  "opening_feet": 10
+}

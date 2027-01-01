@@ -1,0 +1,61 @@
+{
+  "id": "wiesen-ring-stage",
+  "options": [
+    {
+      "id": "wiesen-draw-tube",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-tube-open"
+          },
+          {
+            "kind": "expose",
+            "id": "wiesen-tube"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-tube-exposed-cue"
+          }
+        ]
+      },
+      "requires_light": true,
+      "requires": {
+        "set": [
+          "wiesen-hook-rigged"
+        ],
+        "clear": []
+      }
+    },
+    {
+      "id": "wiesen-chip-ring",
+      "turns": 2,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-tube-open"
+          },
+          {
+            "kind": "expose",
+            "id": "wiesen-tube"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-tube-exposed-cue"
+          }
+        ]
+      },
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [
+          "wiesen-hook-rigged"
+        ]
+      }
+    }
+  ]
+}

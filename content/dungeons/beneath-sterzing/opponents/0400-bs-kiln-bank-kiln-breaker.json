@@ -1,0 +1,13 @@
+{
+  "id": "bs-kiln-bank-kiln-breaker",
+  "name": "a great burrowing tortoise with bricks wedged in its shell",
+  "count": 1,
+  "hit_dice": 5,
+  "stamina": 4,
+  "wounds": 14,
+  "defence": 0,
+  "armour": 3,
+  "damage_die": 10,
+  "morale": 9,
+  "opening_feet": 30
+}

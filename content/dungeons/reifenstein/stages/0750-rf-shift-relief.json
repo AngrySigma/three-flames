@@ -1,0 +1,23 @@
+{
+  "id": "rf-shift-relief",
+  "options": [
+    {
+      "id": "rf-witness-shift",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-pump-primed"
+          },
+          {
+            "kind": "report",
+            "id": "rf-shift-over",
+            "value": "They had kept a full watch together. The feed held."
+          }
+        ]
+      }
+    }
+  ]
+}

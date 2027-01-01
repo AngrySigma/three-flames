@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-engine-cradle-rack",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-rack-cue",
+      "text": "Glowing marks run along an empty rack. The last three repeat on a loose panel underneath.",
+      "dark_text": "A hollow panel hums under an empty rack."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-writing-hand",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-writing-hand-cue",
+      "text": "A brass hand writes the same unfamiliar sign in the dust and points at a hollow rail.",
+      "dark_text": "A fingertip scrapes in dust and taps a rail."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-engine-cradle-silver-table",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-silver-table-cue",
+      "text": "Rows of strange letters slide across a silver tabletop and gather over the outline of a drawer.",
+      "dark_text": "A shallow drawer rattles under a metal table."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-engine-cradle-repeating",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-repeating-cue",
+      "text": "A row of unreadable little flags is painted on the floor. All the poles lean towards a covered drain.",
+      "dark_text": "Our feet sound hollow near a drain cover."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-wrist",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-wrist-cue",
+      "text": "Fine lines of script circle the wrist of a fallen brass arm. The last ends at a seam in the palm.",
+      "dark_text": "We trace tiny marks around a metal wrist."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-plate",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-plate-cue",
+      "text": "The same angular signs occur on a numbered plate and on a small plug at the back of a chair.",
+      "dark_text": "Our hands find a raised plug in the back of a chair."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-engine-cradle-dead-sky",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-dead-sky-cue",
+      "text": "Letters appear among the stars in a dark pane. They draw together above a slit in the frame.",
+      "dark_text": "A faint clicking comes from the frame of a pane."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-engine-cradle-purple",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-purple-cue",
+      "text": "A band of purple signs curls round a support, ending in the outline of a pocket at knee height.",
+      "dark_text": "We touch a small recess low on a support."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-tubes",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-tubes-cue",
+      "text": "Pale marks inside a glass tube float to one end and point down at a hollow stop.",
+      "dark_text": "Tiny hard things patter inside a long tube."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-heel",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-heel-cue",
+      "text": "Unreadable cuts cover a giant footprint in the floor. A sign shaped like a lid sits at the heel.",
+      "dark_text": "Our boots fit side by side in one enormous footprint."
+    },
+    "stage": "beneath-script-deep"
+  }
+]

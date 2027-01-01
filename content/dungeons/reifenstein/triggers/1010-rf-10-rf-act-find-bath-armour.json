@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-bath-armour",
+  "location": "rf-10",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-bath-armour-cue",
+    "text": "A loaded frame barely fits the bath doorway."
+  },
+  "stage": "rf-find-bath-armour",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-bath-armour"
+    ]
+  },
+  "purpose": "treasure"
+}

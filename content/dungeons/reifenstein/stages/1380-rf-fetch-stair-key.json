@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-stair-key",
+  "options": [
+    {
+      "id": "rf-lift-stair-key",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-stair-key"
+          },
+          {
+            "kind": "take",
+            "id": "rf-stair-key"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-stair-key"
+          }
+        ]
+      }
+    }
+  ]
+}

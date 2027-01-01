@@ -1,0 +1,119 @@
+{
+  "id": "rf-cross-11-33",
+  "options": [
+    {
+      "id": "rf-climb-line",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-11-33"
+          },
+          {
+            "kind": "report",
+            "id": "rf-climb-line",
+            "value": "We found the line still in place beside the pipe."
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-riser-line"
+        ],
+        "clear": []
+      }
+    },
+    {
+      "id": "rf-lower-rope",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-11-33"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-riser-line"
+          },
+          {
+            "kind": "report",
+            "id": "rf-lower-rope",
+            "value": "We lowered a line down the dry shaft beside the pipe."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "rf-riser-line"
+        ],
+        "at_room": "rf-11",
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rope"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-scale-riser",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-11-33"
+          },
+          {
+            "kind": "report",
+            "id": "rf-scale-riser",
+            "value": "We followed the salt streak up from the wheel and climbed the dry shaft."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "at_room": "rf-33",
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crampons",
+                  "grappling-hook"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-11-33"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

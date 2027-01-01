@@ -1,0 +1,59 @@
+{
+  "id": "rf-compare-07",
+  "options": [
+    {
+      "id": "rf-compare-35",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-living"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "known_cue": "rf-beat-35"
+      }
+    },
+    {
+      "id": "rf-compare-39",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-living"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "known_cue": "rf-beat-39"
+      }
+    },
+    {
+      "id": "rf-compare-43",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-living"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "known_cue": "rf-beat-43"
+      }
+    }
+  ]
+}

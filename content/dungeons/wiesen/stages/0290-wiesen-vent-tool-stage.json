@@ -1,0 +1,38 @@
+{
+  "id": "wiesen-vent-tool-stage",
+  "knock_opens": "wiesen-pry-vent",
+  "options": [
+    {
+      "id": "wiesen-pry-vent",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-vent-open"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-draft-cue"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

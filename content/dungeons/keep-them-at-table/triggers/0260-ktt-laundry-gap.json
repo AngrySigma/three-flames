@@ -1,0 +1,17 @@
+{
+  "id": "ktt-laundry-gap",
+  "location": "ktt-laundry",
+  "activation": "entry",
+  "stage": "ktt-laundry-fall",
+  "requires_light": false,
+  "dark_only": true,
+  "repeatable": true,
+  "cue": {
+    "id": "ktt-laundry-gap-cue",
+    "text": "The floor breaks away beside the drying frame.",
+    "dark_text": "A boot went over the edge of a gap in the floor."
+  },
+  "contact": {
+    "kind": "hazard"
+  }
+}

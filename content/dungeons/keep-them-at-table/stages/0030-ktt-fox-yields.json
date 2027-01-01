@@ -1,0 +1,27 @@
+{
+  "id": "ktt-fox-yields",
+  "options": [
+    {
+      "id": "pass",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-fox-yielded",
+            "value": "The vixen drew back to her cubs and let us pass."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-fox-room-cleared"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-fox-clear-cue"
+          }
+        ]
+      }
+    }
+  ]
+}

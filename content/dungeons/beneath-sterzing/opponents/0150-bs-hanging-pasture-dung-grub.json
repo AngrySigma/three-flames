@@ -1,0 +1,13 @@
+{
+  "id": "bs-hanging-pasture-dung-grub",
+  "name": "a great white grub heaving out of the dung",
+  "count": 1,
+  "hit_dice": 4,
+  "stamina": 2,
+  "wounds": 12,
+  "defence": 0,
+  "armour": 0,
+  "damage_die": 8,
+  "morale": 8,
+  "opening_feet": 10
+}

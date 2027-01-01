@@ -1,0 +1,13 @@
+{
+  "id": "bs-white-shore-ledge-kites",
+  "name": "three leather-winged kites with hooked feet",
+  "count": 3,
+  "hit_dice": 2,
+  "stamina": 3,
+  "wounds": 5,
+  "defence": 3,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 7,
+  "opening_feet": 40
+}

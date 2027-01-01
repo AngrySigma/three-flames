@@ -1,0 +1,24 @@
+{
+  "id": "wiesen-desk",
+  "location": "wiesen-10-grille",
+  "activation": "optional",
+  "cue": {
+    "id": "wiesen-desk-cue",
+    "text": "Coins appear to lie under the ice on the desk.",
+    "kind": "treasure"
+  },
+  "stage": "wiesen-desk-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-grille-open",
+      "wiesen-hook-rigged",
+      "wiesen-tongs-seen",
+      "wiesen-decoys-read"
+    ]
+  },
+  "purpose": "treasure"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-study-21",
+  "location": "rf-21",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-study-21-cue",
+    "text": "The same clause appears on both rolls under the press."
+  },
+  "stage": "rf-study-21",
+  "weight": 4,
+  "requires_light": true
+}

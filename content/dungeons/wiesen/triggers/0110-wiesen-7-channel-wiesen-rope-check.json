@@ -1,0 +1,32 @@
+{
+  "id": "wiesen-rope-check",
+  "location": "wiesen-7-channel",
+  "activation": "entry",
+  "cue": {
+    "id": "wiesen-rope-check-cue",
+    "text": "Our rope will reach both ends of the beam.",
+    "kind": "other"
+  },
+  "stage": "wiesen-rope-check-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-beam-safe",
+      "wiesen-rope-ready"
+    ],
+    "equipment": [
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "rope"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

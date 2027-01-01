@@ -1,0 +1,14 @@
+{
+  "id": "bs-engine-cradle-rivet-hounds",
+  "name": "three iron hounds snapping up hot rivets",
+  "count": 3,
+  "hit_dice": 3,
+  "stamina": 0,
+  "wounds": 12,
+  "defence": 1,
+  "armour": 2,
+  "damage_die": 8,
+  "morale": 12,
+  "opening_feet": 40,
+  "sleep_immune": true
+}

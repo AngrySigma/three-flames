@@ -1,0 +1,23 @@
+{
+  "id": "ring-at-rest-stage",
+  "options": [
+    {
+      "id": "ring-at-rest-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ring-at-rest-account",
+            "value": "We counted twelve beats, then twelve more. The scalding pulse never came. The smallest fish were already laying eggs."
+          },
+          {
+            "kind": "set-flag",
+            "id": "fish-returned"
+          }
+        ]
+      }
+    }
+  ]
+}

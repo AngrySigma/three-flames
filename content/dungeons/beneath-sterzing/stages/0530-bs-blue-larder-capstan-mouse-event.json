@@ -1,0 +1,82 @@
+{
+  "id": "bs-blue-larder-capstan-mouse-event",
+  "options": [
+    {
+      "id": "ease-hub",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "ease-hub-result",
+            "value": "We slowed the hub, freed the seal and earned our pay."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "tinkering",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "ease-hub-miss",
+            "value": "The hub caught our fingers.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "stop-drum",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "stop-drum-result",
+            "value": "We stopped the drum with a spike and returned the seal for a fee."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "spike-wooden",
+                  "spike-iron"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We kept clear of the spokes."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

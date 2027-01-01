@@ -1,0 +1,27 @@
+{
+  "id": "rf-restore-ballast",
+  "options": [
+    {
+      "id": "rf-refit-type",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "bind",
+            "id": "rf-type"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "rf-ballast-missing"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-type"
+      }
+    }
+  ]
+}

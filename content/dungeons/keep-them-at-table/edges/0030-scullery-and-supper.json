@@ -1,0 +1,68 @@
+[
+  {
+    "id": "ktt-e16",
+    "from": "ktt-red-dog",
+    "to": "ktt-scullery",
+    "feet": 180,
+    "cue": {
+      "id": "ktt-e16-cue",
+      "text": "A blackened stair drops behind the red-dog bench. A stone apron outside the scullery and a broad recess 120 ft up from it offer resting places."
+    },
+    "purpose": "rescue"
+  },
+  {
+    "id": "ktt-e17",
+    "from": "ktt-service-landing",
+    "to": "ktt-scullery",
+    "feet": 60,
+    "cue": {
+      "id": "ktt-e17-cue",
+      "text": "A kitchen pipe follows the service stair down."
+    }
+  },
+  {
+    "id": "ktt-e18",
+    "from": "ktt-service-landing",
+    "to": "ktt-ossuary-view",
+    "feet": 90,
+    "cue": {
+      "id": "ktt-e18-cue",
+      "text": "A low stone screen faces the burial lane. Hands stop short of the observation recess."
+    }
+  },
+  {
+    "id": "ktt-e19",
+    "from": "ktt-scullery",
+    "to": "ktt-carving-hatch",
+    "feet": 30,
+    "cue": {
+      "id": "ktt-e19-cue",
+      "text": "A narrow standing gallery ends at a fixed viewing grille. There is room to turn around."
+    }
+  },
+  {
+    "id": "ktt-e20",
+    "from": "ktt-scullery",
+    "to": "ktt-service-sill",
+    "feet": 120,
+    "cue": {
+      "id": "ktt-e20-cue",
+      "text": "Wine gutters and tray scuffs lead to a black-stone strip. The return is visible from the strip."
+    },
+    "purpose": "rescue"
+  },
+  {
+    "id": "ktt-e21",
+    "from": "ktt-service-sill",
+    "to": "ktt-supper-hall",
+    "feet": 20,
+    "cue": {
+      "id": "ktt-e21-cue",
+      "text": "The black strip bounds the hall paving. The cup station is within 20 ft of the sill.",
+      "kind": "obstacle"
+    },
+    "inward_flag": "ktt-cover",
+    "estimated_feet": 20,
+    "purpose": "rescue"
+  }
+]

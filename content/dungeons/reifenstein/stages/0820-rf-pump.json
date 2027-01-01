@@ -1,0 +1,23 @@
+{
+  "id": "rf-pump",
+  "options": [
+    {
+      "id": "rf-prime",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-pump-primed"
+          },
+          {
+            "kind": "report",
+            "id": "rf-primed",
+            "value": "The water fell below the sill."
+          }
+        ]
+      }
+    }
+  ]
+}

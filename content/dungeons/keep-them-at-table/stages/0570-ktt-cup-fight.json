@@ -1,0 +1,27 @@
+{
+  "id": "ktt-cup-fight",
+  "options": [
+    {
+      "id": "fight-servants",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "ktt-thirsty",
+        "noisy": false
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "ktt-fight-servants-lost"
+          }
+        ]
+      },
+      "purpose": "risk"
+    }
+  ]
+}

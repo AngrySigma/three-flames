@@ -1,0 +1,81 @@
+{
+  "id": "bs-blue-larder-sledge-passenger-event",
+  "options": [
+    {
+      "id": "heave",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "heave-result",
+            "value": "We heaved the runner out and collected our tip."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "strength",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "heave-miss",
+            "value": "The block slid sideways and pinned a boot.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pry-runner",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "pry-runner-result",
+            "value": "We levered the runner up. The driver paid us."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We waited until the sledges passed."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

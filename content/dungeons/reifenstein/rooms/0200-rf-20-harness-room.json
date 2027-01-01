@@ -1,0 +1,10 @@
+{
+  "id": "rf-20",
+  "name": "Harness room",
+  "cue": {
+    "id": "rf-20-cue",
+    "text": "A padded jack creeps across a bench on the backs of a hundred beetles. A separate little winch holds a harness up for fitting.",
+    "dark_text": "Leather creaks under strain. Tiny feet tick across the bench."
+  },
+  "wandering": "rf-wander-upper"
+}

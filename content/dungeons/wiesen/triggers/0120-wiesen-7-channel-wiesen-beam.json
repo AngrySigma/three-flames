@@ -1,0 +1,20 @@
+{
+  "id": "wiesen-beam",
+  "location": "wiesen-7-channel",
+  "activation": "optional",
+  "cue": {
+    "id": "wiesen-beam-cue",
+    "text": "The beam rolls against the ice lip. A loose packing board lies beside it, just too short to wedge between beam and bank.",
+    "kind": "other"
+  },
+  "stage": "wiesen-beam-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-beam-safe"
+    ]
+  }
+}

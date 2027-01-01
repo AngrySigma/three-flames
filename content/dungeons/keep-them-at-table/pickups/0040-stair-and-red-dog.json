@@ -1,0 +1,41 @@
+[
+  {
+    "id": "ktt-horses-gutter",
+    "name": "the little silver horses caught in the stair gutter",
+    "room": "ktt-dare-stair",
+    "silver": 216,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-chalk-stakes",
+    "name": "a twist of cloth full of tiny silver mares",
+    "room": "ktt-dare-stair",
+    "silver": 138,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-chalk-pennies",
+    "name": "a horn cup of old pennies",
+    "room": "ktt-dare-stair",
+    "silver": 142,
+    "kind": "coins",
+    "hidden": true
+  },
+  {
+    "id": "ktt-dog-bells",
+    "name": "a string of silver harness bells",
+    "room": "ktt-red-dog",
+    "silver": 148,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-dog-tags",
+    "name": "a handful of stamped bronze claim tags",
+    "room": "ktt-red-dog",
+    "silver": 160,
+    "kind": "valuable",
+    "hidden": true
+  }
+]

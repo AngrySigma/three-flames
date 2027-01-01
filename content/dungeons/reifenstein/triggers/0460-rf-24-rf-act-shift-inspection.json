@@ -1,0 +1,17 @@
+{
+  "id": "rf-act-shift-inspection",
+  "location": "rf-24",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-shift-inspection-cue",
+    "text": "A morning inspector tests the cage. The brake needs a pawl."
+  },
+  "stage": "rf-shift-inspection",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "watch": "morning"
+  }
+}

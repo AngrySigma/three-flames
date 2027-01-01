@@ -1,0 +1,9 @@
+{
+  "id": "ktt-mouth",
+  "name": "Quarry mouth",
+  "cue": {
+    "id": "ktt-mouth-cue",
+    "text": "Daylight falls on the split block and the first stair."
+  },
+  "wandering": "shallow"
+}

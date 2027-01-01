@@ -1,0 +1,44 @@
+{
+  "id": "ktt-fresh-order",
+  "options": [
+    {
+      "id": "answer-fresh-order",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-fresh-order",
+            "value": "Aelia orders another guest to attend the wine station."
+          },
+          {
+            "kind": "withdraw",
+            "id": "ktt-fresh-order-return"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "no_captive": true
+      },
+      "check": {
+        "kind": "magic"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-fresh-order",
+            "value": "Aelia orders another guest to attend the wine station."
+          },
+          {
+            "kind": "capture",
+            "id": "cup"
+          }
+        ]
+      }
+    }
+  ]
+}

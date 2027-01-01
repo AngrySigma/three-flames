@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-bellwater-cork-shoes",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-cork-shoes-cue",
+      "text": "A man in thick cork shoes strides confidently across a pool the depth of a saucer. On the bank his friends applaud.",
+      "dark_text": "A few slapping steps in shallow water draw a great round of applause."
+    }
+  },
+  {
+    "id": "bs-bellwater-drowned-harrow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-drowned-harrow-cue",
+      "text": "A harrow tooth sticks out of a loose pile of stone in the wash. In a narrow crack beside the iron there’s a gleam like cut amber.",
+      "dark_text": "Iron twangs under the push of the water. Loose stones grate around it."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-bellwater-singing-strap",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-singing-strap-cue",
+      "text": "A porter offers a little bone wheel in return for food. When she runs it down her wet shoulder strap it sings like a bird.",
+      "dark_text": "A quick chirrup runs down the scale. A woman offers to trade for a meal."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-bellwater-braided-roots",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-braided-roots-cue",
+      "text": "Roots hang like wet hair from a high ledge over a dizzy drop. In the middle of a neat braid there’s a glint of gold.",
+      "dark_text": "Drops fall from overhead into a deep hollow. Wet fibres brush our cheeks."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-bellwater-fish-scale-map",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-fish-scale-map-cue",
+      "text": "A skin stretched over a frame bears rows of odd symbols in fish scales. They converge on a sketch of a hollow foot of the frame.",
+      "dark_text": "A stiff skin drums on a wooden frame. One foot gives a hollow knock."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-bellwater-sunken-loaf",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-sunken-loaf-cue",
+      "text": "A loaf of bread sits whole on the riverbed. A shoal pours out of a hole in the crust, leaving the loaf to fold flat.",
+      "dark_text": "A rush of little fins breaks the surface. The water smells of sour bread."
+    }
+  },
+  {
+    "id": "bs-bellwater-spar-box",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-spar-box-cue",
+      "text": "A snapped mast turns slowly in a backwater. A closed brass box on the stump has a narrow catch shaped like a pair of lips.",
+      "dark_text": "A spar grinds round in the mud. Metal taps against the broken end."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-bellwater-blackberry-knot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-blackberry-knot-cue",
+      "text": "Beyond reach over a bank of quaking silt, a bundle snags on a trailing bramble. Its knots are thick with blackberry seeds.",
+      "dark_text": "Thorns rake coarse cloth across a patch of bubbling mud."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-bellwater-half-a-song",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-half-a-song-cue",
+      "text": "Two crews pass each other in the narrows. One sings the first half of each line and the other finishes it, well after the boats part.",
+      "dark_text": "Two boat songs fit together for a moment, then drift apart."
+    }
+  },
+  {
+    "id": "bs-bellwater-chalk-teeth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-chalk-teeth-cue",
+      "text": "The roar of the falls shakes the chalk teeth overhead. Several snap off at once and come tumbling down on us.",
+      "dark_text": "Sharp cracks cut through the roar of the falls. Hard lumps burst at our feet."
+    },
+    "stage": "beneath-fall-sheltered"
+  }
+]

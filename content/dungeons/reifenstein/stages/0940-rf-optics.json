@@ -1,0 +1,55 @@
+{
+  "id": "rf-optics",
+  "options": [
+    {
+      "id": "rf-measure",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-mark",
+            "value": "The water was level with the upper mark."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-fit-sight",
+      "weight": 12,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-warning"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-sight"
+      }
+    },
+    {
+      "id": "rf-fit-lens",
+      "weight": 12,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-warning"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-amber"
+      }
+    }
+  ]
+}

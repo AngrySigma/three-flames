@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-hanging-pasture-knotted-beard",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-knotted-beard-cue",
+      "text": "An old man ties his beard to his belt before leaning over the curds. The apprentices solemnly tuck in their bare chins.",
+      "dark_text": "Curds squelch. An old voice warns, “Mind your beards, lads.”"
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-hay-knife",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-hay-knife-cue",
+      "text": "A hay knife slices through a root mat overhead. Loose stones buried in the mat spill down on us.",
+      "dark_text": "A blade saws through fibres. Stones come clattering down from above."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-last-bobbin",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-last-bobbin-cue",
+      "text": "A bobbin rolls back and forth along a high ledge above a drop. Something glints each time it rolls aside.",
+      "dark_text": "Wood rattles back and forth overhead, pausing at each end."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-split-stool",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-split-stool-cue",
+      "text": "Unfamiliar letters circle a milking stool. A long flourish curls towards a plug in the underside of the seat.",
+      "dark_text": "A milking stool rocks on short legs. A small bump interrupts the smooth wood underneath."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-cold-nose",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-cold-nose-cue",
+      "text": "A snail lowers one horn into a cup of cold water. By the time the herder notices, the horn has curled into a spring.",
+      "dark_text": "A faint fizz comes from a cup. Someone laughs and tips the water out."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-horn-ladder",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-horn-ladder-cue",
+      "text": "A ladder of horn rungs hangs over a cleft. A broken rung snags a parcel a good arm’s length beyond our reach.",
+      "dark_text": "Hollow rungs knock together over a rush of cold air."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-measuring-rod",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-measuring-rod-cue",
+      "text": "A milk clerk holds up a little square that folds through itself. She wants to trade it for a bite of lunch.",
+      "dark_text": "A hinge clicks several times. A woman asks whether we’ve eaten all our lunch."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-lost-salt",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-lost-salt-cue",
+      "text": "Salt crusts the edges of a narrow crack in loose limestone. At the back a gleam like cut crystal catches the light.",
+      "dark_text": "A salty trickle wets our hands. Loose stone grates against the wall."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-hanging-pasture-prize-rump",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-prize-rump-cue",
+      "text": "A herder with a prize ribbon waits for a champion snail to come out of its shell. He has brought a stool and his supper.",
+      "dark_text": "A man sets a stool down. “Take your time, champion. I’ve brought supper.”"
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-cream-safe",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-cream-safe-cue",
+      "text": "An upturned skimming pan shelters a closed brass box. A narrow catch sits where the handles meet.",
+      "dark_text": "A pan rings under a boot. The metal beneath it is slick with cream."
+    },
+    "stage": "beneath-cache-sheltered"
+  }
+]

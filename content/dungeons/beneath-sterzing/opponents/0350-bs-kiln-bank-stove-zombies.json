@@ -1,0 +1,14 @@
+{
+  "id": "bs-kiln-bank-stove-zombies",
+  "name": "two soot-black zombies in aprons of iron scales",
+  "count": 2,
+  "hit_dice": 2,
+  "stamina": 0,
+  "wounds": 9,
+  "defence": 0,
+  "armour": 2,
+  "damage_die": 8,
+  "morale": 12,
+  "opening_feet": 30,
+  "sleep_immune": true
+}

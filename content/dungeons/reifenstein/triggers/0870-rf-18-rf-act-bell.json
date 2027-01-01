@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-bell",
+  "location": "rf-18",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-bell-cue",
+    "text": "At chest height a jewelled badge stops the iron tongue. The wind tugs at it. A stair bends out of sight."
+  },
+  "stage": "rf-bell",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-badge"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "rf-grille-lever",
+  "options": [
+    {
+      "id": "rf-prop-grille",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-wedged"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-open-26-58"
+          },
+          {
+            "kind": "consume",
+            "id": "rf-wedges"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-wedges"
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "bs-engine-cradle-ballast-event",
+  "options": [
+    {
+      "id": "time-weight",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "time-weight-result",
+            "value": "We measured the pause and slipped the metal free."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "tinkering",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "time-weight-miss",
+            "value": "A weight came back early and caught a wrist.",
+            "damage": {
+              "dice": 1,
+              "faces": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shift-weight",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "shift-weight-result",
+            "value": "We pushed the lump out of the track from a safe distance."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "pole",
+                  "staff-2h",
+                  "spear",
+                  "half-pike",
+                  "boar-spear",
+                  "bear-spear",
+                  "pike-2h",
+                  "silver-spear",
+                  "silver-half-pike",
+                  "silver-boar-spear",
+                  "silver-bear-spear"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We crossed one at a time."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

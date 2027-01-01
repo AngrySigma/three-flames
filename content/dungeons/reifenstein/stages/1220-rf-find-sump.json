@@ -1,0 +1,33 @@
+{
+  "id": "rf-find-sump",
+  "options": [
+    {
+      "id": "rf-recover-sump",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-sump"
+          },
+          {
+            "kind": "take",
+            "id": "rf-sump"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-sump"
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-diverted"
+        ],
+        "clear": []
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

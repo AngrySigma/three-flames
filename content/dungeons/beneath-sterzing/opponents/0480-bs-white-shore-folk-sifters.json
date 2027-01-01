@@ -1,0 +1,13 @@
+{
+  "id": "bs-white-shore-folk-sifters",
+  "name": "two shard sifters in coats of overlapping tiles",
+  "count": 2,
+  "hit_dice": 3,
+  "stamina": 5,
+  "wounds": 7,
+  "defence": 1,
+  "armour": 3,
+  "damage_die": 8,
+  "morale": 8,
+  "opening_feet": 20
+}

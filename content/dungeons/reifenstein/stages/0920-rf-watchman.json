@@ -1,0 +1,39 @@
+{
+  "id": "rf-watchman",
+  "options": [
+    {
+      "id": "rf-fight-watch",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "rf-lantern-guard"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "rf-guard-retreat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-flee-watch",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "rf-guard-retreat"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

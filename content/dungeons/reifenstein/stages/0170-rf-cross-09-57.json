@@ -1,0 +1,53 @@
+{
+  "id": "rf-cross-09-57",
+  "options": [
+    {
+      "id": "rf-iron-dogs",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-09-57"
+          },
+          {
+            "kind": "report",
+            "id": "rf-iron-dogs",
+            "value": "We climbed the iron dogs beside the barred grille."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rope"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-09-57"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

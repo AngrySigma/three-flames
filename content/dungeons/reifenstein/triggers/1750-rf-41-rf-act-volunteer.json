@@ -1,0 +1,21 @@
+{
+  "id": "rf-act-volunteer",
+  "location": "rf-41",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-volunteer-cue",
+    "text": "A keeper rests both hands on the scales."
+  },
+  "stage": "rf-volunteer",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-returned-knot"
+    ],
+    "clear": [
+      "rf-keeper-willing"
+    ],
+    "known_cue": "rf-charter"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-13-54",
+  "location": "rf-13-54",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-13-54-cue",
+    "text": "One chair faces a high private step.",
+    "dark_text": "A single step comes almost to the knee."
+  },
+  "stage": "rf-cross-13-54",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-13-54"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "star-table",
+  "location": "engine-cradle",
+  "activation": "optional",
+  "cue": {
+    "id": "star-table-cue",
+    "text": "Above the walk, one star stays fixed as all the others wheel past. A row of brass hands points at it."
+  },
+  "stage": "star-table-stage",
+  "weight": 6,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "course-seen"
+    ]
+  }
+}

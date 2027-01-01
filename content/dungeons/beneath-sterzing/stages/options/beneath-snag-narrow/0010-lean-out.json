@@ -1,0 +1,32 @@
+{
+  "id": "lean-out",
+  "weight": 2,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "regional-find",
+        "id": "lean-out-result",
+        "value": "With two feet braced we just reached it and drew it in."
+      }
+    ]
+  },
+  "purpose": "risk",
+  "check": {
+    "kind": "skill",
+    "chance": 4
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "damage",
+        "id": "lean-out-miss",
+        "value": "A boot slipped at full stretch. The edge took skin with it.",
+        "damage": {
+          "dice": 1,
+          "faces": 6
+        }
+      }
+    ]
+  }
+}

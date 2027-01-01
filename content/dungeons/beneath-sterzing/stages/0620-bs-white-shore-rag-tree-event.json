@@ -1,0 +1,104 @@
+{
+  "id": "bs-white-shore-rag-tree-event",
+  "options": [
+    {
+      "id": "scale-tree",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "scale-tree-result",
+            "value": "We climbed the iron trunk between two snaps and freed the purse."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "climb",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "scale-tree-miss",
+            "value": "The branches pinched us against the trunk.",
+            "damage": {
+              "dice": 1,
+              "faces": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pull-rag",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "pull-rag-result",
+            "value": "We hooked the purse out before the branches shut."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "bill",
+                  "halberd",
+                  "horsemans-pick",
+                  "ranseur",
+                  "military-fork",
+                  "mancatcher-2h",
+                  "silver-bill",
+                  "silver-halberd",
+                  "silver-ranseur",
+                  "silver-military-fork"
+                ]
+              }
+            ]
+          },
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "grappling-hook"
+                ]
+              },
+              {
+                "any_of": [
+                  "rope"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We kept clear of the iron boughs."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

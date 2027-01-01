@@ -1,0 +1,10 @@
+{
+  "id": "rf-36",
+  "name": "The last redoubt",
+  "cue": {
+    "id": "rf-36-cue",
+    "text": "There is one dented drinking cup per defender. Two bell wires come together behind a vacant swivel mount.",
+    "dark_text": "Two wires meet at a bell tongue. A cold draught comes through the wall."
+  },
+  "wandering": "rf-wander-works"
+}

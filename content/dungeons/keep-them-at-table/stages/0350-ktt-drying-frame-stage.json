@@ -1,0 +1,12 @@
+{
+  "id": "ktt-drying-frame-stage",
+  "inspections": [
+    {
+      "id": "ktt-outlined-shirt",
+      "name": "the shirt marked with white grit"
+    }
+  ],
+  "options": {
+    "$list": "options/ktt-drying-frame-stage/*.json"
+  }
+}

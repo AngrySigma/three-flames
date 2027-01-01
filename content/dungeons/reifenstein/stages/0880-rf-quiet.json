@@ -1,0 +1,31 @@
+{
+  "id": "rf-quiet",
+  "options": [
+    {
+      "id": "rf-leave-gag",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-badge"
+          },
+          {
+            "kind": "take",
+            "id": "rf-badge"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-badge"
+          },
+          {
+            "kind": "report",
+            "id": "rf-swap",
+            "value": "The new gag held. We slipped away."
+          }
+        ]
+      }
+    }
+  ]
+}

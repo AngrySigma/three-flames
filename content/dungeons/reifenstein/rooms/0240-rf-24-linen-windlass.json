@@ -1,0 +1,10 @@
+{
+  "id": "rf-24",
+  "name": "Linen windlass",
+  "cue": {
+    "id": "rf-24-cue",
+    "text": "Blood marks the rising half of an endless rope. Chalk marks the other. The platform hangs above a long fall.",
+    "dark_text": "A toothed wheel rattles overhead. A rope hums under load."
+  },
+  "wandering": "rf-wander-service"
+}

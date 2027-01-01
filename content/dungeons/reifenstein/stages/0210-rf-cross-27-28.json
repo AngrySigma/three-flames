@@ -1,0 +1,76 @@
+{
+  "id": "rf-cross-27-28",
+  "options": [
+    {
+      "id": "rf-knock",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-27-28"
+          },
+          {
+            "kind": "report",
+            "id": "rf-knock",
+            "value": "Lukas’s knock brought an answer. We cleared the little hatch."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "known_cue": "rf-lukas"
+      }
+    },
+    {
+      "id": "rf-uncover",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-27-28"
+          },
+          {
+            "kind": "report",
+            "id": "rf-uncover",
+            "value": "We uncovered a hatch beneath the fallen shelves."
+          }
+        ]
+      },
+      "check": {
+        "kind": "search"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-27-28"
+          },
+          {
+            "kind": "report",
+            "id": "rf-uncover",
+            "value": "The shelves would not move."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-27-28"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

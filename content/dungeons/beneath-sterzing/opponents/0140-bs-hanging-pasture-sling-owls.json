@@ -1,0 +1,13 @@
+{
+  "id": "bs-hanging-pasture-sling-owls",
+  "name": "two long-legged owls stooping on the calf run",
+  "count": 2,
+  "hit_dice": 1,
+  "stamina": 2,
+  "wounds": 4,
+  "defence": 2,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 7,
+  "opening_feet": 40
+}

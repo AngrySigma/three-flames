@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-shells",
+  "location": "rf-37",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-shells-cue",
+    "text": "The shells chime whenever we move."
+  },
+  "stage": "rf-find-shells",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-shells"
+    ]
+  },
+  "purpose": "treasure"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "rf-guard",
+  "name": "a fed brother behind a broken shield",
+  "hit_dice": 2,
+  "stamina": 0,
+  "wounds": 9,
+  "defence": 1,
+  "armour": 2,
+  "damage_die": 6,
+  "morale": 11,
+  "sleep_immune": true,
+  "persistent": true
+}

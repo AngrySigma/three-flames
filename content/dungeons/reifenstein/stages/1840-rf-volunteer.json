@@ -1,0 +1,23 @@
+{
+  "id": "rf-volunteer",
+  "options": [
+    {
+      "id": "rf-ask-keeper",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-keeper-willing"
+          },
+          {
+            "kind": "report",
+            "id": "rf-volunteer",
+            "value": "The keeper agreed to work the far handle if we found a partner."
+          }
+        ]
+      }
+    }
+  ]
+}

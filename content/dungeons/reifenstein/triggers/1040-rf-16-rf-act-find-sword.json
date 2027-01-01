@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-sword",
+  "location": "rf-16",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-sword-cue",
+    "text": "Konrad rests one hand on a silver hilt."
+  },
+  "stage": "rf-find-sword",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-sword"
+    ]
+  },
+  "purpose": "treasure"
+}

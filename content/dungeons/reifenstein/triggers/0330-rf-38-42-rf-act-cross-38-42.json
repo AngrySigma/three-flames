@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-38-42",
+  "location": "rf-38-42",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-38-42-cue",
+    "text": "A hollow behind a cast hand smells of wicker.",
+    "dark_text": "Air draws past a hand-shaped hollow."
+  },
+  "stage": "rf-cross-38-42",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-38-42"
+    ]
+  }
+}

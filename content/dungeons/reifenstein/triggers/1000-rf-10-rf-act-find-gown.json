@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-gown",
+  "location": "rf-10",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-gown-cue",
+    "text": "Something furred hangs on the other side of the bath screen."
+  },
+  "stage": "rf-find-gown",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-gown"
+    ]
+  },
+  "purpose": "treasure"
+}

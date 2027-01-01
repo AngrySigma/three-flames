@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-pawl-kiln",
+  "options": [
+    {
+      "id": "rf-lift-pawl-kiln",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-pawl-kiln"
+          },
+          {
+            "kind": "take",
+            "id": "rf-pawl-kiln"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-pawl-kiln"
+          }
+        ]
+      }
+    }
+  ]
+}

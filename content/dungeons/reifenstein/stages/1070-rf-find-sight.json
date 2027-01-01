@@ -1,0 +1,37 @@
+{
+  "id": "rf-find-sight",
+  "options": [
+    {
+      "id": "rf-recover-sight",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-sight"
+          },
+          {
+            "kind": "take",
+            "id": "rf-sight"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-sight"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-sight-removed"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "rf-gun-manned"
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

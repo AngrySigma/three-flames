@@ -1,0 +1,23 @@
+{
+  "id": "wiesen-bird-stage",
+  "options": [
+    {
+      "id": "wiesen-bird-record",
+      "turns": 0,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-wren-flown"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-scratched-plan-cue"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

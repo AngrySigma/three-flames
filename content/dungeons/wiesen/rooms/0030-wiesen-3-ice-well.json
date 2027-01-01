@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-3-ice-well",
+  "name": "Ice Well",
+  "cue": {
+    "id": "wiesen-3-ice-well-cue",
+    "text": "A low parapet circles a well of clear, black ice. White salt coats one sill. Broken glass crunches down another passage. A bell rope jerks above the broad steps.",
+    "dark_text": "The sound of a bell comes from the steps."
+  },
+  "wandering": "wiesen-icehouse"
+}

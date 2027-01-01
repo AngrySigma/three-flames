@@ -1,0 +1,23 @@
+{
+  "id": "ktt-crystal-cabinet",
+  "location": "ktt-supper-hall",
+  "activation": "optional",
+  "stage": "ktt-crystal-cabinet-stage",
+  "cue": {
+    "id": "ktt-crystal-cabinet-cue",
+    "text": "Paulla’s cabinet has a keyhole in the mouth of a carved fish.",
+    "kind": "treasure",
+    "dark_text": "We felt the outline of a carved fish on a cabinet door."
+  },
+  "purpose": "treasure",
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-crystal-cabinet-opened"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

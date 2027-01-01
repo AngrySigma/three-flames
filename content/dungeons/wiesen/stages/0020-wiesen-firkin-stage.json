@@ -1,0 +1,23 @@
+{
+  "id": "wiesen-firkin-stage",
+  "options": [
+    {
+      "id": "wiesen-read-firkin",
+      "turns": 1,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-els-mark"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-painted-wing-cue"
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

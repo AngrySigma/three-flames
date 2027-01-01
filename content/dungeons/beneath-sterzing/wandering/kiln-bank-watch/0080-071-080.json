@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-kiln-bank-crooked-measures",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-crooked-measures-cue",
+      "text": "A milk seller measures a pot with a knotted cord. As soon as his customer leaves, he slides one knot along with his teeth. The customer comes back offering a reward for proof of short measure.",
+      "dark_text": "A taut cord thrums. A man mutters, “That’s a little nearer a pint.”"
+    },
+    "stage": "bs-kiln-bank-crooked-measures-event"
+  },
+  {
+    "id": "bs-kiln-bank-lamp-oil",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-lamp-oil-cue",
+      "text": "A closed tin coffer floats in a trough of lamp oil. A narrow catch on the lid keeps dipping under as the coffer rolls.",
+      "dark_text": "A tin corner taps against a trough. The thick smell of lamp oil fills the air."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-kiln-bank-smoke-black-hand",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-smoke-black-hand-cue",
+      "text": "Strange marks show where fingers wipe soot off a whitewashed wall. They trail towards the blocked mouth of a flue.",
+      "dark_text": "Soot comes off on a sleeve. Air whistles through a plug in the wall."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-kiln-bank-clay-comet",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-clay-comet-cue",
+      "text": "A potter pulls a thread of clay from a spinning bowl. His apprentice catches it between the teeth in his chest.",
+      "dark_text": "A wheel whirs. “You’ll chip a tooth doing that.”"
+    }
+  },
+  {
+    "id": "bs-kiln-bank-torn-awning",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-torn-awning-cue",
+      "text": "A seam opens in the awning above the party. A load of loose roof grit and broken pegs pours through.",
+      "dark_text": "Cloth rips overhead. Grit hisses down and wooden pegs bounce at ankle height."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-kiln-bank-spinning-spool",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-spinning-spool-cue",
+      "text": "A blue thread rises from a spool on the bank to a high ledge above a sheer drop. A fine glint shines where the thread ends.",
+      "dark_text": "A spool rolls along the bank, stops short and spins in place with a thin whine."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-kiln-bank-porter-token",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-porter-token-cue",
+      "text": "A porter puts down his yoke and shows a small disc with a hole that changes shape as he turns it. “Trade for a bite to eat?”",
+      "dark_text": "A yoke lands with a thump. A breathless voice asks, “Trade for a bite to eat?”"
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-kiln-bank-empty-sleeve",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-empty-sleeve-cue",
+      "text": "A parcel tied in a coat sleeve snags on a broken rail just out of reach over a steep spillway slick with algae.",
+      "dark_text": "Wet cloth slaps a broken rail. Water races down smooth stone underneath."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-kiln-bank-stone-soup",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-stone-soup-cue",
+      "text": "A cook moves a hot stone from pot to pot. At each pot she waits for the seated dead to be served before she ladles out the rest.",
+      "dark_text": "Broth hisses in one pot, then the next. “Wait your turn. The dead eat first.”"
+    }
+  },
+  {
+    "id": "bs-kiln-bank-altar-socket",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-altar-socket-cue",
+      "text": "A clay lamp rocks in its socket by a wayside altar. A ruby-red gleam pulses in a narrow crack in the loose stone beneath it.",
+      "dark_text": "A lamp rattles against a stone lip. Hot fat spits and a wick sputters."
+    },
+    "stage": "beneath-crack-deep"
+  }
+]

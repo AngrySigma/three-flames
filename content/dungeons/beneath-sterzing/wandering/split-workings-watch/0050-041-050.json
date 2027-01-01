@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-split-workings-pinch-of-air",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-pinch-of-air-cue",
+      "text": "A miner uncorks a wineskin in the strong draught. It fills out like a fat belly and he solemnly offers his mate a drink.",
+      "dark_text": "A cork pops. Leather stretches tight in the wind and two men laugh."
+    }
+  },
+  {
+    "id": "bs-split-workings-crows-table",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-crows-table-cue",
+      "text": "A crow hops away from a glint on a high ledge above the drop beside the stairs. It watches us from a beam.",
+      "dark_text": "A crow flaps overhead and lands on wood with a scrape of claws."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-split-workings-finger-wheel",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-finger-wheel-cue",
+      "text": "A woman winding lamp wicks spins a little wheel of bone on her finger. It has no hub. She offers it for a piece of cheese.",
+      "dark_text": "A little wheel whirs. A woman offers a trade for cheese."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-split-workings-little-belfry",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-little-belfry-cue",
+      "text": "The roof of a wooden model chapel forms the lid of a closed box. A narrow catch passes through the bell tower.",
+      "dark_text": "A tiny bell rings inside a wooden box as its lid shifts."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-split-workings-old-snow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-old-snow-cue",
+      "text": "White moths rise from a pile of shavings and settle on the only man wearing black.",
+      "dark_text": "Soft wings beat like fingers drumming on a coat."
+    }
+  },
+  {
+    "id": "bs-split-workings-garnet-eye",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-garnet-eye-cue",
+      "text": "A chalk face has one eye. A red gleam like a garnet fills the other socket deep in a narrow crack in the loose stone.",
+      "dark_text": "Chalk powders the fingers. A thin flake shifts in the wall."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-split-workings-rust-scale",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-rust-scale-cue",
+      "text": "A length of old chain pulls tight overhead. Heavy scales of rust and broken links fall into our midst.",
+      "dark_text": "A chain jerks tight overhead. Iron strikes the ground on every side."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-split-workings-thorn-fork",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-thorn-fork-cue",
+      "text": "A red parcel is caught in a forked root across a trench full of splintered stakes. It hangs beyond reach.",
+      "dark_text": "A thorn scratches a sleeve. Loose stakes knock together below."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-split-workings-fourth-leg",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-fourth-leg-cue",
+      "text": "A lame mule stands at the end of the rails. A carpenter measures it for a little wooden shoe while it chews his hat.",
+      "dark_text": "A mule chomps damp felt. A man pleads for the brim at least."
+    }
+  },
+  {
+    "id": "bs-split-workings-divided-verse",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-divided-verse-cue",
+      "text": "Half a line of illegible script runs across each of two neighbouring stalls. The lines meet at a hollow partition.",
+      "dark_text": "A thin plank wall vibrates with each footstep. Cuts score both sides of it."
+    },
+    "stage": "beneath-script-open"
+  }
+]

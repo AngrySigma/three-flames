@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-knot-gate",
+  "location": "rf-38",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-knot-gate-cue",
+    "text": "The wicker basket trembles with a steady beat."
+  },
+  "stage": "rf-fetch-knot-gate",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-knot-gate"
+    ]
+  }
+}

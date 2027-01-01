@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-bellwater-lost-wager",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-lost-wager-cue",
+      "text": "A dice player on a sandbar offers a little six-sided cage with no door. He wants food for it before his brother wins that too.",
+      "dark_text": "Dice rattle in a cup. “A bite for this, quick, before my brother wins it!”"
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-bellwater-divers-ears",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-divers-ears-cue",
+      "text": "A diver comes up holding a flat stone against each ear. He says the bells sound better from underneath.",
+      "dark_text": "A long spluttering breath breaks the surface. “They sound better from underneath.”"
+    }
+  },
+  {
+    "id": "bs-bellwater-cast-net",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-cast-net-cue",
+      "text": "A pouch snags in a cast net stretched across a deep sinkhole. The mesh is parting round it just beyond arm’s reach.",
+      "dark_text": "Strands of netting snap one by one. Water drains away with a deep gurgle."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-bellwater-shale-gully",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-shale-gully-cue",
+      "text": "A trickle running down the roof cuts through a bed of loose shale. Sharp slabs are dropping point first at us.",
+      "dark_text": "A trickle overhead turns into a ripping sound. Slabs of rock shatter on the floor."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-bellwater-kneeling-post",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-kneeling-post-cue",
+      "text": "A prayer post worn smooth by many hands bears a band of illegible script. The strokes trail down to a small flagstone set apart from the rest.",
+      "dark_text": "A smooth post bears a band of fine cuts. A flagstone at its foot rocks with a dull clunk."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-bellwater-fishbone-comb",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-fishbone-comb-cue",
+      "text": "A boy combs the wet fringe of a broom with the spine of a fish. He stops every few strokes to give it a little trim.",
+      "dark_text": "Fine teeth rasp through wet straw. Scissors snip close to the ground."
+    }
+  },
+  {
+    "id": "bs-bellwater-flood-line",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-flood-line-cue",
+      "text": "A line of bleached sticks marks an old flood on a high ledge above a sheer drop. A mirror-bright glint flashes in a cleft in the driftwood.",
+      "dark_text": "Loose driftwood rattles overhead in the draught. The river sounds a long way down."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-bellwater-divers-belt",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-divers-belt-cue",
+      "text": "A belt of stone weights hangs on a forked pole. In place of one weight sits a closed tin with a narrow catch tucked under the belt.",
+      "dark_text": "A pole bends and creaks. A little tin knocks against a weight of stone."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-bellwater-river-salt",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-river-salt-cue",
+      "text": "Salt blooms on a loose stone beside a brackish pool. Inside a narrow crack the crust gives way to a gleam like beaten silver.",
+      "dark_text": "A brittle crust flakes off a shifting stone. Salt spray coats our lips."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-bellwater-evening-prayer",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-evening-prayer-cue",
+      "text": "A woman tips a basin of live minnows into the stream. She keeps one back until she has a name for it, then lets it go too.",
+      "dark_text": "A dozen little splashes follow a murmur of names. A pause, then “Agnes” and one last splash."
+    }
+  }
+]

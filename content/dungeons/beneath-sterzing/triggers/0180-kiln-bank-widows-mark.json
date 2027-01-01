@@ -1,0 +1,21 @@
+{
+  "id": "widows-mark",
+  "location": "kiln-bank",
+  "activation": "optional",
+  "cue": {
+    "id": "widows-mark-cue",
+    "text": "A widow holds a rubbing against a cup. The swallow on each has the same split tail. The mouth in her ribs reads the words in a deep bass."
+  },
+  "stage": "widows-mark-stage",
+  "weight": 9,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "swallow-copied"
+    ],
+    "clear": [
+      "family-paid",
+      "silver-cut"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-harness",
+  "location": "rf-03",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-harness-cue",
+    "text": "A farrier cuts the buckles off old traces. He eyes our provisions."
+  },
+  "stage": "rf-find-harness",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-harness"
+    ]
+  },
+  "purpose": "treasure"
+}

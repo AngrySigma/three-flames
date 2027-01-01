@@ -1,0 +1,41 @@
+{
+  "id": "rf-cap",
+  "options": [
+    {
+      "id": "rf-unseal",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-cap-off"
+          },
+          {
+            "kind": "report",
+            "id": "rf-unsealed",
+            "value": "We lifted the cap. The pin was still in place."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-reset",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "clear-flag",
+            "id": "rf-first-stop"
+          },
+          {
+            "kind": "report",
+            "id": "rf-reset",
+            "value": "We returned the handle to its stop."
+          }
+        ]
+      }
+    }
+  ]
+}

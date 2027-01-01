@@ -1,0 +1,32 @@
+{
+  "id": "climb-wall-to-frame",
+  "spell": "Spider Climb",
+  "weight": 1,
+  "turns": 0,
+  "requires_light": true,
+  "result": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "climb-wall-to-frame-report",
+        "value": "One of us crawled down the wall, wrapped the loose washing in the shirt and tucked the bundle under a belt for the climb back."
+      },
+      {
+        "kind": "set-flag",
+        "id": "ktt-drying-frame-opened"
+      },
+      {
+        "kind": "witness",
+        "id": "ktt-drying-frame-open-cue"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-laundry-edging"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-laundry-brooches"
+      }
+    ]
+  }
+}

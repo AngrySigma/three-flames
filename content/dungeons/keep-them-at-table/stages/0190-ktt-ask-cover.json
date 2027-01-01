@@ -1,0 +1,6 @@
+{
+  "id": "ktt-ask-cover",
+  "options": {
+    "$list": "options/ktt-ask-cover/*.json"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "rf-act-shift-crew",
+  "location": "rf-12",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-shift-crew-cue",
+    "text": "The afternoon gun crew have their hands on the carriage."
+  },
+  "stage": "rf-shift-crew",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "watch": "afternoon"
+  }
+}

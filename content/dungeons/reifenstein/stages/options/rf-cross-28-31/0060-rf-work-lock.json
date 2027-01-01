@@ -1,0 +1,34 @@
+{
+  "id": "rf-work-lock",
+  "weight": 4,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "set-flag",
+        "id": "rf-open-28-31"
+      },
+      {
+        "kind": "report",
+        "id": "rf-work-lock",
+        "value": "We eased the fastening back."
+      }
+    ]
+  },
+  "check": {
+    "kind": "tinkering"
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "avoid-passage",
+        "id": "rf-28-31"
+      },
+      {
+        "kind": "report",
+        "id": "rf-work-lock",
+        "value": "We failed to open the way."
+      }
+    ]
+  }
+}

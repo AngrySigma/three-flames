@@ -1,0 +1,38 @@
+[
+  {
+    "id": "rf-knot-mill",
+    "room": "rf-35",
+    "name": "the mill reject",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "bundle"
+  },
+  {
+    "id": "rf-knot-gate",
+    "room": "rf-38",
+    "name": "a warm knot in wicker",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "bundle"
+  },
+  {
+    "id": "rf-knot-garden",
+    "room": "rf-39",
+    "name": "a thick garden knot",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "bundle"
+  },
+  {
+    "id": "rf-knot-bed",
+    "room": "rf-43",
+    "name": "a planted knot",
+    "silver": 0,
+    "kind": "equipment",
+    "hidden": true,
+    "load": "bundle"
+  }
+]

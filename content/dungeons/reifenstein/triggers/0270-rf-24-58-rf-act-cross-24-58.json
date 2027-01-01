@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-24-58",
+  "location": "rf-24-58",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-24-58-cue",
+    "text": "A platform hangs beside a toothed rack. The brake fitting is within reach.",
+    "dark_text": "The suspended platform creaks under a foot."
+  },
+  "stage": "rf-cross-24-58",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-lift-repaired"
+    ]
+  }
+}

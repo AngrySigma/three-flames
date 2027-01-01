@@ -1,0 +1,36 @@
+{
+  "id": "rf-reed",
+  "options": [
+    {
+      "id": "rf-free-reed",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-reed-free"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-welcome"
+          },
+          {
+            "kind": "report",
+            "id": "rf-three-taps",
+            "value": "We laid our weapons down and freed Reed. Three taps came back."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-back-off",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "purpose": "safe"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "rf-40",
+  "name": "The lens house",
+  "cue": {
+    "id": "rf-40-cue",
+    "text": "An optical bench points through the glass. Someone has written “How many are we?” in the soot on the frame.",
+    "dark_text": "Water taps on thick glass. A cold draught comes from behind the bench."
+  },
+  "wandering": "rf-wander-below"
+}

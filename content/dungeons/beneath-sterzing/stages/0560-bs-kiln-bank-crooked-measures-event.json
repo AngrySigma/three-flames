@@ -1,0 +1,77 @@
+{
+  "id": "bs-kiln-bank-crooked-measures-event",
+  "options": [
+    {
+      "id": "check-cord",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "check-cord-result",
+            "value": "We held the sliding knot as he pulled. The customer got a refund and paid us."
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "check-cord-miss",
+            "value": "The seller swapped cords before we could prove a thing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mark-cord",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "mark-cord-result",
+            "value": "A mark beside the knot showed where it slipped. We earned the reward."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "chalk",
+                  "ink"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We stayed out of the dispute."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

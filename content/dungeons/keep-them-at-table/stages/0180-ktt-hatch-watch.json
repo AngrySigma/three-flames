@@ -1,0 +1,19 @@
+{
+  "id": "ktt-hatch-watch",
+  "options": [
+    {
+      "id": "watch-station",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "leave-observer",
+            "id": "ktt-carving-hatch",
+            "value": "station-in-view"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "rf-act-cross-16-54",
+  "location": "rf-16-54",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-16-54-cue",
+    "text": "One edge of the guarded door is polished by armour.",
+    "dark_text": "Steel taps against the jamb."
+  },
+  "stage": "rf-cross-16-54",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-16-54"
+    ],
+    "at_room": "rf-16"
+  }
+}

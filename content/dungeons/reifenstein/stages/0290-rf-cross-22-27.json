@@ -1,0 +1,66 @@
+{
+  "id": "rf-cross-22-27",
+  "options": [
+    {
+      "id": "rf-turn-tooth",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-22-27"
+          },
+          {
+            "kind": "report",
+            "id": "rf-turn-tooth",
+            "value": "The tooth turned. A tread rose behind the shelves."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-stair-key",
+        "at_room": "rf-22"
+      }
+    },
+    {
+      "id": "rf-lift-tread",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-22-27"
+          },
+          {
+            "kind": "report",
+            "id": "rf-lift-tread",
+            "value": "We raised a tread behind the wreckage."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "at_room": "rf-27"
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-22-27"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

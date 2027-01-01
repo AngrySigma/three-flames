@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-engine-cradle-mercury",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-mercury-cue",
+      "text": "A silver drop gleams on a high ledge above a shaft. It holds its shape even as the wall tilts.",
+      "dark_text": "A bead rolls to the edge of a deep hollow."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-blue-tooth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-blue-tooth-cue",
+      "text": "A blue tooth shines on a high shelf above the turning teeth of a giant wheel.",
+      "dark_text": "Below us the teeth of a wheel mesh with a steady beat."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-engine-cradle-wire-crown",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-wire-crown-cue",
+      "text": "A crown of fine gold wire glitters on a high ledge over a drop between the ribs.",
+      "dark_text": "Wire sings high above the gap."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-engine-cradle-twin-suns",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-twin-suns-cue",
+      "text": "Two discs flash from a high ledge above a trench full of sparks. One has fallen on its side.",
+      "dark_text": "Sparks spit from a trench at our feet."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-lens-cap",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-lens-cap-cue",
+      "text": "A bright cap no bigger than a coin sits on a high sill above an open hatch in the floor.",
+      "dark_text": "A small disc rattles above an open hatch."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-frozen-gear",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-frozen-gear-cue",
+      "text": "A toothed ring gleams in the frost on a high ledge. The wall below drops sheer to the water.",
+      "dark_text": "Ice breaks away high above and splashes far below."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-engine-cradle-broken-finger",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-broken-finger-cue",
+      "text": "A finger of polished metal lies on a high ledge. Between the walk and the wall there is only air.",
+      "dark_text": "A low whistle rises through a break beside the walk."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-engine-cradle-ruby-eye",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-ruby-eye-cue",
+      "text": "A red stone shines from a row of dark sockets on a ledge two storeys above the lower walk.",
+      "dark_text": "A loose fitting knocks overhead and echoes back from far below."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-engine-cradle-sun-cup",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-sun-cup-cue",
+      "text": "A little cup throws yellow light from a high balcony. The steps have folded into the wall above a deep drop.",
+      "dark_text": "Steps grate shut over a deep hollow."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-engine-cradle-ladder-pin",
+    "weight": 1,
+    "cue": {
+      "id": "bs-engine-cradle-ladder-pin-cue",
+      "text": "A bright pin flashes on a high ledge just beyond the snapped end of a ladder. The pit below swallows our light.",
+      "dark_text": "A broken ladder creaks over a pit."
+    },
+    "stage": "beneath-ledge-deep"
+  }
+]

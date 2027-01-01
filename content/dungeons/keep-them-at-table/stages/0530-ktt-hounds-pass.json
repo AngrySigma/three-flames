@@ -1,0 +1,19 @@
+{
+  "id": "ktt-hounds-pass",
+  "options": [
+    {
+      "id": "give-room",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-dogs-clear",
+            "value": "One dog caught a scent and dragged the other after it."
+          }
+        ]
+      }
+    }
+  ]
+}

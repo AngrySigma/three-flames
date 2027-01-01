@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-knot-bed",
+  "location": "rf-43",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-knot-bed-cue",
+    "text": "A white lump stirs among the roots of the nearest bed."
+  },
+  "stage": "rf-fetch-knot-bed",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-knot-bed"
+    ]
+  }
+}

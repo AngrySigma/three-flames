@@ -1,0 +1,27 @@
+{
+  "id": "ktt-hounds-fight",
+  "options": [
+    {
+      "id": "fight-dogs",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "ktt-hounds",
+        "noisy": false
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "ktt-fight-dogs-lost"
+          }
+        ]
+      },
+      "purpose": "risk"
+    }
+  ]
+}

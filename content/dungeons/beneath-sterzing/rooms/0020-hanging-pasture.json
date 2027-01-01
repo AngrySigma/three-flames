@@ -1,0 +1,41 @@
+{
+  "id": "hanging-pasture",
+  "name": "Hanging Pasture",
+  "cue": {
+    "id": "hanging-pasture-cue",
+    "text": "A meadow grows on the ceiling. Broad white snails graze among the roots. A girl with a bell walks backwards under the herd, watching for something to fall.",
+    "dark_text": "A small bell moves over the soft ground. Drops of warm milk spatter our faces."
+  },
+  "wandering": "hanging-pasture-watch",
+  "find_rate": 440,
+  "depth": 2,
+  "sections": [
+    {
+      "name": "Rain Loft",
+      "check": "climb",
+      "tool": "rope",
+      "spell": "Fly",
+      "cue": "A sheaf of wool hides something hard above the shearing platform.",
+      "success": "We pulled out a heavy spindle inlaid with stones.",
+      "failure": "The wool slipped through our fingers."
+    },
+    {
+      "name": "Salt Trough",
+      "check": "architecture",
+      "tool": "pole",
+      "spell": "Light",
+      "cue": "A hollow note comes from one of the blocks beneath the trough.",
+      "success": "We found the loose block and the herders’ strongbox behind it.",
+      "failure": "The salt crust covered the joins."
+    },
+    {
+      "name": "Shepherds’ Court",
+      "check": "leadership",
+      "tool": "lantern",
+      "spell": "Comprehend Languages",
+      "cue": "A herder holds a skin covered in tiny script. She offers a reward for sorting two brands by their marks.",
+      "success": "We proved which calves had been switched and collected our fee.",
+      "failure": "We could not tell the two brands apart."
+    }
+  ]
+}

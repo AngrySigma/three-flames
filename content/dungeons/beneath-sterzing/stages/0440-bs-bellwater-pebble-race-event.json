@@ -1,0 +1,77 @@
+{
+  "id": "bs-bellwater-pebble-race-event",
+  "options": [
+    {
+      "id": "catch-stone",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "catch-stone-result",
+            "value": "We caught the stone before the spillway and earned our half."
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "catch-stone-miss",
+            "value": "The last pebble escaped into the river."
+          }
+        ]
+      }
+    },
+    {
+      "id": "net-stone",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "net-stone-result",
+            "value": "We screened the spillway and earned our half."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "sack",
+                  "fishing-gear"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We stood clear of the spray."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

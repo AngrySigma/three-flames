@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-rings",
+  "location": "rf-45",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-rings-cue",
+    "text": "A separate handprint is just deep enough to probe."
+  },
+  "stage": "rf-find-rings",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-rings"
+    ]
+  },
+  "purpose": "treasure"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "pass-by",
+  "weight": 3,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "pass-by-result",
+        "value": "We kept our boots on firm ground."
+      }
+    ]
+  },
+  "purpose": "safe"
+}

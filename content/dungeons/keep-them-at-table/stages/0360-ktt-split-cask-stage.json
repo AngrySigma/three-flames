@@ -1,0 +1,80 @@
+{
+  "id": "ktt-split-cask-stage",
+  "knock_opens": "loosen-hoop",
+  "options": [
+    {
+      "id": "loosen-hoop",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-split-cask-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-split-cask-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-freight-cups"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-freight-lamps"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lever-loose-hoop",
+      "weight": 2,
+      "turns": 0,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-split-cask-stage-method",
+            "value": "With a stout lever we eased the loose hoop off the split end."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-split-cask-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-split-cask-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-freight-cups"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-freight-lamps"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crowbar",
+                  "pick",
+                  "horsemans-pick",
+                  "silver-horsemans-pick"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

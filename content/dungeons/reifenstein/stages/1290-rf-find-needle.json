@@ -1,0 +1,39 @@
+{
+  "id": "rf-find-needle",
+  "options": [
+    {
+      "id": "rf-recover-needle",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-needle"
+          },
+          {
+            "kind": "take",
+            "id": "rf-needle"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-needle"
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-needle",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

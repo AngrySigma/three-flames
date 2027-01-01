@@ -1,0 +1,22 @@
+{
+  "id": "ktt-supper-admission",
+  "location": "ktt-e21",
+  "activation": "approach",
+  "stage": "ktt-ask-cover",
+  "cue": {
+    "id": "ktt-supper-admission-cue",
+    "text": "Felix stops visitors outside the black strip. Beyond him the diners have crushed the bronze rims of their dishes between stone fingers. Felix steps aside when they rise.",
+    "kind": "obstacle",
+    "dark_text": "A voice stopped us at the threshold and demanded our business. Bronze crumpled under a grip like a vice."
+  },
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-cover"
+    ]
+  },
+  "requires_light": false,
+  "contact": {
+    "kind": "creature"
+  }
+}

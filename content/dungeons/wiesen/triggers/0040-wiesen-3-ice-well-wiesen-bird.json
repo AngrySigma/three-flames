@@ -1,0 +1,20 @@
+{
+  "id": "wiesen-bird",
+  "location": "wiesen-3-ice-well",
+  "activation": "entry",
+  "cue": {
+    "id": "wiesen-bird-cue",
+    "text": "A living blue wren flew up from the ice and slipped through the upper slats.",
+    "kind": "other"
+  },
+  "stage": "wiesen-bird-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-wren-flown"
+    ]
+  }
+}

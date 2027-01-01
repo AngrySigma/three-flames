@@ -1,0 +1,21 @@
+{
+  "id": "rf-act-find-sump",
+  "location": "rf-33",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-sump-cue",
+    "text": "Something glints below the still wheel."
+  },
+  "stage": "rf-find-sump",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-diverted"
+    ],
+    "clear": [
+      "rf-found-sump"
+    ]
+  },
+  "purpose": "treasure"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "rf-17",
+  "name": "Court of justice",
+  "cue": {
+    "id": "rf-17-cue",
+    "text": "Four dates of execution stand beside the same name on the charge sheet. A speaking tube pierces the bench.",
+    "dark_text": "The bench creaks. Every whisper echoes through a brass tube."
+  },
+  "wandering": "rf-wander-upper"
+}

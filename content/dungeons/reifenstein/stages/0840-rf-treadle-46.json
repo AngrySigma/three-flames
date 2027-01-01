@@ -1,0 +1,57 @@
+{
+  "id": "rf-treadle-46",
+  "options": [
+    {
+      "id": "rf-salt",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "consume",
+            "id": "rf-salt"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-wife-gone"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-salt"
+      }
+    },
+    {
+      "id": "rf-kick",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-wife-gone"
+          }
+        ]
+      },
+      "check": {
+        "kind": "strength",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "rf-treadle",
+            "value": "The treadle caught a boot.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

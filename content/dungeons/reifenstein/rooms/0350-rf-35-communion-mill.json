@@ -1,0 +1,10 @@
+{
+  "id": "rf-35",
+  "name": "Communion mill",
+  "cue": {
+    "id": "rf-35-cue",
+    "text": "A white ribbon curls away from a pair of rollers. The reject tray has deep dents on the inside.",
+    "dark_text": "The room smells of crushed nuts. A metal tray has deep dents on its underside."
+  },
+  "wandering": "rf-wander-works"
+}

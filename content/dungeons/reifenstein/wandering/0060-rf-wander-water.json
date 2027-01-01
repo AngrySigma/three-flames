@@ -1,0 +1,15 @@
+{
+  "id": "rf-wander-water",
+  "results": [
+    {
+      "id": "rf-visitor-teeth",
+      "weight": 1,
+      "cue": {
+        "id": "rf-visitor-teeth-cue",
+        "text": "We heard our own teeth close. A handprint appeared on the dry side of the glass."
+      },
+      "stage": "rf-meet-teeth",
+      "once": true
+    }
+  ]
+}

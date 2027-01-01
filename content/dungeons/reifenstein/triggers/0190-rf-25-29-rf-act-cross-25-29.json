@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-25-29",
+  "location": "rf-25-29",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-25-29-cue",
+    "text": "A chain taps beyond a run of dirty water.",
+    "dark_text": "We hear a chain through a drain."
+  },
+  "stage": "rf-cross-25-29",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-25-29"
+    ]
+  }
+}

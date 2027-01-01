@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-watch-18",
+  "location": "rf-18",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-watch-18-cue",
+    "text": "Three cords hang beside an open arch. The first is greasy, the second worn thin, the third freshly waxed. The wind catches the bell."
+  },
+  "stage": "rf-watch-18",
+  "weight": 1,
+  "requires_light": true
+}

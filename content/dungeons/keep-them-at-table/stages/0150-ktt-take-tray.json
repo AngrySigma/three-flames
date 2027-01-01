@@ -1,0 +1,41 @@
+{
+  "id": "ktt-take-tray",
+  "inspections": [
+    {
+      "id": "ktt-marked-tray",
+      "name": "the tray on the peg"
+    }
+  ],
+  "options": [
+    {
+      "id": "take-tray",
+      "weight": 8,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "ktt-scullery-service-tray"
+          },
+          {
+            "kind": "take",
+            "id": "ktt-scullery-service-tray"
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-tray-taken"
+          }
+        ]
+      },
+      "purpose": "rescue"
+    },
+    {
+      "id": "leave-tray",
+      "weight": 2,
+      "turns": 0,
+      "result": {
+        "effects": []
+      }
+    }
+  ]
+}

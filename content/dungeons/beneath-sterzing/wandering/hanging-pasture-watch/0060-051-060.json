@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-hanging-pasture-curd-stamp",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-curd-stamp-cue",
+      "text": "A cheesemaker shows us a tiny disc that leaves a raised mark in the curd. A little food will buy it.",
+      "dark_text": "Soft curds slap a board. A woman asks if we have anything besides cheese."
+    },
+    "stage": "beneath-trade-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-felt-flood",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-felt-flood-cue",
+      "text": "A cap maker beats water out of a dozen hats. A calf below opens its mouth for each blow.",
+      "dark_text": "Wet felt thumps on stone. A gulp follows each thump."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-crooked-seal",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-crooked-seal-cue",
+      "text": "A closed tally chest stands on legs too short for the muck. A lump of seal wax clogs its narrow catch.",
+      "dark_text": "Bubbles pop around wooden legs. A hard ridge of wax flakes under a nail."
+    },
+    "stage": "beneath-cache-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-snow-of-lime",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-snow-of-lime-cue",
+      "text": "Loose lumps of whitewash break away from the ceiling and fall on us in a cloud of lime.",
+      "dark_text": "Something cracks overhead. A chalky smell fills the air as lumps patter down."
+    },
+    "stage": "beneath-fall-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-painted-step",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-painted-step-cue",
+      "text": "Lines of illegible red writing on a milking step converge on a heel-shaped hollow behind a stone wedge.",
+      "dark_text": "A step rings under a heel. Air whistles past a wedge at the back."
+    },
+    "stage": "beneath-script-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-pocket-herd",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-pocket-herd-cue",
+      "text": "A child tends six tiny snails on the underside of a bench with a thread and a bent pin.",
+      "dark_text": "A child whispers six different names under a bench. A pin scratches wood."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-hollow-tooth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-hollow-tooth-cue",
+      "text": "A tooth of loose stone juts from a bank of dung. A narrow crack in it holds a gleam the colour of old gold.",
+      "dark_text": "A jagged stone wobbles in the soft bank with a faint chink."
+    },
+    "stage": "beneath-crack-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-wind-organ",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-wind-organ-cue",
+      "text": "A high ledge above a steep drop is honeycombed with whistling holes. Something glints between two of them.",
+      "dark_text": "Several high notes sound together. A draught brushes our cheeks."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-hanging-pasture-crook-trial",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-crook-trial-cue",
+      "text": "A herder balances a crook across two fingers. A snail overhead reaches down and very gently tips it off. The crook falls into a sinkhole. The herder offers a horn buckle to get it back.",
+      "dark_text": "A stick hits the ground. A man says, “Best of five, then.”"
+    },
+    "stage": "bs-hanging-pasture-crook-trial-event"
+  },
+  {
+    "id": "bs-hanging-pasture-stake-bed",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-stake-bed-cue",
+      "text": "An old herding net sags over a bed of sharp stakes. A pouch hangs snagged in the fringe beyond reach.",
+      "dark_text": "Knotted cords fret against one another. A leather flap snaps in the draught."
+    },
+    "stage": "beneath-snag-narrow"
+  }
+]

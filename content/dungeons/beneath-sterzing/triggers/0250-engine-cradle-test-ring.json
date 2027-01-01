@@ -1,0 +1,18 @@
+{
+  "id": "test-ring",
+  "location": "engine-cradle",
+  "activation": "optional",
+  "cue": {
+    "id": "test-ring-cue",
+    "text": "A ring of light runs along the rim. The reflection in the gutter can be watched without pain."
+  },
+  "stage": "test-ring-stage",
+  "weight": 8,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ring-timed"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-5-crypt",
+  "name": "Dairy Crypt",
+  "cue": {
+    "id": "wiesen-5-crypt-cue",
+    "text": "Rows of butter wheels stand on end. A pair of wedding shoes points at the last wheel. Its lower edge has scored a groove in the floor.",
+    "dark_text": "The air is still and cold."
+  },
+  "wandering": "wiesen-icehouse"
+}

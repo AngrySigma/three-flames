@@ -1,0 +1,10 @@
+{
+  "id": "rf-07",
+  "name": "Great kitchen",
+  "cue": {
+    "id": "rf-07-cue",
+    "text": "Three empty bowls stand beside a covered pot. The cook’s list calls for warm water, clean knives and absolutely no salt.",
+    "dark_text": "The kitchen smells of warm milk. A draught lifts the corner of a sheet of paper."
+  },
+  "wandering": "rf-wander-service"
+}

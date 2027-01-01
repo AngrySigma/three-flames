@@ -1,0 +1,23 @@
+{
+  "id": "shard-cut-stage",
+  "options": [
+    {
+      "id": "shard-cut-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "shard-cut-account",
+            "value": "A push with a broken kiln tile sent a slab of ice sliding into a cellar. Warm air followed it. A smell of old butter came back."
+          },
+          {
+            "kind": "set-flag",
+            "id": "seam-open"
+          }
+        ]
+      }
+    }
+  ]
+}

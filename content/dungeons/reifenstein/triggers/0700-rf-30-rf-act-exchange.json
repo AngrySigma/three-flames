@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-exchange",
+  "location": "rf-30",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-exchange-cue",
+    "text": "Thimble gestures at the covered pot."
+  },
+  "stage": "rf-exchange",
+  "weight": 4,
+  "requires_light": true
+}

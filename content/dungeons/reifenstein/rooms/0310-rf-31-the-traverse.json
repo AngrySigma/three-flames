@@ -1,0 +1,10 @@
+{
+  "id": "rf-31",
+  "name": "The traverse",
+  "cue": {
+    "id": "rf-31-cue",
+    "text": "Two breastworks face a blind bend. Polished pot lids give each side a view around it.",
+    "dark_text": "Our footsteps come back from two walls. A pot lid rattles."
+  },
+  "wandering": "rf-wander-works"
+}

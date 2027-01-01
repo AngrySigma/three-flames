@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-kiln-bank-slipped-collar",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-slipped-collar-cue",
+      "text": "A cracked ring of fired clay comes apart under a house overhead. Loose chunks spin down at the party.",
+      "dark_text": "A deep crack sounds overhead. Pieces ring like broken crockery as they strike the path."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-school-of-fish",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-school-of-fish-cue",
+      "text": "A child spells out a name in crumbs on the pond. The minnows eat it backwards. The mouth in the child’s ribs says, “Here.”",
+      "dark_text": "A child spells out a name. Little splashes follow each letter. A cracked voice answers, “Here.”"
+    }
+  },
+  {
+    "id": "bs-kiln-bank-charcoal-sled",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-charcoal-sled-cue",
+      "text": "A charcoal sled lies on its side. A jammed tool case under the runners has a narrow catch packed with black dust.",
+      "dark_text": "Charcoal crackles underfoot. A sled runner rocks against a hollow case."
+    },
+    "stage": "beneath-cache-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-echo-hole",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-echo-hole-cue",
+      "text": "Each time a hammer falls nearby, a gleam like polished gold trembles in a narrow crack between loose stones.",
+      "dark_text": "A hammer beats somewhere close. With every blow a tiny echo rattles in the wall."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-roof-eel",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-roof-eel-cue",
+      "text": "A net of drying eels stretches between two roofs. A bundle snags in the mesh beyond arm’s reach over a shaft.",
+      "dark_text": "Wind whistles up a shaft. A net creaks and the smell of salt fish grows stronger."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-tasting-spoon",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-tasting-spoon-cue",
+      "text": "A cook dips a spoon into three stews in turn. At the fourth pot she gives the spoon a sniff and starts again with a clean one.",
+      "dark_text": "A spoon taps three pot rims. “Now which of you put the soap there?”"
+    }
+  },
+  {
+    "id": "bs-kiln-bank-funeral-score",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-funeral-score-cue",
+      "text": "Strange marks run along the rim of a clay mourner’s drum. They bunch into an arrow near a patch of fresh hide.",
+      "dark_text": "A loose drumskin hums under a touch. Raised marks crowd together at a thick seam."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-mudlarks-glass",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-mudlarks-glass-cue",
+      "text": "A mud-spattered girl at the ferry shows a tiny glass cone full of moving sand. “Something to eat and it’s yours.”",
+      "dark_text": "Bare feet squelch on the bank. A girl calls, “Something to eat and it’s yours.”"
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-kiln-bank-goose-judge",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-goose-judge-cue",
+      "text": "A goose sits on the potter’s scales. The buyer leans in to see where the potter has his thumb.",
+      "dark_text": "A goose honks. A balance chain jingles. “Try taking your thumb off her.”"
+    }
+  },
+  {
+    "id": "bs-kiln-bank-crooked-gable",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-crooked-gable-cue",
+      "text": "The gable of a leaning house almost meets a high ledge above a drop. A blue-white glint shines in the gap on the ledge.",
+      "dark_text": "Timbers groan high up. A tile skates off an edge and breaks far below."
+    },
+    "stage": "beneath-ledge-sheltered"
+  }
+]

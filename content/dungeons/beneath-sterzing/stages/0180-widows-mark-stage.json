@@ -1,0 +1,27 @@
+{
+  "id": "widows-mark-stage",
+  "options": [
+    {
+      "id": "widows-mark-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "widows-mark-account",
+            "value": "“My eldest went to fetch his father and lost his way in the ice. Now I answer for both.” She gave us the cup for our inn and sent her other sons for the service."
+          },
+          {
+            "kind": "set-flag",
+            "id": "family-paid"
+          },
+          {
+            "kind": "expose",
+            "id": "mourners-fee"
+          }
+        ]
+      }
+    }
+  ]
+}

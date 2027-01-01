@@ -1,0 +1,181 @@
+{
+  "id": "ktt-fox-aisle-stage",
+  "options": [
+    {
+      "id": "give-room",
+      "weight": 8,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-fox-room-cleared"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-fox-clear-cue"
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "approach-den",
+      "weight": 2,
+      "turns": 0,
+      "result": {
+        "effects": [],
+        "next": "ktt-fox-fight-stage"
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "turn-back",
+      "weight": 2,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "ktt-e04"
+          }
+        ]
+      },
+      "purpose": "withdraw"
+    },
+    {
+      "id": "toss-bait",
+      "weight": 4,
+      "turns": 0,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-fox-bait",
+            "value": "We tossed food away from the aisle and passed while the vixen turned towards it. She still guarded the litter."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-fox-feeding"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rations",
+                  "rations-iron-day",
+                  "lard"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "offer-wrapped-arm",
+      "weight": 2,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-den-cleared"
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-fox-room-cleared"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-fox-clear-cue"
+          }
+        ]
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "ktt-fox",
+        "intercept": true
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "local-withdraw",
+            "id": "ktt-fox-withdraw"
+          }
+        ]
+      },
+      "purpose": "risk",
+      "requires_light": true,
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "clothing-normal",
+                  "clothing-winter-travel",
+                  "clothing-poor",
+                  "clothing-extravagant",
+                  "bedroll",
+                  "tent-personal",
+                  "tent-regular",
+                  "tent-grand",
+                  "tent-pavilion",
+                  "buff-coat",
+                  "mail-shirt",
+                  "padded-doublet"
+                ],
+                "consume": false,
+                "packed_only": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "try-holy-water",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-fox-aisle-stage-splash",
+            "value": "The vixen shook the drops from her muzzle. She still stood between us and the cubs."
+          }
+        ],
+        "next": "ktt-fox-fight-stage"
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "holy-water"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      },
+      "requires_light": true
+    }
+  ]
+}

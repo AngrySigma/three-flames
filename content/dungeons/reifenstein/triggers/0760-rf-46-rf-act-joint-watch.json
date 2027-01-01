@@ -1,0 +1,22 @@
+{
+  "id": "rf-act-joint-watch",
+  "location": "rf-46",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-joint-watch-cue",
+    "text": "Two empty stools stand at the pump."
+  },
+  "stage": "rf-joint-watch",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-keeper-willing",
+      "rf-sentry-willing"
+    ],
+    "clear": [
+      "rf-joint-arranged",
+      "rf-diverted"
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+[
+  {
+    "id": "ktt-e01",
+    "from": "ktt-mouth",
+    "to": "ktt-dare-stair",
+    "feet": 60,
+    "cue": {
+      "id": "ktt-e01-cue",
+      "text": "Ruts end at the stair. Daylight remains visible back over its first straight flight."
+    },
+    "purpose": "rescue"
+  },
+  {
+    "id": "ktt-e02",
+    "from": "ktt-dare-stair",
+    "to": "ktt-red-dog",
+    "feet": 120,
+    "cue": {
+      "id": "ktt-e02-cue",
+      "text": "Child-height chalk gives way to a red tail painted round the bend."
+    },
+    "purpose": "rescue"
+  },
+  {
+    "id": "ktt-e03",
+    "from": "ktt-red-dog",
+    "to": "ktt-cloakroom",
+    "feet": 60,
+    "cue": {
+      "id": "ktt-e03-cue",
+      "text": "The dog’s painted nose points down a passage marked with cupboard numbers."
+    }
+  },
+  {
+    "id": "ktt-e04",
+    "from": "ktt-cloakroom",
+    "to": "ktt-baths",
+    "feet": 90,
+    "cue": {
+      "id": "ktt-e04-cue",
+      "text": "A clear central aisle runs past the den recess to a tiled arch."
+    }
+  },
+  {
+    "id": "ktt-e05",
+    "from": "ktt-baths",
+    "to": "ktt-meal-ward",
+    "feet": 120,
+    "cue": {
+      "id": "ktt-e05-cue",
+      "text": "Wide steps with a worn handrail climb round the pool to the ward doors."
+    },
+    "purpose": "safe"
+  },
+  {
+    "id": "ktt-e06",
+    "from": "ktt-meal-ward",
+    "to": "ktt-service-landing",
+    "feet": 30,
+    "cue": {
+      "id": "ktt-e06-cue",
+      "text": "A polished crescent and crushed meal basket mark the 10 ft danger zone. The bypass is visible from either end.",
+      "kind": "obstacle"
+    },
+    "purpose": "risk"
+  },
+  {
+    "id": "ktt-e07",
+    "from": "ktt-meal-ward",
+    "to": "ktt-service-landing",
+    "feet": 60,
+    "cue": {
+      "id": "ktt-e07-cue",
+      "text": "A row of heavy benches shields the longer outer aisle. Its wide, level floor lies beyond the crescent."
+    },
+    "purpose": "safe"
+  },
+  {
+    "id": "ktt-e08",
+    "from": "ktt-baths",
+    "to": "ktt-laundry",
+    "feet": 60,
+    "cue": {
+      "id": "ktt-e08-cue",
+      "text": "A bar is missing from the low overflow grille. From dry footing a scratched sketch shows the squeeze back and a one-way chute down to the ward, each marked for an unassisted walker. Both exits require unassisted movement; the wide ward stairs are also visible.",
+      "kind": "obstacle"
+    },
+    "access": "empty-pack"
+  },
+  {
+    "id": "ktt-e09",
+    "from": "ktt-laundry",
+    "to": "ktt-meal-ward",
+    "feet": 90,
+    "cue": {
+      "id": "ktt-e09-cue",
+      "text": "The chute slopes down from a visible lip to a clear landing. Its smooth lower mouth gives no climb back.",
+      "kind": "obstacle"
+    },
+    "one_way": true,
+    "access": "small-load"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-armour",
+  "location": "rf-20",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-armour-cue",
+    "text": "A fluted harness hangs from the fitting stand."
+  },
+  "stage": "rf-find-armour",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-armour"
+    ]
+  },
+  "purpose": "treasure"
+}

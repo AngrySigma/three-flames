@@ -1,0 +1,23 @@
+{
+  "id": "sold-service-stage",
+  "options": [
+    {
+      "id": "sold-service-inspect",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "sold-service-account",
+            "value": "“Twelve spoons on one chain. My mother could count them by touch.” A thin voice in his ribs went on counting long after twelve. The ferry put off while we were still speaking."
+          },
+          {
+            "kind": "set-flag",
+            "id": "chain-claimed"
+          }
+        ]
+      }
+    }
+  ]
+}

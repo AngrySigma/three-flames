@@ -1,0 +1,88 @@
+[
+  {
+    "id": "rf-37-61",
+    "from": "rf-37",
+    "to": "rf-61",
+    "feet": 60,
+    "cue": {
+      "id": "rf-37-61-cue",
+      "text": "Footprints follow the old strand.",
+      "dark_text": "Dry mud breaks under a heel."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-38-61",
+    "from": "rf-61",
+    "to": "rf-38",
+    "feet": 30,
+    "cue": {
+      "id": "rf-38-61-cue",
+      "text": "A beaten path ends at iron basket hooks.",
+      "dark_text": "Wicker creaks near a row of hooks."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-61-62",
+    "from": "rf-61",
+    "to": "rf-62",
+    "feet": 30,
+    "cue": {
+      "id": "rf-61-62-cue",
+      "text": "A white elbow of dry mud curves away.",
+      "dark_text": "A curved bank crumbles at a touch."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-37-41",
+    "from": "rf-37",
+    "to": "rf-41",
+    "feet": 60,
+    "cue": {
+      "id": "rf-37-41-cue",
+      "text": "A low road runs beneath the basket ropes.",
+      "dark_text": "Ropes sing high above the path."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-41-45",
+    "from": "rf-41",
+    "to": "rf-45",
+    "feet": 30,
+    "cue": {
+      "id": "rf-41-45-cue",
+      "text": "Chips of bright stone lie against a locked mine door.",
+      "dark_text": "A clasp rattles against a heavy door."
+    },
+    "freight": "free",
+    "inward_flag": "rf-open-41-45",
+    "outward_flag": "rf-open-41-45"
+  },
+  {
+    "id": "rf-41-42",
+    "from": "rf-41",
+    "to": "rf-42",
+    "feet": 30,
+    "cue": {
+      "id": "rf-41-42-cue",
+      "text": "Handprints overlap on a path of plaster dust.",
+      "dark_text": "Plaster crunches along a narrow path."
+    },
+    "freight": "free"
+  },
+  {
+    "id": "rf-41-63",
+    "from": "rf-41",
+    "to": "rf-63",
+    "feet": 30,
+    "cue": {
+      "id": "rf-41-63-cue",
+      "text": "A crust of salt climbs a shallow ramp.",
+      "dark_text": "Coarse salt rasps under our boots."
+    },
+    "freight": "free"
+  }
+]

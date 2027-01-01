@@ -1,0 +1,21 @@
+{
+  "id": "blue-eye",
+  "location": "engine-cradle",
+  "activation": "optional",
+  "cue": {
+    "id": "blue-eye-cue",
+    "text": "A blue lens the size of a saucer hangs above an open shaft. A brass hand sweeps across its face, shaving curls off the rail."
+  },
+  "stage": "blue-eye-stage",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "ring-timed",
+      "course-seen"
+    ],
+    "clear": [
+      "lens-prised"
+    ]
+  }
+}

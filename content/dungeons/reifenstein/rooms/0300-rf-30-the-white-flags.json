@@ -1,0 +1,10 @@
+{
+  "id": "rf-30",
+  "name": "The white flags",
+  "cue": {
+    "id": "rf-30-cue",
+    "text": "Several dirty flags turn out to be clean on the underside. A little space around each pole has been swept bare.",
+    "dark_text": "Cloth snaps overhead. The floor under each pole is smooth."
+  },
+  "wandering": "rf-wander-works"
+}

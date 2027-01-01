@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-15-16",
+  "location": "rf-15-16",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-15-16-cue",
+    "text": "A wax impression sits beside a private latch.",
+    "dark_text": "A small bolt slides inside thick oak."
+  },
+  "stage": "rf-cross-15-16",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-15-16"
+    ]
+  }
+}

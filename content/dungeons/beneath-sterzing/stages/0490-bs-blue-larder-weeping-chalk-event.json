@@ -1,0 +1,77 @@
+{
+  "id": "bs-blue-larder-weeping-chalk-event",
+  "options": [
+    {
+      "id": "check-seal",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "check-seal-result",
+            "value": "The leak ran along the sill. The keeper paid us for finding it."
+          }
+        ]
+      },
+      "check": {
+        "kind": "architecture",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "check-seal-miss",
+            "value": "We could not trace the leak."
+          }
+        ]
+      }
+    },
+    {
+      "id": "test-seal",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "test-seal-result",
+            "value": "We followed the flame to the leak and collected the fee."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "candle"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We let the face weep."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

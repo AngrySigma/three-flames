@@ -1,0 +1,92 @@
+{
+  "id": "ktt-spare-harness-stage",
+  "options": [
+    {
+      "id": "unpick-harness",
+      "weight": 1,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-spare-harness-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-spare-harness-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-harness-links"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-harness-discs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cut-harness-stitches",
+      "weight": 2,
+      "turns": 0,
+      "requires_light": true,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "ktt-spare-harness-stage-method",
+            "value": "We cut the stitching around the metal fittings and freed them."
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-spare-harness-opened"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-spare-harness-open-cue"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-harness-links"
+          },
+          {
+            "kind": "expose",
+            "id": "ktt-harness-discs"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "dagger",
+                  "silver-dagger",
+                  "hunting-knife",
+                  "silver-hunting-knife",
+                  "bollock-dagger",
+                  "silver-bollock-dagger",
+                  "poniard",
+                  "silver-poniard",
+                  "main-gauche",
+                  "short-sword",
+                  "silver-short-sword",
+                  "messer",
+                  "silver-messer",
+                  "cutlass",
+                  "silver-cutlass",
+                  "hanger",
+                  "silver-hanger"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

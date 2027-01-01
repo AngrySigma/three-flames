@@ -1,0 +1,52 @@
+{
+  "id": "long-probe",
+  "weight": 4,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "regional-find",
+        "id": "long-probe-result",
+        "value": "A long shaft lifted the prize within reach."
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [],
+    "equipment": [
+      {
+        "all_of": [
+          {
+            "any_of": [
+              "pole",
+              "staff-2h",
+              "spear",
+              "half-pike",
+              "boar-spear",
+              "bear-spear",
+              "pike-2h",
+              "silver-spear",
+              "silver-half-pike",
+              "silver-boar-spear",
+              "silver-bear-spear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "check": {
+    "kind": "skill",
+    "chance": 4
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "long-probe-miss",
+        "value": "The shaft pushed it farther away."
+      }
+    ]
+  }
+}

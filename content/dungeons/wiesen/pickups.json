@@ -1,0 +1,42 @@
+[
+  {
+    "id": "wiesen-tongs",
+    "room": "wiesen-4-salt",
+    "name": "a pair of silver ice tongs",
+    "silver": 200,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "wiesen-dowry",
+    "room": "wiesen-6-bride",
+    "name": "Els Plank’s marriage silver",
+    "silver": 1050,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "wiesen-tube",
+    "room": "wiesen-8-bottles",
+    "name": "the collection from the brass tube",
+    "silver": 1600,
+    "kind": "coins",
+    "hidden": true
+  },
+  {
+    "id": "wiesen-box",
+    "room": "wiesen-10-grille",
+    "name": "the cash box behind the grille",
+    "silver": 1200,
+    "kind": "coins",
+    "hidden": true
+  },
+  {
+    "id": "wiesen-offerings",
+    "room": "wiesen-11-spring",
+    "name": "the dairy families’ offerings",
+    "silver": 950,
+    "kind": "valuable",
+    "hidden": true
+  }
+]

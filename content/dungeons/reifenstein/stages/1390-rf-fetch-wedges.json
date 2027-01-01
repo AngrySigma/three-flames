@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-wedges",
+  "options": [
+    {
+      "id": "rf-lift-wedges",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-wedges"
+          },
+          {
+            "kind": "take",
+            "id": "rf-wedges"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-wedges"
+          }
+        ]
+      }
+    }
+  ]
+}

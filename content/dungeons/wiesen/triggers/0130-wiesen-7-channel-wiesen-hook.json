@@ -1,0 +1,22 @@
+{
+  "id": "wiesen-hook",
+  "location": "wiesen-7-channel",
+  "activation": "optional",
+  "cue": {
+    "id": "wiesen-hook-cue",
+    "text": "A brass hook hangs from the bottle wire. Its two dogs sit just short of their stops.",
+    "kind": "other"
+  },
+  "stage": "wiesen-hook-stage",
+  "weight": 5,
+  "requires_light": true,
+  "repeatable": true,
+  "requires": {
+    "set": [
+      "wiesen-beam-safe"
+    ],
+    "clear": [
+      "wiesen-hook-rigged"
+    ]
+  }
+}

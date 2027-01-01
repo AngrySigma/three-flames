@@ -1,0 +1,14 @@
+{
+  "id": "bs-white-shore-sorting-tongs",
+  "name": "two pairs of brass tongs running on jointed legs",
+  "count": 2,
+  "hit_dice": 3,
+  "stamina": 0,
+  "wounds": 11,
+  "defence": 1,
+  "armour": 2,
+  "damage_die": 8,
+  "morale": 12,
+  "opening_feet": 30,
+  "sleep_immune": true
+}

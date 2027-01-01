@@ -1,0 +1,17 @@
+{
+  "id": "ktt-elbow",
+  "location": "ktt-demo-ward",
+  "activation": "entry",
+  "stage": "ktt-elbow-sweep",
+  "requires_light": false,
+  "dark_only": true,
+  "contact": {
+    "kind": "hazard"
+  },
+  "repeatable": true,
+  "cue": {
+    "id": "ktt-elbow-cue",
+    "text": "The shoed figure swings its elbow wide.",
+    "dark_text": "A stone elbow swept past as we stumbled into reach."
+  }
+}

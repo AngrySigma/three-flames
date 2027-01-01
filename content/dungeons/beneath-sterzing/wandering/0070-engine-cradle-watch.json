@@ -1,0 +1,6 @@
+{
+  "id": "engine-cradle-watch",
+  "results": {
+    "$concat": "engine-cradle-watch/*.json"
+  }
+}

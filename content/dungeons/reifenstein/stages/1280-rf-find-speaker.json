@@ -1,0 +1,159 @@
+{
+  "id": "rf-find-speaker",
+  "options": [
+    {
+      "id": "rf-recover-speaker",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-speaker"
+          },
+          {
+            "kind": "take",
+            "id": "rf-speaker"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-speaker"
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-speaker",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    },
+    {
+      "id": "rf-trade-knot-mill",
+      "weight": 8,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "consume",
+            "id": "rf-knot-mill"
+          },
+          {
+            "kind": "expose",
+            "id": "rf-speaker"
+          },
+          {
+            "kind": "take",
+            "id": "rf-speaker"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-speaker"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-knot-mill"
+      }
+    },
+    {
+      "id": "rf-trade-knot-gate",
+      "weight": 8,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "consume",
+            "id": "rf-knot-gate"
+          },
+          {
+            "kind": "expose",
+            "id": "rf-speaker"
+          },
+          {
+            "kind": "take",
+            "id": "rf-speaker"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-speaker"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-knot-gate"
+      }
+    },
+    {
+      "id": "rf-trade-knot-garden",
+      "weight": 8,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "consume",
+            "id": "rf-knot-garden"
+          },
+          {
+            "kind": "expose",
+            "id": "rf-speaker"
+          },
+          {
+            "kind": "take",
+            "id": "rf-speaker"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-speaker"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-knot-garden"
+      }
+    },
+    {
+      "id": "rf-trade-knot-bed",
+      "weight": 8,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "consume",
+            "id": "rf-knot-bed"
+          },
+          {
+            "kind": "expose",
+            "id": "rf-speaker"
+          },
+          {
+            "kind": "take",
+            "id": "rf-speaker"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-speaker"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-knot-bed"
+      }
+    }
+  ]
+}

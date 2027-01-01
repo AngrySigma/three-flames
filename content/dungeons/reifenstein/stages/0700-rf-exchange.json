@@ -1,0 +1,32 @@
+{
+  "id": "rf-exchange",
+  "options": [
+    {
+      "id": "rf-offer-drummer",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "consume",
+            "id": "rf-drummer"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-welcome"
+          },
+          {
+            "kind": "report",
+            "id": "rf-escort",
+            "value": "Thimble took the drummer and sent a guide."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-drummer"
+      }
+    }
+  ]
+}

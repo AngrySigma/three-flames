@@ -1,0 +1,13 @@
+{
+  "id": "bs-white-shore-folk-glass-cutters",
+  "name": "three cutters with long knives of white glass",
+  "count": 3,
+  "hit_dice": 2,
+  "stamina": 4,
+  "wounds": 5,
+  "defence": 2,
+  "armour": 1,
+  "damage_die": 8,
+  "morale": 8,
+  "opening_feet": 40
+}

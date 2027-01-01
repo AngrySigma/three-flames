@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-pay",
+  "location": "rf-29",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-pay-cue",
+    "text": "The second lower coffer carries the house seal."
+  },
+  "stage": "rf-find-pay",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-pay"
+    ]
+  },
+  "purpose": "treasure"
+}

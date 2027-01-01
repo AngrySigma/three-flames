@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-fetch-watch-tally",
+  "location": "rf-03",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-fetch-watch-tally-cue",
+    "text": "A wooden tally hangs from the weighing beam."
+  },
+  "stage": "rf-fetch-watch-tally",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-watch-tally"
+    ]
+  }
+}

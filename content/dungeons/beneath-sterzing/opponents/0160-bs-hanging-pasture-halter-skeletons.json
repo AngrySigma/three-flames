@@ -1,0 +1,14 @@
+{
+  "id": "bs-hanging-pasture-halter-skeletons",
+  "name": "two skeletons tangled in the same wet halter",
+  "count": 2,
+  "hit_dice": 1,
+  "stamina": 0,
+  "wounds": 5,
+  "defence": 0,
+  "armour": 1,
+  "damage_die": 6,
+  "morale": 12,
+  "opening_feet": 20,
+  "sleep_immune": true
+}

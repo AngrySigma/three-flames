@@ -1,0 +1,18 @@
+{
+  "id": "hollow-bed",
+  "location": "hanging-pasture",
+  "activation": "optional",
+  "cue": {
+    "id": "hollow-bed-cue",
+    "text": "The roots bulge over a boot sticking out of the dung. Above it a shell rocks on a single strand."
+  },
+  "stage": "hollow-bed-stage",
+  "weight": 3,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "bed-dug"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-beggar-31",
+  "location": "rf-31",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-beggar-31-cue",
+    "text": "A breastplate inches toward our sacks."
+  },
+  "stage": "rf-beggar-31",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-beggar-gone"
+    ]
+  }
+}

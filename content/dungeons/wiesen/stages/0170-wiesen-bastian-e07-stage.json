@@ -1,0 +1,53 @@
+{
+  "id": "wiesen-bastian-e07-stage",
+  "options": [
+    {
+      "id": "wiesen-fight-bastian-e07",
+      "turns": 0,
+      "weight": 5,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-bastian-gone"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-bastian-e07-clear-cue"
+          }
+        ]
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "wiesen-bastian"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "wiesen-e07"
+          },
+          {
+            "kind": "withdraw",
+            "id": "wiesen-bastian-e07-retreat"
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "wiesen-decline-bastian-e07",
+      "turns": 0,
+      "weight": 3,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "wiesen-e07"
+          }
+        ]
+      },
+      "purpose": "withdraw"
+    }
+  ]
+}

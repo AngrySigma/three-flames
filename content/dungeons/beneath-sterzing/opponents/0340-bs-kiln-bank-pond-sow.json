@@ -1,0 +1,13 @@
+{
+  "id": "bs-kiln-bank-pond-sow",
+  "name": "a mud sow with a fish tail hanging from its jaws",
+  "count": 1,
+  "hit_dice": 4,
+  "stamina": 5,
+  "wounds": 10,
+  "defence": 1,
+  "armour": 1,
+  "damage_die": 8,
+  "morale": 9,
+  "opening_feet": 20
+}

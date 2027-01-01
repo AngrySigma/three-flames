@@ -1,0 +1,20 @@
+{
+  "id": "rf-act-chain",
+  "location": "rf-29",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-chain-cue",
+    "text": "The loose chain catches the handles of the coffers."
+  },
+  "stage": "rf-chain",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-dog-free"
+    ],
+    "clear": [
+      "rf-chain-clear"
+    ]
+  }
+}

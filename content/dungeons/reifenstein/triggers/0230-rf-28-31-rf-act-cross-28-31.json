@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-28-31",
+  "location": "rf-28-31",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-28-31-cue",
+    "text": "Lead scars cover the wall above a bench. An open slit commands the bend.",
+    "dark_text": "A cold draught falls across the passage from above a low bench."
+  },
+  "stage": "rf-cross-28-31",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-28-31"
+    ]
+  }
+}

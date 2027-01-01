@@ -1,0 +1,14 @@
+{
+  "id": "bs-bellwater-drowned-zombies",
+  "name": "two bloated zombies hauling on a ferry rope",
+  "count": 2,
+  "hit_dice": 2,
+  "stamina": 0,
+  "wounds": 8,
+  "defence": 0,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 12,
+  "opening_feet": 20,
+  "sleep_immune": true
+}

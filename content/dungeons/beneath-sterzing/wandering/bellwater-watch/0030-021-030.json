@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-bellwater-swifts-nest",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-swifts-nest-cue",
+      "text": "Clay nests cover a high ledge over a drop into churning water. A bright glint hangs from the lip of an empty nest.",
+      "dark_text": "Little wings beat close to the roof. A nestling squeals above the rapids."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-bellwater-pebble-race",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-pebble-race-cue",
+      "text": "Two boys tip marked pebbles into the same basin. A third boy crouches at the spillway to call the winner. A jeweller has dropped a bright stone among the racers. She promises half its value for the return.",
+      "dark_text": "Two small plunks. Boys yell “The fat one!” and “The one with the nose!”"
+    },
+    "stage": "bs-bellwater-pebble-race-event"
+  },
+  {
+    "id": "bs-bellwater-bent-knee",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-bent-knee-cue",
+      "text": "Unreadable marks zigzag down a stone leg rising from the shallows. The last shows a hand reaching behind the knee.",
+      "dark_text": "A knee of cold stone juts out of the water. A trickle runs down the back."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-bellwater-snails-post",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-snails-post-cue",
+      "text": "A post thick with tiny snails has a closed copper box bolted to it. One snail is halfway across the narrow catch.",
+      "dark_text": "A hollow metal box hums against a post. The wood feels slick with slime."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-bellwater-widows-braid",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-widows-braid-cue",
+      "text": "An old woman plaits three lengths of river weed. She sets the braid afloat and calls a different name for each strand.",
+      "dark_text": "An old voice calls three names out over the water. Only the last echoes back."
+    }
+  },
+  {
+    "id": "bs-bellwater-fishers-hook",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-fishers-hook-cue",
+      "text": "A pouch snags on a giant iron hook just out of reach beyond a crumbling bank. The leather stretches with every tug of the current.",
+      "dark_text": "Wet leather stretches and squeals. Clods of earth plop into fast water."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-bellwater-spitting-arch",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-spitting-arch-cue",
+      "text": "Spray squirts through the joints of an arch overhead. Wedges of stone are shooting down at us in the jets.",
+      "dark_text": "A hiss overhead turns to a roar. Stone chips strike the ground between our boots."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-bellwater-blue-rind",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-blue-rind-cue",
+      "text": "A loose stone at the rim of a basin sheds its blue crust in flakes. A silver gleam runs along a narrow crack inside.",
+      "dark_text": "Thin flakes crunch underfoot. A loose stone chatters against the basin."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-bellwater-pocket-weather",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-pocket-weather-cue",
+      "text": "A fine rain falls in a circle just wide enough for a man. A bather keeps turning round in it with his eyes shut.",
+      "dark_text": "The patter of rain stops a pace away. Someone hums and spits water."
+    }
+  },
+  {
+    "id": "bs-bellwater-button-biter",
+    "weight": 1,
+    "cue": {
+      "id": "bs-bellwater-button-biter-cue",
+      "text": "A toothless boatman holds out a tiny hinged disc that bites the fringe of his coat. He asks for soft food in exchange.",
+      "dark_text": "A hinge snaps shut. “Something soft to eat for this, please,” lisps a man."
+    },
+    "stage": "beneath-trade-open"
+  }
+]

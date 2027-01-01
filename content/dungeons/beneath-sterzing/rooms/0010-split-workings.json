@@ -1,0 +1,163 @@
+{
+  "id": "split-workings",
+  "name": "Split Workings",
+  "cue": {
+    "id": "split-workings-cue",
+    "text": "Two carts stand nose to nose at the end of the rails. Below the trestle, something tears up grass by the mouthful. A bell rings in the other cutting.",
+    "dark_text": "The air smells of pine pitch. Chewing below, bells farther off."
+  },
+  "wandering": "split-workings-watch",
+  "find_rate": 240,
+  "depth": 1,
+  "sections": [
+    {
+      "name": "Crib Yard",
+      "check": "search",
+      "tool": "pole",
+      "spell": "Light",
+      "cue": "The crew hid its relief purse under one of the submerged rail ties.",
+      "success": "We fished the wet pouch out by its strap.",
+      "failure": "Every tie we tried was bare."
+    },
+    {
+      "name": "Horse Stair",
+      "check": "climb",
+      "tool": "rope",
+      "spell": "Spider Climb",
+      "cue": "A horse collar stuffed with folded banknotes hangs from a spike above the broken stair.",
+      "success": "We brought down the collar and dried the notes.",
+      "failure": "We stopped where the steps ran out."
+    },
+    {
+      "name": "Assay Cage",
+      "check": "tinkering",
+      "tool": "specialists-tools",
+      "spell": "Knock",
+      "cue": "The sample drawer has a brass lock and a keyhole as thin as a blade.",
+      "success": "We lifted the catch and took the assayer’s samples.",
+      "failure": "The wards kept turning with the catch."
+    }
+  ],
+  "surface": [
+    {
+      "check": "search",
+      "tool": "pole",
+      "cue": "A timberman's pay bag dropped between two sleepers.",
+      "success": "He gave us a handful for finding it."
+    },
+    {
+      "check": "climb",
+      "tool": "rope",
+      "cue": "A quarry boy is halfway up a spruce with a broken ankle.",
+      "success": "His father paid us for lowering him."
+    },
+    {
+      "check": "doors",
+      "tool": "crowbar",
+      "cue": "A wheel is jammed against a gate on the cart road.",
+      "success": "The carter paid for clearing the road."
+    },
+    {
+      "check": "architecture",
+      "tool": "lantern",
+      "cue": "The trestle keeper is looking for rot under the decking.",
+      "success": "We marked the weak beam and collected the fee."
+    },
+    {
+      "check": "search",
+      "tool": "lantern",
+      "cue": "A goldsmith lost a silver buckle in a dark shed.",
+      "success": "He bought back the buckle."
+    },
+    {
+      "check": "sleight-of-hand",
+      "tool": "pole",
+      "cue": "A key hangs from a nail above a sleeping dog.",
+      "success": "We slid it off and collected the reward at the toll hut."
+    },
+    {
+      "check": "tinkering",
+      "tool": "specialists-tools",
+      "cue": "A jammed ratchet holds up the sawyers’ shift.",
+      "success": "The sawyers paid us for freeing the wheel."
+    },
+    {
+      "check": "climb",
+      "tool": "rope",
+      "cue": "A woodcutter offers a fee to cut a dead bough above his roof.",
+      "success": "We brought the bough down safely."
+    },
+    {
+      "check": "search",
+      "tool": "pole",
+      "cue": "A charcoal burner saw something bright in a badger hole.",
+      "success": "We brought out a chased snuffbox."
+    },
+    {
+      "check": "leadership",
+      "tool": "lantern",
+      "cue": "Two miners dispute a tiny scratched tally in the twilight of the shed.",
+      "success": "Both men paid for the ruling."
+    },
+    {
+      "check": "tinkering",
+      "tool": "specialists-tools",
+      "cue": "A bell hangs silent at the haulage gate. Its spring sticks.",
+      "success": "We restored the signal and took the keeper’s tip."
+    },
+    {
+      "check": "architecture",
+      "tool": "pole",
+      "cue": "A surveyor needs to know which flagstone covers a cistern.",
+      "success": "We sounded the stones and marked the lid."
+    },
+    {
+      "check": "search",
+      "tool": "lantern",
+      "cue": "A friar lost a bead of amber in a hollow stump.",
+      "success": "We took his reward and returned the bead."
+    },
+    {
+      "check": "sleight-of-hand",
+      "tool": "rope",
+      "cue": "A half-wild mule trails a broken halter.",
+      "success": "We caught the mule and returned it to the miller."
+    },
+    {
+      "check": "doors",
+      "tool": "crowbar",
+      "cue": "A lump of ore wedges a shingle door shut.",
+      "success": "We released the trapped hens for their owner."
+    },
+    {
+      "check": "climb",
+      "tool": "rope",
+      "cue": "A courier dropped his satchel down the bank.",
+      "success": "We fetched the letters and collected the promised fee."
+    },
+    {
+      "check": "search",
+      "tool": "pole",
+      "cue": "The smith’s daughter points to a purse under the cattle grate.",
+      "success": "We drew out the purse and shared the contents."
+    },
+    {
+      "check": "architecture",
+      "tool": "lantern",
+      "cue": "A chapel mason wants the source of a leak in his loft.",
+      "success": "We found the cracked tile and claimed the fee."
+    },
+    {
+      "check": "doors",
+      "tool": "crowbar",
+      "cue": "The log chute is blocked by a packing crate.",
+      "success": "The foreman gave us a cut for shifting it."
+    },
+    {
+      "check": "search",
+      "tool": "lantern",
+      "cue": "A thief hid the mine steward’s seal among empty barrels.",
+      "success": "The steward paid for its return."
+    }
+  ]
+}

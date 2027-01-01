@@ -1,0 +1,18 @@
+{
+  "id": "rf-watch-57",
+  "options": [
+    {
+      "id": "rf-watch",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-observe-57"
+          }
+        ]
+      }
+    }
+  ]
+}

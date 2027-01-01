@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bs-white-shore-high-spoon",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-high-spoon-cue",
+      "text": "A spoon handle glitters on a high shelf above a drop into broken plates.",
+      "dark_text": "The clink of a spoon comes from high over the pit."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-white-shore-saint-halo",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-saint-halo-cue",
+      "text": "A halo flashes on a ledge two men high. Below it the terrace ends in a vertical shaft.",
+      "dark_text": "Air rushes down a shaft beside the wall."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-white-shore-gold-drip",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-gold-drip-cue",
+      "text": "A golden drip has set on the lip of a high ledge. A slip would pitch us into the flue.",
+      "dark_text": "A hot draught roars up from below."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-white-shore-niche-eye",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-niche-eye-cue",
+      "text": "A little eye shines in the topmost niche across a drop. The lower footholds have crumbled away.",
+      "dark_text": "Our fingers come away full of grit where steps once ran."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-white-shore-sun-badge",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-sun-badge-cue",
+      "text": "A bright badge pins a rotten hat to a high ledge. Below it is an open vat of slurry.",
+      "dark_text": "A brim flaps high above a bubbling vat."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-white-shore-red-glass",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-red-glass-cue",
+      "text": "Red light glances off a bead on a narrow balcony high above the shard chute.",
+      "dark_text": "A bead rolls to and fro over the rattle of the chute."
+    },
+    "stage": "beneath-ledge-narrow"
+  },
+  {
+    "id": "bs-white-shore-gilt-scale",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-gilt-scale-cue",
+      "text": "A gilded scale on a high cornice catches our light. A deep trench separates the cornice from the stair.",
+      "dark_text": "The stair skirts a trench that echoes our breathing."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-white-shore-furnace-key",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-furnace-key-cue",
+      "text": "Something shaped like a silver key glints on a high ledge over a drop to the stoking floor.",
+      "dark_text": "We hear shovels far below the ledge."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-white-shore-bright-wire",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-bright-wire-cue",
+      "text": "A loop of bright wire juts from a high shelf over the gap between two terraces.",
+      "dark_text": "The gap whistles like a taut wire."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-white-shore-pilgrim-cross",
+    "weight": 1,
+    "cue": {
+      "id": "bs-white-shore-pilgrim-cross-cue",
+      "text": "A cross gleams on a high ledge beside a broken votive lamp. Below it yawns a well of dry ash.",
+      "dark_text": "We smell lamp oil above a deep dry well."
+    },
+    "stage": "beneath-ledge-narrow"
+  }
+]

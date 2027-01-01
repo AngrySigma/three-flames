@@ -1,0 +1,13 @@
+{
+  "id": "bs-hanging-pasture-folk-sling-crew",
+  "name": "three herders trailing a bloody calf sling",
+  "count": 3,
+  "hit_dice": 1,
+  "stamina": 2,
+  "wounds": 4,
+  "defence": 0,
+  "armour": 0,
+  "damage_die": 6,
+  "morale": 7,
+  "opening_feet": 40
+}

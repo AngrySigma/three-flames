@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-pavise",
+  "location": "rf-36",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-pavise-cue",
+    "text": "A painted shield leans against two braces."
+  },
+  "stage": "rf-find-pavise",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-pavise"
+    ]
+  },
+  "purpose": "treasure"
+}

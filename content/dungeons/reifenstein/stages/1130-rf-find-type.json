@@ -1,0 +1,41 @@
+{
+  "id": "rf-find-type",
+  "options": [
+    {
+      "id": "rf-recover-type",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-type"
+          },
+          {
+            "kind": "take",
+            "id": "rf-type"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-type"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-ballast-missing"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "rf-lift-repaired"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "rf-ballast-missing"
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

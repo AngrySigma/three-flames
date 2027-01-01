@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-type",
+  "location": "rf-24",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-type-cue",
+    "text": "The type box moves against the cage. A pin holds it to the counterweight."
+  },
+  "stage": "rf-find-type",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-type"
+    ]
+  },
+  "purpose": "treasure"
+}

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-blue-larder-fish-hooks",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-fish-hooks-cue",
+      "text": "A rusted fishhook sticks out of loose stone beside the drying rails. A narrow crack below it holds a yellow gleam like hammered gold.",
+      "dark_text": "A hook scratches the rail. Loose grit trickles down with a smell of dried fish."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-blue-larder-gill-flute",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-gill-flute-cue",
+      "text": "A draught blows through the open mouths of a dozen dried fish. A woman closes the lowest jaw to bring the others into tune.",
+      "dark_text": "A reedy chord hangs in the draught. The lowest note cuts off with a snap."
+    }
+  },
+  {
+    "id": "bs-blue-larder-eel-coffer",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-eel-coffer-cue",
+      "text": "A long closed coffer lies in the curve of a coil of eel line. A narrow catch shaped like a fin grips the lid.",
+      "dark_text": "Coarse fishing line brushes our ankles. A wooden lid creaks under the coils."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-blue-larder-reed-basket",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-reed-basket-cue",
+      "text": "A basket mender turns a tiny double cup inside out like a glove. She offers it for a handful of food.",
+      "dark_text": "Reeds squeak as they bend. A woman offers her last oddment for a handful of food."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-blue-larder-silver-shoal",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-silver-shoal-cue",
+      "text": "A hundred fish scales cling to a wet apron. Each time the washer turns, a shoal flashes across the wall.",
+      "dark_text": "Someone wrings out heavy cloth. The water smells of fish."
+    }
+  },
+  {
+    "id": "bs-blue-larder-eel-skin",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-eel-skin-cue",
+      "text": "An eel skin pouch snags on a thorn in a drying pole beyond arm’s reach. The planks below sag into a drain full of sharp bones.",
+      "dark_text": "A pole bends and creaks. Brittle bones crunch as a plank sinks into the drain."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-blue-larder-drying-rack",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-drying-rack-cue",
+      "text": "An overhead rack breaks free of its pegs. Loose wooden skewers and stiff slabs of dried fish tumble down on us.",
+      "dark_text": "Two pegs snap in quick succession. A clatter of shafts comes down from overhead."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-blue-larder-net-mender",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-net-mender-cue",
+      "text": "Strange knotted signs cover a net mender’s bench. Three are cut deeper and lean towards a loose block under the seat.",
+      "dark_text": "The bench rocks. A stone knocks beneath it and tarred cord sticks to our sleeves."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-blue-larder-gull-cry",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-gull-cry-cue",
+      "text": "A fish porter puts two fingers in his mouth and gives a perfect gull cry. A smaller porter answers from inside an empty barrel.",
+      "dark_text": "A gull screams in the cellar. Another answers from a hollow barrel and both start laughing."
+    }
+  },
+  {
+    "id": "bs-blue-larder-smoke-hole",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-smoke-hole-cue",
+      "text": "Soot blackens a high ledge above a steep drop beside the fish ovens. A steady glint shows in a clean streak along the lip.",
+      "dark_text": "Smoke stings our noses. A coal rolls off an edge and spits in water far below."
+    },
+    "stage": "beneath-ledge-open"
+  }
+]

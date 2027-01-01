@@ -1,0 +1,18 @@
+{
+  "id": "rf-escort",
+  "options": [
+    {
+      "id": "rf-through-hall",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-escort-hall"
+          }
+        ]
+      }
+    }
+  ]
+}

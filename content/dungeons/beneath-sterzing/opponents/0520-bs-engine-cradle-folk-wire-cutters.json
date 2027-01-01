@@ -1,0 +1,13 @@
+{
+  "id": "bs-engine-cradle-folk-wire-cutters",
+  "name": "three wire cutters with axes and padded hoods",
+  "count": 3,
+  "hit_dice": 3,
+  "stamina": 4,
+  "wounds": 7,
+  "defence": 1,
+  "armour": 1,
+  "damage_die": 8,
+  "morale": 8,
+  "opening_feet": 30
+}

@@ -1,0 +1,21 @@
+{
+  "id": "wiesen-bastian-e07",
+  "location": "wiesen-e07",
+  "activation": "approach",
+  "cue": {
+    "id": "wiesen-bastian-e07-cue",
+    "text": "Someone tells the muleteers to get behind the bottles. A man with a short axe steps forward.",
+    "kind": "obstacle",
+    "dark_text": "A voice orders the muleteers back. An axe strikes the floor."
+  },
+  "stage": "wiesen-bastian-e07-stage",
+  "weight": 5,
+  "requires_light": false,
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "wiesen-bastian-gone"
+    ]
+  }
+}

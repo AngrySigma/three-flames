@@ -1,0 +1,122 @@
+{
+  "id": "beneath-trade-sheltered",
+  "options": [
+    {
+      "id": "give-provisions",
+      "weight": 5,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "give-provisions-result",
+            "value": "We handed over food and took the offered curiosity."
+          }
+        ]
+      },
+      "purpose": "treasure",
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rations",
+                  "rations-iron-day",
+                  "lard"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "exchange-words",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "exchange-words-result",
+            "value": "A story of the market at Sterzing earned us the curiosity in place of supper."
+          }
+        ]
+      },
+      "check": {
+        "kind": "leadership",
+        "chance": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "exchange-words-miss",
+            "value": "Our story ended. They still wanted supper."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We kept our food for the road."
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "offer-musician-service",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "offer-musician-service-result",
+            "value": "We played for the crowd. The collection bought the seller dinner."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "instrument"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "check": {
+        "kind": "leadership",
+        "chance": 4
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "offer-musician-service-miss",
+            "value": "A few people listened but nobody paid."
+          }
+        ]
+      }
+    }
+  ]
+}

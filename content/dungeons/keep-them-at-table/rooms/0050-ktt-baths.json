@@ -1,0 +1,9 @@
+{
+  "id": "ktt-baths",
+  "name": "Baths",
+  "cue": {
+    "id": "ktt-baths-cue",
+    "text": "A scoring line shows above the lime. From the dry landing a scratched route sketch marks both laundry exits for unassisted walkers. The wide ward stairs bypass the laundry and can carry a casualty."
+  },
+  "wandering": "shallow"
+}

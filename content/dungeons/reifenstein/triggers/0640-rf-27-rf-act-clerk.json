@@ -1,0 +1,18 @@
+{
+  "id": "rf-act-clerk",
+  "location": "rf-27",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-clerk-cue",
+    "text": "The clerk’s writing hand is trapped under a shelf."
+  },
+  "stage": "rf-clerk",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-clerk-free"
+    ]
+  }
+}

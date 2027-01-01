@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-watch-53",
+  "location": "rf-53",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-watch-53-cue",
+    "text": "A standing mirror between empty pegs catches the head of the public stair."
+  },
+  "stage": "rf-watch-53",
+  "weight": 1,
+  "requires_light": true
+}

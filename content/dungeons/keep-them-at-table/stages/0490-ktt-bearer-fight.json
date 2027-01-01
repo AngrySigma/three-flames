@@ -1,0 +1,27 @@
+{
+  "id": "ktt-bearer-fight",
+  "options": [
+    {
+      "id": "drive-them-back",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "ktt-bearers",
+        "noisy": false
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "withdraw",
+            "id": "ktt-drive-them-back-lost"
+          }
+        ]
+      },
+      "purpose": "risk"
+    }
+  ]
+}

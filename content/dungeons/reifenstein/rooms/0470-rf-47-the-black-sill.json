@@ -1,0 +1,10 @@
+{
+  "id": "rf-47",
+  "name": "The black sill",
+  "cue": {
+    "id": "rf-47-cue",
+    "text": "An iron scale rises through the pool. The first lever meets a solid stop. The second lies under a sealed brass cap.",
+    "dark_text": "A short lever ends at a stop. A second fitting feels smooth and sealed."
+  },
+  "wandering": "rf-wander-water"
+}

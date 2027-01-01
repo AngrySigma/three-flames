@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-kiln-bank-widows-paddle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-widows-paddle-cue",
+      "text": "An old ferrywoman holds out a thumb-sized paddle with a hole in the blade. “Bread for this?” The mouth in her ribs adds, “Soft bread.”",
+      "dark_text": "An oar bumps the quay. “Bread for this?” A second voice adds, “Soft bread.”"
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-kiln-bank-borrowed-whiskers",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-borrowed-whiskers-cue",
+      "text": "A sleeping potter sports two moustaches of wet clay. His apprentices take turns improving the lower one.",
+      "dark_text": "Two snores fall out of step. Someone smothers a laugh. “Curl the other end.”"
+    }
+  },
+  {
+    "id": "bs-kiln-bank-oven-door",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-oven-door-cue",
+      "text": "The lintel above a communal oven sheds a load of loose stone onto the party as the baker hauls the door open.",
+      "dark_text": "Iron hinges groan. Stone breaks overhead and clatters down amid the smell of hot bread."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-kiln-bank-lost-wax",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-lost-wax-cue",
+      "text": "A beeswax tablet bears strange writing. Three pointed strokes at the bottom line up with a plugged hole in the wall.",
+      "dark_text": "A slab smells of beeswax. A fingertip catches in three deep strokes along its edge."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-kiln-bank-thorn-basket",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-thorn-basket-cue",
+      "text": "A pouch snags on the thorns of a fish trap. It hangs beyond arm’s reach over a sluice full of jagged stakes.",
+      "dark_text": "Water hisses between stakes. A basket scrapes and catches against them."
+    },
+    "stage": "beneath-snag-deep"
+  },
+  {
+    "id": "bs-kiln-bank-potters-purse",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-potters-purse-cue",
+      "text": "A closed iron cashbox serves as a footrest under a potter’s wheel. A narrow catch sits between two muddy heel marks.",
+      "dark_text": "A wheel winds down. A heel drums out the last few beats on hollow iron."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-kiln-bank-night-nurse",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-night-nurse-cue",
+      "text": "A nurse rocks a fretful baby in a clay trough. Her lower mouth sings to an empty trough rocking beside it.",
+      "dark_text": "A baby fusses. Between two verses of a lullaby a nurse whispers, “I remember you too.”"
+    }
+  },
+  {
+    "id": "bs-kiln-bank-brine-line",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-brine-line-cue",
+      "text": "A thin silver gleam shows through a narrow crack in loose stone where a white tide mark crosses the salting room.",
+      "dark_text": "Salt flakes off a rough wall. A loose stone tips in its bed with a crunch."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-kiln-bank-smoke-tax",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-smoke-tax-cue",
+      "text": "A man tries to catch kiln smoke in a sack while his wife calls out what she means to charge the neighbours for it. A little gilded seal slips off the sack and drops through the grate.",
+      "dark_text": "A sack flaps in a smoky draught. “Half price if you bring your own bag!”"
+    },
+    "stage": "bs-kiln-bank-smoke-tax-event"
+  },
+  {
+    "id": "bs-kiln-bank-lamp-snuffer",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-lamp-snuffer-cue",
+      "text": "A long snuffer hangs uselessly below a glint on a high ledge. The shrine wall drops away sheer beneath it.",
+      "dark_text": "A metal cone rings against the wall overhead. The smell of spent wicks lingers."
+    },
+    "stage": "beneath-ledge-deep"
+  }
+]

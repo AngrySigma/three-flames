@@ -1,0 +1,112 @@
+[
+  {
+    "id": "last-trestle",
+    "from": "split-workings",
+    "to": "hanging-pasture",
+    "feet": 150,
+    "estimated_feet": 150,
+    "cue": {
+      "id": "last-trestle-cue",
+      "text": "Boot marks run along a beam to the pasture. The last span is scarcely a stride wide.",
+      "dark_text": "We feel our way along a beam above the sound of grazing."
+    }
+  },
+  {
+    "id": "haulage-steps",
+    "from": "split-workings",
+    "to": "bellwater",
+    "feet": 180,
+    "estimated_feet": 180,
+    "cue": {
+      "id": "haulage-steps-cue",
+      "text": "The old haulage steps run from the rails to a stair of ringing stone bowls.",
+      "dark_text": "The risers have deep grooves worn by a rope. The steps count out the notes of the river."
+    }
+  },
+  {
+    "id": "river-shelf",
+    "from": "bellwater",
+    "to": "kiln-bank",
+    "feet": 210,
+    "estimated_feet": 210,
+    "cue": {
+      "id": "river-shelf-cue",
+      "text": "Above the ford a shelf follows a line of fish bowls hung on pegs to Widows’ Landing. A grey ferryman turns away. The eyes at the back of his head follow us.",
+      "dark_text": "We follow the pegs along a lip of rock above the ford."
+    }
+  },
+  {
+    "id": "milk-traverse",
+    "from": "hanging-pasture",
+    "to": "kiln-bank",
+    "feet": 160,
+    "estimated_feet": 160,
+    "cue": {
+      "id": "milk-traverse-cue",
+      "text": "Empty milk skins go up on a rope beside the high path to the kilns. A porter calls up for milk. A second mouth in his ribs asks for twice as much.",
+      "dark_text": "A wet hauling rope slaps the cliff beside the high path."
+    }
+  },
+  {
+    "id": "milk-hooks",
+    "from": "hanging-pasture",
+    "to": "blue-larder",
+    "feet": 120,
+    "estimated_feet": 120,
+    "cue": {
+      "id": "milk-hooks-cue",
+      "text": "An icy trickle runs between the pasture and a line of iron hooks laden with milk skins.",
+      "dark_text": "Our hands follow the hooks one by one beside an icy trickle."
+    }
+  },
+  {
+    "id": "ice-seam",
+    "from": "blue-larder",
+    "to": "white-shore",
+    "feet": 90,
+    "estimated_feet": 90,
+    "cue": {
+      "id": "ice-seam-cue",
+      "text": "Through a split in the cellar ice we can step straight onto a bank of white fragments.",
+      "dark_text": "The opening smells of sour milk on one side and hot clay on the other."
+    },
+    "inward_flag": "seam-open"
+  },
+  {
+    "id": "shrine-stair",
+    "from": "kiln-bank",
+    "to": "white-shore",
+    "feet": 170,
+    "estimated_feet": 170,
+    "cue": {
+      "id": "shrine-stair-cue",
+      "text": "The shrine stair zigzags between the kilns and a terrace buried in broken saints. In a sheltered alcove a grey pilgrim holds a white figure to the lips in his ribs.",
+      "dark_text": "The stair doubles back at every landing. Shards patter on the stone hoods."
+    }
+  },
+  {
+    "id": "casting-line",
+    "from": "white-shore",
+    "to": "engine-cradle",
+    "feet": 150,
+    "estimated_feet": 150,
+    "cue": {
+      "id": "casting-line-cue",
+      "text": "A moving strip carries rows of little white feet through the black wall. Between loads there is time to cross onto a high iron walk.",
+      "dark_text": "We cross in the long hush between two rattling loads. The walk rings hollow."
+    }
+  },
+  {
+    "id": "warm-gutter",
+    "from": "bellwater",
+    "to": "engine-cradle",
+    "feet": 240,
+    "estimated_feet": 240,
+    "cue": {
+      "id": "warm-gutter-cue",
+      "text": "A tributary cuts through the back of a stone bowl. A ledge inside the channel runs to the foot of the great wheel.",
+      "dark_text": "We edge along the gutter with water round our ankles. A beat travels through the rock."
+    },
+    "inward_flag": "gutter-found"
+  }
+]

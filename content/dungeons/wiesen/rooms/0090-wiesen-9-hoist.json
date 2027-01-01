@@ -1,0 +1,10 @@
+{
+  "id": "wiesen-9-hoist",
+  "name": "Hoist Loft",
+  "cue": {
+    "id": "wiesen-9-hoist-cue",
+    "text": "A rope from the well runs through a timber hoist. A stair skirts the drum.",
+    "dark_text": "The hoist timbers creak overhead."
+  },
+  "wandering": "wiesen-icehouse"
+}

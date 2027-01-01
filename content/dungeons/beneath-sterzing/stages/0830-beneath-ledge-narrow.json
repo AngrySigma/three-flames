@@ -1,0 +1,168 @@
+{
+  "id": "beneath-ledge-narrow",
+  "options": [
+    {
+      "id": "climb",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "climb-result",
+            "value": "We found a hold above the lip and brought the bright piece down."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "climb",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "climb-miss",
+            "value": "A foothold broke. We struck the wall on the way down.",
+            "damage": {
+              "dice": 1,
+              "faces": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "belay",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "belay-result",
+            "value": "With a line round the climber we worked up in short stages."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "rope"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "check": {
+        "kind": "climb",
+        "modifier": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "belay-miss",
+            "value": "The line held when the climber slipped. We called it off."
+          }
+        ]
+      }
+    },
+    {
+      "id": "walk-wall",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "walk-wall-result",
+            "value": "The wall took our climber’s weight like a level floor. We had the prize before the spell wore off."
+          }
+        ]
+      },
+      "spell": "Spider Climb",
+      "requires_light": true
+    },
+    {
+      "id": "fly-up",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "fly-up-result",
+            "value": "We flew up to the ledge and landed with the bright piece in hand."
+          }
+        ]
+      },
+      "spell": "Fly",
+      "requires_light": true
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We judged the drop too long and went on."
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "lower-hook",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "lower-hook-result",
+            "value": "A cast beyond the glint brought it down on our line."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "fishing-gear"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "lower-hook-miss",
+            "value": "Our line came back without the hook’s intended catch."
+          }
+        ]
+      }
+    }
+  ]
+}

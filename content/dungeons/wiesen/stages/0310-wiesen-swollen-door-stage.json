@@ -1,0 +1,23 @@
+{
+  "id": "wiesen-swollen-door-stage",
+  "knock_opens": "wiesen-splinter-door",
+  "options": [
+    {
+      "id": "wiesen-splinter-door",
+      "turns": 2,
+      "weight": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "wiesen-vent-open"
+          },
+          {
+            "kind": "witness",
+            "id": "wiesen-draft-cue"
+          }
+        ]
+      }
+    }
+  ]
+}

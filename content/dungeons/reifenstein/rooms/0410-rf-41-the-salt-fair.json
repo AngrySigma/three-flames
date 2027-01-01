@@ -1,0 +1,10 @@
+{
+  "id": "rf-41",
+  "name": "The salt fair",
+  "cue": {
+    "id": "rf-41-cue",
+    "text": "A row of scales stands on a dry shelf. All the coins in the sample tray have exactly the same bend.",
+    "dark_text": "Balance pans clink. Salt crunches underfoot."
+  },
+  "wandering": "rf-wander-below"
+}

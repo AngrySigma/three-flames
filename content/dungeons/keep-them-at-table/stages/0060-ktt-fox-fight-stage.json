@@ -1,0 +1,38 @@
+{
+  "id": "ktt-fox-fight-stage",
+  "options": [
+    {
+      "id": "fight",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "ktt-den-cleared"
+          },
+          {
+            "kind": "set-flag",
+            "id": "ktt-fox-room-cleared"
+          },
+          {
+            "kind": "witness",
+            "id": "ktt-fox-clear-cue"
+          }
+        ]
+      },
+      "check": {
+        "kind": "combat",
+        "subject": "ktt-fox"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "local-withdraw",
+            "id": "ktt-fox-withdraw"
+          }
+        ]
+      }
+    }
+  ]
+}

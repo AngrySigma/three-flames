@@ -1,0 +1,22 @@
+{
+  "id": "rf-next-call",
+  "options": [
+    {
+      "id": "rf-missed-call",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-alarm"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "rf-leaf-down"
+          }
+        ]
+      }
+    }
+  ]
+}

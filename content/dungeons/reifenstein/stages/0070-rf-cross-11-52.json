@@ -1,0 +1,53 @@
+{
+  "id": "rf-cross-11-52",
+  "options": [
+    {
+      "id": "rf-inspect-11-52",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-11-52"
+          },
+          {
+            "kind": "report",
+            "id": "rf-inspect-11-52",
+            "value": "The hollow brick slid back. We cleared ash out of the squeeze."
+          }
+        ]
+      },
+      "check": {
+        "kind": "search"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-11-52"
+          },
+          {
+            "kind": "report",
+            "id": "rf-inspect-11-52",
+            "value": "We could make nothing of the marks."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-11-52"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

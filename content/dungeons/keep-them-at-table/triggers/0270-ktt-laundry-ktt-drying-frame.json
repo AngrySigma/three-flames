@@ -1,0 +1,23 @@
+{
+  "id": "ktt-drying-frame",
+  "location": "ktt-laundry",
+  "activation": "optional",
+  "stage": "ktt-drying-frame-stage",
+  "cue": {
+    "id": "ktt-drying-frame-cue",
+    "text": "A drying frame hangs six feet below the broken floor. White grit outlines a figure on a shirt. A taut cord runs over a rust-dark pulley to the handwheel by the rim.",
+    "kind": "other",
+    "dark_text": "We felt a handwheel with a taut cord running from it."
+  },
+  "weight": 3,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-drying-frame-opened",
+      "ktt-frame-dropped"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

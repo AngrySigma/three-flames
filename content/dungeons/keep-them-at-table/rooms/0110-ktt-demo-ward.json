@@ -1,0 +1,9 @@
+{
+  "id": "ktt-demo-ward",
+  "name": "Demonstration ward",
+  "cue": {
+    "id": "ktt-demo-ward-cue",
+    "text": "One little figure tugs at a shoe. Dust marks a five-foot sweep. A stone post shows a safe place from which to reach the neighbouring figure."
+  },
+  "wandering": "deep"
+}

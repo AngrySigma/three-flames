@@ -1,0 +1,100 @@
+[
+  {
+    "id": "bs-blue-larder-cold-breath",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-cold-breath-cue",
+      "text": "Our breath rolls down a flight of steps in one low bank of cloud. It divides to pass on either side of a little stone dog.",
+      "dark_text": "Cold air streams round our ankles. Each breath comes back from the steps in a soft hiss."
+    }
+  },
+  {
+    "id": "bs-blue-larder-hollow-pillar",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-hollow-pillar-cue",
+      "text": "Half a pillar lies in loose stones on the cellar floor. A narrow crack through the broken base gives off a gleam like beaten silver.",
+      "dark_text": "A hollow stone rings under the tread of boots. Small chips skitter away."
+    },
+    "stage": "beneath-crack-deep"
+  },
+  {
+    "id": "bs-blue-larder-oil-letters",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-oil-letters-cue",
+      "text": "Strange marks in lamp oil shine on the back of a niche. Their long tails all curl towards a dent in the stone lining.",
+      "dark_text": "Lamp oil scents the recess. A fingertip comes away greasy from a shallow dent."
+    },
+    "stage": "beneath-script-deep"
+  },
+  {
+    "id": "bs-blue-larder-glass-hinge",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-glass-hinge-cue",
+      "text": "A closed stone casket fits neatly between two steps. The lid pivots on green glass knobs and has a narrow catch at the front.",
+      "dark_text": "A glassy clink comes from the step. The stone under our toes shifts a fraction."
+    },
+    "stage": "beneath-cache-deep"
+  },
+  {
+    "id": "bs-blue-larder-woolly-ears",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-woolly-ears-cue",
+      "text": "A row of stone heads wears ear warmers of plaited wool. On the smallest head the wool covers the eyes as well.",
+      "dark_text": "Soft plaited wool brushes our ears. It smells of mutton fat."
+    }
+  },
+  {
+    "id": "bs-blue-larder-twelve-knots",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-twelve-knots-cue",
+      "text": "A keeper of the lower cells unwinds a cord to show a tiny knot carved from one piece of bone. She asks for food in exchange.",
+      "dark_text": "A cord slips through dry fingers. A woman offers us a carving for a bite to eat."
+    },
+    "stage": "beneath-trade-deep"
+  },
+  {
+    "id": "bs-blue-larder-shutter-pit",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-shutter-pit-cue",
+      "text": "A shutter bangs open inside a deep air shaft. On a high ledge above the drop, a glint appears in the gap behind the shutter.",
+      "dark_text": "A shutter squeals open. Its echo climbs back out of a deep hollow."
+    },
+    "stage": "beneath-ledge-deep"
+  },
+  {
+    "id": "bs-blue-larder-cellar-hail",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-cellar-hail-cue",
+      "text": "A crust of ice comes loose from the ceiling over us. Hard blue knots the size of walnuts hail down on our party.",
+      "dark_text": "Ice crackles overhead. A hail of hard lumps rattles down around us."
+    },
+    "stage": "beneath-fall-deep"
+  },
+  {
+    "id": "bs-blue-larder-capstan-mouse",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-capstan-mouse-cue",
+      "text": "A mouse rides the rim of a turning capstan. It steps off at a crack in the wall with a scrap of rind in its teeth. A brass seal is working loose in the hub. The keeper will pay for its safe recovery.",
+      "dark_text": "A capstan ticks round. Tiny claws patter on the wood and stop at the wall."
+    },
+    "stage": "bs-blue-larder-capstan-mouse-event"
+  },
+  {
+    "id": "bs-blue-larder-gate-hook",
+    "weight": 1,
+    "cue": {
+      "id": "bs-blue-larder-gate-hook-cue",
+      "text": "A waxed parcel snags on the far hook of a raised grate out of arm’s reach. The stone sill below crumbles into a deep sluice.",
+      "dark_text": "The grate chatters in its grooves. Bits of the sill splash into the sluice below."
+    },
+    "stage": "beneath-snag-deep"
+  }
+]

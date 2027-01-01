@@ -1,0 +1,14 @@
+{
+  "id": "ktt-carving-observer",
+  "location": "ktt-carving-hatch",
+  "activation": "optional",
+  "stage": "ktt-hatch-watch",
+  "cue": {
+    "id": "ktt-carving-observer-cue",
+    "text": "The fixed grille gives a view of the nearest wine station.",
+    "dark_text": "We felt the bars of a grille and heard voices beyond it."
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

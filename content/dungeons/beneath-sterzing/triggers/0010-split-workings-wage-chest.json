@@ -1,0 +1,18 @@
+{
+  "id": "wage-chest",
+  "location": "split-workings",
+  "activation": "optional",
+  "cue": {
+    "id": "wage-chest-cue",
+    "text": "A split tally sticks out of a tool chest beneath the rails. Each notch ends in a nail hole."
+  },
+  "stage": "wage-chest-stage",
+  "weight": 5,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "tally-found"
+    ]
+  }
+}

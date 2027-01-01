@@ -1,0 +1,17 @@
+{
+  "id": "rf-act-grille-drop",
+  "location": "rf-57",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-grille-drop-cue",
+    "text": "The bars are wide enough for a small parcel."
+  },
+  "stage": "rf-grille-drop",
+  "weight": 1,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "known_cue": "rf-observe-57"
+  }
+}

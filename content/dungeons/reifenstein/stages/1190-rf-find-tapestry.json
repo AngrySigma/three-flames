@@ -1,0 +1,27 @@
+{
+  "id": "rf-find-tapestry",
+  "options": [
+    {
+      "id": "rf-recover-tapestry",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-tapestry"
+          },
+          {
+            "kind": "take",
+            "id": "rf-tapestry"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-tapestry"
+          }
+        ]
+      },
+      "purpose": "treasure"
+    }
+  ]
+}

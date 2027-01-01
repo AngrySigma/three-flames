@@ -1,0 +1,48 @@
+[
+  {
+    "id": "ktt-workshop-chain",
+    "name": "a coil of fine silver chain beside the stone post",
+    "room": "ktt-demo-ward",
+    "silver": 185,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-workshop-tools",
+    "name": "a set of chased bronze calipers",
+    "room": "ktt-demo-ward",
+    "silver": 224,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-workshop-inlays",
+    "name": "a box of silver eyes for unfinished figures",
+    "room": "ktt-demo-ward",
+    "silver": 200,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-porter-badge",
+    "name": "an enamelled badge on the resting bench",
+    "room": "ktt-carriers-arcade",
+    "silver": 182,
+    "kind": "valuable"
+  },
+  {
+    "id": "ktt-harness-links",
+    "name": "a short length of gilt harness links",
+    "room": "ktt-carriers-arcade",
+    "silver": 148,
+    "kind": "valuable",
+    "hidden": true
+  },
+  {
+    "id": "ktt-harness-discs",
+    "name": "a set of bronze harness discs",
+    "room": "ktt-carriers-arcade",
+    "silver": 160,
+    "kind": "valuable",
+    "hidden": true
+  }
+]

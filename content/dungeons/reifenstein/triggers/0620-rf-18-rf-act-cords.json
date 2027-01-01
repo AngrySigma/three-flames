@@ -1,0 +1,20 @@
+{
+  "id": "rf-act-cords",
+  "location": "rf-18",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-cords-cue",
+    "text": "The greasy cord runs toward the kitchens. The waxed one goes to the watch."
+  },
+  "stage": "rf-cords",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "rf-found-badge"
+    ],
+    "clear": [
+      "rf-muffled"
+    ]
+  }
+}

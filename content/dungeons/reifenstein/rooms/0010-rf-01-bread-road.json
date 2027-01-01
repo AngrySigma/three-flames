@@ -1,0 +1,10 @@
+{
+  "id": "rf-01",
+  "name": "Bread road",
+  "cue": {
+    "id": "rf-01-cue",
+    "text": "A carter lays twelve loaves on the coping. A gauntlet slides yesterday’s twelve back, each sliced and carefully sewn together. Chalk crosses lead away from the cart road.",
+    "dark_text": "A cart creaks uphill. Crusts crackle against stone."
+  },
+  "wandering": "rf-wander-road"
+}

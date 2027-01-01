@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-mirror",
+  "location": "rf-40",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-mirror-cue",
+    "text": "A brass mirror covers a round bore."
+  },
+  "stage": "rf-find-mirror",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-mirror"
+    ]
+  },
+  "purpose": "treasure"
+}

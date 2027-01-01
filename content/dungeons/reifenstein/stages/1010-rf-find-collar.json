@@ -1,0 +1,65 @@
+{
+  "id": "rf-find-collar",
+  "options": [
+    {
+      "id": "rf-recover-collar",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-collar"
+          },
+          {
+            "kind": "take",
+            "id": "rf-collar"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-collar"
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-collar",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    },
+    {
+      "id": "rf-call-dogs",
+      "weight": 12,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-collar"
+          },
+          {
+            "kind": "take",
+            "id": "rf-collar"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-collar"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-whistle"
+      }
+    }
+  ]
+}

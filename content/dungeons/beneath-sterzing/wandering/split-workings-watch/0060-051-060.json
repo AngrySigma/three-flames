@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-split-workings-stone-flour",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-stone-flour-cue",
+      "text": "A baker's apprentice shakes flour from his sleeve into the dust. A pale mouse follows his trail exactly.",
+      "dark_text": "A sleeve snaps in the air. Tiny feet patter after a smell of fresh bread."
+    }
+  },
+  {
+    "id": "bs-split-workings-thread-of-gold",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-thread-of-gold-cue",
+      "text": "A frayed braid trails into a narrow crack between loose slabs. A gold gleam runs along the braid farther in.",
+      "dark_text": "A strand of braid pulls taut as two slabs scrape together."
+    },
+    "stage": "beneath-crack-sheltered"
+  },
+  {
+    "id": "bs-split-workings-basket-swing",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-basket-swing-cue",
+      "text": "A swinging ore basket clips a crossbeam above us. Lumps of ore spill over its rim onto the party.",
+      "dark_text": "Wicker scrapes hard across a beam. Heavy lumps thud down around our boots."
+    },
+    "stage": "beneath-fall-sheltered"
+  },
+  {
+    "id": "bs-split-workings-silent-foreman",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-silent-foreman-cue",
+      "text": "A scarecrow in a leather apron holds a counting rod. Each passing miner with a barrow takes off his cap to it.",
+      "dark_text": "Wheels squeal past. Several men in turn say good morning to the same silent master."
+    }
+  },
+  {
+    "id": "bs-split-workings-lime-island",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-lime-island-cue",
+      "text": "A crust of lime buckles over a sump. Just beyond reach a tied pouch snags on the handle of a shovel sticking through it.",
+      "dark_text": "A brittle crust crackles at the edge of a pool. Water laps underneath."
+    },
+    "stage": "beneath-snag-sheltered"
+  },
+  {
+    "id": "bs-split-workings-miners-thumb",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-miners-thumb-cue",
+      "text": "Tiny hands with strange letters on their palms cover a stretch of plaster. Every thumb points to the same patch of fresh lime.",
+      "dark_text": "Fresh lime stings the nose. One patch of wall feels smoother than the rest."
+    },
+    "stage": "beneath-script-sheltered"
+  },
+  {
+    "id": "bs-split-workings-lamp-shelf",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-lamp-shelf-cue",
+      "text": "An old lamp niche opens onto a high ledge over a vertical drop. Something glints under a thick fringe of soot.",
+      "dark_text": "Old smoke hangs in the air. A hollow draught draws upward past the face."
+    },
+    "stage": "beneath-ledge-sheltered"
+  },
+  {
+    "id": "bs-split-workings-hollow-whistle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-hollow-whistle-cue",
+      "text": "A boy pushes reeds of different lengths into a draughty wall. He plays a tune by covering their ends with his fingers.",
+      "dark_text": "Reeds whistle in the draught. The notes run up a scale and back down."
+    }
+  },
+  {
+    "id": "bs-split-workings-odd-seed",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-odd-seed-cue",
+      "text": "A timber cutter holds up a seed the size of a walnut. It has a brass hinge and a curl of fur. He asks for a bite to eat in return.",
+      "dark_text": "A man smells of cut fir. He asks if we can spare a little food."
+    },
+    "stage": "beneath-trade-sheltered"
+  },
+  {
+    "id": "bs-split-workings-slate-wallet",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-slate-wallet-cue",
+      "text": "An old brick mould holds a closed case made of two slates in a wire frame. The narrow catch is stiff with rust.",
+      "dark_text": "Two flat stones grate together. A rusty wire rasps against a thumb."
+    },
+    "stage": "beneath-cache-sheltered"
+  }
+]

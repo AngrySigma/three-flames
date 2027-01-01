@@ -1,0 +1,77 @@
+{
+  "id": "bs-split-workings-crooked-echo-event",
+  "options": [
+    {
+      "id": "sound-wall",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "sound-wall-result",
+            "value": "The hollow ran behind the third post. The surveyor paid us in good ore."
+          }
+        ]
+      },
+      "check": {
+        "kind": "architecture",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "sound-wall-miss",
+            "value": "We followed the wrong echo."
+          }
+        ]
+      }
+    },
+    {
+      "id": "trace-air",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "trace-air-result",
+            "value": "A bent flame marked the opening. The surveyor paid in ore."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "candle"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We left the singer to his echoes."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

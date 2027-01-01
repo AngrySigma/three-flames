@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-hanging-pasture-root-break",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-root-break-cue",
+      "text": "A thick root snaps loose above us and showers us with sharp flakes of the roof it grows through.",
+      "dark_text": "A root gives a deep crack overhead. Shards hiss down through the leaves."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-hanging-pasture-milk-clock",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-milk-clock-cue",
+      "text": "A dairyman floats a cup with a pinhole in a basin. The moment it sinks, all the waiting hands turn their cheeses.",
+      "dark_text": "A tiny gurgle gives way to a whole benchful of soft thuds."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-crooked-buckle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-crooked-buckle-cue",
+      "text": "A heavy strap disappears under loose stones where a wall has slumped. A rich brass gleam lies deep in a narrow crack.",
+      "dark_text": "A strap creaks against stones that shift with every tug from above."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-hanging-pasture-knot-wife",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-knot-wife-cue",
+      "text": "A rope maker balances a tiny fork with a ring floating between its prongs. She’ll swap it for a piece of bread.",
+      "dark_text": "Rope fibres rasp together. A woman says, “Even the heel will do.”"
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-hanging-pasture-straw-keeper",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-straw-keeper-cue",
+      "text": "A scarecrow guards a rack of drying roots. A closed leather case with a narrow catch fills out its chest.",
+      "dark_text": "Dry straw rustles around something stiff and square. It smells of oiled leather."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-hanging-pasture-wet-footprints",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-wet-footprints-cue",
+      "text": "A single wooden shoe travels upside down across the ceiling. A calf has trodden in it.",
+      "dark_text": "A wooden shoe clops slowly across the ceiling."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-feast-cloth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-feast-cloth-cue",
+      "text": "Strange signs embroidered on a stained cloth end in a pointing hand above a bulge in the table lining.",
+      "dark_text": "A stiff cloth crackles. Something lumpy presses against the lining below it."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-hanging-pasture-leaning-yoke",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-leaning-yoke-cue",
+      "text": "A bundle hangs snagged on one horn of a broken yoke, well beyond reach above a slide of loose shale.",
+      "dark_text": "Shale skitters downhill. Something wrapped in cloth bumps against wood."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-hanging-pasture-milk-bath",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-milk-bath-cue",
+      "text": "An old snail settles into a ceiling hollow. Milk seeps round the brim and falls in a perfect circle.",
+      "dark_text": "Slow drops strike the ground in a ring around us. The air smells of milk."
+    }
+  },
+  {
+    "id": "bs-hanging-pasture-honeycomb-wall",
+    "weight": 1,
+    "cue": {
+      "id": "bs-hanging-pasture-honeycomb-wall-cue",
+      "text": "A high ledge juts out over a long drop like a table laid for one. A glint shows beside a stone cup and a folded napkin.",
+      "dark_text": "Cloth flaps overhead. Something heavy scrapes across stone with every gust."
+    },
+    "stage": "beneath-ledge-open"
+  }
+]

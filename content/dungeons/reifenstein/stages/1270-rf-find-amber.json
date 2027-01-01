@@ -1,0 +1,76 @@
+{
+  "id": "rf-find-amber",
+  "options": [
+    {
+      "id": "rf-recover-amber",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-amber"
+          },
+          {
+            "kind": "take",
+            "id": "rf-amber"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-amber"
+          }
+        ]
+      },
+      "check": {
+        "kind": "sleight-of-hand"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-miss-amber",
+            "value": "We had to leave it behind."
+          }
+        ]
+      },
+      "purpose": "treasure"
+    },
+    {
+      "id": "rf-trade-tools",
+      "weight": 8,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-amber"
+          },
+          {
+            "kind": "take",
+            "id": "rf-amber"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-amber"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "specialists-tools"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

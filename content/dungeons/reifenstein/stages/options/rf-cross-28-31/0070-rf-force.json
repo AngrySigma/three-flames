@@ -1,0 +1,39 @@
+{
+  "id": "rf-force",
+  "weight": 2,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "set-flag",
+        "id": "rf-open-28-31"
+      },
+      {
+        "kind": "set-flag",
+        "id": "rf-alarm"
+      },
+      {
+        "kind": "report",
+        "id": "rf-force",
+        "value": "The barrier gave way. Someone called for help."
+      }
+    ]
+  },
+  "check": {
+    "kind": "doors"
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "avoid-passage",
+        "id": "rf-28-31"
+      },
+      {
+        "kind": "report",
+        "id": "rf-force",
+        "value": "The barrier held."
+      }
+    ]
+  },
+  "purpose": "risk"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "pry-hinges",
+  "weight": 1,
+  "turns": 1,
+  "result": {
+    "effects": [
+      {
+        "kind": "set-flag",
+        "id": "ktt-strongbox-opened"
+      },
+      {
+        "kind": "witness",
+        "id": "ktt-strongbox-open-cue"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-counting-rings"
+      },
+      {
+        "kind": "expose",
+        "id": "ktt-counting-fees"
+      }
+    ]
+  },
+  "check": {
+    "kind": "strength",
+    "chance": 4
+  },
+  "failure": {
+    "effects": [
+      {
+        "kind": "report",
+        "id": "ktt-strongbox-failed",
+        "value": "The lid flexed, but the hinge pins held."
+      }
+    ]
+  }
+}

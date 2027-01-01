@@ -1,0 +1,9 @@
+{
+  "id": "rf-53",
+  "name": "Robing room",
+  "cue": {
+    "id": "rf-53-cue",
+    "text": "A standing mirror between empty pegs catches the head of the public stair.",
+    "dark_text": "Footsteps carry up the stair to a row of empty pegs."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "ktt-diners",
+  "name": "the stone diners of Marcella’s household",
+  "sleep_immune": true,
+  "hit_dice": 4,
+  "stamina": 0,
+  "wounds": 15,
+  "defence": 1,
+  "armour": 2,
+  "damage_die": 10,
+  "morale": 12,
+  "persistent": true,
+  "count": 4,
+  "casualty_flags": [
+    "ktt-paulla-fallen",
+    "ktt-lucan-fallen",
+    "ktt-aelia-fallen",
+    "ktt-gaius-fallen"
+  ]
+}

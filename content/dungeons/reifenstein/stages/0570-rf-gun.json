@@ -1,0 +1,67 @@
+{
+  "id": "rf-gun",
+  "options": [
+    {
+      "id": "rf-secure",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-gun-safe"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "rf-gun-manned"
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering"
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "rf-jam",
+            "value": "The catch would not move."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-jam",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-gun-safe"
+          },
+          {
+            "kind": "clear-flag",
+            "id": "rf-gun-manned"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "spike-iron"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

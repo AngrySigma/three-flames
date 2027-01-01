@@ -1,0 +1,91 @@
+{
+  "id": "bs-kiln-bank-roof-orchard-event",
+  "options": [
+    {
+      "id": "scale-house",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "scale-house-result",
+            "value": "We climbed up in time and collected our tip."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "climb",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "scale-house-miss",
+            "value": "The pot caught us on the way down.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "brace-pot",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "brace-pot-result",
+            "value": "We pushed the pot back with a long shaft. The cook paid us."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "pole",
+                  "staff-2h",
+                  "spear",
+                  "half-pike",
+                  "boar-spear",
+                  "bear-spear",
+                  "pike-2h",
+                  "silver-spear",
+                  "silver-half-pike",
+                  "silver-boar-spear",
+                  "silver-bear-spear"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We stepped back under the eaves."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

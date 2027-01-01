@@ -1,0 +1,28 @@
+{
+  "id": "rf-drop-clasps",
+  "weight": 4,
+  "turns": 0,
+  "result": {
+    "effects": [
+      {
+        "kind": "place-loose",
+        "id": "rf-clasps"
+      },
+      {
+        "kind": "move-item",
+        "id": "rf-clasps",
+        "value": "rf-09"
+      },
+      {
+        "kind": "report",
+        "id": "rf-drop",
+        "value": "We slipped it through the bars onto the ledge below."
+      }
+    ]
+  },
+  "requires": {
+    "set": [],
+    "clear": [],
+    "item": "rf-clasps"
+  }
+}

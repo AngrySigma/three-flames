@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-find-widow-rings",
+  "location": "rf-46",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-find-widow-rings-cue",
+    "text": "Gifts hang from collars pinned to the east handle."
+  },
+  "stage": "rf-find-widow-rings",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-found-widow-rings"
+    ]
+  },
+  "purpose": "treasure"
+}

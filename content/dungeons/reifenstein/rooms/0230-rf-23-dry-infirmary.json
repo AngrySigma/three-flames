@@ -1,0 +1,10 @@
+{
+  "id": "rf-23",
+  "name": "Dry infirmary",
+  "cue": {
+    "id": "rf-23-cue",
+    "text": "Each drawer bears a name in a careful hand. The largest bears the single word Doubtful.",
+    "dark_text": "Drawers smell of camphor. Something hard shifts against the dividers."
+  },
+  "wandering": "rf-wander-service"
+}

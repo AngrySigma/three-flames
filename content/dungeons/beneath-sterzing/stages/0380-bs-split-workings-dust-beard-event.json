@@ -1,0 +1,81 @@
+{
+  "id": "bs-split-workings-dust-beard-event",
+  "options": [
+    {
+      "id": "read-load",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "read-load-result",
+            "value": "We watched a widening joint and shouted in time. The miner sent us a share of the ore."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "architecture",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "read-load-miss",
+            "value": "We stepped back as a slab clipped us.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "mark-crack",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "mark-crack-result",
+            "value": "The first break in our chalk line told us when to shout. The miner paid up."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "chalk"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We cleared the working face."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

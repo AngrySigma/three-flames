@@ -1,0 +1,23 @@
+{
+  "id": "ktt-reserve-cache",
+  "location": "ktt-red-dog",
+  "activation": "optional",
+  "stage": "ktt-reserve-cache-stage",
+  "cue": {
+    "id": "ktt-reserve-cache-search-cue",
+    "text": "The scrape marks a small patch beneath the bench.",
+    "kind": "treasure",
+    "dark_text": "The floor felt uneven under the bench."
+  },
+  "purpose": "treasure",
+  "repeatable": true,
+  "requires": {
+    "set": [],
+    "clear": [
+      "ktt-reserve-exposed"
+    ]
+  },
+  "contact": {
+    "kind": "regular"
+  }
+}

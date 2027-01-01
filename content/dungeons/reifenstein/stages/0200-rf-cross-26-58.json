@@ -1,0 +1,155 @@
+{
+  "id": "rf-cross-26-58",
+  "options": [
+    {
+      "id": "rf-wedge-grille",
+      "weight": 12,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-26-58"
+          },
+          {
+            "kind": "consume",
+            "id": "rf-wedges"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-wedged"
+          },
+          {
+            "kind": "report",
+            "id": "rf-wedge-grille",
+            "value": "The wedge held the grille above the stair."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "item": "rf-wedges"
+      }
+    },
+    {
+      "id": "rf-spike-grille",
+      "weight": 12,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-26-58"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-wedged"
+          },
+          {
+            "kind": "report",
+            "id": "rf-spike-grille",
+            "value": "We pinned the grille up."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "spike-iron",
+                  "spike-wooden"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-secured-grille",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-26-58"
+          },
+          {
+            "kind": "report",
+            "id": "rf-secured-grille",
+            "value": "The grille was still propped."
+          }
+        ]
+      },
+      "requires": {
+        "set": [
+          "rf-wedged"
+        ],
+        "clear": []
+      }
+    },
+    {
+      "id": "rf-hold-grille",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-open-26-58"
+          },
+          {
+            "kind": "report",
+            "id": "rf-hold-grille",
+            "value": "We hauled up the grille by hand."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [
+          "rf-wedged"
+        ],
+        "min_mobile": 2
+      },
+      "check": {
+        "kind": "strength",
+        "chance": 5
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-26-58"
+          },
+          {
+            "kind": "report",
+            "id": "rf-hold-grille",
+            "value": "The grille dropped. The stair stayed shut."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rf-turn-aside",
+      "weight": 1,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "avoid-passage",
+            "id": "rf-26-58"
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

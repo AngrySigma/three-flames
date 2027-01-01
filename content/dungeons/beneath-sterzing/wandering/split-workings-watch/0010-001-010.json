@@ -1,0 +1,101 @@
+[
+  {
+    "id": "bs-split-workings-wind-harvest",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-wind-harvest-cue",
+      "text": "A miner holds a wicker sieve across the draught. Dry grass collects in it fast enough to stuff a pillow. A tiny metal whistle blows in the throat of the sieve. The miner offers it to anyone who can unjam it.",
+      "dark_text": "Straw hisses against wicker. Someone sneezes into the wind."
+    },
+    "stage": "bs-split-workings-wind-harvest-event"
+  },
+  {
+    "id": "bs-split-workings-axle-box",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-axle-box-cue",
+      "text": "A wheel lies flat in the dust. A closed iron box fits in the hollow hub, its narrow catch just clear of a spoke.",
+      "dark_text": "A wheel rocks underfoot. An iron lid clicks inside the hub."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-split-workings-pick-point",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-pick-point-cue",
+      "text": "A broken pick points into a narrow crack between loose stones. A bright glint like the edge of a coin lies deeper in.",
+      "dark_text": "A loose pick head knocks against stone. Fine grit runs out of the joint."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-split-workings-bed-of-boots",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-bed-of-boots-cue",
+      "text": "A pit dog sleeps with its nose in one boot and a paw in each of two others. A fourth boot serves as its pillow. A brass tally lies under its chin. A miner offers a reward for its return.",
+      "dark_text": "A dog snores close to the floor. The air smells of wet leather."
+    },
+    "stage": "bs-split-workings-bed-of-boots-event"
+  },
+  {
+    "id": "bs-split-workings-shale-rain",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-shale-rain-cue",
+      "text": "Thin plates of shale peel off the roof above us. They fall edge first into our ranks.",
+      "dark_text": "Stone splits overhead. Thin pieces whistle past and shatter at our feet."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-split-workings-barrow-teeth",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-barrow-teeth-cue",
+      "text": "A leather pouch hangs beyond reach on a rake left across an overturned barrow. The boards between us sag into a pit.",
+      "dark_text": "A metal tooth squeals against wood. The boards give underfoot."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-split-workings-backward-prayer",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-backward-prayer-cue",
+      "text": "Unreadable words spiral out of the mouth of a painted saint. The last line curls around a loose brick below his chin.",
+      "dark_text": "A raised band of paint winds round a brick that rocks in its bed."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-split-workings-false-noon",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-false-noon-cue",
+      "text": "A thread of daylight touches a chalk sun on the wall. The men sitting down to dinner have to shift along the bench to keep up with it.",
+      "dark_text": "Bowls scrape along a bench. A man grumbles that noon comes farther down every day."
+    }
+  },
+  {
+    "id": "bs-split-workings-hawk-nest",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-hawk-nest-cue",
+      "text": "Something glints among the bones in a hawk's nest on a high ledge above a sheer drop into the open cut.",
+      "dark_text": "A hawk cries overhead. Wind rushes up from the cut."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-split-workings-auger-man",
+    "weight": 1,
+    "cue": {
+      "id": "bs-split-workings-auger-man-cue",
+      "text": "A man with an auger shows a little brass spiral with no visible ends. He offers it for a heel of bread.",
+      "dark_text": "An auger bites into timber. A man asks for the end of a loaf."
+    },
+    "stage": "beneath-trade-open"
+  }
+]

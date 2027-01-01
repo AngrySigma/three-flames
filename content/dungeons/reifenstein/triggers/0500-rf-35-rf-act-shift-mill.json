@@ -1,0 +1,17 @@
+{
+  "id": "rf-act-shift-mill",
+  "location": "rf-35",
+  "activation": "entry",
+  "cue": {
+    "id": "rf-shift-mill-cue",
+    "text": "Leonhard has gone upstairs for the evening count."
+  },
+  "stage": "rf-shift-mill",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "watch": "evening"
+  }
+}

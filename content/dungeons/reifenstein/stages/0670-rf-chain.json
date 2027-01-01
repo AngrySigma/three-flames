@@ -1,0 +1,23 @@
+{
+  "id": "rf-chain",
+  "options": [
+    {
+      "id": "rf-coil",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-chain-clear"
+          },
+          {
+            "kind": "report",
+            "id": "rf-coil",
+            "value": "We coiled the chain clear of the freight."
+          }
+        ]
+      }
+    }
+  ]
+}

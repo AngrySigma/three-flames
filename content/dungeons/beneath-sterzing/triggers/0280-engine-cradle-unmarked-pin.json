@@ -1,0 +1,22 @@
+{
+  "id": "unmarked-pin",
+  "location": "engine-cradle",
+  "activation": "optional",
+  "cue": {
+    "id": "unmarked-pin-cue",
+    "text": "A pin hangs from a basket thong above the iron walk. It fits the socket three ways. One lip of the socket is scorched."
+  },
+  "stage": "unmarked-pin-stage",
+  "weight": 6,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "ring-timed",
+      "pin-hung"
+    ],
+    "clear": [
+      "pin-returned",
+      "pin-marked"
+    ]
+  }
+}

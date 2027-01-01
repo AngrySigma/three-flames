@@ -1,0 +1,19 @@
+{
+  "id": "rf-tap-07",
+  "options": [
+    {
+      "id": "rf-tap",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "witness",
+            "id": "rf-beat-07"
+          }
+        ],
+        "next": "rf-compare-07"
+      }
+    }
+  ]
+}

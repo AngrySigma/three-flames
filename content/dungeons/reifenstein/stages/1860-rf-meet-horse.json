@@ -1,0 +1,35 @@
+{
+  "id": "rf-meet-horse",
+  "options": [
+    {
+      "id": "rf-let-pass",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": []
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "rf-watch",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": []
+      }
+    },
+    {
+      "id": "rf-help",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-goodwill"
+          }
+        ]
+      }
+    }
+  ]
+}

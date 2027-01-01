@@ -1,0 +1,77 @@
+{
+  "id": "bs-white-shore-copper-frost-event",
+  "options": [
+    {
+      "id": "heat-frost",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "heat-frost-result",
+            "value": "Warm hands freed an unbroken sheet of copper lace."
+          }
+        ]
+      },
+      "check": {
+        "kind": "skill",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "heat-frost-miss",
+            "value": "The lace crumbled to dust."
+          }
+        ]
+      }
+    },
+    {
+      "id": "heat-edge",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "heat-edge-result",
+            "value": "We ran a flame along the edge and peeled off a sheet of copper lace."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "candle"
+                ],
+                "consume": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We watched the frost grow back."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

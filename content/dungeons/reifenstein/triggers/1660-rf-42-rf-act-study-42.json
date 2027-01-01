@@ -1,0 +1,12 @@
+{
+  "id": "rf-act-study-42",
+  "location": "rf-42",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-study-42-cue",
+    "text": "The instructor places salt on one of two moving tongues."
+  },
+  "stage": "rf-study-42",
+  "weight": 4,
+  "requires_light": true
+}

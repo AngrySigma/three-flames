@@ -1,0 +1,18 @@
+{
+  "id": "rf-ordinary-hours",
+  "options": [
+    {
+      "id": "rf-check-bridge",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-leaf-down"
+          }
+        ]
+      }
+    }
+  ]
+}

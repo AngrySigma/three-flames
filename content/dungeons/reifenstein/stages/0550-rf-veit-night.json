@@ -1,0 +1,22 @@
+{
+  "id": "rf-veit-night",
+  "options": [
+    {
+      "id": "rf-help-veit",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-goodwill"
+          },
+          {
+            "kind": "witness",
+            "id": "rf-veit"
+          }
+        ]
+      }
+    }
+  ]
+}

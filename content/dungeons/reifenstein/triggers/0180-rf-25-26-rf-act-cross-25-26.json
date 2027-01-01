@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-25-26",
+  "location": "rf-25-26",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-25-26-cue",
+    "text": "A bolt faces inward through the bars.",
+    "dark_text": "The bolt is barely within reach through the bars."
+  },
+  "stage": "rf-cross-25-26",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-25-26"
+    ]
+  }
+}

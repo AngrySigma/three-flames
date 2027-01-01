@@ -1,0 +1,13 @@
+{
+  "id": "wiesen-wheel-stop-stage",
+  "options": [
+    {
+      "id": "wiesen-feel-wheel",
+      "turns": 0,
+      "weight": 1,
+      "result": {
+        "effects": []
+      }
+    }
+  ]
+}

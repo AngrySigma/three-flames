@@ -1,0 +1,110 @@
+{
+  "id": "chained-spoons-stage",
+  "options": [
+    {
+      "id": "leave-service",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "leave-silver",
+            "value": "We left the dead potter his place setting. The ice above him creaked all the way out."
+          }
+        ]
+      },
+      "purpose": "safe"
+    },
+    {
+      "id": "cut-chain",
+      "weight": 2,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "silver-cut"
+          },
+          {
+            "kind": "report",
+            "id": "loose-spoons",
+            "value": "We freed the chain a link at a time. The old potter kept hold of the last loop."
+          },
+          {
+            "kind": "expose",
+            "id": "supper-silver"
+          }
+        ]
+      },
+      "check": {
+        "kind": "skill",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "ice-fall",
+            "value": "The lintel shed a sheet of ice onto our hands. The chain held.",
+            "damage": {
+              "dice": 1,
+              "faces": 6
+            }
+          }
+        ]
+      },
+      "purpose": "risk"
+    },
+    {
+      "id": "lift-loop",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "silver-cut"
+          },
+          {
+            "kind": "report",
+            "id": "lift-loop-report",
+            "value": "We slipped the last link off its pin without shaking the lintel."
+          },
+          {
+            "kind": "expose",
+            "id": "supper-silver"
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "specialists-tools"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "check": {
+        "kind": "tinkering",
+        "modifier": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "lift-loop-fail",
+            "value": "The last link had frozen fast."
+          }
+        ]
+      }
+    }
+  ]
+}

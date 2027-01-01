@@ -1,0 +1,26 @@
+{
+  "id": "rf-fetch-salt",
+  "options": [
+    {
+      "id": "rf-lift-salt",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "expose",
+            "id": "rf-salt"
+          },
+          {
+            "kind": "take",
+            "id": "rf-salt"
+          },
+          {
+            "kind": "set-flag",
+            "id": "rf-found-salt"
+          }
+        ]
+      }
+    }
+  ]
+}

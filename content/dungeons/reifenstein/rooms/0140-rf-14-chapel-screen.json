@@ -1,0 +1,10 @@
+{
+  "id": "rf-14",
+  "name": "Chapel screen",
+  "cue": {
+    "id": "rf-14-cue",
+    "text": "A pierced screen runs behind the kneelers. A corner of the altar cloth breathes in and out.",
+    "dark_text": "Air moves through carved wood. There is a faint smell of incense."
+  },
+  "wandering": "rf-wander-upper"
+}

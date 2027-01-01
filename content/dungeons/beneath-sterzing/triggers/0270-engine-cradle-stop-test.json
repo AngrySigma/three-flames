@@ -1,0 +1,21 @@
+{
+  "id": "stop-test",
+  "location": "engine-cradle",
+  "activation": "optional",
+  "cue": {
+    "id": "stop-test-cue",
+    "text": "An arrow on the hanging pin matches a nick in the socket. Twelve cuts in the rail mark the pause between flashes."
+  },
+  "stage": "stop-test-stage",
+  "weight": 10,
+  "requires_light": true,
+  "requires": {
+    "set": [
+      "ring-timed",
+      "pin-marked"
+    ],
+    "clear": [
+      "pin-returned"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "rf-act-veit-night",
+  "location": "rf-23",
+  "activation": "optional",
+  "cue": {
+    "id": "rf-veit-night-cue",
+    "text": "Veit changes a dressing. He spends mornings at the baths."
+  },
+  "stage": "rf-veit-night",
+  "weight": 4,
+  "requires_light": true,
+  "requires": {
+    "set": [],
+    "clear": [],
+    "watch": "night"
+  }
+}

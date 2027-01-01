@@ -1,0 +1,63 @@
+[
+  {
+    "id": "wiesen-e01",
+    "from": "wiesen-1-door",
+    "to": "wiesen-2-butter",
+    "feet": 60,
+    "cue": {
+      "id": "wiesen-e01-cue",
+      "text": "Daylight reaches the first straight stretch beside the doorpost.",
+      "dark_text": "A breeze comes in beside the doorpost."
+    },
+    "estimated_feet": 60
+  },
+  {
+    "id": "wiesen-e02",
+    "from": "wiesen-2-butter",
+    "to": "wiesen-3-ice-well",
+    "feet": 120,
+    "cue": {
+      "id": "wiesen-e02-cue",
+      "text": "Deep ruts bend round a sunken parapet.",
+      "dark_text": "Boots scrape on rutted stone."
+    },
+    "estimated_feet": 120
+  },
+  {
+    "id": "wiesen-e03",
+    "from": "wiesen-3-ice-well",
+    "to": "wiesen-4-salt",
+    "feet": 60,
+    "cue": {
+      "id": "wiesen-e03-cue",
+      "text": "Salt fills the joints of the paving.",
+      "dark_text": "Salt crunches underfoot."
+    },
+    "estimated_feet": 60
+  },
+  {
+    "id": "wiesen-e04",
+    "from": "wiesen-4-salt",
+    "to": "wiesen-5-crypt",
+    "feet": 120,
+    "cue": {
+      "id": "wiesen-e04-cue",
+      "text": "Two wheel ruts flank the wet gutter.",
+      "dark_text": "A gutter drips."
+    },
+    "estimated_feet": 120
+  },
+  {
+    "id": "wiesen-e05",
+    "from": "wiesen-5-crypt",
+    "to": "wiesen-6-bride",
+    "feet": 60,
+    "cue": {
+      "id": "wiesen-e05-cue",
+      "text": "A painted wing shows through a narrow gap.",
+      "dark_text": "A thin draft comes through a gap."
+    },
+    "estimated_feet": 60,
+    "inward_flag": "wiesen-wheel-clear"
+  }
+]

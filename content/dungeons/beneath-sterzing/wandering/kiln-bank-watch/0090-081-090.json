@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bs-kiln-bank-chisel-hawker",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-chisel-hawker-cue",
+      "text": "A tool hawker rolls a tiny toothed cylinder across his knuckles. “For a bit of cheese I’ll let you keep it.”",
+      "dark_text": "Loose tools jangle at a man’s hip. He offers a trade for a bit of cheese."
+    },
+    "stage": "beneath-trade-open"
+  },
+  {
+    "id": "bs-kiln-bank-barrel-vault",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-barrel-vault-cue",
+      "text": "The roof of a barrel store sheds a row of clay ridge tiles. They come spinning out over the party and drop towards their heads.",
+      "dark_text": "Tiles slide overhead and fall with a smash. The barrels below boom in answer."
+    },
+    "stage": "beneath-fall-open"
+  },
+  {
+    "id": "bs-kiln-bank-whistling-kettle",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-whistling-kettle-cue",
+      "text": "A kettle on a clay stove whistles three times. From the house opposite, another kettle whistles back.",
+      "dark_text": "Three shrill whistles rise with the smell of boiling mint. A fourth answers across the lane."
+    }
+  },
+  {
+    "id": "bs-kiln-bank-stove-door",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-stove-door-cue",
+      "text": "A stove door hangs open in the cliff face. A glint shows on the high ledge just outside it, above a drop to the kiln yard.",
+      "dark_text": "An iron door bangs high overhead. A puff of wood smoke drifts down."
+    },
+    "stage": "beneath-ledge-open"
+  },
+  {
+    "id": "bs-kiln-bank-turning-rack",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-turning-rack-cue",
+      "text": "A parcel snags on a spoke of a drying rack. It swings to a stop beyond arm’s reach over a deep lime pit.",
+      "dark_text": "A loaded rack turns with a lurch. Something brushes the far wall and the creaking stops."
+    },
+    "stage": "beneath-snag-open"
+  },
+  {
+    "id": "bs-kiln-bank-mud-pies",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-mud-pies-cue",
+      "text": "A girl at a stall sells little pies of river mud. Her customers pay in bits of broken crockery and ask for change.",
+      "dark_text": "Small voices haggle over a pie. “You owe me two handles and a piece with flowers.”"
+    }
+  },
+  {
+    "id": "bs-kiln-bank-ferrymans-boot",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-ferrymans-boot-cue",
+      "text": "A cracked leather boot stands in a half-sunk skiff. A closed brass case with a narrow catch sticks out of the boot.",
+      "dark_text": "A skiff rocks with a slosh. Something metal clicks inside a stiff leather boot."
+    },
+    "stage": "beneath-cache-open"
+  },
+  {
+    "id": "bs-kiln-bank-double-shadow",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-double-shadow-cue",
+      "text": "Two lamp flames reflect in a single golden gleam inside a narrow crack in loose stone beside the wick seller’s stall.",
+      "dark_text": "Oil smokes close by. A pebble rolls inside the wall and lodges with a click."
+    },
+    "stage": "beneath-crack-open"
+  },
+  {
+    "id": "bs-kiln-bank-little-witness",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-little-witness-cue",
+      "text": "A clay doll holds a slate covered in strange marks. The crooked last line seems to point under the doll’s broad pedestal.",
+      "dark_text": "A slate rattles against a hollow base. The grooves on its face feel sharp through the dust."
+    },
+    "stage": "beneath-script-open"
+  },
+  {
+    "id": "bs-kiln-bank-quiet-crossing",
+    "weight": 1,
+    "cue": {
+      "id": "bs-kiln-bank-quiet-crossing-cue",
+      "text": "A ferryman ships his oars to let a family of rats cross the mooring rope. The smallest goes over clinging to a tail.",
+      "dark_text": "Oars knock against the gunwale and fall still. Tiny claws hurry along a taut rope."
+    }
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "id": "rf-shift-crew",
+  "options": [
+    {
+      "id": "rf-notice-crew",
+      "weight": 4,
+      "turns": 0,
+      "result": {
+        "effects": [
+          {
+            "kind": "set-flag",
+            "id": "rf-gun-manned"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rf-act-cross-06-09",
+  "location": "rf-06-09",
+  "activation": "approach",
+  "cue": {
+    "id": "rf-cross-06-09-cue",
+    "text": "Strips of pack leather hang over a sheer drop. A ring will take a rope.",
+    "dark_text": "Wind rises past the narrow lip. An iron ring moves under a hand."
+  },
+  "stage": "rf-cross-06-09",
+  "weight": 4,
+  "requires_light": false,
+  "requires": {
+    "set": [],
+    "clear": [
+      "rf-open-06-09"
+    ]
+  }
+}

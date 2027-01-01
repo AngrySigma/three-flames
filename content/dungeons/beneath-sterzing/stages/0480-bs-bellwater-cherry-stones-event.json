@@ -1,0 +1,76 @@
+{
+  "id": "bs-bellwater-cherry-stones-event",
+  "options": [
+    {
+      "id": "take-aim",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "take-aim-result",
+            "value": "One clean shot rang the far bowl. We won the prize."
+          }
+        ]
+      },
+      "check": {
+        "kind": "skill",
+        "chance": 2
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "take-aim-miss",
+            "value": "Our cherry stone fell short."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sling-shot",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "sling-shot-result",
+            "value": "A high cast from the sling put a cherry stone in the bowl. The old man paid up."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "sling"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We applauded the old man."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

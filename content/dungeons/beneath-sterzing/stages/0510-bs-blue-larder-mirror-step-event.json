@@ -1,0 +1,81 @@
+{
+  "id": "bs-blue-larder-mirror-step-event",
+  "options": [
+    {
+      "id": "cross-ice",
+      "weight": 4,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "cross-ice-result",
+            "value": "We crawled onto the step and pulled the pin loose."
+          }
+        ]
+      },
+      "purpose": "risk",
+      "check": {
+        "kind": "skill",
+        "chance": 3
+      },
+      "failure": {
+        "effects": [
+          {
+            "kind": "damage",
+            "id": "cross-ice-miss",
+            "value": "We slid down the hard steps.",
+            "damage": {
+              "dice": 1,
+              "faces": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bite-ice",
+      "weight": 6,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "regional-find",
+            "id": "bite-ice-result",
+            "value": "Our spikes bit the ice. We freed the pin with a twist."
+          }
+        ]
+      },
+      "requires": {
+        "set": [],
+        "clear": [],
+        "equipment": [
+          {
+            "all_of": [
+              {
+                "any_of": [
+                  "crampons"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-by",
+      "weight": 3,
+      "turns": 1,
+      "result": {
+        "effects": [
+          {
+            "kind": "report",
+            "id": "pass-by-result",
+            "value": "We hugged the wall."
+          }
+        ]
+      },
+      "purpose": "safe"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "bs-blue-larder-salt-licker",
+  "name": "a six-legged beast with salt crusted round its tusks",
+  "count": 1,
+  "hit_dice": 4,
+  "stamina": 5,
+  "wounds": 11,
+  "defence": 1,
+  "armour": 2,
+  "damage_die": 8,
+  "morale": 8,
+  "opening_feet": 20
+}
