@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using Godot;
 using Tavern.Application;
 
@@ -8,6 +9,7 @@ namespace Tavern.Game;
 public partial class TownScreen
 {
     private DesktopSaves? desktop;
+    private bool closing;
     private Button? menuButton;
     private VBoxContainer? menuBody;
     private Action? menuBack;
@@ -74,8 +76,23 @@ public partial class TownScreen
         var start = MenuChoice("New Game", () => ChooseTown(current, null), error != null, title && !playable);
         MenuChoice("Load Game", () => BrowseSaves(current), error != null);
         var fallback = error != null ? MenuChoice("Retry", ShowMenu) : start;
-        MenuChoice("Quit", () => GetTree().Quit());
+        MenuChoice("Quit", QuitDesktop);
         (first.Disabled ? fallback : first).GrabFocus();
+    }
+
+    private async void QuitDesktop()
+    {
+        if (closing) return;
+        closing = true;
+        while (busy) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        busy = true;
+        var tree = GetTree();
+        bool playing = music.Count > 0;
+        QueueFree();
+        // Let the scene detach before shutting down the mixer. Fixed-frame
+        // launches can run much faster than the audio thread.
+        if (playing) await Task.Delay(200);
+        tree.Quit();
     }
 
     private static bool SaveError(Exception ex) =>

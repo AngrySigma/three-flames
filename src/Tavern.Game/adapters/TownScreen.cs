@@ -58,6 +58,11 @@ public partial class TownScreen : Control
             ShowMenu();
             return;
         }
+        if (desktop != null)
+        {
+            GetTree().AutoAcceptQuit = false;
+            GetWindow().CloseRequested += QuitDesktop;
+        }
         BuildShell();
         reviewCast = args.Contains("--layout-fixture");
         try
@@ -115,7 +120,15 @@ public partial class TownScreen : Control
         }
     }
 
-    public override void _ExitTree() => desktop?.Dispose();
+    public override void _ExitTree()
+    {
+        if (menuButton != null)
+        {
+            GetWindow().CloseRequested -= QuitDesktop;
+            GetTree().AutoAcceptQuit = true;
+        }
+        desktop?.Dispose();
+    }
 
     private static string? LaunchOption(string[] args, string name)
     {

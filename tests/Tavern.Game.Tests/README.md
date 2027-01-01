@@ -329,7 +329,8 @@ done
 Look for two `PASS desktop menu` lines. The first launch exercises empty
 saves, New Game, the opening notice, the town menu, save, Resume, Esc,
 advance, cancel, load and confirmed replacement. The second launch checks
-Continue, a pending notice and recovery of the previous afternoon. For a
+Continue, a pending notice and recovery of the previous afternoon. Both
+window close and the menu Quit button must exit cleanly. For a
 graphical check, omit `--headless` and export `MENU_SHOTS` pointing to an
 existing output directory to capture the six menu screens.
 

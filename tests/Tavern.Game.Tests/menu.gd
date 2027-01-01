@@ -4,6 +4,7 @@ extends SceneTree
 const ACTIVE := "user://town.json"
 const COPIES := "user://snapshots/"
 var output := OS.get_environment("MENU_SHOTS")
+var exit_deadline := 0
 
 func _initialize():
     run.call_deferred()
@@ -129,9 +130,15 @@ func run():
         await relaunch()
     else:
         await start()
-    current_scene.queue_free()
-    for i in 15:
-        OS.delay_msec(20)
-        await process_frame
     print("PASS desktop menu ", "relaunch" if again else "first launch")
-    quit()
+    if again:
+        await click("Menu")
+        button("Quit").pressed.emit()
+    else:
+        root.close_requested.emit()
+    exit_deadline = Time.get_ticks_msec() + 5000
+
+func _process(_delta):
+    if exit_deadline > 0 and Time.get_ticks_msec() > exit_deadline:
+        check(false, "Desktop quit timed out")
+    return false
