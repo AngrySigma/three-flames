@@ -1,0 +1,60 @@
+{
+  "id": "katryne-the-chorus",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "evening",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "When they get to the bit about the miller, duck."
+    },
+    {
+      "speaker": "keeper",
+      "text": "What do they throw?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "Their arms round you. Look at the size of that one."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Make room. I’ll duck behind you.",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Get in close, then. Here comes the miller."
+        },
+        {
+          "speaker": "narrator",
+          "text": "A pair of vast red sleeves closes round you both. Your feet leave the floor."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Some guard you are!"
+        },
+        {
+          "speaker": "fighter",
+          "text": "I’ve got you, haven’t I?"
+        }
+      ]
+    },
+    {
+      "text": "I know the words. Let him try.",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Go on, then. Give him both barrels."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You take a deep breath. By the end of the verse the big man is singing the high part."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Where in that little body do you keep all that noise?"
+        }
+      ]
+    }
+  ]
+}

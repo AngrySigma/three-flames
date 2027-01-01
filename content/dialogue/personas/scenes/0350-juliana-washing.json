@@ -1,0 +1,64 @@
+{
+  "id": "juliana-washing",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "afternoon",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "If anyone asks, I’m out in the yard beating the rugs."
+    },
+    {
+      "speaker": "keeper",
+      "text": "You’d better make some noise, then."
+    },
+    {
+      "speaker": "specialist",
+      "text": "Good girl. Slap the table every so often. I’ll put my head down here."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Put your head in my lap. You’ll get creases in your cheek.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "She’s asleep before you’ve found a place for your elbows. You give the table a good slap."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Ow."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I didn’t touch you."
+        },
+        {
+          "speaker": "specialist",
+          "text": "You got me in the dream."
+        }
+      ]
+    },
+    {
+      "text": "You beat the rugs. I’ll lie down and tell you when they’re clean.",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Half each?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "How do you beat half a rug?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "She rolls one up for a pillow and drags the other across your knees."
+        },
+        {
+          "speaker": "specialist",
+          "text": "There. Your half’s lovely and warm."
+        }
+      ]
+    }
+  ]
+}

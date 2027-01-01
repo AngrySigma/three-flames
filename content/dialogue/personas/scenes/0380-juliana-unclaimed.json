@@ -1,0 +1,92 @@
+{
+  "id": "juliana-unclaimed",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-1",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "Give me that ring of keys. I’ll bet you a kiss I can name every lock in the house."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Even the little brass one? I’ve tried it in everything."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Juliana holds the key against the light. The smile goes out of her face and comes back quite different."
+    },
+    {
+      "speaker": "specialist",
+      "text": "That’s for a box. See where the file slipped?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "You can tell all that by looking?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "My father made it. I sat on his knee and spoiled it for him."
+    }
+  ],
+  "choices": [
+    {
+      "text": "How old were you?",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Old enough to be told to leave it alone. Small enough to fit under the bench when I didn’t."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Did he find you?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "He sat there eating his dinner with his boots either side of me."
+        },
+        {
+          "speaker": "keeper",
+          "text": "All through dinner?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "Until a bit of sausage fell off his plate. Exactly between my knees."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She turns the key over. Her thumbnail finds the scar in the brass without looking."
+        }
+      ]
+    },
+    {
+      "text": "Did he sell it to my great-uncle like that?",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Oh, it’ll turn. I’d stake a week’s wages on it."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I thought the stake was a kiss."
+        },
+        {
+          "speaker": "specialist",
+          "text": "That was for naming every lock. I’m trying to get you to forget about that."
+        },
+        {
+          "speaker": "keeper",
+          "text": "How many have you missed?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "She puts four keys in your palm, then quietly adds a fifth."
+        },
+        {
+          "speaker": "specialist",
+          "text": "If you must know, I’ve been opening the linen press with a nail."
+        }
+      ]
+    }
+  ]
+}

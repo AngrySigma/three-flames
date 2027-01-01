@@ -1,0 +1,64 @@
+{
+  "id": "juliana-breakfast",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "morning",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "Elsbeth, you’ve buttered both sides of that bread."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Oh. I’m still half asleep."
+    },
+    {
+      "speaker": "specialist",
+      "text": "Do the other one before you wake up."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Come here. There’s butter on your chin.",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Is there?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "You put a dab on the tip of her nose."
+        },
+        {
+          "speaker": "keeper",
+          "text": "There is now."
+        },
+        {
+          "speaker": "specialist",
+          "text": "You’re awake. What a pity."
+        }
+      ]
+    },
+    {
+      "text": "You do it. I’m going back to bed.",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Move over, then. I’ve been up longer than you have."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Who’s going to serve breakfast?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "A hand reaches through the hatch and takes the bread."
+        },
+        {
+          "speaker": "specialist",
+          "text": "I’d say they’ve got the hang of it."
+        }
+      ]
+    }
+  ]
+}

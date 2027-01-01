@@ -1,0 +1,44 @@
+{
+  "id": "pair-a-map-for-two",
+  "status": "unfinished",
+  "type": "pair",
+  "trigger": "friendship",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "Lorenzo, do you know what your back looks like in the dark?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "I can’t say I do."
+    },
+    {
+      "speaker": "specialist",
+      "text": "Just like the rest of it. Give me your hand when we go down again."
+    },
+    {
+      "speaker": "narrator",
+      "text": "He offers her his hand, palm upwards. She laces her fingers through his."
+    },
+    {
+      "speaker": "scholar",
+      "text": "Like this?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "Yes. One squeeze for stop. Two for come along."
+    },
+    {
+      "speaker": "scholar",
+      "text": "And three?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "That’s for when you want to."
+    },
+    {
+      "speaker": "narrator",
+      "text": "A little colour rises in Lorenzo’s cheeks. Juliana waits. Three small squeezes pass between them."
+    }
+  ]
+}

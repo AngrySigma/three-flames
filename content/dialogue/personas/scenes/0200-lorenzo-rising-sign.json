@@ -1,0 +1,76 @@
+{
+  "id": "lorenzo-rising-sign",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "morning",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "Do you know the hour you were born?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Before breakfast, I’m told."
+    },
+    {
+      "speaker": "scholar",
+      "text": "Could we narrow it down a little? How early does your mother eat?"
+    }
+  ],
+  "choices": [
+    {
+      "text": "Allow an hour for having me. I hear I was a great inconvenience.",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "I shall put down two possible hours and see which suits you better."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What’s the difference?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "He runs a finger down a column of figures."
+        },
+        {
+          "speaker": "scholar",
+          "text": "At the earlier hour you have a remarkable head for business."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And at the later?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "You like to lie abed. I’m afraid I’ll need more paper."
+        }
+      ]
+    },
+    {
+      "text": "Suppose I’d rather keep my future to myself?",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Then I’ll tell you mine. I’ve been meaning to ask you about a prediction."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He shows you a little wheel crowded with figures."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What’s this one here?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "An unexpected expense connected with the house."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Lorenzo, you’ve been sitting on your bill for half an hour."
+        }
+      ]
+    }
+  ]
+}

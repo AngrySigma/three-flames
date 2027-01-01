@@ -1,0 +1,36 @@
+{
+  "id": "juliana-the-bellows",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "Do you think that fellow by the hearth is handsome?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "I can only see the back of his head."
+    },
+    {
+      "speaker": "specialist",
+      "text": "I’ll have him round in a moment."
+    },
+    {
+      "speaker": "narrator",
+      "text": "She works the bellows. A little cloud of ash settles on the back of his head."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Juliana!"
+    },
+    {
+      "speaker": "narrator",
+      "text": "He turns at the sound of your voice."
+    },
+    {
+      "speaker": "specialist",
+      "text": "Well?"
+    }
+  ]
+}

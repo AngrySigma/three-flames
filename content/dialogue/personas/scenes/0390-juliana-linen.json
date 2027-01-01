@@ -1,0 +1,96 @@
+{
+  "id": "juliana-linen",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-2",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "Found your box. Under all those sheets we keep meaning to cut up for rags."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Well? What’s in it?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "I’m waiting for you to turn the key."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Since when?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "Since I heard money in there. If there’s a fortune inside I want to see your face."
+    },
+    {
+      "speaker": "narrator",
+      "text": "She sets the little box on your knees. You can feel the loose things inside shift when you tip it."
+    }
+  ],
+  "choices": [
+    {
+      "text": "What are we buying first?",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "A feather bed wide enough to lie across."
+        },
+        {
+          "speaker": "keeper",
+          "text": "We could let the room for twice as much."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Let it? I intend to be in it."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What about me?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "I said wide, didn’t I? Go on. Turn the key."
+        },
+        {
+          "speaker": "narrator",
+          "text": "The lock gives a little cough and opens."
+        }
+      ]
+    },
+    {
+      "text": "I’ll turn the key. You lift the lid.",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "What if there’s a little man in there with another bill?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "You’ll have to marry him for his money."
+        },
+        {
+          "speaker": "specialist",
+          "text": "And bury him in the box? How very sad."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You turn the key. She puts one finger under the lid."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Ready?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Yes."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She opens the box with her eyes tight shut."
+        }
+      ]
+    }
+  ]
+}

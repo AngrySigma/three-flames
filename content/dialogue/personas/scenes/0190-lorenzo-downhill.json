@@ -1,0 +1,32 @@
+{
+  "id": "lorenzo-downhill",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "Which way does the floor slope?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Towards the door. Every time I drop a coin it makes straight for the street."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Lorenzo lays a pea on the boards. It rolls under the counter and stops at your foot."
+    },
+    {
+      "speaker": "scholar",
+      "text": "How very odd."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Try it with money."
+    },
+    {
+      "speaker": "scholar",
+      "text": "Would you mind shutting the door first?"
+    }
+  ]
+}

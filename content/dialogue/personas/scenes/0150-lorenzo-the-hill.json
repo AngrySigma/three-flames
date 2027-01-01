@@ -1,0 +1,32 @@
+{
+  "id": "lorenzo-the-hill",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "What do you call the hill you can see from the door?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Which one?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "Ah. I should’ve asked the man who gave me directions."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You go to the door with him. From here you can see five."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Where were you trying to get to?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "His house. He said I couldn’t miss it."
+    }
+  ]
+}

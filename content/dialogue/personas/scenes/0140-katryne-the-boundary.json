@@ -1,0 +1,116 @@
+{
+  "id": "katryne-the-boundary",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-5",
+  "lines": [
+    {
+      "speaker": "keeper",
+      "text": "I’ve been thinking about your question. Say I hire you to see me home."
+    },
+    {
+      "speaker": "fighter",
+      "text": "A pleasure. Mind the step."
+    },
+    {
+      "speaker": "keeper",
+      "text": "We get to my door. You see a man waiting inside with a knife. Is your work done?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "Depends. Is he cutting you a slice of ham?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Katryne."
+    },
+    {
+      "speaker": "fighter",
+      "text": "No. You tell me when you’re safe. We’ll do it that way."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You walk as far as the passage door. Katryne waits with her hand on the latch."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Well? Am I discharged?"
+    }
+  ],
+  "choices": [
+    {
+      "text": "I can’t very well see through a door. Open it.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "With a flourish she throws it wide. There’s a side of bacon hanging from the beam."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Armed to the teeth, that one."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Will you deal with it?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Gladly. Where do you want me to stop?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "When I say I’m safe."
+        },
+        {
+          "speaker": "fighter",
+          "text": "You’ve got the hang of it."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She cuts a slice so thin you can see the window through it."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I’m in terrible danger yet."
+        }
+      ]
+    },
+    {
+      "text": "What if I say I’m safe just to be rid of you?",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Then I’ll go."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Even if you think I’m lying?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "I’ve had a bellyful of men deciding where I may go. I won’t do it to you."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She takes her hand off the latch."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I’d like you to stay."
+        },
+        {
+          "speaker": "fighter",
+          "text": "In that case I’m yours till you send me off."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Good. Now walk me as far as the kitchen. I could eat that ham."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You cut two thick slices and eat them standing at the kitchen table."
+        }
+      ]
+    }
+  ]
+}

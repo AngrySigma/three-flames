@@ -1,0 +1,64 @@
+{
+  "id": "lorenzo-first-star",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "evening",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "I’ll wager you a pear I can tell you where the first star will appear this evening."
+    },
+    {
+      "speaker": "keeper",
+      "text": "There, just above the roof."
+    },
+    {
+      "speaker": "scholar",
+      "text": "How long have you been taking your supper by this window?"
+    }
+  ],
+  "choices": [
+    {
+      "text": "Long enough to know you owe me a pear.",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "I haven’t shown you my figures yet."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Have you got a pear?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "He takes one out of his hat. You cut it in half and hand him the side without the bruise."
+        },
+        {
+          "speaker": "scholar",
+          "text": "You did see it first."
+        }
+      ]
+    },
+    {
+      "text": "I’ll give you another chance. Where’s the second one?",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "He leans across you to sight along the window frame."
+        },
+        {
+          "speaker": "scholar",
+          "text": "There. A finger’s breadth from the chimney."
+        },
+        {
+          "speaker": "keeper",
+          "text": "That’s a spark."
+        },
+        {
+          "speaker": "scholar",
+          "text": "I should be very grateful if you’d wait a moment before telling me where the third one is."
+        }
+      ]
+    }
+  ]
+}

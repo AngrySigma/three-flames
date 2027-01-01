@@ -1,0 +1,96 @@
+{
+  "id": "katryne-good-character",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-1",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "You took me on without asking for a word from my last captain."
+    },
+    {
+      "speaker": "keeper",
+      "text": "I heard you could lift a man by his belt. I was curious."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Give me a man with a decent belt and I’ll settle that for you."
+    },
+    {
+      "speaker": "narrator",
+      "text": "A man at the next table draws his coat over his buckle."
+    },
+    {
+      "speaker": "keeper",
+      "text": "What would your captain have said?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "“Blome deserted her post.” He’s a lying bastard, but he’d have got that bit right."
+    }
+  ],
+  "choices": [
+    {
+      "text": "I’d like to hear your side of it.",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Would you? I’ve tried it out on a dozen employers. Haven’t had a second question yet."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Did you take your pay?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Every penny up to the day I left."
+        },
+        {
+          "speaker": "keeper",
+          "text": "There. Two questions."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She laughs through her nose and pulls up a stool."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Best draw us something to drink. The third’s a long one."
+        }
+      ]
+    },
+    {
+      "text": "If I’d asked him, would I have hired you?",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "No. He’d have written it all out in a lovely hand. Big wax seal."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I’ve a drawer full of those. Most of them want money."
+        },
+        {
+          "speaker": "fighter",
+          "text": "He’d have offered you some. For word of where I’d got to."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She watches you open the drawer. You take out a stump of sealing wax."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Shall I show you what a seal’s worth?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Go on."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You warm it at the candle and take a fine impression of the bottom of your thimble."
+        }
+      ]
+    }
+  ]
+}

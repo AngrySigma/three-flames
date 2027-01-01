@@ -1,0 +1,32 @@
+{
+  "id": "lorenzo-the-border",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "Have you ever seen a fish with a beard?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "I’ve sold one a drink or two. Why?"
+    },
+    {
+      "speaker": "narrator",
+      "text": "He shows you the blank corner of a map."
+    },
+    {
+      "speaker": "scholar",
+      "text": "The man who ordered this wants a sea monster here."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Is there room for a hat?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "A small one. Do you think he’ll recognise himself?"
+    }
+  ]
+}

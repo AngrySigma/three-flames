@@ -1,0 +1,96 @@
+{
+  "id": "lorenzo-a-crooked-house",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-1",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "I’ve worked it out twice. Your upstairs passage ought to end a foot out over the street."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Will it hold till I’ve collected the rent?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "I should think so. In Bologna, Master Orologi made us measure a courtyard three different ways."
+    },
+    {
+      "speaker": "keeper",
+      "text": "And did it come out the same?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "Eventually. We had to ask a gentleman to move his chair. We’d all begun at a different leg."
+    },
+    {
+      "speaker": "narrator",
+      "text": "He measures the length of the room in careful, heel-to-toe steps. You walk alongside."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Show me how Master Orologi would have done it.",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "He’d have given you the string and told me to keep quiet."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Then give me the string."
+        },
+        {
+          "speaker": "narrator",
+          "text": "On the way back you find a knot caught behind the hinge of the door."
+        },
+        {
+          "speaker": "keeper",
+          "text": "There’s your missing foot."
+        },
+        {
+          "speaker": "scholar",
+          "text": "He’d have been so pleased with you."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And with you?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Oh, I’d have been sent to measure the whole of Bologna."
+        }
+      ]
+    },
+    {
+      "text": "Did you like him?",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Very much. I was sick for a fortnight once. He sent me a basket of oranges."
+        },
+        {
+          "speaker": "keeper",
+          "text": "That was kind of him."
+        },
+        {
+          "speaker": "scholar",
+          "text": "I thought so too. Then I found the question at the bottom of the basket."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What did he want you to measure?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "How many would fit in a basket twice the size. I’d eaten six before I found it."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He starts to laugh and loses count of his steps."
+        }
+      ]
+    }
+  ]
+}

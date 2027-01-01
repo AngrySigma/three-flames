@@ -1,0 +1,96 @@
+{
+  "id": "mogens-the-price",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-1",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "What do they ask here for a swarm of bees?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "I’ll find out. Where would you put them?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "I’ve my eye on a bit of ground. Gets the morning sun. There’s water close by."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Putting down roots, Mogens?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "Pricing them."
+    },
+    {
+      "speaker": "narrator",
+      "text": "He empties a pocketful of hazelnut shells onto the table. Each half stands for a hive."
+    }
+  ],
+  "choices": [
+    {
+      "text": "How much honey would you get from all those?",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "In a good year? Enough to brew a barrel or two and keep the bees through winter."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And in a bad one?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "With one sweep of his hand he gathers the little hives to his chest."
+        },
+        {
+          "speaker": "cleric",
+          "text": "In a bad one the bees eat first."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I hope you’ve allowed something for the brewer."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Aye. He’ll be washing your pots."
+        }
+      ]
+    },
+    {
+      "text": "Show me the ground.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Mogens leads you down a narrow lane. Beyond the last house a scrap of grass slopes towards a spring."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Stand here. What can you hear?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Water. A cart going by. Somebody’s geese having a terrible quarrel."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Close your eyes."
+        },
+        {
+          "speaker": "narrator",
+          "text": "In the clover at your feet you hear it at last."
+        },
+        {
+          "speaker": "keeper",
+          "text": "They’ve moved in before you."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Saved me the trouble of asking if they like it."
+        }
+      ]
+    }
+  ]
+}

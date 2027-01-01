@@ -1,0 +1,92 @@
+{
+  "id": "mogens-the-story",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-4",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "There’s a tale about Ægir. Gave the gods a feast and the ale came to the table of its own accord."
+    },
+    {
+      "speaker": "keeper",
+      "text": "That’s a trick I’d dearly like to learn."
+    },
+    {
+      "speaker": "cleric",
+      "text": "So would I. When I first heard it, all I wanted to know was how he did it."
+    },
+    {
+      "speaker": "keeper",
+      "text": "What would you ask him now?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "How he managed to get them all to sit down together."
+    },
+    {
+      "speaker": "narrator",
+      "text": "A shout goes up from the far end of the hall. Two men are trying to settle who owes for the last jug."
+    }
+  ],
+  "choices": [
+    {
+      "text": "You take the big one. I’ll have his friend.",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Wait. Let me try something."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He goes over and whispers a few words to each man. Both look at you. One takes off his hat."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What on earth did you tell them?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "That the other fellow’s a little short and would be obliged if he’d pay quietly."
+        },
+        {
+          "speaker": "keeper",
+          "text": "They’ve both paid."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Then you owe them a jug."
+        }
+      ]
+    },
+    {
+      "text": "I’d put the worst two beside each other.",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Close enough to stick a knife in?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Close enough to have to pass each other the salt."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You send a single plate of sliced radishes down the table. Mogens carries the salt himself."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Well, one of them’s just called the other a thief."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Did he pass the salt?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Aye. Said please, too."
+        }
+      ]
+    }
+  ]
+}

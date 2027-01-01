@@ -1,0 +1,64 @@
+{
+  "id": "mogens-the-trough",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "afternoon",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "I’ve put a stick in the horse trough for the afternoon."
+    },
+    {
+      "speaker": "keeper",
+      "text": "What good will that do the horses?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "Very little. Watch that bee climb out."
+    }
+  ],
+  "choices": [
+    {
+      "text": "She’s stopped halfway. Shall I give her a push?",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Hold your finger out. Let her decide."
+        },
+        {
+          "speaker": "narrator",
+          "text": "The bee steps onto your fingertip. You feel each foot come down."
+        },
+        {
+          "speaker": "keeper",
+          "text": "She weighs nothing at all."
+        },
+        {
+          "speaker": "cleric",
+          "text": "You’d be surprised what a horse will do to get out of her way."
+        }
+      ]
+    },
+    {
+      "text": "There’s another one in the bucket. Quick, give me your sleeve.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "You fish the second bee out on his cuff. Water runs into his armpit."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Take the whole shirt next time."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You’d be willing?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "I’d be dry."
+        }
+      ]
+    }
+  ]
+}

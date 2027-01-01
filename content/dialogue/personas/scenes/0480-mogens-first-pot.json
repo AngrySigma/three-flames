@@ -1,0 +1,64 @@
+{
+  "id": "mogens-first-pot",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "morning",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "Is that the first pot of porridge?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Yes. Shall I fill you a bowl?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "Wait till the bottom catches a little. Tastes more like home."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Keep an eye on it for me. I always scrape too soon.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "He bends over the pot. You hear him draw one long breath through his nose."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Now."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Are you sure? I can’t smell a thing."
+        },
+        {
+          "speaker": "narrator",
+          "text": "A brown curl comes up on the end of the spoon. He claims it before it can sink."
+        }
+      ]
+    },
+    {
+      "text": "What else did you burn for breakfast at home?",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "My fingers. Same as you’re about to do."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He folds your apron over the hot handle just in time."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And did somebody do that for you?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "No. Took me years to think of it."
+        }
+      ]
+    }
+  ]
+}

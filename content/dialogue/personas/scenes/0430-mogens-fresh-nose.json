@@ -1,0 +1,36 @@
+{
+  "id": "mogens-fresh-nose",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "Would you taste this mead for me?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "What should I be tasting?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "You tell me. I’ve had my nose in it all day."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You take a sip. He leans in so close that his beard brushes the rim."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Mogens."
+    },
+    {
+      "speaker": "cleric",
+      "text": "Aye?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Your nose is in it again."
+    }
+  ]
+}

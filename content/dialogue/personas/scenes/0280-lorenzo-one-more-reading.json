@@ -1,0 +1,116 @@
+{
+  "id": "lorenzo-one-more-reading",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-5",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "Suppose we’re on our way out and I see a star. Just one, under all that rock."
+    },
+    {
+      "speaker": "keeper",
+      "text": "How long would it take you to measure it?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "Long enough for someone to have to come back for me."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Would you stay?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "I’m afraid I might. Will you ask me something before I go down again?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "What shall I ask?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "Who I’d like to have come back for me. Make me give you a name."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You turn the book face down. He leaves it that way."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Give me a name now.",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Yours."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You know I’d never go down there."
+        },
+        {
+          "speaker": "scholar",
+          "text": "Yes. I thought I could get away with that."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He rubs at a spot of ink on his thumb until the skin around it turns pink."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Think of the person who’d notice you were missing first."
+        },
+        {
+          "speaker": "scholar",
+          "text": "I can see them turning round to look for me."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "That’s done it. I was quite looking forward to seeing that star a moment ago."
+        }
+      ]
+    },
+    {
+      "text": "What would you like me to tell the person you name?",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "That I should have been out by now. That I’ve probably lost track of the time."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Shall I tell them you knew you might do it?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Must you?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "If it were you going back for somebody, would you want to know?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "His hand goes out towards the book. Halfway there he draws it back."
+        },
+        {
+          "speaker": "scholar",
+          "text": "Yes. Tell them the whole of it."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Even about the star?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Especially the star. I’d like them to know why I stayed."
+        }
+      ]
+    }
+  ]
+}

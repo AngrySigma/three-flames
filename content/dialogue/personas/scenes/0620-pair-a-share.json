@@ -1,0 +1,44 @@
+{
+  "id": "pair-a-share",
+  "status": "unfinished",
+  "type": "pair",
+  "trigger": "friendship",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "You’ll eat half my bread next time, if you want it."
+    },
+    {
+      "speaker": "specialist",
+      "text": "What makes you think I was hungry?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "You asked what I’d be having for supper. Then you asked what I’d be having after that."
+    },
+    {
+      "speaker": "specialist",
+      "text": "I was hoping you’d ask me to join you."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Mogens turns his bowl a quarter turn, bringing the little painted flowers round to face her."
+    },
+    {
+      "speaker": "cleric",
+      "text": "I’m asking. Bring a spoon."
+    },
+    {
+      "speaker": "specialist",
+      "text": "Just one?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "I fancy I can still manage to feed myself."
+    },
+    {
+      "speaker": "narrator",
+      "text": "She settles in beside him and fishes the biggest dumpling out from under his spoon."
+    }
+  ]
+}

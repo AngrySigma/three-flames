@@ -1,0 +1,40 @@
+{
+  "id": "mogens-the-dog",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "Who’s been feeding that dog?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Half the town. Look at him."
+    },
+    {
+      "speaker": "narrator",
+      "text": "The dog rolls over with considerable effort and offers you his belly."
+    },
+    {
+      "speaker": "cleric",
+      "text": "He followed me all the way from the bridge. Stopped at every door."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Did he get anything?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "A bit of sausage."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Just the one?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "It was all I had."
+    }
+  ]
+}

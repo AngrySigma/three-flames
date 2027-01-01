@@ -1,0 +1,116 @@
+{
+  "id": "mogens-a-fourth-place",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-5",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "I’ve drawn up what I’ll need to start again. Will you look it over?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "You’ve allowed twice as much for timber as you told me."
+    },
+    {
+      "speaker": "cleric",
+      "text": "I want a longer bench."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Who else is coming?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "You, I hope. Come out when you’ve had enough of waiting for people to come through that door."
+    },
+    {
+      "speaker": "keeper",
+      "text": "And if I don’t feel like talking?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "Then we’ll sit and watch the bees."
+    },
+    {
+      "speaker": "narrator",
+      "text": "He lays the string along the seat beside you. The last knot falls just short of your knee."
+    }
+  ],
+  "choices": [
+    {
+      "text": "I’d like to learn how to look after them.",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Bees? I can show you the first lesson here."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Go on."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Hold your hands still in your lap."
+        },
+        {
+          "speaker": "narrator",
+          "text": "A fly settles on your wrist. You let it walk as far as the crook of your elbow."
+        },
+        {
+          "speaker": "keeper",
+          "text": "How long do I have to do this?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Till you forget to ask."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Then you’d better move that knot along. I’ll be there a while."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He picks the knot apart with a pin and ties it again beyond your knee."
+        }
+      ]
+    },
+    {
+      "text": "There’s something I’d like you to do for me in return.",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Name it."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Sometimes come in by the front door."
+        },
+        {
+          "speaker": "cleric",
+          "text": "I’ll get mud all over your boards."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I know. I’d like to look up now and then and see somebody I’ve been waiting for."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He puts the string away. A little later you hear the yard gate swing shut."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Mogens?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "There’s a knock at the front door."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Wipe my feet first, shall I?"
+        }
+      ]
+    }
+  ]
+}

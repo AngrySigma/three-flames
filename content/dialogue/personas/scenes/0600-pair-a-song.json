@@ -1,0 +1,44 @@
+{
+  "id": "pair-a-song",
+  "status": "unfinished",
+  "type": "pair",
+  "trigger": "friendship",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "What was that tune you were humming on the way out?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "Was I doing that aloud?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "Aye. Kept my feet going nicely. Sing me the rest."
+    },
+    {
+      "speaker": "cleric",
+      "text": "You’ll have to do the high part."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Give us a note, then."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Mogens hums a note. Katryne comes in a good deal higher. A dog under the table joins in."
+    },
+    {
+      "speaker": "cleric",
+      "text": "There. That’s the one."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Me or him?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "You. He’s got my part."
+    }
+  ]
+}

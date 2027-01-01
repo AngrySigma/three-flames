@@ -1,0 +1,32 @@
+{
+  "id": "katryne-the-peace",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "You can put the poker down. They’ve made their peace."
+    },
+    {
+      "speaker": "keeper",
+      "text": "I can still hear them swearing at each other."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Aye. But see where they’ve hung their coats?"
+    },
+    {
+      "speaker": "narrator",
+      "text": "Two dripping coats hang side by side on the one good peg by the fire."
+    },
+    {
+      "speaker": "keeper",
+      "text": "What does that tell you?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "One of them’s gone to the trouble of putting the other man’s on the inside, where it’ll dry."
+    }
+  ]
+}

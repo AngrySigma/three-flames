@@ -1,0 +1,32 @@
+{
+  "id": "mogens-the-handle",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "Where do you keep the cup with no handle?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "On the shelf with the chipped ones. Why that one?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "Fits nicely in both hands."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You pour. He cups his hands round the warm clay and holds it out to you."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Oh. That is nice."
+    },
+    {
+      "speaker": "cleric",
+      "text": "Keep it till you can feel your fingers again."
+    }
+  ]
+}

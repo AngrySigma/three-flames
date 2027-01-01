@@ -1,0 +1,48 @@
+{
+  "id": "pair-a-pace",
+  "status": "unfinished",
+  "type": "pair",
+  "trigger": "friendship",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "I make one of your paces worth one and a half of mine."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Is that what you were muttering about all the way back?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "I was trying to keep up and count at the same time."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Here, stand by me. You set the pace. I’ll learn it."
+    },
+    {
+      "speaker": "narrator",
+      "text": "They walk to the door together. On the way back Katryne shortens her stride a little more."
+    },
+    {
+      "speaker": "scholar",
+      "text": "You’re limping."
+    },
+    {
+      "speaker": "fighter",
+      "text": "I’m walking like you."
+    },
+    {
+      "speaker": "narrator",
+      "text": "He looks down at his boots. One heel has worn almost clean away."
+    },
+    {
+      "speaker": "scholar",
+      "text": "How long have I been doing that?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "Since we left. Sit down. Let’s see what we can do about it."
+    }
+  ]
+}

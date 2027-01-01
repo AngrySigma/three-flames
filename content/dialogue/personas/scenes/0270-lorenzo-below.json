@@ -1,0 +1,92 @@
+{
+  "id": "lorenzo-below",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-4",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "This is the exercise I’m working on now. Here, in the margin."
+    },
+    {
+      "speaker": "keeper",
+      "text": "“How deep must you go before the stars come out again?” Is it a riddle?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "I thought so. Then it asked me to take measurements underground."
+    },
+    {
+      "speaker": "keeper",
+      "text": "And the students who lent it to you, did they ever try?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "I’d rather you didn’t go looking for those men. They were very good to me."
+    },
+    {
+      "speaker": "narrator",
+      "text": "He folds a scrap of paper over the names inside the cover."
+    }
+  ],
+  "choices": [
+    {
+      "text": "All right. Tell me what you’ll measure.",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "The angle between two points of light. Then I’ll move a known distance and take it again."
+        },
+        {
+          "speaker": "keeper",
+          "text": "How do you know they’re stars?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I don’t. If they’re close enough to be lamps I ought to be able to tell you."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And if the lamps move?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "He turns the page sideways and writes a little note in the margin."
+        },
+        {
+          "speaker": "scholar",
+          "text": "Would you mind saying that again? I want it to have your exact words."
+        }
+      ]
+    },
+    {
+      "text": "Then ask them yourself. I’ll pay for the letter.",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "There’s one I could write to. He was always kinder to me than I deserved."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What did you do?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I let him go on paying for my room long after I could afford it."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Perhaps you could start the letter with that."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He pulls a clean sheet towards him and writes a salutation. After a while he crosses out the title and puts a pet name in its place."
+        },
+        {
+          "speaker": "scholar",
+          "text": "Do you know a carrier you’d trust with money?"
+        }
+      ]
+    }
+  ]
+}

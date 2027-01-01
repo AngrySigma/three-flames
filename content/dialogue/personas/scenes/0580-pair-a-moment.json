@@ -1,0 +1,40 @@
+{
+  "id": "pair-a-moment",
+  "status": "unfinished",
+  "type": "pair",
+  "trigger": "rivalry",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "When I said “one moment” down there, I really did mean it."
+    },
+    {
+      "speaker": "cleric",
+      "text": "I know. I stood and waited."
+    },
+    {
+      "speaker": "scholar",
+      "text": "I was trying to get the distance right."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Mogens takes off his boots. He tips a small heap of grit out of each one."
+    },
+    {
+      "speaker": "cleric",
+      "text": "I know that too. Next time I’ll leave you there."
+    },
+    {
+      "speaker": "scholar",
+      "text": "I don’t believe you would leave me."
+    },
+    {
+      "speaker": "cleric",
+      "text": "No. That’s what’s sticking in my throat."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Lorenzo gets down on one knee and starts picking the stones out of the other man’s stockings."
+    }
+  ]
+}

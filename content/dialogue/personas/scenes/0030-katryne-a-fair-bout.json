@@ -1,0 +1,32 @@
+{
+  "id": "katryne-a-fair-bout",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "What’s the price of a broken stool?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Which stool?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "No, no. I’m still deciding whether to take offence."
+    },
+    {
+      "speaker": "narrator",
+      "text": "She turns the stool over. One leg comes away in her hand."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Half price on that one."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Elsbeth, I do like doing business with you."
+    }
+  ]
+}

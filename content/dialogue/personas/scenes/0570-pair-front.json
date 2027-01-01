@@ -1,0 +1,48 @@
+{
+  "id": "pair-front",
+  "status": "unfinished",
+  "type": "pair",
+  "trigger": "rivalry",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "Next time I say get behind me, I’d like you to stay there."
+    },
+    {
+      "speaker": "specialist",
+      "text": "I was behind you. You kept turning round to see where I was."
+    },
+    {
+      "speaker": "fighter",
+      "text": "You were grinning up at me from under my arm."
+    },
+    {
+      "speaker": "specialist",
+      "text": "And you were looking down at me. Who was watching the front?"
+    },
+    {
+      "speaker": "narrator",
+      "text": "The two women consider the narrow gap between the tables. Katryne steps into it first."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Right. Try getting past me now."
+    },
+    {
+      "speaker": "specialist",
+      "text": "You’re sure?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "Go on. You won’t hurt me."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Juliana blows a kiss over Katryne’s shoulder. Three men turn round. So does Katryne."
+    },
+    {
+      "speaker": "specialist",
+      "text": "I’m at the door, in case you’re wondering."
+    }
+  ]
+}

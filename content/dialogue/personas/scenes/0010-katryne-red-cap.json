@@ -1,0 +1,32 @@
+{
+  "id": "katryne-red-cap",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "Who’s winning at dice over there?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "The fellow in the red cap. Why?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "That’s my cap. I’d best go win it back."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You catch her by the sleeve."
+    },
+    {
+      "speaker": "keeper",
+      "text": "And if you lose?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "Then you’ll know him by my coat."
+    }
+  ]
+}

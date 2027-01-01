@@ -1,0 +1,56 @@
+{
+  "id": "katryne-shade",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "afternoon",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "See that strip of shade creeping across the yard?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "You’ve been watching it since dinner."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Aye. In half an hour I’ll be sitting in it."
+    }
+  ],
+  "choices": [
+    {
+      "text": "I’ll fetch you a chair.",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Oh, I’ve one picked out."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She points to yours. You make her wait the full half hour."
+        }
+      ]
+    },
+    {
+      "text": "Come inside. There’s plenty of shade in here.",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Can’t. I’ve a wager on."
+        },
+        {
+          "speaker": "keeper",
+          "text": "With whom?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Out in the yard a brindled dog opens one eye."
+        },
+        {
+          "speaker": "fighter",
+          "text": "He’s had that patch every afternoon this week."
+        }
+      ]
+    }
+  ]
+}

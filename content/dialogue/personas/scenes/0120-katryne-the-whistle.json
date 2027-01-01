@@ -1,0 +1,92 @@
+{
+  "id": "katryne-the-whistle",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-3",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "I knew one of them by his whistle. Two little notes. Used to drive me mad in the barracks."
+    },
+    {
+      "speaker": "keeper",
+      "text": "One of the men beyond the boundary?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "Aye. I’d handed those people over, turned about and walked a good way back down the pass."
+    },
+    {
+      "speaker": "keeper",
+      "text": "You went back up?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "As fast as I could. Some of them were dead when I got there."
+    },
+    {
+      "speaker": "narrator",
+      "text": "She tries to whistle the two notes. Only the first comes out."
+    }
+  ],
+  "choices": [
+    {
+      "text": "You can stop there, Katryne.",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "I’d sooner tell it once and have done."
+        },
+        {
+          "speaker": "keeper",
+          "text": "All right."
+        },
+        {
+          "speaker": "fighter",
+          "text": "A woman came at me with a stone. Split my lip here."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Did she know you?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Of course she did. I’d carried her youngest up the steep bit."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Katryne presses her tongue against the old split."
+        }
+      ]
+    },
+    {
+      "text": "What did you do when you got there?",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Drew on the man who’d been whistling. He knew my reach. Kept well out of it."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Did you go after him?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Wanted to. Then somebody got hold of my belt."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Who?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "A little lad. Both fists wound in it. I walked the rest of them down like that."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She shows you how slowly she had to walk."
+        }
+      ]
+    }
+  ]
+}

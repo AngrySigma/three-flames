@@ -1,0 +1,64 @@
+{
+  "id": "lorenzo-two-candles",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "night",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "Would you mind taking one of these candles away?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Can you read by just the one?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "Oh, easily. With two I can see the bed, and the temptation is dreadful."
+    }
+  ],
+  "choices": [
+    {
+      "text": "I’ll take them both. Off you go.",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "May I just finish the sentence?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "You hold the candles while he reads. His head comes slowly to rest against your arm."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Where shall I put your mark?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "You wait a little while for an answer, then mark the middle of the sentence."
+        }
+      ]
+    },
+    {
+      "text": "I’ll sit in front of the bed. Will that help?",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Very much."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You take a chair and settle down with a basket of mending."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You’ve been looking this way for quite a while now."
+        },
+        {
+          "speaker": "scholar",
+          "text": "I know. You’ve turned the heel of that stocking twice and I still can’t see how you did it."
+        }
+      ]
+    }
+  ]
+}

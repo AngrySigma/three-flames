@@ -1,0 +1,36 @@
+{
+  "id": "katryne-the-portrait",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "Fellow out there offered to draw me for a penny."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Show me."
+    },
+    {
+      "speaker": "narrator",
+      "text": "On a square of cheap paper a small fierce woman stands with one boot on a dragon."
+    },
+    {
+      "speaker": "keeper",
+      "text": "He’s got your freckles right."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Count them."
+    },
+    {
+      "speaker": "keeper",
+      "text": "I’ll take your word for it."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Coward. He did the other cheek on the back."
+    }
+  ]
+}

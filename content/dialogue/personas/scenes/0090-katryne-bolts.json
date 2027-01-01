@@ -1,0 +1,64 @@
+{
+  "id": "katryne-bolts",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "night",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "You’ve a good stout bolt on the front door."
+    },
+    {
+      "speaker": "keeper",
+      "text": "I had it put in so I could sleep at night."
+    },
+    {
+      "speaker": "fighter",
+      "text": "I’d sleep better if you slid it across."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Stay a moment. I thought I heard someone outside.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Katryne puts a finger to her lips. Something scrapes along the door."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Here. Stand well back."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She opens it a hand’s breadth. A cat walks in, tail high."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I thought you’d like to know who really owns the place."
+        }
+      ]
+    },
+    {
+      "text": "Show me how you’d get in if I did.",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Gladly. Bolt it after me."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You slide the bolt. Before you can turn round, a hand reaches through the open shutter and pinches your ear."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I might have known."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Sleep well, love."
+        }
+      ]
+    }
+  ]
+}

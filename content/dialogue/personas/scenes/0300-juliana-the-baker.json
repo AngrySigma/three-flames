@@ -1,0 +1,32 @@
+{
+  "id": "juliana-the-baker",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "The baker’s boy wants to know if I’m spoken for."
+    },
+    {
+      "speaker": "keeper",
+      "text": "What did you tell him?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "Depends what’s in the basket. Are those the little ones with the plums?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Yes. He’s put an extra one in for you."
+    },
+    {
+      "speaker": "narrator",
+      "text": "She tears it neatly in half and puts the larger piece in your hand."
+    },
+    {
+      "speaker": "specialist",
+      "text": "Tell him I’m very fond of him, but I’m already sharing my breakfast with somebody."
+    }
+  ]
+}

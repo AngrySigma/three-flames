@@ -1,0 +1,32 @@
+{
+  "id": "lorenzo-latitude",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "How far is it to the church?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "From here? Half a prayer if you’re late."
+    },
+    {
+      "speaker": "scholar",
+      "text": "May I put that on the map? It’s the first answer I’ve had that I believe."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Which prayer are you going to put in the key?"
+    },
+    {
+      "speaker": "narrator",
+      "text": "His pen stops just above the paper."
+    },
+    {
+      "speaker": "scholar",
+      "text": "May I walk you to church on Sunday? I’d like to time you."
+    }
+  ]
+}

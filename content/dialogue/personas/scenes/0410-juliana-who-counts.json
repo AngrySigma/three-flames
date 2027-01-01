@@ -1,0 +1,124 @@
+{
+  "id": "juliana-who-counts",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-4",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "I’ve picked mine. The brass one with the dent. I can feel which it is with my eyes shut."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Did you find enough for everybody?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "Everybody we give a share to."
+    },
+    {
+      "speaker": "keeper",
+      "text": "And if we hire a boy to carry the light?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "Oh."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Juliana?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "I’m counting again. Hush a minute."
+    },
+    {
+      "speaker": "narrator",
+      "text": "She takes the buttons off the table and starts again, this time in pairs."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Tell me about the boy.",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "I don’t know him. We haven’t hired him yet."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Then make one up. How tall is he?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "Up to here. He’s told his mother he’s just going to hold the horses."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What does he want with the money?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "A red hat with a feather in it. He’ll look a perfect fool."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Find him a red button."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She unpicks one from her own cuff."
+        },
+        {
+          "speaker": "specialist",
+          "text": "I hope he gets the hat."
+        }
+      ]
+    },
+    {
+      "text": "You want me to keep the count?",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Desperately."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She pushes the whole lot at you. One rolls off the edge and drops between the floorboards."
+        },
+        {
+          "speaker": "keeper",
+          "text": "We can use another."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Wait."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Down she goes on her belly with a bent pin and a candle."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You’re getting soot on your nose."
+        },
+        {
+          "speaker": "specialist",
+          "text": "I can see him. A little further."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She comes up with a plain bone button and holds it out to you."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Shall I put him with the others?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "Yes. And I’ll do the counting."
+        }
+      ]
+    }
+  ]
+}

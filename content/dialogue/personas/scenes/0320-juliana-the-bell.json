@@ -1,0 +1,44 @@
+{
+  "id": "juliana-the-bell",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "Ring that little bell again."
+    },
+    {
+      "speaker": "keeper",
+      "text": "You’ll come when I ring it, will you?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "Try me."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You ring. Juliana walks straight past you. The old woman shelling peas by the window begins to laugh."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Did I miss something?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "She bet me a plum I couldn’t get the mistress of the house to do my bidding."
+    },
+    {
+      "speaker": "keeper",
+      "text": "I haven’t done a thing for you."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Juliana points at the bell in your hand. A ripe plum rolls across the table towards her."
+    },
+    {
+      "speaker": "specialist",
+      "text": "I’ll give you half. You did all the work."
+    }
+  ]
+}

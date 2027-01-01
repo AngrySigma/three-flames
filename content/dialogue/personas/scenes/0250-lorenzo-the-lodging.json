@@ -1,0 +1,108 @@
+{
+  "id": "lorenzo-the-lodging",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-2",
+  "lines": [
+    {
+      "speaker": "keeper",
+      "text": "Did Orologi teach you magic too?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "Oh, heavens, no. Arithmetic and geometry. My other teacher came with my lodgings."
+    },
+    {
+      "speaker": "keeper",
+      "text": "You shared a room?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "In a manner of speaking. The older students found me a bed and lent me a book of tables."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Is that it under your arm?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "Yes. Would you shut the door? I’ll show you what I mean."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You shut the door. He wraps the book in the corner of his cloak before he sets it on the table."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Why are you showing me this?",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "You lend us money. You might reasonably wish to know what we mean to do with it."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I didn’t ask you to account for every penny."
+        },
+        {
+          "speaker": "scholar",
+          "text": "No. That’s made this rather difficult."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What did you tell the other students you were going to do with the book?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I said I’d look after it and bring it back."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And will you?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I’m beginning to wonder which of us has been lent to the other."
+        }
+      ]
+    },
+    {
+      "text": "Let me see the first page.",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Carefully. The stitching’s gone at the top."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Inside the cover a dozen names have been scraped away. In the last space the paper is nearly transparent."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Is yours here?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "I was going to put it in. I had the pen all ready."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What stopped you?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Somebody had left a thumb over the inkwell."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Whose?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Mine. I had to prise it off with my other hand."
+        }
+      ]
+    }
+  ]
+}

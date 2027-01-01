@@ -1,0 +1,108 @@
+{
+  "id": "mogens-the-bench",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-2",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "I’d need timber for a bench too. Long enough for three men."
+    },
+    {
+      "speaker": "keeper",
+      "text": "How many men does it take to watch bees?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "One. Then a friend comes by to say you’re doing it wrong."
+    },
+    {
+      "speaker": "keeper",
+      "text": "And the third?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "He brings the drink. We had a good bench at home."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Mogens asks you to sit beside him. He measures the space left on the bench with a length of string."
+    },
+    {
+      "speaker": "keeper",
+      "text": "There’s room for another two on here."
+    },
+    {
+      "speaker": "cleric",
+      "text": "Try sitting with your knees apart. Further. You’ve been on a horse all day."
+    },
+    {
+      "speaker": "narrator",
+      "text": "He plants his boots wide. Your knee knocks against his."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Which of the three were you?",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "I brought the drink."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Even though they were your bees?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Aye. By the time I’d got the cups, those two had settled how I ought to run the place."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Did you ever take their advice?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Once. They said the bench wanted a back."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He leans against the wall. You try it too. You sit there long enough for a whole cart train to go by."
+        }
+      ]
+    },
+    {
+      "text": "Give me the string. You’ve left something out.",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "What’s that?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Somewhere to put the jug. Unless you expect me to hold it all afternoon."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You wind another handspan of string off the ball. Mogens ties a knot at your thumb."
+        },
+        {
+          "speaker": "cleric",
+          "text": "We used to stand it on the ground between us."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And kick it over?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Once. After that we had the sense to dig a hole."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He keeps your extra handspan."
+        }
+      ]
+    }
+  ]
+}

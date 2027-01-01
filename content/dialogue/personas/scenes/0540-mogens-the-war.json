@@ -1,0 +1,100 @@
+{
+  "id": "mogens-the-war",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-3",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "That bench I told you about stood by my house. From there you could see the whole row of hives."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Was that before the peasants rose?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "Aye. By the end of the war I’d lost the lot."
+    },
+    {
+      "speaker": "narrator",
+      "text": "The end of the measuring string still sticks out of his pocket."
+    },
+    {
+      "speaker": "keeper",
+      "text": "And the men who sat with you?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "I know where one’s buried. I’d give a fair bit to hear the other tell me I’ve set my hives too close."
+    }
+  ],
+  "choices": [
+    {
+      "text": "What would you say to him if he came in here?",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "I’d tell him I’d moved the hives."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Have you been saving that one all this time?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "No. I’ve had a fine long speech ready for years."
+        },
+        {
+          "speaker": "narrator",
+          "text": "He draws the string slowly through his fingers."
+        },
+        {
+          "speaker": "cleric",
+          "text": "Just now I thought I saw him coming in behind you. That’s all I could think to say."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Shall I go and look?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "No, lass. I saw him go past the window. Too young by half."
+        }
+      ]
+    },
+    {
+      "text": "Tell me something about the one who’s buried.",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "He could peel an apple in one piece. Used to hang the peel over his ear till he’d finished eating."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What did he do with it then?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Ate that too. What else?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "You fetch an apple and a little knife. The peel breaks on the third turn."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Did he ever show you how?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "Here. Turn the apple. Keep the knife still."
+        },
+        {
+          "speaker": "narrator",
+          "text": "His hand closes over yours. This time you get to the bottom."
+        }
+      ]
+    }
+  ]
+}

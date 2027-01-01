@@ -1,0 +1,96 @@
+{
+  "id": "katryne-escort",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-2",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "Here, you be a village. These three nuts are your money."
+    },
+    {
+      "speaker": "keeper",
+      "text": "There goes the roof again."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Katryne lays her knife across the table between the salt and the bread."
+    },
+    {
+      "speaker": "fighter",
+      "text": "You pay my captain for safe conduct over the pass. I walk with your families as far as this knife."
+    },
+    {
+      "speaker": "keeper",
+      "text": "And on the other side?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "His other men take whatever you’ve got left. Took me a shameful while to tumble to it."
+    }
+  ],
+  "choices": [
+    {
+      "text": "What kept you from seeing it?",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "They were always pleased to see me."
+        },
+        {
+          "speaker": "keeper",
+          "text": "The families?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Aye. Little ones running alongside, old women pressing cakes on me for the walk back."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She picks a nut out of your palm and cracks it between her teeth."
+        },
+        {
+          "speaker": "fighter",
+          "text": "I’d leave them laughing. It never occurred to me to look back."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What made you look?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Something I heard. Give me a minute."
+        }
+      ]
+    },
+    {
+      "text": "Who paid you?",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "The captain. Out of those three nuts of yours."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Then give me my money back."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She lays two nuts in your palm."
+        },
+        {
+          "speaker": "keeper",
+          "text": "And the third?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "That’s my pay. You see the difficulty."
+        },
+        {
+          "speaker": "narrator",
+          "text": "After a little while she gives you the third one too."
+        }
+      ]
+    }
+  ]
+}

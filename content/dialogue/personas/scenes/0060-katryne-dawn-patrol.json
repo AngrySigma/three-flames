@@ -1,0 +1,64 @@
+{
+  "id": "katryne-dawn-patrol",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "morning",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "I’ve had a look down the road for your breakfast."
+    },
+    {
+      "speaker": "keeper",
+      "text": "My breakfast?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "Aye. It’s coming up the street in a basket, still warm. I’ll head it off."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Bring the basket straight here. I know what you’re like.",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "You’ll want a count of the loaves, I take it."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She returns with a basket and a very full mouth."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Well?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Twelve when I met him."
+        }
+      ]
+    },
+    {
+      "text": "Go on, then. We’ll split the first loaf.",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "I’ll have the top half."
+        },
+        {
+          "speaker": "keeper",
+          "text": "There’s a top half?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Katryne comes back with a little round loaf and cuts the whole golden crust off in one piece."
+        },
+        {
+          "speaker": "fighter",
+          "text": "There is if you hold the knife steady."
+        }
+      ]
+    }
+  ]
+}

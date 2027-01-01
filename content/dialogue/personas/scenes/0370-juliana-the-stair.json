@@ -1,0 +1,68 @@
+{
+  "id": "juliana-the-stair",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "night",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "How do you always know it’s me coming up the stairs at night?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "You skip the step that creaks."
+    },
+    {
+      "speaker": "specialist",
+      "text": "Then how—"
+    },
+    {
+      "speaker": "keeper",
+      "text": "You giggle when you get past it."
+    },
+    {
+      "speaker": "narrator",
+      "text": "She bites her lip. For a moment you think she’s managed it."
+    },
+    {
+      "speaker": "specialist",
+      "text": "What if I come up backwards?"
+    }
+  ],
+  "choices": [
+    {
+      "text": "Try it. I’ll shut my eyes.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "There’s a soft scuff, a pause and an almighty creak."
+        },
+        {
+          "speaker": "specialist",
+          "text": "That’s the other step. I’ve never met that one before."
+        }
+      ]
+    },
+    {
+      "text": "You could take your shoes off like everyone else.",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Oh, I do. I carry them up here."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Then what makes that dreadful clatter?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Juliana lifts her skirts just enough to show you the little forest of tools at her hip."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Father’s side of the family."
+        }
+      ]
+    }
+  ]
+}

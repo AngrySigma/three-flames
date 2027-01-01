@@ -1,0 +1,32 @@
+{
+  "id": "katryne-elbow",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "Can I sit on the end?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Are you expecting trouble?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "I eat left-handed. I’ve had that poor man’s spoon up his nose twice."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You put a bowl at the end of the table. The man moves down with her."
+    },
+    {
+      "speaker": "keeper",
+      "text": "You seem to have made a friend."
+    },
+    {
+      "speaker": "fighter",
+      "text": "Bless him. He’s left-handed too."
+    }
+  ]
+}

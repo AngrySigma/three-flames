@@ -1,0 +1,32 @@
+{
+  "id": "lorenzo-circles",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "May I borrow your smallest cup?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "For the ink?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "For the moon. The bottom of this one gives her a rather long chin."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You find him a round one. He sets it on the page and traces the outline."
+    },
+    {
+      "speaker": "keeper",
+      "text": "You’ve given her a handle."
+    },
+    {
+      "speaker": "scholar",
+      "text": "I was hoping to get away with calling that a cloud."
+    }
+  ]
+}

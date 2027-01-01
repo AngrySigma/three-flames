@@ -1,0 +1,92 @@
+{
+  "id": "katryne-a-post",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-4",
+  "lines": [
+    {
+      "speaker": "fighter",
+      "text": "Where do you reckon my post was, Elsbeth?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "With the families."
+    },
+    {
+      "speaker": "fighter",
+      "text": "So did I. Then I did what I was told and left them at a stone."
+    },
+    {
+      "speaker": "narrator",
+      "text": "She sets the salt cellar down where the boundary stone stood."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Is that why you wanted me to know?"
+    },
+    {
+      "speaker": "fighter",
+      "text": "Partly. I want to know what you’ll do if I ever walk off a job of yours."
+    }
+  ],
+  "choices": [
+    {
+      "text": "I’ll ask who you went back for.",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Suppose I say I went back for myself?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Were you in danger?"
+        },
+        {
+          "speaker": "fighter",
+          "text": "Petrified. Shaking so hard I could hear the rings on my shirt."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Then I’ll be glad to see you. After that we’ll talk about the job."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Katryne rolls the salt cellar between her palms."
+        },
+        {
+          "speaker": "fighter",
+          "text": "That’s a better answer than the one I had ready for you."
+        }
+      ]
+    },
+    {
+      "text": "I’ll ask who you left behind.",
+      "lines": [
+        {
+          "speaker": "fighter",
+          "text": "Good. And if I say we’d all have died if I’d stayed?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "I’ll ask you to sit down and tell me where you last saw them."
+        },
+        {
+          "speaker": "fighter",
+          "text": "You’ll want me to take you there?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "God, no. I’ll need to be able to tell the next party."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She pushes the salt cellar across the table to you."
+        },
+        {
+          "speaker": "fighter",
+          "text": "Show me which side of that stone you’d start from."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "juliana-sixth-cup",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "Did you see me carry six cups in one hand?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "I saw you carry five."
+    },
+    {
+      "speaker": "specialist",
+      "text": "Then you missed the good part."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Do it again."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Juliana spreads her fingers wide. There’s a fresh little cut between two of them."
+    },
+    {
+      "speaker": "specialist",
+      "text": "Can we do it with bread rolls this time?"
+    }
+  ]
+}

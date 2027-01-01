@@ -1,0 +1,92 @@
+{
+  "id": "juliana-the-tally",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-3",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "Buttons. Your great-uncle kept a locked box of buttons."
+    },
+    {
+      "speaker": "keeper",
+      "text": "There’s a scrap of paper under them. “One for each man away with the carts.”"
+    },
+    {
+      "speaker": "narrator",
+      "text": "On the back of the paper a row of tiny circles has been drawn round the rims of the buttons."
+    },
+    {
+      "speaker": "specialist",
+      "text": "Oh, I like that. We could do it for the people who go below. Pick out a pretty one for me."
+    },
+    {
+      "speaker": "keeper",
+      "text": "This little blue one?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "That’s yours, silly. I’d know that dress anywhere."
+    }
+  ],
+  "choices": [
+    {
+      "text": "I wondered where that went. It came off at the waist.",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "At that wedding! You made me stand in front of you all the way home."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You kept stopping to talk to people."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Nobody had ever let me finish a story before."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You try the button against your waist. The little loop of blue thread still matches."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Can I have it back?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "In a minute. I want to see if he drew a circle for you too."
+        }
+      ]
+    },
+    {
+      "text": "I’m staying up here. Why would I need a button?",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Well, where do you think the carts were going?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Over the pass, I suppose."
+        },
+        {
+          "speaker": "specialist",
+          "text": "And coming back where?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "She sets the blue button in the middle and draws the others up round it, one by one."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You’ll wear a groove in the table."
+        },
+        {
+          "speaker": "specialist",
+          "text": "It’ll be a very pretty groove."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "mogens-crust",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "Save me the heel of that loaf, will you?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "It’s hard enough to sole a shoe."
+    },
+    {
+      "speaker": "cleric",
+      "text": "Good. I like to finish my soup before my spoon gives out."
+    },
+    {
+      "speaker": "narrator",
+      "text": "He hollows out the crust with his thumb and dips it in the broth."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Do you always eat your spoon?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "Only in a house where I’m sure of a second helping."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You turn the loaf round and cut him another heel."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "mogens-supper",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "evening",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "That carter’s waiting for the rest of his company before he eats."
+    },
+    {
+      "speaker": "keeper",
+      "text": "His supper’s getting cold."
+    },
+    {
+      "speaker": "cleric",
+      "text": "I’ll sit down with him. That makes two of us. He can start."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Take him this. Say you need help finishing it.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "You heap a platter with dumplings. Mogens considers the size of the task."
+        },
+        {
+          "speaker": "cleric",
+          "text": "You’d best come as well."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I’ve only just eaten."
+        },
+        {
+          "speaker": "cleric",
+          "text": "So have I. Bring three forks."
+        }
+      ]
+    },
+    {
+      "text": "Ask him if he’d like company first.",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Fair enough."
+        },
+        {
+          "speaker": "narrator",
+          "text": "The carter shakes his head. Mogens comes back for a lid to cover the bowl."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Did he say how long they’d be?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "No. He asked me to come and ask him again in a little while."
+        }
+      ]
+    }
+  ]
+}

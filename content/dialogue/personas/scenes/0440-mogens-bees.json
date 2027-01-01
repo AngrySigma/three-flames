@@ -1,0 +1,32 @@
+{
+  "id": "mogens-bees",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "Leave the window open a little. We’ve a guest."
+    },
+    {
+      "speaker": "keeper",
+      "text": "She’s had her feet in every dish of honey on the table."
+    },
+    {
+      "speaker": "cleric",
+      "text": "Aye. She’s come to see what you’ve done with it."
+    },
+    {
+      "speaker": "narrator",
+      "text": "The bee makes a slow circuit of his head and flies out."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Well? Did I pass?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "We’ll know in a moment. If you did, she’ll fetch her sisters."
+    }
+  ]
+}

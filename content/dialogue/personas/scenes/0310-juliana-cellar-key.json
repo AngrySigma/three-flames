@@ -1,0 +1,32 @@
+{
+  "id": "juliana-cellar-key",
+  "status": "unfinished",
+  "type": "minor",
+  "trigger": "any",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "How long have you been looking for the cellar key?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "Long enough. Hand it over."
+    },
+    {
+      "speaker": "specialist",
+      "text": "I haven’t got it, love. I’ve been holding the door open with my foot."
+    },
+    {
+      "speaker": "keeper",
+      "text": "What’s that jingling in your apron, then?"
+    },
+    {
+      "speaker": "narrator",
+      "text": "She takes out a handful of little iron keys and tips them into your palm."
+    },
+    {
+      "speaker": "specialist",
+      "text": "I said I hadn’t got the cellar one."
+    }
+  ]
+}

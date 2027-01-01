@@ -1,0 +1,72 @@
+{
+  "id": "lorenzo-shadow",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "afternoon",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "Could you leave the shutters as they are until I’ve marked the end of that shadow?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "How long will you need?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "A moment. Oh, dear. That was a pigeon."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Can you use my shadow instead?",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Would you stand quite still for a little while?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "You stand in the sunshine. He marks the edge of your shadow on the floor with chalk."
+        },
+        {
+          "speaker": "keeper",
+          "text": "How much longer?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Until the end of your nose reaches that nail."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You’ve made it much too long."
+        },
+        {
+          "speaker": "scholar",
+          "text": "Take it up with the sun."
+        }
+      ]
+    },
+    {
+      "text": "What were you hoping to learn?",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "When the sun will be off this table. My wax is getting soft."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You pick up his seal. A little red thread stretches from it to his sleeve."
+        },
+        {
+          "speaker": "keeper",
+          "text": "About ten minutes too late, I’d say."
+        },
+        {
+          "speaker": "scholar",
+          "text": "That’s rather a good impression of the weave, though."
+        }
+      ]
+    }
+  ]
+}

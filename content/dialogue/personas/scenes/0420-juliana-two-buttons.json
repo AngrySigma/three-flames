@@ -1,0 +1,116 @@
+{
+  "id": "juliana-two-buttons",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-5",
+  "lines": [
+    {
+      "speaker": "specialist",
+      "text": "What do we do with a button if somebody doesn’t come back?"
+    },
+    {
+      "speaker": "keeper",
+      "text": "I’d leave it in the box. They might still come home."
+    },
+    {
+      "speaker": "specialist",
+      "text": "I keep thinking of you sitting here by yourself, turning mine over."
+    },
+    {
+      "speaker": "keeper",
+      "text": "I have plenty to do while you’re away."
+    },
+    {
+      "speaker": "specialist",
+      "text": "Liar. Here, give me the blue one."
+    },
+    {
+      "speaker": "keeper",
+      "text": "What for?"
+    },
+    {
+      "speaker": "specialist",
+      "text": "It goes in my pocket. Then I can sit about worrying over yours."
+    },
+    {
+      "speaker": "narrator",
+      "text": "You put the button in her palm. She closes your fingers over it as well as her own."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Tell me what you imagine I’m doing up here.",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Leaning on the counter with your chin in your hand. Watching the door."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I could be out dancing."
+        },
+        {
+          "speaker": "specialist",
+          "text": "In those shoes? You could be out looking for a cobbler."
+        },
+        {
+          "speaker": "keeper",
+          "text": "I could be asleep."
+        },
+        {
+          "speaker": "specialist",
+          "text": "I hope you are sometimes."
+        },
+        {
+          "speaker": "narrator",
+          "text": "The little brass button has left a dent in the pad of your thumb."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What do you think I imagine you’re doing?"
+        },
+        {
+          "speaker": "specialist",
+          "text": "Coming up the stairs. Please let it be that."
+        }
+      ]
+    },
+    {
+      "text": "When you’re frightened, what do you actually do?",
+      "lines": [
+        {
+          "speaker": "specialist",
+          "text": "Get very funny. Haven’t you noticed?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "I thought that was for my benefit."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Sometimes. Sometimes I do it alone and it’s a dreadful waste."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You take a needle from her apron and sew the blue button inside her pocket."
+        },
+        {
+          "speaker": "keeper",
+          "text": "There. You won’t lose it if you have to run."
+        },
+        {
+          "speaker": "specialist",
+          "text": "Be honest. Is that what you want me to do?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "I want you to come back and tell me all the jokes I missed."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She slips her hand into the pocket before you’ve bitten through the thread."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "mogens-last-light",
+  "status": "unfinished",
+  "type": "situational",
+  "trigger": "night",
+  "lines": [
+    {
+      "speaker": "cleric",
+      "text": "Leave a little light in the window tonight."
+    },
+    {
+      "speaker": "keeper",
+      "text": "You expecting someone?"
+    },
+    {
+      "speaker": "cleric",
+      "text": "No. It’s a comfort to see it from the road all the same."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Help me find the window you can see from the bend.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "You go out together. At the bend the whole inn vanishes behind a roof, save one little square of glass."
+        },
+        {
+          "speaker": "cleric",
+          "text": "There. Whose room is that?"
+        },
+        {
+          "speaker": "keeper",
+          "text": "Mine."
+        },
+        {
+          "speaker": "cleric",
+          "text": "I’ve seen you up late, then."
+        }
+      ]
+    },
+    {
+      "text": "You used to look for one yourself?",
+      "lines": [
+        {
+          "speaker": "cleric",
+          "text": "Aye. There’s a moment when you see it and your feet start to hurt."
+        },
+        {
+          "speaker": "keeper",
+          "text": "When you see the light?"
+        },
+        {
+          "speaker": "cleric",
+          "text": "When you know you can take your boots off soon."
+        },
+        {
+          "speaker": "narrator",
+          "text": "You set the lamp on the sill. Behind you, one heavy boot hits the floor. Then the other."
+        }
+      ]
+    }
+  ]
+}

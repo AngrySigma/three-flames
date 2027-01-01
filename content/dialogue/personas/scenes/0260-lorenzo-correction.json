@@ -1,0 +1,116 @@
+{
+  "id": "lorenzo-correction",
+  "status": "unfinished",
+  "type": "plot",
+  "trigger": "level-3",
+  "lines": [
+    {
+      "speaker": "scholar",
+      "text": "I’m going to write that seven times eight is fifty-four. Watch the four."
+    },
+    {
+      "speaker": "keeper",
+      "text": "It’s gone all blotty."
+    },
+    {
+      "speaker": "scholar",
+      "text": "Give it a moment."
+    },
+    {
+      "speaker": "narrator",
+      "text": "The wet ink draws itself into a little loop. You can hear the nib scratching, though the pen lies beside your hand."
+    },
+    {
+      "speaker": "keeper",
+      "text": "Six. Lorenzo, whose hand is that?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "I wish I knew. At first it only corrected my sums. Then one morning I found a whole page of exercises."
+    },
+    {
+      "speaker": "keeper",
+      "text": "What happened if you didn’t do them?"
+    },
+    {
+      "speaker": "scholar",
+      "text": "I don’t know. I liked doing them."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Let me give it a sum.",
+      "lines": [
+        {
+          "speaker": "scholar",
+          "text": "Here. Leave plenty of room underneath."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Three nights at six a night, two dinners, a candle and a jug of wine."
+        },
+        {
+          "speaker": "scholar",
+          "text": "You haven’t given it the price of the dinners."
+        },
+        {
+          "speaker": "narrator",
+          "text": "A small question mark appears beside each of the last three entries."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Well, it knows enough to ask."
+        },
+        {
+          "speaker": "scholar",
+          "text": "I should hope so. I’ve been very patient with it."
+        },
+        {
+          "speaker": "keeper",
+          "text": "You give it lessons too?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "Someone had to explain about the different coins."
+        }
+      ]
+    },
+    {
+      "text": "Shut it, please.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "He shuts the book at once. The scratching goes on for several seconds."
+        },
+        {
+          "speaker": "scholar",
+          "text": "I’m sorry. I ought to have told you what to expect."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Does anybody else here know?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "About the magic, perhaps. About the book, only you."
+        },
+        {
+          "speaker": "keeper",
+          "text": "Who did you tell in Bologna when you were frightened?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "The young man who’d lent it to me."
+        },
+        {
+          "speaker": "keeper",
+          "text": "What did he say?"
+        },
+        {
+          "speaker": "scholar",
+          "text": "That it was a great relief to hear somebody else admit it."
+        }
+      ]
+    }
+  ]
+}
