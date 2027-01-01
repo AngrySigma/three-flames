@@ -8,6 +8,7 @@ from pathlib import Path, PureWindowsPath
 import stat
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 
 
 ROOT = Path(__file__).resolve().parents[1] / "content"
@@ -91,6 +92,18 @@ def _check_ids(value, sources, field=""):
             _check_ids(row, sources)
 
 
+def _read_json(path):
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+        raw = json.loads(text, object_pairs_hook=_unique, parse_float=_finite, parse_constant=_finite)
+        if "\\u" in text:
+            # The decoder accepts unpaired surrogate escapes that cannot be emitted as UTF-8.
+            json.dumps(raw, ensure_ascii=False).encode("utf-8")
+        return raw
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(f"{path}: {exc}") from exc
+
+
 def assemble(index: Path):
     """Expand one pack in memory. Paths are relative to the file declaring them."""
     index = Path(index)
@@ -104,15 +117,7 @@ def assemble(index: Path):
             raise ValueError("include cycle: " + " -> ".join(map(str, [*active, path])))
         if path not in cache:
             active.append(path)
-            try:
-                text = path.read_text(encoding="utf-8-sig")
-                raw = json.loads(text, object_pairs_hook=_unique, parse_float=_finite, parse_constant=_finite)
-                if "\\u" in text:
-                    # The decoder accepts unpaired surrogate escapes that cannot be emitted as UTF-8.
-                    json.dumps(raw, ensure_ascii=False).encode("utf-8")
-            except ValueError as exc:
-                raise ValueError(f"{path}: {exc}") from exc
-            cache[path] = expand(raw, path)
+            cache[path] = expand(_read_json(path), path)
             active.pop()
         return cache[path]
 
@@ -169,14 +174,42 @@ def _write(path, data):
     return True
 
 
+def _search_text(text):
+    return text.casefold().replace("’", "'").replace("“", '"').replace("”", '"')
+
+
+def _check_targets(root, outputs):
+    """Only build registered campaign books. Never overwrite a standalone table."""
+    root = root.resolve()
+    folder = ROOT if root.is_relative_to(ROOT) else root
+    manifest = folder / "CampaignContent.props"
+    if not manifest.is_file():
+        return  # Standalone pack, outside a game checkout.
+    try:
+        project = ET.parse(manifest)
+    except ET.ParseError as exc:
+        raise ValueError(f"{manifest}: {exc}") from exc
+    targets = {folder / item.removeprefix("$(MSBuildThisFileDirectory)")
+               for entry in project.findall(".//CampaignFile[@Generated='true']")
+               for item in entry.attrib["Include"].split(";")}
+    for path in outputs:
+        if path.resolve() not in targets:
+            raise ValueError(f"{outputs[path]}: unregistered output {path}, see {manifest}")
+    for path in sorted(targets):
+        if path.is_relative_to(root) and not path.with_suffix("").joinpath("pack.json").is_file():
+            raise ValueError(f"{path.with_suffix('') / 'pack.json'}: missing campaign source")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["check", "build", "list"])
-    parser.add_argument("substring", nargs="?", help="filter source paths for list")
+    parser.add_argument("command", choices=["check", "build", "list", "find"])
+    parser.add_argument("substring", nargs="?", help="source path for list or words to find in the game")
     parser.add_argument("--root", type=Path, default=ROOT, help="content directory")
     args = parser.parse_intermixed_args(argv)
-    if args.substring and args.command != "list":
-        parser.error("only list takes a substring")
+    if args.substring and args.command not in ("list", "find"):
+        parser.error("only list and find take a substring")
+    if args.command == "find" and not (args.substring or "").strip():
+        parser.error("find needs a word, ID or line of text")
     try:
         files = set(_files(args.root))
         # Inside a pack, even another pack.json is a source fragment, never a build target.
@@ -188,13 +221,25 @@ def main(argv=None):
                 raise ValueError(f"{index}: pack must be in its own directory below the content root")
             if output.is_dir():
                 raise ValueError(f"{output}: expected an output file")
-        if args.command == "list":
-            for path in sorted(files.difference(outputs)):
-                if (args.substring or "").casefold() in path.relative_to(args.root).as_posix().casefold():
+        sources = files.difference(outputs)
+        if args.command in ("find", "list"):
+            query = _search_text(args.substring or "")
+            for path in sorted(sources):
+                if args.command == "find":
+                    for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+                        if query in _search_text(line):
+                            print(f"{path}:{number}: {line.strip()}")
+                elif query in _search_text(path.relative_to(args.root).as_posix()):
                     print(path)
             return 0
+        _check_targets(args.root, outputs)
         if not indexes:
             raise ValueError(f"{args.root}: no pack.json files found")
+        # Direct resources (classes, town settings, etc.) bypass pack assembly.
+        roots = {index.parent for index in indexes}
+        for path in sorted(sources):
+            if roots.isdisjoint(path.parents):
+                _read_json(path)
         # Do not publish even the first output until every input has passed.
         pending = {}
         for output, index in outputs.items():

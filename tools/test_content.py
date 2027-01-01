@@ -37,6 +37,20 @@ class PackTests(unittest.TestCase):
         self.assertEqual(code, 0 if success else 1, err.getvalue())
         return out.getvalue() if success else err.getvalue()
 
+    def test_campaign_manifest_guards_direct_tables_and_missing_indexes(self):
+        (self.root / "CampaignContent.props").write_text(
+            '<Project><CampaignFile Generated="true" '
+            'Include="$(MSBuildThisFileDirectory)dialogue/personas.json"/></Project>')
+        self.put("pack.json", {"version": 1})
+        self.command("build")
+        table = self.put("../settings.json", {"keep": True})
+        extra = self.put("../settings/pack.json", {"keep": False})
+        self.assertIn("unregistered output", self.command("build", success=False))
+        self.assertEqual(json.loads(table.read_text()), {"keep": True})
+        extra.unlink()
+        self.index.unlink()
+        self.assertIn("missing campaign source", self.command("check", success=False))
+
     def test_nested_relative_references_order_unicode_and_shared_children(self):
         self.put("pack.json", {"version": 1, "dialogues": {"$list": "scenes/*/pack.json"}})
         for label in ["020-second", "010-first"]:
@@ -75,6 +89,25 @@ class PackTests(unittest.TestCase):
             self.assertEqual(content.main(["list", "--root", str(self.root), "first"]), 0)
         self.assertEqual(matches.getvalue().strip(), str(scene))
         self.assertNotIn(str(self.output), self.command("list"))
+
+    def test_find_matches_source_and_plain_files_but_never_generated_copies(self):
+        self.put("pack.json", {"$list": "scenes/*.json"})
+        scene = self.put("scenes/010.json", {"id": "one"})
+        scene.write_text('{\n"text":"Who’s there?"\n}', encoding="utf-8")
+        direct = self.root / "fees.json"
+        direct.write_text('{"label":"who\'s there?"}', encoding="utf-8")
+        self.command("build")
+        hits = self.command("find", "WHO'S THERE").splitlines()
+        self.assertEqual(len(hits), 2)
+        self.assertTrue(hits[0].startswith(f"{scene}:2:"))
+        self.assertTrue(hits[1].startswith(f"{direct}:1:"))
+
+    def test_broken_direct_table_blocks_assembly(self):
+        self.put("pack.json", {"version": 1})
+        (self.root / "fees.json").write_text('{"fee":1,"fee":2}', encoding="utf-8")
+        for verb in ["build", "check"]:
+            self.assertIn("fees.json", self.command(verb, success=False))
+            self.assertFalse(self.output.exists())
 
     def test_later_invalid_pack_prevents_earlier_writes(self):
         self.put("pack.json", {"version": 1})
