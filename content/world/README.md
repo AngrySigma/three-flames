@@ -17,11 +17,11 @@ For `site` set to `quarry`, use `fork` or `bay` as the location. The game looks 
 
 For opening directions, edit the entrance's `rumour.text`. Set `weight` from 2 to 10000 and `repeat_weight` from 1 to one less than the weight. Hearing the rumour grants the destination and its approach. For directions heard on the road, use the [regional guide](../region/basin-road-encounters/README.md).
 
-The same [Trestle Adit](../region/basin-road-encounters/routes/trestle-adit.json) and [Reed Mouth](../region/basin-road-encounters/routes/reed-mouth.json) routes supply Core and the road encounter pack. Each row is one outward watch. Connections must form a continuous walk from Sterzing to the entrance. The final connection in each row is its anchor. Core reverses the rows and their connections for the return. Try route edits in a fresh campaign because existing saves contain road data.
+Core and the road pack share the [Trestle Adit](../region/basin-road-encounters/routes/trestle-adit.json) and [Reed Mouth](../region/basin-road-encounters/routes/reed-mouth.json) routes. Connect Sterzing continuously to each entrance. Each outward watch uses its last connection as the anchor. Core reverses the watches and their connections for the return. Test edits in a fresh campaign.
 
 ## Check edits
 
-Run the following focused tests from the game repository root. On the shared VM, submit each command through the workspace CPU queue. The tests pin the current campaign's order, identifiers, weights, visit costs, locations and rewards.
+These tests pin campaign order, IDs, weights, visit costs, locations and rewards.
 
 ```sh
 dotnet test tests/Tavern.Core.Tests -m:1 --disable-build-servers --filter FullyQualifiedName~WorldDataTests

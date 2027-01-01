@@ -1,10 +1,10 @@
 # Editing road encounters
 
-Edit the JSON in this folder. [pack.json](pack.json) lists the sources. A normal build regenerates `content/region/basin-road-encounters.json`, overwriting direct edits to that file.
+[pack.json](pack.json) assembles the JSON here into `content/region/basin-road-encounters.json`. Edit the sources below.
 
 ## Find a scene or rumour
 
-Open [encounters](encounters/) and choose a territory. Each filename contains the encounter ID. The [shared](encounters/shared/) folder holds scenes that can occur across territories. From the game repository root, search filenames by place or search the text of tracked scenes.
+Choose a territory in [encounters](encounters/) or open [shared](encounters/shared/) for scenes that cross territories. Search by place or phrase from the game repository root.
 
 ```sh
 python3 tools/content.py list stange --root content/region
@@ -23,7 +23,7 @@ Keep the rumour’s `learn_waypoint` and `learn_connection` effects together whe
 
 ## Add or tune an encounter
 
-1. Copy a similar encounter into the same territory. Give it a new ID unique across all territories and a filename such as `040-road-stange-new-scene.json`. Use one object per file. The `$list` in the pack reads every matching file in filename order. Append to keep existing entries in order. Array order and weights affect seeded decisions.
+1. Copy a similar encounter into the same territory. Give it a new ID unique across all territories and a filename such as `040-road-stange-new-scene.json`. Use one object per file. Append in filename order to preserve existing positions. Order and weights affect seeded decisions.
 2. Keep choice IDs unique within the encounter. Set integer weights from 1 to 10000. Use `when` for conditions such as daylight and `once_per_expedition` to limit repeats. A `when.connections` filter checks the watch’s anchor connection.
 3. If adding a rumour table, put its ordered array in [rumours](rumours/), register its ID under `rumour_tables` in the pack with `$include`, then use that ID in the talk choice. Keep unused examples and backup JSON outside this folder.
 
@@ -45,17 +45,16 @@ The map draws the existing three castle connections. Changing the path itself wo
 
 ## Check changes
 
-From the game repository root, check the source structure and rebuild just the road pack.
+To check or rebuild only the road pack, run from the repository root.
 
 ```sh
 python3 tools/content.py check --root content/region
 python3 tools/content.py build --root content/region
 ```
 
-Check the rebuilt campaign to catch unknown castle connections and profiles. The focused tests also exercise both directions, profile overrides and save replay. On the shared VM, submit each command through the workspace CPU queue.
+Run the [campaign checks](../../README.md#edit-and-test-in-a-game-checkout) for unknown castle connections and profiles. These tests cover both directions, profile overrides and save replay.
 
 ```sh
-dotnet run --project src/Tavern.Cli -- check-content
 dotnet test tests/Tavern.Core.Tests -m:1 --disable-build-servers --filter FullyQualifiedName~ReifensteinApproachTests
 dotnet test tests/Tavern.Application.Tests -m:1 --disable-build-servers --filter "FullyQualifiedName~BasinRoadEncounterTests|FullyQualifiedName~RegionalMegadungeonTests|FullyQualifiedName~ReifensteinTests"
 ```

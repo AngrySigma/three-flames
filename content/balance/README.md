@@ -1,15 +1,15 @@
 # Tuning the Sterzing economy
 
-Edit these three JSON files and rebuild the game. A new process reads them from Tavern.Core. Start a fresh campaign when comparing two sets of rules. Use whole numbers and keep key spelling and case. Unknown and duplicate keys fail loading.
+Use whole numbers and preserve key spelling and case. Unknown and duplicate keys fail loading. Rebuild and compare rules in fresh campaigns.
 
 ## Which price should I edit?
 
 | Change | Source | When it applies |
 | --- | --- | --- |
-| Starting money | `economy.json` → `starting_sechser` | New ordinary campaigns |
+| Starting money | [economy.json](economy.json) → `starting_sechser` | New ordinary campaigns |
 | Pay for working at the inn | `economy.json` → `work_sechser` | Per watch worked, credited at dawn |
-| Staff costs | `weekly-pay.json` | Standard and improved contracts, per week |
-| Lodging, cellar, books, ale, doctor | `services.json` | A visit to the named site |
+| Staff costs | [weekly-pay.json](weekly-pay.json) | Standard and improved contracts, per week |
+| Lodging, cellar, books, ale, doctor | [services.json](services.json) | A visit to the named site |
 | Equipment including ordinary supplies | [Equipment groups](../equipment/vogelfrei/items/) → `city_price_kreuzer` | At the seller and during preparation, before discounts |
 
 A Sechser is 60 Kreuzer. A Gulden is 10 Sechser. Prices called `silver` in the services file are in Sechser. A day has four watches and a week has 28. For example, setting `work_sechser` to 12 pays 24 Sechser for two watches at the next dawn.
@@ -28,8 +28,6 @@ Campaign saves carry their equipment catalogue, so later equipment price changes
 A campaign keeps its saved starting purse when you change the default. The other settings are embedded rules. The game checks receipt prices, discounts, site IDs, commission dates and treatment lengths against the active rules. Changing those rules can invalidate older receipts. Income, work, beds and library values are calculated from the ledger with the current settings. A change can affect previous days or invalidate a saved account. Weekly rates affect later quotes and renewals. Keep the matching build for a campaign you intend to resume.
 
 ## Focused checks
-
-Run these from the game root. Use the workspace CPU queue on the shared VM.
 
 ```sh
 dotnet test tests/Tavern.Core.Tests --filter FullyQualifiedName~EconomySettingsTests

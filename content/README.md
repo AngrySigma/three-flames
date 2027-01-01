@@ -1,52 +1,56 @@
 # Editing The Three Flames
 
-Start with a line you remember or an object you know. For example, to change what Vigil Raber says on his first visit, open [raber.json](dialogue/opening/raber.json). Each exchange has his speech and Elsbeth’s reply. Change one line, save in UTF-8 and check the campaign. To edit a different scene, search for a few words from it.
+Open the [standalone content editor](../tools/editor/README.md) from the extracted ZIP or run `python3 -B tools/editor/editor.py` from the game repository root (Python 3.10+). Open the address it prints. Press **/**, search for `juliana-one-dance` and try both replies in **Live preview**.
 
-Run these commands from the game repository. On Windows, use `python` in place of `python3`.
+**Sharing a draft?** Choose **Review changes → Export changes** before **Save to checkout**. Saving clears the pending changes.
 
-```sh
-python3 tools/content.py find "rehearsals"
-python3 tools/content.py list fox
-python3 tools/content.py check
-dotnet run --project src/Tavern.Cli -- check-content
-```
-
-- **find** searches editable text and IDs, with a filename and line number for each match. **list** searches filenames. Both skip generated copies.
-- **check** uses Python 3.10 or later, with no extra packages. It checks JSON and how the pieces fit together. For dialogue rules also run `python3 tools/dialogue/dialogue.py check`.
-- **check-content** requires the .NET 8 SDK. It builds the books and loads a fresh campaign through the desktop game's readers, without writing a save. Some problems, such as a missing room reference, only appear here. This checks loading, not every possible action in play.
+In a hosted editor, export the browser draft and import it locally to write files. The portable editor writes to its extracted `content/` folder. Running from a game checkout writes to that checkout. Published downloads keep the data they shipped with.
 
 ## Where to make a change
 
 | What you want to edit | Source |
 |---|---|
-| A tavern conversation, its choices and endings | [One scene per file](dialogue/personas/scenes/) · [Add, import or export writing](../tools/dialogue/README.md) |
-| The inheritance, visiting guests and plays | [Opening scenes](dialogue/opening/) |
-| An adventurer asking to join | [Introductions](dialogue/introductions/) |
-| Alternate journal lines for the same action | [Journal wording by topic](journal/) |
+| A tavern conversation, its choices and endings | [Conversation guide](dialogue/personas/README.md) · [Add, import or export writing](../tools/dialogue/README.md) |
+| The inheritance, visiting guests and plays | [Opening scenes](dialogue/opening/README.md) |
+| An adventurer asking to join | [Introductions](dialogue/introductions/README.md) |
+| Alternate journal lines for the same action | [Journal wording by topic](journal/README.md) |
 | The first room, its exits, a monster, loot or an action | [Dungeon editing guide](dungeons/README.md) |
-| Quarry statues, their offerings, pictures and furnishings | [Statue tables](monsters/) · [Furnishing tables](encounters/) |
-| A road encounter or a local rumour | [Basin guide](region/basin-road-encounters/README.md) · Dungeon leads also live under each site |
-| Town locations, petitions and underground entrances | [World](world/) |
+| Quarry statues, their offerings, pictures and furnishings | [Statue tables](monsters/README.md) · [Furnishing tables](encounters/README.md) |
+| Road encounters and rumours | [Basin guide](region/basin-road-encounters/README.md) · [Entrance rumours](world/megadungeon-entrances.json) |
+| Town locations, petitions and underground entrances | [World](world/README.md) |
 | Prices and equipment properties | [Equipment guide](equipment/vogelfrei/README.md) |
 | Starting money, work, services and pay | [Economy guide](balance/README.md) |
-| Recruitment chances, starting abilities and kits | [Characters](characters/) · [Name pools](town/sterzing_hiring_names.json) |
+| Recruitment chances, starting abilities and kits | [Characters](characters/README.md) · [Name pools](town/sterzing_hiring_names.json) |
 | Wizard research tiers, Cleric miracles and spell descriptions | [Spell catalogue](spells/README.md) |
-| Wounds, saves and experience | [Class tables](classes/) |
+| Wounds, saves and experience | [Class tables](classes/README.md) |
 | Which actions a quirk favours | [Traits guide](traits/README.md) |
 | Portraits, backgrounds and inventory art | [Godot artwork](../src/Tavern.Game/art/) |
 | Music and sound effects | [Godot audio](../src/Tavern.Game/audio/README.md) |
 
-## How to edit safely
+## Edit and test in a game checkout
 
-1. Change the smallest file that owns the value. Keep existing IDs and keys stable. Another file or a saved game may refer to them. Changing the *order* of entries can change the outcome of an adventure even with the same seed.
-2. Run the checks above. Rebuild and restart the game you play. For a terminal playtest run `dotnet run --project src/Tavern.Terminal`. For the desktop game [build the Godot project](../DEVELOPMENT.md#open-the-projects). Use a new campaign to test changes. Existing saves carry their own dungeons, equipment catalogue and conversations. Some balance settings are read from the build and can affect ongoing games.
-3. Review the diff and add new source files to Git before packaging. The [desktop packager](../DEVELOPMENT.md#package-the-desktop-playtest) stages tracked files. A published download only changes when you build another release.
+Edit UTF-8 JSON directly or save from the editor. Keep IDs stable for references and saves. Reordering entries can change seeded results.
 
-### How the larger books work
+Run from the repository root with Python 3.10+ and the .NET 8 SDK. On Windows use `python` for `python3`.
 
-A folder containing `pack.json` produces one generated file alongside it. For example, `dialogue/personas/pack.json` produces `dialogue/personas.json`. Changes to the generated file disappear at the next build. To regenerate without running the game, use `python3 tools/content.py build`.
+```sh
+python3 tools/content.py find "rehearsals"
+python3 tools/content.py list fox
+python3 tools/content.py check
+python3 tools/dialogue/dialogue.py check
+dotnet run --project src/Tavern.Cli -- check-content
+```
 
-The index uses ordinary JSON with three ways to refer to nearby files. Paths start from the file containing the reference.
+- `find` locates text and IDs, such as Elsbeth’s reply in [Raber’s visit](dialogue/opening/raber.json). `list` searches filenames. Both skip generated copies.
+- The Python checks validate JSON, pack structure and dialogue. `check-content` builds the books and loads a fresh campaign through the game readers without writing a save.
+- [Rebuild and restart the desktop game](../DEVELOPMENT.md) and play the affected scene in a new campaign. Saves retain dungeons, equipment and some conversations. Rebuilt balance rules can affect ongoing games.
+- Review the diff and track new source files in Git before packaging. The desktop packager stages tracked files.
+
+## Source files and generated books
+
+For a folder with `pack.json`, edit the files **inside** it. The build replaces the sibling JSON file, such as `dialogue/personas.json`. See the [build manifest](CampaignContent.props) for all seven generated books. Run `python3 tools/content.py build` to refresh them separately.
+
+References resolve from the file containing them.
 
 | Example | What gets inserted |
 |---|---|
@@ -54,6 +58,6 @@ The index uses ordinary JSON with three ways to refer to nearby files. Paths sta
 | `{"$list":"scenes/*.json"}` | One entry per file, sorted by path |
 | `{"$concat":"items/*.json"}` | The entries from several arrays, joined in path order |
 
-Keep numbered prefixes padded to the same width. Use the gaps between numbers to insert a new entry. Keep drafts and backups outside the pack. An unreferenced JSON file fails the check, and a matching filename can add a draft to the game.
+Use padded prefixes and leave gaps for insertions. Keep drafts outside the pack. Matching JSON joins the book automatically and unreferenced JSON fails validation.
 
-Small tables, such as a class or the opening purse, are read directly. Editing an existing value needs no C# change. New kinds of effects, new simulation rules and entirely new destinations still need engine support. The [build manifest](CampaignContent.props) lists the assembled books used by the game.
+Small tables such as class rules and the opening purse load directly. New effects, simulation rules and destinations need engine support.

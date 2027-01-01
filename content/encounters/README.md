@@ -21,7 +21,7 @@ The `choices` pairs map odd and even special rolls to a result in that room. The
 
 ## Check an edit
 
-From the repository root, run the bundled content check to load all six tables, then run the focused Core checks. In the shared workspace use the CPU queue described in AGENTS.md.
+Load all six tables and check the quarry rules from the repository root.
 
 ```sh
 dotnet run --project src/Tavern.Cli -- check-content

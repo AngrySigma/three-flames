@@ -12,6 +12,6 @@ Linkboy, Labourer and Warrior stay at level 0. Their two advancement lists are e
 
 For example, to move the Fighter’s first promotion to 2,100 XP, change only the first number of `experience` in [fighter.json](fighter.json) to `2100`. Higher thresholds keep their explicit values.
 
-Rebuild the client you play. To check the tables from the repository root, run `dotnet test tests/Tavern.Core.Tests --filter FullyQualifiedName~GameDataTests`. Run the Application class advancement checks with `dotnet test tests/Tavern.Application.Tests --filter FullyQualifiedName~ClassAdvanceTests`. Tests for the shipped balance may need new expected values after an intentional rules change.
+Check the tables with `dotnet test tests/Tavern.Core.Tests --filter FullyQualifiedName~GameDataTests`. Check advancement with `dotnet test tests/Tavern.Application.Tests --filter FullyQualifiedName~ClassAdvanceTests`. Tests for the shipped balance may need new expected values after an intentional rules change.
 
 These tables are embedded in Core. A rebuilt game uses the new rules for later rolls, saves and promotions in existing towns too. Stored wounds, XP and level awards stay on the original records. Compare balance edits in a fresh town and keep the original build for reproducing an older campaign.

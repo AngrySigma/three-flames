@@ -2,18 +2,11 @@
 
 The source is [items/](items/), grouped by the first and last item ID in each file.
 For example, the [ladder to lock group](items/100-ladder-10-to-lock.json) contains
-the lantern and lamp oil. Search for `"id": "lamp-oil"` to find the exact row.
+the lantern and lamp oil. Search for `lamp-oil` to find the exact row.
 
-1. Edit the existing row. Preserve its ID, category and position when changing a
-   name or price. Encounter requirements, the preparation menu and purchases
-   refer to IDs.
-2. From the repository root run `python3 tools/content.py check`. It checks pack
-   structure, JSON and duplicate IDs. Run `python3 tools/content.py build` to
-   regenerate the runtime catalogue `content/equipment/vogelfrei.json`. A normal game build
-   also regenerates it. Commit the edited source files.
-3. Use a new campaign to check the market. The game validates equipment fields
-   when loading the catalogue. Existing market saves carry their own catalogue.
-   The loader can restore missing armour protection in older saves.
+Keep the item ID, category and row position when changing a name or price. Encounter requirements, preparation and purchases refer to IDs.
+
+Use the [campaign checks](../../README.md#edit-and-test-in-a-game-checkout) and try the market in a new campaign. Existing market saves carry their own catalogue. The loader can restore missing armour protection in older saves.
 
 ## Fields
 
@@ -33,7 +26,7 @@ the lantern and lamp oil. Search for `"id": "lamp-oil"` to find the exact row.
   ASCII letters, digits and hyphens. Give it a name and a unit. An item needs
   separate support for any new encounter action.
 
-[pack.json](pack.json) concatenates every JSON array in `items/` in filename
+[pack.json](pack.json) builds `content/equipment/vogelfrei.json` by joining every JSON array in `items/` in filename
 order. Preserve row order within files. If a group grows too large, move its
 tail to a new array with a prefix between that group and the next, such as
 `105` between `100` and `110`. Keep drafts outside the pack.

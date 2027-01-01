@@ -1,6 +1,6 @@
 # Editing living statues
 
-These four plain JSON files are embedded when Tavern.Core builds. For a wording change, edit a subject, weapon or line in place and use the [quarry checks](../encounters/README.md#check-an-edit). The six files in both guides take effect on rebuild. Keep names lowercase where they follow an article. The description picks “a” or “an” from the first letter. Avoid braces outside the indicated templates.
+See [living statue rules](../dungeons/living-statues.md) for room rolls and combat. Edit a subject, weapon or line in place. Rebuild and run the [quarry checks](../encounters/README.md#check-an-edit) for these four tables and the two furnishing tables. Keep names lowercase where they follow an article. The description picks “a” or “an” from the first letter. Avoid braces outside the indicated templates.
 
 **Preserve order for existing campaigns.** Saves store rolls and wounds. Changing a description can affect future observations. Replacing rows, changing hit dice or repricing loot can change existing encounters or prevent a save from validating. Use a fresh campaign to test such changes.
 

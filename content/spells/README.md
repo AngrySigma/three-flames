@@ -1,6 +1,6 @@
 # Spell catalogue
 
-The game reads [Wizard tier 1](wizard-1.json), [tier 2](wizard-2.json), [tier 3](wizard-3.json) and [Cleric miracles](cleric-1.json) directly from embedded JSON. Rebuild the client after editing. No generated book is needed.
+The game reads [Wizard tier 1](wizard-1.json), [tier 2](wizard-2.json), [tier 3](wizard-3.json) and [Cleric miracles](cleric-1.json) directly from embedded JSON. Rebuild the game after editing.
 
 Each object has two required fields.
 

@@ -16,4 +16,4 @@ For a card, change `title` and the strings in `lines`. Each string is one line, 
 
 For Raber, `title` is also his speaker label. Each object in `exchanges` gives his `speech` and the keeper’s clickable `reply`. Write the words alone. The game adds the names and dashes. Add or remove complete pairs, leaving at least one. His `closing` comes before End conversation. These are consecutive exchanges in a single visit. Keep all fields on one line each with no leading or trailing spaces.
 
-To check the result, run the [inherited inn scenario](../../../tests/Tavern.Game.Tests/README.md#the-inherited-inn). It checks the cards, reply sequence, reload during the visit and notice history.
+Run the [inherited inn scenario](../../../tests/Tavern.Game.Tests/README.md#the-inherited-inn) to verify cards, reply order, mid-visit reload and notice history.
