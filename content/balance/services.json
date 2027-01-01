@@ -1,0 +1,47 @@
+[
+  {
+    "service": "Lodging",
+    "site_id": "builders-yard",
+    "name": "Expand lodging",
+    "silver": 200,
+    "lead_watches": 12,
+    "beds": 2,
+    "daily_income": 5
+  },
+  {
+    "service": "Cellar",
+    "site_id": "builders-yard",
+    "name": "Dig a cold cellar",
+    "silver": 150,
+    "lead_watches": 8,
+    "daily_income": 3
+  },
+  {
+    "service": "Principles",
+    "site_id": "book-dealer",
+    "name": "First Principles of Natural Magic",
+    "silver": 100,
+    "research_value": 100
+  },
+  {
+    "service": "Folio",
+    "site_id": "book-dealer",
+    "name": "The Sterzing Folio of Conjurations",
+    "silver": 900,
+    "research_value": 900
+  },
+  {
+    "service": "Ale",
+    "site_id": "market",
+    "name": "Brewery agreement",
+    "silver": 40,
+    "daily_income": 5,
+    "daily_cost": 2
+  },
+  {
+    "service": "Treatment",
+    "site_id": "doctor",
+    "name": "Book treatment",
+    "silver": 28
+  }
+]

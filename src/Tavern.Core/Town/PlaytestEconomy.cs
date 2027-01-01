@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using Tavern.Core.Content;
 using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Town;
@@ -19,15 +21,49 @@ public sealed record SupplyPurchase(string SupplyId, int Quantity, int UnitPrice
 }
 public sealed record ContractExtension(string MemberId, int PriceSechser);
 
+internal sealed record DiscountTier(int Points, int Percent);
+
+internal sealed record EconomySettings(int StartingSechser, int WorkSechser, int StartingBeds,
+    int MaxTreatmentDays, int CommissionWatches, ImmutableArray<DiscountTier> Discounts)
+{
+    private const string Path = "balance/economy.json";
+    internal static EconomySettings Current { get; } = Load();
+
+    private static EconomySettings Load()
+    {
+        var data = GameData.Read<EconomySettings>(Path);
+        data.Validate();
+        return data;
+    }
+
+    internal void Validate()
+    {
+        if (StartingSechser is <= 0 or > int.MaxValue / PlaytestEconomy.KreuzerPerSechser ||
+            WorkSechser <= 0 || StartingBeds <= 0 || MaxTreatmentDays is <= 0 or > int.MaxValue / 4 ||
+            CommissionWatches is <= 0 or int.MaxValue || Discounts.IsDefault)
+            throw new InvalidDataException($"{Path} requires positive amounts, valid durations and a discounts array.");
+        int points = 0, percent = 0;
+        foreach (var tier in Discounts)
+        {
+            if (tier == null || tier.Points <= points || tier.Percent <= percent || tier.Percent >= 100)
+                throw new InvalidDataException($"{Path} requires increasing positive thresholds and increasing discounts below 100%.");
+            (points, percent) = (tier.Points, tier.Percent);
+        }
+    }
+
+    internal int DiscountAt(int points) => Discounts.LastOrDefault(t => t.Points <= points)?.Percent ?? 0;
+}
+
 public static class PlaytestEconomy
 {
     public const int KreuzerPerSechser = 60;
     public const int SechserPerGulden = 10;
     public const int WeekWatches = 28;
-    // Provisional campaign purse. Review after balancing the opening watches.
-    public const int StartingSechser = 150;
+    public static int StartingSechser => EconomySettings.Current.StartingSechser;
     public const int LegacyStartingSechser = 500;
 
+    // Stable preparation IDs, order and historical prices for games without a catalogue.
+    // In a market campaign the saved city price applies to both purchase paths.
     internal static readonly ImmutableArray<MarketOffer> Offers =
     [
         new(TownFixtures.Supplies.Single(i => i.Id == "rope"), 180),
@@ -41,9 +77,13 @@ public static class PlaytestEconomy
     public static ImmutableArray<MarketOffer> Available(TownState state) => !state.FirstPlayable ? [] :
         Offers.Select(o => NextOffer(state, o)).ToImmutableArray();
 
+    private static int ListPrice(TownState state, MarketOffer offer) =>
+        state.Market == null ? offer.PriceKreuzer :
+            state.Market.Catalogue.Items.First(item => item.Id == offer.Item.Id).CityPriceKreuzer;
+
     private static MarketOffer NextOffer(TownState state, MarketOffer offer)
     {
-        int price = TownServices.Quote(offer.PriceKreuzer, TownServices.Discount(state, "market"));
+        int price = TownServices.Quote(ListPrice(state, offer), TownServices.Discount(state, "market"));
         int serial = state.PurchasedSupplies.Count(id => SupplyKind(id) == offer.SupplyId) + 1;
         return offer with
         {
@@ -100,30 +140,44 @@ public static class PlaytestEconomy
             group.Select(Serial).Order().SequenceEqual(Enumerable.Range(1, group.Count())));
     }
 
+    // Price check for the original fixture without a market. Campaigns use ValidReceipt.
     public static bool ValidPurchase(SupplyPurchase? purchase) => purchase is { Quantity: > 0 } &&
         Offers.Any(offer => offer.SupplyId == purchase.SupplyId && offer.PriceKreuzer == purchase.UnitPriceKreuzer);
 
     // Previous builds charged the list price on departure, even for trusted customers.
-    public static bool ValidReceipt(TownState state, int departure, SupplyPurchase? purchase) =>
-        ValidPurchase(purchase) || purchase is { Quantity: > 0 } &&
-        Offers.Any(offer => offer.SupplyId == purchase.SupplyId && purchase.UnitPriceKreuzer ==
-            TownServices.Quote(offer.PriceKreuzer, TownServices.Discount(state, "market", departure)));
-
-    public static int WeeklyPay(Adventurer person, OfferTerms terms) => (person.Kind, terms) switch
+    public static bool ValidReceipt(TownState state, int departure, SupplyPurchase? purchase)
     {
-        (HireKind.Linkboy, OfferTerms.Standard) => 8,
-        (HireKind.Linkboy, _) => 12,
-        (HireKind.Labourer, OfferTerms.Standard) => 10,
-        (HireKind.Labourer, _) => 15,
-        (HireKind.Infantry, OfferTerms.Standard) => 19,
-        (HireKind.Infantry, _) => 29,
-        (HireKind.Marksman, OfferTerms.Standard) => 30,
-        (HireKind.Marksman, _) => 45,
-        (HireKind.Polearm, OfferTerms.Standard) => 25,
-        (HireKind.Polearm, _) => 38,
-        (_, OfferTerms.Standard) => 25,
-        _ => 50
-    };
+        if (purchase is not { Quantity: > 0 } ||
+            Offers.FirstOrDefault(o => o.SupplyId == purchase.SupplyId) is not { } offer) return false;
+        int price = ListPrice(state, offer);
+        return purchase.UnitPriceKreuzer == price ||
+            purchase.UnitPriceKreuzer == TownServices.Quote(price, TownServices.Discount(state, "market", departure));
+    }
+
+    internal sealed record Pay(int Standard, int Improved);
+    private const string RatesPath = "balance/weekly-pay.json";
+    private static readonly ImmutableDictionary<HireKind, Pay> Rates =
+        ReadRates(GameData.Read<Dictionary<string, Pay>>(RatesPath));
+
+    internal static ImmutableDictionary<HireKind, Pay> ReadRates(Dictionary<string, Pay> rows)
+    {
+        var rates = ImmutableDictionary.CreateBuilder<HireKind, Pay>();
+        foreach (var kind in Enum.GetValues<HireKind>())
+        {
+            if (!rows.TryGetValue(kind.ToString(), out var pay) || pay == null ||
+                pay.Standard <= 0 || pay.Improved < pay.Standard || pay.Improved > int.MaxValue / KreuzerPerSechser)
+                throw new InvalidDataException($"{RatesPath} needs valid standard and improved weekly pay for {kind}.");
+            rates.Add(kind, pay);
+        }
+        if (rows.Count != rates.Count) throw new InvalidDataException($"{RatesPath} contains an unknown hire kind.");
+        return rates.ToImmutable();
+    }
+
+    public static int WeeklyPay(Adventurer person, OfferTerms terms)
+    {
+        var pay = Rates[person.Kind];
+        return terms == OfferTerms.Standard ? pay.Standard : pay.Improved;
+    }
 
     public static TownState PayWeek(TownState state, string id, int fromTick)
     {

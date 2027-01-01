@@ -1,0 +1,8 @@
+{
+  "Adventurer": { "standard": 25, "improved": 50 },
+  "Linkboy":    { "standard": 8,  "improved": 12 },
+  "Labourer":   { "standard": 10, "improved": 15 },
+  "Infantry":   { "standard": 19, "improved": 29 },
+  "Marksman":   { "standard": 30, "improved": 45 },
+  "Polearm":    { "standard": 25, "improved": 38 }
+}

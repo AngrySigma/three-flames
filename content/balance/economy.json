@@ -1,0 +1,11 @@
+{
+  "starting_sechser": 150,
+  "work_sechser": 10,
+  "starting_beds": 4,
+  "max_treatment_days": 7,
+  "commission_watches": 4,
+  "discounts": [
+    { "points": 3, "percent": 5 },
+    { "points": 6, "percent": 10 }
+  ]
+}

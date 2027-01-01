@@ -47,10 +47,10 @@ public sealed record EquipmentCatalogue(int SchemaVersion, ImmutableArray<Market
                 !Enum.IsDefined(item.PurchaseKind) || !Enum.IsDefined(item.Load)) ||
             Items.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != Items.Length)
             return false;
-        // Every preparation offer must match its market counterpart.
+        // Preparation uses the city price of the same regular stock item.
         return PlaytestEconomy.Offers.All(offer => Items.Any(item => item.Id == offer.SupplyId &&
             item.SellerId == "market" && item.PurchaseKind == MarketPurchaseKind.Stock &&
-            !item.CityPriceIsMinimum && item.CityPriceKreuzer == offer.PriceKreuzer && item.Load == offer.Item.Load));
+            !item.CityPriceIsMinimum && item.Load == offer.Item.Load));
     }
 
     private static bool ValidId(string? id) => !string.IsNullOrEmpty(id) && id.Length <= 100 &&
@@ -77,7 +77,7 @@ public sealed record SterzingMarketState(EquipmentCatalogue Catalogue, bool Fund
     ImmutableArray<MarketPurchaseReceipt> Receipts)
 {
     public const int FundedStartingKreuzer = 240_000;
-    public const int CommissionWatches = 4;
+    public static int CommissionWatches => EconomySettings.Current.CommissionWatches;
 
     public string? FittedFor(string instanceId) =>
         IsMarketInstance(instanceId) ? Receipts.FirstOrDefault(r => r.AdventurerId != null &&
@@ -199,7 +199,7 @@ public sealed record SterzingMarketState(EquipmentCatalogue Catalogue, bool Fund
                 receipt.PurchaseTick > state.Tick || receipt.InstanceIds.IsDefaultOrEmpty ||
                 !ValidDelivery(state, item, receipt) ||
                 receipt.CostKreuzer > state.TownCostsKreuzer - cost) return false;
-            bool routine = PlaytestEconomy.ValidPurchase(new(item.Id, 1, item.CityPriceKreuzer));
+            bool routine = PlaytestEconomy.Offers.Any(offer => offer.SupplyId == item.Id);
             // Before flasks were sold during preparation, receipts used market-lamp-oil@N.
             // Keep those IDs intact, including in the packing of trips already underway.
             if (item.Id == "lamp-oil" && receipt.InstanceIds[0] is { } first)

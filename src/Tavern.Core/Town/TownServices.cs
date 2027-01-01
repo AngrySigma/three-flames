@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.IO;
 using System.Linq;
+using Tavern.Core.Content;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
 
@@ -27,27 +29,46 @@ public sealed record TreatmentDay(string PatientId, int StartTick, int PriceSilv
 // from the ledger, so neither loading nor reopening a visit can pay a second time.
 public static class TownServices
 {
-    public const int WorkSilver = 10;
-    public const int MaxTreatmentDays = 7;
+    public static int WorkSilver => EconomySettings.Current.WorkSechser;
+    public static int MaxTreatmentDays => EconomySettings.Current.MaxTreatmentDays;
+    private const string ServicesPath = "balance/services.json";
+    public static ImmutableArray<ServiceOffer> Catalogue { get; } = ReadServices(GameData.Read<ServiceRow[]>(ServicesPath));
 
-    public static ImmutableArray<ServiceOffer> Catalogue { get; } =
-    [
-        new(TownService.Lodging, "builders-yard", "Expand lodging", 200, 12, Beds: 2, DailyIncome: 5),
-        new(TownService.Cellar, "builders-yard", "Dig a cold cellar", 150, 8, DailyIncome: 3),
-        new(TownService.Principles, "book-dealer", "First Principles of Natural Magic", 100, ResearchValue: 100),
-        new(TownService.Folio, "book-dealer", "The Sterzing Folio of Conjurations", 900, ResearchValue: 900),
-        new(TownService.Ale, "market", "Brewery agreement", 40, DailyIncome: 5, DailyCost: 2),
-        new(TownService.Treatment, "doctor", "Book treatment", 28)
-    ];
+    internal sealed record ServiceRow(string Service, string SiteId, string Name, int Silver, int LeadWatches = 0,
+        int Beds = 0, int DailyIncome = 0, int DailyCost = 0, int ResearchValue = 0);
+
+    internal static ImmutableArray<ServiceOffer> ReadServices(ServiceRow[] rows)
+    {
+        var offers = ImmutableArray.CreateBuilder<ServiceOffer>();
+        var seen = new HashSet<TownService>();
+        foreach (var row in rows)
+        {
+            if (row == null || !Enum.TryParse<TownService>(row.Service, out var service) ||
+                !Enum.IsDefined(service) || service.ToString() != row.Service || !seen.Add(service))
+                throw new InvalidDataException($"{ServicesPath} contains an unknown or duplicate service '{row?.Service}'.");
+            if (CitySite.Find(row.SiteId)?.WatchCost != 1 || string.IsNullOrWhiteSpace(row.Name) ||
+                row.Silver <= 0 || row.LeadWatches is < 0 or int.MaxValue || row.Beds < 0 ||
+                row.DailyIncome < 0 || row.DailyCost < 0 || row.ResearchValue < 0 ||
+                row.DailyIncome == 0 && row.DailyCost != 0 ||
+                service == TownService.Treatment && (row.LeadWatches != 0 || row.Beds != 0 ||
+                    row.DailyIncome != 0 || row.ResearchValue != 0))
+                throw new InvalidDataException($"{ServicesPath} has invalid terms for {service}.");
+            offers.Add(new(service, row.SiteId, row.Name, row.Silver, row.LeadWatches, row.Beds,
+                row.DailyIncome, row.DailyCost, row.ResearchValue));
+        }
+        if (seen.Count != Enum.GetValues<TownService>().Length ||
+            offers.Sum(o => (long)o.Beds) + EconomySettings.Current.StartingBeds > int.MaxValue ||
+            offers.Sum(o => (long)o.ResearchValue) > int.MaxValue)
+            throw new InvalidDataException($"{ServicesPath} requires every service and valid bed and research totals.");
+        return offers.ToImmutable();
+    }
 
     public static int Discount(TownState town, string siteId, int beforeTick = int.MaxValue)
     {
         int points = town.TownReceipts.Where(r => r.SiteId == siteId && r.Tick < beforeTick)
             .Sum(r => r.Conversation ? 2 : 1);
-        return DiscountAt(points);
+        return EconomySettings.Current.DiscountAt(points);
     }
-
-    private static int DiscountAt(int points) => points >= 6 ? 10 : points >= 3 ? 5 : 0;
 
     public static int Quote(int price, int discount) => price - (int)((long)price * discount / 100);
 
@@ -55,7 +76,7 @@ public static class TownServices
         town.TownReceipts.FirstOrDefault(r => r.Order?.Service == offer.Service)?.Tick + offer.LeadWatches;
 
     public static int Beds(TownState town) =>
-        4 + Catalogue.Where(o => o.Beds > 0 && Due(town, o) <= town.Tick).Sum(o => o.Beds);
+        EconomySettings.Current.StartingBeds + Catalogue.Where(o => o.Beds > 0 && Due(town, o) <= town.Tick).Sum(o => o.Beds);
 
     public static int ResearchValue(TownState town) =>
         Catalogue.Where(o => o.ResearchValue > 0 && Due(town, o) <= town.Tick).Sum(o => o.ResearchValue);
@@ -121,7 +142,7 @@ public static class TownServices
 
     private static bool ValidTerms(ServiceOrder order, int tick) =>
         !order.Patients.IsDefault && (order.Service == TownService.Treatment
-            ? order.Days is >= 1 and <= MaxTreatmentDays && TreatmentStart(tick) + order.Days * 4 <= int.MaxValue &&
+            ? order.Days >= 1 && order.Days <= MaxTreatmentDays && TreatmentStart(tick) + order.Days * 4 <= int.MaxValue &&
                 !order.Patients.IsEmpty && order.Patients.All(id => !string.IsNullOrEmpty(id)) &&
                 order.Patients.Distinct().Count() == order.Patients.Length
             : order.Days == 0 && order.Patients.IsEmpty);
@@ -180,7 +201,7 @@ public static class TownServices
             }
             var offer = Catalogue.FirstOrDefault(o => o.Service == order.Service);
             if (offer == null || receipt.SiteId != offer.SiteId || !ValidTerms(order, last - 1) ||
-                receipt.UnitSilver != Quote(offer.Silver, DiscountAt(points)) ||
+                receipt.UnitSilver != Quote(offer.Silver, EconomySettings.Current.DiscountAt(points)) ||
                 last > int.MaxValue - offer.LeadWatches) return false;
             if (order.Service != TownService.Treatment && !unique.Add(order.Service)) return false;
             if (order.Patients.Any(id => !town.IsHired(id))) return false;
