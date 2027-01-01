@@ -1861,7 +1861,7 @@
       "subject": "reifenstein",
       "weight": 12,
       "repeat_weight": 2,
-      "text": "“There's a cellar full of baggage from the last relief. The brothers let a peddler fetch his father's things. Came back with four fathers' worth.”",
+      "text": "“Take the Bread road up to Reifenstein. There's a cellar full of baggage from the last relief. The brothers let a peddler fetch his father's things. Came back with four fathers' worth.”",
       "grants": [
         "rf-01",
         "rf-approach"
@@ -1872,7 +1872,7 @@
       "subject": "reifenstein",
       "weight": 12,
       "repeat_weight": 2,
-      "text": "“The new porter is a sweet-faced lad. Get the other one if you can.”",
+      "text": "“Going up to Reifenstein? Follow the bread cart. The new porter is a sweet-faced lad. Get the other one if you can.”",
       "grants": [
         "rf-01",
         "rf-approach"
