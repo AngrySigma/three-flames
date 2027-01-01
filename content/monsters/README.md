@@ -1,8 +1,10 @@
 # Editing living statues
 
-See [living statue rules](../dungeons/living-statues.md) for room rolls and combat. Edit a subject, weapon or line in place. Rebuild and run the [quarry checks](../encounters/README.md#check-an-edit) for these four tables and the two furnishing tables. Keep names lowercase where they follow an article. The description picks “a” or “an” from the first letter. Avoid braces outside the indicated templates.
+Edit a subject, weapon or line in place. Rebuild and run the [quarry checks](../encounters/README.md#check-an-edit) for these four tables and the two furnishing tables. Keep names lowercase where they follow an article. The description picks “a” or “an” from the first letter. Avoid braces outside the indicated templates.
 
 **Preserve order for existing campaigns.** Saves store rolls and wounds. Changing a description can affect future observations. Replacing rows, changing hit dice or repricing loot can change existing encounters or prevent a save from validating. Use a fresh campaign to test such changes.
+
+For changes to statue behavior, check [combat](../../src/Tavern.Core/Expeditions/DungeonStatueCombat.cs) and the [furnishing tests](../../tests/Tavern.Application.Tests/DungeonFurnishingTests.cs).
 
 ## [Subjects](statue-subjects.json)
 

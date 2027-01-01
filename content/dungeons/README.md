@@ -26,6 +26,8 @@ From the repository root, search file names with `python3 tools/content.py list 
 | Treasure | Look in `pickups/` or `pickups.json`. A hidden item needs an effect to expose it. Use the same ID when taking it. |
 | Persistent changes and dispatch leads | Declare enduring facts in `flags.json` and temporary ones in `visit_flags.json` where present. Check the index for inline lists. Objectives refer to a room and a reported cue. |
 
+For encounters in darkness, set `contact.kind` to `regular`, `creature` or `hazard`. Give related triggers the same `contact.group` to share one roll per arrival. Set `requires_light` to false for automatic encounters that can happen in darkness. Use `cue.dark_text` for what the party can perceive and `dark_stage` for an alternate outcome. Check both lit and unlit approaches.
+
 ### Examples
 
 * **Keep Them at Table** — [Carriers’ arcade](keep-them-at-table/rooms/0120-ktt-carriers-arcade.json) → [porter trigger](keep-them-at-table/triggers/0080-ktt-carriers-arcade-ktt-porter.json) → [release or strike the clasp](keep-them-at-table/stages/0100-ktt-porter-release-choice.json) → [porter combat stats](keep-them-at-table/opponents/0040-ktt-bale-carrier.json). The [revenge trigger](keep-them-at-table/triggers/0400-ktt-carriers-arcade-ktt-porter-revenge.json) uses the outcome of an earlier fight.
