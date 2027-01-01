@@ -1,0 +1,59 @@
+.dg-preview {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.dg-preview .dg-title {
+  margin: 4px 0 8px;
+  font: 24px/1.12 var(--serif);
+}
+.dg-preview .dg-label {
+  margin: 18px 0 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  color: var(--accent);
+  font: 700 11px/1.4 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.dg-preview .dg-label:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+.dg-preview .dg-prose,
+.dg-preview .dg-dark {
+  margin: 7px 0;
+  white-space: pre-line;
+  font: 18px/1.32 var(--serif);
+}
+.dg-preview .dg-dark {
+  border-inline-start: 2px solid var(--gold);
+  padding: 6px 10px;
+  background: var(--soft);
+  font-size: 16px;
+  font-style: italic;
+}
+.dg-dark::before { content: 'In darkness · '; color: var(--accent); }
+.dg-preview .dg-note, .dg-preview .dg-detail {
+  font: 13px/1.4 var(--sans);
+  color: var(--muted);
+  margin: 3px 0;
+}
+.dg-preview .dg-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+  padding: 6px 8px;
+  margin: 3px 0;
+  border-radius: 5px;
+  text-align: left;
+  font: 600 13px/1.4 var(--sans);
+  color: var(--ink);
+}
+.dg-preview button.dg-link { background: var(--soft); }
+.dg-preview button.dg-link:hover, .dg-preview button.dg-link:focus-visible {
+  outline: 1px solid var(--accent);
+  color: var(--accent);
+}
+.dg-preview .dg-link svg { flex: none; color: var(--accent); }
+.dg-preview .dg-detail { display: block; color: var(--ink); margin-bottom: 0; }
+.dg-preview .dg-outcome { display: block; color: var(--accent); font-size: 13px; margin-top: 10px; }
