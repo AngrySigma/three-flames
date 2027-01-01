@@ -1,22 +1,10 @@
 # Watch transition sound effects
 
-All eight effects use recordings released under
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
-These notes cover only the eight watch effects.
+All eight effects use recordings released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
-## Playback
+## Freesound credits
 
-Use 44.1 kHz mono 16-bit PCM, unity gain, normal pitch, no normalization or
-loop. One action plays at 0.00 s. All actions end by 0.445 s. Keep the action
-silent before and throughout the wipe and lettering. Play the wipe at 0.47 s
-and the chalk at 0.84 s. Those two can overlap. Both finish before the 1.64 s
-transition ends. The WAVs incorporate the intended timing of the slower chalk
-animation, so pitch scaling would make the strokes last too long.
-
-## Recorded sources
-
-Freesound licences checked on 31 December 2026. Voluntary credits and original
-source pages are listed below. All extracts were converted to mono, band-pass
+All extracts were converted to mono, band-pass
 filtered, faded at the edges, levelled and exported to PCM. Times identify the
 cuts in the original recordings. The sand plays at 5/7 speed. The group mixes five brief
 voice fragments with small speed and timing changes to obscure individual words.

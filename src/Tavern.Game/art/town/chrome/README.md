@@ -1,55 +1,20 @@
-# Town frame guides
+# Town frame
 
-The city, tavern, contacts and sheets share one frame. Use `Flow(left)` and
-`Flow(right)` for the menus so their scrollbars and row contents stay on the
-planks. Keep additional scenery and portraits inside the central stage unless
-the composition explicitly calls for an overlap.
+Use `Flow(left)` and `Flow(right)` in [TownLayout.cs](../../../adapters/TownLayout.cs) for side menus. [TownFrame.cs](../../../adapters/TownFrame.cs) layers shutters, overlapping portraits, menu content, beams and readouts in that order. Dialogue hides the shutters. Departure and regional views retain clearance on each visible side.
 
-## Artwork coordinates
+## Replacing joinery
 
-- Each shutter is 492 × 827. Protect the inner 63 source pixels for the
-  upright, shadow and clear space. This is x = 429…492 on the left and
-  x = 0…63 on the right, with an exclusive upper endpoint. The rails differ
-  in width, so the common strip follows the wider right rail.
-- The images use uniform cover scaling, pinned to the stage edge of each
-  shutter. The outside is cropped. Project the protected strip through that
-  scale, subtract the shutter's overlap into the stage (12 at design width)
-  and round up to a whole logical pixel. Keep 17 logical pixels clear at the
-  outer edges. Recalculate when a shutter resizes.
-- At a logical width of 1600 the upper and lower beams occupy 91 and 34
-  pixels. The panes start eight pixels under the joinery at both ends.
-  Menu content begins 25 pixels into the pane, leaving 17 pixels of clearance
-  below the top beam and above the bottom beam.
-- At 1600 × 900 the left and right usable rectangles span x = 17…429 and
-  1171…1583, y = 108…849. At 1600 × 1000 they span x = 17…421 and
-  1179…1583, y = 108…949. The stage and protected wooden strips between
-  these rectangles are off limits for side menus.
+- The [left](joinery/left.webp) and [right](joinery/right.webp) shutters are 492 × 827. Include the rail, shadow and reading gap in `ProtectedUprightWidth` (63 source pixels on the inner edge). Uniform cover scaling pins the inner edge and crops the outside. On resize, project the protected strip at that scale, subtract the scaled 12-pixel overlap and round up. Leave 17 logical pixels at the screen edge.
+- At logical width 1600 the [top](joinery/top.webp) and [bottom](joinery/bottom.webp) beams occupy 91 and 34 pixels. The panes extend 8 pixels under the beams. Default menu padding is 25 pixels vertically.
+- On the 3200 × 182 top beam the letter occupies x = 267–367, y = 25–137. Keep the 200 × 224 [sealed](joinery/notice-new.png) and [open](joinery/notice-read.png) icons right-aligned in the wider hit area. Check the rope, date and treasury shelf with the [notice letter test](../../../../../tests/Tavern.Game.Tests/README.md#notice-letter).
 
-## Intentional overlays
+## Menu bounds
 
-The time, currency, letter and menu use the beam. Keep the treasury shelf
-clear for Menu. At 3200 × 182 the letter occupies x = 267…367, y = 25…137,
-between the rope and date plaque. Right-align the 200 × 224 image in the
-wide original button so the click target includes the wood to its left.
-The red seal indicates unread news or a due decision. The open letter
-still opens history. The map pins, location
-plaque, contact sprite, parchment and character portraits belong to the
-stage. Portraits may overlap a rail beneath the menu layer. Dialogue replaces
-the shutters. Decision cards and the full map use separate overlays.
-Departure and regional views retain the same shutter rule on their visible side.
+For the three-pane layout, check these logical intervals with exclusive upper bounds.
 
-When replacing art, measure its inner rail including the shadow, update
-`ProtectedUprightWidth` in TownFrame and verify actual menu and scrollbar
-rectangles against both projected rails at 16∶9 and 16∶10. For vertically
-scrolling content check the visible slice, including the horizontal extent
-of the content. Verify with a clean background and again with live controls.
+| Canvas | Left x | Right x | Both y |
+| --- | --- | --- | --- |
+| 1600 × 900 | 17–429 | 1171–1583 | 108–849 |
+| 1600 × 1000 | 17–421 | 1179–1583 | 108–949 |
 
-## Scrollbar clearance
-
-The scroll track stays within the panel bounds. A visible vertical bar also
-reserves 14 logical pixels on its content side, leaving at least 12 clear
-pixels even with a two-pixel focus outline. Hidden bars release that space.
-Measure visible rows, card borders, wrapped labels and the search field
-against the actual track separately from the artwork test. Repeat after
-filtering the list down to one item, clearing the filter and scrolling to
-the final row.
+Check visible rows, focus outlines and wrapped text after resizing, filtering to one item, clearing the filter and scrolling to the last row. A visible scrollbar reserves another 14 pixels inside the menu, leaving 12 clear around a two-pixel focus outline.
