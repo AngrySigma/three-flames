@@ -140,7 +140,11 @@ internal static class Strategy
         bool Available(string id) => view.Stock.Any(item => item.SupplyId == id) ||
             view.MarketSupplies.Any(item => item.SupplyId == id && item.AffordableQuantity > 0);
         var quantities = new List<SupplyQuantity>();
-        if (Available("lantern")) quantities.Add(new("lantern", 1));
+        if (Available("lantern") && Available("lamp-oil"))
+        {
+            quantities.Add(new("lantern", 1));
+            quantities.Add(new("lamp-oil", utility ? 2 : 1));
+        }
         if (Available("torch")) quantities.Add(new("torch", dungeon && utility ? 4 : 2));
         if (quantities.Count == 0) return new(team, []);
         if (utility && Available("rations")) quantities.Add(new("rations", team.Length));

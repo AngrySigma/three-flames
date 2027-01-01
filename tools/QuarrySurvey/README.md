@@ -3,6 +3,8 @@
 Run from the repository root with .NET 8 and Python 3. Supply the first seed
 and number of consecutive seeds. Keep the JSONL file and the game revision
 together. The original positional count and optional `--bold` still produce CSV.
+Every kit, including CSV runs, requests one lantern and one flask of lamp oil
+on each departure. Use returned stock first and buy only the shortfall.
 
 ```sh
 dotnet build tools/QuarrySurvey -c Release
@@ -17,8 +19,8 @@ Decline introductions and confirm ordinary costs. No retainers or edited saves.
 
 * **Minimal** draws up to four hires without replacement from IDs in ordinal
   order using a separate Dice stream seeded by the campaign seed XOR
-  `0x535552564559`. Bring personal gear and one lantern.
-* **Supplied** sends the same draw with the lantern, crowbar, two torches,
+  `0x535552564559`. Bring personal gear, lantern and oil.
+* **Supplied** sends the same draw with the lantern, oil, crowbar, two torches,
   rope, pole and one ration per person.
 * **Considered** brings the same supplies. Each choice favors having a
   melee member, then a new class, then greater current Wounds plus Stamina,

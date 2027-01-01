@@ -30,7 +30,7 @@ internal static class MatchedSurvey
                     continue;
                 }
 
-                var draft = new PartyDraft([.. ready], []) { SupplyQuantities = [new("lantern", 1)] };
+                var draft = new PartyDraft([.. ready], []) { SupplyQuantities = [new("lantern", 1), new("lamp-oil", 1)] };
                 if (policy != Policy.Minimal)
                 {
                     var bar = before.Stock.FirstOrDefault(i => i.SupplyId == "crowbar");
@@ -41,7 +41,7 @@ internal static class MatchedSurvey
                     }
                     draft = new PartyDraft([.. ready], [bar.Id])
                     {
-                        SupplyQuantities = [new("lantern", 1), new("torch", 2), new("rope", 1),
+                        SupplyQuantities = [.. draft.SupplyQuantities, new("torch", 2), new("rope", 1),
                             new("pole", 1), new("rations", ready.Length)]
                     };
                 }

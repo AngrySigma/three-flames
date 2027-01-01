@@ -97,6 +97,7 @@ internal sealed class CampaignPlayer(GameSession game, Options options)
             staleTrips[destination] = progressed ? 0 : staleTrips.GetValueOrDefault(destination) + 1;
             Program.Emit("trip_result", new { trip = trips, departure_tick = departure, end_tick = Tick,
                 expected_return_tick = expected, destination, selected = choice.Id, choice.Score, reward,
+                resulting.PackedSupplies, resulting.SupplyPurchases,
                 report_count = resulting.Reports.Length, members = current.Roster.Where(h => resulting.Roster.Contains(h.Person.Id))
                     .Select(h => new { id = h.Person.Id, h.Person.Name, h.Status, h.Condition, h.Experience }),
                 current.TreasuryKreuzer, knowledge = current.Destinations.FirstOrDefault(d => d.Id == destination) });

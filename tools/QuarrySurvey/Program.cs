@@ -33,7 +33,8 @@ for (ulong seed = 1; seed <= (ulong)count; seed++)
         var ids = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition?.Mobile == true)
             .Select(h => h.Person.Id).ToArray();
         if (ids.Length == 0 || !(await game.CommitAsync(new StartExpeditionPreparation(tick))).Committed) break;
-        var trip = new Dispatch(tick, new PartyDraft([.. ids], ["lantern"]),
+        var trip = new Dispatch(tick, new PartyDraft([.. ids], [])
+            { SupplyQuantities = [new("lantern", 1), new("lamp-oil", 1)] },
             visit == 0 ? "thuins-old-quarry" : "ktt-old-quarry", ExpeditionOrder.Explore);
         if (bold) trip = trip with { Briefing = new(ExpeditionGoal.Explore, Caution: ExpeditionCaution.Bold) };
         if (!(await game.CommitAsync(trip)).Committed) break;
