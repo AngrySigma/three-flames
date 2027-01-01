@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
 using Tavern.Core.Town;
+using Tavern.Core.World;
 using Xunit;
 
 namespace Tavern.Application.Tests;
@@ -203,13 +204,47 @@ public sealed class ReifensteinTests : IDisposable
         Assert.DoesNotContain(GameSession.Load(Save).GetView().Destinations, d => d.Id == Castle);
     }
 
-    [Theory]
-    [InlineData(null, false)]
-    [InlineData(Watch.Morning, false)]
-    [InlineData(Watch.Evening, true)]
-    public async Task RoadCampAndDelveReplayThroughPublicBoundary(Watch? watch, bool delay)
+    [Fact]
+    public void LiveApproachUsesKnownProfilesAndConnectionsWithoutChangingTheSavedRoute()
     {
-        var game = GameSession.NewBundledCampaign(Save, seed: 4, roadProfile: delay ? "thuins-terraces" : "safe-thuins");
+        GameSession.NewBundledCampaign(Save);
+        var pack = State().AuthoredQuarry!.RoadEncounters!;
+        ReifensteinApproach.Validate(pack);
+        var legacy = pack.MvpOutboundWatches[Castle];
+        Assert.Equal(("safe-road", "sterzing--parish"), (legacy[0].Profile, legacy[0].AnchorConnection));
+        Assert.Equal(new[] { "parish--reifenstein-foot", "reifenstein-foot--reifenstein" }, legacy[1].Connections);
+        Assert.Throws<InvalidDataException>(() => ReifensteinApproach.Validate(pack with
+            { Profiles = pack.Profiles.Remove("moos-south") }));
+        Assert.Throws<InvalidDataException>(() => ReifensteinApproach.Validate(pack with
+            { ConnectionProfiles = pack.ConnectionProfiles.Remove("sterzing--parish") }));
+    }
+
+    [Theory]
+    [InlineData(null, "safe-thuins")]
+    [InlineData(Watch.Morning, "safe-thuins")]
+    [InlineData(Watch.Evening, "thuins-terraces")]
+    [InlineData(null, null)]
+    public async Task RoadCampAndDelveReplayThroughPublicBoundary(Watch? watch, string? roadProfile)
+    {
+        bool delay = roadProfile == "thuins-terraces";
+        var game = GameSession.NewBundledCampaign(Save, seed: 4, roadProfile: roadProfile);
+        if (roadProfile == null)
+        {
+            // Force a harmless local witness on each live watch, in either direction.
+            var root = JsonNode.Parse(File.ReadAllText(Save))!;
+            var roads = root["state"]!["authored_quarry"]!["road_encounters"]!;
+            foreach (string profile in new[] { "moos-south", "castle-spurs" })
+            {
+                roads["profiles"]![profile]!["check_percent"] = 100;
+                roads["profiles"]![profile]!["local_percent"] = 100;
+                var discovery = roads["tables"]![profile]!.AsArray()
+                    .Single(e => (string?)e!["kind"] == "discovery")!.DeepClone();
+                discovery["when"] = null;
+                roads["tables"]![profile] = new JsonArray(discovery);
+            }
+            File.WriteAllText(Save, root.ToJsonString());
+            game = GameSession.Load(Save);
+        }
         if (delay)
         {
             var root = JsonNode.Parse(File.ReadAllText(Save))!;
@@ -256,6 +291,12 @@ public sealed class ReifensteinTests : IDisposable
         Assert.Equal(actual.WaitWatches, report.Log.Count(o => o.Subject == "rf-camp"));
         Assert.Equal(actual.EntryTick + 1, report.Log.Single(o => o.Subject == "rf-entry").Tick);
         Assert.Equal(actual.ReturnTick, report.ReturnTick);
+        if (roadProfile == null)
+        {
+            const string lower = "parish--reifenstein-foot", upper = "reifenstein-foot--reifenstein";
+            Assert.Equal(new[] { lower, upper, upper, lower },
+                report.Log.Where(o => o.Action == "RoadEncounterResolved").Select(o => o.Location));
+        }
         if (watch == null) await CheckCastleHistory("returned");
         Assert.Contains(report.Log, o => o.Action == "DungeonRoomMapped");
         if (watch == Watch.Morning)

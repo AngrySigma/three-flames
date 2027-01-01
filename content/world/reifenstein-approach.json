@@ -1,0 +1,17 @@
+[
+  {
+    "profile": "moos-south",
+    "anchor_connection": "parish--reifenstein-foot",
+    "connections": [
+      "sterzing--parish",
+      "parish--reifenstein-foot"
+    ]
+  },
+  {
+    "profile": "castle-spurs",
+    "anchor_connection": "reifenstein-foot--reifenstein",
+    "connections": [
+      "reifenstein-foot--reifenstein"
+    ]
+  }
+]

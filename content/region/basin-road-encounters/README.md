@@ -31,7 +31,17 @@ In [profiles.json](profiles.json), `check_percent` is the chance of checking for
 
 [connection-profiles.json](connection-profiles.json) lists the map connection IDs and their profiles. [routes](routes/) groups connections into outbound watches by destination. Each watch has its own explicit profile and an anchor within its connections. Keep connection IDs in their original spelling even when travelling the other way.
 
-The quarry uses its watch list directly. For Trestle Adit and Reed Mouth, keep the lists in sync with [MegadungeonEntrances](../../../src/Tavern.Core/World/MegadungeonEntrances.cs). [ExpeditionTravel.RoadWatch](../../../src/Tavern.Core/Expeditions/ExpeditionTravel.cs) defines the live castle approach separately. Its first watch uses `moos-south` through the parish to the castle foot, while [the stored Reifenstein list](routes/reifenstein.json) starts with `safe-road` to the parish. Editing that list alone will not change castle travel.
+## Which route controls travel?
+
+| Destination | Edit | How the game reads it |
+|---|---|---|
+| Thuins Old Quarry | [Quarry route](routes/thuins-old-quarry.json) | One watch from the road pack. |
+| Trestle Adit and Reed Mouth | [Trestle route](routes/trestle-adit.json) and [Reed route](routes/reed-mouth.json) | Core reads these files directly. The road pack also includes them. |
+| Reifenstein | [Live castle approach](../../world/reifenstein-approach.json) | Core reads these two outbound watches directly. Leave [the older Reifenstein list](routes/reifenstein.json) intact for the serialized road book. It has a different watch split and does not control travel. |
+
+For the castle, keep a continuous route from `sterzing` to `reifenstein` without repeated waypoints. The first watch goes through the parish to the castle foot using `moos-south`. The second climbs to the castle using `castle-spurs`. Each watch needs a known profile and its last connection as the anchor. The return reverses both the watches and the connections within each watch, retaining the same anchors and profiles. An explicit campaign profile override still takes precedence.
+
+The map draws the existing three castle connections. Changing the path itself would also require updating [the regional map](../../../src/Tavern.Application/RegionalMapView.cs). Rebuild after edits to any directly embedded route. These routes apply to ongoing trips too, while the saved campaign retains its own road profiles and encounters. Use a fresh campaign for tuning.
 
 ## Check changes
 
@@ -42,10 +52,12 @@ python3 tools/content.py check --root content/region
 python3 tools/content.py build --root content/region
 ```
 
-For road rules and cross-references, run the focused Application tests. On the shared VM, submit this command through the workspace CPU queue.
+Check the rebuilt campaign to catch unknown castle connections and profiles. The focused tests also exercise both directions, profile overrides and save replay. On the shared VM, submit each command through the workspace CPU queue.
 
 ```sh
-dotnet test tests/Tavern.Application.Tests -m:1 --disable-build-servers --filter "FullyQualifiedName~BasinRoadEncounterTests|FullyQualifiedName~RegionalMegadungeonTests"
+dotnet run --project src/Tavern.Cli -- check-content
+dotnet test tests/Tavern.Core.Tests -m:1 --disable-build-servers --filter FullyQualifiedName~ReifensteinApproachTests
+dotnet test tests/Tavern.Application.Tests -m:1 --disable-build-servers --filter "FullyQualifiedName~BasinRoadEncounterTests|FullyQualifiedName~RegionalMegadungeonTests|FullyQualifiedName~ReifensteinTests"
 ```
 
-[RoadEncounterPack](../../../src/Tavern.Core/Expeditions/RoadEncounterPack.cs) defines the accepted conditions, checks, delays and effects. Start a fresh campaign to try the edited tables. Existing saves carry their own road data.
+[RoadEncounterPack](../../../src/Tavern.Core/Expeditions/RoadEncounterPack.cs) defines the accepted conditions, checks, delays and effects.

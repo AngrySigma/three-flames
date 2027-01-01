@@ -157,11 +157,7 @@ internal static class ExpeditionTravel
             mapped: outbound && (smallSite || site != null || mouth != null)) with { WatchesLeft = group.WatchesLeft - 1 };
         if (castle && pack != null)
         {
-            bool lowerRoad = outbound == (group.WatchesLeft == 1);
-            RoadStretch stretch = lowerRoad
-                ? new("parish--reifenstein-foot", outbound ? ["sterzing--parish", "parish--reifenstein-foot"] :
-                    ["parish--reifenstein-foot", "sterzing--parish"], "moos-south")
-                : new("reifenstein-foot--reifenstein", ["reifenstein-foot--reifenstein"], "castle-spurs");
+            var stretch = ReifensteinApproach.ForWatch(outbound, group.WatchesLeft);
             return RoadEncounterResolution.AfterTravel(ref trip, group, pack, stretch,
                 town.AuthoredQuarry!.RoadProfileOverride, tick, ref dice);
         }
