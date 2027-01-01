@@ -10,5 +10,8 @@
     <EmbeddedResource Include="../../content/classes/*.json" LogicalName="content/classes/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../content/characters/*.json" LogicalName="content/characters/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../content/dialogue/introductions/*.json" LogicalName="content/dialogue/introductions/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../content/world/*.json" LogicalName="content/world/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../content/encounters/*.json" LogicalName="content/encounters/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../content/monsters/*.json" LogicalName="content/monsters/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
