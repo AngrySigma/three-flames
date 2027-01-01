@@ -1,0 +1,27 @@
+{
+  "choices": {
+    "ktt-cloakroom": [4, 3],
+    "ktt-baths": [1, 2],
+    "ktt-laundry": [1, 5]
+  },
+  "bell_open": "A stone finger taps a chipped bell in a shallow bay. The loop stands open.",
+  "bell_closed": "A silver loop pins a stone finger over a chipped service bell in a shallow bay.",
+  "side_catch": "The side catch is clear.",
+  "muffled": "The cracked rim rests against the base, muffling its taps.",
+  "horse": "A painted white horse is marked as a loser beneath a row of winning scratches.",
+  "numbers": "Two cupboard numbers have been painted on the same hook.",
+  "lifted": "The crooked number strip is lifted away from its opening.",
+  "crooked": "A crooked number strip hangs beside them.",
+  "attendant": "A painted attendant watches a server's hand while another figure bows.",
+  "stitch": "A row of sewing holes ends abruptly at a patch cut from blue collar cloth.",
+  "receipt": "The linen pattern has been lifted, leaving a receipt visible.",
+  "swatch": "A fitted soapstone swatch carries the mason's incomplete stroke and a score through it.",
+  "horse_note": "A correction tucked into the frame identifies the high-water mark by the silt deposit.",
+  "attendant_note": "The painted server points to the wine. We copied the reply stitched into the hem of his coat.",
+  "stitch_note": "The repairer’s receipt warns that shaking the drying line drops the whole wash down the shaft. Turn the wheel instead.",
+  "swatch_note": "Close examination identifies the mason's rejected test cut.",
+  "deposit": "a silver deposit jeton with the superseded number",
+  "payment": "a copper-edged silver payment jeton",
+  "clasp": "a silver crescent clasp beside a blue collar strip",
+  "pieces": "three silver workshop pay pieces in a waxed wrapper"
+}

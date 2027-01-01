@@ -1,0 +1,56 @@
+{
+  "servants": [
+    { "name": "cook", "weapon": "cleaver", "die": 8 },
+    { "name": "kitchen boy", "weapon": "skewer", "die": 4 },
+    { "name": "maid", "weapon": "broom", "die": 4 },
+    { "name": "butler", "weapon": "cane", "die": 6 },
+    { "name": "cupbearer", "weapon": "goblet", "die": 4 },
+    { "name": "laundress", "weapon": "smoothing block", "die": 8 },
+    { "name": "barber", "weapon": "razor", "die": 6 },
+    { "name": "tailor", "weapon": "shears", "die": 6 },
+    { "name": "cobbler", "weapon": "hammer", "die": 6 },
+    { "name": "musician", "weapon": "lute", "die": 4 },
+    { "name": "stablemaster", "weapon": "whip", "die": 4 },
+    { "name": "jester", "weapon": "clubs", "die": 4, "blows": 2 }
+  ],
+  "specialists": [
+    { "name": "guard", "weapon": "spear", "die": 8, "style": "Guard" },
+    { "name": "man-at-arms", "weapon": "sword", "die": 8, "defence": 2 },
+    { "name": "knight", "weapon": "greatsword", "die": 10, "style": "Knight" },
+    { "name": "archer", "weapon": "bow", "die": 6, "style": "Archer" },
+    { "name": "executioner", "weapon": "axe", "die": 12, "style": "Executioner" },
+    { "name": "priest", "weapon": "mace", "die": 6, "style": "Priest" },
+    { "name": "astrologer", "weapon": "staff", "die": 6, "style": "Astrologer" },
+    { "name": "witch", "weapon": "claws", "die": 4, "style": "Witch" }
+  ],
+  "animals": [
+    { "name": "hound", "weapon": "teeth", "die": 6, "style": "Hound" },
+    { "name": "cat", "weapon": "claws", "die": 4, "defence": 3 },
+    { "name": "goose", "weapon": "beak", "die": 4, "style": "Goose" },
+    { "name": "boar", "weapon": "tusks", "die": 8, "style": "Charge" },
+    { "name": "horse", "weapon": "hooves", "die": 8, "style": "Charge" },
+    { "name": "stag", "weapon": "antlers", "die": 8, "style": "Charge" },
+    { "name": "serpent", "weapon": "fangs", "die": 4, "style": "Venom" },
+    { "name": "bear", "weapon": "claws", "die": 6, "blows": 2 },
+    { "name": "lion", "weapon": "jaws", "die": 8, "style": "Roar" },
+    { "name": "raven", "weapon": "beak", "die": 4, "style": "Raven", "defence": 2 }
+  ],
+  "grotesques": [
+    { "name": "two-headed servant", "weapon": "fists", "die": 6, "blows": 2 },
+    { "name": "headless knight", "weapon": "sword", "die": 8, "style": "Headless" },
+    { "name": "six-armed woman", "weapon": "knives", "die": 4, "blows": 3 },
+    { "name": "man walking on his hands", "weapon": "heels", "die": 6, "defence": 3 },
+    { "name": "hound with a human face", "weapon": "teeth", "die": 6, "style": "Roar" },
+    { "name": "winged child", "weapon": "darts", "die": 4, "style": "Archer", "defence": 2 },
+    { "name": "choir of faces on one body", "weapon": "mouths", "die": 4, "style": "Scream" },
+    { "name": "hollow giant", "weapon": "fists", "die": 8, "style": "Hollow" }
+  ],
+  "abominations": [
+    { "name": "malformed cube", "weapon": "rolling face", "die": 8, "style": "Crush" },
+    { "name": "knot of limbs", "weapon": "grasping hands", "die": 4, "style": "Grapple", "blows": 2 },
+    { "name": "perfect sphere", "weapon": "smooth flank", "die": 8, "style": "Reflect" },
+    { "name": "staircase leading into itself", "weapon": "folding steps", "die": 6, "style": "Stair" },
+    { "name": "copy of the whole party", "weapon": "borrowed weapons", "die": 6, "style": "Mimic" },
+    { "name": "unfinished creature", "weapon": "new limbs", "die": 4, "style": "Grow" }
+  ]
+}

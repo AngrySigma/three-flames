@@ -1,5 +1,10 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Serialization;
+using Tavern.Core.Content;
 using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Expeditions;
@@ -13,83 +18,119 @@ internal enum StatueAttack
     Hollow, Crush, Grapple, Reflect, Stair, Mimic, Grow
 }
 
-internal sealed record StatueSubject(string Name, string Weapon, int Die, StatueAttack Attack = StatueAttack.Ordinary,
-    int Blows = 1, int Defence = 0);
-internal sealed record StatueStone(string Name, int Armour, bool Splinters = false);
+internal sealed record StatueSubject(string Name, string Weapon, int Die, string Style = "Ordinary",
+    int Blows = 1, int Defence = 0)
+{
+    internal StatueAttack Attack { get; } = Enum.TryParse<StatueAttack>(Style, out var attack) &&
+        Enum.GetName(attack) == Style ? attack : throw new JsonException($"Unknown statue style '{Style}'.");
+}
+
+internal sealed record StatueStone(string Name, [property: JsonRequired] int Armour, bool Splinters = false);
 
 // Store the actual table results, including the wound roll. A room has its own dice stream.
 public sealed record LivingStatue(int SubjectRoll, int DetailRoll, int MaterialRoll, int PreciousRoll,
     int SizeRoll, int Wounds, StatueEnchantment Enchantment, int TreasureRoll, int SpellRoll)
 {
-    private static readonly StatueSubject[] Servants =
-    [
-        new("cook", "cleaver", 8), new("kitchen boy", "skewer", 4), new("maid", "broom", 4),
-        new("butler", "cane", 6), new("cupbearer", "goblet", 4), new("laundress", "smoothing block", 8),
-        new("barber", "razor", 6), new("tailor", "shears", 6), new("cobbler", "hammer", 6),
-        new("musician", "lute", 4), new("stablemaster", "whip", 4), new("jester", "clubs", 4, Blows: 2)
-    ];
-    private static readonly StatueSubject[] Specialists =
-    [
-        new("guard", "spear", 8, StatueAttack.Guard), new("man-at-arms", "sword", 8, Defence: 2),
-        new("knight", "greatsword", 10, StatueAttack.Knight), new("archer", "bow", 6, StatueAttack.Archer),
-        new("executioner", "axe", 12, StatueAttack.Executioner), new("priest", "mace", 6, StatueAttack.Priest),
-        new("astrologer", "staff", 6, StatueAttack.Astrologer), new("witch", "claws", 4, StatueAttack.Witch)
-    ];
-    private static readonly StatueSubject[] Animals =
-    [
-        new("hound", "teeth", 6, StatueAttack.Hound), new("cat", "claws", 4, Defence: 3),
-        new("goose", "beak", 4, StatueAttack.Goose), new("boar", "tusks", 8, StatueAttack.Charge),
-        new("horse", "hooves", 8, StatueAttack.Charge), new("stag", "antlers", 8, StatueAttack.Charge),
-        new("serpent", "fangs", 4, StatueAttack.Venom), new("bear", "claws", 6, Blows: 2),
-        new("lion", "jaws", 8, StatueAttack.Roar), new("raven", "beak", 4, StatueAttack.Raven, Defence: 2)
-    ];
-    private static readonly StatueSubject[] Grotesques =
-    [
-        new("two-headed servant", "fists", 6, Blows: 2), new("headless knight", "sword", 8, StatueAttack.Headless),
-        new("six-armed woman", "knives", 4, Blows: 3), new("man walking on his hands", "heels", 6, Defence: 3),
-        new("hound with a human face", "teeth", 6, StatueAttack.Roar),
-        new("winged child", "darts", 4, StatueAttack.Archer, Defence: 2),
-        new("choir of faces on one body", "mouths", 4, StatueAttack.Scream),
-        new("hollow giant", "fists", 8, StatueAttack.Hollow)
-    ];
-    private static readonly StatueSubject[] Abominations =
-    [
-        new("malformed cube", "rolling face", 8, StatueAttack.Crush),
-        new("knot of limbs", "grasping hands", 4, StatueAttack.Grapple, 2),
-        new("perfect sphere", "smooth flank", 8, StatueAttack.Reflect),
-        new("staircase leading into itself", "folding steps", 6, StatueAttack.Stair),
-        new("copy of the whole party", "borrowed weapons", 6, StatueAttack.Mimic),
-        new("unfinished creature", "new limbs", 4, StatueAttack.Grow)
-    ];
+    private sealed record Subjects(StatueSubject[] Servants, StatueSubject[] Specialists, StatueSubject[] Animals,
+        StatueSubject[] Grotesques, StatueSubject[] Abominations);
+    private sealed record Scale(string Name, int Dice, [property: JsonRequired] int Damage);
+    private sealed record Stones(StatueStone[] Materials, StatueStone[] Precious, Scale[] Sizes);
+    private sealed record Reward(int Max, int Silver, string Name, bool MagicSword = false,
+        string? Baths = null, string? Laundry = null);
+    private sealed record DescriptionTable(string Description, string WeaponDetail, string OtherDetail,
+        string[] Inspections, string[] Signs, Dictionary<string, string> Details);
+
+    private static readonly Subjects Figures = LoadSubjects();
+    private static readonly Stones Stone = LoadStones();
+    private static readonly Reward[] Treasure = LoadTreasure();
+    private static readonly int SwordValue = Treasure.Single(t => t.MagicSword).Silver;
+    private static readonly DescriptionTable Text = LoadText();
+
+    private static Subjects LoadSubjects()
+    {
+        const string path = "monsters/statue-subjects.json";
+        var rows = GameData.Read<Subjects>(path);
+        var names = new HashSet<string>();
+        void Check(string group, StatueSubject[] entries, int count)
+        {
+            QuarryTable.Rows(path, group, entries, count, row =>
+                QuarryTable.Word(row.Name) && names.Add(row.Name) && QuarryTable.Word(row.Weapon) &&
+                row.Die is 4 or 6 or 8 or 10 or 12 && row.Blows is >= 1 and <= 4 && row.Defence is >= 0 and <= 8);
+        }
+        Check("servants", rows.Servants, 12);
+        Check("specialists", rows.Specialists, 8);
+        Check("animals", rows.Animals, 10);
+        Check("grotesques", rows.Grotesques, 8);
+        Check("abominations", rows.Abominations, 6);
+        // Only these saved faces roll a spell or replace a redundant mirror enchantment.
+        var all = rows.Servants.Concat(rows.Specialists).Concat(rows.Animals).Concat(rows.Grotesques).Concat(rows.Abominations);
+        if (rows.Specialists[6].Attack != StatueAttack.Astrologer || rows.Abominations[2].Attack != StatueAttack.Reflect ||
+            all.Count(row => row.Attack == StatueAttack.Astrologer) != 1 || all.Count(row => row.Attack == StatueAttack.Reflect) != 1)
+            throw new InvalidDataException($"{path} requires Astrologer only at specialist 7 and Reflect only at abomination 3.");
+        return rows;
+    }
+
+    private static Stones LoadStones()
+    {
+        const string path = "monsters/statue-materials.json";
+        var rows = GameData.Read<Stones>(path);
+        var names = new HashSet<string>();
+        bool Valid(StatueStone row) => QuarryTable.Word(row.Name) && names.Add(row.Name) && row.Armour is >= 0 and <= 5;
+        QuarryTable.Rows(path, "materials", rows.Materials, 12, Valid);
+        QuarryTable.Rows(path, "precious", rows.Precious, 6, Valid);
+        QuarryTable.Rows(path, "sizes", rows.Sizes, 6, row => QuarryTable.Word(row.Name) &&
+            row.Dice is >= 1 and <= 8 && row.Damage is >= -1 and <= 3);
+        return rows;
+    }
+
+    private static Reward[] LoadTreasure()
+    {
+        const string path = "monsters/statue-offerings.json";
+        var rows = GameData.Read<Reward[]>(path);
+        // A returned report identifies an offering by silver alone.
+        QuarryTable.Rows(path, "offerings", rows, 8, row => QuarryTable.Word(row.Name) && row.Silver > 0 &&
+            row.Max >= 6 && (row.Max == 140 ? QuarryTable.Word(row.Baths) && QuarryTable.Word(row.Laundry) :
+                row.Baths == null && row.Laundry == null));
+        if (rows[^1].Max != 140 || rows.Count(t => t.MagicSword) != 1 ||
+            rows.Select(t => t.Silver).Distinct().Count() != rows.Length ||
+            rows.Zip(rows.Skip(1)).Any(pair => pair.First.Max >= pair.Second.Max))
+            throw new InvalidDataException($"{path} needs increasing maxima through 140, unique prices and one magic sword.");
+        return rows;
+    }
+
+    private static DescriptionTable LoadText()
+    {
+        const string path = "monsters/statue-text.json";
+        var text = GameData.Read<DescriptionTable>(path);
+        QuarryTable.Rows(path, "inspections", text.Inspections, 5, QuarryTable.Word);
+        QuarryTable.Rows(path, "signs", text.Signs, 6, QuarryTable.Word);
+        QuarryTable.Template(path, text.Description, "{size}", "{material}", "{subject}", "{detail}");
+        QuarryTable.Template(path, text.WeaponDetail, "{weapon}");
+        if (!QuarryTable.Word(text.OtherDetail) || text.Details == null ||
+            text.Details.Any(pair => !Enum.TryParse<StatueAttack>(pair.Key, out var style) ||
+                Enum.GetName(style) != pair.Key || !QuarryTable.Word(pair.Value)))
+            throw new InvalidDataException($"{path} requires nonempty details keyed by statue style.");
+        return text;
+    }
 
     internal StatueSubject Subject => SubjectRoll switch
     {
-        <= 8 => Servants[DetailRoll - 1], <= 16 => Specialists[SubjectRoll - 9],
-        <= 18 => Animals[DetailRoll - 1], 19 => Grotesques[DetailRoll - 1], _ => Abominations[DetailRoll - 1]
+        <= 8 => Figures.Servants[DetailRoll - 1], <= 16 => Figures.Specialists[SubjectRoll - 9],
+        <= 18 => Figures.Animals[DetailRoll - 1], 19 => Figures.Grotesques[DetailRoll - 1],
+        _ => Figures.Abominations[DetailRoll - 1]
     };
 
-    private static readonly StatueStone[] Materials =
-    [
-        new("wax", 0), new("plaster", 0), new("wood", 0), new("terracotta", 1), new("limestone", 1),
-        new("sandstone", 1), new("marble", 2), new("granite", 2), new("basalt", 3), new("obsidian", 1, Splinters: true),
-        new("bronze", 3), new("iron", 4)
-    ];
-    private static readonly StatueStone[] Precious =
-    [
-        new("ivory", 1), new("silver", 2), new("jade", 2), new("rock crystal", 1),
-        new("gold", 1), new("black metal", 4)
-    ];
-    internal StatueStone Material => MaterialRoll == 20 ? Precious[PreciousRoll - 1] :
-        Materials[MaterialRoll switch
+    internal StatueStone Material => MaterialRoll == 20 ? Stone.Precious[PreciousRoll - 1] :
+        Stone.Materials[MaterialRoll switch
         {
             1 => 0, 2 => 1, <= 4 => 2, <= 6 => 3, <= 10 => 4, <= 12 => 5, <= 14 => 6, _ => MaterialRoll - 8
         }];
 
-    private static (string Name, int Dice, int Damage) Size(int roll) => roll switch
+    private static Scale Size(int roll) => Stone.Sizes[roll switch
     {
-        <= 2 => ("miniature", 1, -1), <= 5 => ("half-sized", 2, 0), <= 16 => ("human-sized", 3, 0),
-        <= 18 => ("oversized", 4, 1), 19 => ("enormous", 6, 2), _ => ("monumental", 8, 3)
-    };
+        <= 2 => 0, <= 5 => 1, <= 16 => 2, <= 18 => 3, 19 => 4, _ => 5
+    }];
+
     [JsonIgnore] public int HitDice => Size(SizeRoll).Dice;
     internal int DamageBonus => Size(SizeRoll).Damage;
     [JsonIgnore] public int MaxAttacks => (Subject.Attack switch
@@ -119,27 +160,19 @@ public sealed record LivingStatue(int SubjectRoll, int DetailRoll, int MaterialR
     }
 
     // Bonus shifts the percentile, never the price. Leave room above 100 for exceptional finds.
-    private const int SwordValue = 240;
-    private static readonly (int Max, int Value, string Name)[] Treasure =
-    [
-        (35, 10, "a pierced silver penny"), (55, 20, "a silver crescent clasp"),
-        (75, 35, "a chain of silver rings"), (90, 60, "a gilt medallion"),
-        (105, 100, "a brooch set with garnets"), (115, 160, "a golden reliquary"),
-        (125, SwordValue, "an enchanted sword with a star in the blade"), (140, 400, "a ruby the size of a hen’s egg")
-    ];
-    [JsonIgnore] public int Silver => Array.Find(Treasure, t => TreasureRoll + 5 * HitDice <= t.Max).Value;
+    [JsonIgnore] public int Silver => Array.Find(Treasure, t => TreasureRoll + 5 * HitDice <= t.Max)?.Silver ?? 0;
     internal LootKind Loot => Silver == SwordValue ? LootKind.MagicSword : LootKind.Valuable;
     public static bool IsSwordOffering(DungeonPickup find) => find.Silver == SwordValue &&
         DungeonFurnishing.IsFirstPassRoom(find.Room) && find.Id == DungeonFurnishing.SlotId(find.Room) + "-offering";
     internal static DungeonPickup? Offering(string room, int silver)
     {
         foreach (var t in Treasure)
-            if (t.Value == silver)
+            if (t.Silver == silver)
             {
-                string name = (t.Max, room) switch
+                string name = room switch
                 {
-                    (140, "ktt-baths") => "the silver chariot of the bath races",
-                    (140, "ktt-laundry") => "a coronation robe sewn with pearls",
+                    "ktt-baths" => t.Baths ?? t.Name,
+                    "ktt-laundry" => t.Laundry ?? t.Name,
                     _ => t.Name
                 };
                 return new(DungeonFurnishing.SlotId(room) + "-offering", name, room, silver, Hidden: true, Kind: "valuable");
@@ -156,42 +189,20 @@ public sealed record LivingStatue(int SubjectRoll, int DetailRoll, int MaterialR
     {
         get
         {
-            string detail = Subject.Attack switch
-            {
-                StatueAttack.Crush => "We counted seven faces. We counted them twice.",
-                StatueAttack.Mimic => "Even the packs were ours.",
-                StatueAttack.Stair => "The lowest step came out above the highest.",
-                StatueAttack.Grow => "A row of sockets ran down its spine.",
-                StatueAttack.Hollow => "Something rattled inside its chest.",
-                StatueAttack.Goose => "The beak stood open as if to raise the alarm.",
-                StatueAttack.Astrologer => "The stars on the staff formed a second, smaller sky.",
-                StatueAttack.Priest => "The words of a blessing ran backwards around the base.",
-                StatueAttack.Witch => "Its lips were parted over a row of pointed teeth.",
-                StatueAttack.Archer => "The drawn bow pointed over our heads.",
-                StatueAttack.Reflect => "We could see our backs in it.",
-                _ when SubjectRoll <= 16 => $"The {Subject.Weapon} looked well used.",
-                _ => "Deep scratches surrounded its base."
-            };
-            return $"We found {Indefinite(Size(SizeRoll).Name)} {Material.Name} statue of {Indefinite(Subject.Name)}. {detail}";
+            if (!Text.Details.TryGetValue(Subject.Style, out string? detail))
+                detail = SubjectRoll <= 16 ? Text.WeaponDetail.Replace("{weapon}", Subject.Weapon) : Text.OtherDetail;
+            return Text.Description.Replace("{size}", Indefinite(Size(SizeRoll).Name))
+                .Replace("{material}", Material.Name).Replace("{subject}", Indefinite(Subject.Name))
+                .Replace("{detail}", detail);
         }
     }
 
-    internal string Inspection => SubjectRoll switch
+    internal string Inspection => Text.Inspections[SubjectRoll switch
     {
-        <= 8 => "Under the dust we found the household mark on the tool.",
-        <= 13 => "The pedestal was chipped along the reach of the weapon.",
-        <= 16 => "The letters of a spell ran around the figure’s base.",
-        <= 18 => "There were tracks in the dust matching the creature on the pedestal.",
-        _ => "The joints ran deeper than the chisel marks. There was a hollow behind them."
-    };
-    internal string Sign => Enchantment switch
-    {
-        StatueEnchantment.Regeneration => "A crack closed as we watched.",
-        StatueEnchantment.Fire => "The air shimmered with heat around it.",
-        StatueEnchantment.Haste => "Its shadow made two movements for every flicker of the flame.",
-        StatueEnchantment.Mirror => "Our reflections drew their bows against us.",
-        StatueEnchantment.Invulnerability => "A broken blade lay at its feet. There was no mark on the statue.",
-        StatueEnchantment.Reassembly => "Loose chips crept back into the joints.",
-        _ => throw new InvalidOperationException("An ordinary statue has no enchantment.")
-    };
+        <= 8 => 0, <= 13 => 1, <= 16 => 2, <= 18 => 3, _ => 4
+    }];
+
+    internal string Sign => Enchantment is >= StatueEnchantment.Regeneration and <= StatueEnchantment.Reassembly
+        ? Text.Signs[(int)Enchantment - 1]
+        : throw new InvalidOperationException("An ordinary statue has no enchantment.");
 }

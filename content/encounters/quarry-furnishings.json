@@ -1,0 +1,102 @@
+{
+  "jobs": [
+    "tunic dresser",
+    "cloakroom attendant",
+    "bath scorer",
+    "laundry worker",
+    "fitter",
+    "server"
+  ],
+  "picture_subject": [
+    "A tunic dresser holds a crescent clasp over a blue collar.",
+    "A cloakroom attendant hangs a numbered green cloak.",
+    "A bath scorer marks a tile above a white horse.",
+    "A laundry worker presses a shirt with a square smoothing block.",
+    "A fitter sorts two boot shapes beside a red maker's mark.",
+    "A server steadies a plate holding Tertia's peeled pear."
+  ],
+  "statue_subject": [
+    "A stone tunic dresser pinches a carved crescent shut on a fold of cloth.",
+    "A stone attendant lowers a loop onto a stubby peg.",
+    "A stone scorer scratches one line on its tile.",
+    "A stone worker pushes a block the length of one fold.",
+    "A stone fitter places a boot last against the stop on its base.",
+    "A stone server slides a carved plate to the rim of its tray."
+  ],
+  "picture_material": [
+    "The flat limewash is fresh over old grey lime.",
+    "Pigment is sealed under wax on a flat board.",
+    "Chalk covers dry plaster with powder at the bottom edge.",
+    "The design is inked on a smooth slate-faced tile.",
+    "Dry colour lies on rough plaster with dust in its creases.",
+    "The painted board has blackened corners."
+  ],
+  "statue_material": [
+    "Pale quarry limestone has chisel marks at the wrist.",
+    "Polished white limestone has a nick at the thumb.",
+    "Chalk-dusted limestone has an unpolished working hand.",
+    "White stone is rubbed smooth with pumice and has a flattened nail.",
+    "A chalk guide line circles the limestone wrist.",
+    "Fine limestone is mounted in a stone cradle."
+  ],
+  "picture_activity": [
+    "The task is shown complete.",
+    "The task is halfway through with the hand above its mark.",
+    "The figure sets the workpiece square.",
+    "The task is interrupted by a glance toward an unseen doorway.",
+    "Two flat outlines show the reach and intended stop.",
+    "Flat guide marks show the hand's path."
+  ],
+  "statue_activity": [
+    "is posed at the end of the task.",
+    "is poised above its mark.",
+    "is posed at the start of its stroke.",
+    "holds tool and wrist still halfway through the stroke."
+  ],
+  "examination": [
+    "Close examination shows ordinary wear.",
+    "Under steady light one maker's stroke glows red while the rest keeps its colour.",
+    "Side light gives a white outline of the working hand's intended next position.",
+    "A reflection briefly shows the hand at the start of its stroke.",
+    "Dust traces the lip of the find pocket beside the furnishing.",
+    "Lowering the light reveals a quarry work tally below the subject."
+  ],
+  "empty_reaction": [
+    "The outline stays steady and silent.",
+    "Our upright light picks out the held detail and a scrape below the niche.",
+    "Lime and chalk mark the edge beside the subject.",
+    "Side light shows the stop at the edge of the depicted reach.",
+    "A mason's tally notch is clear beside the task.",
+    "Wear marks the path from the tool to the workpiece."
+  ],
+  "first_flake": "A loose edge of lime or chalk catches the light beside the subject.",
+  "occupied_reaction": [
+    "It keeps its rhythm.",
+    "The workpiece rests at its stop between strokes.",
+    "Dry flakes lie inside the base.",
+    "The light picks out the stop at the edge of its sweep.",
+    "A tally notch is visible beside the working hand.",
+    "A scrape at the stop gives the cadence."
+  ],
+  "closed_reaction": [
+    "It remains arrested under the loop.",
+    "The closed loop still holds the stroke.",
+    "Paired wear marks show where workpiece and stop meet."
+  ],
+  "first_tick": "The workpiece ticks against its stop.",
+  "first_closed_tick": "The closed loop ticks under strain.",
+  "first_dry_flake": "A dry flake falls inside the base in our light.",
+  "working": "It repeats the short work movement within the recess.",
+  "held": "The occupied figure's distal hand is held still by a closed loop.",
+  "figure": "The figure",
+  "practice": "The empty practice figure",
+  "loop_open": "The fitted silver loop stands open on the cradle.",
+  "loop_closed": "The fitted silver loop crosses the working wrist.",
+  "sweep": "A hand-width polished sweep line and the side release catch are clear. The stroke reaches only the workpiece on the base.",
+  "broken": "The statue of the {job} lies broken in its recess.",
+  "standing": "The statue of the {job} still stands over the empty pocket.",
+  "living_broken": "The {subject} lay in pieces.",
+  "living_moving": "The {material} {subject} was still moving.",
+  "label": "A label identifies the household job: {job}.",
+  "tally": "A tally under the pocket rim identifies the uphill meal ward and the household task recorded here."
+}

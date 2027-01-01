@@ -1,0 +1,33 @@
+{
+  "description": "We found {size} {material} statue of {subject}. {detail}",
+  "weapon_detail": "The {weapon} looked well used.",
+  "other_detail": "Deep scratches surrounded its base.",
+  "inspections": [
+    "Under the dust we found the household mark on the tool.",
+    "The pedestal was chipped along the reach of the weapon.",
+    "The letters of a spell ran around the figure’s base.",
+    "There were tracks in the dust matching the creature on the pedestal.",
+    "The joints ran deeper than the chisel marks. There was a hollow behind them."
+  ],
+  "signs": [
+    "A crack closed as we watched.",
+    "The air shimmered with heat around it.",
+    "Its shadow made two movements for every flicker of the flame.",
+    "Our reflections drew their bows against us.",
+    "A broken blade lay at its feet. There was no mark on the statue.",
+    "Loose chips crept back into the joints."
+  ],
+  "details": {
+    "Crush": "We counted seven faces. We counted them twice.",
+    "Mimic": "Even the packs were ours.",
+    "Stair": "The lowest step came out above the highest.",
+    "Grow": "A row of sockets ran down its spine.",
+    "Hollow": "Something rattled inside its chest.",
+    "Goose": "The beak stood open as if to raise the alarm.",
+    "Astrologer": "The stars on the staff formed a second, smaller sky.",
+    "Priest": "The words of a blessing ran backwards around the base.",
+    "Witch": "Its lips were parted over a row of pointed teeth.",
+    "Archer": "The drawn bow pointed over our heads.",
+    "Reflect": "We could see our backs in it."
+  }
+}

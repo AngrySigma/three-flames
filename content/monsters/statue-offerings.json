@@ -1,0 +1,10 @@
+[
+  { "max": 35, "silver": 10, "name": "a pierced silver penny" },
+  { "max": 55, "silver": 20, "name": "a silver crescent clasp" },
+  { "max": 75, "silver": 35, "name": "a chain of silver rings" },
+  { "max": 90, "silver": 60, "name": "a gilt medallion" },
+  { "max": 105, "silver": 100, "name": "a brooch set with garnets" },
+  { "max": 115, "silver": 160, "name": "a golden reliquary" },
+  { "max": 125, "silver": 240, "name": "an enchanted sword with a star in the blade", "magic_sword": true },
+  { "max": 140, "silver": 400, "name": "a ruby the size of a hen’s egg", "baths": "the silver chariot of the bath races", "laundry": "a coronation robe sewn with pearls" }
+]

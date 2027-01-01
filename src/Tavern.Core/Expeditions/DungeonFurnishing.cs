@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.Json.Serialization;
+using Tavern.Core.Content;
 using Tavern.Core.Simulation;
 
 namespace Tavern.Core.Expeditions;
@@ -28,7 +30,7 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
 
     private const int LegacyWounds = 6;
     internal bool GuardsFind => Statue && (!Occupied || Open) && Claim == null;
-    internal DungeonOpponent StatueOpponent() => Living?.Opponent(Id) ?? new DungeonOpponent(Id, "the statue of the " + Jobs[A - 1],
+    internal DungeonOpponent StatueOpponent() => Living?.Opponent(Id) ?? new DungeonOpponent(Id, "the statue of the " + Words.Jobs[A - 1],
         HitDice: 1, Stamina: 0, Wounds: LegacyWounds, Defence: 0, Armour: 1, DamageDie: 6, Morale: 12)
         { Persistent = true };
 
@@ -66,13 +68,8 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
     public static int RoomSpecial(string room, int roll, IEnumerable<int> reserved)
     {
         if (roll is < 1 or > 6) throw new ArgumentOutOfRangeException(nameof(roll));
-        int[] choices = room switch
-        {
-            "ktt-cloakroom" => [4, 3],
-            "ktt-baths" => [1, 2],
-            "ktt-laundry" => [1, 5],
-            _ => throw new ArgumentOutOfRangeException(nameof(room))
-        };
+        if (room == null || !Specials.Choices.TryGetValue(room, out var choices))
+            throw new ArgumentOutOfRangeException(nameof(room));
         var available = choices.Except(reserved).ToArray();
         return available[(roll - 1) % available.Length];
     }
@@ -164,113 +161,160 @@ public sealed record DungeonFurnishing(string Room, int CategoryRoll, int A, int
 
     private static DungeonPickup MakeFind(string id, string room, int silver) => new(id, silver switch
     {
-        7 when id == SpecialId(3) + "-find" => "a silver deposit jeton with the superseded number",
-        7 => "a copper-edged silver payment jeton",
-        14 => "a silver crescent clasp beside a blue collar strip",
-        _ => "three silver workshop pay pieces in a waxed wrapper"
+        7 when id == SpecialId(3) + "-find" => Specials.Deposit,
+        7 => Specials.Payment,
+        14 => Specials.Clasp,
+        _ => Specials.Pieces
     }, room, silver, Hidden: true, Kind: "valuable");
 
     internal string ArrivalText(bool first)
     {
         if (Living != null) return StatueWounds switch
         {
-            0 => $"The {Living.Subject.Name} lay in pieces.",
-            > 0 => $"The {Living.Material.Name} {Living.Subject.Name} was still moving.",
+            0 => Words.LivingBroken.Replace("{subject}", Living.Subject.Name),
+            > 0 => Words.LivingMoving.Replace("{material}", Living.Material.Name).Replace("{subject}", Living.Subject.Name),
             _ => Living.Description
         };
-        if (StatueWounds == 0) return "The statue of the " + Jobs[A - 1] + " lies broken in its recess.";
-        if (StatueWounds > 0) return "The statue of the " + Jobs[A - 1] + " still stands over the empty pocket.";
+        if (StatueWounds == 0) return Words.Broken.Replace("{job}", Words.Jobs[A - 1]);
+        if (StatueWounds > 0) return Words.Standing.Replace("{job}", Words.Jobs[A - 1]);
         if (Special != 0)
             return Special switch
             {
-                1 => (Open ? "A stone finger taps a chipped bell in a shallow bay. The loop stands open." :
-                    "A silver loop pins a stone finger over a chipped service bell in a shallow bay.") +
-                    " The side catch is clear." + (Rang ? " The cracked rim rests against the base, muffling its taps." : ""),
-                2 => "A painted white horse is marked as a loser beneath a row of winning scratches.",
-                3 => "Two cupboard numbers have been painted on the same hook. " + (PocketExposed ?
-                    "The crooked number strip is lifted away from its opening." : "A crooked number strip hangs beside them."),
-                4 => "A painted attendant watches a server's hand while another figure bows.",
-                5 => "A row of sewing holes ends abruptly at a patch cut from blue collar cloth." +
-                    (ReceiptExposed ? " The linen pattern has been lifted, leaving a receipt visible." : ""),
-                _ => "A fitted soapstone swatch carries the mason's incomplete stroke and a score through it."
+                1 => (Open ? Specials.BellOpen : Specials.BellClosed) + " " + Specials.SideCatch +
+                    (Rang ? " " + Specials.Muffled : ""),
+                2 => Specials.Horse,
+                3 => Specials.Numbers + " " + (PocketExposed ? Specials.Lifted : Specials.Crooked),
+                4 => Specials.Attendant,
+                5 => Specials.Stitch + (ReceiptExposed ? " " + Specials.Receipt : ""),
+                _ => Specials.Swatch
             };
 
-        string activity = Picture ? PictureActivity[C - 1] : Occupied ?
-            (Open ? "It repeats the short work movement within the recess." : "The occupied figure's distal hand is held still by a closed loop.") :
-            (F >= 4 ? "The figure " : "The empty practice figure ") + StatueActivity[C - 1];
-        string material = (Picture ? PictureMaterial : StatueMaterial)[B - 1];
-        if (Statue && B == 6) material += Open ? " The fitted silver loop stands open on the cradle." : " The fitted silver loop crosses the working wrist.";
-        if (Occupied) activity += " A hand-width polished sweep line and the side release catch are clear. The stroke reaches only the workpiece on the base.";
-        string reaction = Occupied ? OccupiedReaction(first) : EmptyReaction(first);
-        return (Picture ? PictureSubject : StatueSubject)[A - 1] + " " + material + " " + activity + " " + reaction;
+        string activity = Picture ? Words.PictureActivity[C - 1] : Occupied ?
+            (Open ? Words.Working : Words.Held) :
+            (F >= 4 ? Words.Figure : Words.Practice) + " " + Words.StatueActivity[C - 1];
+        string material = (Picture ? Words.PictureMaterial : Words.StatueMaterial)[B - 1];
+        if (Statue && B == 6) material += " " + (Open ? Words.LoopOpen : Words.LoopClosed);
+        if (Occupied) activity += " " + Words.Sweep;
+        string reaction = Occupied ? OccupiedReaction(first) : first && E == 3 ? Words.FirstFlake : Words.EmptyReaction[E - 1];
+        return (Picture ? Words.PictureSubject : Words.StatueSubject)[A - 1] + " " + material + " " + activity + " " + reaction;
     }
-
-    private string EmptyReaction(bool first) => E switch
-    {
-        1 => "The outline stays steady and silent.",
-        2 => "Our upright light picks out the held detail and a scrape below the niche.",
-        3 when first => "A loose edge of lime or chalk catches the light beside the subject.",
-        3 => "Lime and chalk mark the edge beside the subject.",
-        4 => "Side light shows the stop at the edge of the depicted reach.",
-        5 => "A mason's tally notch is clear beside the task.",
-        _ => "Wear marks the path from the tool to the workpiece."
-    };
 
     private string OccupiedReaction(bool first) => E switch
     {
-        1 => Open ? "It keeps its rhythm." : "It remains arrested under the loop.",
-        2 when first => Open ? "The workpiece ticks against its stop." : "The closed loop ticks under strain.",
-        2 => Open ? "The workpiece rests at its stop between strokes." : "The closed loop still holds the stroke.",
-        3 when first => "A dry flake falls inside the base in our light.",
-        3 => "Dry flakes lie inside the base.",
-        4 => "The light picks out the stop at the edge of its sweep.",
-        5 => "A tally notch is visible beside the working hand.",
-        _ => Open ? "A scrape at the stop gives the cadence." : "Paired wear marks show where workpiece and stop meet."
+        1 when !Open => Words.ClosedReaction[0],
+        2 when first => Open ? Words.FirstTick : Words.FirstClosedTick,
+        2 when !Open => Words.ClosedReaction[1],
+        3 when first => Words.FirstDryFlake,
+        6 when !Open => Words.ClosedReaction[2],
+        _ => Words.OccupiedReaction[E - 1]
     };
 
-    internal string ExaminationText() => Living?.Inspection ?? D switch
-    {
-        2 => "Under steady light one maker's stroke glows red while the rest keeps its colour.",
-        3 => "Side light gives a white outline of the working hand's intended next position.",
-        4 => "A reflection briefly shows the hand at the start of its stroke.",
-        5 => "Dust traces the lip of the find pocket beside the furnishing.",
-        6 => "Lowering the light reveals a quarry work tally below the subject.",
-        _ => "Close examination shows ordinary wear."
-    };
-
-    internal string LabelText() => "A label identifies the household job: " + Jobs[A - 1] + ".";
-    internal string TallyText() => "A tally under the pocket rim identifies the uphill meal ward and the household task recorded here.";
+    internal string ExaminationText() => Living?.Inspection ?? Words.Examination[D is >= 2 and <= 6 ? D - 1 : 0];
+    internal string LabelText() => Words.Label.Replace("{job}", Words.Jobs[A - 1]);
+    internal string TallyText() => Words.Tally;
 
     internal string SpecialExaminationText() => Special switch
     {
-        2 => "A correction tucked into the frame identifies the high-water mark by the silt deposit.",
-        4 => "The painted server points to the wine. We copied the reply stitched into the hem of his coat.",
-        5 => "The repairer’s receipt warns that shaking the drying line drops the whole wash down the shaft. Turn the wheel instead.",
-        _ => "Close examination identifies the mason's rejected test cut."
+        2 => Specials.HorseNote,
+        4 => Specials.AttendantNote,
+        5 => Specials.StitchNote,
+        _ => Specials.SwatchNote
     };
 
-    private static readonly string[] Jobs = ["tunic dresser", "cloakroom attendant", "bath scorer", "laundry worker", "fitter", "server"];
-    private static readonly string[] PictureSubject = [
-        "A tunic dresser holds a crescent clasp over a blue collar.", "A cloakroom attendant hangs a numbered green cloak.",
-        "A bath scorer marks a tile above a white horse.", "A laundry worker presses a shirt with a square smoothing block.",
-        "A fitter sorts two boot shapes beside a red maker's mark.", "A server steadies a plate holding Tertia's peeled pear."];
-    private static readonly string[] StatueSubject = [
-        "A stone tunic dresser pinches a carved crescent shut on a fold of cloth.", "A stone attendant lowers a loop onto a stubby peg.",
-        "A stone scorer scratches one line on its tile.", "A stone worker pushes a block the length of one fold.",
-        "A stone fitter places a boot last against the stop on its base.", "A stone server slides a carved plate to the rim of its tray."];
-    private static readonly string[] PictureMaterial = [
-        "The flat limewash is fresh over old grey lime.", "Pigment is sealed under wax on a flat board.",
-        "Chalk covers dry plaster with powder at the bottom edge.", "The design is inked on a smooth slate-faced tile.",
-        "Dry colour lies on rough plaster with dust in its creases.", "The painted board has blackened corners."];
-    private static readonly string[] StatueMaterial = [
-        "Pale quarry limestone has chisel marks at the wrist.", "Polished white limestone has a nick at the thumb.",
-        "Chalk-dusted limestone has an unpolished working hand.", "White stone is rubbed smooth with pumice and has a flattened nail.",
-        "A chalk guide line circles the limestone wrist.", "Fine limestone is mounted in a stone cradle."];
-    private static readonly string[] PictureActivity = [
-        "The task is shown complete.", "The task is halfway through with the hand above its mark.",
-        "The figure sets the workpiece square.", "The task is interrupted by a glance toward an unseen doorway.",
-        "Two flat outlines show the reach and intended stop.", "Flat guide marks show the hand's path."];
-    private static readonly string[] StatueActivity = [
-        "is posed at the end of the task.", "is poised above its mark.",
-        "is posed at the start of its stroke.", "holds tool and wrist still halfway through the stroke."];
+    private sealed record FurnishingText(string[] Jobs, string[] PictureSubject, string[] StatueSubject,
+        string[] PictureMaterial, string[] StatueMaterial, string[] PictureActivity, string[] StatueActivity,
+        string[] Examination, string[] EmptyReaction, string FirstFlake, string[] OccupiedReaction,
+        string[] ClosedReaction, string FirstTick, string FirstClosedTick, string FirstDryFlake,
+        string Working, string Held, string Figure, string Practice, string LoopOpen, string LoopClosed,
+        string Sweep, string Broken, string Standing, string LivingBroken, string LivingMoving, string Label, string Tally);
+
+    private sealed record SpecialText(Dictionary<string, int[]> Choices,
+        string BellOpen, string BellClosed, string SideCatch, string Muffled,
+        string Horse, string Numbers, string Lifted, string Crooked, string Attendant, string Stitch, string Receipt,
+        string Swatch, string HorseNote, string AttendantNote, string StitchNote, string SwatchNote,
+        string Deposit, string Payment, string Clasp, string Pieces);
+
+    private static readonly FurnishingText Words = LoadWords();
+    private static readonly SpecialText Specials = LoadSpecials();
+
+    private static FurnishingText LoadWords()
+    {
+        const string path = "encounters/quarry-furnishings.json";
+        var text = GameData.Read<FurnishingText>(path);
+        void Check(string field, string[] rows, int count = 6) => QuarryTable.Rows(path, field, rows, count, QuarryTable.Word);
+        Check("jobs", text.Jobs);
+        Check("picture_subject", text.PictureSubject);
+        Check("statue_subject", text.StatueSubject);
+        Check("picture_material", text.PictureMaterial);
+        Check("statue_material", text.StatueMaterial);
+        Check("picture_activity", text.PictureActivity);
+        Check("statue_activity", text.StatueActivity, 4);
+        Check("examination", text.Examination);
+        Check("empty_reaction", text.EmptyReaction);
+        Check("occupied_reaction", text.OccupiedReaction);
+        Check("closed_reaction", text.ClosedReaction, 3);
+        QuarryTable.Template(path, text.Broken, "{job}");
+        QuarryTable.Template(path, text.Standing, "{job}");
+        QuarryTable.Template(path, text.Label, "{job}");
+        QuarryTable.Template(path, text.LivingBroken, "{subject}");
+        QuarryTable.Template(path, text.LivingMoving, "{material}", "{subject}");
+        QuarryTable.Lines(path, text.FirstFlake, text.FirstTick, text.FirstClosedTick, text.FirstDryFlake,
+            text.Working, text.Held, text.Figure, text.Practice, text.LoopOpen, text.LoopClosed, text.Sweep, text.Tally);
+        return text;
+    }
+
+    private static SpecialText LoadSpecials()
+    {
+        const string path = "encounters/quarry-specials.json";
+        var text = GameData.Read<SpecialText>(path);
+        // Each choice must have a matching room action. Only the bell can be shared.
+        if (text.Choices == null || text.Choices.Count != 3 || text.Choices.Any(pair =>
+                pair.Value is not { Length: 2 } || pair.Key switch
+                {
+                    "ktt-cloakroom" => pair.Value is not ([4, 3] or [3, 4]),
+                    "ktt-baths" => pair.Value is not ([1, 2] or [2, 1]),
+                    "ktt-laundry" => pair.Value is not ([1, 5] or [5, 1]),
+                    _ => true
+                }))
+            throw new InvalidDataException($"{path} requires two compatible choices per quarry room.");
+        QuarryTable.Lines(path, text.BellOpen, text.BellClosed, text.SideCatch, text.Muffled, text.Horse,
+            text.Numbers, text.Lifted, text.Crooked, text.Attendant, text.Stitch, text.Receipt,
+            text.Swatch, text.HorseNote, text.AttendantNote, text.StitchNote, text.SwatchNote,
+            text.Deposit, text.Payment, text.Clasp, text.Pieces);
+        return text;
+    }
+}
+
+// Saved faces index these tables directly. Check them once when the resources load.
+internal static class QuarryTable
+{
+    internal static bool Word(string? value) => !string.IsNullOrWhiteSpace(value) &&
+        value == value.Trim() && value.IndexOfAny(['{', '}']) < 0;
+
+    internal static void Lines(string path, params string[] lines)
+    {
+        if (!lines.All(Word)) throw new InvalidDataException($"{path} has missing or invalid text.");
+    }
+
+    internal static void Template(string path, string value, params string[] tokens)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Trim() != value)
+            throw new InvalidDataException($"{path} has an empty or untrimmed template.");
+        foreach (string token in tokens)
+        {
+            if (!value.Contains(token)) throw new InvalidDataException($"{path} lacks {token} in '{value}'.");
+            value = value.Replace(token, "");
+        }
+        if (value.IndexOfAny(['{', '}']) >= 0)
+            throw new InvalidDataException($"{path} has an unknown placeholder in '{value}'.");
+    }
+
+    internal static void Rows<T>(string path, string field, T[] rows, int count, Func<T, bool> valid)
+    {
+        if (rows == null || rows.Length != count)
+            throw new InvalidDataException($"{path} requires {count} entries in {field}.");
+        for (int i = 0; i < rows.Length; i++)
+            if (rows[i] == null || !valid(rows[i]))
+                throw new InvalidDataException($"{path} invalid {field} entry {i + 1}.");
+    }
 }
