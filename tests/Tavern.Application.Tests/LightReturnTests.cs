@@ -67,7 +67,7 @@ public sealed class LightReturnTests
         int distance, byte advance, int expectedPace, long normal, long loaded, long margin)
     {
         var route = new QuarryLightRoute(light, distance, advance, GoalTurns: advance);
-        var report = await Replay(route, far ? "linkboy" : "archer", far ? ["lantern", "pole"] : ["lantern"]);
+        var report = await Replay(route, far ? "linkboy" : "archer", far ? ["lantern", "lamp-oil", "pole"] : ["lantern", "lamp-oil"]);
         var f = report.Decisions.First(d => d.Context == "LightReturn").Light!;
         Assert.Equal(expectedPace, f.Returns[0].Pace.FeetPerTurn);
         Assert.Equal(normal, f.Returns[0].TurnsAfterAdvance);
@@ -81,7 +81,7 @@ public sealed class LightReturnTests
     [Fact]
     public async Task AdvancingInTheSameBandWaitsUntilTheCurrentReturnUsesTheLastLight()
     {
-        var report = await Replay(new(8, 240, 4, GoalTurns: 4), "linkboy", ["pole", "lantern"], seed: 1557);
+        var report = await Replay(new(8, 240, 4, GoalTurns: 4), "linkboy", ["pole", "lantern", "lamp-oil"], seed: 1557);
         var choices = report.Decisions.Where(d => d.Context == "LightReturn").ToArray();
         Assert.Equal(new int?[] { 0, 2 }, choices.Select(d => d.ExplorationTurn));
         Assert.Equal(new[] { "Advance", "GoHome" }, choices.Select(d => d.Selection.Action));
@@ -114,11 +114,12 @@ public sealed class LightReturnTests
         try
         {
             string path = Path.Combine(dir.FullName, "town.json"), copy = Path.Combine(dir.FullName, "fork.json");
-            var game = GameSession.New(path, seed, quarryLightRoute: route);
+            var game = GameSession.New(path, seed, quarryLightRoute: route, firstPlayable: true);
             await game.CommitAsync(new StartRecruitment(0));
             foreach (string id in new[] {"fighter", second})
                 Assert.Equal(TownOutcome.Hired, (await game.CommitAsync(new Offer(0, id, OfferTerms.Improved))).Outcome);
             await game.CommitAsync(new FinishRecruitment(0));
+            Assert.True((await game.CommitAsync(new StartExpeditionPreparation(1))).Committed);
             Assert.True((await game.CommitAsync(new Dispatch(1, new PartyDraft(["fighter", second], [..supplies])))).Committed);
             await game.CommitAsync(new Pass(2));
             await game.CommitAsync(new Pass(3));

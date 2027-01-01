@@ -365,7 +365,7 @@ public sealed class KeeperDecisionTests : IDisposable
     public async Task ReleasedHiresKeepTheirNamesInPublishedAccountsAfterReload()
     {
         var game = await Recruit();
-        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern"]);
+        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern", "lamp-oil"]);
         await Accept(game, new StartExpeditionPreparation(1));
         await Accept(game, new Dispatch(1, party, "thuins-old-quarry", ExpeditionOrder.Explore));
         for (int tick = 2; tick < 29; tick++)
@@ -400,7 +400,7 @@ public sealed class KeeperDecisionTests : IDisposable
     public async Task PurchaseDoesNotHideReturnOrDiscoveryAndReadingIsFree()
     {
         var game = await Recruit();
-        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern"]);
+        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern", "lamp-oil"]);
         await Accept(game, new StartExpeditionPreparation(1));
         await Accept(game, new Dispatch(1, party, "thuins-old-quarry", ExpeditionOrder.Explore));
         await Accept(game, new Pass(2));

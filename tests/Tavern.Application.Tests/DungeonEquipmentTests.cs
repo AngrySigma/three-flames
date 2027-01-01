@@ -60,7 +60,7 @@ public sealed class DungeonEquipmentTests : IDisposable
             {"id":"work","weight":3,"turns":1,"quick_with":[{"all_of":[{"any_of":["pole","rope"]}]}],
              "result":{"effects":[{"kind":"withdraw","id":"home"}]}}
             """, withFallback: false);
-        await Start(game, new([.. Roster], packed ? ["lantern", "rope", "pole"] : ["lantern"]));
+        await Start(game, new([.. Roster], packed ? ["lantern", "lamp-oil", "rope", "pole"] : ["lantern", "lamp-oil"]));
         var selection = game.GetDeveloperDecisions(3).First(d => d.Context == "DungeonStage:equipment-stage");
         Assert.Equal(3, Assert.Single(selection.Selection.EligibleActions).BaseWeight);
         Assert.Equal(turns, game.GetDeveloperDungeonDelve(3)!.Turns.Count(t => t.Action == "work"));
@@ -79,7 +79,7 @@ public sealed class DungeonEquipmentTests : IDisposable
              ]},
              "result":{"effects":[{"kind":"report","id":"used-kit","value":"We used the kit."},{"kind":"withdraw","id":"home"}]}}
             """, count == 2 ? 63UL : 4UL);
-        await Start(game, new PartyDraft([.. Roster], ["lantern"]) { SupplyQuantities = [new("pole", count)] });
+        await Start(game, new PartyDraft([.. Roster], ["lantern", "lamp-oil"]) { SupplyQuantities = [new("pole", count)] });
         var decision = game.GetDeveloperDecisions(3).First(d => d.Context == "DungeonStage:equipment-stage");
         Assert.Equal(eligible, decision.Selection.EligibleActions.Any(a => a.Id == "two-poles"));
         if (eligible)
@@ -99,7 +99,7 @@ public sealed class DungeonEquipmentTests : IDisposable
              "result":{"effects":[{"kind":"report","id":"success","value":"Unexpected success."},{"kind":"withdraw","id":"home"}]},
              "failure":{"effects":[{"kind":"report","id":"failed","value":"The attempt failed."},{"kind":"withdraw","id":"home"}]}}
             """, withFallback: false);
-        await Start(game, new([.. Roster], ["lantern", "rope", "pole"]));
+        await Start(game, new([.. Roster], ["lantern", "lamp-oil", "rope", "pole"]));
         game = GameSession.Load(PathFor("save.json"));
         var turns = game.GetDeveloperDungeonDelve(3)!.Turns.Where(t => t.Action == "use-kit").ToArray();
         Assert.Equal(2, turns.Length);
@@ -125,7 +125,7 @@ public sealed class DungeonEquipmentTests : IDisposable
              "on_natural_six":{"effects":[{"kind":"report","id":"six","value":"We rolled six."},{"kind":"withdraw","id":"home"}]},
              "failure":{"effects":[{"kind":"report","id":"failed","value":"We failed."},{"kind":"withdraw","id":"home"}]}}
             """, withFallback: false);
-        await Start(game, new([.. Roster], ["lantern"]));
+        await Start(game, new([.. Roster], ["lantern", "lamp-oil"]));
         var report = Assert.Single(Assert.Single(game.GetView().Library).Reports);
         // Skill 6+ succeeds except on the second six; natural six is authored separately.
         Assert.Contains(report.Log, o => o.Subject is "passed" or "six");
@@ -155,7 +155,7 @@ public sealed class DungeonEquipmentTests : IDisposable
             """, withFallback: false, wander: """
             {"id":"wander-remove","weight":1,"cue":{"id":"wander-remove-cue","text":"Trouble found our rope."},"stage":"wander-stage"}
             """);
-        await Start(game, new([.. Roster], ["lantern", "rope"]));
+        await Start(game, new([.. Roster], ["lantern", "lamp-oil", "rope"]));
         var report = Assert.Single(Assert.Single(game.GetView().Library).Reports);
         var delve = game.GetDeveloperDungeonDelve(3)!;
         Assert.Contains(report.Log, o => o.Subject == "rope" && o.Action == "Used");
@@ -173,7 +173,7 @@ public sealed class DungeonEquipmentTests : IDisposable
                {"all_of":[{"any_of":["bow"]}]},{"all_of":[{"any_of":["pole"]}]}
              ]},"result":{"effects":[{"kind":"withdraw","id":"home"}]}}
             """, afterSqueeze: true);
-        await Start(game, new([.. Roster], ["lantern", "pole"]));
+        await Start(game, new([.. Roster], ["lantern", "lamp-oil", "pole"]));
         var selection = game.GetDeveloperDecisions(3).First(d => d.Context == "DungeonStage:equipment-stage");
         Assert.Equal("fallback", Assert.Single(selection.Selection.EligibleActions).Id);
         var report = Assert.Single(Assert.Single(game.GetView().Library).Reports);
@@ -195,7 +195,7 @@ public sealed class DungeonEquipmentTests : IDisposable
         await Commit(game, new FinishTownVisit(2) { MarketPurchase = new("lard", 2) });
         string[] lard = game.GetView().MarketInventory.Where(i => i.ItemId == "lard").Select(i => i.Item.Id).ToArray();
         Assert.Equal(2, lard.Length);
-        await DispatchAndReturn(game, new([.. Roster], ["lantern", .. lard]));
+        await DispatchAndReturn(game, new([.. Roster], ["lantern", "lamp-oil", .. lard]));
         game = GameSession.Load(PathFor("save.json"));
         var first = Assert.Single(Assert.Single(game.GetView().Library).Reports);
         string spent = Assert.Single(first.Log, o => o.Action == "Used" && lard.Contains(o.Subject)).Subject!;
@@ -203,7 +203,7 @@ public sealed class DungeonEquipmentTests : IDisposable
         Assert.DoesNotContain(game.GetView().Stock, item => item.Id == spent);
         Assert.Contains(game.GetView().Stock, item => item.Id == remaining);
         Assert.Contains("opened", game.GetDeveloperDungeonDelve(4)!.World.Flags);
-        await DispatchAndReturn(game, new([.. Roster], ["lantern", remaining]));
+        await DispatchAndReturn(game, new([.. Roster], ["lantern", remaining]) { SupplyQuantities = [new("lamp-oil", 1)] });
         game = GameSession.Load(PathFor("save.json"));
         int departure = game.GetView().Library.Last().DepartureTick;
         Assert.DoesNotContain(game.GetDeveloperDecisions(departure), d => d.Context == "DungeonStage:equipment-stage");
@@ -238,10 +238,10 @@ public sealed class DungeonEquipmentTests : IDisposable
              "requires":{"set":[],"clear":["visit-open"],"equipment":[{"all_of":[{"any_of":["rope"]}]}]},
              "result":{"effects":[{"kind":"set-flag","id":"visit-open"},{"kind":"withdraw","id":"home"}]}}
             """, withFallback: false);
-        await Start(game, new([.. Roster], ["lantern", "rope"]));
+        await Start(game, new([.. Roster], ["lantern", "lamp-oil", "rope"]));
         game = GameSession.Load(PathFor("save.json"));
         Assert.Empty(game.GetDeveloperDungeonDelve(3)!.World.Flags);
-        await DispatchAndReturn(game, new([.. Roster], ["lantern", "rope"]));
+        await DispatchAndReturn(game, new([.. Roster], ["lantern", "rope"]) { SupplyQuantities = [new("lamp-oil", 1)] });
         game = GameSession.Load(PathFor("save.json"));
         int departure = game.GetView().Library.Last().DepartureTick;
         Assert.Contains(game.GetDeveloperDecisions(departure), d => d.Context == "DungeonStage:equipment-stage");
@@ -274,7 +274,7 @@ public sealed class DungeonEquipmentTests : IDisposable
         await Hire(game);
         Assert.Equal(1, game.GetView().Roster.Single(a => a.Person.Id == "specialist").Person.SkillIncreases[SpecialistSkill.Climb]);
         string[] party = trainedMember ? Roster : Roster.Where(id => id != "specialist").ToArray();
-        game = await DispatchAtPrivateState(game, new([.. party], ["lantern"]), 1);
+        game = await DispatchAtPrivateState(game, new([.. party], ["lantern", "lamp-oil"]), 1);
         var report = Assert.Single(Assert.Single(game.GetView().Library).Reports);
         // Stream 1 rolls the one-option weighted draw, then rolls 2 on d6.
         Assert.Contains(report.Log, o => o.Subject == (trainedMember ? "climbed" : "failed-climb"));
@@ -291,7 +291,7 @@ public sealed class DungeonEquipmentTests : IDisposable
             {"id":"wander-remove","weight":1,"cue":{"id":"wander-remove-cue","text":"Trouble found our rope."},"stage":"wander-stage"}
             """, onApproach: true);
         await Hire(game);
-        game = await DispatchAtPrivateState(game, new([.. Roster], ["lantern", "rope"]), 1);
+        game = await DispatchAtPrivateState(game, new([.. Roster], ["lantern", "lamp-oil", "rope"]), 1);
         var delve = game.GetDeveloperDungeonDelve(3)!;
         Assert.Single(delve.Turns, t => t.Action == "work");
         Assert.DoesNotContain(delve.Turns, t => t.Action == "move" && t.Location == "ktt-e01");
@@ -323,7 +323,7 @@ public sealed class DungeonEquipmentTests : IDisposable
              "requires":{"set":[],"clear":[],"equipment":[{"all_of":[{"any_of":["rope"]}]}]},
              "result":{"effects":[{"kind":"withdraw","id":"home"}]}}
             """, optionalAfterEntrance: true);
-        await Start(game, new([.. Roster], ["lantern", "rope"]));
+        await Start(game, new([.. Roster], ["lantern", "lamp-oil", "rope"]));
         var forecast = game.GetDeveloperDecisions(3).First(d => d.DungeonLight?.Advance
             .Any(p => p.Choice == "action:equipment-trigger") == true).DungeonLight!;
         var plan = Assert.Single(forecast.Advance, p => p.Choice == "action:equipment-trigger");

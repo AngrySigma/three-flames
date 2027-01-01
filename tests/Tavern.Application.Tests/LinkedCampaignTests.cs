@@ -46,7 +46,7 @@ public sealed class LinkedCampaignTests : IDisposable
             var view = (await game.CommitAsync(new FinishRecruitment(0))).View;
             if (view.Roster.Length < 3) continue;
 
-            var party = new PartyDraft([.. view.Roster.Select(h => h.Person.Id)], ["lantern", "rations"]);
+            var party = new PartyDraft([.. view.Roster.Select(h => h.Person.Id)], ["lantern", "lamp-oil", "rations"]);
             var order = new ExpeditionBriefing(ExpeditionGoal.Explore);
             Assert.True((await game.CommitAsync(new StartExpeditionPreparation(1))).Committed);
             if (game.PreviewParty(party, Small, order).Party == null) continue;
@@ -91,7 +91,7 @@ public sealed class LinkedCampaignTests : IDisposable
             var view = game.GetView();
             int tick = view.Time.Tick;
             var party = new PartyDraft([.. view.Roster.Where(h => h.Status == Whereabouts.InTown &&
-                h.Condition?.Mobile == true).Select(h => h.Person.Id)], bait ? ["lantern", "rations"] : ["lantern"]);
+                h.Condition?.Mobile == true).Select(h => h.Person.Id)], bait ? ["lantern", "rations"] : ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] };
             await Commit(new StartExpeditionPreparation(tick));
             await Commit(new Dispatch(tick, party, Small, ExpeditionOrder.Explore)
                 { Briefing = new(ExpeditionGoal.GetTheGold, Caution: ExpeditionCaution.Cautious) });
@@ -139,8 +139,8 @@ public sealed class LinkedCampaignTests : IDisposable
             var party = new PartyDraft(["recruit-2", "recruit-4", "recruit-3", "recruit-1"], [.. tools])
             {
                 SupplyQuantities = destination == Small
-                    ? [new("lantern", 1), new("torch", 2), new("rations", 4), new("rope", 1)]
-                    : [new("lantern", 1), new("torch", 4), new("rations", 4), new("rope", 1), new("pole", 1)]
+                    ? [new("lantern", 1), new("lamp-oil", 1), new("torch", 2), new("rations", 4), new("rope", 1)]
+                    : [new("lantern", 1), new("lamp-oil", 1), new("torch", 4), new("rations", 4), new("rope", 1), new("pole", 1)]
             };
             await Commit(new StartExpeditionPreparation(tick));
             await Commit(new Dispatch(tick, party, destination, ExpeditionOrder.Explore)
@@ -262,7 +262,7 @@ public sealed class LinkedCampaignTests : IDisposable
             var view = game.GetView();
             int tick = view.Time.Tick;
             var party = new PartyDraft([.. view.Roster.Where(h => h.Status == Whereabouts.InTown &&
-                h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]);
+                h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] };
             Assert.True((await game.CommitAsync(new StartExpeditionPreparation(tick))).Committed);
             Assert.True((await game.CommitAsync(new Dispatch(tick, party, destination, ExpeditionOrder.Explore)
                 { Briefing = new(ExpeditionGoal.Explore) })).Committed);
@@ -299,7 +299,7 @@ public sealed class LinkedCampaignTests : IDisposable
         {
             var view = game.GetView();
             var party = new PartyDraft([.. view.Roster.Where(h => h.Status == Whereabouts.InTown &&
-                h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]);
+                h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] };
             int tick = view.Time.Tick;
             Assert.True((await game.CommitAsync(new StartExpeditionPreparation(tick))).Committed);
             Assert.True((await game.CommitAsync(new Dispatch(tick, party, visit == 0 ? Small : Large, ExpeditionOrder.Explore)
@@ -343,7 +343,7 @@ public sealed class LinkedCampaignTests : IDisposable
         }
 
         PartyDraft Party() => new([.. game.GetView().Roster.Where(h => h.Status == Whereabouts.InTown)
-            .Select(h => h.Person.Id)], ["lantern"]);
+            .Select(h => h.Person.Id)], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] };
         await Commit(new StartExpeditionPreparation(Tick()));
         foreach (string hidden in new[] { Large, "reifenstein", "small-site", "old-quarry" })
             Assert.False((await game.CommitAsync(new Dispatch(Tick(), Party(), hidden, ExpeditionOrder.Explore))).Committed);

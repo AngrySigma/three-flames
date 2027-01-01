@@ -108,7 +108,7 @@ public sealed class WiesenCampaignTests : IDisposable
             await Commit(new Offer(1, applicant.Person.Id, OfferTerms.Improved));
         await Commit(new FinishRecruitment(1));
         await Commit(new StartExpeditionPreparation(2));
-        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern"]);
+        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern", "lamp-oil"]);
         await Commit(new Dispatch(2, party, "wiesen", ExpeditionOrder.Explore));
         await Commit(new Pass(3));
         Assert.Null(game.GetView().Visitor); // Only Thuins and Wiesen are known.
@@ -159,7 +159,7 @@ public sealed class WiesenCampaignTests : IDisposable
             var view = game.GetView();
             int tick = view.Time.Tick;
             var party = new PartyDraft([.. view.Roster.Where(h => h.Status == Whereabouts.InTown &&
-                h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]) { SupplyQuantities = [new("torch", 2)] };
+                h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1), new("torch", 2)] };
             var goal = new ExpeditionBriefing(ExpeditionGoal.GetTheGold);
             Assert.Null(game.PreviewParty(party, "wiesen", goal).Error);
             await Commit(new StartExpeditionPreparation(tick));
@@ -219,7 +219,7 @@ public sealed class WiesenCampaignTests : IDisposable
 
         var returning = game.GetView();
         var quarryParty = new PartyDraft([.. returning.Roster.Where(h => h.Status == Whereabouts.InTown &&
-            h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]);
+            h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] };
         int start = returning.Time.Tick;
         await Commit(new StartExpeditionPreparation(start));
         await Commit(new Dispatch(start, quarryParty, "thuins-old-quarry", ExpeditionOrder.Explore));
@@ -234,7 +234,7 @@ public sealed class WiesenCampaignTests : IDisposable
             linked.Destinations.Single(d => d.Id == "wiesen").DungeonKnowledge!.Rooms.ToArray());
 
         var otherParty = new PartyDraft([.. linked.Roster.Where(h => h.Status == Whereabouts.InTown &&
-            h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]);
+            h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] };
         int next = linked.Time.Tick;
         await Commit(new StartExpeditionPreparation(next));
         await Commit(new Dispatch(next, otherParty, "ktt-old-quarry", ExpeditionOrder.Explore));

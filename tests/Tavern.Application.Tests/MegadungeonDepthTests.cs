@@ -51,21 +51,21 @@ public sealed class MegadungeonDepthTests
     [Fact]
     public void WasteLockCanKillThroughFullStaminaButATestOrWarningSavesTheNextScout()
     {
-        var samples = Enumerable.Range(1, 64).Select(i => ((ulong)i, Search((ulong)i, ["lantern"]))).ToList();
+        var samples = Enumerable.Range(1, 64).Select(i => ((ulong)i, Search((ulong)i, ["lantern", "lamp-oil"]))).ToList();
         Assert.Contains(samples, s => s.Item2.Main!.Log.Any(o => o.Subject == "device-saved"));
         var lethal = samples.First(s => s.Item2.Main!.Log.Any(o => o.Subject == "vaporised"));
         Assert.Empty(lethal.Item2.Main!.Members);
         Assert.Contains(lethal.Item2.Main.Log, o => o.Action == "Died");
         Assert.Empty(lethal.Item2.Beneath!.Claimed);
-        var probe = Search(lethal.Item1, ["lantern", "pole"]);
+        var probe = Search(lethal.Item1, ["lantern", "lamp-oil", "pole"]);
         Assert.Contains("pole", probe.UsedSupplies);
         Assert.Contains(probe.Main!.Log, o => o.Subject == "field-waste");
-        var read = Search(lethal.Item1, ["lantern"], translated: true);
+        var read = Search(lethal.Item1, ["lantern", "lamp-oil"], translated: true);
         Assert.Contains(read.Decisions, d => d.Context == "ExpeditionSpell" && d.Selection.Action == "Comprehend Languages");
         Assert.Contains(read.Main!.Log, o => o.Subject == "field-waste");
-        var informed = Search(lethal.Item1, ["lantern"], earlier: probe.Main.Log, delivered: true);
+        var informed = Search(lethal.Item1, ["lantern", "lamp-oil"], earlier: probe.Main.Log, delivered: true);
         Assert.Contains(informed.Main!.Log, o => o.Subject == "device-bypass");
-        var uninformed = Search(lethal.Item1, ["lantern"], earlier: probe.Main.Log);
+        var uninformed = Search(lethal.Item1, ["lantern", "lamp-oil"], earlier: probe.Main.Log);
         Assert.Contains(uninformed.Main!.Log, o => o.Subject == "vaporised");
     }
 
@@ -75,7 +75,7 @@ public sealed class MegadungeonDepthTests
         ImmutableArray<Observation> notes = [new(2, "DungeonReport", "engine-cradle", Subject: "field-waste")
             { DungeonText = "Use the side hatch." }];
         Expedition Visit(ulong seed, bool cautious) =>
-            Search(seed, ["lantern"], earlier: notes, delivered: true, cautious: cautious);
+            Search(seed, ["lantern", "lamp-oil"], earlier: notes, delivered: true, cautious: cautious);
         var seed = Enumerable.Range(1, 128).Select(i => (ulong)i)
             .First(i => Visit(i, false).Main!.Log.Any(o => o.Subject == "cutter"));
         var dead = Visit(seed, false);
@@ -91,7 +91,7 @@ public sealed class MegadungeonDepthTests
     public void LensRequiresBothDiscoveriesAndCannotBeTakenTwice()
     {
         static Expedition Visit(ulong seed, params string[] facts) =>
-            Search(seed, ["lantern", "pole", "hourglass"], lensFlags: [.. facts]);
+            Search(seed, ["lantern", "lamp-oil", "pole", "hourglass"], lensFlags: [.. facts]);
         var receipt = Enumerable.Range(1, 200).Select(i => ((ulong)i, Visit((ulong)i, "ring-timed", "course-seen")))
             .First(pair => pair.Item2.Beneath!.Claimed.Contains("star-lens"));
         var lens = Assert.Single(receipt.Item2.Main!.Members.Single().Loot, l => l.Id == "star-lens");
@@ -105,7 +105,7 @@ public sealed class MegadungeonDepthTests
     [Fact]
     public void OneInterruptedCampDoesNotChargeExposureOnEveryStepHome()
     {
-        var trip = Search(8, ["lantern"], exposure: 5);
+        var trip = Search(8, ["lantern", "lamp-oil"], exposure: 5);
         Assert.True(trip.Beneath!.Returning);
         Assert.Equal(1, trip.Beneath.Exposure);
         Assert.Single(trip.Main!.Log, o => o.Subject == "exposure");
@@ -119,16 +119,16 @@ public sealed class MegadungeonDepthTests
         Report("field-waste");
         for (int i = 0; i < 3; i++)
         {
-            var next = Enumerable.Range(1, 20).Select(seed => Search((ulong)seed, ["lantern"], earlier: log.ToImmutable(), delivered: true))
+            var next = Enumerable.Range(1, 20).Select(seed => Search((ulong)seed, ["lantern", "lamp-oil"], earlier: log.ToImmutable(), delivered: true))
                 .First(e => e.Main!.Members.Length == 1);
             Assert.Contains(next.Main!.Log, o => o.Subject == $"section-engine-cradle-{i}");
             Report($"opened-engine-cradle-{i}");
         }
-        var paid = Enumerable.Range(1, 20).Select(i => Search((ulong)i, ["lantern"], earlier: log.ToImmutable(), delivered: true))
+        var paid = Enumerable.Range(1, 20).Select(i => Search((ulong)i, ["lantern", "lamp-oil"], earlier: log.ToImmutable(), delivered: true))
             .First(e => e.Main!.Log.Any(o => o.Subject == "commission-engine-cradle-0"));
         Assert.Equal(4, paid.Main!.Members.Single().Loot.Length);
         Report("commission-engine-cradle-0");
-        var empty = Search(1, ["lantern"], earlier: log.ToImmutable(), delivered: true);
+        var empty = Search(1, ["lantern", "lamp-oil"], earlier: log.ToImmutable(), delivered: true);
         Assert.DoesNotContain(empty.Main!.Log, o => o.Subject == "commission-engine-cradle-0");
     }
 }

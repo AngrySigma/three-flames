@@ -35,10 +35,10 @@ public sealed partial class ExpeditionSpellTests
     {
         var town = Prayer("Cure Light Wounds", Wound);
         Assert.True(SpellPreparation.ValidLoadouts(town));
-        var absent = Delve(town, Quarry.Id, 1, "lantern");
+        var absent = Delve(town, Quarry.Id, 1, "lantern", "lamp-oil");
         Assert.Equal("Cure Light Wounds", absent.PreparedSpells["scholar"]);
         Assert.Equal(23, absent.Expeditions.Single().Main!.Members.Single().Health.Wounds);
-        var run = Enumerable.Range(1, 20).Select(n => Delve(town, Quarry.Id, (ulong)n, "lantern", "holy-symbol-wood"))
+        var run = Enumerable.Range(1, 20).Select(n => Delve(town, Quarry.Id, (ulong)n, "lantern", "lamp-oil", "holy-symbol-wood"))
             .First(r => r.PreparedSpells.IsEmpty);
         Assert.Equal(24, run.Expeditions.Single().Main!.Members.Single().Health.Wounds);
         Assert.Single(run.Expeditions.Single().Decisions, d => d.Selection.Action == "Cure Light Wounds");
@@ -51,7 +51,7 @@ public sealed partial class ExpeditionSpellTests
         var town = Enumerable.Range(1, 20).Select(n => Pray(1, (ulong)n, Wound))
             .First(t => Devotion.Blessing(t, "scholar") == "Healing");
         Assert.Empty(town.PreparedSpells);
-        var runs = Enumerable.Range(1, 100).Select(n => Delve(town, Quarry.Id, (ulong)n, "lantern").Expeditions.Single());
+        var runs = Enumerable.Range(1, 100).Select(n => Delve(town, Quarry.Id, (ulong)n, "lantern", "lamp-oil").Expeditions.Single());
         var failed = runs.First(t => t.Prayers.Any(p => p.Locked));
         Assert.Equal(23, failed.Main!.Members.Single().Health.Wounds);
         Assert.Contains(runs, t => t.Main!.Members.Single().Health.Wounds == 24);
@@ -67,7 +67,7 @@ public sealed partial class ExpeditionSpellTests
         var scene = new DungeonStage("table", [new("leave", 1, 0, new([]))])
             { Inspections = [new("cup", "the cup", true), new("door", "the door", false, true)] };
         var town = Prayer("Detect Evil", scene);
-        var run = Enumerable.Range(1, 30).Select(n => Delve(town, Quarry.Id, (ulong)n, "lantern", "holy-symbol-steel"))
+        var run = Enumerable.Range(1, 30).Select(n => Delve(town, Quarry.Id, (ulong)n, "lantern", "lamp-oil", "holy-symbol-steel"))
             .First(t => t.Expeditions.Single().Main!.Log.Count(o => o.Subject?.StartsWith("chaos-") == true) == 2);
         Assert.Empty(run.PreparedSpells);
         Assert.Contains(run.Expeditions.Single().Main!.Log, o => o.Subject == "chaos-cup" && o.DungeonText!.Contains("no Chaos"));
@@ -80,7 +80,7 @@ public sealed partial class ExpeditionSpellTests
         var scene = new DungeonStage("cliff", [new("scale", 1, 0, new([]), new("climb", Modifier: 4), new([]))]);
         var town = Prayer("Bless", scene);
         var trips = Enumerable.Range(1, 100).Select(n =>
-            Delve(town, Quarry.Id, (ulong)n, "lantern", "holy-symbol-silver").Expeditions.Single());
+            Delve(town, Quarry.Id, (ulong)n, "lantern", "lamp-oil", "holy-symbol-silver").Expeditions.Single());
         var trip = trips.First(t => t.Prayers.Any(p => p.Points == 4) && t.Decisions.Any(d => d.Selection.Action == "Spend"));
         var spend = Assert.Single(trip.Decisions, d => d.Context == "DungeonBlessSpend");
         Assert.Equal("scholar", spend.Actor);
@@ -109,7 +109,7 @@ public sealed partial class ExpeditionSpellTests
         var halfway = Advance(Advance(started));
         Assert.Null(Assert.Single(halfway.Identifications).Result);
         Assert.Equal(100, Assert.Single(PartyPreparation.Interruptions(halfway, new(["scholar"], []))).SilverAlreadySpent);
-        var interrupted = Delve(halfway, Quarry.Id, 1, "lantern");
+        var interrupted = Delve(halfway, Quarry.Id, 1, "lantern", "lamp-oil");
         Assert.Equal(8, Assert.Single(interrupted.Identifications).End);
         Assert.Null(interrupted.Identifications.Single().Result);
         Assert.Equal(0, interrupted.PersonalSilver(interrupted.Progress("scholar").Person));

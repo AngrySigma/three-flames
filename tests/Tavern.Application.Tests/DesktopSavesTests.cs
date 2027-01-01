@@ -147,7 +147,7 @@ public sealed class DesktopSavesTests : IDisposable
             await Act(new Offer(0, a.Person.Id, OfferTerms.Improved));
         await Act(new FinishRecruitment(0));
         await Act(new StartExpeditionPreparation(1));
-        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern"]);
+        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern", "lamp-oil"]);
         await Act(new Dispatch(1, party, "thuins-old-quarry", ExpeditionOrder.Explore));
         for (int tick = 2; tick < 8; tick++) await Act(new Pass(tick));
         using var store = new DesktopSaves(folder.FullName);

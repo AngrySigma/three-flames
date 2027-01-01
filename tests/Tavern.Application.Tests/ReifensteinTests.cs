@@ -157,7 +157,7 @@ public sealed class ReifensteinTests : IDisposable
             Triggers = [.. site.Triggers.Where(t => t.Id is "rf-act-stop" or "rf-act-cap" or "rf-act-pin")]
         };
         var witness = town.Expeditions.Single();
-        var group = new TravelGroup(Activity.Delve, 1, [new("fighter", new(10, 10, 10, 10, true), ["lantern"])], []);
+        var group = new TravelGroup(Activity.Delve, 1, [new("fighter", new(10, 10, 10, 10, true), ["lantern", "lamp-oil"])], []);
         var fixture = TownState.New(37) with { Tick = 12, FirstPlayable = true, Reifenstein = pool };
         fixture = fixture with { Negotiations = fixture.Negotiations.Add("fighter", new(12, 10, OfferTerms.Improved) { OfferTick = 0 }) };
         TownState AtPool(ulong seed, bool warned, bool authorized)
@@ -225,7 +225,7 @@ public sealed class ReifensteinTests : IDisposable
         await Accept(game, new Pass(1));
         await Accept(game, new GatherRumours(2));
         var view = await Accept(game, new StartExpeditionPreparation(3));
-        var draft = new PartyDraft([.. view.Roster.Select(h => h.Person.Id)], ["lantern"])
+        var draft = new PartyDraft([.. view.Roster.Select(h => h.Person.Id)], ["lantern", "lamp-oil"])
             { SupplyQuantities = [new("rations", 4)] };
         var order = new ExpeditionBriefing(ExpeditionGoal.Explore, GoalVariation.ReturnSafely,
             ExpeditionCaution.Cautious) { EntryWatch = watch };

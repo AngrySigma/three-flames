@@ -100,11 +100,12 @@ public sealed class SettlementTests : IDisposable
     public async Task DiscoveryAndLaterIssueSettleTheSameSwordOnlyOnce(int seed, bool tried, int treasureXp, int secondReturn)
     {
         const string sword = "quarry-magic-sword";
-        var game = GameSession.New(Save, seed: (ulong)seed);
+        var game = GameSession.New(Save, seed: (ulong)seed, firstPlayable: true);
         await game.CommitAsync(new StartRecruitment(0));
         Assert.Equal(TownOutcome.Hired, (await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Improved))).Outcome);
         await game.CommitAsync(new FinishRecruitment(0));
-        await game.CommitAsync(new Dispatch(1, new PartyDraft(["fighter"], ["lantern"])));
+        await game.CommitAsync(new StartExpeditionPreparation(1));
+        await game.CommitAsync(new Dispatch(1, new PartyDraft(["fighter"], ["lantern", "lamp-oil"])));
         for (int tick = 2; tick < 5; tick++) await game.CommitAsync(new Pass(tick));
 
         var finder = ReadSavedState().Expeditions.Single().Main!.Members.Single();
@@ -129,7 +130,9 @@ public sealed class SettlementTests : IDisposable
             Assert.Single(arrival.Stock, i => i.Id == sword);
 
             Assert.Null(branch.PreviewParty(new(["fighter"], [sword, sword])).Party);
-            var issue = await branch.CommitAsync(new Dispatch(7, new PartyDraft(["fighter"], [sword, "lantern"])));
+            await branch.CommitAsync(new StartExpeditionPreparation(7));
+            var second = new PartyDraft(["fighter"], [sword, "lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] };
+            var issue = await branch.CommitAsync(new Dispatch(7, second));
             Assert.Equal(TownOutcome.Dispatched, issue.Outcome);
             Assert.DoesNotContain(issue.View.Stock, i => i.Id == sword);
             branch = GameSession.Load(path);

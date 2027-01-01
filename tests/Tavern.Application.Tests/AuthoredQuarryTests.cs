@@ -13,7 +13,7 @@ namespace Tavern.Application.Tests;
 public sealed class AuthoredQuarryTests : IDisposable
 {
     private const string Destination = "thuins-old-quarry";
-    private static readonly PartyDraft Draft = new(["fighter", "cleric", "archer", "specialist"], ["lantern"]);
+    private static readonly PartyDraft Draft = new(["fighter", "cleric", "archer", "specialist"], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] };
     private static readonly string SitePack = Path.Combine(AppContext.BaseDirectory, "thuins-old-quarry.json");
     private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("authored-quarry-");
     private string Save => Path.Combine(directory.FullName, "town.json");
@@ -64,7 +64,10 @@ public sealed class AuthoredQuarryTests : IDisposable
 
         await Hire(game);
         await Commit(game, new StartExpeditionPreparation(2));
-        Assert.Equal(6L, game.PreviewParty(Draft, Destination).ExpectedReturnTick);
+        var departure = game.PreviewParty(Draft, Destination);
+        Assert.Equal(6L, departure.ExpectedReturnTick);
+        Assert.Equal(205, departure.CostKreuzer);
+        Assert.Equal(24, departure.Party!.LightTurns);
         await Commit(game, Send(2));
         await PassTo(game, 4);
         Assert.Null(game.GetDeveloperQuarryDelve(3));
@@ -172,6 +175,11 @@ public sealed class AuthoredQuarryTests : IDisposable
             Assert.Equal(6, game.GetView().Time.Tick);
             Assert.Equal(saved, File.ReadAllBytes(path));
             await Commit(game, new StartExpeditionPreparation(6));
+            Assert.Single(game.GetView().Stock, item => item.Id == "lantern");
+            Assert.DoesNotContain(game.GetView().Stock, item => item.SupplyId == "lamp-oil");
+            var refill = game.PreviewParty(Draft, Destination);
+            Assert.Equal(new SupplyPurchase("lamp-oil", 1, 25), Assert.Single(refill.SupplyPurchases));
+            Assert.Equal("lamp-oil@2", Assert.Single(refill.Purchases).Item.Id);
             await Commit(game, Send(6));
             await PassTo(game, 9);
             var revisit = GameSession.Load(path);

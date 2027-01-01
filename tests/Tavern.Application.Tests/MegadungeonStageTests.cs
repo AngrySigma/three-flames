@@ -66,14 +66,14 @@ public sealed class MegadungeonStageTests
             new("attempt", 100, 1, Success, new("skill", Modifier: -1), Failure, kit),
             new("fighter-only", 1, 1, Success, Requires: new([], [], CharacterClass: "Fighter")),
             new("needs-tools", 1, 1, Success, Requires: new([], [], Item: "crowbar")), Leave]);
-        var without = Run(stage, ["lantern", "rations"]);
+        var without = Run(stage, ["lantern", "lamp-oil", "rations"]);
         Assert.Equal("decline", Assert.Single(Assert.Single(Decisions(without)).EligibleActions).Id);
-        var town = Run(stage, ["lantern", "rations", "rations@2"], landmark: true);
+        var town = Run(stage, ["lantern", "lamp-oil", "rations", "rations@2"], landmark: true);
         var draws = Decisions(town);
         Assert.Equal("attempt", draws[0].Action);
         Assert.Equal("decline", Assert.Single(draws[1].EligibleActions).Id);
         var trip = town.Expeditions.Single();
-        Assert.Single(trip.UsedSupplies);
+        Assert.Equal(new[] { "lamp-oil", "rations" }, trip.UsedSupplies.Select(PlaytestEconomy.SupplyKind));
         Assert.Single(trip.Main!.Members.Single().Supplies, id => PlaytestEconomy.SupplyKind(id) == "rations");
         Assert.Empty(trip.Main.Members.Single().Loot);
     }
@@ -86,8 +86,8 @@ public sealed class MegadungeonStageTests
         Assert.Empty(Decisions(dark));
         Assert.Contains(dark.Expeditions.Single().Main!.Log, o => o.DungeonText == "A tapping sound.");
         Assert.Single(dark.PreparedSpells);
-        Assert.Equal("decline", Assert.Single(Assert.Single(Decisions(Run(stage, ["lantern"]))).EligibleActions).Id);
-        var town = Run(stage, ["lantern"], landmark: true, prepared: true);
+        Assert.Equal("decline", Assert.Single(Assert.Single(Decisions(Run(stage, ["lantern", "lamp-oil"]))).EligibleActions).Id);
+        var town = Run(stage, ["lantern", "lamp-oil"], landmark: true, prepared: true);
         Assert.Empty(town.PreparedSpells);
         var trip = town.Expeditions.Single();
         Assert.Single(trip.Decisions, d => d.Context == "ExpeditionSpell" && d.Selection.Action == "Knock");
@@ -101,8 +101,8 @@ public sealed class MegadungeonStageTests
         var stage = new DungeonStage("catch-stage", [
             new("work-catch", 5, 1, Success, new("tinkering"), Failure, Purpose: "treasure"), Leave]);
         var cases = Enumerable.Range(1, 48).Select(seed => (
-            Ordinary: Run(stage, ["lantern"], (ulong)seed),
-            Trained: Run(stage, ["lantern"], (ulong)seed, training: 4))).ToArray();
+            Ordinary: Run(stage, ["lantern", "lamp-oil"], (ulong)seed),
+            Trained: Run(stage, ["lantern", "lamp-oil"], (ulong)seed, training: 4))).ToArray();
         var decision = Assert.Single(Decisions(cases[0].Ordinary));
         Assert.True(decision.IsValidReplay());
         var votes = decision.EligibleActions[0].Contributions;

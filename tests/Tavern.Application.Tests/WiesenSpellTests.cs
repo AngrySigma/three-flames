@@ -82,12 +82,12 @@ public sealed class WiesenSpellTests
         var site = At(contact);
         string stage = $"wiesen-{target}-stage";
         Assert.NotNull(site.Stages.Single(s => s.Id == stage).KnockOpens);
-        var trip = Runs(site, "Knock", contact == "vent-tool" ? ["lantern", "crowbar"] : ["lantern"])
+        var trip = Runs(site, "Knock", contact == "vent-tool" ? ["lantern", "lamp-oil", "crowbar"] : ["lantern", "lamp-oil"])
             .First(t => t.Main!.Log.Any(o => o.Subject == stage && o.DungeonText?.Contains("cast Knock") == true));
         var delve = trip.DungeonDelve!;
         Assert.Contains("wiesen-vent-open", delve.World.Flags);
         Assert.Contains(trip.Main!.Log, o => o.Subject == "wiesen-draft-cue");
-        Assert.Empty(trip.UsedSupplies);
+        Assert.Equal("lamp-oil", Assert.Single(trip.UsedSupplies));
         Assert.Equal(0, delve.NoiseChecks);
         if (contact == "barred-shelf")
             Assert.Contains(delve.Turns, t => t.Location == "wiesen-e13" && t.Action == "move");
@@ -104,7 +104,7 @@ public sealed class WiesenSpellTests
         var site = At(contact);
         string stage = $"wiesen-{target}-stage";
         Assert.NotNull(site.Stages.Single(s => s.Id == stage).KnockOpens);
-        var trip = Runs(site, "Knock", "lantern").First(t =>
+        var trip = Runs(site, "Knock", "lantern", "lamp-oil").First(t =>
             t.Main!.Log.Any(o => o.Subject == stage && o.DungeonText?.Contains("cast Knock") == true));
         var delve = trip.DungeonDelve!;
         Assert.Contains($"wiesen-{flag}-open", delve.World.Flags);
@@ -125,7 +125,7 @@ public sealed class WiesenSpellTests
         // Approach from a cleared post so the return budget includes one passage.
         var edge = Icehouse.Edges.Single(e => e.Id == "wiesen-e08") with { InwardFlag = null };
         var site = grille with { Approach = grille.Approach with { To = edge.To }, Edges = [edge] };
-        var trip = Runs(site, "Knock", "lantern").First();
+        var trip = Runs(site, "Knock", "lantern", "lamp-oil").First();
         var forecast = trip.Decisions.Single(d => d.Selection.Action == "action:wiesen-grille").DungeonLight!;
         Assert.Equal(forecast.ReturnNow, forecast.Advance.Single(p => p.Choice == "action:wiesen-grille").Current);
     }
@@ -148,7 +148,7 @@ public sealed class WiesenSpellTests
     {
         var site = At(contact);
         var edge = site.Edges.Single();
-        var runs = Runs(site, "Sleep", "lantern");
+        var runs = Runs(site, "Sleep", "lantern", "lamp-oil");
         var trip = runs.First(t => Duration(t) > 1);
         var delve = trip.DungeonDelve!;
         Assert.Equal(2, delve.Turns.Count(t => t.Location == edge.Id && t.Action == "move"));
@@ -176,7 +176,7 @@ public sealed class WiesenSpellTests
         var near = At(first);
         var far = At(other);
         var site = near with { Edges = near.Edges.AddRange(far.Edges), Triggers = near.Triggers.AddRange(far.Triggers) };
-        var trip = Runs(site, "Sleep", "lantern").First(t =>
+        var trip = Runs(site, "Sleep", "lantern", "lamp-oil").First(t =>
             t.Main!.Log.Any(o => o.DungeonText?.Contains("cast Sleep") == true && o.Value == 4) &&
             t.DungeonDelve!.Turns.Any(turn => turn.Location == far.Edges.Single().Id));
         Assert.Single(trip.DungeonDelve!.Fights);
@@ -189,7 +189,7 @@ public sealed class WiesenSpellTests
     [InlineData("ruprecht-e09")]
     public void MagicMissileCanStrikeEachLivingGuard(string contact)
     {
-        var trip = Runs(At(contact), "Magic Missile", "lantern").First();
+        var trip = Runs(At(contact), "Magic Missile", "lantern", "lamp-oil").First();
         var shot = Assert.Single(trip.Main!.Log, o => o.DungeonText?.Contains("cast Magic Missile") == true);
         Assert.InRange(shot.Value!.Value, 3, 9);
     }

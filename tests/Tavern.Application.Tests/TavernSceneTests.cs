@@ -45,7 +45,7 @@ public sealed class TavernSceneTests : IDisposable
             var ids = view.Roster.Where(h => h.Status == Whereabouts.InTown && h.Condition?.Mobile == true)
                 .Select(h => h.Person.Id);
             await Commit(game, new StartExpeditionPreparation(tick));
-            await Commit(game, new Dispatch(tick, new PartyDraft([.. ids], ["lantern"]),
+            await Commit(game, new Dispatch(tick, new PartyDraft([.. ids], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] },
                 visit == 0 ? "thuins-old-quarry" : "ktt-old-quarry", ExpeditionOrder.Explore));
             for (int i = 1; i <= 3; i++) await Commit(game, new Pass(tick + i));
         }
@@ -95,7 +95,7 @@ public sealed class TavernSceneTests : IDisposable
         game = GameSession.Load(Save);
         var ids = game.GetView().Roster.Select(m => m.Person.Id);
         await Commit(game, new StartExpeditionPreparation(5));
-        await Commit(game, new Dispatch(5, new PartyDraft([.. ids], ["lantern"]), "thuins-old-quarry", ExpeditionOrder.Explore));
+        await Commit(game, new Dispatch(5, new PartyDraft([.. ids], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] }, "thuins-old-quarry", ExpeditionOrder.Explore));
         for (int tick = 6; tick < 9; tick++) await Commit(game, new Pass(tick));
         game = GameSession.Load(Save);
         var cast = Assert.Single(game.GetView().Library.Single().Reports.SelectMany(r => r.Log),
@@ -117,7 +117,7 @@ public sealed class TavernSceneTests : IDisposable
         async Task DispatchTo(int tick, string destination)
         {
             await Commit(game, new StartExpeditionPreparation(tick));
-            await Commit(game, new Dispatch(tick, new PartyDraft([.. ids], ["lantern"]), destination, ExpeditionOrder.Explore));
+            await Commit(game, new Dispatch(tick, new PartyDraft([.. ids], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] }, destination, ExpeditionOrder.Explore));
             await Commit(game, new Pass(tick + 1));
         }
         await DispatchTo(1, "thuins-old-quarry");

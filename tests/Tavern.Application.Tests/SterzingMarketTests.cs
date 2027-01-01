@@ -169,7 +169,7 @@ public sealed class SterzingMarketTests : IDisposable
         const string site = "thuins-old-quarry";
         async Task<ReturnReport> Trip(GameSession session, bool wear)
         {
-            var draft = new PartyDraft([wearer], wear ? [id, "lantern"] : ["lantern"]);
+            var draft = new PartyDraft([wearer], wear ? [id, "lantern", "lamp-oil"] : ["lantern", "lamp-oil"]);
             var carrier = Assert.Single(session.PreviewParty(draft, site).Party!.Formation);
             Assert.Equal(wear ? 3 : 0, carrier.Armour.Save);
             Assert.Equal(wear ? id : null, carrier.Armour.Worn?.Id);

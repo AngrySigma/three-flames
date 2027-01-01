@@ -41,14 +41,14 @@ public sealed partial class ExpeditionSpellTests
             new DungeonStage("second", [new("leave", 1, 0, new([]))])
                 { Inspections = [new("door", "the door"), new("board", "the board", true), new("bell", "the bell")] });
         var town = Study(1, "Detect Magic") with { Dungeon = Site(true) };
-        var result = Enumerable.Range(1, 40).Select(n => (Seed: (ulong)n, Run: Delve(town, Quarry.Id, (ulong)n, "lantern")))
+        var result = Enumerable.Range(1, 40).Select(n => (Seed: (ulong)n, Run: Delve(town, Quarry.Id, (ulong)n, "lantern", "lamp-oil")))
             .First(x => x.Run.Expeditions.Single().Main!.Log.Count(o => o.Subject?.StartsWith("magic-") == true) == 3 &&
                 !x.Run.Expeditions.Single().Main!.Log.Any(o => o.Subject == "magic-bell"));
         var trip = result.Run.Expeditions.Single();
         Assert.Empty(result.Run.PreparedSpells);
         Assert.Single(trip.Decisions, d => d.Selection.Action == "Detect Magic");
         Assert.Single(trip.Main!.Log, o => o.Subject == "magic-door");
-        var other = Delve(town with { Dungeon = Site(false) }, Quarry.Id, result.Seed, "lantern").Expeditions.Single();
+        var other = Delve(town with { Dungeon = Site(false) }, Quarry.Id, result.Seed, "lantern", "lamp-oil").Expeditions.Single();
         Assert.Equal(JsonSerializer.Serialize(trip.Decisions), JsonSerializer.Serialize(other.Decisions));
         Assert.Contains(other.Main!.Log, o => o.Subject == "magic-cup" && o.DungeonText!.Contains("no magic"));
         Assert.Contains(trip.Main.Log, o => o.Subject == "magic-cup" && o.DungeonText!.Contains("detected magic"));
@@ -88,7 +88,7 @@ public sealed partial class ExpeditionSpellTests
         var open = new DungeonStage("contact", [new("open", 1, 0,
             new([new("set-flag", "ktt-frame-dropped")], "choose"))]);
         var town = Study(level, spell) with { Dungeon = Scene(open, new("choose", [action])) with { Pickups = Quarry.Pickups } };
-        var run = Delve(town, Quarry.Id, 2, "lantern");
+        var run = Delve(town, Quarry.Id, 2, "lantern", "lamp-oil");
         Assert.Single(run.Expeditions.Single().Decisions, d => d.Selection.Action == spell);
         Assert.Equal(level == 1 ? 0 : Math.Max(0, SpellPreparation.Slots(town.Progress("scholar").Person,
             WizardResearch.SpellLevel(spell)) - 1), SpellPreparation.Prepared(run, "scholar").Length);
@@ -101,7 +101,7 @@ public sealed partial class ExpeditionSpellTests
             new("delay", [new("hold", 1, 6, new([]))])) with
         { Pickups = [new("parcel", "the parcel", Quarry.Approach.To, 60)] };
         var town = Study(1, "Floating Disc") with { Dungeon = scene };
-        var run = Delve(town, Quarry.Id, 3, "lantern", "pole", "torch", "torch");
+        var run = Delve(town, Quarry.Id, 3, "lantern", "lamp-oil", "pole", "torch", "torch@2");
         var trip = run.Expeditions.Single();
         Assert.Empty(run.PreparedSpells);
         Assert.Equal(6, Assert.Single(trip.Decisions, d => d.Context == "DungeonDisc:parcel").ExplorationTurn);
@@ -126,7 +126,7 @@ public sealed partial class ExpeditionSpellTests
             Negotiations = town.Negotiations.Add("fighter", new(12, 10, OfferTerms.Improved))
         };
         var group = new TravelGroup(Activity.Delve, 1, [
-            new("fighter", new(4, 4, 4, 4, true), ["lantern"]),
+            new("fighter", new(4, 4, 4, 4, true), ["lantern", "lamp-oil"]),
             new("scholar", new(4, 4, 4, 4, true), [])], []);
         var trip = new Expedition(new(3, Quarry.Id, ExpeditionOrder.Explore, ["fighter", "scholar"], [], []),
             group, null, 1, []);
@@ -148,7 +148,7 @@ public sealed partial class ExpeditionSpellTests
         var picker = table.Results.Single(r => r.Outcome == "picker");
         var town = Study(1, "Charm Person") with { AuthoredQuarry = Thuins with
             { WanderingTable = table with { Gate = new(1, 1), Results = [picker] } } };
-        var cast = Enumerable.Range(1, 80).Select(n => Delve(town, Thuins.Id, (ulong)n, "lantern"))
+        var cast = Enumerable.Range(1, 80).Select(n => Delve(town, Thuins.Id, (ulong)n, "lantern", "lamp-oil"))
             .Where(t => t.PreparedSpells.IsEmpty).Select(t => t.Expeditions.Single()).ToArray();
         Assert.Contains(cast, t => t.Main!.Log.Any(o => o.DungeonText?.Contains("resisted") == true));
         Assert.Contains(cast, t => t.Decisions.Any(d => d.Context == picker.Id &&
@@ -176,7 +176,7 @@ public sealed partial class ExpeditionSpellTests
     {
         var foe = new DungeonOpponent("ktt-fox", "a guard", 1, 0, 12, 30, 0, 1, 12);
         var town = Study(1, spell) with { Dungeon = AtEntrance("ktt-fox-fight-stage") with { Opponents = [foe] } };
-        var run = Enumerable.Range(1, 50).Select(n => Delve(town, Quarry.Id, (ulong)n, "lantern"))
+        var run = Enumerable.Range(1, 50).Select(n => Delve(town, Quarry.Id, (ulong)n, "lantern", "lamp-oil"))
             .First(r => r.PreparedSpells.IsEmpty);
         Assert.Single(run.Expeditions.Single().Main!.Log, o => o.DungeonText?.Contains("cast " + spell) == true);
     }

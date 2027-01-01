@@ -87,7 +87,7 @@ public sealed class FirstPlayableTests : IDisposable
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(Copy));
 
         await Commit(game, new StartExpeditionPreparation(5));
-        await Commit(game, new Dispatch(5, new(["fighter"], ["lantern"]), SmallSite.Id));
+        await Commit(game, new Dispatch(5, new(["fighter"], ["lantern", "lamp-oil"]), SmallSite.Id));
         await PassTo(game, 9);
         var second = game.GetView().Library[1].Reports.Single();
         Assert.Contains(second.Log, o => o.Action == "FoundDoorOpen");

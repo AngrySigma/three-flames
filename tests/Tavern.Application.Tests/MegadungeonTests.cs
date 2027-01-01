@@ -43,7 +43,7 @@ public sealed class MegadungeonTests : IDisposable
 
     private static PartyDraft Pack(TavernView view) =>
         new([.. view.Roster.Where(h => h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"])
-        { SupplyQuantities = [new("torch", 7), new("rations", 8)] };
+        { SupplyQuantities = [new("lamp-oil", 1), new("torch", 7), new("rations", 8)] };
 
     private static async Task Send(GameSession game, string id, string? target = null)
     {
@@ -389,7 +389,7 @@ public sealed class MegadungeonTests : IDisposable
         await Recruit(game);
         game = LegacyTown();
         var traveller = game.GetView().Roster.First().Person.Id;
-        var party = new PartyDraft([traveller], ["lantern"]) { SupplyQuantities = [new("rations", 2)] };
+        var party = new PartyDraft([traveller], ["lantern", "lamp-oil"]) { SupplyQuantities = [new("rations", 2)] };
         await Accept(game, new StartExpeditionPreparation(2));
         await Accept(game, new Dispatch(2, party, id, ExpeditionOrder.Explore));
         await Accept(game, new Pass(3));

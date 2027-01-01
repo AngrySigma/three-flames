@@ -130,7 +130,7 @@ public sealed class EncounterEquipmentTests : IDisposable
     [InlineData(6, false)]
     public async Task PossiblyCursedBladeOffersAnExplicitRefusalBeforePickup(int seed, bool refused)
     {
-        var report = await Run((ulong)seed, new(GoblinWeapons.Bows), cursed: true);
+        var report = await Run((ulong)seed, new(GoblinWeapons.Bows), shield: false, cursed: true);
         Assert.Equal(refused, report.Log.Any(o => o is { Action: "DeclinedFoundSword", Actor: "fighter", Subject: "quarry-magic-sword" }));
         Assert.Equal(!refused, report.Settlement.CommonProperty.Any(i => i.Id == "quarry-magic-sword"));
         var path = Path.Combine(directory.FullName, "copy.json");
@@ -146,7 +146,9 @@ public sealed class EncounterEquipmentTests : IDisposable
             Assert.Equal(new[] { "FoundSword", "DeclinedFoundSword" },
                 report.Log.Where(o => o.Subject == "quarry-magic-sword").Select(o => o.Action));
             Assert.DoesNotContain(trace, d => d.Context == "FoundSword");
-            Assert.True((await game.CommitAsync(new Dispatch(7, new(["fighter"], ["lantern"])))).Committed);
+            Assert.True((await game.CommitAsync(new StartExpeditionPreparation(7))).Committed);
+            var second = new PartyDraft(["fighter"], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] };
+            Assert.True((await game.CommitAsync(new Dispatch(7, second))).Committed);
             for (int tick = 8; tick < 13; tick++) await game.CommitAsync(new Pass(tick));
             Assert.Contains(game.GetView().Library.Last().Reports.Single().Log, o => o.Action == "FoundSword");
         }
@@ -160,11 +162,14 @@ public sealed class EncounterEquipmentTests : IDisposable
         bool replayFromV13 = false)
     {
         string path = Path.Combine(directory.FullName, "town.json"), copy = Path.Combine(directory.FullName, "copy.json");
-        var game = GameSession.New(path, seed, quarryContact: contact, quarrySword: new() { PossiblyCursed = cursed });
+        // The refusal course revisits the sword and needs a second paid flask.
+        var game = GameSession.New(path, seed, quarryContact: contact, quarrySword: new() { PossiblyCursed = cursed },
+            firstPlayable: cursed);
         await game.CommitAsync(new StartRecruitment(0));
         Assert.Equal(TownOutcome.Hired, (await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Improved))).Outcome);
         await game.CommitAsync(new FinishRecruitment(0));
-        var draft = new PartyDraft(["fighter"], shield ? ["shield", "lantern"] : ["lantern"]);
+        if (cursed) Assert.True((await game.CommitAsync(new StartExpeditionPreparation(1))).Committed);
+        var draft = new PartyDraft(["fighter"], cursed ? ["lantern", "lamp-oil"] : shield ? ["shield", "torch"] : ["torch"]);
         Assert.Equal(TownOutcome.Dispatched, (await game.CommitAsync(new Dispatch(1, draft))).Outcome);
         await game.CommitAsync(new Pass(2));
         await game.CommitAsync(new Pass(3));
@@ -189,7 +194,7 @@ public sealed class EncounterEquipmentTests : IDisposable
         }
         Assert.Equal(File.ReadAllBytes(path), File.ReadAllBytes(copy));
         var view = GameSession.Load(path).GetView();
-        Assert.Single(view.Stock, i => i.Id == "shield");
+        if (!cursed) Assert.Single(view.Stock, i => i.Id == "shield");
         var report = view.Library.Single().Reports.Single();
         Assert.Equal(report.Settlement.CommonProperty.Any(i => i.Id == "quarry-magic-sword"), view.Stock.Any(i => i.Id == "quarry-magic-sword"));
         return report;

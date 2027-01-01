@@ -96,7 +96,7 @@ public sealed class ExpeditionPreparationTests : IDisposable
     public async Task PublishedStashUnlocksARecoveryGoalAndSeparateConditionalReturn()
     {
         const string site = "thuins-old-quarry", target = "thuins-tally-stash";
-        var draft = new PartyDraft(["fighter", "cleric", "archer", "specialist"], ["lantern"]);
+        var draft = new PartyDraft(["fighter", "cleric", "archer", "specialist"], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] };
         var game = GameSession.NewWithContent(Path.Combine(AppContext.BaseDirectory, "thuins-old-quarry.json"), Save, seed: 4);
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1, "fighter", "cleric", "archer", "specialist");

@@ -240,7 +240,9 @@ public sealed class ThuinsWanderingTests : IDisposable
     {
         int tick = game.GetView().Time.Tick;
         await Commit(game, new StartExpeditionPreparation(tick));
-        await Commit(game, new Dispatch(tick, new(Crew, supplies), Site, ExpeditionOrder.Explore) { Briefing = briefing });
+        var draft = new PartyDraft(Crew, supplies)
+            { SupplyQuantities = supplies.Contains("lantern") ? [new("lamp-oil", 1)] : [] };
+        await Commit(game, new Dispatch(tick, draft, Site, ExpeditionOrder.Explore) { Briefing = briefing });
     }
 
     private static async Task<ReturnReport> Return(GameSession game)

@@ -72,7 +72,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern"]), Destination, ExpeditionOrder.Explore));
+        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern", "lamp-oil"]), Destination, ExpeditionOrder.Explore));
         await PassTo(game, 5);
         var delve = game.GetDeveloperDungeonDelve(3)!;
         Assert.Contains(delve.Turns, t => t.Action == "repair");
@@ -111,7 +111,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+        await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])));
         await PassTo(game, 6);
         game = GameSession.Load(save);
         var blank = game.GetDeveloperDungeonDelve(3)!.World.Objects.Single(o => o.Id == "ktt-demo-blank");
@@ -157,13 +157,13 @@ public sealed class DungeonPointcrawlTests : IDisposable
         var game = GameSession.NewWithContent(pack, save, seed: 4);
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
-        var issued = new PartyDraft([.. Roster], ["lantern", prop]);
+        var issued = new PartyDraft([.. Roster], ["lantern", prop]) { SupplyQuantities = [new("lamp-oil", 1)] };
         Assert.NotNull(game.PreviewParty(issued, Destination).Error);
 
         foreach (int tick in new[] { 2, 6, 10 })
         {
             await Commit(game, new StartExpeditionPreparation(tick));
-            await Commit(game, Send(tick, tick == 6 ? issued : new([.. Roster], ["lantern"])));
+            await Commit(game, Send(tick, tick == 6 ? issued : new([.. Roster], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] }));
             await PassTo(game, tick + 4);
             game = GameSession.Load(save);
             var item = game.GetDeveloperDungeonDelve(tick + 1)!.World.Objects.Single(o => o.Id == prop);
@@ -193,7 +193,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        var draft = new PartyDraft([.. Roster], ["lantern"]) { SupplyQuantities = [new("pole", 2)] };
+        var draft = new PartyDraft([.. Roster], ["lantern", "lamp-oil"]) { SupplyQuantities = [new("pole", 2)] };
         await Commit(game, Send(2, draft));
         await PassTo(game, 6);
         game = GameSession.Load(save);
@@ -225,7 +225,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.Equal("A selected supply is unavailable.", game.PreviewParty(new(["cleric"], [poleId]), Destination).Error);
         string[] visitors = Roster.Where(id => id != "archer" && id != ownerId).ToArray();
         await Commit(game, new StartExpeditionPreparation(6));
-        await Commit(game, Send(6, new([.. visitors], ["lantern"])));
+        await Commit(game, Send(6, new([.. visitors], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] }));
         await PassTo(game, 10);
         game = GameSession.Load(save);
         Assert.Empty(game.GetDeveloperDungeonDelve(7)!.World.StagedGear);
@@ -233,7 +233,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.Contains(recovered.Returned.SelectMany(m => m.Supplies), id => id == poleId);
         Assert.Contains(recovered.Settlement.CommonProperty, i => i.Id == "kit:archer:bow" && i.TreasureXp == 0);
         Assert.DoesNotContain(game.GetView().Roster.Single(a => a.Person.Id == "archer").Person.Equipped, i => i.Id == "bow");
-        var issue = new PartyDraft([.. visitors], [poleId, "kit:archer:bow", "lantern"]);
+        var issue = new PartyDraft([.. visitors], [poleId, "kit:archer:bow", "lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] };
         Assert.Null(game.PreviewParty(issue, Destination).Error);
         await Commit(game, new StartExpeditionPreparation(10));
         await Commit(game, Send(10, issue));
@@ -255,7 +255,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
             await Commit(game, new GatherRumours(0));
             await Hire(game, 1);
             await Commit(game, new StartExpeditionPreparation(2));
-            await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+            await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])));
             await PassTo(game, 6);
             game = GameSession.Load(save);
             var delve = game.GetDeveloperDungeonDelve(3)!;
@@ -356,7 +356,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
             var purchase = await Commit(game, new FinishTownVisit(2) { MarketPurchase = new("sack", 1) });
             string sack = Assert.Single(purchase.MarketReceipt!.InstanceIds);
             await Commit(game, new StartExpeditionPreparation(3));
-            await Commit(game, Send(3, new([.. Roster], ["lantern", sack])));
+            await Commit(game, Send(3, new([.. Roster], ["lantern", "lamp-oil", sack])));
             await PassTo(game, 6);
             var delve = game.GetDeveloperDungeonDelve(4)!;
             if (delve.World.Decoys.IsEmpty) continue;
@@ -408,7 +408,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([Roster[0]], ["lantern"])));
+        await Commit(game, Send(2, new([Roster[0]], ["lantern", "lamp-oil"])));
         await PassTo(game, 5);
         var fight = Assert.Single(GameSession.Load(save).GetDeveloperDungeonDelve(3)!.Fights);
         Assert.False(fight.Won);
@@ -458,7 +458,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
             await Commit(game, new GatherRumours(0));
             await Hire(game, 1);
             await Commit(game, new StartExpeditionPreparation(2));
-            await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+            await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])));
             await PassTo(game, 6);
             var opening = game.GetDeveloperDungeonDelve(3)!;
             var fight = Assert.Single(opening.Fights);
@@ -469,7 +469,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
             displaced = true;
             Assert.True(fox.Remaining > 0);
             await Commit(game, new StartExpeditionPreparation(6));
-            await Commit(game, Send(6, new([.. Roster], ["lantern"])));
+            await Commit(game, Send(6, new([.. Roster], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] }));
             await PassTo(game, 10);
             var second = game.GetDeveloperDungeonDelve(7)!;
             Assert.Empty(second.Fights);
@@ -489,7 +489,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
             await Commit(game, new GatherRumours(0));
             await Hire(game, 1);
             await Commit(game, new StartExpeditionPreparation(2));
-            await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+            await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])));
             await PassTo(game, 6);
             var fight = Assert.Single(game.GetDeveloperDungeonDelve(3)!.Fights);
             if (fight.RangedDamage == 0 || fight.EnemyAttacks != 0) continue;
@@ -541,7 +541,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])) with { Briefing = new(goal) });
+        await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])) with { Briefing = new(goal) });
         await PassTo(game, 4);
         var checkpoint = JsonNode.Parse(File.ReadAllText(save))!;
         bool continued = false, returned = false;
@@ -640,7 +640,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+        await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])));
         await PassTo(game, 6);
         var original = TreasureLoad.From(Assert.Single(game.GetView().Library[0].Reports)).ToArray();
         game = GameSession.Load(save);
@@ -713,7 +713,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])) with { Briefing = new(goal, Caution: caution) });
+        await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])) with { Briefing = new(goal, Caution: caution) });
         await PassTo(game, 6);
         var routes = game.GetDeveloperDecisions(3).Where(d => d.Context == "DungeonRoute")
             .SkipWhile(d => d.DungeonLight?.Room != "ktt-dare-stair").ToArray();
@@ -788,7 +788,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
 
         game = GameSession.Load(save);
         await Commit(game, new StartExpeditionPreparation(6));
-        await Commit(game, Send(6, new([.. Roster], ["lantern"])));
+        await Commit(game, Send(6, new([.. Roster], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] }));
         await PassTo(game, 10);
         Assert.Empty(Knowledge(game).UnresolvedExits);
         Assert.Contains(Knowledge(game).Rooms, r => r.Id == "ktt-red-dog");
@@ -802,7 +802,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.All(reserve.Settlement.Awards, a => Assert.Equal((1m, 12, 21), (a.Shares, a.Silver, a.TreasureXp)));
         Assert.DoesNotContain(reserve.Returned.SelectMany(m => m.Loot), item => item.Id == "ktt-horses-stair");
         await Commit(game, new StartExpeditionPreparation(10));
-        await Commit(game, Send(10, new([.. Roster], ["lantern"])));
+        await Commit(game, Send(10, new([.. Roster], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] }));
         await PassTo(game, 14);
         Assert.Equal(0, Assert.Single(GameSession.Load(save).GetView().Library[2].Reports).TreasureSilver);
     }
@@ -818,7 +818,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Hire(game, 1, crew);
         foreach (var (tick, light) in new[] { (2, "torch"), (6, "lantern") })
         {
-            var draft = new PartyDraft([.. crew], [light])
+            var draft = new PartyDraft([.. crew], light == "lantern" ? ["lantern", "lamp-oil"] : [light])
                 { SupplyQuantities = pace == 60 ? [new("pole", 6)] : [] };
             await Commit(game, new StartExpeditionPreparation(tick));
             Assert.Equal(pace, game.PreviewParty(draft, Destination).Party!.FeetPerTurn);
@@ -848,7 +848,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        var draft = new PartyDraft([.. Roster], ["lantern"]) { SupplyQuantities = [new("pole", 6)] };
+        var draft = new PartyDraft([.. Roster], ["lantern", "lamp-oil"]) { SupplyQuantities = [new("pole", 6)] };
         await Commit(game, new Dispatch(2, draft, Destination, ExpeditionOrder.Explore));
         await PassTo(game, 5);
         Assert.Empty(Knowledge(game).Rooms);
@@ -901,7 +901,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+        await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])));
         await PassTo(game, 4);
         var checkpoint = JsonNode.Parse(File.ReadAllText(save))!;
         var trip = checkpoint["state"]!["expeditions"]![0]!;
@@ -1065,7 +1065,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         var game = GameSession.NewWithContent(Fixture, save, seed: 2319);
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
-        var draft = new PartyDraft([.. Roster], ["lantern"]) { SupplyQuantities = [new("pole", 6)] };
+        var draft = new PartyDraft([.. Roster], ["lantern", "lamp-oil"]) { SupplyQuantities = [new("pole", 6)] };
         foreach (int tick in new[] { 2, 6, 10 })
         {
             game = GameSession.Load(save);
@@ -1103,7 +1103,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+        await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])));
         await PassTo(game, 6);
         game = GameSession.Load(save);
         var first = game.GetDeveloperDungeonDelve(3)!;
@@ -1115,7 +1115,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.DoesNotContain(Knowledge(game).Passages, p => p.Id == "ktt-e15");
 
         await Commit(game, new StartExpeditionPreparation(6));
-        await Commit(game, CautiousGold(6, new([.. Roster], ["lantern"])));
+        await Commit(game, CautiousGold(6, new([.. Roster], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] }));
         await PassTo(game, 10);
         var repeat = game.GetDeveloperDungeonDelve(7)!;
         var report = Assert.Single(game.GetView().Library[1].Reports);
@@ -1124,7 +1124,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.Equal(7, Assert.Single(repeat.World.Objects, o => o.Id == sack.Id).Claim);
 
         await Commit(game, new StartExpeditionPreparation(10));
-        await Commit(game, Send(10, new([.. Roster], ["lantern"])));
+        await Commit(game, Send(10, new([.. Roster], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] }));
         await PassTo(game, 13);
         var third = game.GetDeveloperDungeonDelve(11)!;
         Assert.Empty(third.Fights);
@@ -1247,7 +1247,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+        await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])));
         await PassTo(game, 4);
         var boundary = JsonNode.Parse(File.ReadAllText(save))!;
         var fighter = boundary["state"]!["expeditions"]![0]!["main"]!["members"]!.AsArray()
@@ -1340,7 +1340,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+        await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])));
         await PassTo(game, 6);
         game = GameSession.Load(save);
         var delve = game.GetDeveloperDungeonDelve(3)!;
@@ -1389,7 +1389,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. Roster], ["lantern"])));
+        await Commit(game, Send(2, new([.. Roster], ["lantern", "lamp-oil"])));
         await PassTo(game, 5);
         Assert.Empty(Knowledge(game).Facts);
         await PassTo(game, 6);
@@ -1416,7 +1416,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         if (tookCuff)
         {
             await Commit(game, new StartExpeditionPreparation(6));
-            await Commit(game, Send(6, new([.. Roster], ["lantern"])));
+            await Commit(game, Send(6, new([.. Roster], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1)] }));
             await PassTo(game, 10);
             Assert.DoesNotContain(game.GetView().Library[1].Reports.SelectMany(r => r.Returned).SelectMany(m => m.Loot),
                 i => i.Id == cuff.Id);
@@ -1454,7 +1454,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1, ["fighter"]);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new(["fighter"], ["lantern"])));
+        await Commit(game, Send(2, new(["fighter"], ["lantern", "lamp-oil"])));
         await PassTo(game, 4);
         ulong randomState = 0;
         while (true)
@@ -1515,7 +1515,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1, party);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, Send(2, new([.. party], ["lantern"])));
+        await Commit(game, Send(2, new([.. party], ["lantern", "lamp-oil"])));
         await PassTo(game, 4);
         ulong randomState = 0;
         while (true)
@@ -1621,7 +1621,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern"]), Destination, ExpeditionOrder.Explore));
+        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern", "lamp-oil"]), Destination, ExpeditionOrder.Explore));
         await PassTo(game, 4);
         if (injured)
         {
@@ -1656,7 +1656,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern"]), Destination, ExpeditionOrder.Explore));
+        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern", "lamp-oil"]), Destination, ExpeditionOrder.Explore));
         await PassTo(game, 6);
         var embrace = Assert.Single(game.GetDeveloperDungeonDelve(3)!.Embraces);
         Assert.Equal(("fighter", 3, true), (embrace.Captive, embrace.HeldTurns, embrace.Set));
@@ -1667,7 +1667,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new StartExpeditionPreparation(6, 3));
         game = GameSession.Load(save);
         var searchDraft = new PartyDraft(["cleric", "archer", "specialist"], [])
-            { SupplyQuantities = [new("lantern", 1)] };
+            { SupplyQuantities = [new("lantern", 1), new("lamp-oil", 1)] };
         Assert.Equal(3, game.GetView().PreparingSearchFor);
         Assert.NotNull(game.Validate(new Dispatch(6, searchDraft, Destination, ExpeditionOrder.Explore)));
         Assert.NotNull(game.Validate(new SetSearchTarget(6, 99)));
@@ -1714,7 +1714,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern"]), Destination, ExpeditionOrder.Explore));
+        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern", "lamp-oil"]), Destination, ExpeditionOrder.Explore));
         await PassTo(game, 5);
         Assert.Empty(Knowledge(game).Rescues);
         Assert.Empty(game.GetView().Library[0].Reports);
@@ -1727,7 +1727,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.Equal(Whereabouts.ReportedMissing, game.GetView().Roster.Single(a => a.Person.Id == lead.PersonId).Status);
 
         var searchDraft = new PartyDraft(["cleric", "archer", "specialist"], [])
-            { SupplyQuantities = [new("lantern", 1)] };
+            { SupplyQuantities = [new("lantern", 1), new("lamp-oil", 1)] };
         string late = Path.Combine(directory.FullName, "late.json");
         await game.SaveCopyAsync(late);
 
@@ -1805,7 +1805,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern"]), Destination, ExpeditionOrder.Explore));
+        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern", "lamp-oil"]), Destination, ExpeditionOrder.Explore));
         await PassTo(game, 5);
         var branch = Assert.Single(game.GetDeveloperDungeonDelve(3)!.Branches);
         Assert.Equal("ktt-mouth", branch.EndRoom);
@@ -1843,7 +1843,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern"]), Destination, ExpeditionOrder.Explore));
+        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern", "lamp-oil"]), Destination, ExpeditionOrder.Explore));
         await PassTo(game, 6);
         Assert.Equal("fighter", Assert.Single(Knowledge(game).Rescues).PersonId);
         Assert.Contains("ktt-service-reply-cue", Knowledge(game).CueIds);
@@ -1871,7 +1871,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.Equal(mapped, Knowledge(game).Passages.Any(p => p.Id == "ktt-e16"));
         var draft = new PartyDraft(["cleric", "archer", "specialist"], [])
         {
-            SupplyQuantities = [new("lantern", 1), new("torch", 1), new("pole", 6)]
+            SupplyQuantities = [new("lantern", 1), new("lamp-oil", 1), new("torch", 1), new("pole", 6)]
         };
         await PassTo(game, 10);
         await Commit(game, new StartExpeditionPreparation(10));

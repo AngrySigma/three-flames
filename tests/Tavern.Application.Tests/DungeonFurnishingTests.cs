@@ -765,7 +765,10 @@ public sealed class DungeonFurnishingTests : IDisposable
     private async Task<JsonNode> Outward(GameSession game, int tick, bool avoidLoads = false, bool lit = true, bool explore = false)
     {
         await Commit(game, new StartExpeditionPreparation(tick));
-        await Commit(game, new Dispatch(tick, new PartyDraft([.. Roster], lit ? ["lantern"] : []) { SupplyQuantities = avoidLoads ? [new("torch", 3)] : [] }, Destination, ExpeditionOrder.Explore)
+        var draft = new PartyDraft([.. Roster], lit ? ["lantern"] : [])
+            { SupplyQuantities = lit ? [new("lamp-oil", 1)] : [] };
+        if (avoidLoads) draft = draft with { SupplyQuantities = draft.SupplyQuantities.Add(new("torch", 3)) };
+        await Commit(game, new Dispatch(tick, draft, Destination, ExpeditionOrder.Explore)
             { Briefing = avoidLoads
                 ? new(ExpeditionGoal.Explore, GoalVariation.AvoidAddedLoads, ExpeditionCaution.Bold)
                 : new(explore ? ExpeditionGoal.Explore : ExpeditionGoal.GetTheGold) });

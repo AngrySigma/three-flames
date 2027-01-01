@@ -34,7 +34,7 @@ public sealed class FoundSwordChoiceTests : IDisposable
         Assert.Equal(weapon, gear.Single(i => i.MeleeWeapon != MeleeWeapon.None).MeleeWeapon);
         Assert.Equal(TownOutcome.Hired, (await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Improved))).Outcome);
         await game.CommitAsync(new FinishRecruitment(0));
-        var draft = new PartyDraft(["fighter"], ["lantern"]);
+        var draft = new PartyDraft(["fighter"], ["torch"]);
         Assert.Equal(gear.ToArray(), game.PreviewParty(draft).Party!.Formation.Single().Member.Equipped.ToArray());
         await game.CommitAsync(new Dispatch(1, draft));
         await game.CommitAsync(new Pass(2));
@@ -77,7 +77,7 @@ public sealed class FoundSwordChoiceTests : IDisposable
         await game.CommitAsync(new StartRecruitment(0));
         await game.CommitAsync(new Offer(0, "fighter", OfferTerms.Improved));
         await game.CommitAsync(new FinishRecruitment(0));
-        await game.CommitAsync(new Dispatch(1, new PartyDraft(["fighter"], ["lantern"])));
+        await game.CommitAsync(new Dispatch(1, new PartyDraft(["fighter"], ["torch"])));
         await game.CommitAsync(new Pass(2));
         await game.CommitAsync(new Pass(3));
         var json = JsonNode.Parse(File.ReadAllText(path))!;

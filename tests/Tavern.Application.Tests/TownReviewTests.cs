@@ -140,7 +140,7 @@ public sealed class TownReviewTests : IDisposable
         Assert.NotNull(game.PreviewParty(new(["fighter", "cleric", "linkboy", "linkboy@2", "linkboy@3"], [])).Party);
 
         string[] travelling = ["fighter", "cleric", "archer", "specialist", "linkboy"];
-        var draft = new PartyDraft([.. travelling], ["lantern"]);
+        var draft = new PartyDraft([.. travelling], ["lantern", "lamp-oil"]);
         await Commit(game, new StartExpeditionPreparation(3), TownOutcome.PreparationStarted);
         var preview = game.PreviewParty(draft, SmallSite.Id).Party!;
         Assert.Equal("linkboy", Assert.Single(preview.EmployerGroups.Single(group => group.EmployerId == "cleric").RetainerIds));

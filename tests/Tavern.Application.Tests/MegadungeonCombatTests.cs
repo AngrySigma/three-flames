@@ -34,7 +34,7 @@ public sealed class MegadungeonCombatTests
             { Level = level, AuthoredPersona = false, Spellbook = spell == null ? [] : [spell] };
         var town = TownState.New(seed);
         Condition health = fragile ? new(1, 1, 0, 0, true) : new(24, 24, 24, 24, true);
-        var group = new TravelGroup(Activity.Delve, 1, [new(person.Id, health, ["lantern", "rope"])
+        var group = new TravelGroup(Activity.Delve, 1, [new(person.Id, health, ["lantern", "lamp-oil", "rope"])
             { PersonalKit = equipped ? default : [] }], []);
         var trip = new Expedition(new(3, "trestle-adit", ExpeditionOrder.Explore, [person.Id], [], []),
             group, null, seed, []) { Beneath = new("split-workings") };
@@ -168,7 +168,7 @@ public sealed class MegadungeonCombatTests
             foreach (var a in call.Applicants.Where(a => a.Person.Level == 1).Take(2))
                 await Accept(game, new Offer(1, a.Person.Id, OfferTerms.Improved));
             var hired = await Accept(game, new FinishRecruitment(1));
-            var draft = new PartyDraft([.. hired.Roster.Where(h => h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern"])
+            var draft = new PartyDraft([.. hired.Roster.Where(h => h.Condition?.Mobile == true).Select(h => h.Person.Id)], ["lantern", "lamp-oil"])
                 { SupplyQuantities = [new("torch", 7), new("rations", 8)] };
             await Accept(game, new StartExpeditionPreparation(2));
             await Accept(game, new Dispatch(2, draft, "trestle-adit", ExpeditionOrder.Explore) { Confirmed = true });

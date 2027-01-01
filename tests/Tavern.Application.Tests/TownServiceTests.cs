@@ -109,7 +109,7 @@ public sealed class TownServiceTests : IDisposable
         foreach (var a in game.GetView().Applicants.Where(a => a.Person.Level == 1).Take(4))
             await Commit(game, new Offer(0, a.Person.Id, OfferTerms.Improved));
         await Commit(game, new FinishRecruitment(0));
-        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern"]);
+        var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern", "lamp-oil"]);
         await Commit(game, new StartExpeditionPreparation(1));
         await Commit(game, new Dispatch(1, party, "thuins-old-quarry", ExpeditionOrder.Explore)
             { Briefing = new(ExpeditionGoal.Explore, Caution: ExpeditionCaution.Bold) });

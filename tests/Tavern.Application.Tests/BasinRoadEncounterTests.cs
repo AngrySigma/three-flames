@@ -155,7 +155,7 @@ public sealed class BasinRoadEncounterTests : IDisposable
         await Commit(game, new FinishRecruitment(1));
         await AdvanceTo(game, startPreparation);
         await Commit(game, new StartExpeditionPreparation(startPreparation));
-        await Commit(game, new Dispatch(startPreparation, new([.. crew], ["lantern"]), Destination, ExpeditionOrder.Explore));
+        await Commit(game, new Dispatch(startPreparation, new([.. crew], ["lantern", "lamp-oil"]), Destination, ExpeditionOrder.Explore));
     }
 
     private static async Task AdvanceTo(GameSession game, int tick)

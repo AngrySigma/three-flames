@@ -102,10 +102,10 @@ public sealed partial class ExpeditionSpellTests
     public void KnockOpensTheFasteningWithoutTakingOrConsumingTools(string target, string exposed)
     {
         var town = Study(3, "Knock") with { Dungeon = AtEntrance($"ktt-{target}-stage") };
-        var result = Delve(town, Quarry.Id, 2, "lantern");
+        var result = Delve(town, Quarry.Id, 2, "lantern", "lamp-oil");
         var trip = result.Expeditions.Single();
         Assert.Empty(result.PreparedSpells);
-        Assert.Empty(trip.UsedSupplies);
+        Assert.Equal("lamp-oil", Assert.Single(trip.UsedSupplies));
         Assert.Contains(trip.Main!.Log, o => o.Actor == "scholar" && o.DungeonText?.Contains("cast Knock") == true);
         Assert.Contains("ktt-" + target + "-opened", trip.DungeonDelve!.World.Flags);
         Assert.Contains(trip.DungeonDelve.World.Objects, o => o.Id == exposed && o.Exposed && o.Claim == null);
@@ -132,7 +132,7 @@ public sealed partial class ExpeditionSpellTests
             var actor = study.ApplicantProfiles["scholar"];
             var trained = actor with { SkillIncreases = actor.SkillIncreases.SetItem(skill, ranks) };
             var town = study with { ApplicantProfiles = study.ApplicantProfiles.SetItem(actor.Id, trained) };
-            var trip = Delve(town, Quarry.Id, (ulong)seed, "lantern").Expeditions.Single();
+            var trip = Delve(town, Quarry.Id, (ulong)seed, "lantern", "lamp-oil").Expeditions.Single();
             var decision = Assert.Single(trip.Decisions, d => d.Context == "DungeonStage:test-stage");
             Assert.Single(decision.Selection.EligibleActions);
             Assert.Single(trip.DungeonDelve!.Turns, t => t.Action == action);
@@ -143,7 +143,7 @@ public sealed partial class ExpeditionSpellTests
     [Fact]
     public void AStuckDoorOpensWithoutANoiseRoll()
     {
-        var town = Delve(Study(3, "Knock"), SmallSite.Id, 1, "lantern");
+        var town = Delve(Study(3, "Knock"), SmallSite.Id, 1, "lantern", "lamp-oil");
         var trip = town.Expeditions.Single();
         Assert.Contains(trip.Main!.Log, o => o.Action == "CastKnock");
         Assert.Contains(trip.Main.Log, o => o.Action == "DiscoveredChamber");
@@ -164,7 +164,7 @@ public sealed partial class ExpeditionSpellTests
             Dungeon = AtEntrance(stage.Id) with { Stages = [stage] },
             Personalities = study.Personalities.SetItem("scholar", Personality.Hasty | Personality.Thrifty)
         };
-        var trip = Delve(town, Quarry.Id, 1, "lantern").Expeditions.Single();
+        var trip = Delve(town, Quarry.Id, 1, "lantern", "lamp-oil").Expeditions.Single();
         var choice = Assert.Single(trip.Decisions, d => d.Context == "ExpeditionSpell");
         Assert.Equal("scholar", choice.Actor);
         Assert.True(choice.Selection.IsValidReplay());
@@ -192,7 +192,7 @@ public sealed partial class ExpeditionSpellTests
         foe = foe with { Id = "ktt-fox", Defence = 30, DamageDie = 1, Persistent = true };
         site = site with { Opponents = [foe] };
         var town = Study(1, "Sleep") with { Dungeon = site };
-        var results = Enumerable.Range(1, 20).Select(seed => Delve(town, site.Id, (ulong)seed, "lantern"));
+        var results = Enumerable.Range(1, 20).Select(seed => Delve(town, site.Id, (ulong)seed, "lantern", "lamp-oil"));
         if (id != "living")
         {
             foreach (var run in results)
@@ -225,7 +225,7 @@ public sealed partial class ExpeditionSpellTests
             Dungeon = site, PreparedSpells = study.PreparedSpells.SetItem("scholar", "Sleep"),
             AdditionalPreparedSpells = study.AdditionalPreparedSpells.SetItem("scholar", ["Magic Missile"])
         };
-        var result = Enumerable.Range(1, 100).Select(seed => Delve(town, site.Id, (ulong)seed, "lantern"))
+        var result = Enumerable.Range(1, 100).Select(seed => Delve(town, site.Id, (ulong)seed, "lantern", "lamp-oil"))
             .First(r => r.Expeditions.Single().Decisions.FirstOrDefault(d => d.Context == "ExpeditionSpell")
                 ?.Selection.Action == "Sleep");
         var decision = Assert.Single(result.Expeditions.Single().Decisions, d => d.Context == "ExpeditionSpell");
@@ -238,7 +238,7 @@ public sealed partial class ExpeditionSpellTests
 
         // Even the lowest shared attack roll hits the unarmoured wizard every round.
         var mob = site.Opponents[0] with { Count = 3, HitDice = 4 };
-        var interrupted = Delve(town with { Dungeon = site with { Opponents = [mob] } }, site.Id, 1, "lantern");
+        var interrupted = Delve(town with { Dungeon = site with { Opponents = [mob] } }, site.Id, 1, "lantern", "lamp-oil");
         var trip = interrupted.Expeditions.Single();
         Assert.Contains(trip.Main!.Log, o => o.DungeonText?.Contains("was struck") == true);
         Assert.DoesNotContain(trip.Decisions, d => d.Context == "ExpeditionSpell");
@@ -250,7 +250,7 @@ public sealed partial class ExpeditionSpellTests
     public void SleepInTheBayCanSecureThePayWithoutKillingTheDog()
     {
         var study = Study(1, "Sleep");
-        var result = Enumerable.Range(1, 200).Select(seed => Delve(study, Thuins.Id, (ulong)seed, "lantern"))
+        var result = Enumerable.Range(1, 200).Select(seed => Delve(study, Thuins.Id, (ulong)seed, "lantern", "lamp-oil"))
             .First(r => r.PreparedSpells.IsEmpty && r.Expeditions.Single().AuthoredDelve!.World.ClaimedPickups.Contains(Thuins.Pay.Id));
         var trip = result.Expeditions.Single();
         Assert.Contains(trip.Main!.Log, o => o.Action == "BayDogAsleep");

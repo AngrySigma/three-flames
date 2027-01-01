@@ -235,7 +235,7 @@ public sealed class PersonaTests : IDisposable
         var game = await Join(await Join(GameSession.NewBundledCampaign(Save), "specialist"), "fighter");
         await Accept(game, new StartExpeditionPreparation(8));
         Assert.False((await game.CommitAsync(new SpendWatchTogether(8, "fighter"))).Committed);
-        await Accept(game, new Dispatch(8, new PartyDraft(["fighter", "specialist"], ["lantern"]),
+        await Accept(game, new Dispatch(8, new PartyDraft(["fighter", "specialist"], ["lantern", "lamp-oil"]),
             "thuins-old-quarry", ExpeditionOrder.Explore) { Confirmed = true });
         Assert.False((await game.CommitAsync(new TalkTo(9, "specialist"))).Committed);
         Assert.False((await game.CommitAsync(new SpendWatchTogether(9, "fighter"))).Committed);
@@ -261,7 +261,7 @@ public sealed class PersonaTests : IDisposable
         var game = await Join(await Join(await Join(GameSession.NewBundledCampaign(Save),
             "specialist"), "fighter"), "scholar");
         await Accept(game, new StartExpeditionPreparation(12));
-        await Accept(game, new Dispatch(12, new PartyDraft(["fighter", "specialist"], ["lantern"]),
+        await Accept(game, new Dispatch(12, new PartyDraft(["fighter", "specialist"], ["lantern", "lamp-oil"]),
             "thuins-old-quarry", ExpeditionOrder.Explore) { Confirmed = true });
         await Accept(game, new Pass(13));
         await Accept(game, new Pass(14));
@@ -322,7 +322,7 @@ public sealed class PersonaTests : IDisposable
         // On a later trip the fit rivals and their wounded friend contribute
         // to the very same live decision in the Split Workings.
         var members = report.Returned.SetItem(2, report.Returned[2] with { Health = new(2, 3, 2, 2, true) });
-        var group = new TravelGroup(Activity.Delve, 1, members.SetItem(0, members[0] with { Supplies = ["lantern"] }), []);
+        var group = new TravelGroup(Activity.Delve, 1, members.SetItem(0, members[0] with { Supplies = ["lantern", "lamp-oil"] }), []);
         Expedition next = new(new(22, "trestle-adit", ExpeditionOrder.Explore, [.. ids], [], []), group, null, 5, [])
             { Beneath = new("split-workings") };
         var away = second with { Tick = 24, Expeditions = second.Expeditions.Add(next) };
