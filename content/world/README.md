@@ -1,12 +1,13 @@
-# Editing Sterzing and the two entrances
+# Editing Sterzing, the castle approach and the two entrances
 
-These three files are plain JSON. Edit the source and rebuild the game. Core reads the embedded records when it first uses each catalogue. Keep array order and IDs stable for menu order, seeded rumours and saved campaigns.
+These files are plain JSON. Edit the source and rebuild the game. Core reads the embedded records when it first uses each catalogue. Keep array order and IDs stable for menu order, seeded rumours and saved campaigns.
 
 | To change | Edit | Keep in mind |
 |---|---|---|
 | City menu names | [city-sites.json](city-sites.json) | A `watch_cost` of 0 allows free inspection. A cost of 1 opens a visit. Keep the tavern free and the Rathaus at one watch. Service offers and saved visits rely on those costs. |
 | Rathaus notices | [rathaus-petitions.json](rathaus-petitions.json) | Edit `title` and `requirement` together. The game checks a mapped location in a returned report. Existing claims must still match `reward_silver` and the target. |
 | Map positions, entry regions and opening hints | [megadungeon-entrances.json](megadungeon-entrances.json) | Keep Trestle Adit first. The first entry matches the primary approach in [Beneath Sterzing](../dungeons/beneath-sterzing/pack.json). Keep x and y within the map dimensions, starting at zero. |
+| The live road to Reifenstein | [Castle approach](reifenstein-approach.json) | Keep the two watches and use profiles from the [regional book](../region/basin-road-encounters/README.md). The party follows the reverse route on the way home. |
 
 ## Petition targets
 

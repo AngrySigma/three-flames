@@ -220,6 +220,7 @@ public sealed class GameSession
         var town = session.state;
         var opening = session.GetView();
         var quarry = town.AuthoredQuarry!;
+        ReifensteinApproach.Validate(quarry.RoadEncounters!);
         var quarryRooms = new[] { quarry.Mouth, quarry.Fork, quarry.Recess, quarry.Bay };
         foreach (var petition in Rathaus.Catalogue(town))
         {
