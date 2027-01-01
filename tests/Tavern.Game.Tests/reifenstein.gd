@@ -82,7 +82,7 @@ func ordinary():
     check(label("Entry order · On arrival") and not label("Final release authorized"), "Carried castle orders over")
 
 func check_light():
-    check(label("Lanterns are reusable") and label("25 Kreuzer each"), "Missing fuel terms")
+    check(label("Lanterns are reusable") and not label("Can buy") and not label("Kreuzer each"), "Fuel terms")
     await click("Toggle Light supplies")
     check(not button("Pack one more Lantern") and not button("Pack one more Flask of lamp oil"), "Separate light sections")
     await click("Toggle Light supplies")
@@ -96,10 +96,10 @@ func check_light():
     await click("Pack one less Lantern")
     await click("Pack one more Flask of lamp oil")
     check(label("Oil alone") and label("Light from supplies · 0 turns"), "Oil gave free light")
-    check(label("Buy 1 × Flask of lamp oil · 25 Kreuzer"), "Missing flask cost")
+    check(not label("Buy 1 ×"), "Purchasing in preparation")
     await click("Pack one more Lantern")
     await click("Pack one more Flask of lamp oil")
-    check(label("Light from supplies · 48 turns") and label("Buy 2 × Flask of lamp oil · 50 Kreuzer"), "Refill quantity")
+    check(label("Light from supplies · 48 turns") and not button("Pack one more Flask of lamp oil"), "Refill quantity")
     capture("oil")
     await click("Pack one less Flask of lamp oil")
     check(label("Light from supplies · 24 turns"), "Flask removal")
@@ -141,6 +141,28 @@ func only_thuins():
         for choice in town.find_children("*", "Button", true, false):
             check(not choice.is_visible_in_tree() or not site in choice.text, "Premature destination " + site)
 
+func buy(item: String, quantity: int):
+    await click("Back to Sterzing")
+    await click("Market")
+    await click("Visit ·")
+    await click("Browse provisions")
+    await click(item + " ·")
+    for extra in quantity - 1:
+        await click("Buy one more")
+    if item == "Flask of lamp oil":
+        check(label("Total · 50 Kreuzer"), "Missing price at Market")
+        capture("market-oil")
+    await click("Buy and finish visit")
+    await clear_notices()
+    await click("The Three Flames")
+
+func save_path() -> String:
+    var args := OS.get_cmdline_user_args()
+    return args[args.find("--save" if "--save" in args else "--load") + 1]
+
+func state() -> Dictionary:
+    return JSON.parse_string(FileAccess.get_file_as_string(save_path())).state
+
 func first_visit():
     check(not button("Journal"), "Journal still in the Great hall")
     await click("Library")
@@ -167,14 +189,34 @@ func first_visit():
     await click("Orders")
     only_thuins()
     check(label("Thuins Quarry") and not button("Enter on arrival"), "Wrong opening orders")
-    await click("Finish without dispatching")
-    await clear_notices()
+    await click("Supplies")
+    check(label("Tavern stores are empty") and not button("Pack one more"), "Unowned supplies")
+    capture("empty-stores")
+    await click("Cancel preparation")
+    check(state().tick == 1, "Opening draft cost a watch")
+    await buy("Flask of lamp oil", 2)
     await click("Great hall")
     await click("Gather rumours")
     await clear_notices()
     await click("Library")
+    await click("Reifenstein")
     await click("Rumours")
     check(label("Rumours") and (label("four fathers") or label("new porter")), "Missing castle rumour")
+    await buy("Lantern", 2)
+    await buy("Torch", 1)
+    await buy("Rations", 8)
+    await click("Great hall")
+    await click("Pass watch")
+    await clear_notices()
+    var stored := state()
+    var before := FileAccess.get_sha256(save_path())
+    await click("Prepare expedition")
+    await click("+  ")
+    await click("Supplies")
+    await click("Pack one more Lantern")
+    await click("Pack one more Flask of lamp oil")
+    await click("Cancel preparation")
+    check(FileAccess.get_sha256(save_path()) == before, "Cancelling changed the campaign")
     await click("Library")
     await click("Reifenstein")
     hidden()
@@ -183,8 +225,8 @@ func first_visit():
     await click("Reifenstein")
     await prepare()
     hidden()
-    check(label("Entry order · On arrival") and label("Depart · Day 2 · Morning"), "Default entry or departure")
-    check(label("Arrive · Day 2 · Evening") and label("Home · Day 3 · Afternoon"), "Immediate forecast")
+    check(label("Entry order · On arrival") and label("Depart · Day 3 · Morning"), "Default entry or departure")
+    check(label("Arrive · Day 3 · Evening") and label("Home · Day 4 · Afternoon"), "Immediate forecast")
     capture("arrival")
     await click("Evening")
     check(label("Camp outside · 0 watches · 0 rations"), "Arrival watch should not require camp")
@@ -205,10 +247,13 @@ func first_visit():
     await click("Cautious")
     check(label("Entry order · Morning") and label("Caution · Cautious"), "Goal replaced watch")
     check(label("Camp outside · 2 watches · 1 ration each"), "Wrong camp")
-    check(label("Enter · Day 3 · Morning") and label("Home · Day 3 · Night"), "Timed forecast")
+    check(label("Enter · Day 4 · Morning") and label("Home · Day 4 · Night"), "Timed forecast")
     hidden()
     capture("camp")
     await dispatch()
+    var sent := state()
+    check(sent.tick == stored.tick + 1 and sent.market.receipts == stored.market.receipts and
+        sent.town_costs_kreuzer == stored.town_costs_kreuzer and not label("Bought "), "Extra time or payment")
     check(label("No account has reached") and label("Entry order · Morning"), "Dispatch receipt")
     hidden()
     capture("booked")
@@ -217,7 +262,7 @@ func revisit():
     await click("Library")
     await click("All journals")
     await click("Reifenstein · Day")
-    check(label("Entry order · Morning") and label("Home · Day 3 · Night"), "Reloaded orders")
+    check(label("Entry order · Morning") and label("Home · Day 4 · Night"), "Reloaded orders")
     hidden()
     for watch in 12:
         await click("Great hall")
@@ -269,8 +314,7 @@ func revisit():
     capture("ordinary")
     await dispatch("Thuins Quarry")
     check(label("Thuins Quarry") and not label("Entry order") and label("No account has reached"), "Ordinary receipt")
-    var save := OS.get_cmdline_user_args()[1]
-    var before := FileAccess.get_sha256(save)
+    var before := FileAccess.get_sha256(save_path())
     await click("Library")
     await click("Reifenstein")
     await click("Journals")
@@ -290,7 +334,34 @@ func revisit():
     check(not label("No account has reached"), "Stale account")
     capture("all")
     await click("Back to Library")
-    check(not button("Journals") and FileAccess.get_sha256(save) == before, "Reading changed the game")
+    check(not button("Journals") and FileAccess.get_sha256(save_path()) == before, "Reading changed the game")
+
+func overdue_search():
+    await click("Library")
+    await click("All journals")
+    for b in town.find_children("*", "Button", true, false):
+        if b.is_visible_in_tree() and " · Overdue" in b.text:
+            await click(b.text)
+            break
+    var before := state()
+    await click("Prepare search party")
+    await click("+  ")
+    await click("Supplies")
+    await click("+  Rope")
+    check(label("Packed · ") and not label("Can buy"), "Search stock")
+    await click("Cancel preparation")
+    var cancelled := state()
+    check(button("Prepare search party") != null and cancelled.tick == before.tick and
+        cancelled.expeditions.size() == before.expeditions.size(), "Lost overdue account")
+    await click("Prepare search party")
+    check(not button("Review departure"), "Search retained the previous draft")
+    await click("+  ")
+    await click("Supplies")
+    check(button("+  Rope") != null and not label("Packed · "), "Search retained the pack")
+    await click("Review departure")
+    await click("Confirm departure · 1 watch")
+    check(state().tick == before.tick + 1 and state().expeditions.size() == before.expeditions.size() + 1,
+        "Search did not dispatch for one watch")
 
 func after_warning():
     # Optional disposable campaign with a delivered warning.
@@ -337,7 +408,9 @@ func run():
         RenderingServer.render_loop_enabled = false
     await clear_notices()
     await click("The Three Flames")
-    if "--ending" in args:
+    if "--overdue" in args:
+        await overdue_search()
+    elif "--ending" in args:
         await ending()
     elif "--warning" in args:
         await after_warning()

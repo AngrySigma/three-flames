@@ -27,7 +27,11 @@ await Commit(new FinishRecruitment(0));
 await Commit(new GatherRumours(1));
 File.Copy(save, Save("known"));
 for (int tick = 2; tick < 5; tick++) await Commit(new Pass(tick));
-File.Copy(save, Save("study"));
+// Supply the five loads for the casting threshold check in this copy only.
+var study = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(save))!;
+var stock = study["state"]!["purchased_supplies"]!.AsArray();
+for (int i = 1; i <= 5; i++) stock.Add(i == 1 ? "pole" : $"pole@{i}");
+File.WriteAllText(Save("study"), study.ToJsonString());
 await Commit(new StartExpeditionPreparation(5));
 await Commit(new Dispatch(5, new PartyDraft(["recruit-3"], ["torch"]), "keep-them-at-table", ExpeditionOrder.Explore));
 await Commit(new Pass(6));

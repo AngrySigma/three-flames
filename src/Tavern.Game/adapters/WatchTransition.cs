@@ -60,7 +60,7 @@ public partial class TownScreen
             RunInn => "inn",
             GatherRumours => "rumours",
             FinishRecruitment => "hire",
-            Dispatch or SearchExpedition or FinishExpeditionPreparation => "prepare",
+            Dispatch or SearchExpedition => "prepare",
             FinishTownVisit => "visit",
             _ => "pass"
         };

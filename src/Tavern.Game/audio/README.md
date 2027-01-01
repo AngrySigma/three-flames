@@ -27,7 +27,8 @@ Entering preparation starts The Adventure Begins. The player loops the
 full recording from zero through changes to the draft, review and rejected
 dispatches. Confirmation disables looping on that same player. The last
 1.5 seconds of the current pass blend into the Library journal, with a shorter
-fade if confirmed near the end. Cancelling starts the return fade immediately.
+fade if confirmed near the end. Cancelling spends no time and starts the
+fade back to the room where preparation opened.
 Changing musical locations or opening a scored report interrupts departure.
 Loading a preparation save starts the expedition theme. Loading after
 dispatch plays the current location. No music state is saved.

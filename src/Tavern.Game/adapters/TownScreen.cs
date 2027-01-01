@@ -282,7 +282,8 @@ public partial class TownScreen : Control
         Submit(new StartExpeditionPreparation(view.Time.Tick, target), () =>
         {
             ResetDraft();
-            CloseInspection();
+            // A cancelled search returns to the same entry or map.
+            if (!ReadingLibrary) CloseInspection();
             SetDraftDestination(view.PreparingSearchFor, destination);
         });
 
@@ -320,14 +321,17 @@ public partial class TownScreen : Control
     {
         bool wasReview = showReview;
         ResetDraft();
-        room = wasReview ? Room.Journal : Room.Hall;
-        if (wasReview) examinedDeparture = view.Library.LastOrDefault()?.DepartureTick;
+        if (!wasReview) return;
+        CloseInspection();
+        room = Room.Journal;
+        examinedDeparture = view.Library.LastOrDefault()?.DepartureTick;
     }
 
     private PartyDraft Draft() => new(
         view.Roster.Select(hire => hire.Person.Id).Where(draftMembers.Contains).ToImmutableArray(),
         draftSupplies.ToImmutableArray())
     {
+        StockOnly = true,
         SupplyQuantities = view.MarketSupplies.Where(offer => draftQuantities.ContainsKey(offer.SupplyId))
             .Select(offer => new SupplyQuantity(offer.SupplyId, draftQuantities[offer.SupplyId])).ToImmutableArray()
     };
@@ -441,8 +445,8 @@ public partial class TownScreen : Control
         else if (place == Place.Tavern && InTown && room == Room.Conversations) ChooseRoom(Room.Journal);
         else if (place == Place.Tavern && InTown && room == Room.Journal && examinedDeparture == null)
             BackToLibrary(journalDestination);
-        else if (examinedPerson != null || examinedItem != null || examinedDeparture != null ||
-            examinedMemorial != null || examinedLocation != null) Change(CloseSheet);
+        else if (examinedPerson != null || examinedItem != null || examinedMemorial != null ||
+            InTown && (examinedDeparture != null || examinedLocation != null)) Change(CloseSheet);
         else if (place == Place.Tavern && InTown && room == Room.Retainers) ChooseRoom(Room.Hall);
         else if (desktop != null && selectedSite == null) ShowMenu();
         else if (place != Place.City && InTown) Navigate(Place.City);

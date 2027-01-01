@@ -167,7 +167,7 @@ public partial class TownScreen
                 foreach (var fact in matching) WitnessNote(fact.Location, fact.Description, fact.Report, fact.ObservedTick);
                 foreach (int tick in matching.Select(fact => fact.SearchDeparture).OfType<int>().Distinct()
                     .Where(view.SearchableDepartures.Contains))
-                    ButtonFor(notes, $"Prepare search · {Date(tick)} · 1 watch", async () => await OpenDraft(tick));
+                    ButtonFor(notes, $"Prepare search · {Date(tick)}", async () => await OpenDraft(tick));
             }
             if (exits.Length == 0) return;
             RowTitle(notes, "Unresolved exits");

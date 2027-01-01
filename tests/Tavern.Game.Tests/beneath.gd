@@ -100,10 +100,8 @@ func pack():
         if button("+  "):
             await click("+  ")
     await click("Supplies")
-    await click("Pack one more Lantern")
-    await click("Pack one more Flask of lamp oil")
-    check(label("Light from supplies · 2 watches"), "Wrong lantern reserve")
-    for i in 7:
+    check(label("One flask lasts 2 watches"), "Missing lantern guidance")
+    for i in 9:
         await click("Pack one more Torch")
     check(label("Light from supplies · 9 watches"), "Wrong combined light reserve")
     for i in 8:

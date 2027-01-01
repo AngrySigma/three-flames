@@ -122,7 +122,7 @@ public partial class TownScreen
         if (metadata?.Megadungeon is { } regions)
         {
             DrawRegionEntrance(sheet, regions);
-            ButtonFor(sheet, $"Prepare via {metadata.Name} · 1 watch",
+            ButtonFor(sheet, $"Prepare via {metadata.Name}",
                 async () => await OpenDraft(destination: selected), paper: true);
             if (view.RegionalMap.Destinations.Any(site => site.Id == selected))
                 ButtonFor(sheet, "Open regional map", () => Change(() => OpenRegionalMap(selected)), paper: true);

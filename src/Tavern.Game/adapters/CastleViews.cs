@@ -64,7 +64,7 @@ public partial class TownScreen
     private void DrawCastleApproach(Control sheet, DestinationView site)
     {
         Note(sheet, CastleRoad, true);
-        ButtonFor(sheet, "Prepare via Reifenstein · 1 watch", async () => await OpenDraft(destination: site.Id), paper: true);
+        ButtonFor(sheet, "Prepare via Reifenstein", async () => await OpenDraft(destination: site.Id), paper: true);
         foreach (var goal in site.Briefings.Goals.Where(g => g.TargetId != null))
             Note(sheet, $"Reported opportunity · {goal.Name}", true);
         if (site.CanAuthorizeRelease)

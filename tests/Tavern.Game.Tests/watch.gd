@@ -35,7 +35,7 @@ func click(prefix: String):
             b.pressed.emit()
             await process_frame
             await process_frame
-            if prefix in ["OK", "End conversation"]:
+            if prefix in ["OK", "End conversation", "Cancel preparation"]:
                 for i in 600:
                     if not is_instance_valid(b) or not b.is_inside_tree():
                         return
@@ -184,8 +184,10 @@ func run():
         await click("The Three Flames")
         await click("Prepare expedition")
         check(transitions == 0, "Opening draft spent time")
-        await watch("Finish without dispatching", "prepare", "Day 1\nAfternoon")
+        await click("Cancel preparation")
+        check(transitions == 0 and label("Day 1\nMorning"), "Cancel spent a watch")
         await click("Great hall")
+        await watch("Pass watch", "pass", "Day 1\nAfternoon")
         await watch("Run the inn", "inn", "Day 1\nEvening")
         check(label("Due at dawn\n1 G") and not label("Keeper’s notices"), "Wrong earnings or shortcut leaked")
         await watch("Run the inn", "inn", "Day 1\nNight")
@@ -216,9 +218,12 @@ func run():
         town.find_children("*", "OptionButton", true, false)[0].item_selected.emit(1)
         await click("Confirm search")
         check(transitions == 2, "Starting recruitment spent time")
+        await click("Improved")
         await watch("Finish recruitment", "hire", "Day 2\nNight")
-        await click("Great hall")
-        await watch("Pass watch", "pass", "Day 3\nMorning")
+        await click("Prepare expedition")
+        await click("+  ")
+        await click("Review departure")
+        await watch("Confirm departure · 1 watch", "prepare", "Day 3\nMorning")
         await click("Continue")
         await click("Notices")
         await click("Daily accounts")

@@ -214,7 +214,7 @@ public partial class TownScreen
         }
         Gap(details);
         Note(details, FundsLabel);
-        Note(details, "Buy and pack supplies during expedition preparation.");
+        Note(details, "Only supplies in tavern stores can be packed for departure.");
         Gap(details);
         var stock = view.StockQuantities.ToDictionary(supply => supply.SupplyId, supply => supply.Quantity);
         DrawSupplySearch(details, marketSearch, text => marketSearch = text, (rows, query) =>
@@ -342,7 +342,7 @@ public partial class TownScreen
         ButtonFor(menu, "Library", () => ChooseRoom(Room.Library), ReadingLibrary);
         ButtonFor(menu, "Hire retainers", () => ChooseRoom(Room.Retainers), room == Room.Retainers);
         Gap(menu);
-        ButtonFor(menu, "Prepare expedition · 1 watch", async () => await OpenDraft(), emphasized: true);
+        ButtonFor(menu, "Prepare expedition", async () => await OpenDraft(), emphasized: true);
         Gap(menu);
         ButtonFor(menu, "Back to Sterzing", () => Navigate(Place.City));
 
@@ -494,7 +494,7 @@ public partial class TownScreen
             DrawCastlePlan(sheet, entry.DepartureTick, entry.Briefing, entry.ExpectedReturnTick);
         if (entry.Briefing is { } briefing) DrawBriefingSummary(sheet, entry.Destination, briefing, paper: true);
         else Note(sheet, $"Orders · {Words(entry.Order)}", true);
-        DrawSupplyTotals(sheet, entry.PackedSupplies, entry.SupplyPurchases, receipt: true);
+        DrawSupplyReceipt(sheet, entry.PackedSupplies, entry.SupplyPurchases);
         foreach (var packing in entry.DispatchPacking.Where(member => !member.SupplyIds.IsEmpty))
             Note(sheet, $"{NameOf(packing.MemberId)} carried · {SupplyList(PlaytestEconomy.CountSupplies(packing.SupplyIds))}", true);
         foreach (var group in entry.EmployerGroups.Where(group => !group.RetainerIds.IsEmpty))
@@ -502,7 +502,7 @@ public partial class TownScreen
         if (reportIndex == null && view.SearchableDepartures.Contains(entry.DepartureTick))
         {
             Note(sheet, "Overdue", true);
-            ButtonFor(sheet, "Prepare search party · 1 watch", async () => await OpenDraft(entry.DepartureTick),
+            ButtonFor(sheet, "Prepare search party", async () => await OpenDraft(entry.DepartureTick),
                 paper: true, emphasized: true);
         }
         if (entry.Reports.IsEmpty) Note(sheet, "No account has reached the tavern.", true);

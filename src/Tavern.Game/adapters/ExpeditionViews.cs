@@ -34,7 +34,7 @@ public partial class TownScreen
             card.AddChild(controls);
             Heading(controls, "Departure");
             ButtonFor(controls, "Back to preparation", () => Change(() => showReview = false));
-            ButtonFor(controls, "Confirm departure", async () => await Submit(DepartureCommand(), FinishDraft),
+            ButtonFor(controls, "Confirm departure · 1 watch", async () => await Submit(DepartureCommand(), FinishDraft),
                 emphasized: true, disabled: blocked != null);
             if (blocked != null) Note(controls, blocked);
             return;
@@ -46,8 +46,9 @@ public partial class TownScreen
         Gap(menu);
         ButtonFor(menu, "Review departure", () => Change(() => showReview = true), emphasized: true, disabled: blocked != null);
         if (blocked != null) Note(menu, blocked);
-        ButtonFor(menu, "Finish without dispatching", async () =>
+        ButtonFor(menu, "Cancel preparation", async () =>
             await Submit(new FinishExpeditionPreparation(view.Time.Tick), FinishDraft));
+        Note(menu, "Only departure spends a watch. Cancelling leaves your stores and purse untouched.");
 
         switch (draftPage)
         {
@@ -108,24 +109,20 @@ public partial class TownScreen
     private void DrawDraftSupplies()
     {
         var sheet = Sheet("Supplies", close: false);
-        if (view.Stock.IsEmpty && view.MarketSupplies.IsEmpty)
+        if (view.Stock.IsEmpty)
         {
-            Note(sheet, "No supplies are available.", true);
+            Note(sheet, "Tavern stores are empty. Visit the Market in Sterzing for supplies or depart without them.", true);
             return;
         }
 
         var marketIds = view.MarketSupplies.Select(offer => offer.SupplyId).ToHashSet();
         var exactStock = view.Stock.Where(item => !marketIds.Contains(item.SupplyId)).ToArray();
         var stock = view.StockQuantities.ToDictionary(supply => supply.SupplyId, supply => supply.Quantity);
-        if (!view.MarketSupplies.IsEmpty)
-        {
-            Note(sheet, "Pack from storage first. Buy the rest on departure.", true);
-            Note(sheet, FundsLabel, true);
-        }
+        Note(sheet, "Pack from tavern stores. Visit the Market in Sterzing for more supplies.", true);
 
         DrawSupplySearch(sheet, draftSupplySearch, text => draftSupplySearch = text, (rows, query) =>
         {
-            var offers = view.MarketSupplies.Where(offer => MatchesSupply(offer.Item, query))
+            var offers = view.MarketSupplies.Where(offer => stock.ContainsKey(offer.SupplyId) && MatchesSupply(offer.Item, query))
                 .ToLookup(offer => SectionFor(offer.SupplyId));
             var items = exactStock.Where(item => MatchesSupply(item, query)).ToLookup(item => SectionFor(item.SupplyId));
             if (offers.Count == 0 && items.Count == 0) Note(rows, "No supplies match your search.", true);
@@ -225,7 +222,7 @@ public partial class TownScreen
         var details = Column(2);
         row.AddChild(details);
         RowTitle(details, offer.Item.Name, true);
-        Note(details, SupplyAvailability(offer, owned), true);
+        Note(details, TavernStock(owned), true);
 
         var remove = QuantityButton(row, "−", () => Change(() =>
         {
@@ -237,7 +234,7 @@ public partial class TownScreen
         amount.CustomMinimumSize = new Vector2(32, 0);
         row.AddChild(amount);
         var add = QuantityButton(row, "+", () => Change(() => draftQuantities[offer.SupplyId] = quantity + 1),
-            quantity == int.MaxValue || quantity >= (long)owned + offer.AffordableQuantity);
+            quantity >= owned);
         add.TooltipText = $"Pack one more {offer.Item.Name}";
     }
 
@@ -370,7 +367,7 @@ public partial class TownScreen
         if (preview.CostKreuzer != 0) Note(details, $"Departure cost · {MoneyText.FromKreuzer(preview.CostKreuzer)}");
         var packed = party.PackedSupplies;
         DrawLightReserve(details, party, packed);
-        DrawSupplyTotals(details, packed, preview.SupplyPurchases);
+        if (packed.Length > 0) Note(details, $"Packed · {SupplyList(packed)}");
         foreach (var extension in preview.ContractExtensions)
             Note(details, $"{NameOf(extension.MemberId)} · extra week {MoneyText.FromSechser(extension.PriceSechser)}");
 
@@ -442,13 +439,13 @@ public partial class TownScreen
         view.EquipmentSellers.SelectMany(seller => seller.Offers)
             .FirstOrDefault(quote => quote.Equipment.Id == id)?.Equipment.Name ?? Words(id);
 
-    private void DrawSupplyTotals(Control panel, IReadOnlyCollection<SupplyQuantity> packed,
-        IReadOnlyCollection<SupplyPurchase> purchases, bool receipt = false)
+    private void DrawSupplyReceipt(Control panel, IReadOnlyCollection<SupplyQuantity> packed,
+        IReadOnlyCollection<SupplyPurchase> purchases)
     {
-        if (packed.Count > 0) Note(panel, $"Packed · {SupplyList(packed)}", receipt);
+        if (packed.Count > 0) Note(panel, $"Packed · {SupplyList(packed)}", true);
         foreach (var purchase in purchases)
-            Note(panel, $"{(receipt ? "Bought" : "Buy")} {purchase.Quantity} × {SupplyName(purchase.SupplyId)} · {MoneyText.FromKreuzer(purchase.CostKreuzer)}", receipt);
-        if (purchases.Count > 1) Note(panel, $"Supply cost · {MoneyText.FromKreuzer(purchases.Sum(purchase => purchase.CostKreuzer))}", receipt);
+            Note(panel, $"Bought {purchase.Quantity} × {SupplyName(purchase.SupplyId)} · {MoneyText.FromKreuzer(purchase.CostKreuzer)}", true);
+        if (purchases.Count > 1) Note(panel, $"Supply cost · {MoneyText.FromKreuzer(purchases.Sum(purchase => purchase.CostKreuzer))}", true);
     }
 
     private void DrawLineup()

@@ -20,10 +20,10 @@ done
     --script "$testfile" -- --save "$(mktemp -d)/delayed.json" --delayed
 ```
 
-All three runs should print `PASS watch`. The first checks preparation, cumulative
+All three runs should print `PASS watch`. The first checks free cancellation, cumulative
 inn earnings, repeated pointer, keyboard and controller input, and the first
 dawn payment. It closes with the ledger pending. The second resumes the
-ledger, checks a visit, rumours and recruitment, then pages through two days
+ledger, checks a visit, rumours, recruitment and a one-watch dispatch, then pages through two days
 in Notices → Daily accounts. The last run simulates a one-second frame that
 crosses both board cues while the action is still playing. Both cues must
 start once on that frame after the action stops. The [music regression](../../src/Tavern.Game/audio/README.md)
@@ -92,8 +92,8 @@ shorter typeface can fit the details without a scrollbar.
 
 After the Godot import and build above, run from the repository root.
 Use a fresh scratch directory each time. Entering preparation changes the
-study save. SpellFixtures uses the public session commands, the shallow
-pointcrawl fixture, a funded market and seed 357.
+study save. SpellFixtures uses the shallow pointcrawl fixture, a funded
+market and seed 357. Only the study copy starts with five long poles in storage.
 
 ```sh
 set -eu
@@ -154,8 +154,8 @@ Expect six `PASS Beneath Sterzing` lines. The first run gathers rumours until
 both entrances appear in the Library and regional map. Neither discloses
 underground geography. Each expedition run starts over with one rumour,
 offers improved terms to the first two applicants, sends the mobile hires
-with a lantern, a flask of lamp oil, seven torches and eight rations, and
-saves after departure. The manifest shows nine watches of light.
+with nine torches and eight rations from the fixture's stores, and saves after
+departure. The manifest shows nine watches of light. For lamps see Reifenstein.
 Reloading waits for the account and opens the reported routes. Both parties
 should have reached Engine Cradle. Each then follows a reported route to
 Kiln Bank in fewer watches. Expect 15 then 8 watches via Trestle Adit and
@@ -268,13 +268,24 @@ reifenstein_check --load "$scratch/town.json"
 ```
 
 Look for two `PASS Reifenstein` lines. The first run checks that only Thuins
-appears in the Library, map and orders. It hires at improved terms, gathers
-a castle rumour, then checks the Light section, empty lantern, torch
-fallback, flask costs and reserves before reviewing each entry watch.
+appears in the Library, map and orders. It hires at improved terms, checks
+empty stores, buys two flasks at the Market, gathers a castle rumour and
+buys lanterns, a torch and rations on separate visits. Cancelling a loaded
+draft must preserve the campaign. Check empty lantern, torch fallback,
+oil alone, stock limits and reserves before reviewing each entry watch.
 It checks the timed order across changes of goal, rejects premature disclosure
 and dispatches for a morning entry. The second reads the saved forecast and
 waits for the dated account, checks the witnessed camp and entry, reopens
 Orders via the notebook, then sends a party to Thuins without castle orders.
+Library → All journals includes both trips, newest first. Library → destination
+→ Journals shows that destination alone. Back to Library restores the site.
+The save must stay unchanged throughout this reading.
+
+An optional legacy search check uses `reifenstein_check --load COPY --overdue`
+with a disposable copy of the old quarry tick 7 capture fixture. It needs one
+overdue expedition, one mobile hire and a rope in storage. The test cancels
+from the packed search, opens the same journal entry again and confirms a
+dark search in one watch.
 
 On a graphical run, add `--output /path/to/prefix` to each step with a distinct
 prefix to capture the reviewed screens. Use a disposable save with a delivered

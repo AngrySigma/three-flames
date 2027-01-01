@@ -9,6 +9,11 @@ foreach (var (name, seed) in new[] { ("adit", 47UL), ("reed", 10UL) })
     if (File.Exists(path)) throw new IOException($"Expected a fresh fixture path at {path}.");
     ScriptedCrew.BeforeCastle(path, seed);
     var doc = JsonNode.Parse(File.ReadAllText(path))!;
+    // Two packs of nine watches of light and eight rations. Preserve the
+    // original fixture's dates, carrying load and recruitment rolls.
+    var supplies = doc["state"]!["purchased_supplies"]!.AsArray();
+    foreach (var (kind, count) in new[] { ("torch", 18), ("rations", 16) })
+        for (int n = 1; n <= count; n++) supplies.Add(n == 1 ? kind : $"{kind}@{n}");
     var site = doc["state"]!["beneath"]!;
     int[] rates = [4, 8, 8, 24, 19, 30, 40];
     int i = 0;
