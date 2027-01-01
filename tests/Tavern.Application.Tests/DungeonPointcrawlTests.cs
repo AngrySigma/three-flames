@@ -72,16 +72,17 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        // The fighter carries the provisions. The cleric must keep the light after the capture.
-        var draft = new PartyDraft([.. Roster], ["lantern", "lamp-oil"]) { SupplyQuantities = [new("rations", 2)] };
+        // The fighter takes the burning lamp into captivity. The cleric needs separate light.
+        var draft = new PartyDraft([.. Roster], ["lantern", "lamp-oil"]) { SupplyQuantities = [new("torch", 1)] };
         var cleric = game.PreviewParty(draft, Destination).Party!.Formation.Single(c => c.Member.Id == "cleric");
-        Assert.Contains(cleric.Supplies, item => item.Id == "lantern");
+        Assert.Contains(cleric.Supplies, item => item.Id == "torch");
         await Commit(game, new Dispatch(2, draft, Destination, ExpeditionOrder.Explore));
         await PassTo(game, 5);
         var delve = game.GetDeveloperDungeonDelve(3)!;
         Assert.Contains(delve.Turns, t => t.Action == "repair");
         Assert.Contains(delve.Turns, t => t.Action == "divert");
         Assert.Contains(delve.Turns, t => t.Action == "fill");
+        Assert.Equal("torch", delve.Turns.Single(t => t.Action == "repair").LightSource);
         game = GameSession.Load(save);
         await PassTo(game, 6);
         var report = Assert.Single(Assert.Single(game.GetView().Library).Reports);
