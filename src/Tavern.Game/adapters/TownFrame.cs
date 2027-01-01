@@ -68,7 +68,8 @@ public partial class TownScreen
 
         if (desktop != null)
         {
-            menuButton = ActionButton("Menu · Esc");
+            menuButton = ActionButton("Menu");
+            menuButton.TooltipText = "Menu · Esc";
             menuButton.Alignment = HorizontalAlignment.Center;
             menuButton.ZIndex = ReadoutLayer;
             menuButton.Pressed += () => { if (!busy && decisionOverlay == null) ShowMenu(); };
