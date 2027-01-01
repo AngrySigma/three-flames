@@ -1,0 +1,22 @@
+{
+  "id": "road-shared-bells-in-mist",
+  "weight": 3,
+  "kind": "discovery",
+  "cue": "A string of bells carries across the valley. The animals themselves are out of sight.",
+  "choices": [
+    {
+      "id": "listen",
+      "weight": 3,
+      "result": {
+        "report": "We stopped to listen. Several bells rang close together, then grew fainter."
+      }
+    },
+    {
+      "id": "keep-going",
+      "weight": 7,
+      "result": {
+        "report": "We heard a string of bells and carried on."
+      }
+    }
+  ]
+}

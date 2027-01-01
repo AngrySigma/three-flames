@@ -1,0 +1,25 @@
+{
+  "id": "road-valley-flood-sill",
+  "weight": 3,
+  "kind": "discovery",
+  "cue": "An old flood line crosses a stone culvert head above the ditch.",
+  "when": {
+    "daylight": true
+  },
+  "choices": [
+    {
+      "id": "inspect",
+      "weight": 4,
+      "result": {
+        "report": "We found a flood mark a hand above the culvert mouth."
+      }
+    },
+    {
+      "id": "pass",
+      "weight": 6,
+      "result": {
+        "report": "We passed a culvert with a dark streak across the headstone."
+      }
+    }
+  ]
+}

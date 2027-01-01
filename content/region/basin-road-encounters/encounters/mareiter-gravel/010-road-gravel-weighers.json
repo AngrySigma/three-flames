@@ -1,0 +1,26 @@
+{
+  "id": "road-gravel-weighers",
+  "weight": 4,
+  "kind": "peaceful",
+  "cue": "Two carters check the balance of a small load on the firm gravel.",
+  "when": {
+    "daylight": true
+  },
+  "choices": [
+    {
+      "id": "pass",
+      "weight": 7,
+      "result": {
+        "report": "We passed two carters weighing a load on the gravel."
+      }
+    },
+    {
+      "id": "talk",
+      "weight": 3,
+      "result": {
+        "report": "We spoke with the carters about which ruts still held a loaded wheel."
+      },
+      "rumour_table": "road-talk-common"
+    }
+  ]
+}

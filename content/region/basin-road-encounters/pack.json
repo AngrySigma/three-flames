@@ -1,0 +1,80 @@
+{
+  "authoring_version": 1,
+  "game_baseline": "1658b69",
+  "map": "sterzing-basin",
+  "connection_profiles": {
+    "$include": "connection-profiles.json"
+  },
+  "mvp_outbound_watches": {
+    "thuins-old-quarry": {
+      "$include": "routes/thuins-old-quarry.json"
+    },
+    "moos-site": {
+      "$include": "routes/moos-site.json"
+    },
+    "wiesen-site": {
+      "$include": "routes/wiesen-site.json"
+    },
+    "gravel-site": {
+      "$include": "routes/gravel-site.json"
+    },
+    "reifenstein": {
+      "$include": "routes/reifenstein.json"
+    },
+    "trestle-adit": {
+      "$include": "routes/trestle-adit.json"
+    },
+    "reed-mouth": {
+      "$include": "routes/reed-mouth.json"
+    }
+  },
+  "profiles": {
+    "$include": "profiles.json"
+  },
+  "tables": {
+    "shared": {
+      "$list": "encounters/shared/*.json"
+    },
+    "valley-road": {
+      "$list": "encounters/valley-road/*.json"
+    },
+    "thuins-terraces": {
+      "$list": "encounters/thuins-terraces/*.json"
+    },
+    "mareiter-gravel": {
+      "$list": "encounters/mareiter-gravel/*.json"
+    },
+    "stange-footslope": {
+      "$list": "encounters/stange-footslope/*.json"
+    },
+    "moos-worked": {
+      "$list": "encounters/moos-worked/*.json"
+    },
+    "moos-interior": {
+      "$list": "encounters/moos-interior/*.json"
+    },
+    "moos-south": {
+      "$list": "encounters/moos-south/*.json"
+    },
+    "wiesen-margin": {
+      "$list": "encounters/wiesen-margin/*.json"
+    },
+    "castle-spurs": {
+      "$list": "encounters/castle-spurs/*.json"
+    }
+  },
+  "rumour_tables": {
+    "road-talk-common": {
+      "$include": "rumours/road-talk-common.json"
+    },
+    "road-talk-moos-cutters": {
+      "$include": "rumours/road-talk-moos-cutters.json"
+    },
+    "road-talk-stange-timber": {
+      "$include": "rumours/road-talk-stange-timber.json"
+    },
+    "road-talk-wiesen-drains": {
+      "$include": "rumours/road-talk-wiesen-drains.json"
+    }
+  }
+}

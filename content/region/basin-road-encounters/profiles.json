@@ -1,0 +1,55 @@
+{
+  "safe-road": {
+    "biome": "valley-road",
+    "check_percent": 0
+  },
+  "safe-thuins": {
+    "biome": "thuins-terraces",
+    "check_percent": 0
+  },
+  "valley-road": {
+    "biome": "valley-road",
+    "check_percent": 8,
+    "local_percent": 60
+  },
+  "thuins-terraces": {
+    "biome": "thuins-terraces",
+    "check_percent": 10,
+    "local_percent": 70
+  },
+  "mareiter-gravel": {
+    "biome": "mareiter-gravel",
+    "check_percent": 22,
+    "local_percent": 80
+  },
+  "stange-footslope": {
+    "biome": "stange-footslope",
+    "check_percent": 20,
+    "local_percent": 85
+  },
+  "moos-worked": {
+    "biome": "moos-worked",
+    "check_percent": 18,
+    "local_percent": 75
+  },
+  "moos-interior": {
+    "biome": "moos-interior",
+    "check_percent": 30,
+    "local_percent": 90
+  },
+  "moos-south": {
+    "biome": "moos-south",
+    "check_percent": 16,
+    "local_percent": 75
+  },
+  "wiesen-margin": {
+    "biome": "wiesen-margin",
+    "check_percent": 14,
+    "local_percent": 75
+  },
+  "castle-spurs": {
+    "biome": "castle-spurs",
+    "check_percent": 16,
+    "local_percent": 80
+  }
+}

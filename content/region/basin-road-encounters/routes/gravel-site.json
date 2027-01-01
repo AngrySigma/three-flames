@@ -1,0 +1,18 @@
+[
+  {
+    "profile": "valley-road",
+    "anchor_connection": "parish--gasteig",
+    "connections": [
+      "sterzing--parish",
+      "parish--gasteig"
+    ]
+  },
+  {
+    "profile": "mareiter-gravel",
+    "anchor_connection": "gravel-fork--gravel-site",
+    "connections": [
+      "gasteig--gravel-fork",
+      "gravel-fork--gravel-site"
+    ]
+  }
+]

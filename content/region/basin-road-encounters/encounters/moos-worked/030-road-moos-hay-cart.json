@@ -1,0 +1,28 @@
+{
+  "id": "road-moos-hay-cart",
+  "weight": 2,
+  "kind": "hazard",
+  "cue": "A loaded hay cart has sunk at the field corner. The driver asks for help.",
+  "when": {
+    "daylight": true
+  },
+  "once_per_expedition": true,
+  "choices": [
+    {
+      "id": "pass-on-foot",
+      "weight": 7,
+      "result": {
+        "report": "We went round the stuck hay cart on foot."
+      }
+    },
+    {
+      "id": "help-free-cart",
+      "weight": 3,
+      "delay_watches": 1,
+      "start_report": "We stopped at the field corner to help free a hay cart.",
+      "result": {
+        "report": "We dragged the hay cart clear. It took us a watch."
+      }
+    }
+  ]
+}

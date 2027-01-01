@@ -1,0 +1,21 @@
+[
+  {
+    "id": "road-talk-wiesen-drains-quiet",
+    "weight": 6
+  },
+  {
+    "id": "road-rumour-trestle-adit",
+    "weight": 4,
+    "report": "A ditch worker who buys props at Stange told us where the track forks beyond Gasteig. The uphill track ends at an open cut behind the old timber trestle.",
+    "effects": [
+      {
+        "kind": "learn_waypoint",
+        "waypoint": "trestle-adit"
+      },
+      {
+        "kind": "learn_connection",
+        "connection": "trestle-fork--trestle-adit"
+      }
+    ]
+  }
+]

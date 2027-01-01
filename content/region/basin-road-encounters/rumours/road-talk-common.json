@@ -1,0 +1,11 @@
+[
+  {
+    "id": "road-talk-common-quiet",
+    "weight": 8
+  },
+  {
+    "id": "road-rumour-early-hay",
+    "weight": 2,
+    "report": "We heard that people had begun cutting the hay earlier than usual."
+  }
+]

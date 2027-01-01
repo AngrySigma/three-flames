@@ -1,0 +1,35 @@
+{
+  "id": "road-wiesen-cold-spring",
+  "weight": 3,
+  "kind": "discovery",
+  "cue": "A spring splashes into a little stone trough beside the uphill field lane.",
+  "when": {
+    "connections": [
+      "wiesen--wiesen-site"
+    ]
+  },
+  "choices": [
+    {
+      "id": "drink",
+      "weight": 4,
+      "result": {
+        "report": "{lead} drank and caught their breath at the spring.",
+        "effects": [
+          {
+            "kind": "recover_stamina",
+            "target": "lead",
+            "amount": 1
+          }
+        ]
+      },
+      "requires_lead": true
+    },
+    {
+      "id": "pass",
+      "weight": 6,
+      "result": {
+        "report": "We passed a spring feeding a small stone trough."
+      }
+    }
+  ]
+}

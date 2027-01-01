@@ -1,0 +1,30 @@
+{
+  "id": "road-gravel-buried-wheel",
+  "weight": 4,
+  "kind": "discovery",
+  "cue": "Freshly scoured gravel exposes a wooden wheel rim beneath the latest flood line.",
+  "when": {
+    "daylight": true,
+    "connections": [
+      "gravel-fork--gravel-site",
+      "gasteig--gravel-fork",
+      "gravel-fork--trestle-fork"
+    ]
+  },
+  "choices": [
+    {
+      "id": "inspect",
+      "weight": 5,
+      "result": {
+        "report": "We found iron tyres and broken spokes where the flood cut into the gravel."
+      }
+    },
+    {
+      "id": "leave",
+      "weight": 5,
+      "result": {
+        "report": "We left the old wheel where the water had uncovered it."
+      }
+    }
+  ]
+}

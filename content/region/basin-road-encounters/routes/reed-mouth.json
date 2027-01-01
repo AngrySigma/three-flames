@@ -1,0 +1,20 @@
+[
+  {
+    "profile": "safe-road",
+    "anchor_connection": "town-east-fork--wiesen",
+    "connections": [
+      "town-east-fork--sterzing",
+      "town-east-fork--wiesen"
+    ]
+  },
+  {
+    "profile": "wiesen-margin",
+    "anchor_connection": "reed-bank--reed-mouth",
+    "connections": [
+      "wiesen--wiesen-bridge-fork",
+      "wiesen-bridge-fork--wiesen-south-bank",
+      "wiesen-south-bank--reed-bank",
+      "reed-bank--reed-mouth"
+    ]
+  }
+]

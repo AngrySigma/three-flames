@@ -1,0 +1,43 @@
+{
+  "id": "road-wiesen-undercut-lip",
+  "weight": 2,
+  "kind": "hazard",
+  "cue": "The party hears the bank crumble into the side channel.",
+  "when": {
+    "connections": [
+      "wiesen-south-bank--reed-bank",
+      "reed-bank--reed-mouth"
+    ]
+  },
+  "choices": [
+    {
+      "id": "stand-on-firm-bank",
+      "weight": 9,
+      "result": {
+        "report": "We kept back on firm ground where the bank was crumbling."
+      }
+    },
+    {
+      "id": "look-over-edge",
+      "weight": 1,
+      "check": {
+        "die": 6,
+        "success_on_or_above": 4
+      },
+      "success": {
+        "report": "We looked down from the edge and saw mud sliding into the channel."
+      },
+      "failure": {
+        "report": "{lead} slipped on the crumbling lip and knocked an arm on the bank.",
+        "effects": [
+          {
+            "kind": "ordinary_damage",
+            "target": "lead",
+            "amount": 1
+          }
+        ]
+      },
+      "requires_lead": true
+    }
+  ]
+}

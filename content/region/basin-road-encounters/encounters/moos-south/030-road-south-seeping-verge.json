@@ -1,0 +1,37 @@
+{
+  "id": "road-south-seeping-verge",
+  "weight": 2,
+  "kind": "hazard",
+  "cue": "Water seeps under the verge, leaving an intact skin of grass over the softened edge.",
+  "choices": [
+    {
+      "id": "walk-on-crown",
+      "weight": 9,
+      "result": {
+        "report": "We felt the verge flex and kept to the crown of the lane."
+      }
+    },
+    {
+      "id": "keep-to-verge",
+      "weight": 1,
+      "check": {
+        "die": 6,
+        "success_on_or_above": 4
+      },
+      "success": {
+        "report": "The wet verge held as we went by."
+      },
+      "failure": {
+        "report": "The verge gave way under {lead}, who struck the edge of the drain.",
+        "effects": [
+          {
+            "kind": "ordinary_damage",
+            "target": "lead",
+            "amount": 1
+          }
+        ]
+      },
+      "requires_lead": true
+    }
+  ]
+}

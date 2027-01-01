@@ -1,0 +1,37 @@
+{
+  "id": "road-stange-scree-rattle",
+  "weight": 3,
+  "kind": "hazard",
+  "cue": "Small stones begin ticking down a steep chute across the path.",
+  "choices": [
+    {
+      "id": "take-cover",
+      "weight": 8,
+      "result": {
+        "report": "We stood under the lee of the bank while stones rattled across the path."
+      }
+    },
+    {
+      "id": "cross-the-chute",
+      "weight": 2,
+      "check": {
+        "die": 6,
+        "success_on_or_above": 5
+      },
+      "success": {
+        "report": "We crossed the chute between falls of stone."
+      },
+      "failure": {
+        "report": "A stone coming down the chute struck {lead} on the shin.",
+        "effects": [
+          {
+            "kind": "ordinary_damage",
+            "target": "lead",
+            "amount": 1
+          }
+        ]
+      },
+      "requires_lead": true
+    }
+  ]
+}

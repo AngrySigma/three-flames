@@ -1,0 +1,27 @@
+{
+  "id": "road-shared-lost-walker",
+  "weight": 2,
+  "kind": "peaceful",
+  "cue": "A walker has stopped to ask which way leads to Sterzing.",
+  "when": {
+    "daylight": true,
+    "dry_ground": true
+  },
+  "choices": [
+    {
+      "id": "talk",
+      "weight": 6,
+      "result": {
+        "report": "We stopped to give a walker directions to Sterzing."
+      },
+      "rumour_table": "road-talk-common"
+    },
+    {
+      "id": "pass",
+      "weight": 4,
+      "result": {
+        "report": "A walker called for directions as we passed."
+      }
+    }
+  ]
+}

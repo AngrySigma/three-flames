@@ -1,0 +1,19 @@
+[
+  {
+    "profile": "valley-road",
+    "anchor_connection": "parish--gasteig",
+    "connections": [
+      "sterzing--parish",
+      "parish--gasteig"
+    ]
+  },
+  {
+    "profile": "stange-footslope",
+    "anchor_connection": "trestle-fork--trestle-adit",
+    "connections": [
+      "gasteig--gravel-fork",
+      "gravel-fork--trestle-fork",
+      "trestle-fork--trestle-adit"
+    ]
+  }
+]

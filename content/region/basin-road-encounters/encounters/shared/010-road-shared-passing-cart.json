@@ -1,0 +1,27 @@
+{
+  "id": "road-shared-passing-cart",
+  "weight": 4,
+  "kind": "peaceful",
+  "cue": "A driver draws a narrow two-wheeled cart into a passing space.",
+  "when": {
+    "daylight": true,
+    "dry_ground": true
+  },
+  "choices": [
+    {
+      "id": "pass",
+      "weight": 8,
+      "result": {
+        "report": "We waved to a cart driver and passed."
+      }
+    },
+    {
+      "id": "talk",
+      "weight": 2,
+      "result": {
+        "report": "We spoke with the cart driver by the roadside."
+      },
+      "rumour_table": "road-talk-common"
+    }
+  ]
+}

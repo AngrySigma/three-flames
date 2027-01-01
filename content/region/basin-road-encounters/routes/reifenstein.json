@@ -1,0 +1,17 @@
+[
+  {
+    "profile": "safe-road",
+    "anchor_connection": "sterzing--parish",
+    "connections": [
+      "sterzing--parish"
+    ]
+  },
+  {
+    "profile": "castle-spurs",
+    "anchor_connection": "reifenstein-foot--reifenstein",
+    "connections": [
+      "parish--reifenstein-foot",
+      "reifenstein-foot--reifenstein"
+    ]
+  }
+]

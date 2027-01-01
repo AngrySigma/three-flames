@@ -1,0 +1,21 @@
+[
+  {
+    "id": "road-talk-stange-timber-quiet",
+    "weight": 6
+  },
+  {
+    "id": "road-rumour-reed-mouth",
+    "weight": 4,
+    "report": "One cutter used to float poles down from Wiesen. He told us to cross to the south bank at the village bridge and follow the reeds to a cleft exposed by the low water.",
+    "effects": [
+      {
+        "kind": "learn_waypoint",
+        "waypoint": "reed-mouth"
+      },
+      {
+        "kind": "learn_connection",
+        "connection": "reed-bank--reed-mouth"
+      }
+    ]
+  }
+]

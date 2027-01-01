@@ -1,0 +1,37 @@
+{
+  "id": "road-gravel-bank-slump",
+  "weight": 2,
+  "kind": "hazard",
+  "cue": "Shingle rattles down a shallow bank and leaves a lip with no firm toe.",
+  "choices": [
+    {
+      "id": "take-firmer-line",
+      "weight": 8,
+      "result": {
+        "report": "We went around the slipping shingle on firm ground."
+      }
+    },
+    {
+      "id": "cross-shingle",
+      "weight": 2,
+      "check": {
+        "die": 6,
+        "success_on_or_above": 4
+      },
+      "success": {
+        "report": "We crossed the shingle lip before it slipped again."
+      },
+      "failure": {
+        "report": "The shingle took {lead}’s feet out from under them.",
+        "effects": [
+          {
+            "kind": "ordinary_damage",
+            "target": "lead",
+            "amount": 1
+          }
+        ]
+      },
+      "requires_lead": true
+    }
+  ]
+}

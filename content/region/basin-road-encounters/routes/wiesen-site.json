@@ -1,0 +1,11 @@
+[
+  {
+    "profile": "wiesen-margin",
+    "anchor_connection": "wiesen--wiesen-site",
+    "connections": [
+      "town-east-fork--sterzing",
+      "town-east-fork--wiesen",
+      "wiesen--wiesen-site"
+    ]
+  }
+]

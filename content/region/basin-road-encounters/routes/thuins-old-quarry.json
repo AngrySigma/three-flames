@@ -1,0 +1,10 @@
+[
+  {
+    "profile": "safe-thuins",
+    "anchor_connection": "thuins-fork--thuins-quarry",
+    "connections": [
+      "sterzing--thuins-fork",
+      "thuins-fork--thuins-quarry"
+    ]
+  }
+]

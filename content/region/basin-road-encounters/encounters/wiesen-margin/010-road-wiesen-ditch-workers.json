@@ -1,0 +1,26 @@
+{
+  "id": "road-wiesen-ditch-workers",
+  "weight": 5,
+  "kind": "peaceful",
+  "cue": "People from Wiesen are pulling willow trash out of a field drain.",
+  "when": {
+    "daylight": true
+  },
+  "choices": [
+    {
+      "id": "pass",
+      "weight": 7,
+      "result": {
+        "report": "We passed people clearing their field drain."
+      }
+    },
+    {
+      "id": "talk",
+      "weight": 3,
+      "result": {
+        "report": "We spoke with the ditch workers about the firm side of the fields."
+      },
+      "rumour_table": "road-talk-wiesen-drains"
+    }
+  ]
+}

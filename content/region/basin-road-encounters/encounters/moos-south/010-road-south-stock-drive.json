@@ -1,0 +1,26 @@
+{
+  "id": "road-south-stock-drive",
+  "weight": 5,
+  "kind": "peaceful",
+  "cue": "A herder is bringing cattle single file along a raised lane between the wet fields.",
+  "when": {
+    "daylight": true
+  },
+  "choices": [
+    {
+      "id": "open-space",
+      "weight": 8,
+      "result": {
+        "report": "We made space for cattle coming along the raised lane."
+      }
+    },
+    {
+      "id": "talk",
+      "weight": 2,
+      "result": {
+        "report": "We spoke with the herder as the cattle went by."
+      },
+      "rumour_table": "road-talk-common"
+    }
+  ]
+}

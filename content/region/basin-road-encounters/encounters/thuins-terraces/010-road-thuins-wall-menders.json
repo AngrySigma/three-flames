@@ -1,0 +1,26 @@
+{
+  "id": "road-thuins-wall-menders",
+  "weight": 5,
+  "kind": "peaceful",
+  "cue": "Two field hands sort flat stones beside a dry wall on the Thuins track.",
+  "when": {
+    "daylight": true
+  },
+  "choices": [
+    {
+      "id": "pass",
+      "weight": 7,
+      "result": {
+        "report": "We passed two field hands rebuilding a stone wall."
+      }
+    },
+    {
+      "id": "talk",
+      "weight": 3,
+      "result": {
+        "report": "We spoke with the wall menders, who told us how to follow the terrace corners."
+      },
+      "rumour_table": "road-talk-common"
+    }
+  ]
+}

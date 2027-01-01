@@ -1,0 +1,37 @@
+{
+  "id": "road-thuins-falling-capstone",
+  "weight": 2,
+  "kind": "hazard",
+  "cue": "Stone scrapes loudly above the path as a capstone rocks loose.",
+  "choices": [
+    {
+      "id": "stand-back",
+      "weight": 8,
+      "result": {
+        "report": "We waited below the wall until the loose capstone came to rest."
+      }
+    },
+    {
+      "id": "duck-past",
+      "weight": 2,
+      "check": {
+        "die": 6,
+        "success_on_or_above": 4
+      },
+      "success": {
+        "report": "We got past as the capstone fell behind us."
+      },
+      "failure": {
+        "report": "A chip from the falling capstone struck {lead}.",
+        "effects": [
+          {
+            "kind": "ordinary_damage",
+            "target": "lead",
+            "amount": 1
+          }
+        ]
+      },
+      "requires_lead": true
+    }
+  ]
+}

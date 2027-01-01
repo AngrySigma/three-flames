@@ -1,0 +1,25 @@
+{
+  "id": "road-moos-rail-and-chicks",
+  "weight": 4,
+  "kind": "peaceful",
+  "cue": "A rail and its chicks cross a ribbon of exposed mud.",
+  "when": {
+    "daylight": true
+  },
+  "choices": [
+    {
+      "id": "give-room",
+      "weight": 8,
+      "result": {
+        "report": "We stood aside while a bird led its chicks into cover."
+      }
+    },
+    {
+      "id": "watch",
+      "weight": 2,
+      "result": {
+        "report": "We watched the chicks cross a narrow strip of mud into the reeds."
+      }
+    }
+  ]
+}

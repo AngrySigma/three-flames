@@ -1,0 +1,18 @@
+[
+  {
+    "profile": "moos-worked",
+    "anchor_connection": "south-road-fork--moos-margin",
+    "connections": [
+      "sterzing--parish",
+      "parish--south-road-fork",
+      "south-road-fork--moos-margin"
+    ]
+  },
+  {
+    "profile": "moos-interior",
+    "anchor_connection": "moos-margin--moos-site",
+    "connections": [
+      "moos-margin--moos-site"
+    ]
+  }
+]

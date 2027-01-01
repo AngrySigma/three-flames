@@ -1,0 +1,40 @@
+{
+  "id": "road-moos-floating-mat",
+  "weight": 3,
+  "kind": "hazard",
+  "cue": "A mat of reeds heaves slightly when pressed at the edge of the hay line.",
+  "when": {
+    "low_water": true
+  },
+  "choices": [
+    {
+      "id": "keep-to-firm-stakes",
+      "weight": 9,
+      "result": {
+        "report": "We felt the green mat shift and stayed beside the firm stakes."
+      }
+    },
+    {
+      "id": "step-on-mat",
+      "weight": 1,
+      "check": {
+        "die": 6,
+        "success_on_or_above": 5
+      },
+      "success": {
+        "report": "We took the short step across the reed mat."
+      },
+      "failure": {
+        "report": "The mat folded into water and {lead} struck a buried stake climbing out.",
+        "effects": [
+          {
+            "kind": "ordinary_damage",
+            "target": "lead",
+            "amount": 1
+          }
+        ]
+      },
+      "requires_lead": true
+    }
+  ]
+}

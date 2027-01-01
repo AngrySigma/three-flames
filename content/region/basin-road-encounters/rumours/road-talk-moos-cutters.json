@@ -1,0 +1,21 @@
+[
+  {
+    "id": "road-talk-moos-cutters-quiet",
+    "weight": 6
+  },
+  {
+    "id": "road-rumour-drowned-chapel-stakes",
+    "weight": 4,
+    "report": "The cutters told us to follow the leaning hay stakes from the last field corner. In low water they lead to stone steps going down into the marsh.",
+    "effects": [
+      {
+        "kind": "learn_waypoint",
+        "waypoint": "moos-site"
+      },
+      {
+        "kind": "learn_connection",
+        "connection": "moos-margin--moos-site"
+      }
+    ]
+  }
+]

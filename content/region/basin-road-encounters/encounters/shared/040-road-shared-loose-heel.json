@@ -1,0 +1,38 @@
+{
+  "id": "road-shared-loose-heel",
+  "weight": 1,
+  "kind": "hazard",
+  "cue": "{lead}'s boot sole catches and starts to peel at the heel.",
+  "choices": [
+    {
+      "id": "bind-heel",
+      "weight": 8,
+      "result": {
+        "report": "We paused to bind the loose sole of {lead}’s boot."
+      },
+      "requires_lead": true
+    },
+    {
+      "id": "press-on",
+      "weight": 2,
+      "check": {
+        "die": 6,
+        "success_on_or_above": 3
+      },
+      "success": {
+        "report": "{lead} made it through with the loose heel still on."
+      },
+      "failure": {
+        "report": "{lead} caught the loose heel and stumbled hard.",
+        "effects": [
+          {
+            "kind": "ordinary_damage",
+            "target": "lead",
+            "amount": 1
+          }
+        ]
+      },
+      "requires_lead": true
+    }
+  ]
+}

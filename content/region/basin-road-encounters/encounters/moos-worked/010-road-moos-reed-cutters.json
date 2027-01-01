@@ -1,0 +1,27 @@
+{
+  "id": "road-moos-reed-cutters",
+  "weight": 5,
+  "kind": "peaceful",
+  "cue": "Reed cutters are binding their bundles at the last dry hay corner.",
+  "when": {
+    "daylight": true
+  },
+  "once_per_expedition": true,
+  "choices": [
+    {
+      "id": "pass",
+      "weight": 8,
+      "result": {
+        "report": "We passed the reed cutters at their bundles."
+      }
+    },
+    {
+      "id": "talk",
+      "weight": 2,
+      "result": {
+        "report": "We stopped to ask the reed cutters what the drought had laid bare."
+      },
+      "rumour_table": "road-talk-moos-cutters"
+    }
+  ]
+}

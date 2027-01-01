@@ -1,0 +1,40 @@
+{
+  "id": "road-valley-shifted-load",
+  "weight": 2,
+  "kind": "hazard",
+  "cue": "A loose bale slips against a cart wheel and leaves only the drainage edge clear.",
+  "when": {
+    "daylight": true
+  },
+  "choices": [
+    {
+      "id": "wait-for-clearance",
+      "weight": 8,
+      "result": {
+        "report": "We let the driver settle the load before passing."
+      }
+    },
+    {
+      "id": "take-ditch-edge",
+      "weight": 2,
+      "check": {
+        "die": 6,
+        "success_on_or_above": 3
+      },
+      "success": {
+        "report": "We slipped past the cart along the ditch."
+      },
+      "failure": {
+        "report": "{lead} slid into the ditch and struck a knee.",
+        "effects": [
+          {
+            "kind": "ordinary_damage",
+            "target": "lead",
+            "amount": 1
+          }
+        ]
+      },
+      "requires_lead": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "road-south-water-post",
+  "weight": 3,
+  "kind": "discovery",
+  "cue": "A squared post beside a meadow drain carries an old high-water notch.",
+  "when": {
+    "daylight": true
+  },
+  "choices": [
+    {
+      "id": "read-post",
+      "weight": 4,
+      "result": {
+        "report": "We found a cut mark on a drain post well above the water we could see."
+      }
+    },
+    {
+      "id": "pass",
+      "weight": 6,
+      "result": {
+        "report": "We passed a notched post by the meadow drain."
+      }
+    }
+  ]
+}

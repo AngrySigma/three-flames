@@ -1,0 +1,26 @@
+{
+  "id": "road-castle-boundary-mason",
+  "weight": 4,
+  "kind": "peaceful",
+  "cue": "A mason chips a replacement boundary stone for the climbing lane.",
+  "when": {
+    "daylight": true
+  },
+  "choices": [
+    {
+      "id": "pass",
+      "weight": 7,
+      "result": {
+        "report": "We passed a mason dressing a boundary stone below the castle."
+      }
+    },
+    {
+      "id": "talk",
+      "weight": 3,
+      "result": {
+        "report": "We spoke with the mason, who showed us where the boundary stone would go."
+      },
+      "rumour_table": "road-talk-common"
+    }
+  ]
+}

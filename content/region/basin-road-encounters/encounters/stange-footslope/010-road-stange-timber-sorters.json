@@ -1,0 +1,26 @@
+{
+  "id": "road-stange-timber-sorters",
+  "weight": 4,
+  "kind": "peaceful",
+  "cue": "Woodcutters are sorting lengths of timber against a cut bench.",
+  "when": {
+    "daylight": true
+  },
+  "choices": [
+    {
+      "id": "pass",
+      "weight": 7,
+      "result": {
+        "report": "We passed woodcutters sorting timber at the foot of the slope."
+      }
+    },
+    {
+      "id": "talk",
+      "weight": 3,
+      "result": {
+        "report": "We spoke with the woodcutters about the old cut benches along the hillside."
+      },
+      "rumour_table": "road-talk-stange-timber"
+    }
+  ]
+}

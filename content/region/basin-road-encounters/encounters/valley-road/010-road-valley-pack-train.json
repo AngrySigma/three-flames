@@ -1,0 +1,26 @@
+{
+  "id": "road-valley-pack-train",
+  "weight": 5,
+  "kind": "peaceful",
+  "cue": "A mule train rounds a bend under split loads and a soft ringing of bells.",
+  "when": {
+    "daylight": true
+  },
+  "choices": [
+    {
+      "id": "yield",
+      "weight": 8,
+      "result": {
+        "report": "We made room for a train of loaded mules."
+      }
+    },
+    {
+      "id": "talk",
+      "weight": 2,
+      "result": {
+        "report": "We asked the muleteers what news they had from the valley road."
+      },
+      "rumour_table": "road-talk-common"
+    }
+  ]
+}
