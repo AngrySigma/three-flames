@@ -10,6 +10,8 @@ Choose **New Game** to start a town or **Continue** to resume the current autosa
 
 Open **Settings** on the title screen or press **Esc** in town and choose **Settings**. Adjust music and sound effects separately. Changes take effect immediately and carry over to other towns. Set either slider to zero to mute it.
 
+For a first expedition, pack a **torch** or select both a **lantern** and **lamp oil**. The lantern comes empty. Each flask gives 24 exploration turns or two watches beneath Sterzing. A torch gives six turns or one watch. A spare flask can also lubricate a lock or serve as a fire weapon. Once used, that flask is gone. Pack the lantern again when it comes home and check your unopened flasks before leaving.
+
 In town, open **Menu** or press **Esc**. Choose **Save Game** to keep a separate copy of the current day and watch. Choose **Load Game** to return to a saved copy. Neither action takes a watch. The game continues to autosave as you play. Starting over or loading another save preserves the town you leave as a separate copy.
 
 For a backup, close the game and copy the whole save folder, including `town.json`, any `town.json.bak` and the saved copies. The default locations are
@@ -146,7 +148,7 @@ Run `dotnet run --project src/Tavern.Terminal -- --december-playtest --save dece
 
 1. **Search for applicants**, hire an adventurer, then **Finish search** to advance one watch. For a mercenary search, change the target to an occupation and select an employer with an open place before spending another watch.
 2. Visit **Market** and find **Rope**. In the full-screen terminal, type `rope` to filter, select Rope, and use **Increase quantity** to make it two. In the numbered terminal, choose **Buy or commission equipment** and enter item ID `rope` and quantity `2`. Confirm the purchase for 6 Sechser to close the visit and advance one watch. Town inspection shows both instances and the receipt. For a commission, come back to the same seller once the receipt says it is ready, then choose **Collect**.
-3. In **Prepare expedition**, include any mercenary’s employer, pack a lantern and confirm the trip to **Thuins Quarry**. Read the returned account to learn about the split block.
+3. In **Prepare expedition**, include any mercenary’s employer, pack a lantern and one flask of lamp oil and confirm the trip to **Thuins Quarry**. Read the returned account to learn about the split block.
 
 The default Thuins route is quiet. To exercise authored road encounters, start a fresh December campaign with `--seed 8 --road-profile thuins-terraces`. Use `--funded-market` for the large-commission fixture. Developer traces are available with `dotnet run --project src/Tavern.Cli -- decisions december.json <departure-tick>`. The command prints JSON from the saved expedition and leaves the save untouched.
 
@@ -182,7 +184,7 @@ With seed `164` and the same inputs, the archer's main report arrives at tick 7.
 
 These courses use fixture applicants, a two-watch safe road, a small quarry and one wolf guarding its den. Supply use, encounter values and decision weights are fixture parameters. The tavern divides recovered coins and jewels and keeps all other loot as common property. Returned books appear in `GetView().LibraryBooks`. Each returned book adds its full silver value to library strength. A qualifying book also earns treasure XP at that value. Version 9 reads versions 1–8 and values all settled books under this rule.
 
-For the sword course, hire the fighter on Improved in the first search and dispatch at tick 1 with a lantern. In a lit, cleared quarry den she can find a 100-silver magic sword. At seed 35 she keeps it packed and earns its treasure XP on return. At seed 6 she equips it, then repacks it for the road and forfeits its treasure XP. Both runs return at tick 7. Select `quarry-magic-sword` in the next party draft’s supply IDs to issue the tavern’s blade. The later use preserves the original settlement.
+For the sword course, hire the fighter on Improved in the first search and dispatch at tick 1 with a lantern and a flask of lamp oil. In a lit, cleared quarry den she can find a 100-silver magic sword. At seed 35 she keeps it packed and earns its treasure XP on return. At seed 6 she equips it, then repacks it for the road and forfeits its treasure XP. Both runs return at tick 7. Select `quarry-magic-sword` in the next party draft’s supply IDs to issue the tavern’s blade. The later use preserves the original settlement.
 
 To compare the fighter’s weapon choices on the same quarry course, use seed 36 and `GameSession.New(path, 36, quarrySword: new QuarrySwordConditions(FighterStartsWithDagger: true))` for the dagger branch. The default fighter has a serviceable sword. For the same good-looking, unfamiliar blade, the provisional equip and pack weights are 1 and 3 with the sword, or 9 and 3 with the dagger. The roll of 2 packs the find in the first case and equips it in the second. The private expedition record stores the weights, roll and sampled reason in `SwordChoice`. The return journal records the witnessed action.
 

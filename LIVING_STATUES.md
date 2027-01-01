@@ -125,6 +125,6 @@ The mean generated value is **57.7 Sechser per statue**, including swords at the
 
 ## Playtest
 
-Start a fresh campaign. Saved packs without `living_statues` keep their old probabilities and silver-loop interactions. For the seed 41 regression, recruit the first four level-one applicants on improved terms. Explore Thuins, then Old Quarry twice with a lantern. The cloakroom holds a human-sized marble goose with 11 wounds and a silver crescent clasp worth 20 Sechser.
+Start a fresh campaign. Saved packs without `living_statues` keep their old probabilities and silver-loop interactions. In the original seed 41 regression, recruit the first four level-one applicants on improved terms. Explore Thuins, then Old Quarry twice with a lantern. On the current build, pack a flask of lamp oil for each trip. The original seed may play out differently. The cloakroom holds a human-sized marble goose with 11 wounds and a silver crescent clasp worth 20 Sechser.
 
 [Generation](src/Tavern.Core/Expeditions/LivingStatue.cs) · [Combat](src/Tavern.Core/Expeditions/DungeonStatueCombat.cs) · [Encounter tests](tests/Tavern.Application.Tests/DungeonFurnishingTests.cs)

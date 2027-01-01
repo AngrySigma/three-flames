@@ -129,9 +129,11 @@ Your settings apply to all towns.
 
 Choose New Game, then enter The Three Flames in town.
 Choose Hire retainers, then Characters and Any class. Offer terms and
-finish recruitment. Choose Prepare expedition,
-select your party and pack a light source. Confirm departure. Use Pass watch
-until you receive news, then read the Journal.
+finish recruitment. Choose Prepare expedition and select your party.
+Pack a torch or pack a lantern and a flask of lamp oil separately.
+Reuse the lantern on later trips. Check your oil supply each time.
+Confirm departure. Use Pass watch until you receive news, then read
+the Journal.
 
 Choose Continue to resume the autosave. In town, open Menu or press Esc
 and choose Save Game to keep a separate copy. Load Game restores a copy.
