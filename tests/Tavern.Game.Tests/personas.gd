@@ -295,7 +295,10 @@ func run():
         await relationship()
     await history(pair, combined, dancing)
     town.queue_free()
-    for i in 15:
+    # Allow the scene to detach and the Dummy mixer to release the Library
+    # crossfade before Mono finalizes the players on short reread runs.
+    await process_frame
+    for i in 30:
         OS.delay_msec(20)
         await process_frame
     print("PASS conversations · watches ", transitions)
