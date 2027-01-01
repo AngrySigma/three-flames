@@ -111,7 +111,10 @@ internal sealed partial class DungeonDelve
             var fighting = effects.Fighters(group, round);
             bool ambush = round == 1 && initiative.Ambush;
             ImmutableArray<string> shooters = [];
-            int afterRanged = ambush ? remaining : ShootOpponent(enemy, remaining, out shooters, fighting, statue, effects);
+            var oil = round == 1 && !ambush && statue?.MagicOnly != true ? ChooseOil(fighting) : null;
+            if (oil != null) openingGroup = openingGroup with
+                { Members = openingGroup.Members.RemoveAll(m => m.Id == oil.Actor) }; // already acted before the spell phase
+            int afterRanged = ambush ? remaining : ShootOpponent(enemy, remaining, out shooters, fighting, statue, effects, oil);
             rangedDamage += remaining - afterRanged;
             remaining = afterRanged;
             if (remaining > 0)
@@ -260,16 +263,62 @@ internal sealed partial class DungeonDelve
         return committed;
     }
 
+    private bool regionalSpareRefill;
+    private sealed record OilThrow(string Actor, string Flask);
+
+    private OilThrow? ChooseOil(TravelGroup fighting)
+    {
+        if (light <= 0 || lightSource == null || PlaytestEconomy.SupplyKind(lightSource) is not ("torch" or "lantern"))
+            return null;
+        var flasks = group.Members.SelectMany(m => m.Supplies)
+            .Where(id => PlaytestEconomy.SupplyKind(id) == "lamp-oil").ToArray();
+        if (flasks.Length == 0) return null;
+        var thrower = fighting.Members.Where(m => m.Health.CanFight)
+            .Select(m => m.WithCurrentKit(town)).Where(p => p.Role != FormationRole.Support)
+            .OrderByDescending(p => p.BallisticSkill).FirstOrDefault();
+        if (thrower == null) return null;
+        bool lantern = group.FindSupply("lantern") != null;
+        bool last = lantern && flasks.Length == 1;
+        if (lantern && !(trip.Beneath != null ? regionalSpareRefill : CanSpareRefill(last))) return null;
+        string action = Decide("DungeonFight:oil", [new("Save", 6, []),
+            new("ThrowOil", 2, last ? [new("LastRefill", -1)] : [])]);
+        return action == "ThrowOil" ? new(thrower.Id, flasks[0]) : null;
+    }
+
+    private bool CanSpareRefill(bool last)
+    {
+        // Use the ordinary loaded forecast, including the distance already walked and rest stops.
+        int pace = LoadedPace;
+        if (pace <= 0) return false;
+        int home = Route(site.Approach.To, room, pace, added: true).Turns;
+        if (home >= 1000) return !last;
+        if (walking != null)
+        {
+            var passage = site.Edges.Single(e => e.Id == walking);
+            if (passage.OneWay || !FitsProjected(passage, true, false)) return !last;
+            home += DivideUp(walkingFeet, MovementSpeed(passage, pace, false));
+        }
+        return LightRemaining - LightReserve.FlaskTurns >= home + (activeTurns + home - 1) / 5;
+    }
+
     private int ShootOpponent(DungeonOpponent enemy, int remaining, out ImmutableArray<string> acted,
-        TravelGroup fighting, LivingStatue? statue, StatueEffects effects)
+        TravelGroup fighting, LivingStatue? statue, StatueEffects effects, OilThrow? oil)
     {
         acted = [];
         if (light == 0 || statue?.MagicOnly == true) return remaining;
         var shooters = fighting.Members.Where(m => m.Health.CanFight).Select(m => (Member: m, Person: m.WithCurrentKit(town)))
             .Select(m => (m.Member.Id, m.Person.BallisticSkill, Weapon: m.Person.Equipped.FirstOrDefault(i => i.Name is "Longbow" or "Sling")))
-            .Where(m => m.Weapon != null).Select(m => (m.Id, Bonus: 1 + m.BallisticSkill, Sling: m.Weapon!.Name == "Sling")).ToList();
+            .Where(m => m.Weapon != null || m.Id == oil?.Actor)
+            .Select(m => (m.Id, Bonus: 1 + m.BallisticSkill, Sling: m.Id != oil?.Actor && m.Weapon?.Name == "Sling")).ToList();
         if (shooters.Count == 0) return remaining;
         acted = shooters.Select(s => s.Id).ToImmutableArray();
+        int release = group.Log.Length;
+        if (oil != null)
+        {
+            group = ExpeditionTravel.UseSupply(group, oil.Flask, tick, walking ?? room, "DungeonReport");
+            trip = trip with { UsedSupplies = trip.UsedSupplies.Add(oil.Flask) };
+            ReportOil("{actor} threw a flask of burning oil. It shattered wide of the mark.");
+        }
         int attack = dice.Roll(20) + shooters.Sum(s => s.Bonus);
         while (shooters.Count > 0 && attack >= 12 + effects.DefenceBonus && remaining > 0)
         {
@@ -280,20 +329,34 @@ internal sealed partial class DungeonDelve
             shooters.RemoveAt(index);
             attack -= shooter.Bonus;
             int armour = enemy.Armour;
-            if (armour > 0 && SkillPass(dice.Roll(6), armour)) continue;
-            int damage = dice.Roll(8);
+            bool burning = shooter.Id == oil?.Actor;
+            if (armour > 0 && SkillPass(dice.Roll(6), armour))
+            {
+                if (burning) ReportOil("{actor} threw a flask of burning oil. The flames licked harmlessly over the armour.");
+                continue;
+            }
+            int damage = dice.Roll(burning ? 4 : 8);
             if (shooter.Sling) damage = Math.Min(damage, dice.Roll(8));
             if (statue?.Reflects == true && !effects.Reflected)
             {
                 effects.Reflected = true;
+                if (burning) ReportOil("{actor} threw a flask of burning oil. It flew straight back.");
                 Damage(group.Members.First(m => m.Id == shooter.Id), damage, false, enemy.Id,
                     "The missile flew back and struck {actor}.");
                 continue;
             }
-            remaining = enemy.AfterHit(remaining, damage);
-            Observe("DungeonReport", enemy.Id, "{actor} struck with a missile.", shooter.Id, value: damage);
+            int after = enemy.AfterHit(remaining, damage);
+            if (burning) ReportOil("{actor} threw a flask of burning oil. The flames scorched " + enemy.Name + ".", remaining - after);
+            else Observe("DungeonReport", enemy.Id, "{actor} struck with a missile.", shooter.Id, value: damage);
+            remaining = after;
         }
         return Math.Max(0, remaining);
+
+        void ReportOil(string text, int damage = 0)
+        {
+            var result = group.Log[release] with { Actor = oil!.Actor, DungeonText = text, Value = damage };
+            group = group with { Log = group.Log.SetItem(release, result) };
+        }
     }
 
     private void NoiseCheck()

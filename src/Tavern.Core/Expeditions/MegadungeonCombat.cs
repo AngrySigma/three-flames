@@ -70,7 +70,8 @@ internal sealed partial class MegadungeonWatch
 
         if (!lit) enemy = enemy with { Name = "something in the dark" };
         int before = group.Victories.Length;
-        bool cleared = DungeonDelve.RegionalFight(town, group, journey.Region, tick, lit, enemy, opening, hostile,
+        bool cleared = DungeonDelve.RegionalFight(town, group, journey.Region, tick, lit, flame,
+            ReserveWatches - LightReserve.FlaskWatches >= journey.Trail.Length, enemy, opening, hostile,
             ref trip, ref dice, out group);
         if (!group.Members.Any(m => m.Health.Mobile))
         {
@@ -124,14 +125,14 @@ internal sealed partial class DungeonDelve
     // Use the ordinary encounter resolver without running the room traversal,
     // extra noise checks, item claims or captive transfers of a pointcrawl.
     internal static bool RegionalFight(TownState town, TravelGroup party, string region, int tick, bool lit,
-        DungeonOpponent enemy, CombatOpening opening, bool hostile, ref Expedition trip, ref Dice dice,
+        string? flame, bool spareRefill, DungeonOpponent enemy, CombatOpening opening, bool hostile, ref Expedition trip, ref Dice dice,
         out TravelGroup survivors)
     {
         var encounter = new DungeonDelve(town.Beneath!, party, town, tick,
             static (_, _) => throw new InvalidOperationException("No pointcrawl claims in regional combat."),
             static (_, _) => throw new InvalidOperationException("No captive transfers in regional combat."), trip, dice)
         {
-            room = region, light = lit ? 1 : 0,
+            room = region, light = lit ? 1 : 0, lightSource = flame, regionalSpareRefill = spareRefill,
             // One contact per watch. The ordinary fight ID includes the departure.
             fightNumber = tick - 1
         };
