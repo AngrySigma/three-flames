@@ -69,9 +69,13 @@ public partial class TownScreen
         int percent = Volume(bus);
         var row = new HBoxContainer();
         menuBody!.AddChild(row);
-        RowTitle(row, caption, paper: true);
+        var name = Text(caption, 22, Ink, true);
+        name.AutowrapMode = TextServer.AutowrapMode.Off;
+        name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        row.AddChild(name);
         var value = Text($"{percent}%", 22, Ink, align: HorizontalAlignment.Right);
-        value.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        value.AutowrapMode = TextServer.AutowrapMode.Off;
+        value.CustomMinimumSize = new Vector2(90, 0);
         row.AddChild(value);
 
         var slider = new HSlider
