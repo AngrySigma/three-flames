@@ -1,0 +1,11 @@
+[
+  { "id": "tavern", "name": "The Three Flames", "watch_cost": 0 },
+  { "id": "market", "name": "Market", "watch_cost": 1 },
+  { "id": "doctor", "name": "Doctor", "watch_cost": 1 },
+  { "id": "smithy", "name": "Smithy", "watch_cost": 1 },
+  { "id": "armory", "name": "Armory", "watch_cost": 1 },
+  { "id": "rathaus", "name": "Rathaus", "watch_cost": 1 },
+  { "id": "builders-yard", "name": "Builders’ yard", "watch_cost": 1 },
+  { "id": "book-dealer", "name": "Book dealer", "watch_cost": 1 },
+  { "id": "graveyard", "name": "Graveyard", "watch_cost": 0 }
+]

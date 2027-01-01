@@ -1,0 +1,34 @@
+[
+  {
+    "id": "carters-fork",
+    "title": "The carters’ dispute",
+    "requirement": "Two carters claim the same road. Bring back a map of the Cart Fork at Thuins Old Quarry.",
+    "site": "quarry",
+    "location": "fork",
+    "reward_silver": 25
+  },
+  {
+    "id": "cutters-bay",
+    "title": "A place to turn the wagons",
+    "requirement": "The stonecutters want their wagons back underground. Map the Loading Bay at Thuins Old Quarry.",
+    "site": "quarry",
+    "location": "bay",
+    "reward_silver": 40
+  },
+  {
+    "id": "old-quarry-stair",
+    "title": "Children on the stair",
+    "requirement": "The watch wants to know where the children go. Map the Dare stair inside the Old Quarry.",
+    "site": "dungeon",
+    "location": "ktt-dare-stair",
+    "reward_silver": 45
+  },
+  {
+    "id": "old-quarry-baths",
+    "title": "Water for the hospital",
+    "requirement": "The hospital wants a survey of the old water supply. Map the Baths inside the Old Quarry.",
+    "site": "dungeon",
+    "location": "ktt-baths",
+    "reward_silver": 70
+  }
+]

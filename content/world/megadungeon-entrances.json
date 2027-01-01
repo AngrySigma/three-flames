@@ -1,0 +1,33 @@
+{
+  "map": "sterzing-stage-a",
+  "width": 1769,
+  "height": 1388,
+  "entrances": [
+    {
+      "destination_id": "trestle-adit",
+      "name": "Trestle Adit",
+      "region_id": "split-workings",
+      "x": 754,
+      "y": 773,
+      "rumour": {
+        "id": "trestle-timberman",
+        "weight": 3,
+        "repeat_weight": 1,
+        "text": "At the fork below Stange, turn uphill by the old trestle. There’s an open cut behind the uprights."
+      }
+    },
+    {
+      "destination_id": "reed-mouth",
+      "name": "Reed Mouth",
+      "region_id": "bellwater",
+      "x": 916,
+      "y": 721,
+      "rumour": {
+        "id": "reed-bank-fisher",
+        "weight": 2,
+        "repeat_weight": 1,
+        "text": "Cross the second bridge at Wiesen. Follow the pale stones along the south bank. The water’s low enough to walk into the cleft behind the reeds."
+      }
+    }
+  ]
+}

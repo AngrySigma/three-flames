@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.IO;
 using System.Linq;
+using Tavern.Core.Content;
 using Tavern.Core.Expeditions;
 using Tavern.Core.Simulation;
 
@@ -22,20 +24,41 @@ public static class Rathaus
 
     public static ImmutableArray<RathausPetition> Catalogue(TownState town) =>
         town.RathausFixture ? [ChamberPetition] : !town.LinkedQuarries ? [] :
-        [
-            new("carters-fork", "The carters’ dispute",
-                "Two carters claim the same road. Bring back a map of the Cart Fork at Thuins Old Quarry.",
-                town.AuthoredQuarry!.Id, town.AuthoredQuarry.Fork.Id, 25),
-            new("cutters-bay", "A place to turn the wagons",
-                "The stonecutters want their wagons back underground. Map the Loading Bay at Thuins Old Quarry.",
-                town.AuthoredQuarry.Id, town.AuthoredQuarry.Bay.Id, 40),
-            new("old-quarry-stair", "Children on the stair",
-                "The watch wants to know where the children go. Map the Dare stair inside the Old Quarry.",
-                town.Dungeon!.Id, "ktt-dare-stair", 45),
-            new("old-quarry-baths", "Water for the hospital",
-                "The hospital wants a survey of the old water supply. Map the Baths inside the Old Quarry.",
-                town.Dungeon.Id, "ktt-baths", 70)
-        ];
+        [.. Petition.Campaign.Select(petition => petition.Resolve(town))];
+
+    internal sealed record Petition(string Id, string Title, string Requirement, string Site, string Location,
+        int RewardSilver)
+    {
+        private const string Path = "world/rathaus-petitions.json";
+        public static ImmutableArray<Petition> Campaign { get; } =
+            ReadPetitions(GameData.Read<ImmutableArray<Petition>>(Path));
+
+        // The quarry roles refer to the rooms in this save. The dungeon uses literal room IDs.
+        public RathausPetition Resolve(TownState town)
+        {
+            if (Site == "dungeon")
+                return new(Id, Title, Requirement, town.Dungeon!.Id, Location, RewardSilver);
+            var quarry = town.AuthoredQuarry!;
+            return new(Id, Title, Requirement, quarry.Id, Location == "fork" ? quarry.Fork.Id : quarry.Bay.Id,
+                RewardSilver);
+        }
+
+        internal static ImmutableArray<Petition> ReadPetitions(ImmutableArray<Petition> petitions)
+        {
+            foreach (var p in petitions)
+            {
+                if (p == null || !DungeonSite.ValidId(p.Id) || p.Id == ChamberPetition.Id ||
+                    string.IsNullOrWhiteSpace(p.Title) || string.IsNullOrWhiteSpace(p.Requirement) || p.RewardSilver <= 0)
+                    throw new InvalidDataException($"{Path} '{p?.Id}' needs a campaign ID, text and a positive reward.");
+                if (p.Site == "quarry" ? p.Location is not ("fork" or "bay") :
+                    p.Site != "dungeon" || !DungeonSite.ValidId(p.Location))
+                    throw new InvalidDataException($"{Path} '{p.Id}' needs a quarry role or a dungeon room ID.");
+            }
+            if (petitions.IsEmpty || petitions.Select(p => p.Id).Distinct().Count() != petitions.Length)
+                throw new InvalidDataException($"{Path} requires a nonempty list of distinct petitions.");
+            return petitions;
+        }
+    }
 
     public static IEnumerable<RathausPetition> UnseenAvailable(TownState town) =>
         Catalogue(town).Where(petition => (town.RathausFixture || town.KnowsDestination(petition.RequiredDestinationId)) &&
