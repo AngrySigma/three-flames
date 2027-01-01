@@ -1,18 +1,18 @@
 # Title and town music
 
 The title, six location themes and two world news recordings loop
-from the start of each file. The departure cue plays once.
+from the start of each file. The expedition theme repeats during preparation.
 
 | Location or event | Recording |
 | --- | --- |
 | Title and its submenus | embers_on_the_flagstone.ogg |
 | Sterzing by day, including shops and the Rathaus | the_wind_blows_softly.ogg |
 | Sterzing during the Night watch, including town visits | midnight.ogg |
-| The Three Flames, ordinary rooms and expedition preparation | lively_tavern.ogg |
+| The Three Flames and ordinary rooms | lively_tavern.ogg |
 | Graveyard and memorial accounts | memories_of_the_hill.ogg |
 | Library | mystery.ogg |
 | Regional map in the Library | harbor_after_dusk.ogg |
-| Committed expedition departure | the_adventure_begins.ogg |
+| Prepare expedition, review and departure | the_adventure_begins.ogg |
 | A Stranger on the Pass | old_mansion.ogg |
 | The Keep Beneath the Snow | ghost.ogg |
 
@@ -23,10 +23,14 @@ the other voices keep their current proportions. Silent loops pause until
 the next visit. Moving between rooms with the same theme keeps the same
 playback position.
 
-A successful dispatch starts the departure cue from the beginning. Its
-last 1.5 seconds crossfade back to the location theme. Changing musical
-locations interrupts it. Loading a save selects the appropriate location
-theme without replaying the departure. No music state is saved.
+Entering preparation starts The Adventure Begins. The player loops the
+full recording from zero through changes to the draft, review and rejected
+dispatches. Confirmation disables looping on that same player. The last
+1.5 seconds of the current pass blend back into the tavern, with a shorter
+fade if confirmed near the end. Cancelling starts the return fade immediately.
+Changing musical locations or opening a scored report interrupts departure.
+Loading a preparation save starts the expedition theme. Loading after
+dispatch plays the current location. No music state is saved.
 
 ## Main menu recording
 
@@ -87,6 +91,7 @@ run_music_check() {
     "$GODOT" --headless --path "$game" --audio-driver Dummy --max-fps 60 --script "$testfile" -- "$@"
 }
 run_music_check --save "$save"
+run_music_check --load "$save.preparing"
 run_music_check --load "$save"
 run_music_check --load "$save.before"
 run_music_check --save "$save.news" --world-news-preview
@@ -94,11 +99,11 @@ run_music_check --load "$save.news" --check-news-save
 run_music_check --load "$save.news" --check-news-history
 ```
 
-Each run should print `PASS music`. The first run saves a copy just before
-departure. The next two runs exercise the Night watch after dispatch and
-a departure interrupted by navigation. The checks use real players and
-UI signals, including a rejected empty draft. They seek near the end of
-the departure and Midnight recordings to check completion and looping.
+Each run should print `PASS music`. The first run checks the preparation
+fade, a loop during review, a rejected empty draft, cancellation and
+uninterrupted dispatch. It saves copies during preparation and before
+reopening it. The next three runs check a late dispatch from a resumed
+preparation, Night after dispatch and interruption by navigation.
 The last three runs cover a mid-fade dismissal, reloading the pending keep,
 looping Ghost, restoring the town and reading the acknowledged history.
 Listen through the boundaries on a sound device to judge the mix.

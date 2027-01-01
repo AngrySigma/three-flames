@@ -72,6 +72,7 @@ func run():
         check(p.stream.loop == (cue != "Departure") and p.stream.loop_offset == 0, "Loop setting " + cue)
         check(p.pitch_scale == 1.0, "Pitch changed")
     var args = OS.get_cmdline_user_args()
+    allow_departure = "--load" in args and args[1].ends_with(".preparing")
     if "--world-news-preview" in args:
         await world_news()
     elif "--check-news-save" in args:
@@ -79,7 +80,10 @@ func run():
     elif "--check-news-history" in args:
         await check_history()
     elif "--load" in args:
-        if args[1].ends_with(".before"):
+        if allow_departure:
+            await settled("Departure")
+            await send(true)
+        elif args[1].ends_with(".before"):
             await click("The Three Flames")
             await send()
             await click("Library")
@@ -200,18 +204,29 @@ func daytime():
     await click("Finish recruitment")
     await click("Library")
     await settled("Library")
+    allow_departure = true
     await click("Prepare expedition")
-    await settled("Tavern")
+    await create_timer(0.6).timeout
+    var departure: AudioStreamPlayer = players.Departure
+    check(departure.volume_linear > 0.2 and players.Library.volume_linear > 0.25, "No preparation fade")
+    await settled("Departure")
+    var save = OS.get_cmdline_user_args()[1]
+    check(DirAccess.copy_absolute(save, save + ".preparing") == OK, "Could not fork preparation")
     # Send disabled button signals to exercise backend rejection of an empty party.
+    departure.seek(departure.stream.get_length() - 0.3)
+    var playback := departure.get_stream_playback()
     await click("Review departure", true)
+    await create_timer(0.8).timeout
+    check(playback.get_loop_count() == 1 and departure.get_playback_position() < 1.5, "Review did not loop")
     await click("Confirm departure", true)
     await click("Back to preparation")
+    check(playback == departure.get_stream_playback(), "Rejection restarted preparation")
     await click("Finish without dispatching")
+    check(not departure.playing and players.Tavern.volume_linear > 0.49, "Cancel did not fade during watch")
+    allow_departure = false
     await click("Great hall")
-    var save = OS.get_cmdline_user_args()[1]
     check(DirAccess.copy_absolute(save, save + ".before") == OK, "Could not fork dispatch fixture")
     await send()
-    var departure: AudioStreamPlayer = players.Departure
     await click("Rooms")
     check(departure.playing and departure.volume_linear > 0.49, "Ordinary room interrupted cue")
     departure.seek(departure.stream.get_length() - 2)
@@ -221,17 +236,30 @@ func daytime():
     allow_departure = false
     check(not departure.playing, "Departure restarted at end")
 
-func send():
-    await click("Prepare expedition")
+func send(resumed := false):
+    if not resumed:
+        allow_departure = true
+        await click("Prepare expedition")
+        await settled("Departure")
+    var departure: AudioStreamPlayer = players.Departure
+    check(departure.get("parameters/looping"), "Preparation is not looping")
+    var playback := departure.get_stream_playback()
     await click("+  ")
     await click("Supplies")
     await click("Pack one more Lantern")
     await click("Review departure")
-    check(not players.Departure.playing, "Preview started departure")
-    allow_departure = true
+    check(playback == departure.get_stream_playback(), "Loadout or review restarted preparation")
+    if resumed:
+        departure.seek(departure.stream.get_length() - 0.9)
+        playback = departure.get_stream_playback()
     await click("Confirm departure")
+    check(not departure.get("parameters/looping"), "Dispatch kept looping")
+    if resumed:
+        check(playback.get_loop_count() == 0 and not departure.playing, "Late dispatch repeated the cue")
+        await settled("Tavern")
+        return
     await settled("Departure")
-    check(players.Departure.get_playback_position() < 2.5, "Departure did not start at zero")
+    check(playback == departure.get_stream_playback(), "Dispatch restarted preparation")
 
 func night():
     await settled("Night")

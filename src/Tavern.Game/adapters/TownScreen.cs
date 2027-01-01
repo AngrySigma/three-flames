@@ -154,6 +154,9 @@ public partial class TownScreen : Control
         {
             var latest = view.Notices.FirstOrDefault(item => !item.Pending)?.Id;
             var result = await session.CommitAsync(command);
+            // The watch animation still displays the old view for longer than a full fade.
+            if (result.Committed && result.View.Activity != view.Activity)
+                UpdateExpeditionMusic(result.View.Activity, result.Outcome == TownOutcome.Dispatched);
             if (result.Committed && result.View.Time.Tick > view.Time.Tick)
             {
                 await AnimateWatch(command, result.View.Time);
@@ -181,7 +184,6 @@ public partial class TownScreen : Control
                 status ??= minor?.Title;
                 foreach (var scene in result.Scenes) pendingScenes.Enqueue(scene);
                 after?.Invoke();
-                if (result.Outcome == TownOutcome.Dispatched) PlayDeparture();
             }
         }
         catch (Exception exception)

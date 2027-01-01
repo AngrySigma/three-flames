@@ -21,7 +21,8 @@ public partial class TownScreen
     }
 
     private readonly Dictionary<Cue, Voice> music = new();
-    private Cue? departureLocation;
+    private enum ExpeditionScore { None, Preparing, Departing }
+    private ExpeditionScore expeditionScore;
     private Cue? noticeMusic;
 
     private Cue LocationMusic => place switch
@@ -51,7 +52,8 @@ public partial class TownScreen
         AddMusic(Cue.Departure, "the_adventure_begins");
         AddMusic(Cue.OldMansion, "old_mansion");
         AddMusic(Cue.Ghost, "ghost");
-        SetGain(LocationMusic, 1f);
+        UpdateExpeditionMusic(view.Activity);
+        SetGain(expeditionScore == ExpeditionScore.Preparing ? Cue.Departure : LocationMusic, 1f);
     }
 
     private void AddMusic(Cue cue, string file)
@@ -64,18 +66,19 @@ public partial class TownScreen
         music.Add(cue, new Voice(player));
     }
 
-    private void PlayDeparture()
+    private void UpdateExpeditionMusic(TownActivity activity, bool dispatched = false)
     {
-        departureLocation = LocationMusic;
-        music[Cue.Departure].Player.Play();
+        bool preparing = activity == TownActivity.ExpeditionPreparation;
+        if (!preparing && expeditionScore != ExpeditionScore.Preparing) return;
+        // Change just this player's loop override. The current pass survives dispatch.
+        music[Cue.Departure].Player.Set("parameters/looping", preparing);
+        expeditionScore = preparing ? ExpeditionScore.Preparing :
+            dispatched ? ExpeditionScore.Departing : ExpeditionScore.None;
     }
 
     private void PlayNoticeMusic(Cue cue)
     {
-        // A report may arrive on the dispatch itself, before the first audio frame.
-        if (departureLocation != null && music[Cue.Departure].Gain == 0f)
-            music[Cue.Departure].Player.Stop();
-        departureLocation = null;
+        if (expeditionScore == ExpeditionScore.Departing) expeditionScore = ExpeditionScore.None;
         noticeMusic = cue;
         var player = music[cue].Player;
         player.StreamPaused = false;
@@ -85,13 +88,14 @@ public partial class TownScreen
     public override void _Process(double delta)
     {
         if (music.Count == 0 || view == null) return;
-        var target = noticeMusic ?? LocationMusic;
-        if (departureLocation != null)
+        var target = noticeMusic ?? (expeditionScore == ExpeditionScore.Preparing ? Cue.Departure : LocationMusic);
+        var departure = music[Cue.Departure];
+        float timeLeft = departure.Player.Playing
+            ? (float)departure.Player.Stream.GetLength() - departure.Player.GetPlaybackPosition() : 0f;
+        if (expeditionScore == ExpeditionScore.Departing)
         {
-            var departure = music[Cue.Departure].Player;
-            if (target != departureLocation || !departure.Playing ||
-                departure.GetPlaybackPosition() >= departure.Stream.GetLength() - CrossfadeSeconds)
-                departureLocation = null;
+            if (target != Cue.Tavern || timeLeft <= CrossfadeSeconds)
+                expeditionScore = ExpeditionScore.None;
             else
                 target = Cue.Departure;
         }
@@ -105,6 +109,9 @@ public partial class TownScreen
         float outgoing = Mathf.Sqrt(outgoingPower);
         float angle = Mathf.Atan2(outgoing, music[target].Gain);
         float remaining = Mathf.Max(0f, angle - Mathf.Pi * 0.5f * (float)delta / CrossfadeSeconds);
+        // A late confirmation can leave less than a full fade before the file ends.
+        if (target != Cue.Departure && departure.Gain > 0f && timeLeft < CrossfadeSeconds)
+            remaining = timeLeft <= delta ? 0f : Mathf.Min(remaining, angle * (1f - (float)delta / timeLeft));
         float scale = Mathf.Sin(remaining) / outgoing;
         foreach (var (cue, voice) in music)
             SetGain(cue, cue == target ? Mathf.Cos(remaining) : voice.Gain * scale);
@@ -120,6 +127,7 @@ public partial class TownScreen
         if (cue == Cue.Departure)
         {
             if (gain == 0f) player.Stop();
+            else if (!player.Playing && expeditionScore == ExpeditionScore.Preparing) player.Play();
             return;
         }
         player.StreamPaused = gain == 0f;
