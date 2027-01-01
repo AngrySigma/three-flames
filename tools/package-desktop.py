@@ -132,8 +132,9 @@ Choose Hire retainers, then Characters and Any class. Offer terms and
 finish recruitment. Choose Prepare expedition and select your party.
 Pack a torch or pack a lantern and a flask of lamp oil separately.
 Reuse the lantern on later trips. Check your oil supply each time.
-Confirm departure. Use Pass watch until you receive news, then read
-the Journal.
+Confirm departure. Use Pass watch until you receive news. Open the Library
+and choose All journals, or choose a dungeon to read just its journals.
+Click the letter in the header or press N to reread notices.
 
 Choose Continue to resume the autosave. In town, open Menu or press Esc
 and choose Save Game to keep a separate copy. Load Game restores a copy.
