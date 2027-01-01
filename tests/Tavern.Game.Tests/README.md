@@ -332,3 +332,12 @@ advance, cancel, load and confirmed replacement. The second launch checks
 Continue, a pending notice and recovery of the previous afternoon. For a
 graphical check, omit `--headless` and export `MENU_SHOTS` pointing to an
 existing output directory to capture the six menu screens.
+
+## Ordinary hire outfits
+
+With a female Fighter, Cleric, Magic-User, Specialist, Marksman or Polearm
+using portrait 2 or the former 3, check that the applicant, roster, party,
+departure and memorial use the same second portrait. Repeat with
+`THREE_FLAMES_ALTERNATE_OUTFITS=1` in the launch environment to show
+outfit 3. This local preference leaves portrait 1 and the named cast
+unchanged. Unset the variable to return to the default on the next launch.

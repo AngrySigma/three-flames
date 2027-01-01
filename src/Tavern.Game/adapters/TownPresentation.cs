@@ -121,7 +121,12 @@ public partial class TownScreen
         {
             if (maleOnly && person.PortraitVariant == RecruitPortraitVariant.Female) return null;
             string sex = person.PortraitVariant == RecruitPortraitVariant.Female ? "female" : "male";
-            string suffix = person.PortraitIndex is > 1 ? $"_{person.PortraitIndex}" : "";
+            // Older saves could roll either outfit for the same second portrait.
+            int? index = person.PortraitIndex;
+            if (index is 2 or 3 && person.PortraitVariant == RecruitPortraitVariant.Female &&
+                person.Kind is HireKind.Adventurer or HireKind.Marksman or HireKind.Polearm)
+                index = OS.GetEnvironment("THREE_FLAMES_ALTERNATE_OUTFITS") == "1" ? 3 : 2;
+            string suffix = index is > 1 ? $"_{index}" : "";
             return $"{artClass}_{sex}{suffix}";
         }
 
