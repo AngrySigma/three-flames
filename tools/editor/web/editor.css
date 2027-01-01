@@ -238,6 +238,9 @@ h1 { font-size: 34px; overflow-wrap: anywhere; }
   #bar { padding: 8px 12px; }
   .product { display: none; }
 }
+@media (min-width: 841px) and (max-width: 940px) {
+  #import span { display: none; }
+}
 @media (max-width: 840px) {
   main { grid-template-columns: minmax(0,1fr); }
   #showPreview, #dismissPreview { display: inline-flex; }
@@ -245,7 +248,21 @@ h1 { font-size: 34px; overflow-wrap: anywhere; }
   .preview-open #inspector, .preview-open #shade { display: flex; position: fixed; inset: 0; z-index: 2; }
   .preview-open #inspector { left: auto; z-index: 3; width: min(400px,94vw); }
   .preview-open :is(#bar,#workspace) { interactivity: inert; }
-  #storage { position: absolute; bottom: 12px; right: 12px; max-width: 42vw; border: 0; color: #675e54; margin: 0; padding: 0; }
+  #storage {
+    position: absolute;
+    bottom: 0;
+    right: 12px;
+    max-width: 42vw;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    white-space: normal;
+    text-align: right;
+    color: #675e54;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
   #fileBar { padding-right: 47vw; }
 }
 @media (max-width: 700px) {
