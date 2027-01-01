@@ -233,7 +233,8 @@ func combined_return():
 
 func history(pair: bool, combined: bool, dancing: bool):
     var before := transitions
-    await click("Journal")
+    await click("Library")
+    await click("All journals")
     var count := 2 if combined else (1 if pair or dancing else 8)
     await click("Conversations · " + str(count))
     if dancing:

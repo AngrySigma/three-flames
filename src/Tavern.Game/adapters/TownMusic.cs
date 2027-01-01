@@ -30,7 +30,7 @@ public partial class TownScreen
         Place.Memorial => Cue.Memorial,
         Place.Tavern when view.Activity == TownActivity.ExpeditionPreparation => Cue.Tavern,
         Place.Tavern when RegionalMapVisible => Cue.Region,
-        Place.Tavern when room == Room.Library => Cue.Library,
+        Place.Tavern when ReadingLibrary => Cue.Library,
         Place.Tavern => Cue.Tavern,
         _ => view.Time.Watch == Watch.Night ? Cue.Night : Cue.Town
     };
@@ -94,10 +94,14 @@ public partial class TownScreen
             ? (float)departure.Player.Stream.GetLength() - departure.Player.GetPlaybackPosition() : 0f;
         if (expeditionScore == ExpeditionScore.Departing)
         {
-            if (target != Cue.Tavern || timeLeft <= CrossfadeSeconds)
+            // Until the watch transition ends, the old view still shows the draft.
+            if (view.Activity == TownActivity.ExpeditionPreparation) target = Cue.Library;
+            if (target != Cue.Library)
                 expeditionScore = ExpeditionScore.None;
-            else
+            else if (timeLeft > CrossfadeSeconds)
                 target = Cue.Departure;
+            else if (view.Activity != TownActivity.ExpeditionPreparation)
+                expeditionScore = ExpeditionScore.None;
         }
 
         // Rotate the current mix towards the target. Keeping the ratios of all

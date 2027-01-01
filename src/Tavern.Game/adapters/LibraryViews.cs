@@ -73,6 +73,7 @@ public partial class TownScreen
             foreach (var book in services.Offers.Where(q => q.Offer.ResearchValue > 0 && q.OrderedTick != null))
                 Note(catalogue, $"{book.Offer.Name} · +{MoneyText.FromSechser(book.Offer.ResearchValue)}");
 
+        ButtonFor(catalogue, "All journals", () => OpenJournal());
         ButtonFor(catalogue, "Regional map", () => Change(() => OpenRegionalMap()));
         var destinations = view.Destinations.Select(destination => destination.Id).ToHashSet();
         foreach (var id in view.Library.Select(entry => entry.Destination)) destinations.Add(id);
@@ -105,12 +106,14 @@ public partial class TownScreen
         if (examinedLocation is not { } selected)
         {
             var empty = Sheet("Library", close: false);
-            Note(empty, "Choose a map, destination or recorded place.", true);
+            Note(empty, "Choose the journals, a map, a destination or a recorded place.", true);
             return;
         }
 
         bool isDestination = destinations.Contains(selected);
         var sheet = Sheet(isDestination ? DestinationName(selected) : Words(selected));
+        if (isDestination)
+            ButtonFor(sheet, "Journals", () => OpenJournal(selected), paper: true);
         var metadata = view.Destinations.FirstOrDefault(destination => destination.Id == selected);
         if (metadata?.Megadungeon is { } regions)
         {
@@ -123,12 +126,8 @@ public partial class TownScreen
             var reports = view.Library.Reverse().Where(e => !e.Reports.IsEmpty && IsRegionEntrance(e.Destination)).ToArray();
             if (reports.Length > 0) RowTitle(sheet, "Expedition accounts", true);
             foreach (var entry in reports)
-                ButtonFor(sheet, $"{DestinationName(entry.Destination)} · {Date(entry.DepartureTick)}", () => Change(() =>
-                {
-                    CloseInspection();
-                    room = Room.Journal;
-                    examinedDeparture = entry.DepartureTick;
-                }), paper: true);
+                ButtonFor(sheet, $"{DestinationName(entry.Destination)} · {Date(entry.DepartureTick)}",
+                    () => OpenJournal(entry.Destination, entry.DepartureTick), paper: true);
             return;
         }
         if (metadata?.DungeonKnowledge is { } dungeon)

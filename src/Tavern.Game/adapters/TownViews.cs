@@ -338,8 +338,7 @@ public partial class TownScreen
         ButtonFor(menu, "Great hall", () => ChooseRoom(Room.Hall), room == Room.Hall);
         ButtonFor(menu, "Rooms", () => ChooseRoom(Room.Rooms), room == Room.Rooms);
         ButtonFor(menu, "Armory", () => ChooseRoom(Room.Armory), room == Room.Armory);
-        ButtonFor(menu, "Journal", () => ChooseRoom(Room.Journal), room is Room.Journal or Room.Conversations);
-        ButtonFor(menu, "Library", () => ChooseRoom(Room.Library), room == Room.Library);
+        ButtonFor(menu, "Library", () => ChooseRoom(Room.Library), ReadingLibrary);
         ButtonFor(menu, "Hire retainers", () => ChooseRoom(Room.Retainers), room == Room.Retainers);
         Gap(menu);
         ButtonFor(menu, "Prepare expedition · 1 watch", async () => await OpenDraft(), emphasized: true);
@@ -447,15 +446,18 @@ public partial class TownScreen
     private void DrawJournal()
     {
         var journal = Flow(right);
-        Heading(journal, "Expedition journal");
-        if (!view.SceneHistory.IsEmpty)
+        Heading(journal, journalDestination == null ? "All journals" : DestinationName(journalDestination));
+        ButtonFor(journal, "Back to Library", () => BackToLibrary(journalDestination));
+        if (journalDestination != null) ButtonFor(journal, "All journals", () => OpenJournal());
+        else if (!view.SceneHistory.IsEmpty)
             ButtonFor(journal, $"Conversations · {view.SceneHistory.Length}", () =>
             {
                 historyIndex = view.SceneHistory.Length - 1;
                 ChooseRoom(Room.Conversations);
             });
-        if (view.Library.IsEmpty) Note(journal, "No expeditions have departed.");
-        foreach (var entry in view.Library.Reverse())
+        var entries = view.Library.Reverse().Where(entry => journalDestination == null ||
+            entry.Destination == journalDestination).ToArray();
+        foreach (var entry in entries)
         {
             string label = $"{DestinationName(entry.Destination)} · {Date(entry.DepartureTick)}";
             if (view.SearchableDepartures.Contains(entry.DepartureTick)) label += " · Overdue";
@@ -471,11 +473,13 @@ public partial class TownScreen
                 foreach (var rumour in watch) Note(journal, rumour.Text);
             }
         }
-        var departure = view.Library.FirstOrDefault(e => e.DepartureTick == examinedDeparture);
+        var departure = entries.FirstOrDefault(e => e.DepartureTick == examinedDeparture);
         if (departure == null)
         {
             var sheet = Sheet("Expedition journal", close: false);
-            Note(sheet, view.Library.IsEmpty ? "Accounts will appear here as they reach the tavern." : "Choose a departure to read its accounts.", true);
+            Note(sheet, entries.Length > 0 ? "Choose a departure to read its accounts." :
+                journalDestination == null ? "No expeditions have departed." :
+                $"No expeditions have departed for {DestinationName(journalDestination)}.", true);
             return;
         }
         DrawReport(departure);

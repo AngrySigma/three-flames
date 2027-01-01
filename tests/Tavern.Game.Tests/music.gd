@@ -86,8 +86,8 @@ func run():
         elif args[1].ends_with(".before"):
             await click("The Three Flames")
             await send()
-            await click("Library")
-            await settled("Library")
+            await click("Rooms")
+            await settled("Tavern")
             check(not players.Departure.playing, "Navigation left the cue running")
         else:
             await night()
@@ -190,10 +190,16 @@ func daytime():
     await click("Back to Library")
     await create_timer(0.25).timeout
     check(players.Library.get_playback_position() >= paused, "Library restarted")
+    await settled("Library")
+    var library = players.Library.get_stream_playback()
+    await click("All journals")
+    await settled("Library")
+    await click("Back to Library")
+    check(players.Library.get_stream_playback() == library, "Journal restarted the Library")
     await click("Rooms")
     await settled("Tavern")
     var playing = players.Tavern.get_stream_playback()
-    for room in ["Armory", "Journal", "Great hall", "Hire retainers"]:
+    for room in ["Armory", "Great hall", "Hire retainers"]:
         await click(room)
         check(players.Tavern.get_stream_playback() == playing, "Restart on " + room)
     await click("Characters")
@@ -227,12 +233,14 @@ func daytime():
     await click("Great hall")
     check(DirAccess.copy_absolute(save, save + ".before") == OK, "Could not fork dispatch fixture")
     await send()
-    await click("Rooms")
-    check(departure.playing and departure.volume_linear > 0.49, "Ordinary room interrupted cue")
+    await click("Back to Library")
+    await click("All journals")
+    await click("Thuins Quarry · Day")
+    check(departure.playing and departure.volume_linear > 0.49, "Reading interrupted cue")
     departure.seek(departure.stream.get_length() - 2)
     await create_timer(1).timeout
-    check(departure.volume_linear > 0 and players.Tavern.volume_linear > 0, "No return transition")
-    await settled("Tavern")
+    check(departure.volume_linear > 0 and players.Library.volume_linear > 0, "No return transition")
+    await settled("Library")
     allow_departure = false
     check(not departure.playing, "Departure restarted at end")
 
@@ -257,7 +265,7 @@ func send(resumed := false):
     check(not departure.get("parameters/looping"), "Dispatch kept looping")
     if resumed:
         check(playback.get_loop_count() == 0 and not departure.playing, "Late dispatch repeated the cue")
-        await settled("Tavern")
+        await settled("Library")
         return
     await settled("Departure")
     check(playback == departure.get_stream_playback(), "Dispatch restarted preparation")

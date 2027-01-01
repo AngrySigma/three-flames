@@ -30,6 +30,8 @@ public partial class TownScreen : Control
     private string? offerEmployer;
     private StoreInspection? examinedItem;
     private int? examinedDeparture;
+    private string? journalDestination;
+    private bool ReadingLibrary => room is Room.Library or Room.Journal or Room.Conversations;
     private MemorialEntry? examinedMemorial;
     private bool readingMemorialAccount;
     private string? examinedLocation;
@@ -237,9 +239,24 @@ public partial class TownScreen : Control
     {
         ResetHiring();
         room = nextRoom;
-        CloseInspection();
+        if (nextRoom is not (Room.Journal or Room.Conversations)) CloseInspection();
         RenderTown();
     }
+
+    private void OpenJournal(string? destination = null, int? departure = null)
+    {
+        CloseInspection();
+        journalDestination = destination;
+        examinedDeparture = departure;
+        ChooseRoom(Room.Journal);
+    }
+
+    private void BackToLibrary(string? destination) => Change(() =>
+    {
+        CloseInspection();
+        room = Room.Library;
+        if (destination != null) SelectLibraryLocation(destination);
+    });
 
     private void CloseInspection()
     {
@@ -247,6 +264,7 @@ public partial class TownScreen : Control
         offerEmployer = null;
         examinedItem = null;
         examinedDeparture = null;
+        journalDestination = null;
         examinedMemorial = null;
         readingMemorialAccount = false;
         examinedLocation = null;
@@ -350,6 +368,7 @@ public partial class TownScreen : Control
     private void CloseSheet()
     {
         if (readingMemorialAccount) readingMemorialAccount = false;
+        else if (room == Room.Journal) examinedDeparture = null;
         else CloseInspection();
     }
 
@@ -420,9 +439,11 @@ public partial class TownScreen : Control
         else if (smithyType != null) Change(ResetMarket);
         else if (showReview) Change(() => showReview = false);
         else if (RegionalMapVisible) Change(() => regionalMapOpen = false);
+        else if (place == Place.Tavern && InTown && room == Room.Conversations) ChooseRoom(Room.Journal);
+        else if (place == Place.Tavern && InTown && room == Room.Journal && examinedDeparture == null)
+            BackToLibrary(journalDestination);
         else if (examinedPerson != null || examinedItem != null || examinedDeparture != null ||
             examinedMemorial != null || examinedLocation != null) Change(CloseSheet);
-        else if (place == Place.Tavern && InTown && room == Room.Conversations) ChooseRoom(Room.Journal);
         else if (place == Place.Tavern && InTown && room == Room.Retainers) ChooseRoom(Room.Hall);
         else if (desktop != null && selectedSite == null) ShowMenu();
         else if (place != Place.City && InTown) Navigate(Place.City);

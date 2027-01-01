@@ -10,7 +10,7 @@ from the start of each file. The expedition theme repeats during preparation.
 | Sterzing during the Night watch, including town visits | midnight.ogg |
 | The Three Flames and ordinary rooms | lively_tavern.ogg |
 | Graveyard and memorial accounts | memories_of_the_hill.ogg |
-| Library | mystery.ogg |
+| Library, journals and conversation history | mystery.ogg |
 | Regional map in the Library | harbor_after_dusk.ogg |
 | Prepare expedition, review and departure | the_adventure_begins.ogg |
 | A Stranger on the Pass | old_mansion.ogg |
@@ -26,7 +26,7 @@ playback position.
 Entering preparation starts The Adventure Begins. The player loops the
 full recording from zero through changes to the draft, review and rejected
 dispatches. Confirmation disables looping on that same player. The last
-1.5 seconds of the current pass blend back into the tavern, with a shorter
+1.5 seconds of the current pass blend into the Library journal, with a shorter
 fade if confirmed near the end. Cancelling starts the return fade immediately.
 Changing musical locations or opening a scored report interrupts departure.
 Loading a preparation save starts the expedition theme. Loading after

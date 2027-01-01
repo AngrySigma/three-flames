@@ -188,7 +188,8 @@ func revisit(entrance: String):
         await click("Great hall")
         await click("Pass watch")
         await clear_notices()
-        await click("Journal")
+        await click("Library")
+        await click("All journals")
         await click(entrance + " · Day")
         if label("Arrived"):
             check(watch < exploration_watches, "Directed visit took as long as exploration")

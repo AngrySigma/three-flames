@@ -128,7 +128,8 @@ func dispatch(destination := "Reifenstein"):
     await clear_notices()
     # Crossing dawn can leave us in the hall after closing the daily account.
     if not label("No account has reached"):
-        await click("Journal")
+        await click("Library")
+        await click("All journals")
         await click(destination + " · Day")
 
 func only_thuins():
@@ -139,8 +140,14 @@ func only_thuins():
             check(not choice.is_visible_in_tree() or not site in choice.text, "Premature destination " + site)
 
 func first_visit():
+    check(not button("Journal"), "Journal still in the Great hall")
     await click("Library")
     only_thuins()
+    await click("Thuins Quarry")
+    await click("Journals")
+    check(label("No expeditions have departed for Thuins Quarry"), "Missing empty journal")
+    await click("Back to Library")
+    check(button("Journals") != null, "Lost quarry")
     await click("Regional map")
     only_thuins()
     await click("Back to Library")
@@ -163,7 +170,8 @@ func first_visit():
     await click("Great hall")
     await click("Gather rumours")
     await clear_notices()
-    await click("Journal")
+    await click("Library")
+    await click("All journals")
     check(label("Rumours") and (label("four fathers") or label("new porter")), "Missing castle rumour")
     await click("Library")
     await click("Reifenstein")
@@ -204,7 +212,8 @@ func first_visit():
     capture("booked")
 
 func revisit():
-    await click("Journal")
+    await click("Library")
+    await click("All journals")
     await click("Reifenstein · Day")
     check(label("Entry order · Morning") and label("Home · Day 3 · Night"), "Reloaded orders")
     hidden()
@@ -212,7 +221,8 @@ func revisit():
         await click("Great hall")
         await click("Pass watch")
         await clear_notices()
-        await click("Journal")
+        await click("Library")
+        await click("All journals")
         await click("Reifenstein · Day")
         if label("Arrived"):
             print("Account after ", watch + 1, " watches")
@@ -257,6 +267,28 @@ func revisit():
     capture("ordinary")
     await dispatch("Thuins Quarry")
     check(label("Thuins Quarry") and not label("Entry order") and label("No account has reached"), "Ordinary receipt")
+    var save := OS.get_cmdline_user_args()[1]
+    var before := FileAccess.get_sha256(save)
+    await click("Library")
+    await click("Reifenstein")
+    await click("Journals")
+    check(not button("Thuins Quarry · Day") and not label("No account has reached"), "Leaked quarry departure")
+    await click("Reifenstein · Day")
+    check(label("Arrived"), "Missing filtered account")
+    capture("filtered")
+    await click("Back to Library")
+    check(button("Prepare via Reifenstein") != null, "Lost castle")
+    await click("Thuins Quarry")
+    await click("Journals")
+    check(not button("Reifenstein · Day") and not label("Arrived"), "Leaked castle account")
+    await click("Thuins Quarry · Day")
+    check(label("No account has reached"), "Missing pending departure")
+    await click("All journals")
+    check(button("Thuins Quarry · Day").get_index() < button("Reifenstein · Day").get_index(), "Order")
+    check(not label("No account has reached"), "Stale account")
+    capture("all")
+    await click("Back to Library")
+    check(not button("Journals") and FileAccess.get_sha256(save) == before, "Reading changed the game")
 
 func after_warning():
     # Optional disposable campaign with a delivered warning.
