@@ -156,6 +156,18 @@ internal sealed partial class DungeonDelve
         }
     }
 
+    private int LoadedPace
+    {
+        get
+        {
+            var party = MovingGroup;
+            var parcel = new RecoveredLoot("projected-load", LootKind.Equipment, 0);
+            return party.Members.Where(m => m.Health.Mobile).Select(m =>
+                PaceOf(party with { Members = party.Members.Replace(m, m with { Loot = m.Loot.Add(parcel) }) }))
+                .DefaultIfEmpty(Pace).Max();
+        }
+    }
+
     private int LightBand(ImmutableArray<WeightedAction>.Builder choices, string? goal, DungeonRoom? fork)
     {
         lightForecast = null;
@@ -165,10 +177,7 @@ internal sealed partial class DungeonDelve
         if (home >= 1000) return 0;
 
         var party = MovingGroup;
-        var parcel = new RecoveredLoot("projected-load", LootKind.Equipment, 0);
-        int loaded = party.Members.Where(m => m.Health.Mobile).Select(m =>
-            PaceOf(party with { Members = party.Members.Replace(m, m with { Loot = m.Loot.Add(parcel) }) }))
-            .DefaultIfEmpty(pace).Max();
+        int loaded = LoadedPace;
         int casualty = party.Members.Where(m => m.Health.Mobile).Select(m =>
             PaceOf(party with { Members = party.Members.Replace(m, m with { Health = m.Health with { Mobile = false } }) }))
             .DefaultIfEmpty(pace).Min();
@@ -406,10 +415,7 @@ internal sealed partial class DungeonDelve
         if (!insufficient && !changedPace) return;
 
         var party = MovingGroup;
-        var parcel = new RecoveredLoot("projected-load", LootKind.Equipment, 0);
-        int loaded = party.Members.Where(m => m.Health.Mobile).Select(m =>
-            PaceOf(party with { Members = party.Members.Replace(m, m with { Loot = m.Loot.Add(parcel) }) }))
-            .DefaultIfEmpty(pace).Max();
+        int loaded = LoadedPace;
         int casualty = party.Members.Where(m => m.Health.Mobile).Select(m =>
             PaceOf(party with { Members = party.Members.Replace(m, m with { Health = m.Health with { Mobile = false } }) }))
             .DefaultIfEmpty(pace).Min();
@@ -538,6 +544,12 @@ internal sealed partial class DungeonDelve
     private void EnsureLight()
     {
         if (light > 0) return;
+        lightSource = ExpeditionLight.LightLantern(ref group, ref trip, tick, walking ?? room);
+        if (lightSource != null)
+        {
+            light = LightReserve.FlaskTurns;
+            return;
+        }
         light = SpellPreparation.Illuminate(town, ref group, tick, walking ?? room, ref trip, ref dice);
         if (light > 0)
         {
@@ -556,7 +568,7 @@ internal sealed partial class DungeonDelve
         lightSource = torch;
         group = ExpeditionTravel.UseSupply(group, torch, tick, room, "LitTorch");
         trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
-        light = 6;
+        light = LightReserve.TorchTurns;
     }
 
     private void EndTurn(string action, string location, string? profile, int pace = 0)

@@ -17,18 +17,13 @@ internal static class QuarryDelve
         VisitMissingExpedition visit, bool side,
         ref Expedition trip, ref Dice dice)
     {
-        string? torch = group.FindSupply("torch");
-        bool light = torch != null || group.FindSupply("lantern") != null;
-        int spellTurns = light ? 0 : SpellPreparation.Illuminate(opening, ref group, tick, Entrance, ref trip, ref dice);
-        light |= spellTurns > 0;
-        if (torch != null)
-        {
-            group = ExpeditionTravel.UseSupply(group, torch, tick, Entrance);
-            trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
-        }
+        bool mundane = group.FindSupply("torch") != null ||
+            group.FindSupply("lantern") != null && group.FindSupply("lamp-oil") != null;
+        int turns = ExpeditionLight.LightFixture(opening, ref group, ref trip, tick, Entrance, ref dice, out var lantern);
+        bool light = turns > 0;
         if (opening.QuarryLightRoute is { } route)
         {
-            if (spellTurns > 0) route = route with { LightTurns = spellTurns };
+            route = route with { LightTurns = mundane ? Math.Min(route.LightTurns, turns) : turns };
             return QuarryLightDelve.Resolve(group.Observe(tick, "Entered", Entrance, mapped: light && route.LightTurns > 0),
                 route, opening, light, tick, ref trip, ref dice);
         }
@@ -49,7 +44,7 @@ internal static class QuarryDelve
                 if (choice != null) trip = trip with { SwordChoice = choice };
             }
             group = GoblinContact.Resolve(group, opening, contact, tick, ref trip, ref dice);
-            return ReturnToEntrance(group, tick, light);
+            return ReturnToEntrance(group, tick, light && ExpeditionLight.Retained(group, lantern));
         }
         group = QuarryWolfCombat.Resolve(group, opening, tick, light, side, ref trip, ref dice, out bool cleared);
         if (cleared)
@@ -64,14 +59,14 @@ internal static class QuarryDelve
                 {
                     Members = group.Members.Replace(carrier, carrier with { Loot = carrier.Loot.Add(cache) })
                 };
-            if (light)
+            if (light && ExpeditionLight.Retained(group, lantern))
             {
                 group = FindSword(group, opening, tick, tryRecover, ref trip, ref dice, out var choice);
                 if (choice != null) trip = trip with { SwordChoice = choice };
             }
             group = PrepareToCarry(group, opening, tick, ref trip, out int pace);
             if (pace == 0) return group with { Activity = Activity.Stranded };
-            group = ReturnToEntrance(group, tick, light);
+            group = ReturnToEntrance(group, tick, light && ExpeditionLight.Retained(group, lantern));
         }
         if (group.Activity == Activity.Stranded) return group;
         bool rest = group.Members.Any(m => !m.Health.Mobile || m.Health.NeedsTreatment);

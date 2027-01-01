@@ -14,7 +14,9 @@ internal sealed partial class MegadungeonWatch
         .Average(m => town.Progress(m.Id).Person.Level));
     private int DepthBeyond(DungeonEdge edge) => site.Rooms.Single(r => r.Id == edge.FromRoom(journey.Region)).Depth;
 
-    private bool HasTool(string tool) => DungeonDelve.PartyMeets(town, group, new([], [])
+    private bool HasTool(string tool) => tool == "lantern"
+        ? flame != null && PlaytestEconomy.SupplyKind(flame) == "lantern" && ExpeditionLight.Retained(group, flame)
+        : DungeonDelve.PartyMeets(town, group, new([], [])
         { Equipment = [new([new([tool])])] });
 
     private bool FieldCheck(string check, int bonus = 0) => DungeonDelve.ResolveFieldCheck(town, group,
@@ -31,7 +33,7 @@ internal sealed partial class MegadungeonWatch
             jobs.Select((_, i) => new WeightedAction($"job-{i + 1}", 1, [])));
         var job = jobs[int.Parse(id.AsSpan(4)) - 1];
         Note(id, job.Cue);
-        bool rigged = HasTool(job.Tool);
+        bool rigged = job.Tool == "lantern" ? LightLantern() : HasTool(job.Tool);
         if (rigged || FieldCheck(job.Check, 2))
         {
             if (rigged) Note("surface-kit", $"We used the {ToolName(job.Tool)}.");
@@ -47,7 +49,8 @@ internal sealed partial class MegadungeonWatch
 
     private static string ToolName(string tool) => tool switch
     {
-        "specialists-tools" => "set of fine tools", "pole" => "long pole", _ => tool
+        "specialists-tools" => "set of fine tools", "pole" => "long pole",
+        "lantern" => "lantern with oil", _ => tool
     };
 
     // The party learns the next location only from a delivered account. Once all

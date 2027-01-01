@@ -89,6 +89,9 @@ public static partial class JournalProse
                 $"On our map, we drew the way from {placeBefore} to {place}."),
             "MappedPassage" => "The passage went on our map.",
             "RestedInDungeon" => Choose("We stopped to rest.", "Before going on, we took a rest."),
+            "LitLantern" when Supply(observation.Subject) == "a flask of lamp oil" =>
+                "We poured a flask of oil into the lantern and lit it.",
+            "RefuelLantern" => "We refilled the lantern with another flask of oil.",
             "LitLantern" when labels.Site is { } site && site.Approach.To == observation.Location =>
                 Choose("At the quarry mouth, we lit the lantern.", "We got the lantern lit."),
             "LitLantern" => "We lit the lantern.",

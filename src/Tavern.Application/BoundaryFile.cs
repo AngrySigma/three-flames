@@ -665,6 +665,14 @@ internal static class BoundaryFile
         var log = trip.Main?.Log ?? entry.Reports.FirstOrDefault()?.Log ?? trip.Journal?.Log;
         if (log == null) return !entry.Disappeared.IsEmpty;
         var notes = log.Value;
+        // A pre-oil save may record one lantern watch without a charge. Only
+        // the actual lamp and a spent, witnessed flask can power a second one.
+        if (visit.ChargedLantern is { } lantern &&
+            (visit.LanternWatches != 1 || trip.Main is not { Activity: Activity.Delve } delving ||
+             PlaytestEconomy.SupplyKind(lantern) != "lantern" ||
+             !delving.Members.Any(m => m.Supplies.Contains(lantern)) ||
+             !notes.Any(o => o.Action is "LitLantern" or "RefuelLantern" && o.Subject is { } oil &&
+                 PlaytestEconomy.SupplyKind(oil) == "lamp-oil" && trip.UsedSupplies.Contains(oil)))) return false;
         var finds = new Dictionary<string, (int Value, LootKind Kind)>();
         var finite = new List<string>();
         for (int index = 0; index < notes.Length; index++)
@@ -944,7 +952,13 @@ internal static class BoundaryFile
                     return false;
             }
         }
-        return (active.Count <= 1 || (active.Count == 2 && active[1].SearchTarget == active[0].Entry.DepartureTick)) &&
+        // Legacy market-only flasks are accounted for on their own receipts.
+        long purchasedOil = state.Expeditions.SelectMany(e => e.Entry.SupplyPurchases)
+            .Where(p => p.SupplyId == "lamp-oil").Sum(p => (long)p.Quantity);
+        purchasedOil += state.Market?.Receipts.Where(r => r.ItemId == "lamp-oil")
+            .SelectMany(r => r.InstanceIds).Count(id => !SterzingMarketState.IsMarketInstance(id)) ?? 0;
+        return state.PurchasedSupplies.Count(id => PlaytestEconomy.SupplyKind(id) == "lamp-oil") == purchasedOil &&
+            (active.Count <= 1 || (active.Count == 2 && active[1].SearchTarget == active[0].Entry.DepartureTick)) &&
             state.Expeditions.All(e => e.Entry.Briefing is not { } briefing || (e.SearchTarget == null &&
                 e.Entry.Order == ExpeditionOrder.Explore &&
                 BriefingOptions.For(state, e.Entry.Destination, e.Entry.DepartureTick).Supports(briefing)));

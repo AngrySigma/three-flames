@@ -170,6 +170,7 @@ public static partial class JournalProse
         "rations" => "a ration",
         "rope" => "a rope",
         "lantern" => "the lantern",
+        "lamp-oil" => "a flask of lamp oil",
         "pole" => "a pole",
         "shield" => "a shield",
         _ => null

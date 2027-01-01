@@ -94,7 +94,12 @@ internal sealed partial class DungeonDelve
     private Dice contactDice;
     private Dice openingDice;
     private string room;
-    private int light;
+    private int remainingLight;
+    private int light
+    {
+        get => ExpeditionLight.Retained(group, lightSource) ? remainingLight : 0;
+        set => remainingLight = value;
+    }
     private int activeTurns;
     private string? lightSource;
     private bool goingHome;
@@ -149,9 +154,6 @@ internal sealed partial class DungeonDelve
             .ToHashSet(StringComparer.Ordinal);
         mapped = published.Where(o => o.Action == "DungeonPassageMapped").Select(o => o.Subject!)
             .ToHashSet(StringComparer.Ordinal);
-        lightSource = group.FindSupply("lantern");
-        if (lightSource != null)
-            light = 24;
     }
 
     internal static TravelGroup? Resolve(DungeonSite site, TravelGroup group, TownState town, int tick,
@@ -170,8 +172,8 @@ internal sealed partial class DungeonDelve
     private int Pace => PaceOf(MovingGroup);
     private int PaceOf(TravelGroup travellers) =>
         QuarryDelve.CarryPace(WithoutDiscCargo(travellers), town, out _, includeCoinPurses: true, carryDungeonLoot: true);
-    private int LightRemaining => light + SpellPreparation.ReserveLight(town, group, tick, trip, includeGlow: true) + 6 * group.Members.Sum(m =>
-        m.Supplies.Count(s => PlaytestEconomy.SupplyKind(s) == "torch"));
+    private int LightRemaining => light + SpellPreparation.ReserveLight(town, group, tick, trip, includeGlow: true) +
+        LightReserve.Turns(group.Members.SelectMany(m => m.Supplies));
 
     private TravelGroup? Run()
     {

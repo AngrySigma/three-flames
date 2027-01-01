@@ -189,8 +189,10 @@ internal sealed partial class DungeonDelve
         var primaryKnowledge = (mapped, traversed, blocked, witnessed, reportedRooms);
         group = branch.Group;
         room = branch.Room;
-        lightSource = group.FindSupply("lantern");
-        light = lightSource == null ? 0 : 24;
+        // The observer left the burning lamp with the main group. BeforeTurn
+        // can light a second lamp only with a flask the observer still carries.
+        lightSource = null;
+        light = 0;
         activeTurns = branch.ActiveTurns;
         (mapped, traversed, blocked, witnessed, reportedRooms) =
             (branch.Mapped, branch.Traversed, branch.Blocked, branch.Witnessed, branch.ReportedRooms);

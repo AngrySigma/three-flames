@@ -33,7 +33,8 @@ internal static class QuarryLightDelve
         {
             int? goalLeft = route.GoalTurns is byte goalTurns ? Math.Max(0, goalTurns - advanced) : null;
             int proposed = advanced == goal ? 0 : route.ProposedAdvanceTurns;
-            int available = light + SpellPreparation.ReserveLight(town, group, tick, trip);
+            int available = light + SpellPreparation.ReserveLight(town, group, tick, trip) +
+                LightReserve.Turns(group.Members.SelectMany(m => m.Supplies));
             var forecast = LightForecast.Estimate(available, distance, proposed, goalLeft, pace, loads, mapped);
             var choice = forecast.Decide(previous, independentTrigger: false, route.HeadingHome, ref dice);
             previous = forecast.Band;
@@ -51,14 +52,14 @@ internal static class QuarryLightDelve
             {
                 if (choice?.Action == "ExploreHere")
                 {
-                    if (light == 0) light = SpellPreparation.Illuminate(town, ref group, tick, "quarry-gallery", ref trip, ref dice);
+                    if (light == 0) light = ExpeditionLight.LightFixture(town, ref group, ref trip, tick, "quarry-gallery", ref dice, out _);
                     group = group.Observe(tick, "ExaminedGallery", "quarry-gallery", mapped: light > 0);
                     light = Math.Max(0, light - 1);
                     turn++;
                 }
                 break;
             }
-            if (light == 0) light = SpellPreparation.Illuminate(town, ref group, tick, "quarry-gallery", ref trip, ref dice);
+            if (light == 0) light = ExpeditionLight.LightFixture(town, ref group, ref trip, tick, "quarry-gallery", ref dice, out _);
             distance += light > 0 ? rate : rate / 2;
             group = group.Observe(tick, "AdvancedInGallery", "quarry-gallery", mapped: light > 0);
             light = Math.Max(0, light - 1);
@@ -95,7 +96,7 @@ internal static class QuarryLightDelve
             var decision = Expedition.Decide(ref trip, tick, "LostRoute", null,
                 [new("SeekMap", 1, [new("Lost", 16)]), new("Wait", 1, [])], ref dice);
             if (decision.Action == "SeekMap") break;
-            if (light == 0) light = SpellPreparation.Illuminate(town, ref group, tick, "blind-fork", ref trip, ref dice);
+            if (light == 0) light = ExpeditionLight.LightFixture(town, ref group, ref trip, tick, "blind-fork", ref dice, out _);
             group = group.Observe(tick, "WaitedAtFork", "blind-fork");
             light = Math.Max(0, light - 1);
             turn++;
@@ -119,7 +120,7 @@ internal static class QuarryLightDelve
         // This fixture walks uninterrupted stretches in one operation.
         while ((long)light * pace < feet)
         {
-            int extra = SpellPreparation.Illuminate(town, ref group, tick, "quarry-gallery", ref trip, ref dice);
+            int extra = ExpeditionLight.LightFixture(town, ref group, ref trip, tick, "quarry-gallery", ref dice, out _);
             if (extra == 0) break;
             light += extra;
         }

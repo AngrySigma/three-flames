@@ -71,8 +71,21 @@ internal sealed partial class DungeonDelve
     private bool CanChoose(DungeonOption option) => Meets(option.Requires) &&
         (option.Id is not ("rf-unseal" or "rf-draw-pin") || CanUnseal &&
             (option.Id != "rf-draw-pin" || flags.Contains("rf-cap-off"))) &&
-        (!option.RequiresLight || LightRemaining > 0) &&
+        (!option.RequiresLight || CanLightAndUse(option)) &&
         (option.Spell == null || light > 0 && SpellPreparation.Caster(town, group, option.Spell, tick, trip) != null);
+
+    private bool CanLightAndUse(DungeonOption option)
+    {
+        if (light > 0) return true;
+        if (LightRemaining == 0) return false;
+        // EnsureLight pours a flask before attempting the action. Match the
+        // remaining kit without spending anything while scoring alternatives.
+        if (option.Requires is not { Equipment.IsDefault: false } rule ||
+            group.FindSupply("lantern") == null || group.FindSupply("lamp-oil") is not { } oil) return true;
+        var carrier = group.Members.First(m => m.Supplies.Contains(oil));
+        var after = carrier with { Supplies = carrier.Supplies.Remove(oil) };
+        return PartyMeets(town, group with { Members = group.Members.Replace(carrier, after) }, rule);
+    }
 
     private static bool Guarded(DungeonOption option) =>
         option.Spell != null || !option.QuickWith.IsDefault || option.RequiresLight ||

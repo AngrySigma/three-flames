@@ -18,6 +18,8 @@ public sealed record MegadungeonJourney(string Region)
     public bool Returning { get; init; }
     public int Exposure { get; init; }
     public int LanternWatches { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ChargedLantern { get; init; }
 }
 
 internal sealed partial class MegadungeonWatch
@@ -32,7 +34,9 @@ internal sealed partial class MegadungeonWatch
     private Expedition trip;
     private Dice dice;
     private MegadungeonJourney journey;
-    private bool lit;
+    private string? flame;
+    private bool illuminated;
+    private bool lit => illuminated && ExpeditionLight.Retained(group, flame);
 
     private MegadungeonWatch(TownState town, MegadungeonEntrance entrance, TravelGroup group, int tick,
         Expedition trip, Dice dice)
@@ -55,6 +59,8 @@ internal sealed partial class MegadungeonWatch
     {
         var watch = new MegadungeonWatch(town, entrance, group, tick, trip, dice);
         watch.Run();
+        if (watch.group.Activity != Activity.Delve || !watch.HasCharge)
+            watch.journey = watch.journey with { ChargedLantern = null };
         trip = watch.trip with { Beneath = watch.journey };
         dice = watch.dice;
         return watch.group;
@@ -93,7 +99,7 @@ internal sealed partial class MegadungeonWatch
             journey = journey with { Returning = true, Exposure = Here.Depth == 0 ? journey.Exposure : 0 };
         }
         journey = journey with { Exposure = journey.Exposure + 1 };
-        lit = Light();
+        illuminated = Light();
         if (!group.Log.Any(o => o.Action == "DungeonRoomMapped")) MapRegion();
         if (journey.Returning)
         {
@@ -131,7 +137,7 @@ internal sealed partial class MegadungeonWatch
         }
         int limit = trip.Entry.Order == ExpeditionOrder.BringEveryoneBack ? 1 : 4;
         if (target != null || journey.Trail.Length >= limit || !lit || group.Members.Any(m => !m.Health.Mobile)
-            || group.FindSupply("torch") == null && !HasLantern)
+            || ReserveWatches == 0)
         {
             TurnBack();
             return;
@@ -157,14 +163,29 @@ internal sealed partial class MegadungeonWatch
         Traverse(exits.Single(e => e.Id == choice), false);
     }
 
-    private bool HasLantern => journey.LanternWatches < 2 && group.FindSupply("lantern") != null;
-    private bool Light()
+    // Older saves have a watch count but no poured charge.
+    private bool HasCharge => journey.ChargedLantern is { } id && journey.LanternWatches == 1 &&
+        ExpeditionLight.Retained(group, id);
+    private int ReserveWatches => (HasCharge ? 1 : 0) +
+        LightReserve.Watches(group.Members.SelectMany(m => m.Supplies));
+
+    private bool LightLantern()
     {
-        if (HasLantern)
+        if (HasCharge)
         {
-            journey = journey with { LanternWatches = journey.LanternWatches + 1 };
+            flame = journey.ChargedLantern;
+            journey = journey with { LanternWatches = LightReserve.FlaskWatches, ChargedLantern = null };
             return true;
         }
+        flame = ExpeditionLight.LightLantern(ref group, ref trip, tick, journey.Region);
+        if (flame == null) return false;
+        journey = journey with { LanternWatches = 1, ChargedLantern = flame };
+        return true;
+    }
+
+    private bool Light()
+    {
+        if (LightLantern()) return true;
         if (group.FindSupply("torch") is not { } torch)
         {
             if (Here.Depth == 0 || SpellPreparation.TryCast(town, group, "Light", tick, new("Darkness", 2),
@@ -172,6 +193,7 @@ internal sealed partial class MegadungeonWatch
             Note("light-spell", "{actor} lit the way with a spell.", actor: caster);
             return true;
         }
+        flame = torch;
         group = ExpeditionTravel.UseSupply(group, torch, tick, journey.Region, "LitTorch");
         trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
         return true;

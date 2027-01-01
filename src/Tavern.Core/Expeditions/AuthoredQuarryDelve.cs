@@ -25,7 +25,12 @@ internal sealed class AuthoredQuarryDelve
     private QuarryWorld world;
     private string location;
     private string? lightSource;
-    private int light;
+    private int remainingLight;
+    private int light
+    {
+        get => ExpeditionLight.Retained(group, lightSource) ? remainingLight : 0;
+        set => remainingLight = value;
+    }
     private int turns;
     private int checks;
     private bool sawMouse;
@@ -34,7 +39,7 @@ internal sealed class AuthoredQuarryDelve
     private bool dogDistracted;
     private int dogAsleepUntil;
     private int LightRemaining => light + SpellPreparation.ReserveLight(town, group, tick, trip) +
-        6 * group.Members.Sum(m => m.Supplies.Count(s => PlaytestEconomy.SupplyKind(s) == "torch"));
+        LightReserve.Turns(group.Members.SelectMany(m => m.Supplies));
 
     private AuthoredQuarryDelve(AuthoredQuarry site, TravelGroup group, TownState town, int tick,
         TryRecoverItem tryRecover, Expedition trip, Dice dice)
@@ -75,14 +80,6 @@ internal sealed class AuthoredQuarryDelve
 
     private TravelGroup Run()
     {
-        if (group.FindSupply("lantern") is { } lantern)
-        {
-            light = 24;
-            lightSource = lantern;
-            Observe("LitLantern", subject: lantern);
-        }
-        else EnsureLight();
-
         if (!Move(site.Fork.Id)) return group;
         EnsureLight();
         if (light > 0 && town.Dungeon is { } dungeon && !town.HasSplitBlockReport())
@@ -230,6 +227,12 @@ internal sealed class AuthoredQuarryDelve
     private void EnsureLight()
     {
         if (light > 0) return;
+        lightSource = ExpeditionLight.LightLantern(ref group, ref trip, tick, location);
+        if (lightSource != null)
+        {
+            light = LightReserve.FlaskTurns;
+            return;
+        }
         light = SpellPreparation.Illuminate(town, ref group, tick, location, ref trip, ref dice);
         if (light > 0)
         {
@@ -239,7 +242,7 @@ internal sealed class AuthoredQuarryDelve
         if (group.FindSupply("torch") is not { } torch) return;
         group = ExpeditionTravel.UseSupply(group, torch, tick, location, "LitTorch");
         trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
-        light = 6;
+        light = LightReserve.TorchTurns;
         lightSource = torch;
     }
 

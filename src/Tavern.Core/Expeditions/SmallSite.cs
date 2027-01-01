@@ -20,16 +20,9 @@ public static class SmallSite
     internal static TravelGroup Delve(TravelGroup group, TownState town, int tick, TryRecoverItem tryRecover,
         ref Expedition trip, ref Dice dice)
     {
-        string? torch = group.FindSupply("torch");
-        bool lit = torch != null || group.FindSupply("lantern") != null;
-        if (!lit) lit = SpellPreparation.Illuminate(town, ref group, tick, Entrance, ref trip, ref dice) > 0;
+        bool lit = ExpeditionLight.LightFixture(town, ref group, ref trip, tick, Entrance, ref dice, out var lantern) > 0;
         group = group.Observe(tick, "Entered", Entrance, mapped: lit);
         if (!lit) return Home(group.Observe(tick, "TurnedBackInDarkness", Entrance), tick);
-        if (torch != null)
-        {
-            group = ExpeditionTravel.UseSupply(group, torch, tick, Entrance);
-            trip = trip with { UsedSupplies = trip.UsedSupplies.Add(torch) };
-        }
 
         group = group.Observe(tick, "ReachedFork", Fork, mapped: true);
         var previous = town.Expeditions.Where(e => e.Entry.Destination == Id)
@@ -50,7 +43,10 @@ public static class SmallSite
         // The small site allocates two turns to this obstruction before it turns home.
         for (int turn = 1; turn <= 2 && !opened; turn++)
         {
-            var options = PersonalChoices.Weigh(DoorPreferences.Options(DoorCondition.Stuck, new([])),
+            var oil = group.FindSupply("lamp-oil");
+            var actions = DoorPreferences.Options(DoorCondition.Stuck, new([]));
+            if (oil == null) actions = actions.RemoveAll(a => a.Id == "Lubricate");
+            var options = PersonalChoices.Weigh(actions,
                 group.Members.Where(m => m.Health.Mobile && !m.Health.Retired).Select(m => m.Id), town, "SmallSiteDoor", lit);
             var approach = DoorPreferences.Resolve(DoorCondition.Stuck, options, ref dice, encounterChanceInSix: 1, retry: alert);
             if (approach.Bash is { } bash)
@@ -61,7 +57,12 @@ public static class SmallSite
                 approach = approach with { Bash = bash with { ChanceInSix = System.Math.Min(5, bash.ChanceInSix + ranks) } };
             }
             BashOutcome? outcome = approach.Bash?.AgainstOccupants(alert);
-            if (approach.Decision.Action == "Lubricate") outcome = BashOutcome.Opened;
+            if (approach.Decision.Action == "Lubricate" && oil != null)
+            {
+                group = ExpeditionTravel.UseSupply(group, oil, tick, Door);
+                trip = trip with { UsedSupplies = trip.UsedSupplies.Add(oil) };
+                outcome = BashOutcome.Opened;
+            }
             var resolution = new DoorResolution(turn, approach.Bash, approach.EncounterRoll, approach.EncounterTriggered, outcome);
             trip = trip with { Decisions = trip.Decisions.Add(new ExpeditionDecision(tick, "SmallSiteDoor", null, approach.Decision) { Door = resolution }) };
             if (approach.Decision.Action == "Leave") break;
@@ -76,7 +77,12 @@ public static class SmallSite
                     _ => "DoorStayedShut"
                 }, Door, mapped: true);
             if (approach.EncounterTriggered)
+            {
                 group = ResolveWanderingEncounter(group, town, tick, ref trip, ref dice);
+                if (!ExpeditionLight.Retained(group, lantern) &&
+                    ExpeditionLight.LightFixture(town, ref group, ref trip, tick, Door, ref dice, out lantern) == 0)
+                    return Home(group.Observe(tick, "TurnedBackInDarkness", Door), tick);
+            }
         }
 
         if (opened)
