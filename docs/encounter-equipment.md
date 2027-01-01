@@ -1,14 +1,14 @@
 # Encounter equipment review
 
-Reviewed against the December quarry branch and the 225-item Vogelfrei catalogue. This is a referee index. The party sees only witnessed cues. The reviewer used the encounter-item-uses production batches directly, with a second sweep of the full list. No calibration answers were written into the skill.
+[DungeonEquipmentTests](../tests/Tavern.Application.Tests/DungeonEquipmentTests.cs) checks this index against Old Quarry, Wiesen, Thuins wandering encounters and road encounters. Keep one row per contact or stage/option ID. Include the choice IDs and the equipment IDs used by the action. Change the [authored records](../content/dungeons/README.md) to change gameplay.
 
-The table lists implemented decisions. A slash means alternatives on one ticket. COMBO requires distinct objects. Keep equipment unless marked spent or explicitly consumed by an effect. Spent supplies leave on attempt, including failures. Lamp oil spent on the bolt cannot fuel a lamp. A round runs without advancing light, rest or wandering. A turn advances all three, even on failure. Trained checks take the same time unless a shortcut is shown. Exposure and collection remain separate. The referee notes also list rejected attempts and possible spell uses. Those notes do not grant actions.
+The table lists implemented decisions. A slash means alternatives on one ticket. COMBO requires distinct objects. Keep equipment unless marked spent or explicitly consumed by an effect. Spent supplies leave on attempt, including failures. Lamp oil spent on the bolt cannot fuel a lamp. A round runs without advancing light, rest or wandering. A turn advances all three, even on failure. Trained checks take the same time unless a shortcut is shown. Exposure and collection remain separate. The source coverage tables also explain why some tools have no effect.
 
 Every contact was checked for oil, holy water and magic. A splash cannot reveal hidden contents, loosen a stone joint, stop falling rock or buy trust. Spilled oil alone is not fire. Solid lard works as bait or contact grease. Charging a second ignition source and tracking a burning room would need fire rules. Unlisted splashes do not consume supplies. Light is illumination only. Detect Magic cannot reveal a mundane secret, Dispel Magic needs a removable effect and Enlarge targets whole objects or people.
 
 Pack a reusable lantern and lamp oil separately. Lighting or refilling spends one flask for 24 exploration turns or two watches beneath Sterzing. The small site's stuck door and the sheltered cache beneath Sterzing each take one unopened flask to lubricate. The Counting Room lock also accepts soap or lard. If lighting uses the last flask, only those substitutes remain for the lock. A lantern job needs a burning lantern. Using it during the same charge costs no extra flask.
 
-## Expedition magic and skills · issue 17
+## Expedition magic and skills
 
 The [Wizard table](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Careers/Wizard/index.md) and [preparation rules](https://expendableretainer.github.io/vogelfrei/Character/Classes/Magic-User/Special%20Rules/Spells/index.md) govern capacity. A rested Magic-User with their book studies through the morning in town. An uninterrupted study replaces the loadout. Dawn away from town preserves unused copies. Each eligible tier draws uniformly from distinct supported entries in that book, with replacement. Level 1 has one first-tier slot. Level 2 gains a second. Levels 3 and 4 add one second-tier slot each. Fly can fill a tier-three slot. Water Breathing and Dispel Magic stay out of automatic study until a viable situation exists. Identify enters the draw only for a funded town examination. An empty tier stays empty.
 
@@ -41,13 +41,6 @@ For new pointcrawl content, set `knock_opens` on a stage to the ID of an option 
 The [common skills](https://expendableretainer.github.io/vogelfrei/Adventuring/Skills/index.md) modify execution. Search rolls once per mobile searcher in both quarries. The best eligible member makes the single check for Architecture, Climb, Tinkering, Doors or Sleight of Hand. Retain each authored class, tool and light requirement, time, special natural-six outcome and failure cost. A rank adds one chance in six. The ordinary cupboard catch uses Doors with Strength at the original 4 in 6 base. Wiesen's vent uses 3 in 6. The small site's initial bash uses Doors to improve surprise up to 5 in 6. The spare cuff uses Tinkering and the watched gifts use Sleight of Hand at the original 3 in 6 base. The eased bolt keeps its +2. The sheltered post, usable rope and matching token provide their keyed reliable alternatives. Device and Magic saves stay with the exposed character.
 
 No keyed encounter here requires translating an unknown tongue, tracking a hidden trail, foraging or initiating a surprise attack from concealment. Consequently Languages, Bushcraft, Stealth and Sneak Attack grant no generic bonus to talk, observation, attack or a device save. A damaged door and a stone slab are different problems. A crowbar's quick opening applies only where authored.
-
-### Deferred applications
-
-- Spider Climb and Fly could help recover the rack. Free hands, load, descent and return within the duration need separate movement and retrieval outcomes. Floating Disc needs expiry, cargo placement and repacking during flight. Enlarge and its reverse require whole-target size, mass and fit.
-- Detect Magic, Identify and Dispel Magic require a visible suspect object, town identification or a removable effect respectively. There is no identified dispellable ward on the strongbox. Comprehend Languages lacks an unknown text or utterance in these actions.
-- Charm Person, Faerie Fire, Shield, Invisibility, Web and Water Breathing still need target, reaction, duration, area or hazard rules in their respective encounters. Hold Portal is outside the current research list. Reversed spells need their own preparation. Cleric magic is separate work.
-- The current combat packs use whole Hit Dice and identical opponents within a group. Mixed groups, fractional Hit Dice, individual waking within a rank and deliberate attacks on sleepers need separate target state. The spell phase uses the game's direct Sleep ruling. Opponent magic saves are absent from this combat model.
 
 ## Old Quarry decisions
 
@@ -187,39 +180,6 @@ Stage and action | Time | Kit and check | Result and failure
 `ktt-rockfall/take-cover` | round | device | account or no change / damage ktt-slabs-hit
 `ktt-rockfall/raise-shields` | round | shield / target-of-proof | account or no change
 `ktt-rockfall/read-the-fault` | round | architecture, light | account or no change / damage ktt-slabs-graze
-
-## Referee rulings
-
-- **sift-bath-silt-stage** — Search only after the bearing. COMBO sieve with pot and sack retains the deposit. Oil would foul the water.
-- **reserve-cache-stage** — Search the scrape or lever the slab from its seated lip. Striking the dog painting misses the seam.
-- **fox-yields, fox-aisle-stage, den-choice, fox-fight-stage** — Give space, pass, withdraw or approach. A mirror scouts the den. Spend food to divert, or offer packed fabric to draw a first bite in a fight. A splash provokes her. Oil alone is no flame. Lighting the shelves would also risk the litter. Sleep can bypass her in combat. Invisibility would leave a scent.
-- **elbow-sweep, demo-open-choice, demo-refit-choice** — Work from the post or risk the moving elbow. A loose probe cannot refasten a joint. Refit the original cuff or substitute the local blank. Holy water tests the moving figure. No opportunity to unpack after a blind collision.
-- **porter-release-choice, porter-delivered, porter-rage** — Release or attack. A belt on the moving porter is no loose parcel. The porter supplies the haul, a second hoist cannot collect a second load. Weapons resolve in the fight.
-- **blind-embrace, embrace-stage** — A stuffed coat or sack is a substitute target before the crossing. After contact only wrestling or a companion’s weapon can immediately free the victim. The blow also hurts them.
-- **ossuary-survey, hatch-watch, hear-marcella** — Observe from the opening. A spyglass needs a sightline and cannot hear a reply. Neither a splash nor oil translates speech.
-- **take-tray, take-cup-a, take-cup-b** — Take the actual prop or leave it. Substituting a cooking pot cannot establish service. Capacity still applies.
-- **ask-cover, give-order, fresh-order** — Tray, learned reply, musicianship or bluff can gain entry. Armed resistance is a separate choice. No tool defeats a command once heard.
-- **replace-cup, fill-cup, divert-order** — Replace the faulty vessel or plug it with wax. Music diverts attention. Oil does not seal a leak. Water from elsewhere cannot stand in for the order.
-- **wandering-skeleton, bearer-fight, hounds-fight, cup-fight** — Contact is committed. Use readied weapons and armour. Scare noise risks more contact. Holy water before the fight belongs to the offering decision, not a free second attack.
-- **stair-riser-stage** — Search or COMBO lift and prop. A lever alone will not hold the stone while both hands reach in.
-- **dog-collar-stage** — Lift by hand or prise the loose panel in a round. A pommel cannot catch its edge.
-- **numbered-cupboard-stage** — Match the local token or force the catch. A lever speeds the attempt without guaranteeing success.
-- **dry-niche-stage, ledger-drawer-stage** — Search normally. Fine tools allow the trained hand to work a stop quickly. A weapon point is too wide.
-- **basin-hook-stage** — Hooked heads reach the cord. COMBO pole and line can fish for it. No foot purchase for a safe wade.
-- **pool-lime-stage** — Scrape the coating. A hard pointed tip saves the turn. Water wets lime without revealing what lies under it.
-- **bench-flue-stage** — Search or read the masonry with Architecture. The issue is locating the flue, not moving the bench.
-- **laundry-fall, drying-frame-stage, retrieve-laundry** — Fifteen feet to rubble. Wind the rack, use Tinkering, hoist it, snag the raised rail or descend. COMBO two hooks substitute for tackle. A blade drops the load. Afterward only descent works. A ten-foot ladder is short. Feather Fall prevents impact only. Spider Climb or Fly could enable recovery.
-- **split-cask-stage** — Ease the split hoop by hand or use purchase for a quick lift. Routine tapping needs no special hammer.
-- **strongbox-stage, ease-lock-stage** — Try force, drive pins, split the side noisily, or pick the bolt. COMBO lubricant and specialist tools prepares the separate pick. One dose, no stacking. An unwarded strap wastes holy water. A shot might jam the bolt. Knock opens the bolt without identifying or collecting the bags.
-- **fitters-tools-stage, spare-harness-stage** — Unpick or cut close to the goods. Short edges control the cut. A long chopping head threatens the contents.
-- **salt-bin-stage** — Empty by hand or scoop quickly. Water dissolves the salt but makes a slurry around the find.
-- **guest-chair-stage, sing-verse-stage, crystal-cabinet-stage, staged-bout-stage** — Serve food, perform with music, work the lock or signal a staged fall. A weapon cannot substitute for playing along. A fallen diner cannot make another demand.
-- **make-way** — The bier fills the passage. Step aside, fall back or break ranks. Caltrops cannot stop a file in time at first contact.
-- **unbind-station** — The station is already released. Guide the captive out. No second lock to pick.
-- **loose-dogs, hounds-pass** — Throw provisions, yield, withdraw or direct a bite. Once the pack allows passage there is no second cost. Oil without ignition does not reliably stop a leaping animal.
-- **runaway** — Food wins trust. Otherwise point out the route or pass. No ransom or captive to cut loose.
-- **cup-bearers, polite-cups** — Offer actual wine, spend a holy vial, promise a refill, withdraw or fight. Courteous passage needs nothing more.
-- **rockfall** — Cover up, raise a broad shield or read the fault with Architecture. A buckler covers too little. No time to brace a roof.
 
 ## Source coverage
 

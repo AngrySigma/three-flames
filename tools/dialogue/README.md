@@ -1,5 +1,7 @@
 # Writing conversations for The Three Flames
 
+Use the [standalone editor](../editor/README.md) to preview a conversation or apply an editor change file. The commands below work with individual scenes and dialogue books. Check the JSON shape before importing. Editor exports contain `changes`, while a dialogue book contains `dialogues`.
+
 ## Edit a scene
 
 Open [personas/scenes](../../content/dialogue/personas/scenes). Each file contains one conversation, including its alternate endings. For example, [0360-juliana-one-dance.json](../../content/dialogue/personas/scenes/0360-juliana-one-dance.json) holds Juliana’s invitation. Edit the text in place and save as UTF-8. Leave the filename and ID intact. The four-digit prefix sets the reading and selection order. The [index](../../content/dialogue/personas/pack.json) includes the scene files automatically.
