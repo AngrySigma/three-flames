@@ -9,24 +9,50 @@ namespace Tavern.Game;
 public partial class TownScreen
 {
     private Button noticesButton = null!;
+    private Button? mapLetter;
+    private Texture2D sealedLetter = null!;
+    private Texture2D openLetter = null!;
     private Control? noticesOverlay;
     private Control? decisionOverlay;
     private bool canCancelDecision;
     private Control? priorFocus;
 
+    private Button NoticeLetter()
+    {
+        sealedLetter ??= GD.Load<Texture2D>("res://art/town/chrome/joinery/notice-new.png");
+        openLetter ??= GD.Load<Texture2D>("res://art/town/chrome/joinery/notice-read.png");
+        var letter = new Button
+        {
+            Name = "NoticeLetter", Flat = true, ExpandIcon = true, IconAlignment = HorizontalAlignment.Right,
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps, MouseDefaultCursorShape = CursorShape.PointingHand
+        };
+        var bare = new StyleBoxEmpty();
+        foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "focus", "disabled" })
+            letter.AddThemeStyleboxOverride(state, bare);
+        letter.AddThemeColorOverride("icon_hover_color", new Color(1.25f, 1.2f, 1.1f));
+        letter.AddThemeColorOverride("icon_focus_color", new Color(1.35f, 1.2f, 0.75f));
+        letter.AddThemeColorOverride("icon_pressed_color", new Color(0.7f, 0.65f, 0.6f));
+        letter.Pressed += ToggleNotices;
+        return letter;
+    }
+
     private void RefreshNotices()
     {
-        // Pending items can disappear independently of the chronological history.
         var pending = view.Notices.FirstOrDefault(item => item.Pending);
-        var unread = view.Notices.Where(item => !item.Pending).TakeWhile(item => item.Id != view.LastReadNotice).ToArray();
-        var headline = unread.FirstOrDefault(item => item.Important) ?? pending;
-        noticesButton.Disabled = false;
-        noticesButton.Text = noticesOverlay != null ? "Close · N" :
-            unread.Length >= 10 ? $"Notices · {unread.Length}" :
-            unread.Length > 0 ? $"Notices · {unread.Length} new" : pending != null ? "Notices · Due" : "Notices · N";
-        var first = headline ?? unread.FirstOrDefault();
-        noticesButton.TooltipText = first == null ? "Read notices · N" : IsInnNotice(first) ? first.Title : first.Text;
-        noticesButton.AddThemeColorOverride("font_color", headline == null && unread.Length == 0 ? Cream : Gold);
+        var unread = view.UnreadNotices;
+        var first = unread.FirstOrDefault(item => item.Important) ?? unread.FirstOrDefault();
+        string action = noticesOverlay == null ? "Notices" : "Close notices";
+        string summary = $"{action} · N · {unread.Length} unread";
+        if (pending != null) summary += $"\nDue · {pending.Title}\n{pending.Text}";
+        if (first != null) summary += "\n" + (IsInnNotice(first) ? first.Title : first.Text);
+        void UpdateLetter(Button letter)
+        {
+            letter.Icon = unread.IsEmpty && pending == null ? openLetter : sealedLetter;
+            letter.AccessibilityName = action;
+            letter.AccessibilityDescription = letter.TooltipText = summary;
+        }
+        UpdateLetter(noticesButton);
+        if (mapLetter != null) UpdateLetter(mapLetter);
         notice.Text = status ?? "";
         notice.Visible = notice.Text.Length > 0;
     }
@@ -76,7 +102,7 @@ public partial class TownScreen
             sheet.AddChild(Text(item.Text, 18, Ink));
             sheet.AddChild(new HSeparator());
         }
-        if (view.Notices.FirstOrDefault(n => !n.Pending)?.Id is string newest && newest != view.LastReadNotice)
+        if (!view.UnreadNotices.IsEmpty && view.Notices.FirstOrDefault(n => !n.Pending)?.Id is string newest)
         {
             busy = true;
             try { view = await session.ReadNoticesThroughAsync(newest); }

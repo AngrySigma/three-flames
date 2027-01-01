@@ -27,7 +27,12 @@ the composition explicitly calls for an overlap.
 
 ## Intentional overlays
 
-The time, purse and notice controls use the beam. The map pins, location
+The time, currency, letter and menu use the beam. Keep the treasury shelf
+clear for Menu. At 3200 × 182 the letter occupies x = 267…367, y = 25…137,
+between the rope and date plaque. Right-align the 200 × 224 image in the
+wide original button so the click target includes the wood to its left.
+The red seal indicates unread news or a due decision. The open letter
+still opens history. The map pins, location
 plaque, contact sprite, parchment and character portraits belong to the
 stage. Portraits may overlap a rail beneath the menu layer. Dialogue replaces
 the shutters. Decision cards and the full map use separate overlays.

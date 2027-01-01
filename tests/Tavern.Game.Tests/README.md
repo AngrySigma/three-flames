@@ -165,6 +165,31 @@ uses the returned Trestle Adit party's save. Reed Mouth shares its reports
 but offers no onward target until the connection is known. Switching there
 must clear a Kiln Bank order.
 
+## Notice letter
+
+Run two normal launches against a fresh profile for each window size. The
+second launch inserts two pending reports and an older quiet note into
+that disposable profile. Never use a player save.
+
+```sh
+set -eu
+for size in 1280x720 2560x1440 2880x1800
+do
+    export XDG_DATA_HOME="$(mktemp -d)"
+    for pass in 0 1
+    do
+        HEADER_RELAUNCH="$pass" HEADER_PREFIX="$XDG_DATA_HOME/$size" \
+            "$GODOT" --path "$PWD/src/Tavern.Game" --audio-driver Dummy \
+            --fixed-fps 20 --resolution "$size" --script "$PWD/tests/Tavern.Game.Tests/header.gd"
+    done
+done
+```
+
+Look for six `PASS header` lines. Each profile contains a read and a new
+letter screenshot. The letter should clear the rope and date, and Menu
+should clear the currency. The checks exercise mouse input, N, Enter,
+Escape, closing history, pending popups and opening Menu.
+
 ## The inherited inn
 
 Use the combined campaign build with the five Keeper notices. Follow

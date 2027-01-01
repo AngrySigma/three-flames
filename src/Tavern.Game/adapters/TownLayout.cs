@@ -370,9 +370,11 @@ public partial class TownScreen
         var close = ButtonFor(townMapOverlay, "Back to town · M", CloseTownMap);
         close.Position = new Vector2(18, 18);
         close.Size = new Vector2(185, 42);
-        var notices = ButtonFor(townMapOverlay, "Notices · N", ToggleNotices);
-        notices.Position = new Vector2(218, 18);
-        notices.Size = new Vector2(150, 42);
+        mapLetter = NoticeLetter();
+        townMapOverlay.AddChild(mapLetter);
+        mapLetter.Position = new Vector2(218, 11);
+        mapLetter.Size = new Vector2(50, 56);
+        RefreshNotices();
         close.GrabFocus();
     }
 
@@ -382,6 +384,7 @@ public partial class TownScreen
         RemoveChild(townMapOverlay);
         townMapOverlay.QueueFree();
         townMapOverlay = null;
+        mapLetter = null;
         noticesButton.Show();
         townChrome.Show();
     }

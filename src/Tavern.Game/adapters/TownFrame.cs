@@ -60,11 +60,11 @@ public partial class TownScreen
         sechser = Denomination(money, "Sechser");
         kreuzer = Denomination(money, "Kreuzer");
 
-        noticesButton = ActionButton("Notices · N");
-        noticesButton.Disabled = true;
-        noticesButton.Pressed += ToggleNotices;
+        noticesButton = NoticeLetter();
         noticesButton.ZIndex = ReadoutLayer;
-        AnchorBetween(this, noticesButton, 0.008f, 0f, 0.111f, 0f);
+        // Keep the original generous click area. The letter itself fits the
+        // bare wood at x 267..367 on the 3200-pixel beam, just past the rope.
+        AnchorBetween(this, noticesButton, 0.008f, 0f, 367f / 3200f, 0f);
 
         if (desktop != null)
         {
@@ -72,7 +72,7 @@ public partial class TownScreen
             menuButton.Alignment = HorizontalAlignment.Center;
             menuButton.ZIndex = ReadoutLayer;
             menuButton.Pressed += () => { if (!busy && decisionOverlay == null) ShowMenu(); };
-            AnchorBetween(this, menuButton, 0.896f, 0f, 0.992f, 0f);
+            AnchorBetween(this, menuButton, 0.889f, 0f, 0.958f, 0f);
         }
 
         notice = FrameText("", 16, true);
@@ -127,12 +127,12 @@ public partial class TownScreen
         dateLabel.OffsetBottom = 70 * scale;
         money.OffsetTop = 13 * scale;
         money.OffsetBottom = 56 * scale;
-        noticesButton.OffsetTop = 20 * scale;
-        noticesButton.OffsetBottom = 62 * scale;
+        noticesButton.OffsetTop = 12.5f * scale;
+        noticesButton.OffsetBottom = 68.5f * scale;
         if (menuButton != null)
         {
-            menuButton.OffsetTop = noticesButton.OffsetTop;
-            menuButton.OffsetBottom = noticesButton.OffsetBottom;
+            menuButton.OffsetTop = 20 * scale;
+            menuButton.OffsetBottom = 62 * scale;
         }
         notice.OffsetTop = -BottomBeamHeight * scale;
         if (dialogueCard?.IsInsideTree() == true) dialogueCard.OffsetBottom = -BottomBeamHeight * scale - 7;

@@ -22,7 +22,7 @@ func check(ok: bool, message: String):
 
 func button(prefix: String) -> Button:
     for b in town.find_children("*", "Button", true, false):
-        if b.is_visible_in_tree() and not b.disabled and b.text.begins_with(prefix):
+        if b.is_visible_in_tree() and not b.disabled and (b.text.begins_with(prefix) or b.accessibility_name == prefix):
             return b
     return null
 
