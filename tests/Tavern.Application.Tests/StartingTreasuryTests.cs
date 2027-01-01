@@ -65,11 +65,27 @@ public sealed class StartingTreasuryTests : IDisposable
     }
 
     [Fact]
-    public void UnknownOpeningGrantIsRejected()
+    public async Task CampaignKeepsItsOwnOpeningGrantAfterTheDefaultChanges()
+    {
+        GameSession.NewBundledCampaign(Save);
+        var doc = JsonNode.Parse(File.ReadAllText(Save))!;
+        doc["state"]!["opening_sechser"] = 151;
+        File.WriteAllText(Save, doc.ToJsonString());
+        var game = GameSession.Load(Save);
+        Assert.Equal(151, game.GetView().TreasurySilver);
+        await game.SaveCopyAsync(Copy);
+        Assert.Equal(151, GameSession.Load(Copy).GetView().TreasurySilver);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(int.MaxValue)]
+    public void InvalidOpeningGrantIsRejected(int amount)
     {
         GameSession.NewCampaign(Content, Save);
         var doc = JsonNode.Parse(File.ReadAllText(Save))!;
-        doc["state"]!["opening_sechser"] = -1;
+        doc["state"]!["opening_sechser"] = amount;
         File.WriteAllText(Save, doc.ToJsonString());
         Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
     }

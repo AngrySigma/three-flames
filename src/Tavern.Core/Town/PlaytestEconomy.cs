@@ -38,7 +38,7 @@ internal sealed record EconomySettings(int StartingSechser, int WorkSechser, int
 
     internal void Validate()
     {
-        if (StartingSechser is <= 0 or > int.MaxValue / PlaytestEconomy.KreuzerPerSechser ||
+        if (!PlaytestEconomy.ValidStartingGrant(StartingSechser) ||
             WorkSechser <= 0 || StartingBeds <= 0 || MaxTreatmentDays is <= 0 or > int.MaxValue / 4 ||
             CommissionWatches is <= 0 or int.MaxValue || Discounts.IsDefault)
             throw new InvalidDataException($"{Path} requires positive amounts, valid durations and a discounts array.");
@@ -59,6 +59,7 @@ public static class PlaytestEconomy
     public const int KreuzerPerSechser = 60;
     public const int SechserPerGulden = 10;
     public const int WeekWatches = 28;
+    public static bool ValidStartingGrant(int sechser) => sechser is > 0 and <= int.MaxValue / KreuzerPerSechser;
     public static int StartingSechser => EconomySettings.Current.StartingSechser;
     public const int LegacyStartingSechser = 500;
 

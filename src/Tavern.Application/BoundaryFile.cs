@@ -152,7 +152,7 @@ internal static class BoundaryFile
             (save.State.QuarryContact is { } contact && !Enum.IsDefined(contact.Opponents)) || save.State.Tick < 0 || save.State.Negotiations == null ||
             save.State.SmallSite == null || !ValidAuthoredContent(save.State, save.ContentVersion) ||
             (save.State.OpeningSechser is int opening && (!save.State.GeneratedRecruitmentEnabled ||
-                save.State.Market is { Funded: true } || opening != PlaytestEconomy.StartingSechser)) ||
+                save.State.Market is { Funded: true } || !PlaytestEconomy.ValidStartingGrant(opening))) ||
             save.State.TownCostsKreuzer < 0 || !PlaytestEconomy.ValidPurchasedSupplies(save.State.PurchasedSupplies) ||
             !TownServices.ValidLedger(save.State) ||
             (!current && save.State.TownReceipts.Any(r => r.Order != null || r.SiteId == "tavern")) ||
