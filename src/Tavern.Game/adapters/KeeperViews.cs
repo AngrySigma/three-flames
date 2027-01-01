@@ -232,6 +232,7 @@ public partial class TownScreen
 
     private void ShowBlockingNotice(KeeperNotice item)
     {
+        if (item.Id.Split(':') is [_, "inn", "raber"] && OpenRaberVisit(item)) return;
         VBoxContainer sheet;
         if (WorldNews(item) is { } news)
             sheet = OpenWorldNews(item, news);
@@ -245,27 +246,72 @@ public partial class TownScreen
         var error = Text("", 18, Ink);
         error.Hide();
         sheet.AddChild(error);
-        var ok = ButtonFor(sheet, "OK", async () =>
-        {
-            if (busy) return;
-            busy = true;
-            try
-            {
-                view = await session.AcknowledgeNoticeAsync(item.Id);
-                CloseDecision();
-            }
-            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
-            {
-                error.Text = $"Could not save this acknowledgement. {ex.Message} Press OK to retry.";
-                error.Show();
-            }
-            finally { busy = false; }
-            RenderTown();
-        }, paper: true, emphasized: true);
+        var ok = ButtonFor(sheet, "OK", async () => await AcknowledgeNotice(item, error), paper: true, emphasized: true);
         ok.CustomMinimumSize = new Vector2(140, 0);
         ok.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         ok.Alignment = HorizontalAlignment.Center;
         ok.GrabFocus();
+    }
+
+    private async System.Threading.Tasks.Task AcknowledgeNotice(KeeperNotice item, Label error)
+    {
+        if (busy || !error.IsInsideTree() || view.BlockingNotice?.Id != item.Id) return;
+        busy = true;
+        try
+        {
+            view = await session.AcknowledgeNoticeAsync(item.Id);
+            CloseDecision();
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            error.Text = $"Could not save this acknowledgement. {ex.Message} Please try again.";
+            error.Show();
+            return;
+        }
+        finally { busy = false; }
+        RenderTown();
+    }
+
+    private bool OpenRaberVisit(KeeperNotice item)
+    {
+        // The saved transcript is authoritative. A differently formatted old
+        // notice can still be read and acknowledged on the ordinary card.
+        var lines = item.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (lines.Length != 7) return false;
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string prefix = (i % 2 == 0 ? item.Title : "Elsbeth") + " — ";
+            if (!lines[i].StartsWith(prefix, StringComparison.Ordinal)) return false;
+            lines[i] = lines[i][prefix.Length..];
+        }
+
+        panorama.Texture = Landscape(Place.Tavern, view.Time.Watch);
+        noticesButton.Hide();
+        menuButton?.Hide();
+        OpenDialogueStage("tavern_keeper", "Elsbeth");
+        var body = dialogueText!;
+        void Exchange(int i)
+        {
+            Clear(body);
+            body.AddChild(Text($"{item.Title}    ·    {Date(item.Tick)}", 23, Gold, true));
+            var line = Text(lines[i], 24, Cream, true);
+            line.SizeFlagsVertical = SizeFlags.ExpandFill;
+            body.AddChild(line);
+            if (i + 1 < lines.Length)
+            {
+                var reply = ButtonFor(body, lines[i + 1], () => Exchange(i + 2));
+                reply.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+                reply.ClipText = false;
+                reply.GrabFocus();
+                return;
+            }
+            var error = Text("", 18, Gold);
+            error.Hide();
+            body.AddChild(error);
+            ButtonFor(body, "End conversation", async () => await AcknowledgeNotice(item, error), emphasized: true).GrabFocus();
+        }
+        Exchange(0);
+        return true;
     }
 
     private void AskForConfirmation(TownCommand command, string warning, Action? after)

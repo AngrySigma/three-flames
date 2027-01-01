@@ -389,7 +389,7 @@ public partial class TownScreen : Control
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (view.Visitor != null || pendingScenes.Count > 0) return;
+        if (view.Visitor != null || pendingScenes.Count > 0 || view.BlockingNotice != null) return;
         if (key.Keycode == Key.N || key.Keycode == Key.Escape && noticesOverlay != null)
         {
             ToggleNotices();

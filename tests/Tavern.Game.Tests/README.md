@@ -207,19 +207,23 @@ inn_check() {
 inn_check --save "$save"
 inn_check --load "$save"
 inn_check --load "$save" --history
+inn_check --load "$save.raber" --raber
 ```
 
-Expect three `PASS inn` lines. The first run leaves the welcome pending.
+Expect four `PASS inn` lines. The first run leaves the welcome pending.
 The second reloads it and passes 34 watches in the Great hall, continuing
-through each morning account. The last reload checks the history after
-acknowledgement. No cast member is recruited by this route.
+through each morning account. The third checks history after acknowledgement.
+The last reload resumes a copy saved during Raber's visit. It starts at the
+receipt, retains the date and files all seven lines once on End conversation.
+No cast member is recruited by this route.
 
 To inspect the trial dates at 2560 × 1440 and 2880 × 1800, start a fresh
 campaign. Check the opening before the first watch and enter The Three
 Flames. Pass watches until Raber visits on day 2 in the afternoon and
 Paracelsus on day 4 in the afternoon. The plays arrive in the evenings
-of days 5 and 9. Each card should open at its first line with one OK
-button. Reading and acknowledging leave the date unchanged. After the
+of days 5 and 9. Raber has three selectable replies and End conversation.
+Each other card opens at its first line with one OK button.
+Reading and acknowledging leave the date unchanged. After the
 second performance, N opens the five entries in reverse order alongside
 any other notices. Scroll back to the beginning and check the exchange
 about the linen. None of these five scenes should offer a hire.

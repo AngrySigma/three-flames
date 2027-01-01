@@ -35,7 +35,7 @@ func click(prefix: String):
             b.pressed.emit()
             await process_frame
             await process_frame
-            if prefix == "OK":
+            if prefix in ["OK", "End conversation"]:
                 for i in 600:
                     if not is_instance_valid(b) or not b.is_inside_tree():
                         return
@@ -205,7 +205,9 @@ func run():
         await click("Visit ·")
         check(transitions == 0, "Navigation spent time")
         await watch("Finish visit", "visit", "Day 2\nAfternoon")
-        await click("OK") # Raber
+        for reply in ["“Use of the hall", "The hall’s yours", "They pay for their ale", "End conversation"]:
+            await click(reply)
+        check(transitions == 1, "Raber spent a watch")
         await click("The Three Flames")
         await watch("Gather rumours", "rumours", "Day 2\nEvening")
         await click("Hire retainers")

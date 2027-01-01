@@ -28,7 +28,7 @@ public partial class TownScreen
         }
     }
 
-    private void OpenDialogueStage(string? leftArt, string leftName, string? rightArt, string rightName)
+    private void OpenDialogueStage(string? leftArt, string leftName, string? rightArt = null, string? rightName = null)
     {
         townChrome.Hide();
         dialogueOverlay = new Control { MouseFilter = MouseFilterEnum.Stop, ClipContents = true };
@@ -36,7 +36,7 @@ public partial class TownScreen
         MoveChild(noticesButton, -1);
         const float portraitTop = 0.19f;
         PlaceSprite(dialogueOverlay, leftArt, leftName, 0.02f, portraitTop, 0.40f, 1f);
-        PlaceSprite(dialogueOverlay, rightArt, rightName, 0.60f, portraitTop, 0.98f, 1f);
+        if (rightName != null) PlaceSprite(dialogueOverlay, rightArt, rightName, 0.60f, portraitTop, 0.98f, 1f);
 
         var card = new PanelContainer();
         dialogueCard = card;

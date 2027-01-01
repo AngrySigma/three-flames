@@ -53,6 +53,9 @@ func clear_notices():
             await click("Decline")
         elif button("Continue"):
             await click("Continue")
+        elif button("“Use of the hall"):
+            for reply in ["“Use of the hall", "The hall’s yours", "They pay for their ale", "End conversation"]:
+                await click(reply)
         elif button("OK"):
             await click("OK")
         else:

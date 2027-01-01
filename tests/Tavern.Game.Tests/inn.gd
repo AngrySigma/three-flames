@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Use an isolated campaign save. See README.md for the three passes.
+# Use an isolated campaign save. See README.md for the four passes.
 const BEATS := {
     0: "Fold it again.",
     5: "Good day, neighbour.",
@@ -67,6 +67,26 @@ func beat(tick: int):
     check(ok.get_global_rect() == rect, "OK moved while scrolling")
     print("Read ", date, " · ", text.size, " · scroll ", scroll.scroll_vertical)
 
+func raber(save: String):
+    var before := FileAccess.get_sha256(save)
+    var replies := ["“Use of the hall", "The hall’s yours", "They pay for their ale", "End conversation"]
+    var lines := [BEATS[5], "See the sign", "A roomful of thirsty players", "Quite right."]
+    for i in replies.size():
+        check(labels_with("Vigil Raber    ·    Day 2 · Afternoon").size() == 1, "Missing visitor or date")
+        for j in lines.size():
+            check(labels_with(lines[j]).size() == int(i == j), "Wrong exchange " + str(i))
+        var reply := button(replies[i])
+        check(reply and reply.has_focus() and not button("OK") and not button("Pass watch"), "Missing reply or leaked control")
+        check(FileAccess.get_sha256(save) == before, "Visit acknowledged before ending")
+        if i == 1 and "--raber" not in OS.get_cmdline_user_args():
+            check(DirAccess.copy_absolute(save, save + ".raber") == OK, "Could not fork pending visit")
+        if OS.get_environment("RABER_PREFIX") != "":
+            RenderingServer.force_draw()
+            check(root.get_texture().get_image().save_jpg(OS.get_environment("RABER_PREFIX") + str(i) + ".jpg", 0.94) == OK, "Screenshot")
+        await press(replies[i])
+    check(FileAccess.get_sha256(save) != before and not button("End conversation"), "Visit still pending")
+    check(town.get_node("NoticeLetter").tooltip_text.contains("0 unread"), "Raber left an unread notice")
+
 func history():
     check(not button("OK"), "Acknowledged notice repeated")
     await press("Notices")
@@ -89,7 +109,14 @@ func run():
     for i in 10:
         await process_frame
     var args := OS.get_cmdline_user_args()
-    if "--history" in args:
+    if "--raber" in args:
+        if OS.get_environment("RABER_PREFIX") != "":
+            RenderingServer.render_loop_enabled = false
+        await raber(args[1])
+        check(transitions == 0 and button("The Three Flames"), "Recovery changed the watch or location")
+        await press("Notices")
+        check(labels_with(BEATS[5]).size() == 1, "Lost visit history")
+    elif "--history" in args:
         await history()
     else:
         await beat(0)
@@ -100,7 +127,10 @@ func run():
                 await press("Pass watch")
                 if tick % 4 == 0:
                     await press("Continue")
-                if BEATS.has(tick):
+                if tick == 5:
+                    await raber(args[1])
+                    check(button("Pass watch") != null, "Lost Great hall")
+                elif BEATS.has(tick):
                     await beat(tick)
                     await press("OK")
                 check(not button("OK"), "Unexpected notice at tick " + str(tick))
