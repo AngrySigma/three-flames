@@ -4,7 +4,7 @@ Start a fresh save to try the current campaign. The playable sites are Thuins Qu
 
 ## Try it
 
-Use the Godot .NET or terminal instructions in [README](README.md) with the default campaign. Press F11 to change window mode. Start at The Three Flames, recruit, prepare an expedition with light and rations, and dispatch to Thuins. Old Quarry becomes known when witnesses bring the Cart Fork marker back. At the Rathaus, ask about work before and after that discovery.
+Use the Godot .NET or terminal instructions in [the development guide](DEVELOPMENT.md) with the default campaign. Press F11 to change window mode. Start at The Three Flames, recruit, prepare an expedition with light and rations, and dispatch to Thuins. Old Quarry becomes known when witnesses bring the Cart Fork marker back. At the Rathaus, ask about work before and after that discovery.
 
 - **Sterzing** has provisional paid contacts, repeat-visit discounts, dialogue, four mapped-evidence commissions, inn work, lodging expansion, cellar, brewery agreement, two reference books and scheduled medical care. Confirm the order to spend money. Browsing during an open visit does not consume another watch. The ledger, eligibility and treatment schedule persist. Godot supports grouped booking. The terminal shortcut books a single patient.
 - **Wiesen** appears after the dairymaid’s rumour, independently of the Cart Fork. Try **Gather rumours** on the first watch with seed 4. Check the Library map, then pack light, a rope and a crowbar for the Icehouse. Returning accounts turn the dashed approach solid. The five prizes can each pay out once.
