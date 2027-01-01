@@ -206,15 +206,66 @@ public sealed class ThuinsWanderingTests : IDisposable
     }
 
     [Fact]
+    public async Task EditedGateAndWeightsReachTheDelveAfterReload()
+    {
+        var node = JsonNode.Parse(File.ReadAllText(Sidecar))!;
+        node["gate"]!["faces"] = 1;
+        var picker = node["results"]![4]!;
+        picker["weight"] = 10000;
+        picker["responses"]![0]!["weight"] = 1;
+        picker["responses"]![1]!["weight"] = 5;
+        File.WriteAllText(PathFor("edited"), node.ToJsonString());
+
+        var game = GameSession.NewWithContent(Pack, seed: 11948, wanderingPath: PathFor("edited"));
+        await Hire(game);
+        await game.SaveCopyAsync(PathFor("town"));
+        File.Delete(PathFor("edited"));
+        game = GameSession.Load(PathFor("town"));
+        await DispatchParty(game, ["lantern"]);
+        await Return(game);
+
+        var decisions = game.GetDeveloperDecisions(3);
+        var tickets = decisions.Where(d => d.Context == Ticket).ToArray();
+        Assert.Equal(game.GetDeveloperQuarryDelve(3)!.EncounterChecks, tickets.Length);
+        Assert.All(tickets, d => Assert.Equal(10000, d.Selection.EligibleActions[4].BaseWeight));
+        var response = Assert.Single(decisions, d => d.Context == "thuins-spoil-picker");
+        Assert.Equal(new[] { 1, 5 }, response.Selection.EligibleActions.Select(a => a.BaseWeight));
+    }
+
+    [Fact]
+    public void LastGateFaceAndMaximumResponseWeightsAreValid()
+    {
+        var node = JsonNode.Parse(File.ReadAllText(Sidecar))!;
+        node["gate"]!["faces"] = 20;
+        node["gate"]!["trigger"] = 20;
+        node["results"]![2]!["responses"]![0]!["weight"] = 10000;
+        node["results"]![2]!["responses"]![1]!["weight"] = 10000;
+        File.WriteAllText(PathFor("edited"), node.ToJsonString());
+        GameSession.NewWithContent(Pack, wanderingPath: PathFor("edited"));
+    }
+
+    [Fact]
     public void WrongIDsWeightsSelectorsAndOutcomesFailBeforeCreatingASave()
     {
         foreach (var mutation in new Action<JsonNode>[]
         {
+            node => node["gate"]!["faces"] = 0,
+            node => node["gate"]!["faces"] = 21,
+            node => node["gate"]!["trigger"] = 0,
+            node => node["gate"]!["trigger"] = 7,
+            node => node["results"]![0]!["weight"] = 10001,
             node => node["results"]![1]!["id"] = "thuins-quiet",
             node => node["results"]![1]!["weight"] = 0,
+            node => node["results"]![1]!["weight"] = int.MaxValue,
             node => node["results"]![2]!["selector"] = "not-a-room",
+            node => node["results"]![2]!["responses"]![0]!["weight"] = 0,
+            node => node["results"]![2]!["responses"]![1]!["requires_light"] = false,
             node => node["results"]![3]!["outcome"] = "damage",
-            node => node["results"]![4]!["responses"]![1]!["weight"] = 5,
+            node => node["results"]![4]!["responses"]![0]!["weight"] = 10001,
+            node => node["results"]![4]!["responses"]![1]!["weight"] = int.MaxValue,
+            node => node["results"]![4]!["responses"]![1]!["weight"] = 0,
+            node => node["results"]![4]!["responses"]![1]!["weight"] = (long)int.MaxValue + 1,
+            node => node["results"]![4]!["responses"]![0]!["id"] = "ExchangeWords",
             node => node["site_id"] = "old-quarry"
         })
         {

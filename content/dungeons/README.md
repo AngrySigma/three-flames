@@ -2,6 +2,16 @@
 
 Choose the folder for [Beneath Sterzing](beneath-sterzing/pack.json), [Keep Them at Table](keep-them-at-table/pack.json), [Reifenstein](reifenstein/pack.json) or [Wiesen](wiesen/pack.json). Each `pack.json` holds the site settings and points to its records. A build replaces the four large JSON files beside these folders. Edit and commit the files **inside** the folders. [Thuins Old Quarry](thuins-old-quarry.json) and its [wandering table](thuins-old-quarry-wandering.json) remain directly editable single files.
 
+## Tune wandering encounters in Thuins Old Quarry
+
+Edit [thuins-old-quarry-wandering.json](thuins-old-quarry-wandering.json) for the campaign. The `wandering` field in the main quarry file serves as the mouse-only fallback when the separate table is absent.
+
+* **Frequency.** Set `gate.faces` to an integer from 1 to 20 and `gate.trigger` to one face from 1 through `faces`. Only an exact match draws a result. For example, `{"faces": 4, "trigger": 1}` gives a one-in-four chance per check. Changing the matching face alone keeps the same chance but can change seeded trips.
+* **Results.** Give each of the six rows an integer `weight` from 1 to 10,000. The default mouse weight of 3 out of 12 gives it a quarter of the draws. Silence, an ineligible location or a spent encounter can use up a draw. There is no reroll.
+* **Responses.** Bat and spoil picker response weights use the same range. They are relative to the other available responses for that encounter. Light, reactions and party preferences still matter. The two weights need not add to ten.
+
+Keep IDs, row and response order, selectors, outcomes, limits and light requirements intact. Run `dotnet run --project src/Tavern.Cli -- check-content` from the repository root and start a fresh campaign to try the changes. Existing saves retain their own wandering table.
+
 ## Find the scene
 
 From the repository root, search file names with `python3 tools/content.py list porter`. Search for an ID within a site's folder to find its references. For example, `git grep -n ktt-porter-unbound -- content/dungeons/keep-them-at-table/` shows both the choices that set the flag and the encounter that checks it.
