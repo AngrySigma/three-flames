@@ -10,18 +10,18 @@ You run the inn. Hire a party, pack their supplies and give them orders for the 
 
 When someone comes home, collect your share and read their journal. The next party can use what they learned. If nobody comes home, you may have to send a search party.
 
-**[Download for Windows](https://github.com/AngrySigma/three-flames/releases/download/0.0.1/ThreeFlames-windows-x64.zip)** · **[Download for Linux](https://github.com/AngrySigma/three-flames/releases/download/0.0.1/ThreeFlames-linux-x64.tar.gz)** · [Release notes and checksums](https://github.com/AngrySigma/three-flames/releases/tag/0.0.1)
+**[Download for Windows](https://github.com/AngrySigma/three-flames/releases/download/0.0.2/ThreeFlames-windows-x64.zip)** · **[Download for Linux](https://github.com/AngrySigma/three-flames/releases/download/0.0.2/ThreeFlames-linux-x64.tar.gz)** · [Release notes and checksums](https://github.com/AngrySigma/three-flames/releases/tag/0.0.2)
 
-Version **0.0.1** is an early playtest for x64 computers. Extract the whole archive and keep the files together. On Windows, double-click `ThreeFlames.exe`. On Linux, run `./ThreeFlames.x86_64` from the extracted folder.
+Version **0.0.2** is an early playtest for x64 computers. Extract the whole archive and keep the files together. On Windows, double-click `ThreeFlames.exe`. On Linux, run `./ThreeFlames.x86_64` from the extracted folder.
 
 ![The great hall, on the morning of the first day](docs/images/great-hall.jpg)
 
 ## Your first morning
 
-1. Choose **New Game** and enter **The Three Flames** in town.
+1. Choose **New Game**. Buy a few torches at the **Market**, then enter **The Three Flames**.
 2. Open **Hire retainers → Characters → Any class**. Offer terms to the people you want to send and finish recruitment.
-3. Choose **Prepare expedition**. Pick a party, pack torches and rations, and send them to **Thuins Quarry**.
-4. Work at the inn or **Pass watch** while they're away. Open the **Journal** when they return.
+3. Choose **Prepare expedition**. Pick a party and pack supplies from your stores. Bring torches or pack a lantern and lamp oil separately. Send the party to **Thuins Quarry**.
+4. Work at the inn or **Pass watch** while they're away. When they return, open **Library → All journals** or select the quarry to read its accounts.
 
 The game saves automatically. Choose **Continue** to pick up where you left off. To keep a separate copy, press **Esc** in town and choose **Save Game**.
 
