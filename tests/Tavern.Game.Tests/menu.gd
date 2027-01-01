@@ -16,10 +16,14 @@ func check(ok: bool, message: String):
         quit(1)
 
 func button(prefix: String) -> Button:
+    var match_prefix: Button
     for b in root.find_children("*", "Button", true, false):
         if b.is_visible_in_tree() and b.text.begins_with(prefix):
-            return b
-    return null
+            if b.text == prefix:
+                return b
+            if not match_prefix:
+                match_prefix = b
+    return match_prefix
 
 func label(value: String) -> bool:
     for l in root.find_children("*", "Label", true, false):
@@ -44,12 +48,17 @@ func click(prefix: String):
         OS.delay_msec(3)
     await settle()
 
-func escape():
+func press(code: Key):
     var key := InputEventKey.new()
-    key.keycode = KEY_ESCAPE
+    key.keycode = code
     key.pressed = true
     root.push_input(key)
+    key.pressed = false
+    root.push_input(key)
     await settle()
+
+func escape():
+    await press(KEY_ESCAPE)
 
 func capture(name: String):
     if output != "":
@@ -59,13 +68,67 @@ func capture(name: String):
 func copies() -> PackedStringArray:
     return DirAccess.get_files_at(COPIES)
 
+func level(bus: String, percent: int):
+    var index := AudioServer.get_bus_index(bus)
+    check(AudioServer.is_bus_mute(index) == (percent == 0), "Wrong mute " + bus)
+    check(is_equal_approx(AudioServer.get_bus_volume_linear(index), percent / 100.0), "Wrong volume " + bus)
+
+func title_settings():
+    var player := current_scene.get_node("TitleMusic") as AudioStreamPlayer
+    check(player.playing and player.bus == &"Music" and player.stream.loop, "Title loop")
+    check(player.stream.resource_path == "res://audio/lively_tavern.ogg", "Wrong title recording")
+    var playback := player.get_stream_playback()
+    level("Music", 100)
+    level("Effects", 100)
+    await click("Settings")
+    var music := current_scene.find_child("MusicVolume", true, false) as HSlider
+    var effects := current_scene.find_child("EffectsVolume", true, false) as HSlider
+    for text in current_scene.find_children("*", "Label", true, false):
+        if text.text in ["Music", "Sound effects", "100%"]:
+            check(text.get_line_count() == 1, "Wrapped settings label " + text.text)
+    check(music.has_focus(), "Missing keyboard focus")
+    await press(KEY_LEFT)
+    check(label("99%") and music.value == 99, "Keyboard adjustment")
+    await press(KEY_TAB)
+    check(effects.has_focus(), "Effects keyboard focus")
+    effects.value = 0
+    level("Effects", 0)
+    level("Music", 99)
+    music.value = 38
+    check(label("0%") and label("38%"), "Wrong percentages")
+    await settle()
+    capture("title-settings")
+    await escape()
+    check(button("Settings").has_focus(), "Return to Settings")
+    check(player.get_stream_playback() == playback and player.playing, "Restarted title loop")
+    check(not FileAccess.file_exists(ACTIVE), "Settings created a town")
+
+func town_settings():
+    var before := FileAccess.get_sha256(ACTIVE)
+    await click("Settings")
+    var music := current_scene.find_child("MusicVolume", true, false) as HSlider
+    var effects := current_scene.find_child("EffectsVolume", true, false) as HSlider
+    check(music.value == 38 and effects.value == 0, "Settings lost after startup")
+    music.value = 0
+    effects.value = 64
+    level("Music", 0)
+    level("Effects", 64)
+    await settle()
+    capture("town-settings")
+    await click("Back")
+    check(FileAccess.get_sha256(ACTIVE) == before and not DirAccess.dir_exists_absolute(COPIES), "Settings touched saves")
+
 func start():
     check(not FileAccess.file_exists(ACTIVE) and button("Continue").disabled, "Unexpected autosave")
     capture("title")
+    await title_settings()
     await click("Load Game")
     check(label("No saved copies"), "Empty saves")
     await escape()
     await click("New Game")
+    check(not current_scene.has_node("TitleMusic") and current_scene.get_node("TownMusic").playing, "Title handoff")
+    level("Music", 38)
+    level("Effects", 0)
     check(button("OK") != null, "Lost opening notice")
     await escape()
     check(not button("Resume"), "Menu interrupted a notice")
@@ -74,6 +137,7 @@ func start():
     await click("The Three Flames")
     await click("Menu")
     capture("menu")
+    await town_settings()
     await click("Save Game")
     check(label("Saved a separate copy") and copies().size() == 1, "Missing manual save")
     var path := COPIES + copies()[0]
@@ -102,6 +166,8 @@ func start():
 
 func relaunch():
     check(label("Day 1 · Morning") and not button("Continue").disabled, "No autosave on relaunch")
+    level("Music", 0)
+    level("Effects", 64)
     capture("continue")
     await click("Continue")
     check(button("OK") != null, "Relaunch lost pending notice")
@@ -111,6 +177,8 @@ func relaunch():
     await click("Day 1 · Afternoon")
     await click("Load Selected Game")
     check(label("Day 1\nAfternoon") and not button("OK"), "Could not recover previous town")
+    level("Music", 0)
+    level("Effects", 64)
     check(root.find_children("TownMusic", "AudioStreamPlayer", true, false).size() == 1, "Music duplicated")
 
 func run():

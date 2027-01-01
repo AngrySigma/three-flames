@@ -5,6 +5,7 @@ start of the file. The departure cue plays once.
 
 | Location or event | Recording |
 | --- | --- |
+| Title and its submenus (temporary) | lively_tavern.ogg |
 | Sterzing by day, including shops and the Rathaus | the_wind_blows_softly.ogg |
 | Sterzing during the Night watch, including town visits | midnight.ogg |
 | The Three Flames, ordinary rooms and expedition preparation | lively_tavern.ogg |
@@ -26,6 +27,21 @@ A successful dispatch starts the departure cue from the beginning. Its
 last 1.5 seconds crossfade back to the location theme. Changing musical
 locations interrupts it. Loading a save selects the appropriate location
 theme without replaying the departure. No music state is saved.
+
+## Volume controls
+
+Open Settings on the title or in the town menu. Music and Sound effects
+have independent sliders. Use Left and Right for one percentage point,
+Tab to move focus and Back or Esc to return. The Music bus carries all
+themes, departure and news. The Effects bus carries all action, wipe and
+chalk recordings. At 100% each bus has unity gain. At 0% it is muted.
+Adjusting a slider leaves the playback position and crossfade untouched.
+
+The game reads `user://audio.json` before playback and saves changes
+immediately. Each key (`Music`, `Effects`) accepts an integer from 0 to
+100. A missing or invalid level defaults to 100. Changing towns or
+loading an earlier snapshot leaves these local preferences in place.
+The temporary title selection is `TitleTrack` in TownMusic.cs.
 
 ## Illustrated reports
 

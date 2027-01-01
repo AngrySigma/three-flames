@@ -66,6 +66,7 @@ func run():
     check(town.find_children("*", "AudioStreamPlayer", true, false).size() == FILES.size(), "Player count")
     for cue in FILES:
         var p: AudioStreamPlayer = town.get_node(cue + "Music")
+        check(p.bus == &"Music", "Wrong music bus for " + cue)
         players[cue] = p
         check(p.stream.resource_path == "res://audio/" + FILES[cue] + ".ogg", "Wrong audio for " + cue)
         check(p.stream.loop == (cue != "Departure") and p.stream.loop_offset == 0, "Loop setting " + cue)

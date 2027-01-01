@@ -73,6 +73,7 @@ func capture_effects():
         AudioServer.add_bus_effect(index, tap)
     node_added.connect(func(p):
         if p is AudioStreamPlayer and p.get_parent().name == "WatchTransition":
+            check(p.bus == &"Effects", "Wrong effects bus for " + p.name)
             p.bus = "Board" if p.name in [&"wipeSound", &"writeSound"] else "Action")
 
 func check_mix(key: String):
