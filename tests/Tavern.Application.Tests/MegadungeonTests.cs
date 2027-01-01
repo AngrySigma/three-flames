@@ -172,6 +172,34 @@ public sealed class MegadungeonTests : IDisposable
     }
 
     [Fact]
+    public async Task PaidChargeStaysWithTheLanternForExactlyOneMoreWatchAcrossReload()
+    {
+        var game = ScriptedCrew.BeforeCastle(Save, 47);
+        await Accept(game, new GatherRumours(0));
+        await Recruit(game);
+        game = LegacyTown();
+        await Send(game, "trestle-adit");
+        for (int tick = 3; tick < 6; tick++) await PassWhileAway(game, tick);
+
+        JsonNode Journey() => JsonNode.Parse(File.ReadAllText(Save))!["state"]!["expeditions"]![0]!["beneath"]!;
+        var first = Journey();
+        Assert.Equal("lantern", (string?)first["charged_lantern"]);
+        var invalid = Path.Combine(dir.FullName, "wrong-lantern.json");
+        first["charged_lantern"] = "lantern@99";
+        File.WriteAllText(invalid, first.Root.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(invalid));
+
+        game = GameSession.Load(Save);
+        await PassWhileAway(game, 6);
+        Assert.Null(Journey()["charged_lantern"]);
+        var report = await Return(GameSession.Load(Save));
+        Assert.Equal(6, Assert.Single(report.Log, o => o.Action == "LitLantern").Tick);
+        Assert.Equal(8, report.Log.First(o => o.Action == "LitTorch").Tick);
+        Assert.Contains("lantern", report.Returned.SelectMany(m => m.Supplies));
+        Assert.DoesNotContain("lamp-oil", report.Returned.SelectMany(m => m.Supplies));
+    }
+
+    [Fact]
     public async Task LegacySecondEntranceSharesKilnWagesButNeedsItsOwnDirections()
     {
         const string adit = "trestle-adit", mouth = "reed-mouth";

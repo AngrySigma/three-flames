@@ -145,6 +145,29 @@ public sealed class DungeonEquipmentTests : IDisposable
         Assert.Empty(game.GetDeveloperDungeonDelve(3)!.Turns);
     }
 
+    [Theory]
+    [InlineData(1, "fallback")]
+    [InlineData(2, "ease-lock")]
+    public async Task APrelitLanternAndTheLockConsumeDistinctFlasks(int flasks, string selected)
+    {
+        var game = New("""
+            {"id":"ease-lock","weight":1,"turns":0,"requires_light":true,
+             "requires":{"set":[],"clear":[],"equipment":[{"all_of":[{"any_of":["lamp-oil"],"consume":true}]}]},
+             "result":{"effects":[{"kind":"withdraw","id":"home"}]}}
+            """, withFallback: flasks == 1);
+        await Start(game, new PartyDraft([.. Roster], ["lantern"]) { SupplyQuantities = [new("lamp-oil", flasks)] });
+        game = GameSession.Load(PathFor("save.json"));
+        var choice = game.GetDeveloperDecisions(3).First(d => d.Context == "DungeonStage:equipment-stage");
+        Assert.Equal(selected, Assert.Single(choice.Selection.EligibleActions).Id);
+        var report = Assert.Single(Assert.Single(game.GetView().Library).Reports);
+        var lit = Assert.Single(report.Log, o => o.Action == "LitLantern");
+        var used = report.Log.Where(o => o.Action == "Used" && o.Subject is { } id &&
+            PlaytestEconomy.SupplyKind(id) == "lamp-oil").ToArray();
+        if (flasks == 1) Assert.Empty(used);
+        else Assert.NotEqual(lit.Subject, Assert.Single(used).Subject);
+        Assert.DoesNotContain(game.GetView().Stock, item => item.SupplyId == "lamp-oil");
+    }
+
     [Fact]
     public async Task InterruptionThatConsumesARequiredToolStopsThePendingAction()
     {

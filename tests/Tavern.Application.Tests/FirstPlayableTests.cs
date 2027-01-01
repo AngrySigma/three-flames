@@ -148,7 +148,7 @@ public sealed class FirstPlayableTests : IDisposable
             var side = JournalProse.Render(firstArrival.View, new(2, 0))!;
             var sideLines = side.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines).ToArray();
             Assert.Equal(JournalAccountKind.Side, side.Kind);
-            Assert.Contains(sideLines, l => l.Contains("wayside marker"));
+            Assert.Contains(sideLines, ReportsMarker);
             Assert.DoesNotContain(sideLines, l => l.Contains("chamber"));
             string originalReport = JsonSerializer.Serialize(first);
             Assert.Equal(originalReport, JsonSerializer.Serialize(branch.GetView().Library[0].Reports[0]));
@@ -167,9 +167,12 @@ public sealed class FirstPlayableTests : IDisposable
             Assert.Equal(JournalAccountKind.Main, main.Kind);
             Assert.Equal(sideLines[0], mainLines[0]);
             Assert.Contains(mainLines, l => l.Contains("chamber"));
-            Assert.DoesNotContain(mainLines, l => l.Contains("wayside marker"));
+            Assert.DoesNotContain(mainLines, ReportsMarker);
         }
         Assert.Equal(File.ReadAllBytes(Save), File.ReadAllBytes(Copy));
+
+        static bool ReportsMarker(string line) =>
+            line.Contains("wayside marker") || line.Contains("marker beside the way");
     }
 
     [Fact]

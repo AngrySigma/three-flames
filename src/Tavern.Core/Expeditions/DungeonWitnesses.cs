@@ -93,19 +93,26 @@ internal sealed partial class DungeonDelve
     {
         if (site.Supper is not { } supper || room != supper.Hall || trip.DungeonCaptivity != null ||
             group.Members.FirstOrDefault(m => m.Health.Mobile) is not { } captive) return;
+        // Witnesses see the seizure before the captive and their lamp are removed.
+        bool visible = light > 0;
         var held = group.Observe(tick, "Captured", room, captive.Id, subject: task)
             with { Activity = Activity.Stranded, WatchesLeft = 0, Members = [captive], SurfaceExit = room };
         trip = trip with { DungeonCaptivity = new(room, task, tick, (long)tick + 8, held) { Journal = trip.Journal == null } };
         group = group with { Members = group.Members.Remove(captive) };
+        if (!ExpeditionLight.Retained(group, lightSource))
+        {
+            light = 0;
+            lightSource = null;
+        }
 
-        if (!group.Members.IsEmpty && light > 0)
+        if (!group.Members.IsEmpty && visible)
         {
             if (clueId != null) Witness(FindCue(clueId), force: true);
             Observe("DungeonMissingWitness", captive.Id, "{actor} was held at the station.",
                 captive.Id, value: trip.Entry.DepartureTick);
         }
 
-        if (light > 0 && observer is { CanSeeStation: true } watcher)
+        if (visible && observer is { CanSeeStation: true } watcher)
         {
             var log = watcher.Group.Log;
             if (clueId != null && watcher.Witnessed.Add(clueId))
@@ -120,6 +127,9 @@ internal sealed partial class DungeonDelve
         // An explicitly authored local task may be attempted by the remaining
         // companions if they have the people and objects it requires.
         localCaptiveTask = mayStay;
+        if (mayStay && light == 0 && Pace > 0 && site.Triggers.Any(t => t.Location == room &&
+            t.Activation == "entry" && t.Requires?.CaptiveTask == task && t.RequiresLight && Meets(t.Requires)))
+            EnsureLight();
         goingHome = !mayStay || !site.Triggers.Any(t => t.Location == room && t.Activation == "entry" &&
             t.Requires?.CaptiveTask == task && CanTrigger(t));
         localCaptiveTask &= !goingHome;
