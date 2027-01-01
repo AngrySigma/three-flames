@@ -37,17 +37,20 @@ def _regular(path):
         raise ValueError(f"{path}: symlinks and junctions are not allowed")
     if not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode)):
         raise ValueError(f"{path}: expected a regular file or directory")
+    return stat.S_ISDIR(info.st_mode)
 
 
 def _files(root):
     _regular(root)
-    for path in sorted(root.iterdir()):
-        if path.is_dir() and not path.is_symlink():
-            yield from _files(path)
-        else:
-            _regular(path)
-            if path.suffix.lower() == ".json":
+
+    def walk(directory):
+        for path in directory.iterdir():
+            if _regular(path):
+                yield from walk(path)
+            elif path.suffix.lower() == ".json":
                 yield path
+
+    yield from walk(root)
 
 
 def _matches(source, op, pattern, files):
@@ -55,6 +58,7 @@ def _matches(source, op, pattern, files):
     if (not isinstance(pattern, str) or not pattern.endswith(".json")
             or any(c in pattern for c in ("\\", ":", "\0"))
             or any(not part or part.endswith((".", " ")) or PureWindowsPath(part).is_reserved()
+                   or ("**" in part and part != "**")
                    for part in pattern.split("/"))):
         raise ValueError(f"{source}: unsafe {op} path {pattern!r}")
     if op == "$include":
@@ -68,22 +72,23 @@ def _matches(source, op, pattern, files):
     return matches
 
 
-def _check_ids(value, source, field=""):
+def _check_ids(value, sources, field=""):
     if isinstance(value, dict):
         for key, child in value.items():
-            _check_ids(child, source, key)
+            _check_ids(child, sources, key)
     elif isinstance(value, list):
-        seen = set()
+        seen = {}
         for i, row in enumerate(value):
             # Effect IDs name targets. Several effects may address the same object.
             if field != "effects" and isinstance(row, dict) and "id" in row:
+                source = sources[id(row)]
                 key = row["id"]
                 if not isinstance(key, str) or not key.strip():
                     raise ValueError(f"{source}: invalid id in {field}[{i}]")
                 if key in seen:
-                    raise ValueError(f"{source}: duplicate id {key!r} in {field}[{i}]")
-                seen.add(key)
-            _check_ids(row, source)
+                    raise ValueError(f"{source}: duplicate id {key!r} in {field}[{i}], first in {seen[key]}")
+                seen[key] = source
+            _check_ids(row, sources)
 
 
 def assemble(index: Path):
@@ -92,6 +97,7 @@ def assemble(index: Path):
     files = set()
     cache = {}
     active = []
+    sources = {}
 
     def read(path):
         if path in active:
@@ -99,8 +105,11 @@ def assemble(index: Path):
         if path not in cache:
             active.append(path)
             try:
-                raw = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique,
-                                 parse_float=_finite, parse_constant=_finite)
+                text = path.read_text(encoding="utf-8-sig")
+                raw = json.loads(text, object_pairs_hook=_unique, parse_float=_finite, parse_constant=_finite)
+                if "\\u" in text:
+                    # The decoder accepts unpaired surrogate escapes that cannot be emitted as UTF-8.
+                    json.dumps(raw, ensure_ascii=False).encode("utf-8")
             except ValueError as exc:
                 raise ValueError(f"{path}: {exc}") from exc
             cache[path] = expand(raw, path)
@@ -113,7 +122,10 @@ def assemble(index: Path):
         if not isinstance(node, dict):
             return node
         if not any(key.startswith("$") for key in node):
-            return {key: expand(value, source) for key, value in node.items()}
+            result = {key: expand(value, source) for key, value in node.items()}
+            if "id" in result:
+                sources[id(result)] = source
+            return result
         if len(node) != 1 or next(iter(node)) not in DIRECTIVES:
             raise ValueError(f"{source}: unknown or mixed directive {list(node)}")
         op, pattern = next(iter(node.items()))
@@ -138,7 +150,7 @@ def assemble(index: Path):
         unused = files.difference(cache)
         if unused:
             raise ValueError(f"{index}: orphan JSON file {min(unused)}")
-        _check_ids(result, index)
+        _check_ids(result, sources)
         return result
     except (OSError, RecursionError) as exc:
         raise ValueError(f"{index}: {exc}") from exc
@@ -147,13 +159,13 @@ def assemble(index: Path):
 def _write(path, data):
     if path.exists() and path.read_bytes() == data:
         return False
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temp:
-        try:
+    temp = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    try:
+        with temp:
             temp.write(data)
-            temp.close()
-            os.replace(temp.name, path)
-        finally:
-            Path(temp.name).unlink(missing_ok=True)
+        os.replace(temp.name, path)
+    finally:
+        Path(temp.name).unlink(missing_ok=True)
     return True
 
 
@@ -162,15 +174,17 @@ def main(argv=None):
     parser.add_argument("command", choices=["check", "build", "list"])
     parser.add_argument("substring", nargs="?", help="filter source paths for list")
     parser.add_argument("--root", type=Path, default=ROOT, help="content directory")
-    args = parser.parse_args(argv)
+    args = parser.parse_intermixed_args(argv)
     if args.substring and args.command != "list":
         parser.error("only list takes a substring")
     try:
         files = set(_files(args.root))
-        indexes = sorted(p for p in files if p.name == "pack.json")
+        # Inside a pack, even another pack.json is a source fragment, never a build target.
+        indexes = sorted(p for p in files if p.name == "pack.json" and
+                         not any(parent / "pack.json" in files for parent in p.parent.parents))
         outputs = {index.parent.parent / (index.parent.name + ".json"): index for index in indexes}
         for output, index in outputs.items():
-            if index.parent == args.root or any(p / "pack.json" in files for p in index.parent.parents):
+            if index.parent == args.root:
                 raise ValueError(f"{index}: pack must be in its own directory below the content root")
             if output.is_dir():
                 raise ValueError(f"{output}: expected an output file")
