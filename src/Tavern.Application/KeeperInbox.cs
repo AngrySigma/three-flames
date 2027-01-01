@@ -78,7 +78,7 @@ internal static class KeeperInbox
             warnings.Add($"{terms} costs {FromKreuzer(priceKreuzer)}. That leaves {FromKreuzer(balance - priceKreuzer)} before other receipts and payments. Proceed on credit?");
         }
         if (command is Pass or SpendWatchTogether or Dispatch or SearchExpedition or RunInn or FinishRecruitment or
-            FinishExpeditionPreparation or FinishTownVisit or GatherRumours)
+            FinishTownVisit or GatherRumours)
         {
             long scheduled = ScheduledPayments(state, draft);
             if (scheduled > 0 && scheduled > balance - priceKreuzer)

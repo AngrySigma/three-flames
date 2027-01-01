@@ -186,7 +186,7 @@ public sealed class FirstPlayableTests : IDisposable
         foreach (var branch in new[] { game, GameSession.Load(Copy) })
         {
             var canceled = await Commit(branch, new FinishExpeditionPreparation(1));
-            Assert.Equal((2, TownActivity.Town), (canceled.View.Time.Tick, canceled.View.Activity));
+            Assert.Equal((1, TownActivity.Town), (canceled.View.Time.Tick, canceled.View.Activity));
             Assert.Equal(before.TreasuryKreuzer, canceled.View.TreasuryKreuzer);
             Assert.Equal(before.MarketSupplies, canceled.View.MarketSupplies.ToArray());
             Assert.Empty(canceled.View.Library);

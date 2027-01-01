@@ -266,7 +266,7 @@ public sealed class ClassAdvanceTests : IDisposable
         Assert.Equal(19, quote.ExpectedReturnTick);
 
         var cancel = await GameSession.Load(copy).CommitAsync(new FinishExpeditionPreparation(15));
-        Assert.Equal((16, TownActivity.Town), (cancel.View.Time.Tick, cancel.View.Activity));
+        Assert.Equal((15, TownActivity.Town), (cancel.View.Time.Tick, cancel.View.Activity));
         Assert.Equal(start.TreasuryKreuzer, cancel.View.TreasuryKreuzer);
         Assert.Empty(cancel.View.Stock);
         Assert.Equal(start.Library.Length, cancel.View.Library.Length);

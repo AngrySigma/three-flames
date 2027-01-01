@@ -115,6 +115,78 @@ public sealed class OilPreparationTests : IDisposable
     }
 
     [Fact]
+    public async Task PackingFromStockCannotBuyByIdOrQuantityEvenOnConfirmedDispatch()
+    {
+        var game = await HireFighter();
+        await Commit(game, new StartExpeditionPreparation(1));
+        var draft = new PartyDraft(["fighter"], []) { StockOnly = true };
+        Assert.Equal(0, game.PreviewParty(draft, SmallSite.Id).Party!.LightTurns);
+        var before = File.ReadAllBytes(Save);
+        foreach (var missing in new[]
+        {
+            draft with { SupplyIds = ["lantern"] },
+            draft with { SupplyIds = ["lamp-oil@99"] },
+            draft with { SupplyQuantities = [new("lamp-oil", 1)] }
+        })
+        {
+            var preview = game.PreviewParty(missing, SmallSite.Id);
+            Assert.Contains("Market", preview.Error);
+            Assert.Empty(preview.Purchases);
+            var send = new Dispatch(1, missing, SmallSite.Id, ExpeditionOrder.Explore) { Confirmed = true };
+            Assert.Equal(preview.Error, game.Validate(send));
+            Assert.False((await game.CommitAsync(send)).Committed);
+            Assert.Equal(before, File.ReadAllBytes(Save));
+        }
+        await Commit(game, new FinishExpeditionPreparation(1));
+        Assert.Empty(GameSession.Load(Save).GetView().Stock);
+    }
+
+    [Theory]
+    [InlineData("rope")]
+    [InlineData("pole")]
+    [InlineData("torch")]
+    [InlineData("rations")]
+    [InlineData("lantern")]
+    [InlineData("lamp-oil")]
+    public async Task MarketPurchaseSurvivesCancellationAndDispatchChargesOnlyOnce(string kind)
+    {
+        var game = await HireFighter();
+        var balance = game.GetView().TreasuryKreuzer;
+        await Commit(game, new StartTownVisit(1, "market"));
+        var purchase = await Commit(game, new FinishTownVisit(1) { MarketPurchase = new(kind, 2) });
+        var receipt = purchase.MarketReceipt!;
+        Assert.Equal(balance - receipt.CostKreuzer, purchase.View.TreasuryKreuzer);
+        var before = File.ReadAllBytes(Save);
+        await Commit(game, new StartExpeditionPreparation(2));
+        var packing = new PartyDraft(["fighter"], []) { StockOnly = true, SupplyQuantities = [new(kind, 2)] };
+        var extra = packing with { SupplyQuantities = [new(kind, 3)] };
+        var preview = game.PreviewParty(packing, SmallSite.Id);
+        Assert.Null(preview.Error);
+        Assert.Empty(preview.Purchases);
+        Assert.Equal(0, preview.CostKreuzer);
+        Assert.NotNull(game.PreviewParty(extra, SmallSite.Id).Error);
+        Assert.False((await game.CommitAsync(new Dispatch(2, extra, SmallSite.Id))).Committed);
+        var cancelled = await Commit(GameSession.Load(Save), new FinishExpeditionPreparation(2));
+        Assert.Equal(TownOutcome.PreparationFinished, cancelled.Outcome);
+        Assert.Equal(before, File.ReadAllBytes(Save));
+
+        game = GameSession.Load(Save);
+        Assert.Equal(receipt.InstanceIds.ToArray(), game.GetView().Stock.Select(s => s.Id));
+        await Commit(game, new StartExpeditionPreparation(2));
+        var byId = packing with { SupplyIds = receipt.InstanceIds, SupplyQuantities = [] };
+        var dispatched = await Commit(game, new Dispatch(2, byId, SmallSite.Id, ExpeditionOrder.Explore));
+        Assert.Null(dispatched.MarketReceipt);
+        var sent = GameSession.Load(Save).GetView();
+        Assert.Equal(3, sent.Time.Tick);
+        Assert.Single(sent.MarketReceipts);
+        Assert.Equal(purchase.View.TreasuryKreuzer, sent.TreasuryKreuzer);
+        Assert.Empty(sent.Stock);
+        var departure = Assert.Single(sent.Library);
+        Assert.Empty(departure.SupplyPurchases);
+        Assert.Equal(new SupplyQuantity(kind, 2), Assert.Single(departure.PackedSupplies));
+    }
+
+    [Fact]
     public async Task CombinedCostCannotExceedTheTreasuryEvenWhenBothOffersAreAffordable()
     {
         var game = await HireFighter();

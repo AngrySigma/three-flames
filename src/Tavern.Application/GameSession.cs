@@ -643,7 +643,7 @@ public sealed class GameSession
         if (current.Search == RecruitmentPhase.Bargaining && command is not (Offer or FinishRecruitment))
             return "Finish bargaining to close the recruitment watch.";
         if (current.PreparingExpedition && command is not (Dispatch or SearchExpedition or SetSearchTarget or FinishExpeditionPreparation))
-            return "Finish expedition preparation to close this watch.";
+            return "Dispatch the party or cancel expedition preparation first.";
         if (current.ActiveTownVisit != null && command is not FinishTownVisit)
             return "Finish the town visit to close this watch.";
         return null;
@@ -858,6 +858,7 @@ public sealed class GameSession
                 case FinishExpeditionPreparation:
                     staged = current with { PreparingExpedition = false, PreparingSearchFor = null };
                     outcome = TownOutcome.PreparationFinished;
+                    closeWatch = false;
                     break;
                 case Dispatch d:
                     staged = StageDispatch(current, preview!, d.Order, d.Destination, briefing: d.Briefing);

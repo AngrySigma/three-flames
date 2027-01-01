@@ -1669,6 +1669,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         Assert.Empty(game.GetView().Memorial);
 
         Assert.NotNull(game.Validate(new StartExpeditionPreparation(6, 99)));
+        var beforeSearch = File.ReadAllBytes(save);
         await Commit(game, new StartExpeditionPreparation(6, 3));
         game = GameSession.Load(save);
         var searchDraft = new PartyDraft(["cleric", "archer", "specialist"], [])
@@ -1679,7 +1680,18 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new SetSearchTarget(6, null));
         Assert.Null(GameSession.Load(save).GetView().PreparingSearchFor);
         await Commit(game, new SetSearchTarget(6, 3));
+        var missing = searchDraft with { StockOnly = true, SupplyQuantities = [new("lamp-oil", 1)] };
+        var invalid = new SearchExpedition(6, 3, missing);
+        Assert.NotNull(game.Validate(invalid));
+        Assert.False((await game.CommitAsync(invalid)).Committed);
+        await Commit(game, new FinishExpeditionPreparation(6));
+        Assert.Equal(beforeSearch, File.ReadAllBytes(save));
+        game = GameSession.Load(save);
+        Assert.Null(game.GetView().PreparingSearchFor);
+        Assert.Contains(3, game.GetView().SearchableDepartures);
+        await Commit(game, new StartExpeditionPreparation(6, 3));
         await Commit(game, new SearchExpedition(6, 3, searchDraft));
+        Assert.Equal(7, game.GetView().Time.Tick);
         Assert.Null(GameSession.Load(save).GetView().PreparingSearchFor);
         await PassTo(game, 9);
         game = GameSession.Load(save);

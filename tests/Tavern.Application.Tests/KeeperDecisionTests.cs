@@ -152,6 +152,13 @@ public sealed class KeeperDecisionTests : IDisposable
         var evening = await Accept(game, new Pass(2));
         Assert.Equal("Payment exceeds available credit", evening.BlockingNotice!.Title);
         Assert.Null((await game.AcknowledgeNoticeAsync(evening.BlockingNotice.Id)).BlockingNotice);
+        var before = File.ReadAllBytes(Save);
+        await Accept(game, new StartExpeditionPreparation(3));
+        var cancel = await game.CommitAsync(new FinishExpeditionPreparation(3));
+        Assert.True(cancel.Committed);
+        Assert.Null(cancel.Confirmation);
+        Assert.Empty(cancel.Arrivals);
+        Assert.Equal(before, File.ReadAllBytes(Save));
         var pay = new Pass(3);
         Assert.Contains("2 Sechser", (await game.CommitAsync(pay)).Confirmation);
         Assert.Equal(3, GameSession.Load(Save).GetView().Time.Tick);
@@ -253,6 +260,11 @@ public sealed class KeeperDecisionTests : IDisposable
         var preview = game.PreviewParty(draft, "thuins-old-quarry");
         Assert.Single(preview.ContractExtensions);
         Assert.Single(preview.Purchases);
+        var empty = game.PreviewParty(draft with { StockOnly = true, SupplyIds = [] }, "thuins-old-quarry");
+        Assert.Null(empty.Error);
+        Assert.Empty(empty.Purchases);
+        Assert.Equal(Assert.Single(preview.ContractExtensions), Assert.Single(empty.ContractExtensions));
+        Assert.Equal(preview.CostKreuzer - preview.Purchases[0].PriceKreuzer, empty.CostKreuzer);
         var send = new Dispatch(27, draft, "thuins-old-quarry", ExpeditionOrder.Explore);
         Assert.NotNull(Balance(-30001 + preview.CostKreuzer).Validate(send));
         var sent = await ConfirmCredit(Balance(-30000 + preview.CostKreuzer), send);

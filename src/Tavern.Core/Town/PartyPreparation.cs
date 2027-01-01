@@ -10,6 +10,8 @@ namespace Tavern.Core.Town;
 public sealed record PartyDraft(ImmutableArray<string> MemberIds, ImmutableArray<string> SupplyIds)
 {
     public ImmutableArray<SupplyQuantity> SupplyQuantities { get; init; } = [];
+    // Interactive campaigns buy at Market. Existing automated orders can still request resupply.
+    public bool StockOnly { get; init; }
 }
 public sealed record Carrier(Adventurer Member, ImmutableArray<Item> Supplies, int LoadPoints, int FeetPerTurn)
 {
@@ -98,10 +100,11 @@ public static class PartyPreparation
         var employerError = Retainers.Organize(state, members, out var employerGroups);
         if (employerError != null) return new(null, employerError);
         var stock = state.TownStock();
-        var market = PlaytestEconomy.Available(state);
+        var market = draft.StockOnly ? ImmutableArray<MarketOffer>.Empty : PlaytestEconomy.Available(state);
         var purchases = market.Where(o => draft.SupplyIds.Contains(o.Item.Id)).ToImmutableArray().ToBuilder();
         var supplies = stock.Concat(purchases.Select(p => p.Item)).Where(item => draft.SupplyIds.Contains(item.Id)).ToList();
-        if (supplies.Count != draft.SupplyIds.Length) return new(null, "A selected supply is unavailable.");
+        if (supplies.Count != draft.SupplyIds.Length) return new(null, draft.StockOnly
+            ? "Pack only supplies in stock. Buy missing supplies at the Market." : "A selected supply is unavailable.");
         long total = supplies.Count + draft.SupplyQuantities.Sum(q => (long)q.Quantity);
         if (total > members.Sum(m => 5 * (5 + m.StrengthModifier) - 1))
             return new(null, "The selected expedition cannot carry that quantity.");
@@ -117,6 +120,7 @@ public static class PartyPreparation
                 supplies.AddRange(owned);
                 if (owned.Length < requested.Quantity)
                 {
+                    if (draft.StockOnly) return new(null, "Too few in stock. Buy missing supplies at the Market.");
                     if (offer == null) return new(null, "A selected market supply is unavailable.");
                     var buying = PlaytestEconomy.Quote(offer, requested.Quantity - owned.Length);
                     purchases.AddRange(buying);
