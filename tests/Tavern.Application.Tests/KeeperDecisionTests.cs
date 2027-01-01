@@ -125,6 +125,7 @@ public sealed class KeeperDecisionTests : IDisposable
         Assert.Equal("The inn entered debt", first.BlockingNotice!.Title);
         var read = await game.AcknowledgeNoticeAsync(first.BlockingNotice.Id);
         Assert.Contains(read.Notices, n => n.Pending && n.Id == "debt:13");
+        Assert.DoesNotContain(read.UnreadNotices, n => n.Pending || n.Id == first.BlockingNotice.Id);
         for (int tick = 1; tick < 8; tick++)
         {
             var view = await Accept(game, new Pass(tick));
@@ -397,6 +398,33 @@ public sealed class KeeperDecisionTests : IDisposable
     }
 
     [Fact]
+    public async Task UnreadHistoryKeepsQuietNotesAroundIndividualAcknowledgements()
+    {
+        await Start();
+        var doc = JsonNode.Parse(File.ReadAllText(Save))!;
+        doc["state"]!["keeper_events"] = JsonNode.Parse("""
+            [
+              {"id":"0:before","tick":0,"title":"Quiet","text":"Earlier","important":false},
+              {"id":"0:first","tick":0,"title":"Report","text":"Return","important":true,"awaiting_acknowledgement":true},
+              {"id":"0:between","tick":0,"title":"Quiet","text":"Between","important":false},
+              {"id":"0:second","tick":0,"title":"Discovery","text":"A route","important":true,"awaiting_acknowledgement":true}
+            ]
+            """);
+        File.WriteAllText(Save, doc.ToJsonString());
+        var game = GameSession.Load(Save);
+        var read = await game.AcknowledgeNoticeAsync("0:first");
+        Assert.Equal(new[] { "0:second", "0:between", "0:before" }, read.UnreadNotices.Select(n => n.Id));
+        Assert.Null(read.LastReadNotice);
+        game = GameSession.Load(Save);
+        Assert.Equal(read.UnreadNotices.ToArray(), game.GetView().UnreadNotices.ToArray());
+        var opened = await game.ReadNoticesThroughAsync("0:second");
+        Assert.Empty(opened.UnreadNotices);
+        Assert.Equal("0:second", opened.BlockingNotice!.Id);
+        Assert.Equal(4, opened.Notices.Length);
+        Assert.Empty(GameSession.Load(Save).GetView().UnreadNotices);
+    }
+
+    [Fact]
     public async Task PurchaseDoesNotHideReturnOrDiscoveryAndReadingIsFree()
     {
         var game = await Recruit();
@@ -414,6 +442,21 @@ public sealed class KeeperDecisionTests : IDisposable
         Assert.StartsWith("Report from", result.BlockingNotice!.Title);
         string first = result.BlockingNotice.Id;
         var second = Assert.Single(result.Notices, n => n.Title == "New destination");
+        string copy = Save + ".popup";
+        await game.SaveCopyAsync(copy);
+        var popups = GameSession.Load(copy);
+        var afterReport = await popups.AcknowledgeNoticeAsync(first);
+        Assert.DoesNotContain(afterReport.UnreadNotices, n => n.Id == first);
+        Assert.Contains(second, afterReport.UnreadNotices);
+        popups = GameSession.Load(copy);
+        var afterDiscovery = await popups.AcknowledgeNoticeAsync(second.Id);
+        Assert.DoesNotContain(afterDiscovery.UnreadNotices, n => n.Id == first || n.Id == second.Id);
+        Assert.Contains(second, afterDiscovery.Notices);
+        Assert.Contains(afterDiscovery.Notices, n => n.Id == first);
+        var welcome = await popups.AcknowledgeNoticeAsync("0:inn:inheritance");
+        Assert.Equal("5:inn:raber", welcome.BlockingNotice!.Id);
+        await popups.AcknowledgeNoticeAsync(welcome.BlockingNotice.Id);
+        Assert.Empty(GameSession.Load(copy).GetView().UnreadNotices);
         Assert.Equal(first, (await game.ReadNoticesThroughAsync(first)).BlockingNotice!.Id);
         Assert.Equal(first, GameSession.Load(Save).GetView().LastReadNotice);
         await game.ReadNoticesThroughAsync(second.Id);

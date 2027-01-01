@@ -147,6 +147,12 @@ internal static class KeeperInbox
 
     private static KeeperNotice Notice(KeeperEvent e) => new(e.Id, e.Tick, e.Title, e.Text, e.Important);
 
+    // History has a read-through cursor. A popup can also be read on its own,
+    // without advancing past quieter events. Pending decisions aren't history.
+    public static ImmutableArray<KeeperNotice> Unread(TownState town) =>
+        [.. town.KeeperEvents.Reverse().TakeWhile(e => e.Id != town.LastReadNotice)
+            .Where(e => !e.Important || e.AwaitingAcknowledgement).Select(Notice)];
+
     public static KeeperNotice? Blocking(TownState town) =>
         FirstWaiting(town) is { } first ? Notice(first) : null;
 

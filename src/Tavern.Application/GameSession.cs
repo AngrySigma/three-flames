@@ -116,6 +116,7 @@ public sealed record TavernView(TownClock Time, ImmutableArray<ApplicantView> Ap
     public string? LastReadNotice { get; init; }
     public KeeperNotice? BlockingNotice { get; init; }
     public ImmutableArray<KeeperNotice> Notices { get; init; } = [];
+    public ImmutableArray<KeeperNotice> UnreadNotices { get; init; } = [];
     public ImmutableArray<ContractDue> ContractsDue { get; init; } = [];
     public string? RecruitmentEmployerId { get; init; }
     public bool TargetedRecruitment { get; init; }
@@ -514,6 +515,7 @@ public sealed class GameSession
         {
             DailyAccounts = current.DailyAccounts,
             Notices = KeeperInbox.Read(current, view),
+            UnreadNotices = KeeperInbox.Unread(current),
             LastReadNotice = current.LastReadNotice,
             BlockingNotice = KeeperInbox.Blocking(current)
         };
