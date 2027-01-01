@@ -1,11 +1,11 @@
-# Town music
+# Title and town music
 
-The six location themes and two world news recordings loop from the
-start of the file. The departure cue plays once.
+The title, six location themes and two world news recordings loop
+from the start of each file. The departure cue plays once.
 
 | Location or event | Recording |
 | --- | --- |
-| Title and its submenus (temporary) | lively_tavern.ogg |
+| Title and its submenus | embers_on_the_flagstone.ogg |
 | Sterzing by day, including shops and the Rathaus | the_wind_blows_softly.ogg |
 | Sterzing during the Night watch, including town visits | midnight.ogg |
 | The Three Flames, ordinary rooms and expedition preparation | lively_tavern.ogg |
@@ -28,6 +28,14 @@ last 1.5 seconds crossfade back to the location theme. Changing musical
 locations interrupts it. Loading a save selects the appropriate location
 theme without replaying the departure. No music state is saved.
 
+## Main menu recording
+
+[Embers on the Flagstone (Full version) by kaazoom](https://pixabay.com/music/celtic-embers-on-the-flagstone-full-version-medieval-tavern-rpg-music-616112/)
+was supplied under the [Pixabay Content License](https://pixabay.com/service/terms/).
+The 48 kHz stereo loop lasts 121.684 seconds. Its 1.4-second crossfade
+brings the opening strings in under the final bass note. The mix matches
+the tavern at −20 LUFS. Keep the recording within the game.
+
 ## Volume controls
 
 Open Settings on the title or in the town menu. Music and Sound effects
@@ -41,7 +49,6 @@ The game reads `user://audio.json` before playback and saves changes
 immediately. Each key (`Music`, `Effects`) accepts an integer from 0 to
 100. A missing or invalid level defaults to 100. Changing towns or
 loading an earlier snapshot leaves these local preferences in place.
-The temporary title selection is `TitleTrack` in TownMusic.cs.
 
 ## Illustrated reports
 
