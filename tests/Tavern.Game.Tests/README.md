@@ -154,7 +154,8 @@ Expect six `PASS Beneath Sterzing` lines. The first run gathers rumours until
 both entrances appear in the Library and regional map. Neither discloses
 underground geography. Each expedition run starts over with one rumour,
 offers improved terms to the first two applicants, sends the mobile hires
-with a lantern, seven torches and eight rations, and saves after departure.
+with a lantern, a flask of lamp oil, seven torches and eight rations, and
+saves after departure. The manifest shows nine watches of light.
 Reloading waits for the account and opens the reported routes. Both parties
 should have reached Engine Cradle. Each then follows a reported route to
 Kiln Bank in fewer watches. Expect 15 then 8 watches via Trestle Adit and
@@ -217,7 +218,8 @@ reifenstein_check --load "$scratch/town.json"
 
 Look for two `PASS Reifenstein` lines. The first run checks that only Thuins
 appears in the Library, map and orders. It hires at improved terms, gathers
-a castle rumour, then reviews immediate entry and each chosen watch.
+a castle rumour, then checks the Light section, empty lantern, torch
+fallback, flask costs and reserves before reviewing each entry watch.
 It checks the timed order across changes of goal, rejects premature disclosure
 and dispatches for a morning entry. The second reads the saved forecast and
 waits for the dated account, checks the witnessed camp and entry, reopens

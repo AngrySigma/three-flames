@@ -146,6 +146,14 @@ public partial class TownScreen
                 }
 
                 var matching = Indented(rows);
+                if (section == SupplySection.Light)
+                {
+                    string burn = IsRegionEntrance(destinationId!)
+                        ? "One flask lasts 2 watches. A torch lasts 1 watch."
+                        : "One flask lasts 24 turns. A torch lasts 6 turns.";
+                    Note(matching, $"Lanterns are reusable and come empty. {burn}", true);
+                    Note(matching, "Oil used on locks or thrown in a fight leaves less for light.", true);
+                }
                 foreach (var offer in offers[section])
                     SupplyQuantityRow(matching, offer, stock.GetValueOrDefault(offer.SupplyId));
                 foreach (var item in items[section]) SupplyButton(matching, item);
@@ -192,7 +200,7 @@ public partial class TownScreen
 
     private static SupplySection SectionFor(string id) => id switch
     {
-        "torch" or "lantern" => SupplySection.Light,
+        "torch" or "lantern" or "lamp-oil" => SupplySection.Light,
         "rations" => SupplySection.Food,
         "rope" or "pole" => SupplySection.Tools,
         _ => SupplySection.Miscellaneous
@@ -360,7 +368,9 @@ public partial class TownScreen
         string speed = $"{party.FeetPerTurn} feet per turn";
         Note(details, castle ? speed : $"{speed} · Expected back {Date((int)preview.ExpectedReturnTick)}");
         if (preview.CostKreuzer != 0) Note(details, $"Departure cost · {MoneyText.FromKreuzer(preview.CostKreuzer)}");
-        DrawSupplyTotals(details, party.PackedSupplies, preview.SupplyPurchases);
+        var packed = party.PackedSupplies;
+        DrawLightReserve(details, party, packed);
+        DrawSupplyTotals(details, packed, preview.SupplyPurchases);
         foreach (var extension in preview.ContractExtensions)
             Note(details, $"{NameOf(extension.MemberId)} · extra week {MoneyText.FromSechser(extension.PriceSechser)}");
 
@@ -388,6 +398,23 @@ public partial class TownScreen
             var spells = session.PreviewSpells(draft, destinationId!, hire.Person.Id);
             DrawSpellStatus(details, hire, spells, paper: false);
         }
+    }
+
+    private void DrawLightReserve(Control panel, PreparedParty party, IReadOnlyCollection<SupplyQuantity> packed)
+    {
+        bool beneath = IsRegionEntrance(destinationId!);
+        int reserve = beneath ? party.LightWatches : party.LightTurns;
+        string unit = beneath ? (reserve == 1 ? "watch" : "watches") : "turns";
+        RowTitle(panel, $"Light from supplies · {reserve} {unit}");
+
+        bool lantern = packed.Any(item => item.SupplyId == "lantern");
+        bool oil = packed.Any(item => item.SupplyId == "lamp-oil");
+        if (lantern != oil)
+            Note(panel, lantern ? "Empty lantern. Pack lamp oil to light it." : "Oil alone gives no light. Pack a lantern to burn it.");
+        if (reserve == 0)
+            Note(panel, "You can leave without light. Torches need no oil. This reserve excludes spells.");
+        else if (packed.Any(item => item.SupplyId == "torch"))
+            Note(panel, lantern && oil ? "Torches take over when the oil runs out." : "Torches provide all the packed light.");
     }
 
     private void DrawCarrier(Control panel, Carrier carrier)

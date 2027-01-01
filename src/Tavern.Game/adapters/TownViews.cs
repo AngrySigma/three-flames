@@ -542,7 +542,12 @@ public partial class TownScreen
                     Note(sheet, $"Last carried by {bearer}", true);
             }
             if (!account.Returned.IsEmpty)
+            {
                 Note(sheet, $"Returned · {string.Join(", ", account.Returned.Select(member => NameOf(member.Id)))}", true);
+                var lighting = PlaytestEconomy.CountSupplies(account.Returned.SelectMany(member => member.Supplies)
+                    .Where(id => SectionFor(PlaytestEconomy.SupplyKind(id)) == SupplySection.Light));
+                if (!lighting.IsEmpty) Note(sheet, $"Light supplies brought back · {SupplyList(lighting)}", true);
+            }
             if (!account.Missing.IsEmpty)
                 Note(sheet, $"Reported missing · {string.Join(", ", account.Missing.Select(NameOf))}", true);
             DrawJournalDays(sheet, prose, handwriting);

@@ -76,6 +76,29 @@ func ordinary():
     await click("Reifenstein")
     check(label("Entry order · On arrival") and not label("Final release authorized"), "Carried castle orders over")
 
+func check_light():
+    check(label("Lanterns are reusable") and label("25 Kreuzer each"), "Missing fuel terms")
+    await click("Toggle Light supplies")
+    check(not button("Pack one more Lantern") and not button("Pack one more Flask of lamp oil"), "Separate light sections")
+    await click("Toggle Light supplies")
+    await click("Pack one more Lantern")
+    check(label("Empty lantern") and label("Light from supplies · 0 turns"), "Lantern came filled")
+    check(button("Review departure") != null, "Dark departure blocked")
+    capture("empty-lantern")
+    await click("Pack one more Torch")
+    check(label("Light from supplies · 6 turns"), "Torch fallback")
+    await click("Pack one less Torch")
+    await click("Pack one less Lantern")
+    await click("Pack one more Flask of lamp oil")
+    check(label("Oil alone") and label("Light from supplies · 0 turns"), "Oil gave free light")
+    check(label("Buy 1 × Flask of lamp oil · 25 Kreuzer"), "Missing flask cost")
+    await click("Pack one more Lantern")
+    await click("Pack one more Flask of lamp oil")
+    check(label("Light from supplies · 48 turns") and label("Buy 2 × Flask of lamp oil · 50 Kreuzer"), "Refill quantity")
+    capture("oil")
+    await click("Pack one less Flask of lamp oil")
+    check(label("Light from supplies · 24 turns"), "Flask removal")
+
 func prepare():
     await click("Library")
     await click("Reifenstein")
@@ -85,7 +108,11 @@ func prepare():
         if button("+  "):
             await click("+  ")
     await click("Supplies")
-    await click("Pack one more Lantern")
+    if "--warning" in OS.get_cmdline_user_args():
+        await click("Pack one more Lantern")
+        await click("Pack one more Flask of lamp oil")
+    else:
+        await check_light()
     for i in 8:
         await click("Pack one more Rations")
     await click("Orders")
@@ -218,6 +245,8 @@ func revisit():
     await click("+  ")
     await click("Supplies")
     await click("Pack one more Lantern")
+    await click("Pack one more Flask of lamp oil")
+    check(label("Light from supplies · 24 turns"), "Missing new fuel")
     await click("Orders")
     await click("Thuins Quarry")
     await click("Bring everyone back")

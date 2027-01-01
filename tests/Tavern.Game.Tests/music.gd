@@ -247,6 +247,7 @@ func send(resumed := false):
     await click("+  ")
     await click("Supplies")
     await click("Pack one more Lantern")
+    await click("Pack one more Flask of lamp oil")
     await click("Review departure")
     check(playback == departure.get_stream_playback(), "Loadout or review restarted preparation")
     if resumed:

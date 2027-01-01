@@ -72,7 +72,9 @@ async Task Prepare(GameSession game, bool combined)
                 members = [combined ? "fighter" : "cleric", "specialist"];
             }
             await Act(new StartExpeditionPreparation(tick));
-            var party = new PartyDraft([.. members], combined && tick == departure ? [] : ["lantern"]);
+            bool dark = combined && tick == departure;
+            var party = new PartyDraft([.. members], dark ? [] : ["lantern"])
+                { SupplyQuantities = dark ? [] : [new("lamp-oil", 1)] };
             await Act(new Dispatch(tick, party, tick == 5 ? "ktt-old-quarry" : "thuins-old-quarry", ExpeditionOrder.Explore));
         }
         // Learn a third site before the first quarry report to retain the visitor order.
