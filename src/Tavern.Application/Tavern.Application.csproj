@@ -7,6 +7,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../Tavern.Core/Tavern.Core.csproj" />
+    <EmbeddedResource Include="../../content/dialogue/opening/*.json" LogicalName="content/dialogue/opening/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../content/journal/*.json" LogicalName="content/journal/%(Filename)%(Extension)" />
   </ItemGroup>
   <Import Project="../../content/CampaignContent.props" />
 </Project>

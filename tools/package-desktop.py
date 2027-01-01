@@ -26,7 +26,7 @@ INTERFACE_FONTS = {
 def stage_sources(stage):
     # Copy working versions of tracked files, excluding local imports, builds and saves.
     tracked = subprocess.check_output(
-        ["git", "ls-files", "-z", "--", "global.json", "src", "content"], cwd=ROOT
+        ["git", "ls-files", "-z", "--", "global.json", "src", "content", "tools/content.py"], cwd=ROOT
     )
     files = {Path(os.fsdecode(name)) for name in tracked.split(b"\0") if name}
     files.add(GAME / "export_presets.cfg")

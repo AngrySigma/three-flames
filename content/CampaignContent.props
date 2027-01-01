@@ -1,13 +1,31 @@
 <Project>
+  <PropertyGroup>
+    <CampaignPython Condition="'$(CampaignPython)' == '' and '$(OS)' == 'Windows_NT'">python</CampaignPython>
+    <CampaignPython Condition="'$(CampaignPython)' == ''">python3</CampaignPython>
+  </PropertyGroup>
+
+  <!-- Declare every output even on the first build, before any books exist. -->
   <ItemGroup>
-    <CampaignFile Include="$(MSBuildThisFileDirectory)dungeons/reifenstein.json" Condition="Exists('$(MSBuildThisFileDirectory)dungeons/reifenstein.json')" Link="content/dungeons/reifenstein.json" />
-    <CampaignFile Include="$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry.json;$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry-wandering.json;$(MSBuildThisFileDirectory)dungeons/keep-them-at-table.json;$(MSBuildThisFileDirectory)dungeons/wiesen.json;$(MSBuildThisFileDirectory)dungeons/beneath-sterzing.json"
-          Link="content/dungeons/%(Filename)%(Extension)" />
-    <CampaignFile Include="$(MSBuildThisFileDirectory)equipment/vogelfrei.json" Link="content/equipment/vogelfrei.json" />
-    <CampaignFile Include="$(MSBuildThisFileDirectory)region/basin-road-encounters.json" Link="content/region/basin-road-encounters.json" />
-    <CampaignFile Include="$(MSBuildThisFileDirectory)dialogue/personas.json" Link="content/dialogue/personas.json" />
+    <CampaignFile Include="$(MSBuildThisFileDirectory)dungeons/reifenstein.json" Generated="true" Link="content/dungeons/reifenstein.json" />
+    <CampaignFile Include="$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry.json;$(MSBuildThisFileDirectory)dungeons/thuins-old-quarry-wandering.json"
+                  Link="content/dungeons/%(Filename)%(Extension)" />
+    <CampaignFile Include="$(MSBuildThisFileDirectory)dungeons/keep-them-at-table.json;$(MSBuildThisFileDirectory)dungeons/wiesen.json;$(MSBuildThisFileDirectory)dungeons/beneath-sterzing.json"
+                  Generated="true" Link="content/dungeons/%(Filename)%(Extension)" />
+    <CampaignFile Include="$(MSBuildThisFileDirectory)equipment/vogelfrei.json" Generated="true" Link="content/equipment/vogelfrei.json" />
+    <CampaignFile Include="$(MSBuildThisFileDirectory)region/basin-road-encounters.json" Generated="true" Link="content/region/basin-road-encounters.json" />
+    <CampaignFile Include="$(MSBuildThisFileDirectory)dialogue/personas.json" Generated="true" Link="content/dialogue/personas.json" />
     <EmbeddedResource Condition="'$(EmbedCampaign)' == 'true'" Include="@(CampaignFile)" LogicalName="%(Link)" />
     <None Condition="'$(EmbedCampaign)' != 'true'" Include="@(CampaignFile)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- Application runs the assembler once for its dependents. Standalone builds
+       without project references must also refresh their loose copies. -->
+  <Target Name="AssembleCampaignBooks" BeforeTargets="PrepareForBuild"
+          Condition="'$(DesignTimeBuild)' != 'true' and ('$(EmbedCampaign)' == 'true' or '$(BuildProjectReferences)' == 'false')">
+    <Error Condition="'%(CampaignFile.Generated)' == 'true' and !Exists('%(CampaignFile.RootDir)%(CampaignFile.Directory)%(CampaignFile.Filename)/pack.json')"
+           Text="Missing campaign source: %(CampaignFile.RootDir)%(CampaignFile.Directory)%(CampaignFile.Filename)/pack.json" />
+    <Exec WorkingDirectory="$(MSBuildThisFileDirectory).."
+          Command="&quot;$(CampaignPython)&quot; tools/content.py build" />
+  </Target>
 </Project>

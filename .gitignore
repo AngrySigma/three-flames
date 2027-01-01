@@ -7,3 +7,12 @@ obj/
 *.suo
 export_credentials.cfg
 /.review-fonts/
+
+# Campaign books assembled by tools/content.py during the build.
+/content/dialogue/personas.json
+/content/dungeons/beneath-sterzing.json
+/content/dungeons/keep-them-at-table.json
+/content/dungeons/reifenstein.json
+/content/dungeons/wiesen.json
+/content/equipment/vogelfrei.json
+/content/region/basin-road-encounters.json
