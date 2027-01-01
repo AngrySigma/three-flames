@@ -212,6 +212,44 @@ public sealed class GameSession
     public static GameSession NewBundledCampaign(string? savePath = null, ulong seed = 4, string? roadProfile = null) =>
         CreateCampaign(BundledFile, savePath, seed, roadProfile, false, includeWiesen: true);
 
+    // Editorial check. Use the same readers and cross-site checks as the desktop game.
+    // Never open a player's town or advance its random streams.
+    public static (int Conversations, int Equipment, int JournalActions, long StartingSilver) CheckBundledContent()
+    {
+        var session = NewBundledCampaign();
+        var town = session.state;
+        var opening = session.GetView();
+        var quarry = town.AuthoredQuarry!;
+        var quarryRooms = new[] { quarry.Mouth, quarry.Fork, quarry.Recess, quarry.Bay };
+        foreach (var petition in Rathaus.Catalogue(town))
+        {
+            bool exists = petition.RequiredDestinationId == quarry.Id
+                ? quarryRooms.Any(r => r.Id == petition.RequiredLocationId)
+                : town.SiteFor(petition.RequiredDestinationId)?.Rooms.Any(r => r.Id == petition.RequiredLocationId) == true;
+            if (!exists) throw new InvalidDataException(
+                $"content/world/rathaus-petitions.json has unknown room {petition.RequiredLocationId} for {petition.Id}.");
+        }
+        // A fresh town has no hires or expeditions yet. Check their tables too.
+        foreach (var applicant in TownFixtures.Applicants)
+        {
+            _ = applicant.BaseSavingThrows;
+            _ = PlaytestEconomy.WeeklyPay(applicant, OfferTerms.Standard);
+        }
+        _ = Introduction.Terms;
+        _ = SpellPreparation.Miracles;
+        _ = PersonalChoices.Valid(Personality.None);
+        _ = NamedStartingProfile.Ingrid;
+        _ = GeneratedRecruitment.Targets;
+        _ = GeneratedRecruitment.PreferredFaces;
+        _ = TownServices.Catalogue;
+        _ = CitySite.Sterzing;
+        _ = DungeonFurnishing.RoomSpecial("ktt-baths", 1, []);
+        var dice = new Dice(1);
+        _ = LivingStatue.Roll(ref dice).Silver;
+        return (town.Conversations!.Book.Dialogues.Length, town.Market!.Catalogue.Items.Length,
+            JournalSentences.ByAction.Count, opening.TreasurySilver);
+    }
+
     // Review fixture only. The reports have no dates in the campaign calendar yet.
     public static GameSession NewWorldNewsPreview(string? savePath = null, ulong seed = 4) =>
         CreateCampaign(BundledFile, savePath, seed, null, false, includeWiesen: true, previewWorldNews: true);

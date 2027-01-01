@@ -56,23 +56,23 @@ internal static class BoundaryFile
                     throw new InvalidDataException("A pointcrawl uses its own authored approach and wandering profiles.");
                 var graph = root.Deserialize<DungeonSite>(Options);
                 return graph != null && graph.IsValid() ? (null, graph)
-                    : throw new InvalidDataException("Invalid authored pointcrawl content.");
+                    : throw new InvalidDataException($"Invalid pointcrawl in {path}. Check the rooms, stage and effect references.");
             }
 
             var site = root.Deserialize<AuthoredQuarry>(Options);
             if (site is not { WanderingTable: null, RoadEncounters: null, RoadProfileOverride: null } || !site.IsValid())
-                throw new InvalidDataException("Invalid authored quarry content.");
+                throw new InvalidDataException($"Invalid quarry in {path}.");
             if (wanderingPath == null) return (ReadRoadContent(site, roadPath, roadProfile, open), null);
 
             using var sidecar = open(wanderingPath);
             var wandering = JsonSerializer.Deserialize<QuarryWanderingTable>(sidecar, Options);
             var weighted = site with { WanderingTable = wandering };
             return wandering != null && weighted.IsValid() ? (ReadRoadContent(weighted, roadPath, roadProfile, open), null) :
-                throw new InvalidDataException("Invalid authored quarry wandering table.");
+                throw new InvalidDataException($"Invalid wandering table in {wanderingPath}.");
         }
         catch (JsonException exception)
         {
-            throw new InvalidDataException("Invalid authored dungeon file.", exception);
+            throw new InvalidDataException($"Could not read dungeon {path}.", exception);
         }
     }
 
@@ -90,7 +90,7 @@ internal static class BoundaryFile
         }
         catch (JsonException exception)
         {
-            throw new InvalidDataException("Invalid road encounter file.", exception);
+            throw new InvalidDataException($"Could not read road encounters in {path}.", exception);
         }
     }
 

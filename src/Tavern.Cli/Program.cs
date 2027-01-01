@@ -6,6 +6,25 @@ using System.Text.Json.Serialization;
 using Tavern.Application;
 using Tavern.Cli;
 
+if (args is ["check-content"])
+{
+    try
+    {
+        var check = GameSession.CheckBundledContent();
+        Console.WriteLine($"Campaign loaded with {check.Conversations} conversations, " +
+            $"{check.Equipment} equipment entries and {check.JournalActions} journal actions.");
+        Console.WriteLine($"Starting purse: {check.StartingSilver} Sechser.");
+        return 0;
+    }
+    catch (Exception error)
+    {
+        Console.Error.WriteLine("Could not load campaign content.");
+        for (Exception? detail = error; detail != null; detail = detail.InnerException)
+            Console.Error.WriteLine(detail.Message);
+        return 1;
+    }
+}
+
 try
 {
     if (args is ["orders", var town]) return ExpeditionOrders.List(GameSession.Load(town).GetView());
@@ -16,6 +35,7 @@ try
     {
         Console.Error.WriteLine("""
             Usage: Tavern.Cli decisions <town save> <departure tick>
+                   Tavern.Cli check-content
                    Tavern.Cli orders <town save>
                    Tavern.Cli preview <town save> <orders.json>
                    Tavern.Cli dispatch <town save> <orders.json> <new save>
