@@ -129,7 +129,10 @@ for miracles.
 ## Beneath Sterzing
 
 After import and build, run these six checks in order from the repository
-root. Each uses the normal town scene, bundled campaign and disposable saves.
+root under the shared job queue. The discovery check uses a fresh campaign.
+The other checks replay two disposable pre-depth campaigns, matching the
+legacy journeys in MegadungeonTests. Modern parties can return from an
+initial visit without any deep route to revisit.
 
 ```sh
 set -eu
@@ -139,10 +142,11 @@ beneath_sterzing_check() {
         --fixed-fps 20 --script "$PWD/tests/Tavern.Game.Tests/beneath.gd" -- "$@"
 }
 beneath_sterzing_check --seed 6 --save "$scratch/rumours.json"
-beneath_sterzing_check --seed 47 --save "$scratch/adit.json" --expedition
+dotnet run --project tests/Tavern.Game.Tests/BeneathFixtures -- "$scratch"
+beneath_sterzing_check --load "$scratch/adit.json" --expedition
 beneath_sterzing_check --load "$scratch/adit.json"
 beneath_sterzing_check --load "$scratch/adit.json" --crossing
-beneath_sterzing_check --seed 10 --save "$scratch/reed.json" --expedition --reed
+beneath_sterzing_check --load "$scratch/reed.json" --expedition --reed
 beneath_sterzing_check --load "$scratch/reed.json" --reed
 ```
 
@@ -207,12 +211,13 @@ reifenstein_check() {
     "$GODOT" --path "$PWD/src/Tavern.Game" --headless --audio-driver Dummy \
         --fixed-fps 20 --script "$PWD/tests/Tavern.Game.Tests/reifenstein.gd" -- "$@"
 }
-reifenstein_check --seed 6 --save "$scratch/town.json"
+reifenstein_check --seed 4 --save "$scratch/town.json"
 reifenstein_check --load "$scratch/town.json"
 ```
 
-Look for two `PASS Reifenstein` lines. The first run opens the Library road,
-hires at improved terms and reviews immediate entry and each chosen watch.
+Look for two `PASS Reifenstein` lines. The first run checks that only Thuins
+appears in the Library, map and orders. It hires at improved terms, gathers
+a castle rumour, then reviews immediate entry and each chosen watch.
 It checks the timed order across changes of goal, rejects premature disclosure
 and dispatches for a morning entry. The second reads the saved forecast and
 waits for the dated account, checks the witnessed camp and entry, reopens

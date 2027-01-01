@@ -34,6 +34,8 @@ func click(prefix: String):
         return
     b.pressed.emit()
     for frame in 900:
+        if frame > 5:
+            OS.delay_msec(2)
         await process_frame
         if not is_instance_valid(b) or not b.is_visible_in_tree() or (prefix == "Confirm departure" and button("Proceed with departure")):
             for i in 4:
@@ -45,6 +47,9 @@ func clear_notices():
     for i in 8:
         if button("Which one do you believe?"):
             await click("Which one do you believe?")
+            await click("Decline")
+        elif button("You want to survey them yourself?"):
+            await click("You want to survey them yourself?")
             await click("Decline")
         elif button("Continue"):
             await click("Continue")
@@ -149,6 +154,7 @@ func revisit(entrance: String):
     check(label("Arrived") and label("New knowledge") and label("Engine Cradle"), "Missing deep exploration report")
     await click("View routes in Library")
     await click("Prepare via " + entrance)
+    await pack()
     await click("Orders")
     check(label("Known targets from this entrance"), "Missing known targets")
     var start := "Bellwater" if entrance == SECONDARY else "Split Workings"
@@ -158,8 +164,6 @@ func revisit(entrance: String):
     await click(TARGET)
     check(label("Target · " + TARGET), "Missing manifest target")
     print("Selected ", TARGET, " via ", entrance)
-    await click("Party")
-    await pack()
     await click("Review departure")
     check(label("Target · " + TARGET), "Lost review target")
     await click("Back to preparation")
@@ -198,6 +202,7 @@ func other_entrance(known: String, other: String):
     await click(other)
     check(label("No one has reported") and label("Reported routes"), "Shared reports misidentified a connection")
     await click("Prepare via " + other)
+    await click("+  ")
     await click("Orders")
     check(not label("Known targets"), "Untraversed entrance offered underground targets")
     await click(known)
@@ -217,10 +222,10 @@ func run():
     await click("The Three Flames")
     if "--crossing" in args:
         await other_entrance(PRIMARY, SECONDARY)
-    elif "--load" in args:
-        await revisit(SECONDARY if "--reed" in args else PRIMARY)
     elif "--expedition" in args:
         await depart(SECONDARY if "--reed" in args else PRIMARY)
+    elif "--load" in args:
+        await revisit(SECONDARY if "--reed" in args else PRIMARY)
     else:
         await discover()
     town.queue_free()

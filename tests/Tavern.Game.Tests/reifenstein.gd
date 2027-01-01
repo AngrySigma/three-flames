@@ -32,6 +32,8 @@ func click(prefix: String):
         return
     b.pressed.emit()
     for frame in 900:
+        if frame > 5:
+            OS.delay_msec(2)
         await process_frame
         if not is_instance_valid(b) or not b.is_visible_in_tree() or (prefix == "Confirm departure" and button("Proceed with departure")):
             for i in 4:
@@ -43,6 +45,9 @@ func clear_notices():
     for i in 8:
         if button("Which one do you believe?"):
             await click("Which one do you believe?")
+            await click("Decline")
+        elif button("You want to survey them yourself?"):
+            await click("You want to survey them yourself?")
             await click("Decline")
         elif button("Continue"):
             await click("Continue")
@@ -96,13 +101,19 @@ func dispatch(destination := "Reifenstein"):
         await click("Journal")
         await click(destination + " · Day")
 
+func only_thuins():
+    check(button("Thuins Quarry") != null, "Missing opening quarry")
+    for site in ["Reifenstein", "Old Quarry (Split Block)", "The Icehouse of the Blue Wren", "Trestle Adit", "Reed Mouth"]:
+        check(not label(site), "Premature destination name " + site)
+        for choice in town.find_children("*", "Button", true, false):
+            check(not choice.is_visible_in_tree() or not site in choice.text, "Premature destination " + site)
+
 func first_visit():
     await click("Library")
-    await click("Reifenstein")
-    hidden()
-    await click("Open regional map")
-    capture("road")
-    await click("Reifenstein")
+    only_thuins()
+    await click("Regional map")
+    only_thuins()
+    await click("Back to Library")
     await click("Hire retainers")
     await click("Characters")
     town.find_children("*", "OptionButton", true, false)[0].item_selected.emit(1)
@@ -113,10 +124,23 @@ func first_visit():
         await click("Improved")
     await click("Finish recruitment")
     await clear_notices()
-    for watch in 2:
-        await click("Great hall")
-        await click("Pass watch")
-        await clear_notices()
+    await click("Prepare expedition")
+    await click("Orders")
+    only_thuins()
+    check(label("Thuins Quarry") and not button("Enter on arrival"), "Wrong opening orders")
+    await click("Finish without dispatching")
+    await clear_notices()
+    await click("Great hall")
+    await click("Gather rumours")
+    await clear_notices()
+    await click("Journal")
+    check(label("Rumours") and (label("four fathers") or label("new porter")), "Missing castle rumour")
+    await click("Library")
+    await click("Reifenstein")
+    hidden()
+    await click("Open regional map")
+    capture("road")
+    await click("Reifenstein")
     await prepare()
     hidden()
     check(label("Entry order · On arrival") and label("Depart · Day 2 · Morning"), "Default entry or departure")
