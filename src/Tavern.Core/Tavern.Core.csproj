@@ -6,5 +6,9 @@
   <ItemGroup>
     <EmbeddedResource Include="../../content/town/sterzing_hiring_names.json" LogicalName="sterzing_hiring_names.json" />
     <EmbeddedResource Include="../../content/traits/quirks.json" LogicalName="quirks.json" />
+    <EmbeddedResource Include="../../content/balance/*.json" LogicalName="content/balance/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../content/classes/*.json" LogicalName="content/classes/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../content/characters/*.json" LogicalName="content/characters/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../content/dialogue/introductions/*.json" LogicalName="content/dialogue/introductions/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
