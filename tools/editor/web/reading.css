@@ -1,0 +1,102 @@
+.reading-page {
+  color: var(--ink);
+  font: 17px/1.38 var(--serif);
+  overflow-wrap: anywhere;
+  padding-bottom: 12px;
+}
+
+.reading-stage {
+  position: relative;
+  aspect-ratio: 2.12;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #482d20 url("./assets/tavern.webp") center 48% / cover;
+  margin-bottom: 19px;
+  isolation: isolate;
+}
+
+.reading-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(transparent 65%, #200e035e);
+  box-shadow: inset 0 0 24px #24100666, inset 0 -2px var(--gold);
+}
+
+.reading-portrait {
+  position: absolute;
+  height: 180%;
+  width: auto;
+  max-width: none;
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 3px 6px #1a080563);
+}
+
+.reading-portrait:first-child:not(:only-child) { left: 24%; }
+.reading-portrait + .reading-portrait { left: 76%; }
+.reading-portrait[data-speaker="keeper"] { transform: translateX(-50%) scaleX(-1); }
+
+.reading-page p {
+  margin: 0 0 15px;
+  white-space: pre-wrap;
+}
+
+.reading-name, .reading-prompt {
+  display: block;
+  font: 700 11px/1.4 var(--sans);
+  letter-spacing: .085em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+.reading-left { color: #72511f; }
+
+.reading-page .reading-narration {
+  color: #695b4d;
+  font-style: italic;
+  padding: 1px 0 1px 12px;
+  border-left: 2px solid var(--gold);
+}
+
+.reading-branch {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.reading-prompt { color: var(--muted); }
+
+.reading-choice, .reading-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  text-align: left;
+}
+
+.reading-choice {
+  width: 100%;
+  justify-content: space-between;
+  padding: 9px 11px;
+  margin-top: 8px;
+  font: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.reading-back {
+  flex-direction: row-reverse;
+  font: 600 12px/1.5 var(--sans);
+  padding: 3px 0;
+  margin-bottom: 10px;
+}
+
+.reading-label { white-space: pre-wrap; }
+.reading-branch svg { flex: none; }
+.reading-choice:hover { background: var(--soft); border-color: var(--gold); }
+.reading-back:hover { text-decoration: underline; }
+.reading-branch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
