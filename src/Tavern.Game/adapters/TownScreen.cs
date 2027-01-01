@@ -44,6 +44,7 @@ public partial class TownScreen : Control
     private string? status;
     private bool busy;
     private bool reviewCast;
+    private bool desktopLaunch;
 
     private readonly HashSet<string> draftMembers = [];
     private readonly HashSet<string> draftSupplies = [];
@@ -52,16 +53,19 @@ public partial class TownScreen : Control
     public override async void _Ready()
     {
         string[] args = OS.GetCmdlineUserArgs();
-        if (args.Length == 0 && desktop == null)
-        {
-            Full(this, Illustration("tavern", cover: true));
-            ShowMenu();
-            return;
-        }
-        if (desktop != null)
+        desktopLaunch = args.Length == 0;
+        if (desktop == null) RestoreAudioLevels();
+        if (desktopLaunch)
         {
             GetTree().AutoAcceptQuit = false;
             GetWindow().CloseRequested += QuitDesktop;
+            if (desktop == null)
+            {
+                Full(this, Illustration("tavern", cover: true));
+                StartTitleMusic();
+                ShowMenu();
+                return;
+            }
         }
         BuildShell();
         reviewCast = args.Contains("--layout-fixture");
@@ -122,7 +126,7 @@ public partial class TownScreen : Control
 
     public override void _ExitTree()
     {
-        if (menuButton != null)
+        if (desktopLaunch)
         {
             GetWindow().CloseRequested -= QuitDesktop;
             GetTree().AutoAcceptQuit = true;

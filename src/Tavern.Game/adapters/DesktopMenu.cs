@@ -11,6 +11,7 @@ public partial class TownScreen
     private DesktopSaves? desktop;
     private bool closing;
     private Button? menuButton;
+    private Button? settingsButton;
     private VBoxContainer? menuBody;
     private Action? menuBack;
 
@@ -76,6 +77,7 @@ public partial class TownScreen
         var start = MenuChoice("New Game", () => ChooseTown(current, null), error != null, title && !playable);
         MenuChoice("Load Game", () => BrowseSaves(current), error != null);
         var fallback = error != null ? MenuChoice("Retry", ShowMenu) : start;
+        settingsButton = MenuChoice("Settings", ShowSettings);
         MenuChoice("Quit", QuitDesktop);
         (first.Disabled ? fallback : first).GrabFocus();
     }

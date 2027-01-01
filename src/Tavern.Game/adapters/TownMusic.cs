@@ -10,7 +10,9 @@ public partial class TownScreen
     private const float CrossfadeSeconds = 1.5f;
     private const float MusicLevel = 0.5f;
 
-    private enum Cue { Town, Night, Tavern, Memorial, Library, Region, Departure, OldMansion, Ghost }
+    private const string TitleTrack = "lively_tavern";
+
+    private enum Cue { Title, Town, Night, Tavern, Memorial, Library, Region, Departure, OldMansion, Ghost }
 
     private sealed class Voice(AudioStreamPlayer player)
     {
@@ -32,6 +34,12 @@ public partial class TownScreen
         _ => view.Time.Watch == Watch.Night ? Cue.Night : Cue.Town
     };
 
+    private void StartTitleMusic()
+    {
+        AddMusic(Cue.Title, TitleTrack);
+        SetGain(Cue.Title, 1f);
+    }
+
     private void StartMusic()
     {
         AddMusic(Cue.Town, "the_wind_blows_softly");
@@ -50,7 +58,7 @@ public partial class TownScreen
     {
         var player = new AudioStreamPlayer
         {
-            Name = $"{cue}Music", Stream = GD.Load<AudioStream>($"res://audio/{file}.ogg"), VolumeLinear = 0
+            Name = $"{cue}Music", Bus = MusicBus, Stream = GD.Load<AudioStream>($"res://audio/{file}.ogg"), VolumeLinear = 0
         };
         AddChild(player);
         music.Add(cue, new Voice(player));
@@ -76,7 +84,7 @@ public partial class TownScreen
 
     public override void _Process(double delta)
     {
-        if (music.Count == 0) return;
+        if (music.Count == 0 || view == null) return;
         var target = noticeMusic ?? LocationMusic;
         if (departureLocation != null)
         {

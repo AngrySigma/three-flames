@@ -106,7 +106,7 @@ public partial class TownScreen
             var sound = watchSounds[effect];
             var player = new AudioStreamPlayer
             {
-                Name = effect + "Sound", Stream = afterStop ? AfterStop((AudioStreamWav)sound) : sound
+                Name = effect + "Sound", Bus = EffectsBus, Stream = afterStop ? AfterStop((AudioStreamWav)sound) : sound
             };
             overlay.AddChild(player);
             player.Play();
