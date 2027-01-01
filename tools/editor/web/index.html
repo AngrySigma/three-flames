@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#262523">
+  <title>Content editor · The Three Flames</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="dialogue.css">
+  <link rel="stylesheet" href="reading.css">
+  <link rel="stylesheet" href="dungeon.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header id="bar">
+    <button id="browse" class="square" title="Browse content" aria-label="Browse content" data-icon="menu"></button>
+    <div class="brand"><img alt="" src="mark.svg">The Three Flames</div>
+    <span class="product">Content editor</span>
+    <div class="space"></div>
+    <div id="storage" role="status">Loading…</div>
+    <button id="undo" class="square" data-icon="undo" title="Undo (Ctrl Z)" aria-label="Undo" disabled></button>
+    <button id="redo" class="square" data-icon="redo" title="Redo (Ctrl Shift Z)" aria-label="Redo" disabled></button>
+    <button id="import" class="btn subtle" data-icon="upload" title="Import change file" aria-label="Import change file"><span>Import</span></button>
+    <input id="upload" type="file" accept=".json,application/json" hidden>
+    <button id="review" class="btn primary">Review changes <b id="count">0</b></button>
+    <button id="help" class="square" data-icon="help" title="Editor guide" aria-label="Editor guide"></button>
+  </header>
+  <main>
+    <aside id="library">
+      <div class="library-tools">
+        <h2>Library<button class="square" id="closeNav" data-icon="close" aria-label="Close library"></button></h2>
+        <label id="categoryBox"><span data-icon="book"></span><select id="category" aria-label="Content category"></select><span data-icon="chevron"></span></label>
+        <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Search all content" aria-label="Search all content"><kbd>/</kbd></label>
+      </div>
+      <nav id="list" aria-label="Source files"></nav>
+      <div class="newrow"><button id="new" class="btn" data-icon="plus">New conversation</button></div>
+    </aside>
+    <div id="shade"></div>
+    <section id="workspace">
+      <div class="heading">
+        <div class="crumb" id="crumb"></div>
+        <div class="titlebar">
+          <h1 id="title">Opening library…</h1>
+          <div class="modes">
+            <button id="form" data-icon="pencil">Edit</button>
+            <button id="json" data-icon="code">JSON</button>
+            <button id="showPreview" data-icon="eye">Preview</button>
+          </div>
+        </div>
+      </div>
+      <div id="editor" class="scroll"><p class="hint">Loading the campaign. If this message stays here, reload the page or check the editor server.</p></div>
+      <div id="fileBar"><span data-icon="file"></span><span id="file"></span><button id="copyPath" data-icon="copy" aria-label="Copy source path" title="Copy source path"></button></div>
+    </section>
+    <section id="inspector">
+      <div class="inspect-title"><h2><span data-icon="eye"></span> Live preview</h2><button class="square" id="dismissPreview" data-icon="close" aria-label="Close preview"></button></div>
+      <div class="scroll" id="preview"></div>
+      <div id="validation" aria-live="polite"></div>
+    </section>
+  </main>
+  <dialog id="modal" aria-labelledby="modalHeading"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
