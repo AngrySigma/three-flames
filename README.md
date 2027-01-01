@@ -25,4 +25,4 @@ Version **0.0.1** is an early playtest for x64 computers. Extract the whole arch
 
 The game saves automatically. Choose **Continue** to pick up where you left off. To keep a separate copy, press **Esc** in town and choose **Save Game**.
 
-[Report a problem](https://github.com/AngrySigma/three-flames/issues/new) · [Build from source](DEVELOPMENT.md)
+[Report a problem](https://github.com/AngrySigma/three-flames/issues/new) · [Build from source](DEVELOPMENT.md) · [Edit the game](content/README.md)

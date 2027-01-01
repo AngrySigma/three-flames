@@ -9,7 +9,7 @@ the lantern and lamp oil. Search for `"id": "lamp-oil"` to find the exact row.
    refer to IDs.
 2. From the repository root run `python3 tools/content.py check`. It checks pack
    structure, JSON and duplicate IDs. Run `python3 tools/content.py build` to
-   regenerate [the runtime catalogue](../vogelfrei.json). A normal game build
+   regenerate the runtime catalogue `content/equipment/vogelfrei.json`. A normal game build
    also regenerates it. Commit the edited source files.
 3. Use a new campaign to check the market. The game validates equipment fields
    when loading the catalogue. Existing market saves carry their own catalogue.

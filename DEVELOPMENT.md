@@ -2,6 +2,10 @@
 
 A desktop tavern-management game set in Sterzing in 1540. Recruit adventurers, manage the inn and send parties to explore two linked quarries and an icehouse above Wiesen. See [the playtest guide](EXPERIMENT.md) for the town services, exploration rules and automated campaign player.
 
+## Edit game data
+
+See the [editing guide](content/README.md) for dialogue, equipment, dungeons and balance. A source build needs Python 3.10+ on PATH to assemble the campaign. Linux defaults to `python3`, Windows to `python`. Set the MSBuild property `CampaignPython` to the interpreter path to override it. The desktop archives are self-contained.
+
 ## Play a desktop archive
 
 Extract the entire archive and keep the files together. On Windows x64 double-click `ThreeFlames.exe`. On Linux x64 open a terminal in the extracted folder and run `./ThreeFlames.x86_64`. Both versions include Godot, .NET and the campaign. See `PLAY.txt` inside the folder for first steps and the save location.
@@ -21,7 +25,7 @@ For a backup, close the game and copy the whole save folder, including `town.jso
 
 ## Package the desktop playtest
 
-On Linux x64 install Python 3, Git, the .NET 8 SDK (8.0.4xx), the Godot 4.5.1 .NET editor and its matching .NET export templates. The first build needs NuGet access. From the repository root run
+On Linux x64 install Python 3.10+, Git, the .NET 8 SDK (8.0.4xx), the Godot 4.5.1 .NET editor and its matching .NET export templates. The first build needs NuGet access. From the repository root run
 
 ```sh
 python3 tools/package-desktop.py --godot /path/to/Godot_v4.5.1-stable_mono_linux.x86_64 --out ../dist
@@ -42,10 +46,10 @@ dotnet build src/Tavern.Game/Tavern.Game.sln
 dotnet test tests/Tavern.Core.Tests
 dotnet test tests/Tavern.Application.Tests
 dotnet run --project src/Tavern.Terminal
-dotnet run --project src/Tavern.Cli
+dotnet run --project src/Tavern.Cli -- check-content
 ```
 
-The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exercise the public API from a new morning through a provisioned party. Tavern.Cli is the batch project and currently has a placeholder entry point.
+The [town session tests](tests/Tavern.Application.Tests/TownSessionTests.cs) exercise the public API from a new morning through a provisioned party. Tavern.Cli checks bundled content and supports orders, previews, dispatch and decision traces.
 
 ## Play the Godot town
 
