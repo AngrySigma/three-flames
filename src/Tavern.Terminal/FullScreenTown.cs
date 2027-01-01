@@ -48,7 +48,7 @@ internal sealed class FullScreenTown(GameSession game)
             : allTabs;
     }
     private readonly Dictionary<Page, string> selections = [];
-    private PartyDraft draft = new([], []);
+    private PartyDraft draft = Program.NewDraft(game.GetView());
     private string? destinationId;
     private BriefingMenu.Choice? briefing;
     private TownCommand? reviewedDeparture;
@@ -521,6 +521,7 @@ internal sealed class FullScreenTown(GameSession game)
 
         details.Add(search == null ? $"Destination · {destination.Name} · {BriefingMenu.OrderLabel(destination, briefing?.Order ?? destination.DefaultOrder, departureBriefing)}"
             : $"Search {destination.Name} · {Program.SearchTargetLabel(view, search.DepartureTick)}");
+        details.Add(Program.PreparationTerms(view));
         if (preview.Party is { } prepared) details.Add(Program.LightSummary(prepared, destination));
         if (destination.Megadungeon != null) details.Add(BeneathMenu.Entrance(destination));
         details.AddRange(BriefingMenu.Summary(destination.Briefings, departureBriefing));
@@ -552,15 +553,16 @@ internal sealed class FullScreenTown(GameSession game)
             var supplies = Program.DraftSupplies(view).ToArray();
             choices.AddRange(supplies.Select(supply => new Choice(supply.Item.Id,
                 $"[{(supply.Selected(draft) ? "x" : " ")}] {supply.DraftLabel(draft)}")));
-            if ((supplies.FirstOrDefault(s => s.Item.Id == selections.GetValueOrDefault(page)) ??
-                supplies.FirstOrDefault())?.Market is { } market)
+            var row = supplies.FirstOrDefault(s => s.Item.Id == selections.GetValueOrDefault(page)) ?? supplies.FirstOrDefault();
+            if (row?.Market is { } market)
             {
                 details.Insert(0, $"{market.Item.Name} · {FromKreuzer(market.PriceKreuzer)} each · {Program.QuantityAvailability(view, market)}");
                 details.Insert(1, "+ / - sets total to pack, using stock first.");
             }
+            else if (row?.Owned is int owned)
+                details.Insert(0, $"{row.Item.Name} · + / - to pack up to {owned} in stock.");
             AddFormation(details, view, preview.Party, includeEquipment: true);
-            if (choices.Count == 0) details.Add("No supplies in town stock.");
-            else controls.Add(new(Action.ToggleSupply, "Toggle supply"));
+            if (choices.Count > 0) controls.Add(new(Action.ToggleSupply, "Toggle supply"));
             controls.Add(new(Action.Back, "Back to party"));
             return new("Choose supplies", choices, details, controls);
         }
@@ -599,7 +601,7 @@ internal sealed class FullScreenTown(GameSession game)
         if (search == null && view.Destinations.Length > 1) controls.Add(new(Action.ChooseDestination, "Choose destination"));
         if (!view.SearchableDepartures.IsEmpty)
             controls.Add(new(Action.ChooseSearchTarget, "Search for overdue expedition"));
-        controls.Add(new(Action.FinishPreparation, "Finish without dispatching · 1 watch",
+        controls.Add(new(Action.FinishPreparation, Program.CancelPreparation,
             game.Validate(new FinishExpeditionPreparation(view.Time.Tick))));
         if (search != null)
             controls.Add(new(Action.ReviewSearch, "Review search", game.Validate(search), search.DepartureTick));
@@ -878,11 +880,11 @@ internal sealed class FullScreenTown(GameSession game)
     private void AdjustQuantity(TavernView view, int step)
     {
         var supply = Program.DraftSupplies(view).First(s => s.Item.Id == selections[Page.Supplies]);
-        if (supply.Market == null) return;
+        if (!supply.CanSetQuantity) return;
         int quantity = supply.Quantity(draft);
-        if (quantity == 0) quantity = draft.SupplyIds.Count(id => PlaytestEconomy.SupplyKind(id) == supply.Market.SupplyId);
-        int updated = (int)Math.Clamp((long)quantity + step, 0, int.MaxValue);
-        if (quantity != updated) draft = Program.SetSupplyQuantity(draft, supply.Market.SupplyId, updated);
+        if (quantity == 0) quantity = draft.SupplyIds.Count(id => PlaytestEconomy.SupplyKind(id) == supply.Item.SupplyId);
+        int updated = (int)Math.Clamp((long)quantity + step, 0, supply.Limit);
+        if (quantity != updated) draft = Program.SetSupplyQuantity(draft, supply.Item.SupplyId, updated);
     }
 
     private async Task Activate(Control control, TavernView view)
@@ -1026,7 +1028,7 @@ internal sealed class FullScreenTown(GameSession game)
                 var command = control.Action == Action.ConfirmDeparture ? reviewedDeparture! : new FinishExpeditionPreparation(tick);
                 if (await Commit(command))
                 {
-                    draft = new([], []);
+                    draft = Program.NewDraft(view);
                     destinationId = null;
                     briefing = null;
                     reviewedDeparture = null;
@@ -1070,7 +1072,7 @@ internal sealed class FullScreenTown(GameSession game)
                 TownOutcome.VisitFinished => "Town visit finished. One watch passed.",
                 TownOutcome.RumoursGathered => Program.RumourNotice(result.View),
                 TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
-                TownOutcome.PreparationFinished => "Finished without dispatching. One watch passed.",
+                TownOutcome.PreparationFinished => Program.PreparationCancelled,
                 TownOutcome.Dispatched => Program.DepartureNotice(command, result.View),
                 TownOutcome.ContractRenewed => "Contract renewed.",
                 TownOutcome.ContractEnded => "Hire released.",
@@ -1182,8 +1184,10 @@ internal sealed class FullScreenTown(GameSession game)
             Focus.List => "↑/↓ Select  Enter  Tab",
             _ => "↑/↓ Action  Enter  Tab"
         };
-        if (page == Page.Supplies)
+        if (page == Page.Supplies && screen.Choices.Count > 0)
             help = frame.Width >= 64 ? $"{help}   + / - Quantity   PgUp/PgDn Scroll   Esc Back" : "+/- Quantity  Esc Back";
+        else if (page == Page.Party && view.Activity == TownActivity.ExpeditionPreparation && frame.Width >= 68)
+            help += "    PgUp/PgDn Scroll    Esc Town (keep draft)";
         else
             help += frame.Width >= 46 ? "    PgUp/PgDn Scroll    Esc Back" : "  Esc";
         frame.Add(help, TerminalFrame.Dim);

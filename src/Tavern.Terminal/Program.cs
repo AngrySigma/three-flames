@@ -16,6 +16,17 @@ namespace Tavern.Terminal;
 internal static class Program
 {
     internal const string SendToQuarry = "Send to quarry";
+    internal const string CancelPreparation = "Cancel preparation · free";
+    internal const string PreparationCancelled = "Preparation cancelled. No watch spent. Funds and stock unchanged.";
+
+    private static bool HasMarket(TavernView view) => view.EquipmentSellers.Any(s => s.SiteId == "market");
+
+    internal static PartyDraft NewDraft(TavernView view) => new([], []) { StockOnly = HasMarket(view) };
+
+    internal static string PreparationTerms(TavernView view) => HasMarket(view)
+        ? $"Dispatch · 1 watch. {(view.Stock.IsEmpty ? "No supplies in stock." : "Pack from town stock.")} Cancel for free to visit Market."
+        : view.MarketSupplies.IsEmpty ? "Dispatch · 1 watch. Cancel preparation for free."
+        : "Only dispatch spends a watch and buys supplies.";
 
     private static async Task<int> Main(string[] args)
     {
@@ -109,7 +120,7 @@ internal static class Program
 
     private static async Task RunNumbered(GameSession game)
     {
-        var draft = new PartyDraft([], []);
+        var draft = NewDraft(game.GetView());
         string? destinationId = null;
         BriefingMenu.Choice? briefing = null;
         bool resumePreparation = game.GetView().Activity == TownActivity.ExpeditionPreparation;
@@ -190,7 +201,7 @@ internal static class Program
             if (rathausChoice >= 0) Console.WriteLine($"{rathausChoice}. Visit the Rathaus (one watch)");
             bool inTown = view.Activity == TownActivity.Town;
             int sellersChoice = inTown && !view.EquipmentSellers.IsEmpty ? ++lastChoice : -1;
-            if (sellersChoice >= 0) Console.WriteLine($"{sellersChoice}. Visit an equipment seller (one watch)");
+            if (sellersChoice >= 0) Console.WriteLine($"{sellersChoice}. Visit an equipment seller (Market and workshops, one watch)");
             var claims = view.Rathaus.CanInquire ? view.Rathaus.Petitions.Where(p => p.CanClaim).ToArray() : [];
             int firstClaimChoice = lastChoice + 1;
             foreach (var claim in claims)
@@ -248,7 +259,7 @@ internal static class Program
                         if (ReadPath() is string loadPath)
                         {
                             game = GameSession.Load(loadPath);
-                            draft = new([], []);
+                            draft = NewDraft(game.GetView());
                             destinationId = null;
                             briefing = null;
                             resumePreparation = game.GetView().Activity == TownActivity.ExpeditionPreparation;
@@ -260,7 +271,7 @@ internal static class Program
                         break;
                     case 8 when canSearch:
                         if (await OpenPreparation(game, view) && await SearchForExpedition(game, game.GetView(), draft))
-                            (draft, destinationId, briefing) = (new([], []), null, null);
+                            (draft, destinationId, briefing) = (NewDraft(view), null, null);
                         break;
                     case var _ when choice == gatherChoice:
                         await Commit(game, new GatherRumours(view.Time.Tick));
@@ -507,39 +518,49 @@ internal static class Program
     internal static string SendLabel(DestinationView destination) => destination.Id == Expedition.Quarry
         ? SendToQuarry : $"Send to {destination.Name}";
 
-    internal sealed record DraftSupply(Item Item, string Label, MarketOffer? Market = null, int? StockFirst = null)
+    internal sealed record DraftSupply(Item Item, string Label, MarketOffer? Market = null, int? Owned = null)
     {
+        internal bool CanSetQuantity => Market != null || Owned != null;
+        internal int Limit => Market == null ? Owned ?? 0 : int.MaxValue;
         internal int Quantity(PartyDraft draft) => draft.SupplyQuantities.FirstOrDefault(q => q.SupplyId == Item.SupplyId)?.Quantity ?? 0;
         internal string DraftLabel(PartyDraft draft)
         {
             int quantity = Quantity(draft);
-            if (StockFirst is int owned && Market != null)
-                return $"{Item.Name} ×{quantity} · {owned} in stock · {FromKreuzer(Market.PriceKreuzer)} per extra";
+            if (Owned is int owned)
+                return $"{Item.Name} ×{quantity} · {owned} in stock" +
+                    (Market == null ? "" : $" · {FromKreuzer(Market.PriceKreuzer)} per extra");
             return Market != null && quantity > 0 ? $"{Item.Name} ×{quantity} to pack (market · {FromKreuzer(Market.PriceKreuzer)} each)" : Label;
         }
-        internal bool Selected(PartyDraft draft) => draft.SupplyIds.Contains(Item.Id) || Market != null && Quantity(draft) > 0;
+        internal bool Selected(PartyDraft draft) => draft.SupplyIds.Contains(Item.Id) || CanSetQuantity && Quantity(draft) > 0;
     }
 
     internal static IEnumerable<DraftSupply> DraftSupplies(TavernView view)
     {
-        // A returned lantern or unopened flask belongs to the same pool as a new one.
-        var pooled = view.MarketSupplies.Where(o => o.SupplyId is "lantern" or "lamp-oil")
+        bool stockOnly = HasMarket(view);
+        // Keep fitted gear and distinct finds individually selectable.
+        var pooled = view.MarketSupplies.Where(o => stockOnly || o.SupplyId is "lantern" or "lamp-oil")
             .ToDictionary(o => o.SupplyId, o => view.Stock.Count(i => i.SupplyId == o.SupplyId));
+        var shown = new HashSet<string>();
         foreach (var item in view.Stock)
         {
-            if (pooled.ContainsKey(item.SupplyId)) continue;
+            if (pooled.TryGetValue(item.SupplyId, out int count))
+            {
+                if (stockOnly && shown.Add(item.SupplyId)) yield return new(item, item.Name, Owned: count);
+                continue;
+            }
             bool recoveredSword = view.CommonProperty.Any(loot => loot.Id == item.Id && loot.Kind == LootKind.MagicSword);
             if (view.MarketInventory.FirstOrDefault(unit => unit.Item.Id == item.Id)?.FittedFor is string wearer)
                 yield return new(item, $"{item.Name} (fitted for {MemberLabel(view, wearer)})");
             else yield return new(item, recoveredSword || item.Id != item.SupplyId ? $"{item.Name} ({item.Id})" : item.Name);
         }
+        if (stockOnly) yield break;
         foreach (var offer in view.MarketSupplies)
             yield return new(offer.Item, $"{offer.Item.Name} (market · {FromKreuzer(offer.PriceKreuzer)})", offer,
                 pooled.TryGetValue(offer.SupplyId, out int owned) ? owned : null);
     }
 
     internal static PartyDraft ToggleDraftSupply(PartyDraft draft, DraftSupply supply) =>
-        supply.StockFirst != null ? SetSupplyQuantity(draft, supply.Item.SupplyId, supply.Selected(draft) ? 0 : 1) :
+        supply.Owned != null ? SetSupplyQuantity(draft, supply.Item.SupplyId, supply.Selected(draft) ? 0 : 1) :
         draft with
         {
             SupplyIds = supply.Market != null && supply.Quantity(draft) > 0 ? draft.SupplyIds : Toggle(draft.SupplyIds, supply.Item.Id),
@@ -615,13 +636,16 @@ internal static class Program
                 if (carrier.Armour.Worn is { } body) yield return $"{carrier.Member.Name} wears {body.Name}";
                 if (carrier.Armour.Target is { } target) yield return $"{carrier.Member.Name} readies {target.Name}";
             }
-        yield return $"Total preparation cost · {FromKreuzer(preview.CostKreuzer)}";
+        if (!preview.SupplyPurchases.IsEmpty || !preview.ContractExtensions.IsEmpty)
+            yield return $"Due on dispatch · {FromKreuzer(preview.CostKreuzer)}";
     }
 
     internal static IEnumerable<string> SupplySummary(TavernView view)
     {
         yield return $"Town supplies — {Items(view.Stock)}";
-        if (!view.MarketSupplies.IsEmpty)
+        if (HasMarket(view))
+            yield return "Visit Market to buy supplies before preparing a party.";
+        else if (!view.MarketSupplies.IsEmpty)
             yield return $"Market supplies — {string.Join(", ", view.MarketSupplies.Select(offer => $"{offer.Item.Name} ({FromKreuzer(offer.PriceKreuzer)})"))}";
     }
 
@@ -1101,7 +1125,7 @@ internal static class Program
             TownOutcome.IntroductionDeclined => "Invitation declined.",
             TownOutcome.Hired => "Applicant hired.",
             TownOutcome.PreparationStarted => "Expedition preparation opened. The watch has not advanced.",
-            TownOutcome.PreparationFinished => "Finished without dispatching. One watch passed.",
+            TownOutcome.PreparationFinished => PreparationCancelled,
             TownOutcome.Dispatched => DepartureNotice(command, result.View),
             TownOutcome.ContractRenewed => "Contract renewed.",
             TownOutcome.ContractEnded => "Hire released.",
@@ -1132,10 +1156,12 @@ internal static class Program
 
         int target = view.SearchableDepartures[choice - 1];
         if (target != view.PreparingSearchFor && !await Commit(game, new SetSearchTarget(view.Time.Tick, target))) return false;
-        return await ReviewDeparture(game, game.GetView(), draft, new SearchExpedition(view.Time.Tick, target, draft), SearchDestination(view, target));
+        return await ReviewDeparture(game, game.GetView(), draft, new SearchExpedition(view.Time.Tick, target, draft),
+            SearchDestination(view, target), fromTown: true);
     }
 
-    private static async Task<bool> ReviewDeparture(GameSession game, TavernView view, PartyDraft draft, TownCommand command, DestinationView destination)
+    private static async Task<bool> ReviewDeparture(GameSession game, TavernView view, PartyDraft draft, TownCommand command,
+        DestinationView destination, bool fromTown = false)
     {
         if (game.Validate(command) is { } error)
         {
@@ -1148,11 +1174,11 @@ internal static class Program
             ? $"Review search — {destination.Name} · {SearchTargetLabel(view, search.DepartureTick)}"
             : $"Review dispatch — {destination.Name} · {BriefingMenu.OrderLabel(destination, dispatch!.Order, dispatch.Briefing)} (tick {view.Time.Tick})";
         Console.WriteLine(review);
+        Console.WriteLine(PreparationTerms(view));
         if (destination.Megadungeon != null) Console.WriteLine(BeneathMenu.Entrance(destination));
         ShowPartyPreview(game, draft, view, destination, dispatch?.Briefing);
-        Console.WriteLine(command is SearchExpedition
-            ? "1. Confirm search (one watch)\n0. Back to town"
-            : "1. Confirm dispatch (one watch)\n0. Back to draft");
+        Console.WriteLine(command is SearchExpedition ? "1. Confirm search (one watch)" : "1. Confirm dispatch (one watch)");
+        Console.WriteLine(fromTown ? "0. Back to town (keep draft)" : "0. Back to draft");
         return ReadChoice(1) == 1 && await Commit(game, command);
     }
 
@@ -1168,13 +1194,15 @@ internal static class Program
         int finishChoice = sendChoice + 1;
         int destinationChoice = rescue == null && view.Destinations.Length > 1 ? finishChoice + 1 : 0;
         int lastFixedChoice = Math.Max(finishChoice, destinationChoice);
-        int quantityChoice = view.MarketSupplies.IsEmpty ? 0 : lastFixedChoice + 1;
+        var quantities = supplies.Where(s => s.CanSetQuantity).ToArray();
+        int quantityChoice = quantities.Length == 0 ? 0 : lastFixedChoice + 1;
         while (true)
         {
             int lastChoice = Math.Max(lastFixedChoice, quantityChoice);
             int clearSearchChoice = rescue != null ? ++lastChoice : 0;
             int briefingChoice = rescue != null || destination.Briefings.Goals.IsEmpty ? 0 : ++lastChoice;
             Console.WriteLine($"\nExpedition preparation · tick {view.Time.Tick}");
+            Console.WriteLine(PreparationTerms(view));
             Console.WriteLine(Funds(view));
             Console.WriteLine(rescue is int search ? $"Search — {SearchTargetLabel(view, search)}"
                 : $"Destination — {destination.Name} · {BriefingMenu.OrderLabel(destination, briefing?.Order ?? destination.DefaultOrder, briefing?.Value)}");
@@ -1191,12 +1219,12 @@ internal static class Program
                 ShowOption(available.Length + i + 1, supply.DraftLabel(draft), supply.Selected(draft));
             }
             string send = rescue != null ? "Review search" : SendLabel(destination);
-            Console.WriteLine($"{sendChoice}. {send}\n{finishChoice}. Finish without dispatching (one watch)");
+            Console.WriteLine($"{sendChoice}. {send}\n{finishChoice}. {CancelPreparation}");
             if (destinationChoice != 0) Console.WriteLine($"{destinationChoice}. Choose destination");
             if (quantityChoice != 0) Console.WriteLine($"{quantityChoice}. Set supply quantity");
             if (clearSearchChoice != 0) Console.WriteLine($"{clearSearchChoice}. Return to ordinary expedition");
             if (briefingChoice != 0) Console.WriteLine($"{briefingChoice}. {BriefingMenu.ActionLabel(destination)}");
-            Console.WriteLine("0. Back to menu");
+            Console.WriteLine("0. Back to menu (keep draft)");
             ShowPartyPreview(game, draft, view, destination, briefing?.Value);
 
             int choice = ReadChoice(lastChoice);
@@ -1205,11 +1233,11 @@ internal static class Program
             {
                 TownCommand dispatch = rescue is int origin ? new SearchExpedition(view.Time.Tick, origin, draft)
                     : new Dispatch(view.Time.Tick, draft, destination.Id, briefing?.Order ?? destination.DefaultOrder) { Briefing = briefing?.Value };
-                if (await ReviewDeparture(game, view, draft, dispatch, destination)) return (new([], []), null, null);
+                if (await ReviewDeparture(game, view, draft, dispatch, destination)) return (NewDraft(view), null, null);
             }
             else if (choice == finishChoice)
             {
-                if (await Commit(game, new FinishExpeditionPreparation(view.Time.Tick))) return (new([], []), null, null);
+                if (await Commit(game, new FinishExpeditionPreparation(view.Time.Tick))) return (NewDraft(view), null, null);
             }
             else if (choice == clearSearchChoice)
             {
@@ -1236,7 +1264,7 @@ internal static class Program
                 }
             }
             else if (choice == quantityChoice)
-                draft = ReadSupplyQuantity(view, draft);
+                draft = ReadSupplyQuantity(view, draft, quantities);
             else if (choice == briefingChoice)
                 briefing = ReadBriefing(destination, briefing, view.Time.Tick);
             else if (choice <= available.Length)
@@ -1252,26 +1280,31 @@ internal static class Program
         return $"{owned} in stock · {offer.AffordableQuantity} affordable before other costs";
     }
 
-    private static PartyDraft ReadSupplyQuantity(TavernView view, PartyDraft draft)
+    private static PartyDraft ReadSupplyQuantity(TavernView view, PartyDraft draft, DraftSupply[] supplies)
     {
-        for (int i = 0; i < view.MarketSupplies.Length; i++)
+        for (int i = 0; i < supplies.Length; i++)
         {
-            var offer = view.MarketSupplies[i];
-            Console.WriteLine($"{i + 1}. {offer.Item.Name} · {FromKreuzer(offer.PriceKreuzer)} each · {QuantityAvailability(view, offer)}");
+            var row = supplies[i];
+            string availability = row.Market is { } offer
+                ? $"{FromKreuzer(offer.PriceKreuzer)} each · {QuantityAvailability(view, offer)}"
+                : $"{row.Owned} in stock";
+            Console.WriteLine($"{i + 1}. {row.Item.Name} · {availability}");
         }
         Console.WriteLine("0. Back to draft");
-        int choice = ReadChoice(view.MarketSupplies.Length);
+        int choice = ReadChoice(supplies.Length);
         if (choice == 0) return draft;
 
-        var supply = view.MarketSupplies[choice - 1];
-        Console.WriteLine($"Total {supply.Item.Name} to pack, using stock first (0 to clear, blank to cancel)");
+        var supply = supplies[choice - 1];
+        string source = supply.Market == null ? $"up to {supply.Limit} in stock" : "using stock first";
+        Console.WriteLine($"Total {supply.Item.Name} to pack, {source} (0 to clear, blank to cancel)");
         while (true)
         {
             Console.Write("> ");
             string? line = Console.ReadLine();
             if (string.IsNullOrWhiteSpace(line)) return draft;
-            if (int.TryParse(line, out int quantity) && quantity >= 0) return SetSupplyQuantity(draft, supply.SupplyId, quantity);
-            Console.WriteLine("Enter a nonnegative whole number.");
+            if (int.TryParse(line, out int quantity) && quantity >= 0 && quantity <= supply.Limit)
+                return SetSupplyQuantity(draft, supply.Item.SupplyId, quantity);
+            Console.WriteLine(supply.Market == null ? $"Enter a whole number from 0 to {supply.Limit}." : "Enter a nonnegative whole number.");
         }
     }
 
