@@ -210,6 +210,7 @@ func run():
         check(transitions == 1, "Raber spent a watch")
         await click("The Three Flames")
         await watch("Gather rumours", "rumours", "Day 2\nEvening")
+        await click("Close rumours")
         await click("Hire retainers")
         await click("Characters")
         town.find_children("*", "OptionButton", true, false)[0].item_selected.emit(1)

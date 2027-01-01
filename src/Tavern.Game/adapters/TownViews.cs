@@ -108,6 +108,7 @@ public partial class TownScreen
         }
         if (dawn != null) ShowDailyAccount(dawn);
         else if (view.BlockingNotice is { } item) ShowBlockingNotice(item);
+        else if (dialogue == null) ShowRumourResult();
     }
 
     private static (ScrollContainer? Scroll, string? Title) ScrollState(Control pane)
@@ -360,12 +361,8 @@ public partial class TownScreen
                             : $"{order.Offer.Name} · +{MoneyText.FromSechser(order.Offer.DailyIncome - order.Offer.DailyCost)} per day");
                 }
                 if (session.Validate(new GatherRumours(view.Time.Tick)) == null)
-                {
-                    ButtonFor(hall, "Gather rumours · 1 watch", async () => await Submit(new GatherRumours(view.Time.Tick)));
-                    if (view.Rumours.LastOrDefault() is { } latest)
-                        foreach (var rumour in view.Rumours.Where(r => r.Hearing.Tick == latest.Hearing.Tick))
-                            Note(hall, rumour.Text);
-                }
+                    ButtonFor(hall, "Gather rumours · 1 watch", async () =>
+                        await Submit(new GatherRumours(view.Time.Tick), RememberRumours));
                 if (view.Services != null)
                     DrawInnWork(hall);
                 ButtonFor(hall, "Pass watch", async () => await Submit(new Pass(view.Time.Tick)));
@@ -384,6 +381,9 @@ public partial class TownScreen
                 break;
             case Room.Library:
                 DrawLibrary();
+                break;
+            case Room.Rumours:
+                DrawRumours();
                 break;
             case Room.Retainers:
                 DrawHiring();
@@ -463,15 +463,6 @@ public partial class TownScreen
             if (view.SearchableDepartures.Contains(entry.DepartureTick)) label += " · Overdue";
             ButtonFor(journal, label, () => Change(() => examinedDeparture = entry.DepartureTick),
                 examinedDeparture == entry.DepartureTick);
-        }
-        if (!view.Rumours.IsEmpty)
-        {
-            RowTitle(journal, "Rumours");
-            foreach (var watch in view.Rumours.GroupBy(r => r.Hearing.Tick).Reverse())
-            {
-                Note(journal, Date(watch.Key));
-                foreach (var rumour in watch) Note(journal, rumour.Text);
-            }
         }
         var departure = entries.FirstOrDefault(e => e.DepartureTick == examinedDeparture);
         if (departure == null)

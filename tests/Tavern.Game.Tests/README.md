@@ -228,6 +228,28 @@ second performance, N opens the five entries in reverse order alongside
 any other notices. Scroll back to the beginning and check the exchange
 about the linen. None of these five scenes should offer a hire.
 
+## Rumours in the Great hall and Library
+
+Run this on disposable saves from the repository root.
+
+```sh
+scratch="$(mktemp -d)"
+rumours_check() {
+    "$GODOT" --path "$PWD/src/Tavern.Game" --headless --audio-driver Dummy \
+        --fixed-fps 20 --script "$PWD/tests/Tavern.Game.Tests/rumours.gd" -- "$@"
+}
+rumours_check --seed 18 --save "$scratch/porter.json"
+rumours_check --load "$scratch/porter.json"
+rumours_check --seed 8 --save "$scratch/baggage.json"
+rumours_check --seed 3 --save "$scratch/market.json"
+```
+
+The first run opens the porter lead, an empty result and three hearings
+including a repeat. The fourth watch hands off to the dawn ledger and a
+visitor before showing the result. Check all five hearings again on reload.
+The last two runs exercise the other castle lead and market gossip without
+a map grant. Reading history and changing pages never advance the clock.
+
 ## Reifenstein
 
 After importing and building the game, run both steps in order from the

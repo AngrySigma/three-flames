@@ -15,7 +15,7 @@ namespace Tavern.Game;
 public partial class TownScreen : Control
 {
     private enum Place { City, Tavern, Memorial }
-    private enum Room { Hall, Rooms, Armory, Journal, Conversations, Library, Retainers }
+    private enum Room { Hall, Rooms, Armory, Journal, Conversations, Library, Rumours, Retainers }
     private enum DraftPage { Party, Supplies, Orders }
 
     private GameSession session = null!;
@@ -31,7 +31,7 @@ public partial class TownScreen : Control
     private StoreInspection? examinedItem;
     private int? examinedDeparture;
     private string? journalDestination;
-    private bool ReadingLibrary => room is Room.Library or Room.Journal or Room.Conversations;
+    private bool ReadingLibrary => room is Room.Library or Room.Journal or Room.Conversations or Room.Rumours;
     private MemorialEntry? examinedMemorial;
     private bool readingMemorialAccount;
     private string? examinedLocation;
@@ -174,8 +174,6 @@ public partial class TownScreen : Control
             {
                 TownOutcome.Hired when command is AnswerIntroduction accepted => $"{NameOf(accepted.Id)} joined the company.",
                 TownOutcome.RetainerAssigned => "Retainer assigned.",
-                TownOutcome.RumoursGathered when result.View.Rumours.LastOrDefault()?.Hearing.Tick == view.Time.Tick => null,
-                TownOutcome.RumoursGathered => "No new rumours this watch.",
                 TownOutcome.VisitFinished when result.RathausVisit is { } visit => RathausVisitNotice(visit),
                 _ => null
             };
@@ -439,6 +437,7 @@ public partial class TownScreen : Control
         else if (smithyType != null) Change(ResetMarket);
         else if (showReview) Change(() => showReview = false);
         else if (RegionalMapVisible) Change(() => regionalMapOpen = false);
+        else if (place == Place.Tavern && InTown && room == Room.Rumours) BackToLibrary(rumourDestination);
         else if (place == Place.Tavern && InTown && room == Room.Conversations) ChooseRoom(Room.Journal);
         else if (place == Place.Tavern && InTown && room == Room.Journal && examinedDeparture == null)
             BackToLibrary(journalDestination);

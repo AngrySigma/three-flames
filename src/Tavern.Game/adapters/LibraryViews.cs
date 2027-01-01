@@ -74,6 +74,7 @@ public partial class TownScreen
                 Note(catalogue, $"{book.Offer.Name} · +{MoneyText.FromSechser(book.Offer.ResearchValue)}");
 
         ButtonFor(catalogue, "All journals", () => OpenJournal());
+        if (examinedLocation == null) ButtonFor(catalogue, "Rumours", () => OpenRumours());
         ButtonFor(catalogue, "Regional map", () => Change(() => OpenRegionalMap()));
         var destinations = view.Destinations.Select(destination => destination.Id).ToHashSet();
         foreach (var id in view.Library.Select(entry => entry.Destination)) destinations.Add(id);
@@ -106,14 +107,17 @@ public partial class TownScreen
         if (examinedLocation is not { } selected)
         {
             var empty = Sheet("Library", close: false);
-            Note(empty, "Choose the journals, a map, a destination or a recorded place.", true);
+            Note(empty, "Browse journals and rumours, or choose a map, destination or recorded place.", true);
             return;
         }
 
         bool isDestination = destinations.Contains(selected);
         var sheet = Sheet(isDestination ? DestinationName(selected) : Words(selected));
         if (isDestination)
+        {
             ButtonFor(sheet, "Journals", () => OpenJournal(selected), paper: true);
+            ButtonFor(sheet, "Rumours", () => OpenRumours(selected), paper: true);
+        }
         var metadata = view.Destinations.FirstOrDefault(destination => destination.Id == selected);
         if (metadata?.Megadungeon is { } regions)
         {
