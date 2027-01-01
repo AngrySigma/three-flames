@@ -162,7 +162,7 @@ public sealed class GameSession
 {
     private volatile TownState state;
     private bool creditConfirmedThisWatch;
-    private readonly string? savePath;
+    private string? savePath;
     private readonly SemaphoreSlim commitGate = new(1, 1);
     private Task<CompletedWatch> openWatch;
 
@@ -310,14 +310,32 @@ public sealed class GameSession
     {
         path = Path.GetFullPath(path);
         var saved = BoundaryFile.Read(path, out bool confirmed);
-        return new(KeeperInbox.RestoreHistory(saved), path) { creditConfirmedThisWatch = confirmed };
+        return FromSave(saved, path, confirmed);
+    }
+
+    internal static GameSession FromSave(TownState saved, string path, bool confirmed) =>
+        new(KeeperInbox.RestoreHistory(saved), path) { creditConfirmedThisWatch = confirmed };
+
+    // Finish any pending commit before archiving the town. If the switch fails,
+    // the current session retains its autosave. Stale UI callbacks cannot overwrite a new town.
+    internal void ReleaseAutosave(System.Action? switchTown = null)
+    {
+        commitGate.Wait();
+        try
+        {
+            switchTown?.Invoke();
+            savePath = null;
+        }
+        finally { commitGate.Release(); }
     }
 
     // Export the committed boundary, including from an in-memory session.
-    public async Task SaveCopyAsync(string path)
+    public Task SaveCopyAsync(string path) => SaveCopyAsync(path, replaceExisting: true);
+
+    internal async Task SaveCopyAsync(string path, bool replaceExisting)
     {
         await commitGate.WaitAsync().ConfigureAwait(false);
-        try { BoundaryFile.Write(path, state, creditConfirmedThisWatch); }
+        try { BoundaryFile.Write(path, state, creditConfirmedThisWatch, replaceExisting); }
         finally { commitGate.Release(); }
     }
 

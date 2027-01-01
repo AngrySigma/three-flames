@@ -1044,7 +1044,7 @@ internal static class BoundaryFile
             record.MappedPassages.All(id => site.Passages.Any(p => p.Id == id));
     }
 
-    internal static void Write(string path, TownState state, bool creditConfirmed = false)
+    internal static void Write(string path, TownState state, bool creditConfirmed = false, bool replaceExisting = true)
     {
         string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
@@ -1070,7 +1070,7 @@ internal static class BoundaryFile
                 JsonSerializer.Serialize(stream, save, Options);
                 stream.Flush(flushToDisk: true);
             }
-            if (File.Exists(path)) File.Replace(temporary, path, path + ".bak");
+            if (replaceExisting && File.Exists(path)) File.Replace(temporary, path, path + ".bak");
             else File.Move(temporary, path);
         }
         finally
