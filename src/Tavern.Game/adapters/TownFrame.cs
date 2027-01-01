@@ -66,6 +66,15 @@ public partial class TownScreen
         noticesButton.ZIndex = ReadoutLayer;
         AnchorBetween(this, noticesButton, 0.008f, 0f, 0.111f, 0f);
 
+        if (desktop != null)
+        {
+            menuButton = ActionButton("Menu · Esc");
+            menuButton.Alignment = HorizontalAlignment.Center;
+            menuButton.ZIndex = ReadoutLayer;
+            menuButton.Pressed += () => { if (!busy && decisionOverlay == null) ShowMenu(); };
+            AnchorBetween(this, menuButton, 0.896f, 0f, 0.992f, 0f);
+        }
+
         notice = FrameText("", 16, true);
         notice.ZIndex = ReadoutLayer;
         notice.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
@@ -120,6 +129,11 @@ public partial class TownScreen
         money.OffsetBottom = 56 * scale;
         noticesButton.OffsetTop = 20 * scale;
         noticesButton.OffsetBottom = 62 * scale;
+        if (menuButton != null)
+        {
+            menuButton.OffsetTop = noticesButton.OffsetTop;
+            menuButton.OffsetBottom = noticesButton.OffsetBottom;
+        }
         notice.OffsetTop = -BottomBeamHeight * scale;
         if (dialogueCard?.IsInsideTree() == true) dialogueCard.OffsetBottom = -BottomBeamHeight * scale - 7;
     }

@@ -309,3 +309,26 @@ For private visual review use a fresh checkpoint, omit `--headless`,
 set `--resolution 2560x1440`, `2880x1800` or `1280x960` and append
 `--output /path/to/existing/directory/prefix` to the play arguments.
 The script saves JPEGs at the sheet, dialogue, effect and history steps.
+
+## Desktop menu
+
+After import and build, run both launches together on Linux from the repository
+root under the shared job queue. The test only runs with disposable user data
+under /tmp. Leave game arguments empty to take the ordinary desktop route.
+
+```sh
+set -eu
+export XDG_DATA_HOME="$(mktemp -d /tmp/three-flames-menu.XXXXXXXX)"
+for MENU_RELAUNCH in 0 1; do
+    export MENU_RELAUNCH
+    "$GODOT" --path "$PWD/src/Tavern.Game" --headless --audio-driver Dummy \
+        --fixed-fps 20 --script "$PWD/tests/Tavern.Game.Tests/menu.gd"
+done
+```
+
+Look for two `PASS desktop menu` lines. The first launch exercises empty
+saves, New Game, the opening notice, the town menu, save, Resume, Esc,
+advance, cancel, load and confirmed replacement. The second launch checks
+Continue, a pending notice and recovery of the previous afternoon. For a
+graphical check, omit `--headless` and export `MENU_SHOTS` pointing to an
+existing output directory to capture the six menu screens.

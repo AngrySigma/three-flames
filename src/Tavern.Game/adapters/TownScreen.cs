@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -45,7 +44,6 @@ public partial class TownScreen : Control
     private string? status;
     private bool busy;
     private bool reviewCast;
-    private FileStream? desktopSaveLock;
 
     private readonly HashSet<string> draftMembers = [];
     private readonly HashSet<string> draftSupplies = [];
@@ -53,8 +51,14 @@ public partial class TownScreen : Control
 
     public override async void _Ready()
     {
-        BuildShell();
         string[] args = OS.GetCmdlineUserArgs();
+        if (args.Length == 0 && desktop == null)
+        {
+            Full(this, Illustration("tavern", cover: true));
+            ShowMenu();
+            return;
+        }
+        BuildShell();
         reviewCast = args.Contains("--layout-fixture");
         try
         {
@@ -76,12 +80,11 @@ public partial class TownScreen : Control
             if (savePath != null && System.IO.File.Exists(savePath))
                 throw new ArgumentException("This save already exists. Use --load to resume it or choose a new --save path.");
 
-            if (args.Length == 0 && OS.HasFeature("template")) session = OpenDesktopTown();
-            else if (loadPath != null) session = GameSession.Load(loadPath);
+            if (loadPath != null) session = GameSession.Load(loadPath);
             else if (newsPreview) session = GameSession.NewWorldNewsPreview(savePath, seed);
             else if (contentPath != null) session = GameSession.NewWithContent(contentPath, savePath, seed);
             else if (reviewCast) session = GameSession.New(savePath, seed: seedChoice == null ? 5UL : seed, firstPlayable: true);
-            else session = GameSession.NewBundledCampaign(savePath, seed, roadProfile);
+            else if (desktop == null) session = GameSession.NewBundledCampaign(savePath, seed, roadProfile);
             view = session.GetView();
 
             if (reviewCast && loadPath == null)
@@ -112,35 +115,7 @@ public partial class TownScreen : Control
         }
     }
 
-    public override void _ExitTree()
-    {
-        desktopSaveLock?.Dispose();
-    }
-
-    private GameSession OpenDesktopTown()
-    {
-        string path = Path.GetFullPath(ProjectSettings.GlobalizePath("user://town.json"));
-        try
-        {
-            // The session replaces the save atomically, so lock a separate file across launches.
-            desktopSaveLock = System.IO.File.Open(path + ".lock", FileMode.OpenOrCreate, System.IO.FileAccess.Write, FileShare.None);
-            try
-            {
-                return GameSession.Load(path);
-            }
-            catch (FileNotFoundException missing) when (missing.FileName == path)
-            {
-                if (System.IO.File.Exists(path + ".bak"))
-                    throw new IOException("Only the backup remains. Restore town.json.bak to town.json to continue.");
-                return GameSession.NewBundledCampaign(path);
-            }
-        }
-        catch (Exception error)
-        {
-            desktopSaveLock?.Dispose();
-            throw new IOException($"Could not open {path}. Close any other game window and check your save. {error.Message}", error);
-        }
-    }
+    public override void _ExitTree() => desktop?.Dispose();
 
     private static string? LaunchOption(string[] args, string name)
     {
@@ -375,7 +350,14 @@ public partial class TownScreen : Control
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (@event is not InputEventKey { Pressed: true, Echo: false } key || busy || view == null) return;
+        if (@event is not InputEventKey { Pressed: true, Echo: false } key || busy) return;
+        if (menuBody != null)
+        {
+            if (key.Keycode == Key.Escape) menuBack?.Invoke();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (view == null) return;
         if (decisionOverlay != null)
         {
             if (key.Keycode == Key.Escape && canCancelDecision) CancelDecision();
@@ -396,7 +378,15 @@ public partial class TownScreen : Control
             return;
         }
         if (noticesOverlay != null) return;
-        if (view.GameOverReason != null || !view.ContractsDue.IsEmpty) return;
+        if (view.GameOverReason != null || !view.ContractsDue.IsEmpty)
+        {
+            if (desktop != null && key.Keycode == Key.Escape)
+            {
+                ShowMenu();
+                GetViewport().SetInputAsHandled();
+            }
+            return;
+        }
         if (InTown && place == Place.City && dialogue == null && view.ActiveTownVisit == null &&
             (key.Keycode == Key.M || key.Keycode == Key.Escape && townMapOverlay != null))
         {
@@ -415,6 +405,7 @@ public partial class TownScreen : Control
             examinedMemorial != null || examinedLocation != null) Change(CloseSheet);
         else if (place == Place.Tavern && InTown && room == Room.Conversations) ChooseRoom(Room.Journal);
         else if (place == Place.Tavern && InTown && room == Room.Retainers) ChooseRoom(Room.Hall);
+        else if (desktop != null && selectedSite == null) ShowMenu();
         else if (place != Place.City && InTown) Navigate(Place.City);
         else if (selectedSite != null && place == Place.City && InTown) Change(() => selectedSite = null);
         else return;

@@ -18,6 +18,8 @@ public partial class TownScreen
     private void RenderTown()
     {
         if (decisionOverlay != null || busy) return;
+        if (menuButton != null)
+            menuButton.Visible = replyPreview == null && pendingScenes.Count == 0 && view.Visitor == null;
         if (replyPreview is { } preview)
         {
             DrawReplyPreview(preview);
