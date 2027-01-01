@@ -47,10 +47,10 @@ public sealed record EquipmentCatalogue(int SchemaVersion, ImmutableArray<Market
                 !Enum.IsDefined(item.PurchaseKind) || !Enum.IsDefined(item.Load)) ||
             Items.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != Items.Length)
             return false;
-        // These five goods retain their existing packing prices and physical IDs.
-        return Items.Where(item => PlaytestEconomy.ValidPurchase(new(item.Id, 1, item.CityPriceKreuzer)))
-            .Count(item => item.SellerId == "market" && item.PurchaseKind == MarketPurchaseKind.Stock &&
-                !item.CityPriceIsMinimum && PlaytestEconomy.FindSupply(item.Id)?.Load == item.Load) == 5;
+        // Every preparation offer must match its market counterpart.
+        return PlaytestEconomy.Offers.All(offer => Items.Any(item => item.Id == offer.SupplyId &&
+            item.SellerId == "market" && item.PurchaseKind == MarketPurchaseKind.Stock &&
+            !item.CityPriceIsMinimum && item.CityPriceKreuzer == offer.PriceKreuzer && item.Load == offer.Item.Load));
     }
 
     private static bool ValidId(string? id) => !string.IsNullOrEmpty(id) && id.Length <= 100 &&
@@ -189,6 +189,7 @@ public sealed record SterzingMarketState(EquipmentCatalogue Catalogue, bool Fund
         var serials = new Dictionary<string, int>(StringComparer.Ordinal);
         var unique = new HashSet<string>(StringComparer.Ordinal);
         int previous = 0;
+        bool routineOil = false;
         long cost = 0;
         foreach (var receipt in Receipts)
         {
@@ -199,6 +200,14 @@ public sealed record SterzingMarketState(EquipmentCatalogue Catalogue, bool Fund
                 !ValidDelivery(state, item, receipt) ||
                 receipt.CostKreuzer > state.TownCostsKreuzer - cost) return false;
             bool routine = PlaytestEconomy.ValidPurchase(new(item.Id, 1, item.CityPriceKreuzer));
+            // Before flasks were sold during preparation, receipts used market-lamp-oil@N.
+            // Keep those IDs intact, including in the packing of trips already underway.
+            if (item.Id == "lamp-oil" && receipt.InstanceIds[0] is { } first)
+            {
+                if (!IsMarketInstance(first)) routineOil = true;
+                else if (routineOil) return false;
+                else routine = false;
+            }
             int serial = serials.GetValueOrDefault(item.Id);
             foreach (string id in receipt.InstanceIds)
             {

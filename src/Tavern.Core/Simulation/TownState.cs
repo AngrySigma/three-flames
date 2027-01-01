@@ -339,8 +339,9 @@ public sealed record TownState(
                 .Concat(world.Decoys.Select(d => d.Id));
         var swords = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.MagicSword)
             .Select(i => TownFixtures.RecoveredSword(i.Id));
-        var stock = FirstPlayable ? TownFixtures.Supplies.SelectMany(item => PurchasedSupplies
-            .Where(id => PlaytestEconomy.SupplyKind(id) == item.Id).Select(id => PlaytestEconomy.FindSupply(id)!)).ToImmutableArray()
+        var stock = FirstPlayable ? PlaytestEconomy.Offers.SelectMany(offer => PurchasedSupplies
+            .Where(id => PlaytestEconomy.SupplyKind(id) == offer.SupplyId)
+            .Select(id => offer.Item with { Id = id })).ToImmutableArray()
             : TownFixtures.Supplies;
         if (HolyWater?.VialBlessedTick != null) stock = stock.Add(HolyWaterRitual.FinishedVial);
         var recoveredKit = Settlements().SelectMany(s => s.CommonProperty).Where(i => i.Kind == LootKind.Equipment)

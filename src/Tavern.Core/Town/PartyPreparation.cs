@@ -21,8 +21,34 @@ public sealed record Carrier(Adventurer Member, ImmutableArray<Item> Supplies, i
 public sealed record PreparedParty(ImmutableArray<Carrier> Formation, int FeetPerTurn)
 {
     public ImmutableArray<EmployerGroup> EmployerGroups { get; init; } = [];
-    public ImmutableArray<SupplyQuantity> PackedSupplies => PlaytestEconomy.CountSupplies(
-        Formation.SelectMany(carrier => carrier.Supplies).Select(item => item.Id));
+    private IEnumerable<string> SupplyIds => Formation.SelectMany(carrier => carrier.Supplies).Select(item => item.Id);
+    public ImmutableArray<SupplyQuantity> PackedSupplies => PlaytestEconomy.CountSupplies(SupplyIds);
+    public int LightTurns => LightReserve.Turns(SupplyIds);
+    public int LightWatches => LightReserve.Watches(SupplyIds);
+}
+
+// Unspent supplies only. The delve tracks the charge already burning.
+internal static class LightReserve
+{
+    internal const int FlaskTurns = 24, TorchTurns = 6, FlaskWatches = 2;
+    internal static int Turns(IEnumerable<string> ids) => Reserve(ids, FlaskTurns, TorchTurns);
+    internal static int Watches(IEnumerable<string> ids) => Reserve(ids, FlaskWatches, 1);
+
+    private static int Reserve(IEnumerable<string> ids, int perFlask, int perTorch)
+    {
+        bool lantern = false;
+        int oil = 0, torches = 0;
+        foreach (var id in ids)
+        {
+            switch (PlaytestEconomy.SupplyKind(id))
+            {
+                case "lantern": lantern = true; break;
+                case "lamp-oil": oil++; break;
+                case "torch": torches++; break;
+            }
+        }
+        return torches * perTorch + (lantern ? oil * perFlask : 0);
+    }
 }
 public sealed record ResearchInterruption(string WizardId, string Subject, int WatchesLost)
 {
@@ -207,7 +233,7 @@ public static class PartyPreparation
         return new(formation.MoveToImmutable(), FeetPerTurn(bestScore.Item1));
     }
 
-    private static bool SupportSupply(Item item) => PlaytestEconomy.SupplyKind(item.Id) is "torch" or "lantern";
+    private static bool SupportSupply(Item item) => item.SupplyId is "torch" or "lantern" or "lamp-oil";
 
     // Identical loads are interchangeable for packing. Solve over counts so the
     // cost depends on quantities and carriers, without branching on each copy.

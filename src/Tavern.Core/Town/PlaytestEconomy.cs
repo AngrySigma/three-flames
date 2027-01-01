@@ -28,13 +28,14 @@ public static class PlaytestEconomy
     public const int StartingSechser = 150;
     public const int LegacyStartingSechser = 500;
 
-    private static readonly ImmutableArray<MarketOffer> Offers =
+    internal static readonly ImmutableArray<MarketOffer> Offers =
     [
         new(TownFixtures.Supplies.Single(i => i.Id == "rope"), 180),
         new(TownFixtures.Supplies.Single(i => i.Id == "torch"), 5),
         new(TownFixtures.Supplies.Single(i => i.Id == "rations"), 60),
         new(TownFixtures.Supplies.Single(i => i.Id == "lantern"), 180),
-        new(TownFixtures.Supplies.Single(i => i.Id == "pole"), 60)
+        new(TownFixtures.Supplies.Single(i => i.Id == "pole"), 60),
+        new(new Item("lamp-oil", "Flask of lamp oil", LoadKind.Ordinary), 25)
     ];
 
     public static ImmutableArray<MarketOffer> Available(TownState state) => !state.FirstPlayable ? [] :
@@ -61,7 +62,9 @@ public static class PlaytestEconomy
     public static Item? FindSupply(string id)
     {
         if (SterzingMarketState.IsMarketInstance(id)) return null;
-        var template = TownFixtures.Supplies.FirstOrDefault(item => item.Id == SupplyKind(id));
+        string kind = SupplyKind(id);
+        var template = Offers.FirstOrDefault(o => o.Item.Id == kind)?.Item ??
+            TownFixtures.Supplies.FirstOrDefault(item => item.Id == kind);
         return template == null ? null : template with { Id = id };
     }
 
