@@ -1,0 +1,253 @@
+[
+  {
+    "id": "bow",
+    "name": "Longbow",
+    "category": "ranged",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 2700,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Ranged Weapons.md",
+      "row": 4,
+      "label": "Longbow",
+      "city": "45sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "range": "50'—600'—900'",
+      "training": "Training"
+    }
+  },
+  {
+    "id": "breastplate",
+    "name": "Breastplate",
+    "category": "armour",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 6000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "metal-armour",
+    "source": {
+      "page": "Armor.md",
+      "row": 4,
+      "label": "Breastplate",
+      "city": "100sp",
+      "rural": "-",
+      "encumbrance": "+1"
+    },
+    "tabletop": {
+      "melee": "3",
+      "ranged": "3",
+      "firearm": "2",
+      "encumbrance": "+1"
+    }
+  },
+  {
+    "id": "brigandine",
+    "name": "Brigandine",
+    "category": "armour",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 7500,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "metal-armour",
+    "source": {
+      "page": "Armor.md",
+      "row": 6,
+      "label": "Brigandine",
+      "city": "125sp",
+      "rural": "-",
+      "encumbrance": "+1"
+    },
+    "tabletop": {
+      "melee": "4",
+      "ranged": "4",
+      "firearm": "0",
+      "encumbrance": "+1"
+    }
+  },
+  {
+    "id": "broadsword",
+    "name": "Broadsword",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1200,
+    "rural_price_kreuzer": 3000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 4,
+      "label": "broadsword",
+      "city": "20sp",
+      "rural": "50sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "2",
+      "training": "—"
+    }
+  },
+  {
+    "id": "buckler",
+    "name": "Buckler",
+    "category": "armour",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 900,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Armor.md",
+      "row": 12,
+      "label": "Buckler",
+      "city": "15sp",
+      "rural": "-",
+      "encumbrance": "—"
+    },
+    "tabletop": {
+      "melee": "+2",
+      "ranged": "—",
+      "firearm": "—",
+      "encumbrance": "—"
+    }
+  },
+  {
+    "id": "buff-coat",
+    "name": "Buff coat",
+    "category": "armour",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1500,
+    "rural_price_kreuzer": 3000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Armor.md",
+      "row": 2,
+      "label": "Buff coat",
+      "city": "25sp",
+      "rural": "50sp",
+      "encumbrance": "—"
+    },
+    "tabletop": {
+      "melee": "2",
+      "ranged": "2",
+      "firearm": "0",
+      "encumbrance": "—"
+    }
+  },
+  {
+    "id": "caltrop",
+    "name": "Caltrop",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 25,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 7,
+      "label": "Caltrop",
+      "city": "5bp",
+      "rural": "-",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "candle",
+    "name": "Candle",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 5,
+    "rural_price_kreuzer": 5,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 8,
+      "label": "Candle",
+      "city": "1bp",
+      "rural": "1bp",
+      "encumbrance": "non-encumbering"
+    }
+  },
+  {
+    "id": "carbine-2h",
+    "name": "Carbine",
+    "category": "firearm",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 6000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Firearms.md",
+      "row": 3,
+      "label": "Carbine (2H)",
+      "city": "100sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "range": "50'—100'—300'",
+      "usual-lock": "Firelock",
+      "melee-equivalent": "Small",
+      "training": "Training",
+      "playtest_lock": "wheellock"
+    },
+    "adaptation": "1540 lock adaptation. The source model's listed price is retained as a provisional quote."
+  },
+  {
+    "id": "cestus",
+    "name": "Cestus",
+    "category": "curiosity",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 600,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Curious Weapons.md",
+      "row": 1,
+      "label": "Cestus",
+      "city": "10sp",
+      "rural": "-",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8−3",
+      "armour": "0",
+      "length-range": "0",
+      "training": "—"
+    }
+  }
+]

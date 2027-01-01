@@ -1,0 +1,258 @@
+[
+  {
+    "id": "half-pike",
+    "name": "Half-pike",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 180,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 11,
+      "label": "half-pike",
+      "city": "5sp",
+      "rural": "3sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "5",
+      "training": "—"
+    }
+  },
+  {
+    "id": "handcart",
+    "name": "Handcart",
+    "category": "vehicle",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 900,
+    "rural_price_kreuzer": 600,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Vehicles.md",
+      "row": 1,
+      "label": "Handcart",
+      "city": "15sp",
+      "rural": "10sp",
+      "encumbrance": "vehicle"
+    }
+  },
+  {
+    "id": "hanger",
+    "name": "Hanger",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 600,
+    "rural_price_kreuzer": 600,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 3,
+      "label": "hanger",
+      "city": "10sp",
+      "rural": "10sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "−1",
+      "length": "2",
+      "training": "—"
+    }
+  },
+  {
+    "id": "harness",
+    "name": "Three-quarter harness",
+    "category": "armour",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 60000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "heavy-armour",
+    "source": {
+      "page": "Armor.md",
+      "row": 9,
+      "label": "Three-quarter cuirassier armour",
+      "city": "1000sp",
+      "rural": "-",
+      "encumbrance": "+2"
+    },
+    "tabletop": {
+      "melee": "5",
+      "ranged": "5",
+      "firearm": "5",
+      "encumbrance": "+2"
+    }
+  },
+  {
+    "id": "harquebusier-armour",
+    "name": "Harquebusier armour",
+    "category": "armour",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 36000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "metal-armour",
+    "source": {
+      "page": "Armor.md",
+      "row": 8,
+      "label": "Harquebusier armour",
+      "city": "600sp",
+      "rural": "-",
+      "encumbrance": "+1"
+    },
+    "tabletop": {
+      "melee": "4",
+      "ranged": "4",
+      "firearm": "4",
+      "encumbrance": "+1"
+    }
+  },
+  {
+    "id": "hatchet",
+    "name": "Hatchet",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 600,
+    "rural_price_kreuzer": 600,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 3,
+      "label": "hatchet",
+      "city": "10sp",
+      "rural": "10sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "−1",
+      "length": "2",
+      "training": "—"
+    }
+  },
+  {
+    "id": "heavy-crossbow",
+    "name": "Heavy crossbow",
+    "category": "ranged",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1800,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Ranged Weapons.md",
+      "row": 2,
+      "label": "Heavy crossbow",
+      "city": "30sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "+3",
+      "range": "50'—200'—600'",
+      "training": "—"
+    }
+  },
+  {
+    "id": "holy-symbol-silver",
+    "name": "Holy Symbol, Silver",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1500,
+    "rural_price_kreuzer": 1500,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 26,
+      "label": "Holy Symbol, Silver",
+      "city": "25sp",
+      "rural": "25sp",
+      "encumbrance": "non-encumbering"
+    }
+  },
+  {
+    "id": "holy-symbol-steel",
+    "name": "Holy Symbol, Steel",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 600,
+    "rural_price_kreuzer": 600,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 25,
+      "label": "Holy Symbol, Steel",
+      "city": "10sp",
+      "rural": "10sp",
+      "encumbrance": "non-encumbering"
+    }
+  },
+  {
+    "id": "holy-symbol-wood",
+    "name": "Holy Symbol, Wood",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 5,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 24,
+      "label": "Holy Symbol, Wood",
+      "city": "1sp",
+      "rural": "1bp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "holy-water",
+    "name": "Holy Water",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1500,
+    "rural_price_kreuzer": 1500,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 27,
+      "label": "Holy Water",
+      "city": "25sp",
+      "rural": "25sp",
+      "encumbrance": "ordinary"
+    }
+  }
+]

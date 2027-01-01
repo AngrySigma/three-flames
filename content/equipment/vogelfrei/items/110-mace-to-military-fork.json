@@ -1,0 +1,224 @@
+[
+  {
+    "id": "mace",
+    "name": "Mace",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 600,
+    "rural_price_kreuzer": 600,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 3,
+      "label": "mace",
+      "city": "10sp",
+      "rural": "10sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "−1",
+      "length": "2",
+      "training": "—"
+    }
+  },
+  {
+    "id": "mail-shirt",
+    "name": "Mail shirt",
+    "category": "armour",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 6000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "metal-armour",
+    "source": {
+      "page": "Armor.md",
+      "row": 5,
+      "label": "Mail shirt",
+      "city": "100sp",
+      "rural": "-",
+      "encumbrance": "+1"
+    },
+    "tabletop": {
+      "melee": "4",
+      "ranged": "4",
+      "firearm": "0",
+      "encumbrance": "+1"
+    }
+  },
+  {
+    "id": "main-gauche",
+    "name": "Main-gauche",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 900,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 6,
+      "label": "Main-gauche",
+      "city": "15sp",
+      "rural": "-",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "−2",
+      "length": "1",
+      "training": "Training"
+    }
+  },
+  {
+    "id": "mallet",
+    "name": "Mallet",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 15,
+    "rural_price_kreuzer": 15,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 36,
+      "label": "Mallet",
+      "city": "3bp",
+      "rural": "3bp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "manacles",
+    "name": "Manacles",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 600,
+    "rural_price_kreuzer": 900,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 37,
+      "label": "Manacles",
+      "city": "10sp",
+      "rural": "15sp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "mancatcher-2h",
+    "name": "Mancatcher",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1200,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 16,
+      "label": "Mancatcher (2H)",
+      "city": "20sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "2",
+      "training": "Training"
+    }
+  },
+  {
+    "id": "maul",
+    "name": "Maul",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 3000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 5,
+      "label": "maul",
+      "city": "50sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8 high",
+      "armour": "0",
+      "length": "4",
+      "training": "—"
+    }
+  },
+  {
+    "id": "messer",
+    "name": "Messer",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 600,
+    "rural_price_kreuzer": 600,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 3,
+      "label": "messer",
+      "city": "10sp",
+      "rural": "10sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "−1",
+      "length": "2",
+      "training": "—"
+    }
+  },
+  {
+    "id": "military-fork",
+    "name": "Military fork",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 180,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 11,
+      "label": "military fork",
+      "city": "5sp",
+      "rural": "3sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "5",
+      "training": "—"
+    }
+  }
+]

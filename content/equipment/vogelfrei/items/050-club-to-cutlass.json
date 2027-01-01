@@ -1,0 +1,186 @@
+[
+  {
+    "id": "club",
+    "name": "Club",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 300,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 2,
+      "label": "club",
+      "city": "5sp",
+      "rural": "5sp",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "−2",
+      "length": "1",
+      "training": "—"
+    }
+  },
+  {
+    "id": "cooking-pots",
+    "name": "Cooking Pots",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 25,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 15,
+      "label": "Cooking Pots",
+      "city": "1sp",
+      "rural": "5bp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "corseque",
+    "name": "Corseque",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 180,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 11,
+      "label": "corseque",
+      "city": "5sp",
+      "rural": "3sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "5",
+      "training": "—"
+    }
+  },
+  {
+    "id": "crampons",
+    "name": "Crampons",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 300,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 16,
+      "label": "Crampons",
+      "city": "5sp",
+      "rural": "5sp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "crossbow-bolt",
+    "name": "Crossbow bolt",
+    "category": "ammunition",
+    "purchase_kind": "stock",
+    "unit": "one projectile",
+    "city_price_kreuzer": 25,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Ranged Weapons.md",
+      "row": "ammunition",
+      "label": "Crossbow bolt",
+      "city": "5bp",
+      "rural": "-",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "crowbar",
+    "name": "Crowbar",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 120,
+    "rural_price_kreuzer": 120,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 17,
+      "label": "Crowbar",
+      "city": "2sp",
+      "rural": "2sp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "cudgel",
+    "name": "Cudgel",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 300,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 2,
+      "label": "cudgel",
+      "city": "5sp",
+      "rural": "5sp",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "−2",
+      "length": "1",
+      "training": "—"
+    }
+  },
+  {
+    "id": "cutlass",
+    "name": "Cutlass",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 600,
+    "rural_price_kreuzer": 600,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 3,
+      "label": "cutlass",
+      "city": "10sp",
+      "rural": "10sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "−1",
+      "length": "2",
+      "training": "—"
+    }
+  }
+]

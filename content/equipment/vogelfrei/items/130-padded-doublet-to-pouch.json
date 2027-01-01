@@ -1,0 +1,288 @@
+[
+  {
+    "id": "padded-doublet",
+    "name": "Padded doublet",
+    "category": "armour",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 900,
+    "rural_price_kreuzer": 1200,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Armor.md",
+      "row": 1,
+      "label": "Padded doublet",
+      "city": "15sp",
+      "rural": "20sp",
+      "encumbrance": "—"
+    },
+    "tabletop": {
+      "melee": "1",
+      "ranged": "1",
+      "firearm": "0",
+      "encumbrance": "—"
+    }
+  },
+  {
+    "id": "paper",
+    "name": "Paper",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 25,
+    "rural_price_kreuzer": 25,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 44,
+      "label": "Paper",
+      "city": "5bp",
+      "rural": "5bp",
+      "encumbrance": "non-encumbering"
+    }
+  },
+  {
+    "id": "partisan",
+    "name": "Partisan",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 180,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 11,
+      "label": "partisan",
+      "city": "5sp",
+      "rural": "3sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "5",
+      "training": "—"
+    }
+  },
+  {
+    "id": "pick",
+    "name": "Pick",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 360,
+    "rural_price_kreuzer": 720,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 45,
+      "label": "Pick",
+      "city": "6sp",
+      "rural": "12sp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "pike-2h",
+    "name": "Pike",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1200,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 12,
+      "label": "Pike (2H)",
+      "city": "20sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "5",
+      "training": "—"
+    }
+  },
+  {
+    "id": "pikemans-armour",
+    "name": "Pikeman's armour",
+    "category": "armour",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 18000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "metal-armour",
+    "source": {
+      "page": "Armor.md",
+      "row": 7,
+      "label": "Pikeman's armour",
+      "city": "300sp",
+      "rural": "-",
+      "encumbrance": "+1"
+    },
+    "tabletop": {
+      "melee": "4",
+      "ranged": "4",
+      "firearm": "2",
+      "encumbrance": "+1"
+    }
+  },
+  {
+    "id": "pipe",
+    "name": "Pipe",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 46,
+      "label": "Pipe",
+      "city": "1sp",
+      "rural": "5cp",
+      "encumbrance": "non-encumbering"
+    },
+    "adaptation": "Rural 5cp is printed verbatim. The rules define brass, silver and gold, so the undefined rural rate remains unset."
+  },
+  {
+    "id": "pistol",
+    "name": "Pistol",
+    "category": "firearm",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 3600,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Firearms.md",
+      "row": 1,
+      "label": "Pistol",
+      "city": "60sp",
+      "rural": "-",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "range": "25'—50'—100'",
+      "usual-lock": "Firelock",
+      "melee-equivalent": "Minor",
+      "training": "Training",
+      "playtest_lock": "wheellock"
+    },
+    "adaptation": "1540 lock adaptation. The source model's listed price is retained as a provisional quote."
+  },
+  {
+    "id": "pole",
+    "name": "Long pole",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "10 ft pole",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 25,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 47,
+      "label": "Pole, 10'",
+      "city": "1sp",
+      "rural": "5bp",
+      "encumbrance": "oversized"
+    }
+  },
+  {
+    "id": "poleaxe",
+    "name": "Poleaxe",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1800,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 13,
+      "label": "poleaxe",
+      "city": "30sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8 high",
+      "armour": "+2",
+      "length": "4",
+      "training": "—"
+    }
+  },
+  {
+    "id": "poniard",
+    "name": "Poniard",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 300,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 2,
+      "label": "poniard",
+      "city": "5sp",
+      "rural": "5sp",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "−2",
+      "length": "1",
+      "training": "—"
+    }
+  },
+  {
+    "id": "pouch",
+    "name": "Pouch",
+    "category": "container",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 25,
+    "rural_price_kreuzer": 5,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Containers.md",
+      "row": 4,
+      "label": "Pouch",
+      "city": "5bp",
+      "rural": "1bp",
+      "encumbrance": "ordinary"
+    }
+  }
+]

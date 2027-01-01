@@ -1,0 +1,229 @@
+[
+  {
+    "id": "powder-and-ball-one-prepared-charge",
+    "name": "Powder and ball, one prepared charge",
+    "category": "firearm-accessory",
+    "purchase_kind": "stock",
+    "unit": "one charge",
+    "city_price_kreuzer": 25,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Firearms.md",
+      "row": 9,
+      "label": "Powder and ball, one prepared charge",
+      "city": "5bp",
+      "rural": "-",
+      "encumbrance": "non-encumbering"
+    }
+  },
+  {
+    "id": "powder-and-shot-twenty-loose-charges",
+    "name": "Powder and shot, twenty loose charges",
+    "category": "firearm-accessory",
+    "purchase_kind": "stock",
+    "unit": "20 charges",
+    "city_price_kreuzer": 480,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Firearms.md",
+      "row": 10,
+      "label": "Powder and shot, twenty loose charges",
+      "city": "8sp",
+      "rural": "-",
+      "encumbrance": "non-encumbering"
+    }
+  },
+  {
+    "id": "quiver",
+    "name": "Quiver",
+    "category": "container",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 600,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Containers.md",
+      "row": 5,
+      "label": "Quiver",
+      "city": "5sp",
+      "rural": "10sp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "ranseur",
+    "name": "Ranseur",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 180,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 11,
+      "label": "ranseur",
+      "city": "5sp",
+      "rural": "3sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "5",
+      "training": "—"
+    }
+  },
+  {
+    "id": "rapier",
+    "name": "Rapier",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 900,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 7,
+      "label": "Rapier",
+      "city": "15sp",
+      "rural": "-",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "−2",
+      "length": "4",
+      "training": "Training"
+    }
+  },
+  {
+    "id": "rations",
+    "name": "Rations",
+    "category": "food",
+    "purchase_kind": "stock",
+    "unit": "person-day",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 25,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Food.md",
+      "row": 12,
+      "label": "Rations, Standard/Day",
+      "city": "1sp",
+      "rural": "5bp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "rations-iron-day",
+    "name": "Rations, Iron/Day",
+    "category": "food",
+    "purchase_kind": "stock",
+    "unit": "person-day",
+    "city_price_kreuzer": 120,
+    "rural_price_kreuzer": 60,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Food.md",
+      "row": 13,
+      "label": "Rations, Iron/Day",
+      "city": "2sp",
+      "rural": "1sp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "rifled-hunting-gun-2h",
+    "name": "Rifled hunting gun",
+    "category": "firearm",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 24000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Firearms.md",
+      "row": 8,
+      "label": "Rifled hunting gun (2H)",
+      "city": "400sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8 high",
+      "range": "100'—300'—900'",
+      "usual-lock": "Firelock",
+      "melee-equivalent": "Small",
+      "training": "Training",
+      "playtest_lock": "matchlock"
+    },
+    "adaptation": "1540 lock adaptation. The source model's listed price is retained as a provisional quote."
+  },
+  {
+    "id": "rondel",
+    "name": "Rondel",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 300,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 2,
+      "label": "rondel",
+      "city": "5sp",
+      "rural": "5sp",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "−2",
+      "length": "1",
+      "training": "—"
+    }
+  },
+  {
+    "id": "rope",
+    "name": "Rope",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "50 ft length",
+    "city_price_kreuzer": 180,
+    "rural_price_kreuzer": 180,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 49,
+      "label": "Rope, 50'",
+      "city": "3sp",
+      "rural": "3sp",
+      "encumbrance": "ordinary"
+    }
+  }
+]

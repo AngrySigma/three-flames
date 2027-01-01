@@ -1,0 +1,277 @@
+[
+  {
+    "id": "dagger",
+    "name": "Dagger",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 300,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 2,
+      "label": "dagger",
+      "city": "5sp",
+      "rural": "5sp",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "−2",
+      "length": "1",
+      "training": "—"
+    }
+  },
+  {
+    "id": "dart",
+    "name": "Dart",
+    "category": "ranged",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 60,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Ranged Weapons.md",
+      "row": 6,
+      "label": "Dart",
+      "city": "1sp",
+      "rural": "1sp",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "0",
+      "range": "10'—30'—60'",
+      "training": "—"
+    }
+  },
+  {
+    "id": "double-barrelled-gun-2h",
+    "name": "Double-barrelled gun",
+    "category": "curiosity",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 6000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Curious Firearms.md",
+      "row": 1,
+      "label": "Double-barrelled gun (2H)",
+      "city": "100sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8 high",
+      "range": "30'—60'—300'"
+    }
+  },
+  {
+    "id": "drill",
+    "name": "Drill",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 300,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 18,
+      "label": "Drill",
+      "city": "5sp",
+      "rural": "5sp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "estoc-or-tuck",
+    "name": "Estoc or tuck",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1200,
+    "rural_price_kreuzer": 3000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 4,
+      "label": "estoc or tuck",
+      "city": "20sp",
+      "rural": "50sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "2",
+      "training": "—"
+    }
+  },
+  {
+    "id": "falchion",
+    "name": "Falchion",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 600,
+    "rural_price_kreuzer": 600,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 3,
+      "label": "falchion",
+      "city": "10sp",
+      "rural": "10sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "−1",
+      "length": "2",
+      "training": "—"
+    }
+  },
+  {
+    "id": "field-bow",
+    "name": "Bow",
+    "category": "ranged",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1500,
+    "rural_price_kreuzer": 1500,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Ranged Weapons.md",
+      "row": 3,
+      "label": "Bow",
+      "city": "25sp",
+      "rural": "25sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "range": "50'—300'—450'",
+      "training": "Training"
+    }
+  },
+  {
+    "id": "fishing-gear",
+    "name": "Fishing Gear",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 60,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 19,
+      "label": "Fishing Gear",
+      "city": "1sp",
+      "rural": "1sp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "fowling-piece-2h",
+    "name": "Fowling piece",
+    "category": "firearm",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 3600,
+    "rural_price_kreuzer": 6000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Firearms.md",
+      "row": 7,
+      "label": "Fowling piece (2H)",
+      "city": "60sp",
+      "rural": "100sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "range": "50'—150'—500'",
+      "usual-lock": "Firelock",
+      "melee-equivalent": "Small",
+      "training": "Training",
+      "playtest_lock": "matchlock"
+    },
+    "adaptation": "1540 lock adaptation. The source model's listed price is retained as a provisional quote."
+  },
+  {
+    "id": "full-harness",
+    "name": "Full harness",
+    "category": "armour",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 120000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "heavy-armour",
+    "source": {
+      "page": "Armor.md",
+      "row": 10,
+      "label": "Full harness",
+      "city": "2000sp",
+      "rural": "-",
+      "encumbrance": "+2"
+    },
+    "tabletop": {
+      "melee": "6",
+      "ranged": "6",
+      "firearm": "0",
+      "encumbrance": "+2"
+    }
+  },
+  {
+    "id": "full-harness-proved-breast",
+    "name": "Full harness, proved breast",
+    "category": "armour",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 180000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "heavy-armour",
+    "source": {
+      "page": "Armor.md",
+      "row": 11,
+      "label": "Full harness, proved breast",
+      "city": "3000sp",
+      "rural": "-",
+      "encumbrance": "+3"
+    },
+    "tabletop": {
+      "melee": "6",
+      "ranged": "6",
+      "firearm": "3",
+      "encumbrance": "+3"
+    }
+  }
+]

@@ -1,0 +1,354 @@
+[
+  {
+    "id": "silver-katzbalger",
+    "name": "Silver katzbalger",
+    "category": "melee",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 6000,
+    "rural_price_kreuzer": 6000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 3,
+      "label": "katzbalger",
+      "city": "10sp",
+      "rural": "10sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "−1",
+      "length": "2",
+      "training": "—",
+      "material": "silver",
+      "break_check_per_attack": {
+        "faces": 10,
+        "trigger": 1
+      }
+    },
+    "adaptation": "Derived from the chapter's tenfold silver weapon price."
+  },
+  {
+    "id": "silver-mace",
+    "name": "Silver mace",
+    "category": "melee",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 6000,
+    "rural_price_kreuzer": 6000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 3,
+      "label": "mace",
+      "city": "10sp",
+      "rural": "10sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "−1",
+      "length": "2",
+      "training": "—",
+      "material": "silver",
+      "break_check_per_attack": {
+        "faces": 10,
+        "trigger": 1
+      }
+    },
+    "adaptation": "Derived from the chapter's tenfold silver weapon price."
+  },
+  {
+    "id": "silver-messer",
+    "name": "Silver messer",
+    "category": "melee",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 6000,
+    "rural_price_kreuzer": 6000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 3,
+      "label": "messer",
+      "city": "10sp",
+      "rural": "10sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "−1",
+      "length": "2",
+      "training": "—",
+      "material": "silver",
+      "break_check_per_attack": {
+        "faces": 10,
+        "trigger": 1
+      }
+    },
+    "adaptation": "Derived from the chapter's tenfold silver weapon price."
+  },
+  {
+    "id": "silver-military-fork",
+    "name": "Silver military fork",
+    "category": "melee",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 3000,
+    "rural_price_kreuzer": 1800,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 11,
+      "label": "military fork",
+      "city": "5sp",
+      "rural": "3sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "5",
+      "training": "—",
+      "material": "silver",
+      "break_check_per_attack": {
+        "faces": 10,
+        "trigger": 1
+      }
+    },
+    "adaptation": "Derived from the chapter's tenfold silver weapon price."
+  },
+  {
+    "id": "silver-montante",
+    "name": "Silver montante",
+    "category": "melee",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 30000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 5,
+      "label": "montante",
+      "city": "50sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8 high",
+      "armour": "0",
+      "length": "4",
+      "training": "—",
+      "material": "silver",
+      "break_check_per_attack": {
+        "faces": 10,
+        "trigger": 1
+      }
+    },
+    "adaptation": "Derived from the chapter's tenfold silver weapon price."
+  },
+  {
+    "id": "silver-morning-star",
+    "name": "Silver morning star",
+    "category": "melee",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 12000,
+    "rural_price_kreuzer": 30000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 4,
+      "label": "morning star",
+      "city": "20sp",
+      "rural": "50sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "2",
+      "training": "—",
+      "material": "silver",
+      "break_check_per_attack": {
+        "faces": 10,
+        "trigger": 1
+      }
+    },
+    "adaptation": "Derived from the chapter's tenfold silver weapon price."
+  },
+  {
+    "id": "silver-partisan",
+    "name": "Silver partisan",
+    "category": "melee",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 3000,
+    "rural_price_kreuzer": 1800,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 11,
+      "label": "partisan",
+      "city": "5sp",
+      "rural": "3sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "5",
+      "training": "—",
+      "material": "silver",
+      "break_check_per_attack": {
+        "faces": 10,
+        "trigger": 1
+      }
+    },
+    "adaptation": "Derived from the chapter's tenfold silver weapon price."
+  },
+  {
+    "id": "silver-poleaxe",
+    "name": "Silver poleaxe",
+    "category": "melee",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 18000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 13,
+      "label": "poleaxe",
+      "city": "30sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8 high",
+      "armour": "+2",
+      "length": "4",
+      "training": "—",
+      "material": "silver",
+      "break_check_per_attack": {
+        "faces": 10,
+        "trigger": 1
+      }
+    },
+    "adaptation": "Derived from the chapter's tenfold silver weapon price."
+  },
+  {
+    "id": "silver-poniard",
+    "name": "Silver poniard",
+    "category": "melee",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 3000,
+    "rural_price_kreuzer": 3000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 2,
+      "label": "poniard",
+      "city": "5sp",
+      "rural": "5sp",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "−2",
+      "length": "1",
+      "training": "—",
+      "material": "silver",
+      "break_check_per_attack": {
+        "faces": 10,
+        "trigger": 1
+      }
+    },
+    "adaptation": "Derived from the chapter's tenfold silver weapon price."
+  },
+  {
+    "id": "silver-ranseur",
+    "name": "Silver ranseur",
+    "category": "melee",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 3000,
+    "rural_price_kreuzer": 1800,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 11,
+      "label": "ranseur",
+      "city": "5sp",
+      "rural": "3sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "5",
+      "training": "—",
+      "material": "silver",
+      "break_check_per_attack": {
+        "faces": 10,
+        "trigger": 1
+      }
+    },
+    "adaptation": "Derived from the chapter's tenfold silver weapon price."
+  },
+  {
+    "id": "silver-rondel",
+    "name": "Silver rondel",
+    "category": "melee",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 3000,
+    "rural_price_kreuzer": 3000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 2,
+      "label": "rondel",
+      "city": "5sp",
+      "rural": "5sp",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "−2",
+      "length": "1",
+      "training": "—",
+      "material": "silver",
+      "break_check_per_attack": {
+        "faces": 10,
+        "trigger": 1
+      }
+    },
+    "adaptation": "Derived from the chapter's tenfold silver weapon price."
+  }
+]

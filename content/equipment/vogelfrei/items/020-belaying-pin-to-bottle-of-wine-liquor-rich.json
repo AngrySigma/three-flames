@@ -1,0 +1,226 @@
+[
+  {
+    "id": "belaying-pin",
+    "name": "Belaying pin",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 300,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 2,
+      "label": "belaying pin",
+      "city": "5sp",
+      "rural": "5sp",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "−2",
+      "length": "1",
+      "training": "—"
+    }
+  },
+  {
+    "id": "bill",
+    "name": "Bill",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1800,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 13,
+      "label": "bill",
+      "city": "30sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8 high",
+      "armour": "+2",
+      "length": "4",
+      "training": "—"
+    }
+  },
+  {
+    "id": "block-and-tackle",
+    "name": "Block and Tackle",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 120,
+    "rural_price_kreuzer": 180,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 3,
+      "label": "Block and Tackle",
+      "city": "2sp",
+      "rural": "3sp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "boar-spear",
+    "name": "Boar spear",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 180,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 11,
+      "label": "boar spear",
+      "city": "5sp",
+      "rural": "3sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "5",
+      "training": "—"
+    }
+  },
+  {
+    "id": "bollock-dagger",
+    "name": "Bollock dagger",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 300,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 2,
+      "label": "bollock dagger",
+      "city": "5sp",
+      "rural": "5sp",
+      "encumbrance": "non-encumbering"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "−2",
+      "length": "1",
+      "training": "—"
+    }
+  },
+  {
+    "id": "book",
+    "name": "Spellbook",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 6000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 6,
+      "label": "Book, Spell",
+      "city": "100sp",
+      "rural": "-",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "book-blank",
+    "name": "Book, Blank",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 600,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 4,
+      "label": "Book, Blank",
+      "city": "5sp",
+      "rural": "10sp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "bottle-of-wine-liquor-decent",
+    "name": "Bottle of Wine/Liquor, Decent",
+    "category": "food",
+    "purchase_kind": "stock",
+    "unit": "bottle",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 60,
+    "city_price_is_minimum": true,
+    "rural_price_is_minimum": true,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Food.md",
+      "row": 2,
+      "label": "Bottle of Wine/Liquor, Decent",
+      "city": "1sp+",
+      "rural": "1sp+",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "bottle-of-wine-liquor-poor",
+    "name": "Bottle of Wine/Liquor, Poor",
+    "category": "food",
+    "purchase_kind": "stock",
+    "unit": "bottle",
+    "city_price_kreuzer": 25,
+    "rural_price_kreuzer": 10,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Food.md",
+      "row": 1,
+      "label": "Bottle of Wine/Liquor, Poor",
+      "city": "5bp",
+      "rural": "2bp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "bottle-of-wine-liquor-rich",
+    "name": "Bottle of Wine/Liquor, Rich",
+    "category": "food",
+    "purchase_kind": "stock",
+    "unit": "bottle",
+    "city_price_kreuzer": 600,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": true,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Food.md",
+      "row": 3,
+      "label": "Bottle of Wine/Liquor, Rich",
+      "city": "10sp+",
+      "rural": "-",
+      "encumbrance": "ordinary"
+    }
+  }
+]

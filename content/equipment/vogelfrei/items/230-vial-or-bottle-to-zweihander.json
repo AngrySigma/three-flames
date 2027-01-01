@@ -1,0 +1,186 @@
+[
+  {
+    "id": "vial-or-bottle",
+    "name": "Vial or Bottle",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 25,
+    "rural_price_kreuzer": 35,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 64,
+      "label": "Vial or Bottle",
+      "city": "5bp",
+      "rural": "7bp",
+      "encumbrance": "non-encumbering"
+    }
+  },
+  {
+    "id": "war-flail-2h",
+    "name": "War flail",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1200,
+    "rural_price_kreuzer": 600,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 15,
+      "label": "War flail (2H)",
+      "city": "20sp",
+      "rural": "10sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "3",
+      "training": "—"
+    }
+  },
+  {
+    "id": "war-hammer",
+    "name": "War hammer",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1200,
+    "rural_price_kreuzer": 3000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 4,
+      "label": "war hammer",
+      "city": "20sp",
+      "rural": "50sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "2",
+      "training": "—"
+    }
+  },
+  {
+    "id": "waterskin",
+    "name": "Waterskin",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 60,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 65,
+      "label": "Waterskin",
+      "city": "1sp",
+      "rural": "1sp",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "whip",
+    "name": "Whip",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 600,
+    "rural_price_kreuzer": 1500,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 9,
+      "label": "Whip",
+      "city": "10sp",
+      "rural": "25sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8 low",
+      "armour": "0",
+      "length": "0",
+      "training": "Training"
+    }
+  },
+  {
+    "id": "whistle",
+    "name": "Whistle",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 60,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 66,
+      "label": "Whistle",
+      "city": "1sp",
+      "rural": "1sp",
+      "encumbrance": "non-encumbering"
+    }
+  },
+  {
+    "id": "wolfsbane",
+    "name": "Wolfsbane",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 5,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 67,
+      "label": "Wolfsbane",
+      "city": "1sp",
+      "rural": "1bp",
+      "encumbrance": "non-encumbering"
+    }
+  },
+  {
+    "id": "zweihander",
+    "name": "Zweihänder",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 3000,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 5,
+      "label": "zweihänder",
+      "city": "50sp",
+      "rural": "-",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8 high",
+      "armour": "0",
+      "length": "4",
+      "training": "—"
+    }
+  }
+]

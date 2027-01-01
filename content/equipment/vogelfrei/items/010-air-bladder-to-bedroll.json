@@ -1,0 +1,233 @@
+[
+  {
+    "id": "air-bladder",
+    "name": "Air Bladder",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 60,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 1,
+      "label": "Air Bladder",
+      "city": "1sp",
+      "rural": "1sp",
+      "encumbrance": "non-encumbering"
+    }
+  },
+  {
+    "id": "arquebus-or-caliver-2h",
+    "name": "Arquebus or caliver",
+    "category": "firearm",
+    "purchase_kind": "commission",
+    "unit": "each",
+    "city_price_kreuzer": 2400,
+    "rural_price_kreuzer": 4800,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Firearms.md",
+      "row": 4,
+      "label": "Arquebus or caliver (2H)",
+      "city": "40sp",
+      "rural": "80sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "range": "50'—100'—400'",
+      "usual-lock": "Matchlock",
+      "melee-equivalent": "Small",
+      "training": "Training"
+    }
+  },
+  {
+    "id": "arrow",
+    "name": "Arrow",
+    "category": "ammunition",
+    "purchase_kind": "stock",
+    "unit": "one projectile",
+    "city_price_kreuzer": 25,
+    "rural_price_kreuzer": null,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Ranged Weapons.md",
+      "row": "ammunition",
+      "label": "Arrow",
+      "city": "5bp",
+      "rural": "-",
+      "encumbrance": "ordinary"
+    }
+  },
+  {
+    "id": "backpack",
+    "name": "Backpack",
+    "category": "container",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 180,
+    "rural_price_kreuzer": 60,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Containers.md",
+      "row": 1,
+      "label": "Backpack",
+      "city": "3sp",
+      "rural": "1sp",
+      "encumbrance": "non-encumbering"
+    }
+  },
+  {
+    "id": "backsword",
+    "name": "Backsword",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1200,
+    "rural_price_kreuzer": 3000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 4,
+      "label": "backsword",
+      "city": "20sp",
+      "rural": "50sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "2",
+      "training": "—"
+    }
+  },
+  {
+    "id": "barrel",
+    "name": "Barrel",
+    "category": "container",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 60,
+    "rural_price_kreuzer": 300,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Containers.md",
+      "row": 2,
+      "label": "Barrel",
+      "city": "1sp",
+      "rural": "5sp",
+      "encumbrance": "oversized"
+    }
+  },
+  {
+    "id": "basket-hilt",
+    "name": "Basket-hilt",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1200,
+    "rural_price_kreuzer": 3000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 4,
+      "label": "basket-hilt",
+      "city": "20sp",
+      "rural": "50sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "2",
+      "training": "—"
+    }
+  },
+  {
+    "id": "bastard-sword",
+    "name": "Bastard sword",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 1200,
+    "rural_price_kreuzer": 3000,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 4,
+      "label": "bastard sword",
+      "city": "20sp",
+      "rural": "50sp",
+      "encumbrance": "ordinary"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "2/3",
+      "training": "—"
+    }
+  },
+  {
+    "id": "bear-spear",
+    "name": "Bear spear",
+    "category": "melee",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 300,
+    "rural_price_kreuzer": 180,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "oversized",
+    "source": {
+      "page": "Weapons/Melee Weapons.md",
+      "row": 11,
+      "label": "bear spear",
+      "city": "5sp",
+      "rural": "3sp",
+      "encumbrance": "oversized"
+    },
+    "tabletop": {
+      "damage": "d8",
+      "armour": "0",
+      "length": "5",
+      "training": "—"
+    }
+  },
+  {
+    "id": "bedroll",
+    "name": "Bedroll",
+    "category": "gear",
+    "purchase_kind": "stock",
+    "unit": "each",
+    "city_price_kreuzer": 120,
+    "rural_price_kreuzer": 60,
+    "city_price_is_minimum": false,
+    "rural_price_is_minimum": false,
+    "load_kind": "ordinary",
+    "source": {
+      "page": "Miscellaneous.md",
+      "row": 2,
+      "label": "Bedroll",
+      "city": "2sp",
+      "rural": "1sp",
+      "encumbrance": "ordinary"
+    }
+  }
+]
