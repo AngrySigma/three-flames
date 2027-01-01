@@ -127,12 +127,14 @@ Open Settings on the title screen or from the Esc menu in town to adjust
 music and sound effects separately. Set either slider to zero to mute it.
 Your settings apply to all towns.
 
-Choose New Game, then enter The Three Flames in town.
+Choose New Game. Visit the Market and buy a few torches before you enter
+The Three Flames. You can only pack supplies you already own.
 Choose Hire retainers, then Characters and Any class. Offer terms and
 finish recruitment. Choose Prepare expedition and select your party.
 Pack a torch or pack a lantern and a flask of lamp oil separately.
 Reuse the lantern on later trips. Check your oil supply each time.
-Confirm departure. Use Pass watch until you receive news. Open the Library
+Cancelling preparation is free. Sending the party takes one watch.
+Use Pass watch until you receive news. Open the Library
 and choose All journals, or choose a dungeon to read just its journals.
 Click the letter in the header or press N to reread notices.
 
