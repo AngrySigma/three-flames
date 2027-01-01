@@ -72,7 +72,11 @@ public sealed class DungeonPointcrawlTests : IDisposable
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
         await Commit(game, new StartExpeditionPreparation(2));
-        await Commit(game, new Dispatch(2, new([.. Roster], ["lantern", "lamp-oil"]), Destination, ExpeditionOrder.Explore));
+        // The fighter carries the provisions. The cleric must keep the light after the capture.
+        var draft = new PartyDraft([.. Roster], ["lantern", "lamp-oil"]) { SupplyQuantities = [new("rations", 2)] };
+        var cleric = game.PreviewParty(draft, Destination).Party!.Formation.Single(c => c.Member.Id == "cleric");
+        Assert.Contains(cleric.Supplies, item => item.Id == "lantern");
+        await Commit(game, new Dispatch(2, draft, Destination, ExpeditionOrder.Explore));
         await PassTo(game, 5);
         var delve = game.GetDeveloperDungeonDelve(3)!;
         Assert.Contains(delve.Turns, t => t.Action == "repair");
@@ -1065,7 +1069,7 @@ public sealed class DungeonPointcrawlTests : IDisposable
         var game = GameSession.NewWithContent(Fixture, save, seed: 2319);
         await Commit(game, new GatherRumours(0));
         await Hire(game, 1);
-        var draft = new PartyDraft([.. Roster], ["lantern", "lamp-oil"]) { SupplyQuantities = [new("pole", 6)] };
+        var draft = new PartyDraft([.. Roster], ["lantern"]) { SupplyQuantities = [new("lamp-oil", 1), new("pole", 6)] };
         foreach (int tick in new[] { 2, 6, 10 })
         {
             game = GameSession.Load(save);

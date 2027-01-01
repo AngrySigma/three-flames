@@ -125,7 +125,7 @@ public sealed class AuthoredQuarryTests : IDisposable
                 "We set out from town for Thuins Old Quarry.",
                 "Along the road, we made for Thuins Old Quarry.",
                 "The approach brought us to the quarry mouth.",
-                "At the quarry mouth, we lit the lantern.",
+                "We poured a flask of oil into the lantern and lit it.",
                 "Next came the Cart Fork.",
                 "On our map, we drew the way from the quarry mouth to the Cart Fork.",
                 "A growl came from the passage to the bay.",

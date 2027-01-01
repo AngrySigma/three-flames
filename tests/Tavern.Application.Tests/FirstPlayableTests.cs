@@ -104,7 +104,7 @@ public sealed class FirstPlayableTests : IDisposable
     {
         var game = await Hire((ulong)seed, new());
         await Commit(game, new StartExpeditionPreparation(1));
-        await Commit(game, Send(1));
+        await Commit(game, SendWithLubricant(1));
         await PassTo(game, 5);
         var trace = GameSession.Load(Save).GetDeveloperDecisions(2);
         var hinges = trace[0].Selection.EligibleActions.Single(a => a.Id == "Hinges");
@@ -130,7 +130,7 @@ public sealed class FirstPlayableTests : IDisposable
     {
         var game = await Hire(61, new(SplitOnWanderingEncounter: true));
         await Commit(game, new StartExpeditionPreparation(1));
-        await Commit(game, Send(1));
+        await Commit(game, SendWithLubricant(1));
         await PassTo(game, 4);
         await game.SaveCopyAsync(Copy);
         foreach (var branch in new[] { game, GameSession.Load(Copy) })
@@ -206,6 +206,10 @@ public sealed class FirstPlayableTests : IDisposable
     }
 
     private static Dispatch Send(int tick) => new(tick, ExpeditionDraft, SmallSite.Id, ExpeditionOrder.Explore);
+
+    // Keep the torch for lighting and a sealed flask for the door decision.
+    private static Dispatch SendWithLubricant(int tick) => Send(tick) with
+        { Draft = ExpeditionDraft with { SupplyQuantities = [new("lamp-oil", 1)] } };
 
     private static async Task PassTo(GameSession game, int tick)
     {
