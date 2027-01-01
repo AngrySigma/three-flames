@@ -30,7 +30,8 @@ public partial class TownScreen
         {
             0 => "Acquaintance",
             5 => "Familiar · 5% off",
-            _ => "Trusted · 10% off"
+            10 => "Trusted · 10% off",
+            _ => $"{discount}% off"
         });
     }
 
