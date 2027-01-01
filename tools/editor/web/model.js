@@ -6,6 +6,21 @@ export const encode=JSON.stringify;
 const same=(a,b)=>encode(a)===encode(b);
 const copy=value=>value===undefined?undefined:JSON.parse(encode(value));
 
+// Keep raw edits and imported drafts interchangeable on the next reload.
+export function checkRecord(path,value,original){
+  if(!value||typeof value!=='object'||Array.isArray(value)!==Array.isArray(original)){
+    throw Error('Keep the original document type (object or array). '+path);
+  }
+  if(original && Object.hasOwn(original,'id') && value.id!==original.id){
+    throw Error('Keep the existing record ID in '+path);
+  }
+  if(!original && (typeof value.id!=='string'||
+      !/^dialogue\/personas\/scenes\/\d{4}-[a-z0-9]+(-[a-z0-9]+)*\.json$/.test(path)||
+      path.split('/').pop().slice(5)!==value.id+'.json')){
+    throw Error('A new conversation needs an ID matching its numbered file. '+path);
+  }
+}
+
 export function readJSON(input){
   const value=JSON.parse(input);
   // JSON.parse alone quietly accepts duplicate keys and overflowing numbers.
@@ -65,19 +80,16 @@ export class Library{
   }
   export(){return {version:1,changes:[...this.edits.values()]}}
   import(data){
-    if(data?.version!==1||!Array.isArray(data.changes))throw Error('Choose a Three Flames change file.');
+    if(data?.version!==1||!Array.isArray(data.changes)||Object.keys(data).length!==2)throw Error('Choose a Three Flames change file.');
     const seen=new Set();
     for(const entry of data.changes){
       const {path,base,value}=entry??{};
-      if(typeof path!=='string'||seen.has(path)||!value||typeof value!=='object')throw Error('Invalid or repeated record.');
+      if(typeof path!=='string'||seen.has(path)||base===undefined||Object.keys(entry).length!==3)throw Error('Invalid or repeated record.');
       seen.add(path);
       const original=this.files.get(path);
-      if(original){
-        if(base!==original.base&&!same(value,original.value))throw Error('Source changed since this draft was created. '+path);
-        if(Array.isArray(value)!==Array.isArray(original.value))throw Error('Unexpected format in '+path);
-      }else if(base!==null||!/^dialogue\/personas\/scenes\/\d{4}-[a-z0-9]+(-[a-z0-9]+)*\.json$/.test(path)||
-          path.split('/').pop().slice(5)!==value.id+'.json'){
-        throw Error('Unknown source file '+path);
+      checkRecord(path,value,original?.value);
+      if(base!==(original?.base??null)&&!same(value,original?.value)){
+        throw Error('Source changed since this draft was created. '+path);
       }
       if(this.edits.has(path)&&!same(value,this.get(path)))throw Error('Resolve your current draft first. '+path);
     }
