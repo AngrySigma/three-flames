@@ -507,12 +507,14 @@ internal static class Program
     internal static string SendLabel(DestinationView destination) => destination.Id == Expedition.Quarry
         ? SendToQuarry : $"Send to {destination.Name}";
 
-    internal sealed record DraftSupply(Item Item, string Label, MarketOffer? Market = null)
+    internal sealed record DraftSupply(Item Item, string Label, MarketOffer? Market = null, int? StockFirst = null)
     {
         internal int Quantity(PartyDraft draft) => draft.SupplyQuantities.FirstOrDefault(q => q.SupplyId == Item.SupplyId)?.Quantity ?? 0;
         internal string DraftLabel(PartyDraft draft)
         {
             int quantity = Quantity(draft);
+            if (StockFirst is int owned && Market != null)
+                return $"{Item.Name} ×{quantity} · {owned} in stock · {FromKreuzer(Market.PriceKreuzer)} per extra";
             return Market != null && quantity > 0 ? $"{Item.Name} ×{quantity} to pack (market · {FromKreuzer(Market.PriceKreuzer)} each)" : Label;
         }
         internal bool Selected(PartyDraft draft) => draft.SupplyIds.Contains(Item.Id) || Market != null && Quantity(draft) > 0;
@@ -520,18 +522,24 @@ internal static class Program
 
     internal static IEnumerable<DraftSupply> DraftSupplies(TavernView view)
     {
+        // A returned lantern or unopened flask belongs to the same pool as a new one.
+        var pooled = view.MarketSupplies.Where(o => o.SupplyId is "lantern" or "lamp-oil")
+            .ToDictionary(o => o.SupplyId, o => view.Stock.Count(i => i.SupplyId == o.SupplyId));
         foreach (var item in view.Stock)
         {
+            if (pooled.ContainsKey(item.SupplyId)) continue;
             bool recoveredSword = view.CommonProperty.Any(loot => loot.Id == item.Id && loot.Kind == LootKind.MagicSword);
             if (view.MarketInventory.FirstOrDefault(unit => unit.Item.Id == item.Id)?.FittedFor is string wearer)
                 yield return new(item, $"{item.Name} (fitted for {MemberLabel(view, wearer)})");
             else yield return new(item, recoveredSword || item.Id != item.SupplyId ? $"{item.Name} ({item.Id})" : item.Name);
         }
         foreach (var offer in view.MarketSupplies)
-            yield return new(offer.Item, $"{offer.Item.Name} (market · {FromKreuzer(offer.PriceKreuzer)})", offer);
+            yield return new(offer.Item, $"{offer.Item.Name} (market · {FromKreuzer(offer.PriceKreuzer)})", offer,
+                pooled.TryGetValue(offer.SupplyId, out int owned) ? owned : null);
     }
 
     internal static PartyDraft ToggleDraftSupply(PartyDraft draft, DraftSupply supply) =>
+        supply.StockFirst != null ? SetSupplyQuantity(draft, supply.Item.SupplyId, supply.Selected(draft) ? 0 : 1) :
         draft with
         {
             SupplyIds = supply.Market != null && supply.Quantity(draft) > 0 ? draft.SupplyIds : Toggle(draft.SupplyIds, supply.Item.Id),
@@ -570,6 +578,25 @@ internal static class Program
             string count = purchase.Quantity > 1 ? $" ×{purchase.Quantity}" : "";
             yield return $"Buy {SupplyName(view, purchase.SupplyId)}{count} · {FromKreuzer(purchase.CostKreuzer)}";
         }
+    }
+
+    internal static string LightSummary(PreparedParty party, DestinationView destination)
+    {
+        var packed = party.PackedSupplies;
+        bool lantern = packed.Any(q => q.SupplyId == "lantern");
+        int oil = packed.FirstOrDefault(q => q.SupplyId == "lamp-oil")?.Quantity ?? 0;
+        bool beneath = destination.Megadungeon != null;
+        int reserve = beneath ? party.LightWatches : party.LightTurns;
+        string unit = beneath ? (reserve == 1 ? "watch" : "watches") : (reserve == 1 ? "turn" : "turns");
+        string source = (lantern, oil) switch
+        {
+            (true, 0) => "Empty lantern · pack lamp oil separately",
+            (true, _) => $"Reusable lantern · lamp oil ×{oil}",
+            (false, > 0) => "Oil alone gives no light",
+            _ => "Pack a lantern with lamp oil or torches"
+        };
+        if (packed.Any(q => q.SupplyId == "torch")) source = lantern || oil > 0 ? $"{source} · torches included" : "Torches";
+        return $"Mundane light · {reserve} {unit} · {source}";
     }
 
     internal static IEnumerable<string> PreparationCosts(TavernView view, PartyPreview preview)
@@ -917,6 +944,9 @@ internal static class Program
                 output.WriteLine("Settlement");
                 foreach (var member in report.Returned)
                     output.WriteLine($"  Returned — {MemberLabel(view, member.Id)} — {Health(member.Health)}");
+                var lighting = PlaytestEconomy.CountSupplies(report.Returned.SelectMany(member => member.Supplies)
+                    .Where(id => PlaytestEconomy.SupplyKind(id) is "lantern" or "lamp-oil" or "torch"));
+                if (!lighting.IsEmpty) output.WriteLine($"  Lighting supplies returned — {PackedSummary(view, lighting)}");
                 if (!report.Missing.IsEmpty)
                     output.WriteLine($"  Missing at return — {string.Join(", ", report.Missing.Select(id => MemberLabel(view, id)))}");
                 foreach (var load in TreasureLoad.From(report))
@@ -1227,7 +1257,7 @@ internal static class Program
         for (int i = 0; i < view.MarketSupplies.Length; i++)
         {
             var offer = view.MarketSupplies[i];
-            Console.WriteLine($"{i + 1}. {offer.Item.Name} · {QuantityAvailability(view, offer)}");
+            Console.WriteLine($"{i + 1}. {offer.Item.Name} · {FromKreuzer(offer.PriceKreuzer)} each · {QuantityAvailability(view, offer)}");
         }
         Console.WriteLine("0. Back to draft");
         int choice = ReadChoice(view.MarketSupplies.Length);
@@ -1283,6 +1313,7 @@ internal static class Program
         }
 
         Console.WriteLine($"Party pace — {party.FeetPerTurn} feet per exploration turn");
+        Console.WriteLine(LightSummary(party, destination));
         for (int i = 0; i < party.Formation.Length; i++)
         {
             var carrier = party.Formation[i];

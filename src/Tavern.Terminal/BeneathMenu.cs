@@ -78,7 +78,7 @@ internal static class BeneathMenu
         }
         if (preview.Briefing is { Goal: ExpeditionGoal.GetTheGold } or { Goal: ExpeditionGoal.Explore, Caution: ExpeditionCaution.Bold })
             yield return "The party may descend beyond its level.";
-        yield return "Pack torches and rations for the return. A rope helps on climbs and a long pole can test devices.";
+        yield return "Pack torches or a lantern with lamp oil, plus rations for the return. Rope helps on climbs and a pole can test devices.";
     }
 
     internal static IEnumerable<string> Routes(MegadungeonView map, int tick)

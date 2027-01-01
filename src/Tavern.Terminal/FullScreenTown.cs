@@ -521,6 +521,7 @@ internal sealed class FullScreenTown(GameSession game)
 
         details.Add(search == null ? $"Destination · {destination.Name} · {BriefingMenu.OrderLabel(destination, briefing?.Order ?? destination.DefaultOrder, departureBriefing)}"
             : $"Search {destination.Name} · {Program.SearchTargetLabel(view, search.DepartureTick)}");
+        if (preview.Party is { } prepared) details.Add(Program.LightSummary(prepared, destination));
         if (destination.Megadungeon != null) details.Add(BeneathMenu.Entrance(destination));
         details.AddRange(BriefingMenu.Summary(destination.Briefings, departureBriefing));
         details.AddRange(CastleMenu.Forecast(destination, view.Time.Tick, departureBriefing));

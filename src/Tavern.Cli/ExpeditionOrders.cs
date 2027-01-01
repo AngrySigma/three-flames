@@ -58,9 +58,9 @@ internal static class ExpeditionOrders
         view.Time.Tick, view.Time.Watch, view.Activity, view.GameOverReason, view.SpendableKreuzer,
         Notice = view.BlockingNotice?.Id,
         Roster = view.Roster.Select(h => new { h.Person.Id, h.Person.Name, h.Status }),
-        Stock = view.Stock.Select(item => new { item.Id, item.Name }),
+        Stock = view.Stock.Select(item => new { item.Id, item.SupplyId, item.Name }),
         view.StockQuantities,
-        Market = view.MarketSupplies.Select(m => new { m.SupplyId, m.Item.Name, m.PriceKreuzer }),
+        Market = view.MarketSupplies.Select(m => new { m.SupplyId, m.Item.Name, m.PriceKreuzer, m.AffordableQuantity }),
         Destinations = view.Destinations.Select(d => new
         {
             d.Id, d.Name, d.DefaultOrder, d.ExpectedReturnTick,
@@ -72,7 +72,7 @@ internal static class ExpeditionOrders
         }),
         Expeditions = view.Library.Select(e => new
         {
-            e.DepartureTick, e.Destination, e.Order, e.Briefing, e.ExpectedReturnTick, e.Roster, e.PackedSupplies,
+            e.DepartureTick, e.Destination, e.Order, e.Briefing, e.ExpectedReturnTick, e.Roster, e.PackedSupplies, e.SupplyPurchases,
             Journey = Journey(e.Destination, e.DepartureTick, e.Briefing),
             Reports = e.Reports.Select((_, i) => JournalProse.Render(view, new(e.DepartureTick, i)))
         })
@@ -128,7 +128,7 @@ internal static class ExpeditionOrders
                 Journey = Journey(site.Id, (long)request.ExpectedTick + 1, command.Briefing),
                 preview.ExpectedReturnTick, preview.CostKreuzer, preview.SupplyPurchases,
                 preview.ContractExtensions, preview.ResearchInterruptions,
-                party.FeetPerTurn, party.PackedSupplies,
+                party.FeetPerTurn, party.PackedSupplies, party.LightTurns, party.LightWatches,
                 Formation = party.Formation.Select(c => new { c.Member.Id, c.Member.Name, c.LoadPoints, c.FeetPerTurn })
             });
         }
