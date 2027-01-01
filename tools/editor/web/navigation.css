@@ -1,0 +1,79 @@
+#list .nav-folder { margin: 0; }
+#list > .nav-folder { margin: 2px 8px; }
+#list > .nav-folder:first-child { margin-top: 9px; }
+#list .nav-folder .nav-folder { margin-left: 12px; }
+#list .nav-folder > summary,
+#list .nav-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.35;
+}
+#list .nav-folder > summary {
+  list-style: none;
+  padding-left: 6px;
+  font-weight: 600;
+  min-height: 38px;
+}
+#list .nav-folder > summary::-webkit-details-marker { display:none; }
+#list .nav-folder > summary > svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
+#list .nav-folder[open] > summary > svg { transform: rotate(90deg); }
+#list .nav-folder small { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 500; }
+#list .nav-face {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex: none;
+  overflow: hidden;
+  background: #e3d6c1;
+}
+#list .nav-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transform-origin: center top;
+  transform: scale(2.45);
+}
+#list .nav-file {
+  width: calc(100% - 16px);
+  margin: 1px 8px;
+  padding-right: 20px;
+  overflow-wrap: anywhere;
+}
+#list .nav-folder > .nav-file {
+  margin-left: 22px;
+  width: calc(100% - 22px);
+  padding-block: 7px;
+}
+#list .nav-label { overflow-wrap: anywhere; }
+#list .nav-folder > summary:hover, #list .nav-file:hover { background: #eae5da; }
+#list .nav-file[aria-current] {
+  background: #f0dfd6;
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 3px 0 var(--accent);
+}
+#list .nav-edited::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+#list .nav-folder > summary.nav-edited { padding-right: 22px; }
+#list .nav-status { margin: 13px 18px 8px; font-size: 12px; color: var(--muted); }
+#list .nav-hit { flex-direction: column; align-items: flex-start; gap: 3px; }
+#list .nav-hit .nav-label { font-weight: 600; }
+#list .nav-hit small { font-size: 11px; color: var(--muted); font-weight: 400; }
+#list .nav-excerpt { font-size: 12px; font-weight: 400; color: var(--ink); }
+#list mark { background: #f3d9a1; color: inherit; }
+#list .nav-more { display: block; color: var(--accent); margin: 8px auto; padding: 8px; font-weight: 600; }
