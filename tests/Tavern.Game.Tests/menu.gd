@@ -76,8 +76,18 @@ func level(bus: String, percent: int):
 func title_settings():
     var player := current_scene.get_node("TitleMusic") as AudioStreamPlayer
     check(player.playing and player.bus == &"Music" and player.stream.loop, "Title loop")
-    check(player.stream.resource_path == "res://audio/lively_tavern.ogg", "Wrong title recording")
+    check(player.stream.resource_path == "res://audio/embers_on_the_flagstone.ogg", "Wrong title recording")
+    check(player.pitch_scale == 1.0 and is_equal_approx(player.volume_linear, 0.5), "Wrong title mix")
+    var duration := player.stream.get_length()
+    check(absf(duration - 121.684) < 0.05 and player.stream.loop_offset == 0.0, "Wrong title loop range")
+    player.seek(duration - 0.2)
     var playback := player.get_stream_playback()
+    # The audio mixer runs in real time even with fixed simulation frames.
+    var deadline := Time.get_ticks_msec() + 2000
+    while playback.get_loop_count() == 0 and Time.get_ticks_msec() < deadline:
+        OS.delay_msec(10)
+        await process_frame
+    check(playback.get_loop_count() == 1 and player.get_playback_position() < 2.0, "Title loop did not wrap")
     level("Music", 100)
     level("Effects", 100)
     await click("Settings")
@@ -122,8 +132,11 @@ func start():
     check(not FileAccess.file_exists(ACTIVE) and button("Continue").disabled, "Unexpected autosave")
     capture("title")
     await title_settings()
+    var title := current_scene.get_node("TitleMusic") as AudioStreamPlayer
+    var playback := title.get_stream_playback()
     await click("Load Game")
     check(label("No saved copies"), "Empty saves")
+    check(title.playing and title.get_stream_playback() == playback, "Load Game restarted title music")
     await escape()
     await click("New Game")
     check(not current_scene.has_node("TitleMusic") and current_scene.get_node("TownMusic").playing, "Title handoff")
@@ -135,6 +148,8 @@ func start():
     await click("OK")
     capture("town")
     await click("The Three Flames")
+    var tavern := current_scene.get_node("TavernMusic") as AudioStreamPlayer
+    check(tavern.playing and tavern.stream.resource_path == "res://audio/lively_tavern.ogg", "Wrong tavern loop")
     await click("Menu")
     capture("menu")
     await town_settings()
@@ -170,6 +185,7 @@ func relaunch():
     level("Effects", 64)
     capture("continue")
     await click("Continue")
+    check(not current_scene.has_node("TitleMusic") and current_scene.get_node("TownMusic").playing, "Continue handoff")
     check(button("OK") != null, "Relaunch lost pending notice")
     await click("OK")
     await escape()

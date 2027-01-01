@@ -10,7 +10,7 @@ public partial class TownScreen
     private const float CrossfadeSeconds = 1.5f;
     private const float MusicLevel = 0.5f;
 
-    private const string TitleTrack = "lively_tavern";
+    private const string TitleTrack = "embers_on_the_flagstone";
 
     private enum Cue { Title, Town, Night, Tavern, Memorial, Library, Region, Departure, OldMansion, Ghost }
 
