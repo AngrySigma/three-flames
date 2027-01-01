@@ -7,6 +7,20 @@ namespace Tavern.Application.Tests;
 // Keep a scenario's route and combat dice independent of the growing personality pool.
 internal static class ScriptedCrew
 {
+    // Keep the original direction draws for seeded Beneath travel and combat replays.
+    internal static GameSession BeforeCastle(string path, ulong seed, bool bundled = true)
+    {
+        if (bundled) GameSession.NewBundledCampaign(path, seed);
+        else GameSession.NewCampaign(Path.Combine(System.AppContext.BaseDirectory, "content"), path, seed);
+        var root = JsonNode.Parse(File.ReadAllText(path))!;
+        root["save_version"] = 30;
+        root["rules_version"] = "beneath-sterzing-1";
+        root["content_version"] = "beneath-sterzing-1";
+        root["state"]!.AsObject().Remove("reifenstein");
+        File.WriteAllText(path, root.ToJsonString());
+        return GameSession.Load(path);
+    }
+
     // Four improved offers plus supplies exceed the ordinary campaign purse.
     internal static GameSession FundedCampaign(string? savePath = null, ulong seed = 4) =>
         GameSession.NewCampaign(Path.Combine(System.AppContext.BaseDirectory, "content"), savePath, seed, fundedMarket: true);

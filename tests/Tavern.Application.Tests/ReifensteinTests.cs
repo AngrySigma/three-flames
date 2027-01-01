@@ -26,10 +26,23 @@ public sealed class ReifensteinTests : IDisposable
         return result.View;
     }
 
-    [Fact]
-    public void KnownRoadAndEntryOrdersRevealNoInterior()
+    [Theory]
+    [InlineData(8, "rf-baggage-rumour")]
+    [InlineData(13, "rf-porter-rumour")]
+    public async Task EitherRumourRevealsOnlyTheRoadAndEntryOrders(int seed, string lead)
     {
-        var view = GameSession.NewBundledCampaign(Save).GetView();
+        var game = GameSession.NewBundledCampaign(Save, (ulong)seed);
+        var opening = game.GetView();
+        Assert.Equal("thuins-old-quarry", Assert.Single(opening.Destinations).Id);
+        Assert.Empty(opening.Library);
+        Assert.DoesNotContain(opening.KnownLocations, id => id.StartsWith("rf-"));
+        Assert.DoesNotContain(opening.RegionalMap.WaypointIds, id => id.StartsWith(Castle));
+        Assert.DoesNotContain(opening.RegionalMap.Routes, r => r.DestinationId == Castle);
+        await Accept(game, new GatherRumours(0));
+        var view = GameSession.Load(Save).GetView();
+        Assert.Equal(lead, Assert.Single(view.Rumours).Hearing.Id);
+        Assert.Contains("rf-01", view.KnownLocations);
+        Assert.Contains("rf-approach", view.KnownLocations);
         var castle = view.Destinations.Single(d => d.Id == Castle);
         Assert.Empty(castle.DungeonKnowledge!.Rooms);
         Assert.Empty(castle.DungeonKnowledge.Passages);
@@ -49,6 +62,27 @@ public sealed class ReifensteinTests : IDisposable
             Assert.False(castle.Briefings.Supports(order with { AuthorizeRelease = true }));
         }
         Assert.False(castle.Briefings.Supports(new(ExpeditionGoal.Explore) { EntryWatch = (Watch)4 }));
+    }
+
+    [Fact]
+    public async Task UnknownCastleCannotBeDispatchedByIdOrRevealedByReload()
+    {
+        var game = GameSession.NewBundledCampaign(Save, 4);
+        var call = await Accept(game, new StartRecruitment(0));
+        foreach (var applicant in call.Applicants.Where(a => a.Person.Level == 1).Take(2))
+            await Accept(game, new Offer(0, applicant.Person.Id, OfferTerms.Improved));
+        await Accept(game, new FinishRecruitment(0));
+        var view = await Accept(game, new StartExpeditionPreparation(1));
+        var draft = new PartyDraft([.. view.Roster.Select(h => h.Person.Id)], ["lantern"]);
+        game = GameSession.Load(Save);
+        var before = File.ReadAllBytes(Save);
+        Assert.Null(game.PreviewParty(draft, Castle).Party);
+        var rejected = await game.CommitAsync(new Dispatch(1, draft, Castle, ExpeditionOrder.Explore) { Confirmed = true });
+        Assert.False(rejected.Committed);
+        Assert.Equal("Unknown destination or orders.", rejected.Error);
+        Assert.Empty(rejected.View.Library);
+        Assert.Equal(before, File.ReadAllBytes(Save));
+        Assert.NotNull(game.PreviewParty(draft, "thuins-old-quarry").Party);
     }
 
     private TownState State() => JsonNode.Parse(File.ReadAllText(Save))!["state"]!.Deserialize<TownState>(
@@ -189,7 +223,7 @@ public sealed class ReifensteinTests : IDisposable
             await Accept(game, new Offer(0, applicant.Person.Id, OfferTerms.Improved));
         await Accept(game, new FinishRecruitment(0));
         await Accept(game, new Pass(1));
-        await Accept(game, new Pass(2));
+        await Accept(game, new GatherRumours(2));
         var view = await Accept(game, new StartExpeditionPreparation(3));
         var draft = new PartyDraft([.. view.Roster.Select(h => h.Person.Id)], ["lantern"])
             { SupplyQuantities = [new("rations", 4)] };
@@ -199,6 +233,7 @@ public sealed class ReifensteinTests : IDisposable
         Assert.Equal(CastleForecast.For(4, watch).ReturnTick, game.PreviewParty(draft, Castle, order).ExpectedReturnTick);
         Assert.False((await game.CommitAsync(dispatch with { Briefing = order with { AuthorizeRelease = true } })).Committed);
         view = await Accept(game, dispatch);
+        if (watch == null) await CheckCastleHistory("active");
         var forecast = CastleForecast.For(4, watch);
         Assert.Equal(forecast.ReturnTick, view.Library.Single().ExpectedReturnTick);
         var copy = Path.Combine(dir.FullName, "replay.json");
@@ -221,8 +256,32 @@ public sealed class ReifensteinTests : IDisposable
         Assert.Equal(actual.WaitWatches, report.Log.Count(o => o.Subject == "rf-camp"));
         Assert.Equal(actual.EntryTick + 1, report.Log.Single(o => o.Subject == "rf-entry").Tick);
         Assert.Equal(actual.ReturnTick, report.ReturnTick);
+        if (watch == null) await CheckCastleHistory("returned");
         Assert.Contains(report.Log, o => o.Action == "DungeonRoomMapped");
         if (watch == Watch.Morning)
             Assert.Equal(view.Library.Single().Roster.Length, report.Log.Count(o => o is { Tick: 8, Subject: "night-meal" }));
+    }
+
+    private async Task CheckCastleHistory(string stage)
+    {
+        var path = Path.Combine(dir.FullName, stage + ".json");
+        var doc = JsonNode.Parse(File.ReadAllText(Save))!;
+        var hearing = doc["state"]!["rumour_history"]!.AsArray().Single(h => (string?)h!["id"] == "rf-baggage-rumour")!.DeepClone();
+        hearing["tick"] = 4;
+        doc["state"]!["rumour_history"] = new JsonArray(hearing);
+        File.WriteAllText(path, doc.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(path));
+        doc["state"]!["rumour_history"] = new JsonArray();
+        File.WriteAllText(path, doc.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(path));
+        doc["save_version"] = 31;
+        doc["rules_version"] = "reifenstein-1";
+        File.WriteAllText(path, doc.ToJsonString());
+        var old = GameSession.Load(path);
+        Assert.Contains(old.GetView().Destinations, d => d.Id == Castle);
+        Assert.Contains("rf-approach", old.GetView().KnownLocations);
+        var copy = path + ".copy";
+        await old.SaveCopyAsync(copy);
+        Assert.Equal(Castle, Assert.Single(GameSession.Load(copy).GetView().Library).Destination);
     }
 }

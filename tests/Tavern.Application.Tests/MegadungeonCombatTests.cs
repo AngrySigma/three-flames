@@ -145,7 +145,7 @@ public sealed class MegadungeonCombatTests
         try
         {
             string path = Path.Combine(dir.FullName, "game.json");
-            var game = GameSession.NewBundledCampaign(path, seed: 344);
+            var game = ScriptedCrew.BeforeCastle(path, 344);
             static async Task<TavernView> Accept(GameSession session, TownCommand command)
             {
                 var result = await session.CommitAsync(command);

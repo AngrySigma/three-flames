@@ -24,6 +24,7 @@ internal static class BoundaryFile
     private const string CampaignContent = "sterzing-quarries-1";
     private const string BeneathContent = "beneath-sterzing-1";
     private const string CastleContent = "reifenstein-1";
+    private const string CastleRumourRules = "reifenstein-rumours-1";
     private const string WiesenContent = "sterzing-wiesen-1";
     private sealed record Save(int SaveVersion, string RulesVersion, string ContentVersion, TownState State)
     {
@@ -138,7 +139,8 @@ internal static class BoundaryFile
             or { SaveVersion: 28, RulesVersion: CampaignContent, ContentVersion: CampaignContent }
             or { SaveVersion: 29, RulesVersion: WiesenContent, ContentVersion: WiesenContent }
             or { SaveVersion: 30, RulesVersion: BeneathContent, ContentVersion: BeneathContent }
-            or { SaveVersion: 31, RulesVersion: CastleContent, ContentVersion: CastleContent };
+            or { SaveVersion: 31, RulesVersion: CastleContent, ContentVersion: CastleContent }
+            or { SaveVersion: 32, RulesVersion: CastleRumourRules, ContentVersion: CastleContent };
         bool current = rathausV24 || december || hiringNames || pointcrawl;
         if (save == null || !(legacy || expeditionV2 || settlementV3 || advancesV4 || researchV5 || researchV6 || booksV7 || swordsV8 || swordsV9 || equipmentV10 || journalsV11 || researchV12 || holyWaterV13 || decisionsV14 || requestsV15 || lightV16 || combatV17 || withdrawalV18 || captureV19 || firstPlayableV20 || authoredV21 || townVisitsV22 || preparationV23 || current))
             throw new InvalidDataException("Unsupported town save, rules or fixture version.");
@@ -205,7 +207,8 @@ internal static class BoundaryFile
             !stateJson.TryGetProperty("search_number", out _) || !Enum.IsDefined(save.State.Search) ||
             save.State.SearchNumber < 0 || (save.State.SearchNumber == 0) != (save.State.Search == RecruitmentPhase.Unsearched) ||
             save.State.WagesPaid == null || save.State.WagesPaid.Any(p => !save.State.IsHired(p.Key) || p.Value < 0) ||
-            save.State.Expeditions.IsDefault || !ValidExpeditions(save.State) || !ValidResearch(save.State) || !Identification.Valid(save.State))
+            save.State.Expeditions.IsDefault || !ValidExpeditions(save.State, save.SaveVersion == 31) ||
+            !ValidResearch(save.State) || !Identification.Valid(save.State))
             throw new InvalidDataException("Invalid recruitment or expedition boundary.");
         if (save.State.Conversations != null && !save.State.Conversations.ValidFor(save.State))
             throw new InvalidDataException("Invalid persona scene history.");
@@ -364,6 +367,9 @@ internal static class BoundaryFile
             Anchor: { Map: "sterzing-stage-b", X: 895, Y: 777, Width: 1769, Height: 1388 },
             Approach: { Id: "rf-approach", To: "rf-01", OutwardWatches: 2, HomewardWatches: 2 } } &&
         site.IsValid() && site.Rooms.Length == 66 && site.Edges.Length == 91 &&
+        site.Rumours.Length == 2 && site.Rumours.All(r => r.Subject == CastleForecast.SiteId &&
+            r.Id is "rf-baggage-rumour" or "rf-porter-rumour" && r.Grants.Length == 2 &&
+            r.Grants.Contains(site.Approach.Id) && r.Grants.Contains(site.Approach.To)) &&
         site.VisitFlags.Contains("rf-authorized") && site.VisitFlags.Contains("rf-first-stop") &&
         site.Flags.Contains("rf-released") && site.AllCues().Any(c => c.Id == "rf-warning") &&
         site.Rooms.All(r => r.Id.StartsWith("rf-", StringComparison.Ordinal)) &&
@@ -708,7 +714,7 @@ internal static class BoundaryFile
                 i.Kind == (p.Kind == "coins" ? LootKind.Coins : LootKind.Valuable)));
     }
 
-    private static bool ValidExpeditions(TownState state)
+    private static bool ValidExpeditions(TownState state, bool legacyCastle)
     {
         var ids = new System.Collections.Generic.HashSet<string>();
         var supplies = new System.Collections.Generic.HashSet<string>();
@@ -779,9 +785,7 @@ internal static class BoundaryFile
                         (order == null || new TownClock(lost.Tick - 1).Watch == order)) delveTick = lost.Tick;
                 }
                 if (entry.ExpectedReturnTick != expected ||
-                    !castle && !(state.LinkedQuarries && graph == state.Dungeon ? state.HasSplitBlockReport(entry.DepartureTick) :
-                        state.RumourHistory.Any(h => h.Tick < entry.DepartureTick &&
-                            graph.Rumours.Any(r => r.Id == h.Id && r.Grants.Contains(graph.Approach.To)))) ||
+                    !(castle && legacyCastle) && !graph.IsKnown(state, entry.DepartureTick) ||
                     (state.Tick >= delveTick) != (trip.DungeonDelve != null) ||
                     trip.DungeonDelve is { } delve && (delve.Tick != delveTick ||
                         !ValidDungeonDelve(graph, delve, entry, state.CampaignSeed) || delve.World.StagedGear.Any(s =>
@@ -1055,7 +1059,11 @@ internal static class BoundaryFile
                 };
                 bool december = state.GeneratedRecruitmentEnabled || state.Market != null ||
                     state.AuthoredQuarry?.RoadEncounters != null || state.AuthoredQuarry?.WanderingTable != null;
-                var (version, rules) = state.Reifenstein != null ? (31, CastleContent) : state.Beneath != null ? (30, BeneathContent) : state.Wiesen != null ? (29, WiesenContent) : state.LinkedQuarries ? (28, CampaignContent) : state.Dungeon != null ? (27, PointcrawlContent) :
+                // Keep the older rules tag only for a trip that predates discovery by rumour.
+                var (version, rules) = state.Reifenstein is { } castle
+                    ? state.Expeditions.Any(e => e.Entry.Destination == castle.Id && !castle.IsKnown(state, e.Entry.DepartureTick))
+                        ? (31, CastleContent) : (32, CastleRumourRules)
+                    : state.Beneath != null ? (30, BeneathContent) : state.Wiesen != null ? (29, WiesenContent) : state.LinkedQuarries ? (28, CampaignContent) : state.Dungeon != null ? (27, PointcrawlContent) :
                     state.HiringNames != null ? (HiringNamesVersion, HiringNamesRules) :
                     december ? (DecemberVersion, DecemberRules) : (24, "rathaus-visits-1");
                 var save = new Save(version, rules, contentVersion, state) { CreditConfirmedThisWatch = creditConfirmed };

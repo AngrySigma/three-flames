@@ -429,7 +429,7 @@ public sealed class GameSession
         {
             var approach = current.AuthoredQuarry!.Approach;
             known = known.Add(approach.Id).Add(approach.To);
-            if (current.Reifenstein is { } castle)
+            if (current.Reifenstein is { } castle && castle.IsKnown(current))
                 known = known.Add(castle.Approach.Id).Add(castle.Approach.To);
             if (current.HasSplitBlockReport())
                 known = known.Add(current.Dungeon!.Approach.Id).Add(current.Dungeon.Approach.To);

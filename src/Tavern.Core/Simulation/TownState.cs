@@ -228,8 +228,14 @@ public sealed record TownState(
     public LibraryEntry ReportedEntry(Expedition trip) => trip.Journal?.PublishedEntry(trip, this) ?? trip.Entry;
 
     [JsonIgnore]
-    public ImmutableArray<OpeningRumour> OpeningRumours => Beneath == null
-        ? OrdinaryRumours : OrdinaryRumours.AddRange(MegadungeonEntrances.Rumours);
+    public ImmutableArray<OpeningRumour> OpeningRumours
+    {
+        get
+        {
+            var pool = Beneath == null ? OrdinaryRumours : OrdinaryRumours.AddRange(MegadungeonEntrances.Rumours);
+            return Reifenstein == null ? pool : pool.AddRange(Reifenstein.Rumours);
+        }
+    }
     private ImmutableArray<OpeningRumour> OrdinaryRumours => Wiesen == null
         ? AuthoredQuarry?.Rumours ?? Dungeon?.Rumours ?? []
         : AuthoredQuarry!.Rumours.AddRange(Wiesen.Rumours);

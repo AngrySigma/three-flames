@@ -39,7 +39,7 @@ public sealed class WiesenCampaignTests : IDisposable
 
         foreach (var game in new[] { terminal, bundled })
         {
-            Assert.Equal(new[] { "reifenstein", "thuins-old-quarry" }, game.GetView().Destinations.Select(d => d.Id).Order());
+            Assert.Equal(new[] { "thuins-old-quarry" }, game.GetView().Destinations.Select(d => d.Id).Order());
             Assert.DoesNotContain("wiesen-site", game.GetView().RegionalMap.WaypointIds);
             var result = await game.CommitAsync(new GatherRumours(0));
             Assert.True(result.Committed, result.Error);
@@ -111,8 +111,7 @@ public sealed class WiesenCampaignTests : IDisposable
         var party = new PartyDraft([.. game.GetView().Roster.Select(h => h.Person.Id)], ["lantern"]);
         await Commit(new Dispatch(2, party, "wiesen", ExpeditionOrder.Explore));
         await Commit(new Pass(3));
-        Assert.Equal("scholar", game.GetView().Visitor?.Id);
-        await Commit(new AnswerIntroduction(4, "scholar", false));
+        Assert.Null(game.GetView().Visitor); // Only Thuins and Wiesen are known.
         await Commit(new Pass(4));
         Assert.Empty(game.GetView().Memorial);
         await Commit(new Pass(5));
@@ -132,7 +131,7 @@ public sealed class WiesenCampaignTests : IDisposable
     public async Task PrivateLeadTwoQuietTripsAndIndependentLinkedQuarriesSurviveReplay()
     {
         var game = Start(funded: true);
-        Assert.Equal(new[] { "reifenstein", "thuins-old-quarry" }, game.GetView().Destinations.Select(d => d.Id).Order());
+        Assert.Equal(new[] { "thuins-old-quarry" }, game.GetView().Destinations.Select(d => d.Id).Order());
         Assert.DoesNotContain("wiesen-1-door", game.GetView().KnownLocations);
         Assert.DoesNotContain("wiesen-site", game.GetView().RegionalMap.WaypointIds);
         var draft = new PartyDraft(["recruit-1"], ["lantern"]);
@@ -229,7 +228,7 @@ public sealed class WiesenCampaignTests : IDisposable
         Assert.DoesNotContain(game.GetView().Destinations, d => d.Id == "ktt-old-quarry");
         await Commit(new Pass(start + 3));
         var linked = game.GetView();
-        Assert.Equal(new[] { "ktt-old-quarry", "reifenstein", "thuins-old-quarry", "wiesen" }, linked.Destinations.Select(d => d.Id).Order());
+        Assert.Equal(new[] { "ktt-old-quarry", "thuins-old-quarry", "wiesen" }, linked.Destinations.Select(d => d.Id).Order());
         Assert.Empty(linked.Destinations.Single(d => d.Id == "ktt-old-quarry").DungeonKnowledge!.Rooms);
         Assert.Equal(returning.Destinations.Single(d => d.Id == "wiesen").DungeonKnowledge!.Rooms.ToArray(),
             linked.Destinations.Single(d => d.Id == "wiesen").DungeonKnowledge!.Rooms.ToArray());

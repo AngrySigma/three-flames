@@ -435,11 +435,15 @@ public sealed record DungeonSite(string Kind, int SchemaVersion, string Id, stri
         _ => false
     };
 
-    public bool IsKnown(TownState town)
+    public bool IsKnown(TownState town, int? beforeTick = null)
     {
-        if (Id == CastleForecast.SiteId) return true;
-        if (town.LinkedQuarries && town.Dungeon!.Id == Id) return town.HasSplitBlockReport();
-        return Rumours.Any(r => r.Grants.Contains(Approach.To) && town.RumourHistory.Any(h => h.Id == r.Id));
+        if (town.LinkedQuarries && town.Dungeon!.Id == Id) return town.HasSplitBlockReport(beforeTick);
+        // A pre-rumour campaign can have a castle company away or a visit on file.
+        // Never let a departure serve as its own evidence when validating history.
+        if (Id == CastleForecast.SiteId && beforeTick == null &&
+            town.Expeditions.Any(e => e?.Entry?.Destination == Id)) return true;
+        return Rumours.Any(r => r.Grants.Contains(Approach.To) && town.RumourHistory.Any(h =>
+            h.Id == r.Id && (beforeTick == null || h.Tick < beforeTick)));
     }
     public long ReturnTick(long departure) => departure + Approach.OutwardWatches + 1 + Approach.HomewardWatches;
 }

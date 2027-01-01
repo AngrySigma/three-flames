@@ -99,8 +99,7 @@ public sealed class MegadungeonTests : IDisposable
     public async Task LegacyWatchTravelKeepsDirectionsPrivateUntilReportAndReplaysAcrossLoad(
         int seed, string id, string start, int arrival, bool bundled)
     {
-        var game = bundled ? GameSession.NewBundledCampaign(Save, (ulong)seed) :
-            GameSession.NewCampaign(Path.Combine(AppContext.BaseDirectory, "content"), Save, (ulong)seed);
+        var game = ScriptedCrew.BeforeCastle(Save, (ulong)seed, bundled);
         Assert.DoesNotContain(game.GetView().Destinations, d => d.Megadungeon != null);
         var heard = await Accept(game, new GatherRumours(0));
         Assert.Null(Map(heard, id).EntranceRegionId);
@@ -176,7 +175,7 @@ public sealed class MegadungeonTests : IDisposable
     public async Task LegacySecondEntranceSharesKilnWagesButNeedsItsOwnDirections()
     {
         const string adit = "trestle-adit", mouth = "reed-mouth";
-        var game = GameSession.NewBundledCampaign(Save, seed: 47);
+        var game = ScriptedCrew.BeforeCastle(Save, 47);
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
         game = LegacyTown();
@@ -214,7 +213,7 @@ public sealed class MegadungeonTests : IDisposable
     public async Task MissingPartyCannotPublishPrivateFindsOrTeachRoutesOnReload()
     {
         const string adit = "trestle-adit";
-        var game = GameSession.NewBundledCampaign(Save, seed: 6);
+        var game = ScriptedCrew.BeforeCastle(Save, 6);
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
         game = LegacyTown();
@@ -239,7 +238,7 @@ public sealed class MegadungeonTests : IDisposable
     [InlineData(false)]
     public async Task RepeatedFindsSettleAndReplayAcrossLoadWithoutClaimingFinitePrizes(bool legacy)
     {
-        var game = GameSession.NewBundledCampaign(Save, seed: 6);
+        var game = ScriptedCrew.BeforeCastle(Save, 6);
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
         game = LegacyTown();
@@ -290,13 +289,13 @@ public sealed class MegadungeonTests : IDisposable
     [Fact]
     public async Task RejectsMissingEmbeddedSiteAndDisconnectedPrivateTrail()
     {
-        var game = GameSession.NewBundledCampaign(Save, seed: 47);
+        var game = GameSession.NewBundledCampaign(Save, seed: 32);
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
         await Send(game, "trestle-adit");
         for (int tick = 3; tick < 7; tick++) await PassWhileAway(game, tick);
         var doc = JsonNode.Parse(File.ReadAllText(Save))!;
-        Assert.Equal(31, doc["save_version"]!.GetValue<int>());
+        Assert.Equal(32, doc["save_version"]!.GetValue<int>());
         var state = doc["state"]!;
         var malformed = doc.DeepClone();
         malformed["state"]!.AsObject().Remove("beneath");
@@ -308,8 +307,8 @@ public sealed class MegadungeonTests : IDisposable
     }
 
     [Theory]
-    [InlineData(6, "trestle-adit")]
-    [InlineData(97, "reed-mouth")]
+    [InlineData(32, "trestle-adit")]
+    [InlineData(115, "reed-mouth")]
     public async Task SurveyRewardsThePartyWithoutMappingUnderground(int seed, string mouth)
     {
         var game = GameSession.NewBundledCampaign(Save, (ulong)seed);
@@ -337,7 +336,7 @@ public sealed class MegadungeonTests : IDisposable
     [Fact]
     public async Task FreshTrestleStaysShallowAndOnlyDeliveredReportsConveyDepth()
     {
-        var game = GameSession.NewBundledCampaign(Save, 6);
+        var game = ScriptedCrew.BeforeCastle(Save, 6);
         await Accept(game, new GatherRumours(0));
         await Recruit(game);
         const string mouth = "trestle-adit";
@@ -384,7 +383,7 @@ public sealed class MegadungeonTests : IDisposable
     [InlineData(11867, "reed-mouth", "trestle-adit")]
     public async Task RoadConversationOnlyGivesDirectionsToTheOtherMouthOnReturn(int seed, string id, string other)
     {
-        var game = GameSession.NewBundledCampaign(Save, seed: (ulong)seed);
+        var game = ScriptedCrew.BeforeCastle(Save, (ulong)seed);
         var opening = await Accept(game, new GatherRumours(0));
         Assert.Equal(id, Assert.Single(opening.Destinations, d => d.Megadungeon != null).Id);
         await Recruit(game);

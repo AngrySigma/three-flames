@@ -75,6 +75,8 @@ async Task Prepare(GameSession game, bool combined)
             var party = new PartyDraft([.. members], combined && tick == departure ? [] : ["lantern"]);
             await Act(new Dispatch(tick, party, tick == 5 ? "ktt-old-quarry" : "thuins-old-quarry", ExpeditionOrder.Explore));
         }
+        // Learn a third site before the first quarry report to retain the visitor order.
+        else if (tick == (combined ? 4 : 2)) await Act(new GatherRumours(tick));
         else if (tick > departure && !combined) await Act(new RunInn(tick));
         else await Act(new Pass(tick));
     }

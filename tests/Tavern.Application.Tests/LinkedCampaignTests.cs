@@ -29,7 +29,7 @@ public sealed class LinkedCampaignTests : IDisposable
         var result = await disk.CommitAsync(new GatherRumours(0));
         Assert.True(result.Committed);
         var heard = GameSession.Load(Save).GetView().Rumours;
-        Assert.Equal(new[] { "thuins-haulers-rumour", "wiesen-dairymaid" }, heard.Select(r => r.Hearing.Id));
+        Assert.Equal(new[] { "thuins-haulers-rumour", "rf-baggage-rumour" }, heard.Select(r => r.Hearing.Id));
         Assert.All(heard, r => Assert.Equal(1, r.Hearing.Tick));
     }
 
@@ -205,7 +205,7 @@ public sealed class LinkedCampaignTests : IDisposable
         {
             var view = game.GetView();
             var expected = view.Rumours.Where(r => r.Hearing.Id is "wiesen-dairymaid" or "trestle-timberman"
-                or "reed-bank-fisher").Select(r => r.Subject).Append(Small).Append("reifenstein").Distinct().Order().ToArray();
+                or "reed-bank-fisher" or "rf-baggage-rumour" or "rf-porter-rumour").Select(r => r.Subject).Append(Small).Distinct().Order().ToArray();
             Assert.Equal(expected, view.Destinations.Select(d => d.Id).Order());
             Assert.Equal(expected, view.RegionalMap.Routes.Select(r => r.DestinationId).Order());
             Assert.Contains("thuins-mouth", view.KnownLocations);
@@ -345,13 +345,13 @@ public sealed class LinkedCampaignTests : IDisposable
         PartyDraft Party() => new([.. game.GetView().Roster.Where(h => h.Status == Whereabouts.InTown)
             .Select(h => h.Person.Id)], ["lantern"]);
         await Commit(new StartExpeditionPreparation(Tick()));
-        foreach (string hidden in new[] { Large, "small-site", "old-quarry" })
+        foreach (string hidden in new[] { Large, "reifenstein", "small-site", "old-quarry" })
             Assert.False((await game.CommitAsync(new Dispatch(Tick(), Party(), hidden, ExpeditionOrder.Explore))).Committed);
         await Commit(new Dispatch(Tick(), Party(), Small, ExpeditionOrder.Explore));
         int departure = Tick();
         await Commit(new Pass(Tick()));
         await Commit(new Pass(Tick()));
-        Assert.Equal(new[] { "reifenstein", Small }, game.GetView().Destinations.Select(d => d.Id).Order());
+        Assert.Equal(new[] { Small }, game.GetView().Destinations.Select(d => d.Id).Order());
         Assert.Empty(Assert.Single(game.GetView().Library).Reports);
         await Commit(new Pass(Tick()));
         var returned = game.GetView();
@@ -360,8 +360,8 @@ public sealed class LinkedCampaignTests : IDisposable
         var prose = JournalProse.Render(returned, new(departure, 0))!;
         Assert.Contains(prose.Days.SelectMany(d => d.Watches).SelectMany(w => w.Lines),
             line => line.Contains("split block", StringComparison.OrdinalIgnoreCase));
-        Assert.Equal(3, returned.Destinations.Length);
-        Assert.Equal(3, returned.RegionalMap.Routes.Length);
+        Assert.Equal(2, returned.Destinations.Length);
+        Assert.Equal(2, returned.RegionalMap.Routes.Length);
         Assert.Contains("ktt-mouth", returned.KnownLocations);
         Assert.Empty(returned.Destinations.Single(d => d.Id == Large).DungeonKnowledge!.Passages);
         await Commit(new StartExpeditionPreparation(Tick()));
