@@ -35,7 +35,7 @@ internal static class ApplicantNames
         var dice = new Dice(cohortDice.State ^ unchecked((ulong)slot * 0xA0761D6478BD642FUL));
         var portraitDice = new Dice(dice.State ^ 0x8EBC6AF09C88C6E3UL);
         var portrait = kind is HireKind.Linkboy or HireKind.Labourer || dice.Roll(2) == 1 ? Male : Female;
-        int portraitIndex = portraitDice.Roll(GeneratedRecruitment.PortraitCount(kind, portrait));
+        int portraitIndex = GeneratedRecruitment.RollPortrait(portraitDice, kind, portrait);
         if (slot == travellerSlot)
         {
             string variant = portrait == Male ? "male" : "female";

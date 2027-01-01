@@ -268,7 +268,9 @@ internal static class BoundaryFile
         {
             if (person == null || string.IsNullOrWhiteSpace(id) || id != person.Id || string.IsNullOrWhiteSpace(person.Name) ||
                 person.PortraitVariant is not { } portrait || !Enum.IsDefined(portrait) ||
-                (person.PortraitIndex is int index && (index < 1 || index > GeneratedRecruitment.PortraitCount(person.Kind, portrait))) || person.OriginId is { } origin && string.IsNullOrWhiteSpace(origin) ||
+                // Pre-selection saves may omit the index. Later ones may specify an optional outfit.
+                person.PortraitIndex is int index && (index < 1 || index > GeneratedRecruitment.PortraitCount(person.Kind, portrait)) ||
+                person.OriginId is { } origin && string.IsNullOrWhiteSpace(origin) ||
                 !Enum.IsDefined(person.Kind) || !Enum.IsDefined(person.Role) || person.Abilities is not { } scores ||
                 new[] { scores.Strength, scores.Intelligence, scores.Willpower, scores.Agility, scores.Toughness, scores.Leadership }
                     .Any(score => score is < 3 or > 18) ||

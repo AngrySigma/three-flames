@@ -11,8 +11,16 @@ public enum HireKind { Adventurer, Linkboy, Labourer, Infantry, Marksman, Polear
 
 public static class GeneratedRecruitment
 {
+    // Includes optional outfits so existing saves can retain their original selection.
     public static int PortraitCount(HireKind kind, RecruitPortraitVariant variant) =>
         variant == RecruitPortraitVariant.Female && kind is HireKind.Adventurer or HireKind.Marksman or HireKind.Polearm ? 3 : 2;
+
+    internal static int RollPortrait(Dice dice, HireKind kind, RecruitPortraitVariant variant)
+    {
+        // Keep the seeded face. The third asset is an alternate outfit for the second.
+        int index = dice.Roll(PortraitCount(kind, variant));
+        return index == 3 ? 2 : index;
+    }
 
     public const int ClassedApplicants = 4;
     public const int PreferredFaces = 3;

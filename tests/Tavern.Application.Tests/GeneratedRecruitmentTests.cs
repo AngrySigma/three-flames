@@ -29,6 +29,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
             var game = GameSession.New(seed: seed, generatedRecruitment: true);
             await Commit(game, new StartRecruitment(0), TownOutcome.SearchStarted);
             var applicants = game.GetView().Applicants;
+            Assert.All(applicants, candidate => Assert.InRange(candidate.Person.PortraitIndex!.Value, 1, 2));
             for (int slot = 0; slot < GeneratedRecruitment.ClassedApplicants; slot++)
             {
                 var recruit = applicants[slot].Person;
@@ -45,7 +46,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
     }
 
     [Fact]
-    public async Task ThirdPortraitsUseSupportedVariantsAndStaminaIsRolledPerIdentity()
+    public async Task StaminaIsRolledPerIdentity()
     {
         var game = GameSession.New(Save, seed: 4, generatedRecruitment: true);
         await Commit(game, new StartRecruitment(0), TownOutcome.SearchStarted);
@@ -55,17 +56,44 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         Assert.True(rolls.Distinct().Count() > 1);
         Assert.Equal(rolls[0], GameSession.Load(Save).GetView().Applicants
             .Single(a => a.Person.Id == template.Id).StartingCondition!.Stamina);
-        Assert.Equal(2, GeneratedRecruitment.PortraitCount(HireKind.Infantry, RecruitPortraitVariant.Female));
-        Assert.Equal(3, GeneratedRecruitment.PortraitCount(HireKind.Marksman, RecruitPortraitVariant.Female));
-        Assert.Equal(3, GeneratedRecruitment.PortraitCount(HireKind.Polearm, RecruitPortraitVariant.Female));
-        for (int tick = 0; tick < 12; tick++)
-        {
-            if (game.GetView().Applicants.Any(a => a.Person.PortraitIndex == 3)) break;
-            await Commit(game, new FinishRecruitment(tick), TownOutcome.SearchFinished);
-            await Commit(game, new StartRecruitment(tick + 1), TownOutcome.SearchStarted);
-        }
-        Assert.Contains(GameSession.Load(Save).GetView().Applicants, a =>
-            a.Person.PortraitIndex == 3 && a.Person.PortraitVariant == RecruitPortraitVariant.Female);
+    }
+
+    [Theory]
+    [InlineData("Fighter")]
+    [InlineData("Cleric")]
+    [InlineData("Specialist")]
+    [InlineData("Magic-User")]
+    [InlineData("Marksman")]
+    [InlineData("Polearm")]
+    public async Task NewHiresKeepSeededFacesAndLegacyOutfitsRoundTrip(string role)
+    {
+        // The same targeted call used to draw indices 1, 2 and 3 respectively.
+        Assert.Equal(1, Assert.Single(Applicants(3, role, paid: true)).PortraitIndex);
+        Assert.Equal(2, Assert.Single(Applicants(13, role, paid: true)).PortraitIndex);
+        GameSession.New(Save, seed: 76, generatedRecruitment: true);
+        var call = Read(Save).OpenRecruitment(role, advertise: true);
+        var person = Assert.Single(call.SearchApplicants());
+        Assert.Equal(RecruitPortraitVariant.Female, person.PortraitVariant);
+        Assert.Equal(2, person.PortraitIndex);
+        var legacy = person with { PortraitIndex = 3 };
+        Write(call with { ApplicantProfiles = call.ApplicantProfiles.SetItem(person.Id, legacy) });
+        var loaded = GameSession.Load(Save);
+        await loaded.SaveCopyAsync(Copy);
+        var after = Assert.Single(GameSession.Load(Copy).GetView().Applicants).Person;
+        Assert.Equal(JsonSerializer.Serialize(legacy, Json), JsonSerializer.Serialize(after, Json));
+    }
+
+    [Theory]
+    [InlineData("Infantry", 76, 3)]
+    [InlineData("Fighter", 1, 3)]
+    [InlineData("Cleric", 76, 4)]
+    public void UnsupportedOutfitsRemainInvalid(string role, int seed, int index)
+    {
+        GameSession.New(Save, seed: (ulong)seed, generatedRecruitment: true);
+        var call = Read(Save).OpenRecruitment(role, advertise: true);
+        var person = Assert.Single(call.SearchApplicants()) with { PortraitIndex = index };
+        Write(call with { ApplicantProfiles = call.ApplicantProfiles.SetItem(person.Id, person) });
+        Assert.Throws<InvalidDataException>(() => GameSession.Load(Save));
     }
 
     [Fact]
@@ -120,8 +148,7 @@ public sealed class GeneratedRecruitmentTests : IDisposable
         var surnames = people.Where(a => a.OriginId == "wipptal").Select(a => a.Name.Split(' ')[^1]).ToArray();
         Assert.True(surnames.Length >= 2);
         Assert.Equal(surnames.Length, surnames.Distinct().Count());
-        Assert.All(people, person => Assert.InRange(person.PortraitIndex!.Value, 1,
-            GeneratedRecruitment.PortraitCount(person.Kind, person.PortraitVariant!.Value)));
+        Assert.All(people, person => Assert.InRange(person.PortraitIndex!.Value, 1, 2));
         Assert.All(people.Where(a => a.Kind is HireKind.Labourer or HireKind.Linkboy),
             person => Assert.Equal(RecruitPortraitVariant.Male, person.PortraitVariant));
         Assert.DoesNotContain(people, person => person.Name == "Elsbeth Leitner");
