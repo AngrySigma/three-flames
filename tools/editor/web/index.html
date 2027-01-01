@@ -7,6 +7,8 @@
   <title>Content editor · The Three Flames</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="navigation.css">
+  <link rel="stylesheet" href="actions.css">
   <link rel="stylesheet" href="dialogue.css">
   <link rel="stylesheet" href="reading.css">
   <link rel="stylesheet" href="dungeon.css">
@@ -14,16 +16,16 @@
 </head>
 <body>
   <header id="bar">
-    <button id="browse" class="square" title="Browse content" aria-label="Browse content" data-icon="menu"></button>
-    <div class="brand"><img alt="" src="mark.svg">The Three Flames</div>
+    <button id="browse" aria-controls="library" class="square" title="Browse content" aria-label="Browse content" data-icon="menu"></button>
+    <div class="brand"><img alt="" src="mark.svg"><span>The Three Flames</span></div>
     <span class="product">Content editor</span>
     <div class="space"></div>
-    <div id="storage" role="status">Loading…</div>
     <button id="undo" class="square" data-icon="undo" title="Undo (Ctrl Z)" aria-label="Undo" disabled></button>
     <button id="redo" class="square" data-icon="redo" title="Redo (Ctrl Shift Z)" aria-label="Redo" disabled></button>
+    <div id="storage" role="status">Loading…</div>
     <button id="import" class="btn subtle" data-icon="upload" title="Import change file" aria-label="Import change file"><span>Import</span></button>
     <input id="upload" type="file" accept=".json,application/json" hidden>
-    <button id="review" class="btn primary">Review changes <b id="count">0</b></button>
+    <button id="review" class="btn primary"><span>Review<span class="extended"> changes</span></span> <b id="count">0</b></button>
     <button id="help" class="square" data-icon="help" title="Editor guide" aria-label="Editor guide"></button>
   </header>
   <main>
@@ -45,7 +47,7 @@
           <div class="modes">
             <button id="form" data-icon="pencil">Edit</button>
             <button id="json" data-icon="code">JSON</button>
-            <button id="showPreview" data-icon="eye">Preview</button>
+            <button id="showPreview" aria-controls="inspector" data-icon="eye">Preview</button>
           </div>
         </div>
       </div>
