@@ -29,18 +29,7 @@ public sealed record SpellView(string Name, int Tier, int? PreparedCopies, strin
                 cleric && Devotion.AtBoundary(town, person.Id).Locked ? "Prayer blocked until dawn." :
                 copies == 0 ? "Not prepared." :
                 cleric && !person.Equipped.Any(i => SpellPreparation.IsSymbol(i.Id)) ? "Needs a holy symbol in the party." : null;
-            return new SpellView(name, tier, here ? copies : null, name switch
-            {
-                "Identify" => "Town",
-                "Feather Fall" => "Fall",
-                "Magic Missile" or "Sleep" or "Shield" or "Faerie Fire" => "Combat",
-                "Detect Magic" or "Detect Evil" => "Visible subjects",
-                "Floating Disc" => "Heavy find",
-                "Charm Person" => "Conversation",
-                "Bless" => "Before a skill check",
-                "Cure Light Wounds" => "After injury",
-                _ => "Exploration"
-            }, reason);
+            return new SpellView(name, tier, here ? copies : null, SpellPreparation.Context(name), reason);
         })];
     }
 }

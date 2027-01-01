@@ -1,0 +1,5 @@
+[
+  {"name": "Bless", "context": "Before a skill check"},
+  {"name": "Cure Light Wounds", "context": "After injury"},
+  {"name": "Detect Evil", "context": "Visible subjects"}
+]

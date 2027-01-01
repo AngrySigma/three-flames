@@ -1,0 +1,15 @@
+[
+  {"name": "Charm Person", "context": "Conversation"},
+  {"name": "Comprehend Languages", "context": "Exploration"},
+  {"name": "Detect Magic", "context": "Visible subjects"},
+  {"name": "Enlarge", "context": "Exploration"},
+  {"name": "Faerie Fire", "context": "Combat"},
+  {"name": "Feather Fall", "context": "Fall"},
+  {"name": "Floating Disc", "context": "Heavy find"},
+  {"name": "Identify", "context": "Town"},
+  {"name": "Light", "context": "Exploration"},
+  {"name": "Magic Missile", "context": "Combat"},
+  {"name": "Shield", "context": "Combat"},
+  {"name": "Sleep", "context": "Combat"},
+  {"name": "Spider Climb", "context": "Exploration"}
+]

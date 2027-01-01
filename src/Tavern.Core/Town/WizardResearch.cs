@@ -26,21 +26,11 @@ public sealed record ResearchAttempt(ResearchPeriod Period, int RequiredDays);
 
 public static class WizardResearch
 {
-    // Researchable spellbook entries. The first tier follows the §10.1 shortlist.
-    // The higher tiers are provisional Vogelfrei fixtures for levels 3–6.
-    private static readonly string[][] Spells =
-    [
-        ["Charm Person", "Comprehend Languages", "Detect Magic", "Enlarge", "Faerie Fire", "Feather Fall",
-         "Floating Disc", "Identify", "Light", "Magic Missile", "Shield", "Sleep", "Spider Climb"],
-        ["Invisibility", "Knock", "Web"],
-        ["Dispel Magic", "Fly", "Water Breathing"]
-    ];
-
-    public static int SpellLevel(string spell) => Array.FindIndex(Spells, tier => tier.Contains(spell)) + 1;
+    public static int SpellLevel(string spell) => SpellCatalogue.Current.WizardLevel(spell);
 
     internal static ImmutableArray<string> StartingBook(ref Dice dice)
     {
-        var pool = Spells[0].ToList();
+        var pool = SpellCatalogue.Current.WizardTiers[0].ToList();
         var first = pool[dice.Roll(pool.Count) - 1];
         pool.Remove(first);
         return [first, pool[dice.Roll(pool.Count) - 1]];
@@ -53,7 +43,7 @@ public static class WizardResearch
     internal static string? DrawSubject(TownState state, Adventurer wizard, int newLevel, ref Dice dice)
     {
         int spellLevel = (newLevel + 1) / 2;
-        var unknown = Spells[spellLevel - 1].Except(wizard.Spellbook).Except(Grants(state, wizard.Id)).ToArray();
+        var unknown = SpellCatalogue.Current.WizardTiers[spellLevel - 1].Except(wizard.Spellbook).Except(Grants(state, wizard.Id)).ToArray();
         return unknown.Length == 0 ? null : unknown[dice.Roll(unknown.Length) - 1];
     }
 

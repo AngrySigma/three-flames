@@ -49,6 +49,11 @@ public sealed class SpellSessionTests : IDisposable
         await Commit(new FinishRecruitment(0));
         HireView Wizard() => game.GetView().Roster.Single(h => h.Person.Id == "recruit-3");
         Assert.Equal(new[] { "Detect Magic", "Enlarge" }, Wizard().Spells.Select(s => s.Name).Order());
+        Assert.All(Wizard().Spells, spell =>
+        {
+            Assert.Equal(1, spell.Tier);
+            Assert.Equal(SpellPreparation.Context(spell.Name), spell.Context);
+        });
         Assert.All(Wizard().Spells, s => Assert.Equal(0, s.PreparedCopies));
         await Commit(new GatherRumours(1));
         for (int tick = 2; tick < start; tick++) await Commit(new Pass(tick));

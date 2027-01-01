@@ -14,7 +14,8 @@ public static class SpellPreparation
     public static bool Supported(string spell) => WizardResearch.SpellLevel(spell) > 0;
     // No viable dive or sustained dispellable enchantment in the reviewed sites.
     public static bool CanStudy(string spell) => Supported(spell) && spell is not ("Water Breathing" or "Dispel Magic");
-    public static ImmutableArray<string> Miracles { get; } = ["Bless", "Cure Light Wounds", "Detect Evil"];
+    public static ImmutableArray<string> Miracles => SpellCatalogue.Current.Miracles;
+    public static string Context(string spell) => SpellCatalogue.Current.Context(spell);
     private static bool FieldSpell(string spell) => spell != "Identify" && (Supported(spell) || Miracles.Contains(spell));
 
     public static int Slots(Adventurer person, int tier) => person.Class == "Cleric"
